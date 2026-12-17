@@ -1,0 +1,20 @@
+{
+  "action": "save",
+  "already": false,
+  "at": "2026-12-17T02:00:00+08:00",
+  "by": "tester",
+  "computed_digest": "769af01219590e3f814b87593c5eefe449e01404cbb383538b975bde3ea1fbfb",
+  "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+  "dataset_digest": "2456f1aff845d267ad6e2c2c4164950c0e6f97e39ef4979e6bbee121a8e9301e",
+  "dataset_id": "ds_021325ef74892643",
+  "formula_digest": "29403b82517250854f16934a8ef59db8b72f539a73ec3cdf0c0475619bfd5c4d",
+  "id": "num_6687e72da09284c5",
+  "name": "east_share",
+  "ok": true,
+  "path": "computed-numbers/num_6687e72da09284c5.json",
+  "schema": "nf-computed-number-operation/1",
+  "slot": "sales",
+  "trace_digest": "e07c0a47a6688517b012173778b8fb981b1420410e463634e7c37027b946babe",
+  "value_digest": "9b5c508e35aafe5675fc6b43debfa173d6e0c5029d0f9a3ff9b78de9f33918f7",
+  "warnings": []
+}

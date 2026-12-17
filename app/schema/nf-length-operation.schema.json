@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-length-operation.schema.json",
+  "title": "NF 长度预算写操作回执（nf-length-operation/1）",
+  "description": "V6-25 写面回执：budget-save（保存规范化预算到 <root>/length/budgets/<id>.json）或 spec-budget-set（在 <root> 内按槽位改 spec/template 的 slot.budget；保留其他内容/槽位文本；若同目录有 template.json 则同步 spec.sha256 与 hashes.tree/count）。均需 confirm=true + capability edit；缺省 NF-LEN-011 零写入。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "action",
+    "ok",
+    "at",
+    "by",
+    "path",
+    "budget_id",
+    "budget_digest",
+    "before_digest",
+    "after_digest",
+    "changed_slots",
+    "template_path",
+    "already"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-operation/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^lbo_[0-9a-f]{16}$"
+    },
+    "action": {
+      "enum": [
+        "budget-save",
+        "spec-budget-set"
+      ]
+    },
+    "ok": {
+      "const": true
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "budget_id": {
+      "type": "string",
+      "pattern": "^lb_[0-9a-f]{16}$"
+    },
+    "budget_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "before_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "after_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changed_slots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "template_path": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "already": {
+      "type": "boolean"
+    }
+  }
+}

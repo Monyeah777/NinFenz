@@ -23,6 +23,20 @@ public static class AppServices
     public static ProjectValidator? Validator { get; private set; }
     public static ProductionOrderService? Orders { get; private set; }
     public static RecipeCardService? RecipeCards { get; private set; }
+    public static RecipeUpgradeService? RecipeUpgrades { get; private set; }
+    public static ReflowService? Reflows { get; private set; }
+    public static InductionService? Inductions { get; private set; }
+    public static RecordingService? Recordings { get; private set; }
+    public static ComboWorkbenchService? ComboWorkbenches { get; private set; }
+    public static DomainPackWizardService? DomainPackWizards { get; private set; }
+    public static ReferenceImpactService? ReferenceImpacts { get; private set; }
+    public static PackageSourceService? PackageSources { get; private set; }
+    public static ObjectTypeService? ObjectTypes { get; private set; }
+    public static DatasetService? Datasets { get; private set; }
+    public static NumberService? Numbers { get; private set; }
+    public static DataStaleService? Stale { get; private set; }
+    public static PointService? Points { get; private set; }
+    public static LengthService? Length { get; private set; }
     public static AiProviderConfig AiConfig { get; } = new();
     public static string? Error { get; private set; }
     /// <summary>哪一步失败：missing / abi_mismatch / exception / null on success。</summary>
@@ -102,12 +116,40 @@ public static class AppServices
             var validator = new ProjectValidator(client);
             var orders = new ProductionOrderService(client, home);
             var recipeCards = new RecipeCardService(client, home);
+            var recipeUpgrades = new RecipeUpgradeService(client, home);
+            var reflows = new ReflowService(client, home);
+            var inductions = new InductionService(client, home);
+            var recordings = new RecordingService(client, home);
+            var comboWorkbenches = new ComboWorkbenchService(home);
+            var domainPackWizards = new DomainPackWizardService(home);
+            var referenceImpacts = new ReferenceImpactService(client, home);
+            var packageSources = new PackageSourceService(client, home);
+            var objectTypes = new ObjectTypeService(client, home);
+            var datasets = new DatasetService(client, home);
+            var numbers = new NumberService(client, home);
+            var stale = new DataStaleService(client, home);
+            var points = new PointService(client, home);
+            var length = new LengthService(client, home);
             // 一次性发布（读者要么看到全部为 null，要么看到完整服务图）。
             Production = production; Workbench = workbench; ProjectEditor = editor; PackInstaller = installer;
             Iade = iade; IadeWorkspace = iadeWorkspace; Ccos = ccos; Agent = agent;
             Incremental = incremental; Migration = migration; Delivery = delivery; Validator = validator;
             Orders = orders;
             RecipeCards = recipeCards;
+            RecipeUpgrades = recipeUpgrades;
+            Reflows = reflows;
+            Inductions = inductions;
+            Recordings = recordings;
+            ComboWorkbenches = comboWorkbenches;
+            DomainPackWizards = domainPackWizards;
+            ReferenceImpacts = referenceImpacts;
+            PackageSources = packageSources;
+            ObjectTypes = objectTypes;
+            Datasets = datasets;
+            Numbers = numbers;
+            Stale = stale;
+            Points = points;
+            Length = length;
             Error = null; ErrorStage = null;
             StartupDiag.Mark("core_services_ready", new() { ["ms"] = total.ElapsedMilliseconds });
             return true;

@@ -1,0 +1,24 @@
+{
+  "count": 1,
+  "invalid": 0,
+  "invalid_files": [],
+  "missing_type": 0,
+  "results": [
+    {
+      "current_type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+      "current_type_version": "1.0.0",
+      "id": "obj_finding_001",
+      "issues": [],
+      "latest_issues": [],
+      "latest_valid": "maybe",
+      "state": "valid",
+      "type": "research_finding",
+      "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+      "type_version": "1.0.0"
+    }
+  ],
+  "root": "/nf-root",
+  "schema": "nf-object-revalidate/1",
+  "stale": 0,
+  "valid": 1
+}

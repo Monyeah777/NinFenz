@@ -1,0 +1,16 @@
+{
+  "op": "yoy",
+  "metric": {
+    "op": "sum",
+    "column": "amount"
+  },
+  "time_column": "month",
+  "grain": "year",
+  "offset": 1,
+  "precision": {
+    "decimals": 1,
+    "scale": "percent",
+    "rounding": "half_up",
+    "grouping": false
+  }
+}

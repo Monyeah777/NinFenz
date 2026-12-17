@@ -1,0 +1,21 @@
+{
+  "schema": "nf-combo-compat-list/1",
+  "root": "(data-root)",
+  "count": 1,
+  "reports": [
+    {
+      "id": "ccp_6c3514fcc121d468",
+      "report_digest": "6c3514fcc121d4689bc7bbb0af82925a224da51216ab094d6839932f632f3876",
+      "workbench_id": "cwb_02ae17df0795b1ad",
+      "workbench_revision": 1,
+      "state": "fresh",
+      "fresh": true,
+      "hard": 0,
+      "soft": 2,
+      "saved_at": "2026-12-17T01:01:00Z",
+      "saved_by": "user",
+      "path": "combos/compat_reports/ccp_6c3514fcc121d468.json"
+    }
+  ],
+  "invalid": []
+}

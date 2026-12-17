@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-data-stale-operation.schema.json",
+  "title": "nf-data-stale-operation/1 — V6-24 重算/忽略操作记录（旧 report/value 保留；失败保持 stale 且无半写）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "already_fresh",
+    "id",
+    "at",
+    "by",
+    "report_before_digest",
+    "report_after_digest",
+    "changed",
+    "failed",
+    "issues",
+    "acks",
+    "report",
+    "path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-data-stale-operation/1"
+    },
+    "action": {
+      "enum": [
+        "recompute",
+        "ignore"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "already_fresh": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^stl_[0-9a-f]{16}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_before_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "report_after_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "path",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "computed_number",
+              "document",
+              "table",
+              "card",
+              "paragraph"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "before": {
+            "type": "object"
+          },
+          "after": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix",
+          "severity"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "error"
+            ]
+          }
+        }
+      }
+    },
+    "acks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_digest",
+          "at",
+          "by"
+        ],
+        "properties": {
+          "report_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object"
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

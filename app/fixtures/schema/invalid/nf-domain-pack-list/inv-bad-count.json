@@ -1,0 +1,19 @@
+{
+  "count": -1,
+  "drafts": [
+    {
+      "draft_digest": "95d53cbfb4d8234193e2b050e0295859286c05611007dc748d86bb8d0cf05ee5",
+      "id": "dpd_69a23b265b671d42",
+      "installed": false,
+      "pack_id": "示例测试域包",
+      "state": "validated",
+      "title": "示例测试域包",
+      "validated_digest": "95d53cbfb4d8234193e2b050e0295859286c05611007dc748d86bb8d0cf05ee5",
+      "validation_ok": true,
+      "version": "0.1.0"
+    }
+  ],
+  "invalid": [],
+  "root": "C:\\Users\\mon_7\\AppData\\Local\\Temp\\dpw-fix-rwsn1s3l",
+  "schema": "nf-domain-pack-list/1"
+}

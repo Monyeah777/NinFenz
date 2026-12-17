@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-point-unit.schema.json",
+  "title": "NF 要点单元（Point Unit）— 单一 canonical statement + claim/input 来源",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "statement",
+    "labels",
+    "source",
+    "derived_from",
+    "created_at",
+    "updated_at",
+    "by",
+    "point_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-point-unit/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^pt_[0-9a-f]{16}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "derived_from": {
+      "$ref": "#/$defs/derived_from"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "point_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "claim_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_id",
+        "claim_id",
+        "evidence_sha256",
+        "ledger_sha256"
+      ],
+      "properties": {
+        "ledger_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ledger_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ledger_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "input_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "locator"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "file",
+            "dataset",
+            "artifact"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_refs",
+        "input_refs"
+      ],
+      "properties": {
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim_ref"
+          },
+          "maxItems": 64
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input_ref"
+          },
+          "maxItems": 64
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "claim_refs": {
+              "minItems": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "input_refs": {
+              "minItems": 1
+            }
+          }
+        }
+      ]
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_refs",
+        "input_refs"
+      ],
+      "properties": {
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

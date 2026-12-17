@@ -1,0 +1,26 @@
+{
+  "schema": "nf-dataset-binding/1",
+  "id": "sales_chart",
+  "slot": "sales",
+  "target": {
+    "kind": "chart",
+    "ref": "chart:1"
+  },
+  "scope": {
+    "columns": [
+      "region",
+      "month",
+      "amount"
+    ],
+    "rows": {
+      "mode": "all"
+    }
+  },
+  "roles": {
+    "x": "region",
+    "y": [
+      "amount"
+    ],
+    "series": "region"
+  }
+}

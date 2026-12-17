@@ -1,0 +1,68 @@
+{
+  "combo_workbench": {
+    "certificate_digest": "109ef0d7ec72a83a6cc10d4a66a0a53067376bb347de0ff1f19346a0e275bef5",
+    "combo_digest": "109ef0d7ec72a83a6cc10d4a66a0a53067376bb347de0ff1f19346a0e275bef5",
+    "extra_assets": [],
+    "extra_modules": [],
+    "selection_digest": "cc2a7b1d088158ddd865faf024e43482fb9623be943a6fc485c2e93e90ed991f",
+    "source_packs": [
+      "包乙",
+      "包甲"
+    ],
+    "workbench_id": "cwb_5ca622d31703ea15",
+    "workbench_revision": 1
+  },
+  "created_at": "2026-12-16T00:01:00Z",
+  "gates": [],
+  "history": [
+    {
+      "action": "created",
+      "actor": "user",
+      "at": "2026-12-16T00:01:00Z",
+      "detail": "",
+      "revision": 1
+    },
+    {
+      "action": "edited",
+      "actor": "user",
+      "at": "2026-12-16T00:01:00Z",
+      "detail": "fields: combo_workbench,inputs,intent,recipe,tags,targets,title",
+      "revision": 1
+    }
+  ],
+  "id": "po_fixture-0001",
+  "inputs": [
+    {
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "kind": "file",
+      "slot": "SLT-01",
+      "uri": "a.md"
+    }
+  ],
+  "intent": "由组合工作台 来源链示例（cwb_5ca622d31703ea15@r1）建单；selection_digest=cc2a7b1d088158ddd865faf024e43482fb9623be943a6fc485c2e93e90ed991f；combo_digest=109ef0d7ec72a83a6cc10d4a66a0a53067376bb347de0ff1f19346a0e275bef5",
+  "parameters": {},
+  "recipe": {
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "id": "creator-pack",
+    "version": "1.2.0"
+  },
+  "release_digest": null,
+  "revision": 1,
+  "runs": [],
+  "schema": "nf-production-order/1",
+  "state": "draft",
+  "tags": [
+    "combo-workbench:cwb_5ca622d31703ea15",
+    "combo:109ef0d7ec72a83a"
+  ],
+  "targets": [
+    {
+      "form": "longform",
+      "format": "docx",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "来源链示例",
+  "updated_at": "2026-12-16T00:01:00Z"
+}

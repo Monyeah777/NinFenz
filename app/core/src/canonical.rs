@@ -49,6 +49,14 @@ pub fn digest_allow_float(v: &Value) -> String {
     sha256_hex(s.as_bytes())
 }
 
+/// 与 `canonical_string` 相同（键排序、紧凑、UTF-8 不转义），但允许浮点数按最短往返表示。
+/// 仅用于允许 number 字段的 V6-21 对象类型/实例/导出物；非浮点产物仍用 `canonical_string`。
+pub fn canonical_string_allow_float(v: &Value) -> String {
+    let mut s = String::new();
+    let _ = encode_allow_float(v, &mut s, "$", 1);
+    s
+}
+
 fn delete_path(v: &mut Value, path: &str) {
     let parts: Vec<String> = if let Some(rest) = path.strip_prefix("$.") {
         rest.split('.').map(|s| s.to_string()).collect()

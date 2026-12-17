@@ -1,0 +1,32 @@
+{
+  "schema": "nf-point-usage/1",
+  "point_id": "pt_0123456789abcdef",
+  "point_version": 2,
+  "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "point_state": "valid",
+  "issues": [],
+  "by_form": {
+    "longform": 0,
+    "card": 0,
+    "qa": 0
+  },
+  "used_by": [],
+  "summary": {
+    "total": 0,
+    "fresh": 0,
+    "stale": 0
+  },
+  "scope": {
+    "scanned_dirs": [
+      "point-views/pt_0123456789abcdef"
+    ],
+    "views_scanned": 0,
+    "forms": [
+      "longform",
+      "card",
+      "qa"
+    ]
+  },
+  "invalid": [],
+  "usage_digest": "short"
+}

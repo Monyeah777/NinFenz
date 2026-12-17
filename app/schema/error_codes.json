@@ -724,6 +724,188 @@
       "fix": "提供合法路径或 confirm=true"
     },
     {
+      "code": "NF-MIG-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法升级产物未过 schema 自检（diff/migration/upgrades 结构不合法）",
+      "fix": "修核心生成逻辑；按 schema 补齐字段，不得返回未校验对象"
+    },
+    {
+      "code": "NF-MIG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "同 version 异 digest：不能当作同一版本迁移",
+      "fix": "显式升级到新 version（不改旧 recipe/digest）；或先确认/发布正确的 recipe 版本后再迁移"
+    },
+    {
+      "code": "NF-MIG-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "新 recipe 的 id 与旧单引用的 recipe id 不一致",
+      "fix": "只迁移同一 recipe id 的新版本；换 id 请新建生产单"
+    },
+    {
+      "code": "NF-MIG-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "新 recipe 与旧 recipe 内容/digest 相同，没有可迁移的变更",
+      "fix": "给真正的新版本 recipe；或继续旧版（stay）"
+    },
+    {
+      "code": "NF-MIG-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单或指定 revision 不存在/不合法",
+      "fix": "用 order show/list 确认 po_id 与 revision；不要迁移不存在的旧 rev"
+    },
+    {
+      "code": "NF-MIG-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "旧 recipe 快照缺失或 digest 与 order.recipe 不一致（不猜版本）",
+      "fix": "把旧 recipe（id/version/digest 精确一致）恢复到 <root>/recipes/ 后重试；禁止用同版本异内容冒充"
+    },
+    {
+      "code": "NF-MIG-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "新 recipe 不合法，或未在 <root>/recipes/ 登记精确快照",
+      "fix": "把合法 nf-recipe/1 新版本显式登记到 <root>/recipes/（digest 一致），再用 --to 指向它"
+    },
+    {
+      "code": "NF-MIG-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单当前 revision 未引用可迁移的旧 recipe",
+      "fix": "只对引用旧 recipe 的 affected 旧单预览/迁移；重新扫描 recipe upgrades"
+    },
+    {
+      "code": "NF-MIG-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "旧单 recipe 引用与旧基线 version/digest 不一致（不冒充）",
+      "fix": "按 order.recipe 的精确 id/version/digest 取旧 recipe；不匹配时重新生成 affected 列表"
+    },
+    {
+      "code": "NF-MIG-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单状态不允许迁移（仅 released 的当前 revision 可迁移）",
+      "fix": "draft 先 release；closed/archived 只读保留，新建生产单使用新版 recipe"
+    },
+    {
+      "code": "NF-MIG-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "新 schema 参数校验未通过：先修正/补齐参数再迁移（不悄悄丢旧参数）",
+      "fix": "按 param_issues[].path/fix 修正；可传 --parameters 显式给出新参数后重新 preview 再 confirm"
+    },
+    {
+      "code": "NF-MIG-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "迁移预览已过期：expected_preview_digest 与当前重算不符（源/订单/plan 已变）",
+      "fix": "重新执行 preview，审阅新的 diff/impact 后用新的 migration_digest 再确认；旧预览不得应用"
+    },
+    {
+      "code": "NF-MIG-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "缺少显式 confirm（迁移/继续旧版/回滚必须人工显式确认）",
+      "fix": "审阅 preview 后加 --confirm（MCP 还须 params._meta.consent=true）重试"
+    },
+    {
+      "code": "NF-MIG-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "reason 为空（迁移/继续旧版/回滚必须写明非空理由）",
+      "fix": "补 --reason <非空原因>，写入迁移记录审计"
+    },
+    {
+      "code": "NF-MIG-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "迁移记录不存在或不是合法的 nf-recipe-migration/1",
+      "fix": "用 recipe migrate list 确认 migration_id；不要手改/伪造记录"
+    },
+    {
+      "code": "NF-MIG-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "迁移记录状态不允许该操作（已回滚/已继续/回滚记录不可再回滚等）",
+      "fix": "先 show/verify 记录状态；只对 state=applied 且未回滚的迁移记录回滚"
+    },
+    {
+      "code": "NF-MIG-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产单已前进或不是迁移后的 revision（回滚/基于旧快照的迁移被拒）",
+      "fix": "以 order show 当前 revision 为准重新 preview；回滚只针对紧随迁移的新 revision"
+    },
+    {
+      "code": "NF-MIG-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "can_build 预检不可满足或迁移后复核未通过",
+      "fix": "按 can_build blockers[].fix_options 补齐/换候选后重新 preview；失败不落盘"
+    },
+    {
+      "code": "NF-MIG-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "装配干跑未 ready（dry-run blocked）或 plan 不合法",
+      "fix": "按 dry-run blocking[].fix 修计划/输入后重新 preview；不拿 blocked 干跑当通过"
+    },
+    {
+      "code": "NF-MIG-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "并发写入冲突：生产单正被另一个写者锁住，或快照/记录已存在且内容不同",
+      "fix": "等另一个写者完成；确认残留 .lock 后删除重试；不要覆盖已有旧 revision 快照"
+    },
+    {
+      "code": "NF-MIG-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标 recipe 版本低于当前版本（降级不是升级）",
+      "fix": "选择更高版本的新 recipe；要回退已迁移的单请用 recipe migrate rollback"
+    },
+    {
+      "code": "NF-MIG-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败：已回滚本次临时改动，未产生半迁移",
+      "fix": "检查数据根权限/磁盘空间后重试；旧 order/旧 recipe/旧记录保持原样"
+    },
+    {
+      "code": "NF-MIG-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "迁移记录/摘要复算不一致，或恢复校验与旧基线不符（篡改/损坏）",
+      "fix": "用 recipe migrate verify 定位；从原始旧 revision 快照恢复核对，不手改记录"
+    },
+    {
+      "code": "NF-MIG-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "parameters 覆盖值必须是 JSON object",
+      "fix": "按新 recipe.parameter_schema 传 {\"参数\": 值} 对象"
+    },
+    {
+      "code": "NF-MIG-026",
+      "severity": "error",
+      "exit": 3,
+      "message": "回滚后校验不一致：恢复的 release_digest/参数/recipe ref 与旧基线不符",
+      "fix": "不要写入；核对旧 revision 快照与旧 recipe 是否仍完整，按 verify 报告修复基线"
+    },
+    {
+      "code": "NF-MIG-027",
+      "severity": "error",
+      "exit": 3,
+      "message": "数据根/orders/recipes 不可读、路径不安全或 digest 复算失败",
+      "fix": "检查 --root 指向真实数据根；相对路径不得越界；修好损坏 JSON 再重试"
+    },
+    {
       "code": "NF-AUD-001",
       "severity": "error",
       "exit": 1,
@@ -1739,11 +1921,2125 @@
       "fix": "保留现场并报告缺陷；不要绕过自检或手改结果"
     },
     {
+      "code": "NF-RFL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "回槽源门不成立：订单/运行不合法、没有 completed run，或 run 不在 order.runs/不一致",
+      "fix": "对已释放并有 completed run 的生产单回槽（order run --spec --inputs）；先 order show 核对 run 状态与 revision"
+    },
+    {
+      "code": "NF-RFL-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "没有可回槽的块化内容源（只有 step artifact 摘要 / 缺 result.md 或 provenance / 文档不是 nf-sdir|iade-doc / 块无法锚定到 artifact 字节）",
+      "fix": "不要从 digest 壳编正文：先带 --spec/--inputs 真实产出 result.md + provenance.json，再用 sdir-import（或默认自动块化）/IADE 文档作为 --sdir；无出处样张属 V6-12（未做）"
+    },
+    {
+      "code": "NF-RFL-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "源绑定或摘要不一致：order/run/provenance/artifact/块文档对不上或 provenance_digest/bytes_sha 不符（疑似篡改）",
+      "fix": "不要沿用被改过的源：恢复原始交付物或重新 run；确认 provenance.artifact_digest == sha256(artifact) == 块文档 source.bytes_sha/text_digest"
+    },
+    {
+      "code": "NF-RFL-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "选区不合法：block 不存在、block_hash 不符、范围越界/为空、quote/prefix/suffix 对不上或跨 UTF-16 边界",
+      "fix": "按 source.blocks 的真实 block_id/hash 与 UTF-16 偏移重选；不要用页号/数组下标当永久地址"
+    },
+    {
+      "code": "NF-RFL-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "回槽决定或槽位/固定/资产/规则/丢弃定义不合法（role 非法、重名或空名、kind 非法、fixed sha 不符、rule 无落点等）",
+      "fix": "按 nf-recipe-reflow/1 的受控角色词表与各自必填字段修正；slot 需唯一 SLT-xx + name/kind/required/example；rule 需 landing/applies_to/可验 constraint"
+    },
+    {
+      "code": "NF-RFL-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "决定覆盖不完整/重复/重叠：有块没有恰好一次决定，或同一块的选择区间未恰好分区",
+      "fix": "为每个 source.blocks 块给恰好一个决定（slot/fixed/asset/rule/omit）；范围选区须首尾相接覆盖整块，omit 也要写 reason"
+    },
+    {
+      "code": "NF-RFL-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例回放不一致：按声明 compare_rule 生成的 digest 不等于 expected_digest（matched=false）或 compare_rule 无法求值",
+      "fix": "不要 apply：检查固定原文/槽位 example/被 omit 的段或模板固定文字是否改变了原产物；恢复原文使 actual_digest==expected_digest 后再 check"
+    },
+    {
+      "code": "NF-RFL-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "回槽源已变 stale：当前 order/run/provenance/artifact/块文档与草案 source 快照不一致，旧验证不可用",
+      "fix": "回到原产出重新 start 生成新草案并重新 decision/check；不要拿旧 verified 去 apply"
+    },
+    {
+      "code": "NF-RFL-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "apply 被拒绝：未经显式 --confirm/consent、expect_digest 不符，或目标库已存在不同内容（拒绝覆盖）",
+      "fix": "带 --confirm 并核对 reflow_digest；换新草案/版本；已存在同 digest 的 apply 幂等返回 already_applied，不去覆盖旧 recipe/template/asset"
+    },
+    {
+      "code": "NF-RFL-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "回槽产物自检/入库失败（spec/template/recipe schema 或树摘要不符，或写盘失败已回滚）",
+      "fix": "保留现场并报告缺陷；不要手改生成物；修复后重新 check/apply（apply 失败不留半成品）"
+    },
+    {
+      "code": "NF-RFL-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "回槽草案或块文档/模板缺件（reflow id 不存在、<root>/documents 或 library 文件缺失）",
+      "fix": "用 recipe reflow start 生成并保存草案（<root>/reflows/）；检查 --root 是否同一数据根；不要伪造缺失文件"
+    },
+    {
+      "code": "NF-RFL-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "回槽结果未通过自身 schema 自检或 compare_rule 无法求值（内部不一致）",
+      "fix": "这是实现/输入缺陷：不要当 verified/applied；保留现场并报告；canonical_json 需 artifact 为合法 JSON"
+    },
+    {
+      "code": "NF-IND-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例反推输入非法：samples 缺失/为空、样例名或字段类型不合法、id/root 等请求字段不合法",
+      "fix": "给 1–N 份样张（nf recipe induce start <samples...>），每份带 name/format/text；按 nf-recipe-induction/1 传字段"
+    },
+    {
+      "code": "NF-IND-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例不可读/为空或格式不支持（文件不存在、非 UTF-8、空文档，或既不是 Markdown 也不是 nf-sdir/1）",
+      "fix": "给 UTF-8 的 .md 或合法 nf-sdir/1 JSON；空文件/二进制不支持，先转成 Markdown 或 sdir-import"
+    },
+    {
+      "code": "NF-IND-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例解析/归一失败：Markdown 解析失败、坏 JSON、nf-sdir/1 校验不通过，或 source_digest 与实际内容不符",
+      "fix": "修正该份样例（sdir-validate 过 nf-sdir/1；Markdown 用标准块语法）；保留原字节重算 digest"
+    },
+    {
+      "code": "NF-IND-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例集不一致：重复样例（同一 source_digest）或样例间 AST 结构异构，不能合成一个同形骨架",
+      "fix": "去掉重复样例；把样例拆成各自同形的草案，或先让样例采用相同标题/列表/表格结构"
+    },
+    {
+      "code": "NF-IND-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "候选操作不合法：cid 不存在/重复、kind/status 非法、edit proposal 不满足该 kind 结构、槽位重名/空名、约束或术语提案不合法",
+      "fix": "用 recipe induce show 看 cid/kind 与当前 proposal；按该 kind 的字段改名/改约束/改术语；重名或空名拒绝"
+    },
+    {
+      "code": "NF-IND-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "不能固化：没有 accepted/edited 候选或草案未通过 check（state≠verified）；apply 需要先 check 通过",
+      "fix": "逐条 accept/edit/reject 候选后运行 recipe induce check；ok=true 且 verdict=verified 再 apply --confirm"
+    },
+    {
+      "code": "NF-IND-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "空输入同形检查未通过：缺少已接受的结构/槽位候选、生成骨架 shape_digest 与样例 shape 不一致，或 shape_check 与重算不符",
+      "fix": "接受覆盖每个块位置的结构候选与正文槽位候选（可编辑标签/kind）；看 issues[].path 指向的 cid，恢复后重新 check；同形≠同文"
+    },
+    {
+      "code": "NF-IND-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "草案/样例源已变 stale：induction_digest 或 ast_digest 复算不符（疑似手改）、样例 shape 被改，或当前样张源文件 digest 与快照不一致",
+      "fix": "不要沿用被改过的草案：重新 start 生成新草案并重新决定；源文件恢复原字节或重新 start；旧 applied 快照不可改"
+    },
+    {
+      "code": "NF-IND-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "apply 被拒绝：未经显式 --confirm/consent、expect_digest 不符，或目标库已有同 id 不同内容（拒绝覆盖）",
+      "fix": "带 --confirm 并核对 induction_digest；换一次候选选择/新草案得到新 id；已存在同 digest 的 apply 幂等返回 already_applied"
+    },
+    {
+      "code": "NF-IND-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "apply 产物生成/自检/写盘失败（spec/template/recipe/graph schema 或树摘要不符，或写盘失败已回滚）",
+      "fix": "保留现场并报告缺陷；不要手改生成物；修复后重新 check/apply（失败不留半成品）"
+    },
+    {
+      "code": "NF-IND-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "样例反推草案缺件：induction id 非法/不存在，或样张快照缺失",
+      "fix": "用 recipe induce start 生成并保存草案（<root>/inductions/）；核对 --root 是否同一数据根；不要伪造缺失文件"
+    },
+    {
+      "code": "NF-IND-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "样例反推结果未通过自身 schema 自检（内部不一致）",
+      "fix": "保留现场并报告缺陷；不要当 verified/applied；检查 nf-recipe-induction/1 与 check/1 schema 是否最新"
+    },
+    {
       "code": "NF-EXPL-W01",
       "severity": "warn",
       "exit": 0,
       "message": "step 的 input 无法解析为已知 entity（记入 gaps，不冒充来源）",
       "fix": "为该 input 绑定 order.inputs[].slot 或 plan.assets[].key，或不要把它当来源"
+    },
+    {
+      "code": "NF-REC-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "录制请求非法：root/draft/at/title/slots/parameters 等字段缺失或类型不合法、动作输入缺字段",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "动作或字段不在白名单：action 必须是 slot.set|slot.edit|param.set|assemble|export；输入只收 slot/value/value_digest/param/format，拒绝 command/script/eval/args 等任意执行字段",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "录制状态机不允许：该 state 不允许此操作（未 stop 不能回放/保存；已 reject/stale 不能继续；已保存不可再改）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤不存在或 decide 参数非法：seq 不在 1..N；edit 无任何可改字段；remove/restore 目标状态不合法",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "事件链完整性失败：recording_digest 复算不符，或 seq 不连续、prev 不接上一步 entry_digest、entry_digest 与步骤内容不符（篡改/乱序/手改不重算）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "基准快照不符/stale：source.base_state_digest 与 source.base_snapshot 复算不一致，或基准被替换后回放不一致",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "删除/编辑后缺依赖：slot.edit 的槽位未由基础快照或前序 kept 步骤提供；export 之前没有 kept 的 assemble 产出装配结果",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "敏感字段处理违规：redacted/skipped 步骤出现明文 value、缺 value_digest 或缺 redactions 登记；敏感字段名被以 public 记录",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "replay/save 被拒：save 未显式 confirm、expect_digest 不符、未 replay_ok，或目标库已有不同内容（不覆盖旧对象）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "产物生成失败：新 recipe/spec/graph 未过自身 schema，或写盘失败已回滚（无半成品）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "回放不一致：某一步 actual before/after digest 或最终 result digest 与记录期望不符（expected vs actual + seq + fix）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "结果自检失败：replay/check 报告或重新组装的草案未过 nf-recipe-recording* schema / digest 复算不符",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数值不符合 recipe.parameter_schema（param-validate 失败；错误不包含参数值原文）",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-REC-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "录制草案缺件或不可读：root/recordings/<id>.json 不存在、不是合法 JSON 或不是 nf-recipe-recording/1",
+      "fix": "按 app/docs/CLI.md §10 与 nf-recipe-recording*/nf-recipe-recording-check schema 修正；失败不保存半成品；敏感值不写入任何文件"
+    },
+    {
+      "code": "NF-CWB-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台文档不合法/损坏（schema 或 digest 自洽失败）",
+      "fix": "按 app/schema/nf-combo-workbench.schema.json 与 app/docs/CLI.md §10 核对；从 revisions/ 或备份恢复；不得手改 digest"
+    },
+    {
+      "code": "NF-CWB-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "expected_revision 缺失或与当前 revision 不一致（并发写冲突，拒绝覆盖）",
+      "fix": "先 show 看当前 revision，合并修改后带 --expected-revision 重试"
+    },
+    {
+      "code": "NF-CWB-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台不存在（id 或数据根不符）",
+      "fix": "用 nf combine workbench list 查看已有 cwb_ id，检查 --root/NFSTUDIO_HOME"
+    },
+    {
+      "code": "NF-CWB-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "组合非法（state=blocked）或并集为空，不能物化/建单",
+      "fix": "按 result.gaps 的 kind/target/fix 逐条修复选择，重新 solve/save 使 legal=true"
+    },
+    {
+      "code": "NF-CWB-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台结果陈旧（源包/证书/引擎重算 digest 变化）",
+      "fix": "用 edit --expected-revision N --confirm 重新求解并保存新 revision 后再物化/建单"
+    },
+    {
+      "code": "NF-CWB-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "写操作缺显式确认/同意（--confirm 或 params._meta.consent=true + capability grant）",
+      "fix": "CLI 加 --confirm；MCP 带 params._meta.consent=true 且 NF_CAPABILITY_GRANT 授予对应 edit 能力"
+    },
+    {
+      "code": "NF-CWB-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "物化目标不可用（包名非法/已被占用/空组合/引擎拒绝）",
+      "fix": "换 --package-name 或修正选择；工作台不覆盖已有包，必要时先手工处理既有包"
+    },
+    {
+      "code": "NF-CWB-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "物化/登记失败并已按快照回滚（无半成品）",
+      "fix": "检查源包、registry、磁盘权限后重试；确认 community/<package> 未残留半包"
+    },
+    {
+      "code": "NF-CWB-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "建生产单失败（order store/核心/patch 校验失败），已回滚",
+      "fix": "检查 patch 字段/recipe 参数/order store 与 nf-app-core 二进制；成功前不会留下 order 文件"
+    },
+    {
+      "code": "NF-CWB-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台旧 revision 不存在或不可读",
+      "fix": "只有被新 revision 取代的旧 revision 才有快照；当前 revision 用 show 不带 --revision"
+    },
+    {
+      "code": "NF-CWB-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "工作台 id/selection/参数不合法（非 cwb_ id、未知字段、空 name、混合编辑参数、非法 patch 字段）",
+      "fix": "用合法 cwb_ id、packs/modules/assets 数组与规定的 CLI 参数"
+    },
+    {
+      "code": "NF-CWB-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台写锁被占用（并发写者）",
+      "fix": "等另一个写入者完成；确认是残留锁后删除 <root>/combos/workbenches/<id>.lock 再试"
+    },
+    {
+      "code": "NF-CC-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "相容性报告非法/损坏：schema 校验失败，或 report_digest/id/acks 与报告内容不一致（被改）",
+      "fix": "从工作台用 nf combine workbench compat-save 重新生成；不要手改报告或 digest"
+    },
+    {
+      "code": "NF-CC-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "相容性报告不存在",
+      "fix": "用 nf combine workbench compat-list 查已保存 id；先 compat-save <cwb_id> --confirm"
+    },
+    {
+      "code": "NF-CC-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "相容性报告已过期/绑定失效（stale）：绑定 revision/selection/combo digest 或源元数据与当前不一致",
+      "fix": "按当前 revision 重新 compat-save 并处理 findings/ack；旧报告保留但不可作通过凭据"
+    },
+    {
+      "code": "NF-CC-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "存在 hard 相容性冲突：禁止物化/建单（不写盘/不建单）；result 带 report_id/report_digest/findings[].fix",
+      "fix": "按 findings[].fix 改选择或补依赖后重新 solve/save 并 compat-save；hard 不可 ack"
+    },
+    {
+      "code": "NF-CC-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "存在未显式 ack 的 soft 告警：禁止物化/建单（不写盘/不建单）",
+      "fix": "逐条 nf combine workbench compat-ack <ccp_id> --finding <id> --by <who> --confirm；或改选择消除告警"
+    },
+    {
+      "code": "NF-CC-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "缺与当前工作台 revision 一致的 fresh 相容性报告，不能物化/建单",
+      "fix": "先 nf combine workbench compat-save <cwb_id> --confirm 生成并保存报告"
+    },
+    {
+      "code": "NF-CC-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "保存报告/记录 ack 是写操作，缺显式确认（--confirm / _meta.consent=true）",
+      "fix": "加 --confirm（CLI）或 params._meta.consent=true + capability grant（MCP）"
+    },
+    {
+      "code": "NF-CC-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "ack 目标非法：finding 不存在、不是 soft，或试图 ack hard（hard 永不可 ack）",
+      "fix": "只对 soft finding compat-ack；hard 按 findings[].fix 改选择后重算"
+    },
+    {
+      "code": "NF-CC-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "报告 id/op 参数不合法（需 ccp_<16hex> 等）",
+      "fix": "用 compat-list 查 id；按 nf-combo-compat/1 契约传参"
+    },
+    {
+      "code": "NF-CC-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "工作台已陈旧或报告生成失败：不能保存 fresh 相容性报告 / 报告生成失败不放行",
+      "fix": "先 edit/save 重新求解工作台；检查源包元数据后重试"
+    },
+    {
+      "code": "NF-CC-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告写锁被占用（并发 save/ack）",
+      "fix": "等另一个写者完成；确认是残留锁后删除 combos/compat_reports/<id>.lock"
+    },
+    {
+      "code": "NF-CC-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告写盘失败（权限/磁盘）",
+      "fix": "检查数据根权限与磁盘空间后重试；失败不应留下半截报告"
+    },
+    {
+      "code": "NF-LOCK-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行锁不满足 nf-run-lock/1 结构约束（缺字段/类型或取值非法）",
+      "fix": "按 app/schema/nf-run-lock.schema.json 修正 lock.json；不要手编缺 digest 的锁"
+    },
+    {
+      "code": "NF-LOCK-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "lock_digest 与规范化复算值不一致（锁正文被改过或摘要未重算）",
+      "fix": "重新生成锁（run-lock-build）或按复算命中的 canonical 摘要修复；不得忽略摘要不符"
+    },
+    {
+      "code": "NF-LOCK-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行锁未规范化：packages/capabilities.used/sources 未排序或存在重复/冲突项",
+      "fix": "交给 run-lock-build / apply-upgrades 重新规范化生成锁；不要手改顺序"
+    },
+    {
+      "code": "NF-LOCK-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "依赖冲突：同一 kind+id+version 出现不同 digest（同版本异内容）",
+      "fix": "确认哪一份内容是对的；旧锁不能被自动重解析到新内容，需显式换锁或修正来件"
+    },
+    {
+      "code": "NF-LOCK-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "依赖无法钉住：被选依赖缺 digest（或必需 id/version）",
+      "fix": "在 recipe/plan 中为该依赖补 version+digest 后重新 release/run；不要用 latest 冒充"
+    },
+    {
+      "code": "NF-LOCK-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "能力契约无法从当前 registry 复算（未知能力名或 registry 不合法）",
+      "fix": "只引用 app/capability-registry.json 在册的能力名；重新生成 registry 后重建锁"
+    },
+    {
+      "code": "NF-LOCK-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "能力注册表已变化：当前 registry_digest 与锁记录不符（旧锁仍可读，但不得冒充当前能力集合）",
+      "fix": "用当前 registry 重新生成新单的锁；旧单如需按旧能力重建，使用原复现包/原 registry，不静默替换"
+    },
+    {
+      "code": "NF-LOCK-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "能力契约条目 digest 与锁中 contract_digest 不符（能力契约被改）",
+      "fix": "核对 registry 条目；旧锁要原样重建需同一 registry，或显式换锁生成新锁记录"
+    },
+    {
+      "code": "NF-LOCK-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行锁的 order_ref 与当前生产单不符（order_id/revision/canonical_digest 不一致）",
+      "fix": "从该 order 当前 revision 重新生成锁；旧 revision 的锁只能配旧 revision 快照/run"
+    },
+    {
+      "code": "NF-LOCK-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "旧件缺失：catalog 中找不到锁要求的精确 kind+id+version（不静默换最新版）",
+      "fix": "按 missing[].fix 恢复锁要求的旧内容或把它放回 catalog；禁止 fallback 到 latest/近似版本"
+    },
+    {
+      "code": "NF-LOCK-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "同版本异内容冲突：catalog 对同一 kind+id+version 给出与锁不同的 digest（或目录内自相矛盾）",
+      "fix": "确认哪份内容正确；旧单不会被自动视为新 digest，需显式换锁或恢复旧内容"
+    },
+    {
+      "code": "NF-LOCK-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "旧内容文件缺失：catalog 的 path 指向的精确内容文件不在盘上",
+      "fix": "按 missing[].fix 把锁要求的旧内容文件放回 data root 对应 path；不要用新版文件冒充"
+    },
+    {
+      "code": "NF-LOCK-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "旧内容文件摘要与声明 digest 不符（内容被改/被替换）",
+      "fix": "恢复与 expected_digest 一致的原内容；不接受近似内容或最新版"
+    },
+    {
+      "code": "NF-LOCK-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "能力目录 catalog 不满足 nf-run-lock-catalog/1",
+      "fix": "按 schema 修正 catalog.json；每项必须有 kind/id/version/digest"
+    },
+    {
+      "code": "NF-LOCK-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行锁工具/schema_set 声明与当前不符（仅记录锁生成时的工具面）",
+      "fix": "用当前核心重新生成新单锁；旧锁按原复现包重建"
+    },
+    {
+      "code": "NF-LOCK-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行锁与声明不一致：锁中 packages 与 order/recipe/plan 当次声明不符",
+      "fix": "用与 order/recipe/plan 同源的选择重新生成锁，或走显式换锁记录"
+    },
+    {
+      "code": "NF-LOCK-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "换锁被拒绝：缺少显式 confirm=true（换锁必须人工显式确认）",
+      "fix": "确认 old→new diff 后带 --confirm 重试；不得自动换锁"
+    },
+    {
+      "code": "NF-LOCK-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "换锁被拒绝：reason 为空",
+      "fix": "填写非空 --reason 说明为什么换锁（写入 change 记录审计）"
+    },
+    {
+      "code": "NF-LOCK-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "换锁目标 new_lock 不合法（结构/摘要/规范化自检失败）",
+      "fix": "用 run-lock-build 或 run-lock-apply-upgrades 生成合法 new_lock 后再发起换锁"
+    },
+    {
+      "code": "NF-LOCK-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "换锁目标 order_ref 与当前生产单不一致",
+      "fix": "换锁只能针对当前 order id/revision/canonical_digest 生成的目标锁"
+    },
+    {
+      "code": "NF-LOCK-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "换锁目标与旧锁相同（new_lock_digest == old_lock_digest），没有变化",
+      "fix": "无需换锁；如要升级先让 catalog 出现新版本并生成不同锁"
+    },
+    {
+      "code": "NF-LOCK-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "找不到旧锁：该 order 尚无 run 锁或换锁记录可换",
+      "fix": "先对该单执行 order run 生成旧锁；旧锁是换锁 diff 的基准"
+    },
+    {
+      "code": "NF-LOCK-026",
+      "severity": "error",
+      "exit": 1,
+      "message": "换锁写盘失败或并发锁被占用（旧锁未被覆盖）",
+      "fix": "等另一个写者完成；确认残留锁后重试；失败不产生半截 change 记录"
+    },
+    {
+      "code": "NF-LOCK-027",
+      "severity": "error",
+      "exit": 1,
+      "message": "换锁 expected_lock_digest 不符：当前 head 已被其他显式换锁/run 改变",
+      "fix": "用 lock show 读当前 lock_digest 后重新确认 diff 再换锁"
+    },
+    {
+      "code": "NF-LOCK-028",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单状态不允许换锁（需 released 且 revision 与旧锁一致）",
+      "fix": "对 released 的当前 revision 换锁；要改单先 revise 并重新 run"
+    },
+    {
+      "code": "NF-DPW-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "草案记录不满足 nf-domain-pack-draft/1 / 不可读 / draft_digest 自洽失败",
+      "fix": "按 app/schema/nf-domain-pack-draft.schema.json 修正记录或用向导重新生成；不得手改 digest/state"
+    },
+    {
+      "code": "NF-DPW-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "草案不存在或 dpd_ id 不合法",
+      "fix": "用 nf domain-pack list 查看已有 dpd_ id，检查 --root / NFSTUDIO_HOME"
+    },
+    {
+      "code": "NF-DPW-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "草案参数不合法（缺必填/格式/计数范围）",
+      "fix": "按报错 path 修正 params：domain/category/pack_id/title/module_prefix/version/license/language + 计数"
+    },
+    {
+      "code": "NF-DPW-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "编号/命名空间冲突（pack/category/module/stem/pipeline/asset）",
+      "fix": "按 details.conflicts 的 owner/fix 换号；可用候选见 details.suggestions；冲突不可继续"
+    },
+    {
+      "code": "NF-DPW-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "草案 id 已存在且内容不同（确定性 id 冲突）",
+      "fix": "换参数或显式删除旧草案文件后重试；不覆盖既有草案"
+    },
+    {
+      "code": "NF-DPW-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "安装被拒：草案不是 fresh validated（draft/invalid/stale）",
+      "fix": "先 nf domain-pack validate <id> 到 state=validated；修改后旧校验失效须重验"
+    },
+    {
+      "code": "NF-DPW-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "安装需显式确认（缺 --confirm / MCP consent=true）",
+      "fix": "确认草案与校验结果后带 --confirm 重试；无确认零副作用"
+    },
+    {
+      "code": "NF-DPW-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "安装目标已被占用：同名包/同编号/目标目录已存在（不覆盖）",
+      "fix": "按 details.conflicts 换 pack_id/category；不覆盖任何已有 community 包或本地包"
+    },
+    {
+      "code": "NF-DPW-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "安装失败（通用；已回滚，无半成品）",
+      "fix": "检查数据根写权限/磁盘后重试；catalog 与既有包保持原状"
+    },
+    {
+      "code": "NF-DPW-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "校验未通过（state=invalid）：issues 每条有 path/fix",
+      "fix": "按 issues[].path + fix 修正对应文件/参数后重新 validate；未通过不能安装"
+    },
+    {
+      "code": "NF-DPW-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "从现有包复制失败：源包缺件/旧 id 无法完整重写/残留旧 id/新 id 含旧前缀",
+      "fix": "按 details.issues 修复或换源包/换新 category；不近似复制；源包只读不改"
+    },
+    {
+      "code": "NF-DPW-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "草案编辑失败（参数不可重生成/文件不存在/缺少新内容）",
+      "fix": "模板草案可改参数重新渲染；任何草案可改既有生成文件内容（--file + --content/--from-file）"
+    },
+    {
+      "code": "NF-DPW-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "校验器不可用或抛异常（fail-closed，不放行）",
+      "fix": "确认 core.schema_lint/pipelinerun/conformance_scan/protocol_wizard/combo_workbench 与 protocol 文件在场后重试"
+    },
+    {
+      "code": "NF-DPW-014",
+      "severity": "error",
+      "exit": 4,
+      "message": "模板不可用 / 模板版本与渲染器不匹配",
+      "fix": "检查内置模板 domain-pack-basic@1.0.0 的 digest 与占位符；模板变更需升 version"
+    },
+    {
+      "code": "NF-DPW-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "草案文件结构/路径/一致性问题（越界路径、缺 digest、allocation 不一致、README 双源）",
+      "fix": "按 issues[].path + fix 修正；路径须相对 POSIX 且不含 ..；文件 digest 由 content 重算"
+    },
+    {
+      "code": "NF-DPW-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "本地安装 catalog/记录读写失败（已回滚）",
+      "fix": "检查 domain_packs 写权限/磁盘；catalog.json 损坏时从备份恢复，不覆盖损坏清单"
+    },
+    {
+      "code": "NF-DPW-017",
+      "severity": "error",
+      "exit": 2,
+      "message": "未知 domain-pack op 或请求体不是 JSON object",
+      "fix": "只用 domain-pack-templates/list/show/check/new/copy/edit/validate/install 与 {root?,repo?,...} 请求体"
+    },
+    {
+      "code": "NF-DPW-018",
+      "severity": "warn",
+      "exit": 0,
+      "message": "本地仓库视图（domain_packs/local_repo）构建失败；安装本身成功",
+      "fix": "检查数据根权限后运行 nf domain-pack repo --write 重建视图；安装事实以 catalog 为准"
+    },
+    {
+      "code": "NF-DPW-019",
+      "severity": "error",
+      "exit": 1,
+      "message": "源包在复制过程中被修改（复制只读纪律被破坏）",
+      "fix": "检查并发写者/权限后重试；复制前后 tree digest 必须一致"
+    },
+    {
+      "code": "NF-DPW-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "草案缺必需文件类别（protocol/module/pipeline/asset/sample/readme）或空壳文件",
+      "fix": "补齐六类真实内容后重新 validate；缺类/空壳不允许安装"
+    },
+    {
+      "code": "NF-DPW-021",
+      "severity": "error",
+      "exit": 1,
+      "message": "V6-14 组合工作台投影不合法（pack_combo.combine gaps 非空）",
+      "fix": "按 issues[].fix（gap.fix）修正模块契约/依赖/事件/资产后重验"
+    },
+    {
+      "code": "NF-DPW-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "能力面上未授权或未确认（MCP 写 op 需 consent=true + capability grant）",
+      "fix": "设置 NF_CAPABILITY_GRANT 指向 nf-capability-grant/1 并带 params._meta.consent=true；读 op 走 nf_op"
+    },
+    {
+      "code": "NF-DPW-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "已安装草案不可再改（只读安装快照）",
+      "fix": "新建草案/新版本；本向导不提供已安装草案回写"
+    },
+    {
+      "code": "NF-REF-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "引用影响面请求非法（root/target/字段类型不合法）",
+      "fix": "传 root 与 target{kind,id?/digest?,version?,scope?}；kind 取受支持列表"
+    },
+    {
+      "code": "NF-REF-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "nf-reference-impact/1 报告或位置结构未过 schema 自检",
+      "fix": "修核心生成逻辑；按 schema 补齐字段，不得返回未校验对象"
+    },
+    {
+      "code": "NF-REF-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "target 无法唯一确定（constraint 作用域缺失且有多个同名 acceptance，或目标类型不受支持）",
+      "fix": "补 target.scope（spec id）或改用明确的 target.kind/id/digest"
+    },
+    {
+      "code": "NF-REF-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "已保存的引用影响面报告不存在或不可读",
+      "fix": "确认 report_id 与 root/reference-reports/<id>.json；先运行 nf refs who-uses --save 再 verify"
+    },
+    {
+      "code": "NF-REF-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "已保存报告摘要复算不符（被手改/损坏）",
+      "fix": "不信任该报告；重新构建并保存；不要用篡改报告判断无影响"
+    },
+    {
+      "code": "NF-REF-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存报告缺显式 confirm（写盘需确认）",
+      "fix": "加 confirm=true（CLI --confirm）；按 root 相对路径写 reference-reports/<report_id>.json"
+    },
+    {
+      "code": "NF-REF-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "数据根不存在或不可读（无法扫描覆盖范围）",
+      "fix": "传已存在的 --root 数据根；不要把扫描失败当作 0 影响"
+    },
+    {
+      "code": "NF-REF-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存路径已存在不同内容（拒绝覆盖）或已保存文件损坏",
+      "fix": "换一个 out_path 或先确认旧文件；引用影响面报告不可被静默覆盖"
+    },
+    {
+      "code": "NF-REF-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "并发保存冲突：同一 report 正在写入（锁已存在）",
+      "fix": "等另一写者完成或确认残留锁后重试；查询本身只读不受影响"
+    },
+    {
+      "code": "NF-REF-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存报告写盘失败（临时文件/重命名失败，已清理本次临时产物）",
+      "fix": "检查目录权限/磁盘后重试；不留半成品报告"
+    },
+    {
+      "code": "NF-REF-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "out_path 越界（必须是 root 内相对路径，禁止绝对路径/..）",
+      "fix": "用 root 内相对路径（如 reference-reports/ref_xxx.json）"
+    },
+    {
+      "code": "NF-REF-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "位置 locator 不可解析（地址/路径/JSON Pointer 无效或不存在）",
+      "fix": "按报告里的 address+locator 或 path:<相对文件>#/<pointer> 重试；读 issues[].fix"
+    },
+    {
+      "code": "NF-REF-013",
+      "severity": "warn",
+      "exit": 0,
+      "message": "已保存的引用影响面报告已过期（index_digest 与当前数据根不一致，stale）",
+      "fix": "重新运行 nf refs who-uses 并保存；不要用旧报告判断当前无影响（verify 的 current 字段是当前重算结果）"
+    },
+    {
+      "code": "NF-PKG-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "离线包源请求非法（缺字段/类型错/不支持的源）",
+      "fix": "按 CLI.md §16 传参；source 只收本地 folder/zip 或 installed[:<root>]；不允许 URL"
+    },
+    {
+      "code": "NF-PKG-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "离线包清单/对象未过 schema 自检或结构非法",
+      "fix": "修正 nf-package.json（app/schema/nf-package-manifest.schema.json）后重新签名"
+    },
+    {
+      "code": "NF-PKG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "本地源或数据根不存在/不可读/不是受支持的 folder 或 zip",
+      "fix": "检查本地路径（不要 URL）；folder 内放 nf-package.json；zip 用 .zip 或 ZIP 头"
+    },
+    {
+      "code": "NF-PKG-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "源/包路径不安全（绝对路径、..、反斜杠、符号链接、zip 逃逸/炸弹/重名）",
+      "fix": "拒绝该源；去掉越界 entry/链接/重名后重试；不要解压到仓库"
+    },
+    {
+      "code": "NF-PKG-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "包文件与清单不一致（缺件/多件/摘要或大小不符/tree_digest 不符）",
+      "fix": "补齐缺件或重新生成清单并重签；不要手改包内文件"
+    },
+    {
+      "code": "NF-PKG-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "签名未验证（缺签/未知根/无效/已吊销/信任根不符），拒绝安装或升级",
+      "fix": "用受信任密钥重签清单并提供正确 --trust-root；坏签/吊销/未知根不可安装"
+    },
+    {
+      "code": "NF-PKG-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "同版本异内容：id@version 已登记不同 digest",
+      "fix": "不要覆盖同版本；发布更高 version 与 release_version 后重新签名"
+    },
+    {
+      "code": "NF-PKG-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "回滚/降级被拒（release_version 或版本更低 / 同 release_version 不同内容）",
+      "fix": "显式使用更高版本；本工具不默认降级/回滚"
+    },
+    {
+      "code": "NF-PKG-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "缺少依赖（requires 未满足）",
+      "fix": "先安装/升级依赖到要求版本后再重试；见错误信息里的 missing 列表"
+    },
+    {
+      "code": "NF-PKG-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作缺显式 confirm",
+      "fix": "确认后带 --confirm（CLI）或 params._meta.consent=true（MCP）；无确认零副作用"
+    },
+    {
+      "code": "NF-PKG-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "安装/升级写盘失败（已回滚，无半成品）",
+      "fix": "检查数据根权限/磁盘/store 冲突后重试；旧安装状态保持"
+    },
+    {
+      "code": "NF-PKG-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "已安装包/版本不存在（或已卸载）",
+      "fix": "用 nf package installed 查看已装版本；安装用 nf package install"
+    },
+    {
+      "code": "NF-PKG-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "卸载被依赖者阻止",
+      "fix": "先升级/卸载依赖者，或显式 --ack-dependents（只删本包，不动依赖者）"
+    },
+    {
+      "code": "NF-PKG-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "卸载写盘失败（已回滚，保持旧状态）",
+      "fix": "检查数据根权限/磁盘后重试；记录与 store 不变"
+    },
+    {
+      "code": "NF-PKG-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "已装内容/安装记录复核失败（缺件、摘要不符、记录被改或损坏）",
+      "fix": "重新安装该包；不要手改 packages/store 或安装记录；检查权限"
+    },
+    {
+      "code": "NF-PKG-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "并发安装库操作锁被占用",
+      "fix": "等待其它 nf package 写操作结束再重试；崩溃残留的 packages/.lock 可人工确认后删除"
+    },
+    {
+      "code": "NF-PKG-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "升级/安装目标非法（非更高版本、无可用升级、已装同包须显式 upgrade、installed 源只读）",
+      "fix": "按提示用 nf package upgrade <id> --source <本地源> --version <更高版本> --confirm"
+    },
+    {
+      "code": "NF-PKG-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "信任根文件非法/不可读（未过 nf-trust-root/1）",
+      "fix": "提供合法 nf-trust-root/1 JSON（trust-root-add 生成）；路径存在且可读"
+    },
+    {
+      "code": "NF-PKG-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "源内找不到指定包/版本（或源内没有 nf-package.json）",
+      "fix": "检查源内 nf-package.json 的 id/version 与 --version；folder/zip 只读"
+    },
+    {
+      "code": "NF-PKG-020",
+      "severity": "warn",
+      "exit": 0,
+      "message": "离线包源提示（派生视图未构建/依赖提示/信任根未提供等，不阻断主操作）",
+      "fix": "读 warnings[] 的 message/fix；主操作结果以 record/audit 为准"
+    },
+    {
+      "code": "NF-OBJ-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象类型定义结构不合法（schema/id/title/fields/未知键/类型不对）",
+      "fix": "按 app/schema/nf-object-type.schema.json 补正；具体 path 见 issues"
+    },
+    {
+      "code": "NF-OBJ-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象类型 id 不合法（须 ^[a-z][a-z0-9_]{1,47}$）",
+      "fix": "改 id 为小写字母开头、仅小写字母数字下划线、长度 2..48"
+    },
+    {
+      "code": "NF-OBJ-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段名不合法或重复（须唯一、^[a-z][a-z0-9_]{0,47}$）",
+      "fix": "改字段 name 或去重；字段名就是实例 fields 的 JSON key"
+    },
+    {
+      "code": "NF-OBJ-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段 type 不在支持集（string/number/integer/boolean/enum/ref）",
+      "fix": "改成支持的类型；array/object/date 暂不支持（方案 §8 待定）"
+    },
+    {
+      "code": "NF-OBJ-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段属性类型不合法（required 须 bool、label 须非空字符串、description 须字符串）",
+      "fix": "按字段声明修正属性类型"
+    },
+    {
+      "code": "NF-OBJ-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段 default 不满足该字段自身的类型/枚举/约束",
+      "fix": "改 default 使其通过字段 schema（或删掉 default）；default 不允许 null"
+    },
+    {
+      "code": "NF-OBJ-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "enum 字段的 enum 必须是非空、去重、非空字符串数组",
+      "fix": "给 enum 字段非空字符串选项（去重）"
+    },
+    {
+      "code": "NF-OBJ-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "ref 字段声明非法（ref.kind 不合法/ref 只用于 type=ref/ref.type 只允许 object 或 any）",
+      "fix": "ref.kind 取 object/order/document/module/asset/any；ref.type 填对象类型 id"
+    },
+    {
+      "code": "NF-OBJ-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段约束与 type 不匹配或非法（min_length/max_length/pattern 只用于 string，minimum/maximum 只用于 number/integer，min>max，pattern 编译失败）",
+      "fix": "删掉不符 type 的约束或改成合法值；约束必须与 type 一致"
+    },
+    {
+      "code": "NF-OBJ-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "type_digest 与内容重算不一致或格式非 64 位小写 hex",
+      "fix": "删掉 type_digest 让核心重算，或改成重算值"
+    },
+    {
+      "code": "NF-OBJ-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "类型版本不合法或冲突（非 x.y.z / 同 version 异 digest / 新版本不高于已注册版本）",
+      "fix": "改类型请把 version 升为更高的 x.y.z；同 version 只能同内容"
+    },
+    {
+      "code": "NF-OBJ-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象类型未找到（id/version 不在本地库、已装域包或已装离线包）",
+      "fix": "先 nf object-type list 看可用 id/version，再 object-type register 或指定 version"
+    },
+    {
+      "code": "NF-OBJ-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "类型 source 缺失或非法（kind/id/path/digest）",
+      "fix": "source.kind 取 local/domain-pack/offline-package/imported，digest 64hex；本地注册可省略由核心填 local"
+    },
+    {
+      "code": "NF-OBJ-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象实例结构不合法（schema/id/type/type_version/type_digest/fields/defaulted/derived_from/instance_digest 缺失或类型不对）",
+      "fix": "按 app/schema/nf-object-instance.schema.json 补正"
+    },
+    {
+      "code": "NF-OBJ-021",
+      "severity": "error",
+      "exit": 1,
+      "message": "缺少必填字段",
+      "fix": "补必填字段（见 path）；或给类型字段声明合法 default"
+    },
+    {
+      "code": "NF-OBJ-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段值类型不符（不做隐式转换）",
+      "fix": "按字段类型给值（number 不给字符串 \"5\"；integer 不给小数）"
+    },
+    {
+      "code": "NF-OBJ-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段值不在 enum 允许选项内",
+      "fix": "从字段 enum 选项里选（与编译出的 JSON Schema enum 一致）"
+    },
+    {
+      "code": "NF-OBJ-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段值违反约束（minimum/maximum/min_length/max_length/pattern）",
+      "fix": "按字段约束改值（见 path 与 message）"
+    },
+    {
+      "code": "NF-OBJ-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例含未知字段（additionalProperties=false，默认拒绝未知）",
+      "fix": "删除未知字段，或在类型定义里声明该字段"
+    },
+    {
+      "code": "NF-OBJ-026",
+      "severity": "error",
+      "exit": 1,
+      "message": "字段值为 null（字段不允许 null）",
+      "fix": "省略该字段（走 default/required 规则）或给非 null 值"
+    },
+    {
+      "code": "NF-OBJ-027",
+      "severity": "error",
+      "exit": 1,
+      "message": "ref 字段值不是合法 nf:// 地址或地址 kind 与 ref.kind 不匹配",
+      "fix": "写成 nf://<kind>/<id>（如 nf://object/obj_x）；kind 须等于 ref.kind 或 ref.kind=any"
+    },
+    {
+      "code": "NF-OBJ-028",
+      "severity": "error",
+      "exit": 1,
+      "message": "ref 无法解析（目标不存在/dangling，或未提供 root 且未显式 defer_refs）",
+      "fix": "创建被引用对象后重存；删引用；或显式 defer_refs=true（保存时需显式）"
+    },
+    {
+      "code": "NF-OBJ-029",
+      "severity": "error",
+      "exit": 1,
+      "message": "ref 目标不匹配（ref.type 指定对象类型、版本 pin 或 scope 不符/forbidden）",
+      "fix": "指向 ref.type 的对象、匹配 pin/scope，或调整 ref 声明"
+    },
+    {
+      "code": "NF-OBJ-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象实例 id 不合法（须 ^obj_[a-z0-9_]{3,64}$）或含路径不安全字符",
+      "fix": "给合法 id；不传 id 时核心自动生成 obj_<16hex>"
+    },
+    {
+      "code": "NF-OBJ-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例类型版本不匹配（type_version/type_digest 与所选类型不一致，或未显式 upgrade）",
+      "fix": "按旧版本打开/重验；要切到新版本须显式 upgrade=true 且新版本已注册"
+    },
+    {
+      "code": "NF-OBJ-032",
+      "severity": "error",
+      "exit": 1,
+      "message": "instance_digest 与内容重算不一致，或并发编辑冲突（if_match_digest 不符）",
+      "fix": "重读实例后再改；不要手改 instance_digest；并发时重取最新 instance_digest"
+    },
+    {
+      "code": "NF-OBJ-033",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象实例未找到（id 不存在）",
+      "fix": "nf object list 看可用实例 id，或先用 nf object save 保存"
+    },
+    {
+      "code": "NF-OBJ-034",
+      "severity": "error",
+      "exit": 1,
+      "message": "对象实例已存在（同 id 不同内容）或自动 id 冲突",
+      "fix": "编辑已有实例请用同一 id；新实例给唯一 id 或 seed"
+    },
+    {
+      "code": "NF-OBJ-035",
+      "severity": "error",
+      "exit": 1,
+      "message": "导出失败：实例/类型未通过对应 schema 校验，或类型/版本缺失",
+      "fix": "先 nf object revalidate / nf object validate 修 issues 再导出；不要导出坏实例"
+    },
+    {
+      "code": "NF-OBJ-036",
+      "severity": "error",
+      "exit": 2,
+      "message": "写操作需显式确认（--confirm / MCP consent=true）；无确认零副作用",
+      "fix": "CLI 加 --confirm；MCP 用 params._meta.consent=true 且 capability edit 已授权"
+    },
+    {
+      "code": "NF-OBJ-037",
+      "severity": "error",
+      "exit": 2,
+      "message": "数据根不存在或不是目录",
+      "fix": "创建数据根或传正确的 --root（NF Studio 数据根）"
+    },
+    {
+      "code": "NF-OBJ-038",
+      "severity": "error",
+      "exit": 2,
+      "message": "搜索查询不合法（query 必须非空字符串）或 type_id/field 过滤不合法",
+      "fix": "给非空 --query；可选 --type 与 --field（字段名）"
+    },
+    {
+      "code": "NF-OBJ-039",
+      "severity": "error",
+      "exit": 3,
+      "message": "写入/导出失败（out 路径逃逸/绝对路径/含 .. 或盘符/写盘失败）",
+      "fix": "out 用数据根内相对路径（.json 结尾，不含 ..、盘符、反斜杠）；检查目录可写"
+    },
+    {
+      "code": "NF-OBJ-040",
+      "severity": "error",
+      "exit": 1,
+      "message": "读取到的存储文件损坏或形状不符（坏文件被列入 invalid，不静默跳过）",
+      "fix": "删掉/修正损坏的 object-types 或 object-instances JSON 后重试"
+    },
+    {
+      "code": "NF-DS-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "请求字段类型非法或对象结构不合法",
+      "fix": "按 nf-dataset-* schema 修正请求/对象（见 app/docs/CONTRACT.md V6-22）"
+    },
+    {
+      "code": "NF-DS-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "内部结果未过 nf-dataset-* schema 自检",
+      "fix": "报告缺陷；核对输入对象形状（不要只手改 digest）"
+    },
+    {
+      "code": "NF-DS-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "数据根/数据槽位文件损坏或前后不一致",
+      "fix": "检查 datasets/dataset-slots 等 JSON；坏文件移出并重新导入"
+    },
+    {
+      "code": "NF-DS-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "契约 id/槽位 id/绑定 id 非法",
+      "fix": "id 须匹配 schema 的 ^[a-z][a-z0-9_-]{0,63}$，且非空"
+    },
+    {
+      "code": "NF-DS-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "契约 contract_digest 复算不符",
+      "fix": "不要手改 contract_digest；删掉它让校验器重算"
+    },
+    {
+      "code": "NF-DS-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "契约不存在",
+      "fix": "先 nf dataset contract save/list 确认契约 id@version"
+    },
+    {
+      "code": "NF-DS-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "同 id@version 已存在但 digest 不同",
+      "fix": "改契约请升 version（新增/删除列、改类型/约束）"
+    },
+    {
+      "code": "NF-DS-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "新契约版本必须高于已有最高版本",
+      "fix": "把 version 调高为严格更大的 semver"
+    },
+    {
+      "code": "NF-DS-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "数据集不存在",
+      "fix": "nf dataset list 确认 id；或重新 import"
+    },
+    {
+      "code": "NF-DS-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据集摘要/行摘要/结构复算不符（可能被篡改）",
+      "fix": "不要手改落盘 dataset；从源 CSV/JSON 重新导入"
+    },
+    {
+      "code": "NF-DS-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "源文件已变，source_digest 不符（stale）",
+      "fix": "重新导入源文件；旧 dataset 保留，不当作同一份数据"
+    },
+    {
+      "code": "NF-DS-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "写操作缺显式确认（--confirm / MCP consent=true）",
+      "fix": "加 --confirm；MCP 加 params._meta.consent=true 并具备 capability edit 授权"
+    },
+    {
+      "code": "NF-DS-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "路径越界/非法（禁止 .. 与绝对越界）",
+      "fix": "使用数据根内相对路径，不带 ..，不写数据根之外"
+    },
+    {
+      "code": "NF-DS-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "源数据超过大小/行数/列数上限",
+      "fix": "拆分大文件；上限 32MiB / 200000 行 / 512 列"
+    },
+    {
+      "code": "NF-DS-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "源解析失败（CSV 引号/列数不齐、JSON 结构不支持等）",
+      "fix": "按报错 path/行号修正源文本；CSV 首行为表头，JSON 用 array<object> 或 {columns,rows}"
+    },
+    {
+      "code": "NF-DS-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据槽位不存在/损坏/契约不符",
+      "fix": "先用 nf dataset slot save 声明槽位并指向已注册契约"
+    },
+    {
+      "code": "NF-DS-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "换数据契约不同/异 schema，拒绝替换",
+      "fix": "用同 contract_id/contract_version/contract_digest 的数据集；要改 schema 请升契约版本并重新绑定"
+    },
+    {
+      "code": "NF-DS-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定不存在/结构非法",
+      "fix": "用 nf dataset bind list/show 确认绑定 id；按 nf-dataset-binding/1 修正"
+    },
+    {
+      "code": "NF-DS-019",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定列/行/角色/模板校验失败",
+      "fix": "按 issues 的 path/column/row 修正绑定；列名必须存在于契约"
+    },
+    {
+      "code": "NF-DS-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "新数据集上绑定解析失败，拒绝换数据/重装配",
+      "fix": "修正绑定行键/范围/角色，或补齐新数据中缺失的行键"
+    },
+    {
+      "code": "NF-DS-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "已有对象内容不同，拒绝覆盖",
+      "fix": "改用新 id/新输出路径；不要覆盖已有数据/契约/绑定/产物"
+    },
+    {
+      "code": "NF-DS-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败或并发占用",
+      "fix": "检查数据根权限与磁盘空间后重试；失败零副作用"
+    },
+    {
+      "code": "NF-DS-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据集校验未通过（verify verdict=failed/stale）",
+      "fix": "按 issues 修复/重新导入；旧 dataset 不当同数据"
+    },
+    {
+      "code": "NF-DS-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "order input(kind=dataset) 解析失败（缺 dataset/摘要不符/契约不合法）",
+      "fix": "导入并绑定数据集，使 order.inputs[i].digest == dataset.dataset_digest"
+    },
+    {
+      "code": "NF-DS-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "契约 id 未登记/槽位与已有契约冲突",
+      "fix": "先注册契约；同一槽位只能指向同一契约摘要"
+    },
+    {
+      "code": "NF-DS-026",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据集为空（0 行）",
+      "fix": "源数据至少 1 行数据记录"
+    },
+    {
+      "code": "NF-DS-027",
+      "severity": "error",
+      "exit": 1,
+      "message": "清单/目录中的文件损坏（部分不可读）",
+      "fix": "看 invalid[] 的 path/code 修复或移出坏文件"
+    },
+    {
+      "code": "NF-DS-028",
+      "severity": "error",
+      "exit": 1,
+      "message": "模板/占位符/正则表达式非法",
+      "fix": "模板只支持 {列名} 占位符，不得写脚本/表达式；正则要能编译"
+    },
+    {
+      "code": "NF-DS-029",
+      "severity": "error",
+      "exit": 2,
+      "message": "参数缺失或不受支持（format/mode 等）",
+      "fix": "核对 CLI --help 与 CONTRACT.md V6-22 的字段"
+    },
+    {
+      "code": "NF-DS-101",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据缺少契约要求的列",
+      "fix": "补齐缺失列（空值可留空）或升契约版本删除该列"
+    },
+    {
+      "code": "NF-DS-102",
+      "severity": "error",
+      "exit": 1,
+      "message": "未知列/未知字段",
+      "fix": "删除多余列/字段，或把它们加入契约（升版本）"
+    },
+    {
+      "code": "NF-DS-103",
+      "severity": "error",
+      "exit": 1,
+      "message": "重复列（表头列名必须唯一）",
+      "fix": "重命名重复列，使每个列名唯一"
+    },
+    {
+      "code": "NF-DS-104",
+      "severity": "error",
+      "exit": 1,
+      "message": "必填值为空/缺失",
+      "fix": "补齐该列的值；可选列可留空并保持 required=false"
+    },
+    {
+      "code": "NF-DS-105",
+      "severity": "error",
+      "exit": 1,
+      "message": "类型不符（不做隐式转换）",
+      "fix": "按契约列类型填写；CSV 中 integer/number/boolean/date 严格格式，不自动转换"
+    },
+    {
+      "code": "NF-DS-106",
+      "severity": "error",
+      "exit": 1,
+      "message": "取值不在 enum 允许集合内",
+      "fix": "改用契约 enum 列出的值"
+    },
+    {
+      "code": "NF-DS-107",
+      "severity": "error",
+      "exit": 1,
+      "message": "数值超出 minimum/maximum",
+      "fix": "调整数值到允许范围内"
+    },
+    {
+      "code": "NF-DS-108",
+      "severity": "error",
+      "exit": 1,
+      "message": "字符串长度超出 min_length/max_length",
+      "fix": "调整字符串长度到允许范围内"
+    },
+    {
+      "code": "NF-DS-109",
+      "severity": "error",
+      "exit": 1,
+      "message": "字符串不匹配 pattern",
+      "fix": "按列的正则约束填写"
+    },
+    {
+      "code": "NF-DS-110",
+      "severity": "error",
+      "exit": 1,
+      "message": "unique 列出现重复值",
+      "fix": "去除重复值，或升契约版本关闭该列 unique"
+    },
+    {
+      "code": "NF-DS-111",
+      "severity": "error",
+      "exit": 1,
+      "message": "主键缺失或重复",
+      "fix": "primary_key 列不得为空且元组唯一；给重复行新主键或删除重复"
+    },
+    {
+      "code": "NF-DS-112",
+      "severity": "error",
+      "exit": 1,
+      "message": "CSV 语法错误（未闭合引号/列数不齐/空表头）",
+      "fix": "修正 CSV 引号/转义/行；每行列数与表头一致"
+    },
+    {
+      "code": "NF-DS-113",
+      "severity": "error",
+      "exit": 1,
+      "message": "JSON 结构不支持或不可解析",
+      "fix": "JSON 须为 array<object> 或 {columns?,rows:[object]}"
+    },
+    {
+      "code": "NF-DS-114",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定引用的列不存在或不在 scope.columns",
+      "fix": "改为契约中的列名，并加入 scope.columns"
+    },
+    {
+      "code": "NF-DS-115",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定的行不存在（主键/摘要/范围/下标）",
+      "fix": "检查行键/范围/行摘要是否存在于数据集"
+    },
+    {
+      "code": "NF-DS-116",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定角色类型不匹配（如 chart y 非数值）",
+      "fix": "chart 的 x/series/label 用 string/date/enum，y 用 integer/number"
+    },
+    {
+      "code": "NF-DS-117",
+      "severity": "error",
+      "exit": 1,
+      "message": "正文模板占位符非法或引用未选列",
+      "fix": "只用 {列名} 占位符，且占位列要在 scope.columns 中"
+    },
+    {
+      "code": "NF-DS-118",
+      "severity": "error",
+      "exit": 1,
+      "message": "绑定 target 非法（kind/ref）",
+      "fix": "target.kind∈text|table|chart，ref 非空（如 body:paragraph.2/table:1/chart:1）"
+    },
+    {
+      "code": "NF-DS-119",
+      "severity": "error",
+      "exit": 1,
+      "message": "契约列定义/约束/主键非法",
+      "fix": "检查 columns 的 name/type/约束与 primary_key 引用列"
+    },
+    {
+      "code": "NF-DS-120",
+      "severity": "error",
+      "exit": 1,
+      "message": "换数据 schema 不一致的列（缺列/多列/类型变）",
+      "fix": "使用同 schema 数据；要改 schema 请升契约并重建绑定"
+    },
+    {
+      "code": "NF-DS-121",
+      "severity": "warn",
+      "exit": 0,
+      "message": "公式风险告警（单元格以 =/+/-/@ 开头，仅按文本处理，不执行）",
+      "fix": "如需计算请在外部完成；本插件不执行 CSV 公式/脚本"
+    },
+    {
+      "code": "NF-LOCK-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "datasets[] 项缺少 id/slot/dataset_digest/schema_digest/rows_digest（64hex）",
+      "fix": "从 nf dataset show/list 取 nf-dataset/1（含摘要字段）再放进 datasets[]；不要手编摘要"
+    },
+    {
+      "code": "NF-CALC-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "公式结构不合法/未知 op/未知字段（受限 AST schema 拒绝）",
+      "fix": "按 nf-computed-number/1 formula AST 修正：op∈sum|count|avg|min|max|ratio|percent|round|growth|yoy；不写 eval/script 字段"
+    },
+    {
+      "code": "NF-CALC-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "公式引用了契约中不存在的列",
+      "fix": "改 column/time_column/where 键为契约中存在的列名（nf dataset contract show 可查）"
+    },
+    {
+      "code": "NF-CALC-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "数值聚合（sum/avg/min/max）引用了非 integer/number 列",
+      "fix": "改用 integer 或 number 类型的数值列；count/where 可用任意类型列"
+    },
+    {
+      "code": "NF-CALC-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "where 过滤非法（未知列/字面量类型与列类型不符/过度复杂）",
+      "fix": "where 只写 列名: 静态字面量（string/enum/date→字符串，boolean→布尔，integer/number→整数，null 匹配空值）；列须存在于契约"
+    },
+    {
+      "code": "NF-CALC-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "聚合为空集或所选列全为 null（不造假 0）",
+      "fix": "调整 where/期间/offset 或补数据；sum/avg/min/max 对空集与全 null 拒绝求值；count 的空集=0"
+    },
+    {
+      "code": "NF-CALC-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "除数为 0（ratio/growth/yoy 的分母或上期为 0）",
+      "fix": "修公式分母/换指标；或检查数据中分母是否全为 0（不静默输出 0）"
+    },
+    {
+      "code": "NF-CALC-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "yoy 时间列/粒度/offset/期间错误（非 date 列、缺上期、重复期间、offset 越界）",
+      "fix": "time_column 用 date 列；grain∈month|quarter|year；offset≥1；补上期数据或调整 grain/offset；需要每期唯一行时设 require_unique_period=true"
+    },
+    {
+      "code": "NF-CALC-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "精度/格式规则非法（decimals/scale/rounding/grouping 不在允许范围）",
+      "fix": "decimals∈0..12；scale∈decimal|percent；rounding∈half_up|half_even|half_down|truncate；grouping 为布尔"
+    },
+    {
+      "code": "NF-CALC-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "数据集不可用/未通过 verify/节点已过期（stale）",
+      "fix": "先 nf dataset verify 确认数据集；换数据后重装配或重新保存节点（nf number save/eval --dataset-id 新数据集）"
+    },
+    {
+      "code": "NF-CALC-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "公式超过复杂度/嵌套上限（深度>12 或节点数>64）",
+      "fix": "拆分公式/减少 round 嵌套层级；v1 只支持受限浅层 AST"
+    },
+    {
+      "code": "NF-CALC-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "写入可复算数字/渲染导出缺显式确认（--confirm / MCP consent=true）",
+      "fix": "加 --confirm；MCP 加 params._meta.consent=true 并具备 capability edit 授权"
+    },
+    {
+      "code": "NF-CALC-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "可复算数字节点/回溯快照不存在或损坏",
+      "fix": "用 nf number list 查 id；先 nf number save 生成节点；检查 computed-numbers/<id>.json 与 computed-number-traces/ 是否被改"
+    },
+    {
+      "code": "NF-CALC-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "数值超出精度/位数上限（decimal 溢出）",
+      "fix": "缩小数值规模/降低位数；v1 数值系数上限 400 位、小数位上限 60"
+    },
+    {
+      "code": "NF-CALC-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "渲染模板非法（未闭合/非法占位符，或渲染失败）",
+      "fix": "只写 {{num:<num_id>}} 占位符；每个占位符必须闭合且引用已保存的数字节点"
+    },
+    {
+      "code": "NF-CALC-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "percent op 与 precision.scale=percent 冲突（会双重缩放）",
+      "fix": "percent op 配 precision.scale=decimal；或改用 ratio + precision.scale=percent"
+    },
+    {
+      "code": "NF-CALC-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "节点引用的契约与目标数据集契约不一致（不跨契约复用结果）",
+      "fix": "用同 contract_digest 数据集或重新保存节点；不要用旧契约的公式结果解释新契约数据"
+    },
+    {
+      "code": "NF-STALE-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "请求/参数不合法（root/outputs/id 等）",
+      "fix": "按 app/docs/CLI.md §20 与 nf-data-stale/1 schema 修正请求（outputs 为数据根内的 manifest 路径或目录）"
+    },
+    {
+      "code": "NF-STALE-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "内部结果未过 schema 自检",
+      "fix": "核心缺陷：修正 core 产出使报告/预检/操作记录满足 nf-data-stale* schema；不把自检失败当成功"
+    },
+    {
+      "code": "NF-STALE-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "写操作缺显式确认",
+      "fix": "CLI 加 --confirm；MCP 传 params._meta.consent=true 且需 capability edit grant；未确认零写入"
+    },
+    {
+      "code": "NF-STALE-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "已保存报告 report_digest 复算不符或被改；或 expect_report_digest 已过期",
+      "fix": "用 nf stale check 重新取当前报告；不接受被改报告/过期期望摘要作为凭据"
+    },
+    {
+      "code": "NF-STALE-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "重算失败：保持 stale/blocked，无半写",
+      "fix": "按 failed[].code/path/fix 修复数据/公式/绑定后重跑 nf stale recompute --confirm；旧值和旧报告保留"
+    },
+    {
+      "code": "NF-STALE-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "ignore 缺 by（谁）而未接受显式忽略",
+      "fix": "nf stale ignore --by <who> [--note TEXT] --confirm；ignore 只记录 ack，仍 stale 且不解除交付阻断"
+    },
+    {
+      "code": "NF-STALE-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "输出 manifest 路径越出数据根（拒绝读取根外文件）",
+      "fix": "把 outputs 指向 --root 数据根内的路径（相对路径或根内绝对路径）"
+    },
+    {
+      "code": "NF-STALE-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "can-build 收到的 stale 报告不合法（非 nf-data-stale/1 对象或 schema 不符）",
+      "fix": "把 nf stale check --json 的 result 原样作为 order-can-build 的 stale 字段；CLI 用 nf order can-build --stale"
+    },
+    {
+      "code": "NF-STALE-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "number-render manifest 未记录模板 markdown，无法自动重渲染",
+      "fix": "用 nf number render 重新渲染该输出（新 manifest 记录 markdown）或手工按新值重渲染；旧稿仍可看但标 stale"
+    },
+    {
+      "code": "NF-STALE-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "重算所需的节点/槽位/数据集/输出记录缺失或不可用",
+      "fix": "按 failed[].path 修复缺失对象（重新保存节点/绑定槽位数据集/output），再重跑 stale check/recompute"
+    },
+    {
+      "code": "NF-STALE-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败：整次回滚，保持 stale/blocked 无半写",
+      "fix": "检查磁盘权限/空间/路径后重试；旧值、旧 report、旧输出应保持原样"
+    },
+    {
+      "code": "NF-STALE-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "outputs 指定的输出 manifest 不存在或不可读",
+      "fix": "检查路径（须在数据根内）或用 nf number render --manifest 生成 manifest.json"
+    },
+    {
+      "code": "NF-LEN-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "长度预算声明非法（schema/min>max/未知单位/重复 slot+unit/无上下界）",
+      "fix": "按 nf-length-budget/1 声明 slots/sections/totals 的 min/max 与 unit（chars|words|tokens，min<=max）后重试"
+    },
+    {
+      "code": "NF-LEN-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位长度超出上限",
+      "fix": "按 over_by 删减对应 unit 的数量，或调高该槽位/模板预算上限后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位长度低于下限",
+      "fix": "按 under_by 补足槽位内容，或调低下限/调整模板预算后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "章节长度超出上限",
+      "fix": "按 over_by 删减该章节所属槽位内容，或调高章节预算上限后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "章节长度低于下限",
+      "fix": "按 under_by 补足该章节所属槽位内容，或调低章节下限后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "全篇长度超出上限",
+      "fix": "按 over_by 删减槽位内容，或调高总预算上限后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "全篇长度低于下限",
+      "fix": "按 under_by 补足槽位内容，或调低总预算下限后重跑长度检查"
+    },
+    {
+      "code": "NF-LEN-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "有长度预算的槽位缺少内容，无法确认用量（unknown 不等于 ok）",
+      "fix": "为该槽位提供内容（--contents/写作界面）后重跑长度检查；不得把 unknown 当通过"
+    },
+    {
+      "code": "NF-LEN-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "长度检查报告非法或被改（schema 不过或 check_digest 复算不符）",
+      "fix": "重新运行 nf length check 生成报告；不要手改 check_digest/items，旧/改过的报告不得当凭据"
+    },
+    {
+      "code": "NF-LEN-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "长度检查已过期：预算或内容已变（旧检查不得冒充通过）",
+      "fix": "重新运行 nf length check 与 nf order can-build --length，拿新的 budget_digest/content_digest/check_digest"
+    },
+    {
+      "code": "NF-LEN-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "写长度预算/改模板预算需要显式 --confirm（缺省零写入）",
+      "fix": "在 CLI 加 --confirm（MCP 另需 params._meta.consent=true 与 capability edit 授权）；确认要改的槽位/预算后重试"
+    },
+    {
+      "code": "NF-LEN-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "写入目标不合法（路径越界/非 spec/槽位不存在/补丁非法）",
+      "fix": "给 --root 内仓库相对的 spec 路径与存在的 SLT-xx 槽位；min/max/unit 必须合法且 min<=max"
+    },
+    {
+      "code": "NF-LEN-013",
+      "severity": "error",
+      "exit": 2,
+      "message": "长度预算请求字段非法（缺 budget/spec、contents 非字符串、template/recipe 无法解析到 spec）",
+      "fix": "按 nf length 用法给 --budget/--spec/--template/--recipe 与 --contents（槽位→文本 map）；修后重试"
+    },
+    {
+      "code": "NF-LEN-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "长度预算读写失败（IO 错误）",
+      "fix": "检查数据根权限/磁盘与目标文件后重试；未完成时不会留下半写预算"
+    },
+    {
+      "code": "NF-PT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "请求/结构非法（缺字段、类型错、bad 请求）",
+      "fix": "按 error.message/path 修正请求字段（root/title/statement/source/bind 等）后重试"
+    },
+    {
+      "code": "NF-PT-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "内部 schema 自检失败",
+      "fix": "这是核心缺陷：保留请求与输出，检查 app/schema/nf-point-*.schema.json 与 core point_unit.rs"
+    },
+    {
+      "code": "NF-PT-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "重复 id / 创建冲突",
+      "fix": "同 id 已存在且内容不同：改 title/statement/at/by 生成新 id，或用 point-edit 带 if_match_digest 修改"
+    },
+    {
+      "code": "NF-PT-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "point 不存在（或指定版本不存在）",
+      "fix": "用 point-list 查现有 id / point-show 查 versions 后重试"
+    },
+    {
+      "code": "NF-PT-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "view 不存在",
+      "fix": "用 point-view-show --point-id <id> 列该点 view，或重新 point-view-create"
+    },
+    {
+      "code": "NF-PT-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "写操作缺确认（confirm）",
+      "fix": "CLI 加 --confirm；MCP 设 params._meta.consent=true 并具备 capability edit；缺确认零写入"
+    },
+    {
+      "code": "NF-PT-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败（已回滚/无半写）",
+      "fix": "检查数据根目录权限/占用后重试；旧版本与旧 view 保留，可用 point-render 重建"
+    },
+    {
+      "code": "NF-PT-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "input_ref 来源无效（文件不存在/摘要不符/路径越界）",
+      "fix": "把来源文件放到 root 内相对 locator，并按 sha256sum 重算摘要；或改用 claim_ref"
+    },
+    {
+      "code": "NF-PT-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "claim 引用无效（ledger/claim/evidence 不匹配或已失效）",
+      "fix": "核对 claim-ledgers/<ledger_id>.json、claim.status=verified、evidence_sha256 与 claim-evidence/<sha>.json 原文摘要；编辑要点 source 重新绑定"
+    },
+    {
+      "code": "NF-PT-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "if_match_digest 缺失或版本冲突",
+      "fix": "先 point-show 取当前 point_digest，把它作为 if_match_digest 重试；不要无版本覆盖"
+    },
+    {
+      "code": "NF-PT-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "要点无来源（claim_refs 与 input_refs 均为空）",
+      "fix": "至少提供 1 条 claim_ref（真实 ledger/claim/evidence）或 input_ref（root 内文件 + sha256）"
+    },
+    {
+      "code": "NF-PT-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "view form/wraps/question 非法",
+      "fix": "form∈longform|card|qa；longform→paragraph、card→one_line、qa→qa_answer；仅 qa 带 question"
+    },
+    {
+      "code": "NF-PT-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "路径越出数据根或不安全",
+      "fix": "路径一律用 root 内相对路径（无 ..、盘符、反斜杠、绝对路径）"
+    },
+    {
+      "code": "NF-PT-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "要点/view 记录损坏或摘要不符",
+      "fix": "point_digest/render_digest 复算不符或被改：恢复记录或用 point-edit/point-render 重新生成；不要手改 store"
+    },
+    {
+      "code": "NF-QTY-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "quantity 结构非法：缺必填字段或字段类型不对（value/unit/precision/locale）",
+      "fix": "按 nf-quantity/1 schema 复核字段；value 用十进制字符串、precision={decimals,rounding,scale}、locale 在声明表内"
+    },
+    {
+      "code": "NF-QTY-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "value 不是规范十进制：空串、NaN、Inf、指数写法、字母或浮点 JSON number",
+      "fix": "value 必须是字符串形式的十进制数，如 \"12345.68\"；不接受 1e3/NaN/Inf/float"
+    },
+    {
+      "code": "NF-QTY-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "value 超过精度上限（最多 60 位有效数字 / 60 位小数）",
+      "fix": "缩短数值或拆分数量级；超过上限不静默截断"
+    },
+    {
+      "code": "NF-QTY-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "unit 为空或语法非法（只允许原子、* 乘、/ 除与数字指数）",
+      "fix": "写规范 UCUM 子集码，如 kg、m/s、kg*m/s2；不支持括号/空白/任意文案"
+    },
+    {
+      "code": "NF-QTY-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "unit 未知或别名无法归一到 UCUM 子集（不猜测、不换算）",
+      "fix": "用 nf quantity units 查已声明单位；如 kg、g、m、s、L、% 或可解析的 前缀+原子"
+    },
+    {
+      "code": "NF-QTY-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "dimension 与 unit 不一致或量纲名称非法",
+      "fix": "删除自定义 dimension 由 core 计算，或改成与 unit 一致的量纲（如 kg→mass）"
+    },
+    {
+      "code": "NF-QTY-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "precision.decimals 非法：必须是 0..12 的整数",
+      "fix": "把 precision.decimals 设为 0 到 12 的整数；负精度/超上限拒"
+    },
+    {
+      "code": "NF-QTY-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "precision.rounding 非法：只允许 half_up|half_even|half_down|truncate",
+      "fix": "从四个声明舍入模式中选一个；不随 locale 改变"
+    },
+    {
+      "code": "NF-QTY-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "locale 非法或未声明（不静默 fallback）",
+      "fix": "用 nf quantity locales 查声明 locale（en-US/de-DE/zh-CN/fr-FR/ja-JP）"
+    },
+    {
+      "code": "NF-QTY-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "display 无法按该 locale 解析回 quantity（round-trip 失败）",
+      "fix": "传入同一 locale 的 canonical display（数字+空格+单位；分组/小数分隔符需匹配 locale）"
+    },
+    {
+      "code": "NF-QTY-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "display 中的单位符号未知或与声明单位不符",
+      "fix": "使用 formatter 产生的单位符号（如 kg、µg、°C、m/s）；不要手写未声明单位"
+    },
+    {
+      "code": "NF-QTY-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "scale=percent 只能配无量纲单位 1，不能与 % 单位叠加（会重复缩放）",
+      "fix": "percent 标度用 unit=1 + precision.scale=percent；% 单位用 precision.scale=decimal"
+    },
+    {
+      "code": "NF-QTY-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "写导出/落盘未显式确认（consent）",
+      "fix": "CLI 加 --confirm；MCP 走 params._meta.consent=true；只读内存 render 免 consent"
+    },
+    {
+      "code": "NF-QTY-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "precision.scale 非法：只允许 decimal|percent",
+      "fix": "把 precision.scale 设为 decimal 或 percent"
+    },
+    {
+      "code": "NF-QTY-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "date/datetime 值或 locale 格式非法（不是 ISO 8601 子集）",
+      "fix": "date 用 YYYY-MM-DD；datetime 用 YYYY-MM-DDTHH:MM:SS[Z|±HH:MM]；不改时区"
+    },
+    {
+      "code": "NF-QTY-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "digest 不可复算或与 canonical 值/显示不一致",
+      "fix": "重新调用 nf quantity validate/render 生成 value_digest/display_digest；不要手改 digest"
+    },
+    {
+      "code": "NF-QTY-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "render target 非法（只允许 md/html/docx/pdf/card/qa）",
+      "fix": "从六目标中选取；缺省全部"
+    },
+    {
+      "code": "NF-QTY-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入类型非法：JSON number/boolean/null 等（不接受二进制浮点或 NaN/Inf）",
+      "fix": "value 用 canonical decimal 字符串；请求字段类型按 CLI/op 契约"
     }
   ]
 }

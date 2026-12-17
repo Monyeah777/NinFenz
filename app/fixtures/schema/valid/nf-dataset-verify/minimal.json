@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "contract_digest": {
+      "computed": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+      "match": true,
+      "stored": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717"
+    },
+    "dataset_digest": {
+      "computed": "415a860f63a79bbdd548e31eab550f423383573e39ab7e871aa8d2e0909c0399",
+      "match": true,
+      "stored": "415a860f63a79bbdd548e31eab550f423383573e39ab7e871aa8d2e0909c0399"
+    },
+    "id": {
+      "computed": "ds_0ac01f0f093defca",
+      "match": true,
+      "stored": "ds_0ac01f0f093defca"
+    },
+    "rows_digest": {
+      "computed": "2ecf207c2d1a297abf61c5c3e86e667c248f0183bf9699552c185da6a77d8af3",
+      "match": true,
+      "row_count_ok": true,
+      "stored": "2ecf207c2d1a297abf61c5c3e86e667c248f0183bf9699552c185da6a77d8af3"
+    },
+    "schema_digest": {
+      "computed": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+      "match": true,
+      "stored": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975"
+    }
+  },
+  "id": "ds_0ac01f0f093defca",
+  "issues": [],
+  "ok": true,
+  "path": "datasets/ds_0ac01f0f093defca.json",
+  "schema": "nf-dataset-verify/1",
+  "verdict": "pass"
+}

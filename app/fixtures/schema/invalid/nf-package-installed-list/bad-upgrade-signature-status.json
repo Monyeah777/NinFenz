@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-16T19:08:22Z",
+  "installed": [
+    {
+      "by": "local-user",
+      "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+      "id": "demo-pack",
+      "install_digest": "593de6b50cc13c0d79d765b9a691b936a6519c7c10af58379fc57dbb131936ab",
+      "install_id": "pki_8ba241d882d4b96e",
+      "installed_at": "2026-12-17T02:00:00+08:00",
+      "kind": "template",
+      "managed": true,
+      "origin": "v6-20",
+      "path": "packages/store/pki_8ba241d882d4b96e",
+      "release_version": 1,
+      "requires": [],
+      "signature": {
+        "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "reason": "",
+        "signer": "root-1",
+        "status": "verified",
+        "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+      },
+      "source": {
+        "digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f",
+        "kind": "folder",
+        "location": "$TMP/src"
+      },
+      "state": "installed",
+      "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+      "upgrade_available": true,
+      "version": "1.0.0"
+    }
+  ],
+  "invalid": [],
+  "root": "$TMP/root",
+  "schema": "nf-package-installed-list/1",
+  "upgrades": [
+    {
+      "from_digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+      "from_version": "1.0.0",
+      "id": "demo-pack",
+      "installable": true,
+      "release_version": 2,
+      "signature_status": "trusted",
+      "source_path": "demo-pack",
+      "to_digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+      "to_version": "2.0.0"
+    }
+  ]
+}

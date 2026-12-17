@@ -1,0 +1,19 @@
+{
+  "schema": "nf-dataset-binding/1",
+  "id": "sales_table",
+  "slot": "sales",
+  "target": {
+    "kind": "table",
+    "ref": "table:1"
+  },
+  "scope": {
+    "columns": [
+      "region",
+      "month",
+      "amount"
+    ],
+    "rows": {
+      "mode": "all"
+    }
+  }
+}

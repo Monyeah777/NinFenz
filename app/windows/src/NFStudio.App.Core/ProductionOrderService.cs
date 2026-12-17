@@ -612,4 +612,151 @@ public sealed class ProductionOrderService
         });
     }
 
+    // ---------------- V6-16 运行锁：show / upgrades / verify / 显式换锁（同一 core op；写换锁经 confirm+reason）
+
+    private string DataRoot => Path.GetDirectoryName(_root) ?? _root;
+
+    private static CoreResponse LockError(string code, string message, string fix, int exit) =>
+        new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
+
+    private static JsonObject? ReadJsonObject(string path)
+    {
+        try { return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject : null; }
+        catch { return null; }
+    }
+
+    private static bool SafeOrderId(string id) =>
+        !string.IsNullOrWhiteSpace(id) && id.StartsWith("po_", StringComparison.Ordinal) && id.IndexOfAny(new[] { '/', '\\', '.' }) < 0;
+
+    private JsonObject? ReadCatalog() => ReadJsonObject(Path.Combine(DataRoot, "catalog.json"));
+
+    private (JsonObject? Lock, string Path, string Source, JsonObject? Order, CoreResponse? Error) ResolveCurrentLock(string orderId)
+    {
+        if (!SafeOrderId(orderId))
+            return (null, "", "", null, LockError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
+        var orderPath = Path.Combine(_root, orderId.Trim() + ".json");
+        var order = ReadJsonObject(orderPath);
+        if (order is null)
+            return (null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
+        // 当前锁 = 与当前 order 摘要匹配的显式换锁 head 优先，否则最近一次带 lock.json 的 run（旧锁不重解析最新）
+        var canon = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        var cd = Str(canon.Result?["digest"]);
+        var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"));
+        if (head is not null && Str(head["order_canonical_digest"]) == cd && cd.Length > 0)
+        {
+            var rel = Str(head["lock_path"]);
+            var lp = Path.Combine(DataRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+            var hlock = ReadJsonObject(lp);
+            if (hlock is not null) return (hlock, lp, "changed", order, null);
+        }
+        var runs = order["runs"] as JsonArray;
+        for (var i = (runs?.Count ?? 0) - 1; i >= 0; i--)
+        {
+            var rd = Str(runs![i]?["run_dir"]);
+            if (rd.Length == 0) continue;
+            var lp = Path.Combine(DataRoot, (rd + "/lock.json").Replace('/', Path.DirectorySeparatorChar));
+            var rlock = ReadJsonObject(lp);
+            if (rlock is not null) return (rlock, lp, "run", order, null);
+        }
+        return (null, "", "", order, LockError("NF-LOCK-025", "生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）", "先执行 order run 生成锁；旧 run 无锁不冒充有锁", 1));
+    }
+
+    /// <summary>V6-16：显示当前运行锁（lock_digest/packages/能力快照）+ 只读可用升级（advisory；不改旧锁）。</summary>
+    public CoreResponse LockShow(string orderId)
+    {
+        var cur = ResolveCurrentLock(orderId);
+        if (cur.Error is not null) return cur.Error;
+        var result = new JsonObject
+        {
+            ["lock"] = cur.Lock!.DeepClone(),
+            ["lock_digest"] = Str(cur.Lock["lock_digest"]),
+            ["source"] = cur.Source,
+            ["lock_path"] = cur.Path,
+        };
+        var cat = ReadCatalog();
+        if (cat is not null)
+        {
+            var up = _client.Call("run-lock-upgrades", new JsonObject { ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone() });
+            result["upgrades"] = up.Ok ? up.Result?.DeepClone() : new JsonObject { ["ok"] = false };
+        }
+        return new CoreResponse(true, 0, result, null);
+    }
+
+    /// <summary>V6-16：只读校验当前运行锁（digest 复算/规范化/registry/能力契约/catalog 内容解析；缺件/篡改 fail-closed）。</summary>
+    public CoreResponse LockVerify(string orderId)
+    {
+        var cur = ResolveCurrentLock(orderId);
+        if (cur.Error is not null) return cur.Error;
+        var req = new JsonObject
+        {
+            ["lock"] = cur.Lock!.DeepClone(), ["order"] = cur.Order!.DeepClone(), ["root"] = DataRoot,
+        };
+        var cat = ReadCatalog();
+        if (cat is not null) req["catalog"] = cat.DeepClone();
+        return _client.Call("run-lock-verify", req);
+    }
+
+    /// <summary>V6-16：只读可用升级（old→new + semver；major/同版本异内容标 incompatible；不改旧锁）。</summary>
+    public CoreResponse LockUpgrades(string orderId)
+    {
+        var cur = ResolveCurrentLock(orderId);
+        if (cur.Error is not null) return cur.Error;
+        var cat = ReadCatalog();
+        if (cat is null)
+            return LockError("NF-LOCK-014", "没有 catalog：无法比较可用升级（catalog.json 不存在）", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
+        return _client.Call("run-lock-upgrades", new JsonObject { ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone() });
+    }
+
+    /// <summary>V6-16：显式换锁（按 catalog 升级）。必须勾选确认 + 非空原因；旧锁/旧 run 保留；输出 old→new diff。</summary>
+    public CoreResponse LockChangeLatest(string orderId, string reason, string by, bool confirm, string expectedDigest = "")
+    {
+        if (!confirm)
+            return LockError("NF-LOCK-020", "换锁被拒绝：缺少显式确认（换锁必须人工确认 old→new diff）", "先看升级/差异，再勾选确认并填写原因", 3);
+        if (string.IsNullOrWhiteSpace(reason))
+            return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写 --reason 等价的原因（写入 change 记录）", 3);
+        var cur = ResolveCurrentLock(orderId);
+        if (cur.Error is not null) return cur.Error;
+        var cat = ReadCatalog();
+        if (cat is null)
+            return LockError("NF-LOCK-014", "没有 catalog：无法生成升级目标锁", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
+        var at = DateTimeOffset.UtcNow.ToString("O");
+        var apply = _client.Call("run-lock-apply-upgrades", new JsonObject
+        {
+            ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone(), ["order"] = cur.Order!.DeepClone(), ["at"] = at,
+        });
+        if (!apply.Ok) return apply;
+        var newLock = apply.Result?["lock"]?.DeepClone();
+        if (newLock is null)
+            return LockError("NF-LOCK-022", "run-lock-apply-upgrades 未返回对象锁", "升级/重建 nf-app-core", 1);
+        var req = new JsonObject
+        {
+            ["root"] = DataRoot, ["order_id"] = orderId.Trim(), ["new_lock"] = newLock,
+            ["confirm"] = true, ["reason"] = reason.Trim(), ["by"] = string.IsNullOrWhiteSpace(by) ? "ui" : by.Trim(), ["at"] = at,
+        };
+        if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_lock_digest"] = expectedDigest.Trim();
+        return _client.Call("run-lock-change", req);
+    }
+
+    /// <summary>V6-16：显式换锁到指定 lock.json（order_ref 必须绑定当前订单摘要）；确认与原因在写盘前校验。</summary>
+    public CoreResponse LockChangeToLock(string orderId, string lockPath, string reason, string by, bool confirm, string expectedDigest = "")
+    {
+        if (!confirm)
+            return LockError("NF-LOCK-020", "换锁被拒绝：缺少显式确认", "先核对 old→new diff 再勾选确认", 3);
+        if (string.IsNullOrWhiteSpace(reason))
+            return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写原因并重试", 3);
+        if (string.IsNullOrWhiteSpace(lockPath) || !File.Exists(lockPath))
+            return LockError("NF-LOCK-022", "换锁目标文件不存在：" + lockPath, "给出 nf-run-lock/1 JSON 路径", 1);
+        var newLock = ReadJsonObject(lockPath);
+        if (newLock is null)
+            return LockError("NF-LOCK-022", "换锁目标不是合法 JSON object", "按 nf-run-lock/1 修正目标锁", 1);
+        var req = new JsonObject
+        {
+            ["root"] = DataRoot, ["order_id"] = orderId.Trim(), ["new_lock"] = newLock.DeepClone(),
+            ["confirm"] = true, ["reason"] = reason.Trim(), ["by"] = string.IsNullOrWhiteSpace(by) ? "ui" : by.Trim(),
+            ["at"] = DateTimeOffset.UtcNow.ToString("O"),
+        };
+        if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_lock_digest"] = expectedDigest.Trim();
+        return _client.Call("run-lock-change", req);
+    }
+
 }

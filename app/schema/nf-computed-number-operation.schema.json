@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number-operation.schema.json",
+  "title": "nf-computed-number-operation/1 — 保存可复算数字（写 op：需 confirm；幂等 already）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "id",
+    "name",
+    "slot",
+    "dataset_id",
+    "dataset_digest",
+    "contract_digest",
+    "formula_digest",
+    "value_digest",
+    "computed_digest",
+    "result",
+    "path",
+    "at",
+    "by",
+    "warnings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number-operation/1"
+    },
+    "action": {
+      "enum": [
+        "save"
+      ]
+    },
+    "ok": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^num_[a-z0-9]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^ds_[a-z0-9]{16}$"
+    },
+    "dataset_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contract_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "formula_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "value_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "computed_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "display": {
+          "type": "string",
+          "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

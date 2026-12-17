@@ -1,0 +1,33 @@
+{
+  "schema": "nf-dataset-contract/1",
+  "id": "sales_contract",
+  "title": "销售明细",
+  "version": "1.0.0",
+  "columns": [
+    {
+      "name": "region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "month",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "amount",
+      "type": "integer",
+      "required": true,
+      "minimum": 0
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "primary_key": [
+    "region",
+    "month"
+  ]
+}

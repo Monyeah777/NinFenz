@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-point-view.schema.json",
+  "title": "NF 要点三形态引用（Point View）— 只存引用/模板/位置，不存独立正文",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "form",
+    "point_id",
+    "point_version",
+    "point_digest",
+    "view_template",
+    "bind",
+    "render_digest",
+    "created_at",
+    "rendered_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-point-view/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ptv_[0-9a-f]{16}$"
+    },
+    "form": {
+      "enum": [
+        "longform",
+        "card",
+        "qa"
+      ]
+    },
+    "point_id": {
+      "type": "string",
+      "pattern": "^pt_[0-9a-f]{16}$"
+    },
+    "point_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "point_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "view_template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "wraps"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "wraps": {
+          "enum": [
+            "paragraph",
+            "one_line",
+            "qa_answer"
+          ]
+        }
+      }
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "bind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc",
+        "path"
+      ],
+      "properties": {
+        "doc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "render_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rendered_at": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

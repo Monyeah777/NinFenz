@@ -1,0 +1,44 @@
+{
+  "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+  "dataset_digest": "2456f1aff845d267ad6e2c2c4164950c0e6f97e39ef4979e6bbee121a8e9301e",
+  "error_count": 0,
+  "evaluated": true,
+  "formula_digest": "95a9bdc031f215885d220e38ce5ef59e7d3f76cd64433e65d3c8946bbe1d3cc0",
+  "formula_text": "sum(amount where region=\"east\")",
+  "id": "num_f1c24a218f3307a8",
+  "issues": [
+    {
+      "code": "NF-DS-001",
+      "fix": "y",
+      "message": "x",
+      "path": "$",
+      "severity": "error"
+    }
+  ],
+  "normalized_formula": {
+    "column": "amount",
+    "op": "sum",
+    "precision": {
+      "decimals": 2,
+      "grouping": false,
+      "rounding": "half_up",
+      "scale": "decimal"
+    },
+    "where": {
+      "region": "east"
+    }
+  },
+  "precision": {
+    "decimals": 2,
+    "grouping": false,
+    "rounding": "half_up",
+    "scale": "decimal"
+  },
+  "result": {
+    "display": "10.00",
+    "value": "10"
+  },
+  "schema": "nf-computed-number-check/1",
+  "unit": "number",
+  "valid": true
+}

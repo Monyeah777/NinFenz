@@ -1,0 +1,371 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-recording-replay.schema.json",
+  "title": "V6-13 录制回放报告（nf-recipe-recording-replay/1）",
+  "description": "从 source.base_snapshot 干净副本逐步重放 kept 步骤：每步 expected vs actual before/after digest，最终 state digest 一致且无 mismatch 才 ok=true；失败带 seq/expected/actual/fix。不依赖原进程内存/原 root。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "recording_id",
+    "ok",
+    "fresh_root",
+    "base_digest",
+    "final_digest",
+    "expected_final_digest",
+    "steps",
+    "summary",
+    "failure",
+    "replay_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-recording-replay/1"
+    },
+    "recording_id": {
+      "type": "string",
+      "pattern": "^rec_[0-9a-f]{16}$"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "fresh_root": {
+      "const": true
+    },
+    "base_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "final_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "expected_final_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "id",
+          "action",
+          "status",
+          "match",
+          "expected_before",
+          "actual_before",
+          "expected_after",
+          "actual_after"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": [
+              "slot.set",
+              "slot.edit",
+              "param.set",
+              "assemble",
+              "export"
+            ]
+          },
+          "status": {
+            "enum": [
+              "match",
+              "mismatch",
+              "dependency_missing"
+            ]
+          },
+          "match": {
+            "type": "boolean"
+          },
+          "expected_before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "actual_before": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "expected_after": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actual_after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "kept",
+        "matched",
+        "mismatched",
+        "removed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "code",
+            "message",
+            "fix",
+            "expected",
+            "actual"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^NF-REC-[0-9]{3}$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expected": {
+              "type": "string"
+            },
+            "actual": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "replay_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "action",
+        "status",
+        "match",
+        "expected_before",
+        "actual_before",
+        "expected_after",
+        "actual_after"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "slot.set",
+            "slot.edit",
+            "param.set",
+            "assemble",
+            "export"
+          ]
+        },
+        "status": {
+          "enum": [
+            "match",
+            "mismatch",
+            "dependency_missing"
+          ]
+        },
+        "match": {
+          "type": "boolean"
+        },
+        "expected_before": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "actual_before": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "expected_after": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_after": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "replay_failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "code",
+        "message",
+        "fix",
+        "expected",
+        "actual"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-REC-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "string"
+        }
+      }
+    },
+    "replay_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "kept",
+        "matched",
+        "mismatched",
+        "removed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

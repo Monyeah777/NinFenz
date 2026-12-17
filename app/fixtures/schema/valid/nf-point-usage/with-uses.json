@@ -1,0 +1,80 @@
+{
+  "schema": "nf-point-usage/1",
+  "point_id": "pt_0123456789abcdef",
+  "point_version": 2,
+  "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "point_state": "valid",
+  "issues": [],
+  "by_form": {
+    "longform": 1,
+    "card": 1,
+    "qa": 1
+  },
+  "used_by": [
+    {
+      "form": "longform",
+      "view_id": "ptv_0123456789abcdef",
+      "id": "guide-main",
+      "doc": "guide-main",
+      "path": "body/0",
+      "state": "fresh",
+      "stale": false,
+      "point_version": 2,
+      "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "render_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "locator": "path:point-views/pt_0123456789abcdef/ptv_0123456789abcdef.json#/point_id",
+      "address": "nf://point-view/ptv_0123456789abcdef"
+    },
+    {
+      "form": "card",
+      "view_id": "ptv_aaaaaaaaaaaaaaaa",
+      "id": "card-3",
+      "doc": "card-3",
+      "path": "cards[0].line",
+      "state": "stale",
+      "stale": true,
+      "point_version": 1,
+      "point_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "render_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "locator": "path:point-views/pt_0123456789abcdef/ptv_aaaaaaaaaaaaaaaa.json#/point_id",
+      "address": "nf://point-view/ptv_aaaaaaaaaaaaaaaa"
+    },
+    {
+      "form": "qa",
+      "view_id": "ptv_bbbbbbbbbbbbbbbb",
+      "id": "faq-1",
+      "doc": "faq-1",
+      "path": "qa[0].answer",
+      "state": "fresh",
+      "stale": false,
+      "point_version": 2,
+      "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "render_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "locator": "path:point-views/pt_0123456789abcdef/ptv_bbbbbbbbbbbbbbbb.json#/point_id",
+      "address": "nf://point-view/ptv_bbbbbbbbbbbbbbbb"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "fresh": 2,
+    "stale": 1
+  },
+  "scope": {
+    "scanned_dirs": [
+      "point-views/pt_0123456789abcdef"
+    ],
+    "views_scanned": 3,
+    "forms": [
+      "longform",
+      "card",
+      "qa"
+    ]
+  },
+  "invalid": [
+    {
+      "path": "point-views/pt_0123456789abcdef/ptv_bad.json",
+      "message": "view 记录不是合法 JSON"
+    }
+  ],
+  "usage_digest": "5555555555555555555555555555555555555555555555555555555555555555"
+}

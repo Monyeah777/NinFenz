@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-package-detail.schema.json",
+  "title": "NF 离线包详情（nf-package-detail/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "found",
+    "context",
+    "package",
+    "source",
+    "source_path",
+    "manifest",
+    "files",
+    "signature",
+    "valid",
+    "installable",
+    "issues",
+    "installed_versions",
+    "upgrade_available",
+    "record"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-package-detail/1"
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "context": {
+      "enum": [
+        "candidate",
+        "installed"
+      ]
+    },
+    "package": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/package"
+        }
+      ]
+    },
+    "source": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/source"
+        }
+      ]
+    },
+    "source_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "manifest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "installable": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "installed_versions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "upgrade_available": {
+      "type": "boolean"
+    },
+    "record": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*(^|/)\\.\\.?/)(?!.*\\u0000)[^\\\\]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "signer",
+        "fingerprint",
+        "trust_root_digest",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "unknown",
+            "invalid",
+            "revoked"
+          ]
+        },
+        "signer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-PKG-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "location",
+        "digest",
+        "trust_root_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "folder",
+            "zip",
+            "installed"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "require": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "min"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "min": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "version",
+        "digest",
+        "tree_digest",
+        "release_version",
+        "title",
+        "license",
+        "created_at",
+        "requires"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "domain-pack",
+            "template"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tree_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "release_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/require"
+          }
+        }
+      }
+    }
+  }
+}

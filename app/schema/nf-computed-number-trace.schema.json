@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number-trace.schema.json",
+  "title": "nf-computed-number-trace/1 — 可复算数字回溯证据（算式/列/过滤/期间/dataset digest/行计数/结果/摘要）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "node_id",
+    "name",
+    "slot",
+    "formula",
+    "formula_text",
+    "formula_digest",
+    "dataset",
+    "contract",
+    "columns",
+    "filters",
+    "aggregates",
+    "time",
+    "rows_scanned",
+    "rows_used",
+    "null_rows",
+    "result",
+    "unit",
+    "precision",
+    "value_digest",
+    "computed_digest",
+    "trace_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number-trace/1"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^num_[a-z0-9]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formula": {
+      "type": "object"
+    },
+    "formula_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formula_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_digest",
+        "contract_id",
+        "contract_version",
+        "contract_digest",
+        "schema_digest",
+        "rows_digest",
+        "row_count",
+        "source_digest",
+        "slot"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9]{16}$"
+        },
+        "dataset_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "contract_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rows_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "contract_digest",
+        "schema_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "roles"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "string",
+              "integer",
+              "number",
+              "boolean",
+              "date",
+              "enum"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "aggregate",
+                "filter",
+                "time"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "filters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "where"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "where": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "aggregates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "op",
+          "column",
+          "where",
+          "rows_matched",
+          "rows_used",
+          "null_rows"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "op": {
+            "enum": [
+              "sum",
+              "count",
+              "avg",
+              "min",
+              "max"
+            ]
+          },
+          "column": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "where": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rows_matched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows_used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "null_rows": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "period": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "time": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rows_scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows_used": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "null_rows": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "unit": {
+      "enum": [
+        "number",
+        "count",
+        "percent",
+        "ratio"
+      ]
+    },
+    "precision": {
+      "$ref": "#/$defs/precision"
+    },
+    "value_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "computed_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "display": {
+          "type": "string",
+          "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimals",
+        "scale",
+        "rounding",
+        "grouping"
+      ],
+      "properties": {
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "scale": {
+          "enum": [
+            "decimal",
+            "percent"
+          ]
+        },
+        "rounding": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        },
+        "grouping": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

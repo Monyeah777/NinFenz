@@ -1,0 +1,26 @@
+{
+  "defaulted": [
+    "confidence",
+    "status",
+    "verified"
+  ],
+  "derived_from": {
+    "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+    "type": "research_finding",
+    "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+    "type_version": "1.0.0"
+  },
+  "fields": {
+    "confidence": 0,
+    "source": "nf://asset/asset_a",
+    "status": "draft",
+    "title": "A finding",
+    "verified": false
+  },
+  "id": "obj_finding_001",
+  "instance_digest": "not-a-digest",
+  "schema": "nf-object-instance/1",
+  "type": "research_finding",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "type_version": "1.0.0"
+}

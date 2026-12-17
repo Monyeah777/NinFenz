@@ -78,16 +78,48 @@
     "budget": {
       "type": "object",
       "additionalProperties": false,
-      "description": "全 spec 预算（可选）：省略时不做 NF-SPC-004 总预算判据；给定时 Σ slot 预算不得超过。",
+      "description": "全 spec 预算（可选）：省略时不做 NF-SPC-004 总预算判据、也不产生长度 total 预算；V6-25 起可声明 min/max_total_{chars,words,tokens}（供 nf length check 汇总用）。",
       "properties": {
+        "min_total_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
         "max_total_chars": {
           "type": "integer",
           "minimum": 1
+        },
+        "min_total_words": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_total_words": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_total_tokens": {
+          "type": "integer",
+          "minimum": 0
         },
         "max_total_tokens": {
           "type": "integer",
           "minimum": 1
         }
+      }
+    },
+    "derived_from": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/derived_from_reflow"
+        },
+        {
+          "$ref": "#/$defs/derived_from_induction"
+        }
+      ]
+    },
+    "vocabulary": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/vocabulary_item"
       }
     }
   },
@@ -134,6 +166,9 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 6
+        },
+        "budget": {
+          "$ref": "#/$defs/length_budget_fields"
         }
       }
     },
@@ -148,8 +183,7 @@
         "required",
         "constraints",
         "examples",
-        "acceptance",
-        "budget"
+        "acceptance"
       ],
       "properties": {
         "id": {
@@ -201,13 +235,27 @@
         "budget": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "max_chars"
-          ],
+          "description": "V6-25 长度预算（可选）：min/max × chars/words/tokens。无任何键=无预算（check state=na，不冒充通过）。V6-25 之前只允许 max_chars(必需)/max_tokens。",
           "properties": {
+            "min_chars": {
+              "type": "integer",
+              "minimum": 0
+            },
             "max_chars": {
               "type": "integer",
               "minimum": 1
+            },
+            "min_words": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_words": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "min_tokens": {
+              "type": "integer",
+              "minimum": 0
             },
             "max_tokens": {
               "type": "integer",
@@ -273,6 +321,60 @@
             "error",
             "warn"
           ]
+        },
+        "derived_from": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "V6-11 回槽规则派生链：reflow → order@rev → run → artifact → provenance → block（只有回槽生成的 acceptance 带此字段）。",
+          "required": [
+            "reflow_id",
+            "reflow_digest",
+            "decision_id",
+            "order_id",
+            "order_revision",
+            "run_id",
+            "artifact_digest",
+            "provenance_digest",
+            "block_id"
+          ],
+          "properties": {
+            "reflow_id": {
+              "type": "string",
+              "pattern": "^rfl_[0-9a-f]{16}$"
+            },
+            "reflow_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "decision_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "order_id": {
+              "type": "string",
+              "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            "order_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "run_id": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "artifact_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "provenance_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "block_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     },
@@ -319,6 +421,243 @@
         },
         "equals": {
           "type": "string"
+        }
+      }
+    },
+    "derived_from_reflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "V6-11 回槽派生链：reflow → order@rev → run → artifact → provenance → block。",
+      "required": [
+        "reflow_id",
+        "reflow_digest",
+        "order_id",
+        "order_revision",
+        "run_id",
+        "artifact_digest",
+        "provenance_digest"
+      ],
+      "properties": {
+        "reflow_id": {
+          "type": "string",
+          "pattern": "^rfl_[0-9a-f]{16}$"
+        },
+        "reflow_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "order_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provenance_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "decision_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "derived_from_induction": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "V6-12 样例反推派生链：induction → 每份样例 source_digest/ast_digest → accepted/edited 候选 evidence（rejected/proposed 不进 final）。",
+      "required": [
+        "kind",
+        "induction_id",
+        "selection_digest",
+        "samples",
+        "candidates"
+      ],
+      "properties": {
+        "kind": {
+          "const": "sample-induction"
+        },
+        "induction_id": {
+          "type": "string",
+          "pattern": "^rind_[0-9a-f]{16}$"
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "samples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sid",
+              "name",
+              "format",
+              "source_digest",
+              "ast_digest"
+            ],
+            "properties": {
+              "sid": {
+                "type": "string",
+                "pattern": "^S[0-9]{1,3}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "format": {
+                "enum": [
+                  "markdown",
+                  "sdir"
+                ]
+              },
+              "source_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "ast_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cid",
+              "kind",
+              "status",
+              "evidence"
+            ],
+            "properties": {
+              "cid": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "structure",
+                  "slot",
+                  "constraint",
+                  "term"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "accepted",
+                  "edited"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sid",
+                    "path"
+                  ],
+                  "properties": {
+                    "sid": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "quote": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "vocabulary_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "variants",
+        "count",
+        "term_cid"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "term_cid": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "length_budget_fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "V6-25 section 级长度预算（可选）：min/max × chars/words/tokens。",
+      "properties": {
+        "min_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_chars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_words": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_words": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "min_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

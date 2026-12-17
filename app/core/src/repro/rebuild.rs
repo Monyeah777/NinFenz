@@ -72,6 +72,7 @@ fn rebuild_report(
         "summary": {"total": outputs.len() as i64, "matched": matched, "differs": differs, "missing": missing_out, "extra": extra},
         "capability_registry_match": cap_match,
         "dry_run_verdict": match dry_verdict { Some(s) => json!(s), None => Value::Null },
+        "lock_digest": manifest.get("lock_digest").cloned().unwrap_or(Value::Null),
     })
 }
 
@@ -140,6 +141,34 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
 
     let mut pre_divs: Vec<Value> = Vec::new();
 
+    // ---- V6-16 运行锁：旧单按旧锁重建。包内 lock.json 必须通过自检且 lock_digest 等于 manifest；重建原样带同锁。 ----
+    let manifest_lock_digest = manifest.get("lock_digest").and_then(Value::as_str).filter(|s| !s.is_empty()).map(|s| s.to_string());
+    let mut rebuild_lock: Option<Value> = None;
+    if let Some(ld) = &manifest_lock_digest {
+        match read_json_file(&payload_path(bundle, "lock.json")) {
+            Ok(l) => {
+                let (computed, self_issues) = crate::run_lock::lock_self_issues(&l);
+                for i in self_issues {
+                    let code = i.get("code").and_then(Value::as_str).unwrap_or("NF-LOCK-001");
+                    let path = i.get("path").and_then(Value::as_str).unwrap_or("$");
+                    pre_divs.push(div("rebuild", code, format!("lock.json#{}", path.trim_start_matches("$.")), i.get("message").and_then(Value::as_str).unwrap_or("运行锁自检失败"), i.get("fix").and_then(Value::as_str).unwrap_or("恢复原 lock.json"), i.get("expected").cloned(), i.get("actual").cloned()));
+                }
+                if computed.as_deref() != Some(ld.as_str()) {
+                    pre_divs.push(div("rebuild", "NF-LOCK-002", "$.lock_digest", format!("包内 lock.json 复算 lock_digest 与 manifest.lock_digest 不符：expected {ld} actual {}", computed.clone().unwrap_or_default()), "不要用被改过的锁重建；恢复原包或重新导出", Some(json!(ld)), computed.clone().map(Value::String)));
+                }
+                if l.pointer("/order_ref/order_id").and_then(Value::as_str) != manifest.pointer("/order_ref/order_id").and_then(Value::as_str)
+                    || l.pointer("/order_ref/revision").and_then(Value::as_i64) != manifest.pointer("/order_ref/revision").and_then(Value::as_i64)
+                {
+                    pre_divs.push(div("rebuild", "NF-LOCK-009", "lock.json#order_ref", "lock.order_ref 的 order_id/revision 与 manifest.order_ref 不一致", "恢复原锁或重新导出；不得把别的单/修订的锁拿来重建", None, None));
+                }
+                // 缺旧件/同版本异内容：bundle 内已含 order/recipe/plan 快照；lock 与 capability_snapshot 的一致性
+                // 在下方 cap_match 判定之后核对（避免遮蔽既有 NF-REPRO-006 语义）。
+                rebuild_lock = Some(l);
+            }
+            Err(_) => pre_divs.push(div("rebuild", "NF-LOCK-010", "data/lock.json", "manifest.lock_digest 非空但包内缺 lock.json 或不是合法 JSON（旧锁缺失，禁止重解析最新代替）", "恢复原包内 lock.json 或重新从原单导出完整包", Some(json!(ld)), None)),
+        }
+    }
+
     // ---- 能力快照（tool/registry 版本不符 → 阻断，不用相近能力替代） ----
     let mut cap_match = false;
     let recorded_reg = manifest.pointer("/capability_snapshot/registry_digest").and_then(Value::as_str).unwrap_or("");
@@ -161,6 +190,17 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
         }
         Err(e) => {
             pre_divs.push(div("rebuild", "NF-REPRO-006", "$.capability_snapshot", format!("读取当前能力注册表失败：{}", e.message), "确认 nf-app-core 安装完整", None, None));
+        }
+    }
+
+    // V6-16：能力快照与当前 registry 一致时，锁声明的 registry_digest 也必须与之一致（repro 的 capability snapshot 与 lock 一致）。
+    if cap_match {
+        if let Some(l) = &rebuild_lock {
+            let reg = l.pointer("/capabilities/registry_digest").and_then(Value::as_str).unwrap_or("");
+            let creg = manifest.pointer("/capability_snapshot/registry_digest").and_then(Value::as_str).unwrap_or("");
+            if reg != creg {
+                pre_divs.push(div("rebuild", "NF-LOCK-007", "lock.json#capabilities.registry_digest", format!("lock 的能力注册表摘要与包内 capability_snapshot 不一致：lock {reg} snapshot {creg}"), "从原能力集合重新导出；重建必须同一能力快照", Some(json!(creg)), Some(json!(reg))));
+            }
         }
     }
 
@@ -187,6 +227,16 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
                 if let Some(i) = crate::production_order::check_invariants(pre).into_iter().next() {
                     pre_divs.push(div("rebuild", "NF-REPRO-006", &i.path, format!("pre-run order 不变量不合法：{}", i.message), "从原单重新导出", None, None));
                 } else {
+                    if let (Some(l), Some(ld)) = (&rebuild_lock, &manifest_lock_digest) {
+                        if l.pointer("/order_ref/canonical_digest").and_then(Value::as_str) != Some(pre_cd.as_str()) {
+                            pre_divs.push(div("rebuild", "NF-LOCK-009", "lock.json#order_ref.canonical_digest", format!("lock.order_ref.canonical_digest 与 run 前 order 快照不符：expected {pre_cd} actual {}", l.pointer("/order_ref/canonical_digest").and_then(Value::as_str).unwrap_or("")), "恢复原锁或重新导出；锁必须由该 order revision 的 run 前快照生成", Some(json!(pre_cd)), l.pointer("/order_ref/canonical_digest").cloned()));
+                        }
+                        if let Some(o_ld) = run_json.get("lock_digest").and_then(Value::as_str) {
+                            if o_ld != ld {
+                                pre_divs.push(div("rebuild", "NF-LOCK-002", "$.run.lock_digest", format!("run.json.lock_digest 与 manifest.lock_digest 不一致：run {o_ld} manifest {ld}"), "重新导出；同一 run 的锁摘要必须一致", Some(json!(ld)), Some(json!(o_ld))));
+                            }
+                        }
+                    }
                     pre_order = Some(pre.clone());
                 }
             }
@@ -380,9 +430,18 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
                 run_req["can_build_digest"] = cb.clone();
             }
         }
+        // V6-16：旧单按旧锁重建——把原锁原样传入 assemble-run，写出的 lock.json 与新 run.json.lock_digest 必须同旧锁。
+        if let Some(l) = &rebuild_lock {
+            run_req["lock"] = l.clone();
+        }
         match crate::ops::run::assemble_run(&run_req) {
             Ok((0, st)) => {
                 let mut st = st;
+                if let Some(ld) = &manifest_lock_digest {
+                    if st.get("lock_digest").and_then(Value::as_str) != Some(ld.as_str()) {
+                        run_divs.push(div("rebuild", "NF-LOCK-002", "$.run.lock_digest", format!("重建 run 的 lock_digest 与旧锁不符：expected {ld} actual {}", st.get("lock_digest").and_then(Value::as_str).unwrap_or("")), "旧单必须按旧锁重建；检查 lock.json 是否被替换/篡改，不得用最新版本重解析", Some(json!(ld)), st.get("lock_digest").cloned()));
+                    }
+                }
                 let mut gates_confirmed = 0u32;
                 while jstr(&st, "status") == Some("awaiting_gate") {
                     if !confirm_gates {
@@ -426,11 +485,14 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
 
     // ---- 用真实 order-record-run 入口还原最终 order 快照（与包内 order.json 同 digest） ----
     if run_divs.is_empty() {
-        let run_ref_rec = json!({
+        // 原样还原 manifest.run_ref（含 lock_digest 等可选字段），否则最终 order 快照 canonical_digest 对不上。
+        let mut run_ref_rec = manifest.get("run_ref").filter(|v| v.is_object()).cloned().unwrap_or_else(|| json!({
             "run_id": manifest.pointer("/run_ref/run_id").cloned().unwrap_or(Value::Null),
             "revision": rev,
             "run_dir": run_dir_rel,
-        });
+        }));
+        run_ref_rec["revision"] = json!(rev);
+        run_ref_rec["run_dir"] = json!(run_dir_rel);
         match crate::production_order::record_run(pre_order.clone(), &run_ref_rec, &at, &actor) {
             Ok(rebuilt_order) => {
                 let got = crate::canonical::digest_value(&rebuilt_order)?;

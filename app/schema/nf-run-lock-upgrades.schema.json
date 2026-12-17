@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-lock-upgrades.schema.json",
+  "title": "NF 运行锁可用升级（nf-run-lock-upgrades/1，只读 advisoory）",
+  "description": "V6-16：比较锁与当前 catalog 得到的只读升级提示；advisory=true、changes_lock=false。旧锁不被修改；major 标 incompatible，仅文字提示。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "lock_digest",
+    "advisory",
+    "changes_lock",
+    "registry_match",
+    "registry_digest_recorded",
+    "registry_digest_current",
+    "catalog_digest",
+    "available_upgrades"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-lock-upgrades/1"
+    },
+    "lock_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "advisory": {
+      "const": true
+    },
+    "changes_lock": {
+      "const": false
+    },
+    "registry_match": {
+      "type": "boolean"
+    },
+    "registry_digest_recorded": {
+      "$ref": "#/$defs/digest"
+    },
+    "registry_digest_current": {
+      "$ref": "#/$defs/digest"
+    },
+    "catalog_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "available_upgrades": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "locked_version",
+          "locked_digest",
+          "current_version",
+          "current_digest",
+          "semver_relation",
+          "incompatible",
+          "change"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pack",
+              "module",
+              "asset",
+              "protocol"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locked_version": {
+            "type": "string"
+          },
+          "locked_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "current_version": {
+            "type": "string"
+          },
+          "current_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "semver_relation": {
+            "enum": [
+              "major",
+              "minor",
+              "patch",
+              "same",
+              "unknown"
+            ]
+          },
+          "incompatible": {
+            "type": "boolean"
+          },
+          "change": {
+            "enum": [
+              "upgrade",
+              "digest_drift"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

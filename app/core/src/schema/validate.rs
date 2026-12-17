@@ -62,6 +62,22 @@ pub fn validate_auto(name: &str, instance: &Value) -> Vec<SchemaIssue> {
     }
 }
 
+/// V6-23：按 schema 的 `$defs.<name>` 定义一个子对象校验（formula AST 无独立文件）。
+pub fn validate_def(schema_name: &str, def_name: &str, instance: &Value) -> Vec<SchemaIssue> {
+    let root = match schema(schema_name) {
+        Some(s) => s,
+        None => {
+            return vec![SchemaIssue::new("$", format!("内部错误：未知 schema {schema_name}"))];
+        }
+    };
+    let Some(target) = root.get("$defs").and_then(|d| d.get(def_name)) else {
+        return vec![SchemaIssue::new("$", format!("内部错误：{schema_name} 缺 $defs.{def_name}"))];
+    };
+    let mut out = Vec::new();
+    validate_at(target, instance, "$", root, &mut out, 0);
+    out
+}
+
 pub fn validate_with_prefix(schema_name: &str, instance: &Value, prefix: &str) -> Vec<SchemaIssue> {
     let mut issues = validate(schema_name, instance);
     for i in &mut issues {
@@ -217,6 +233,14 @@ pub(crate) fn validate_at(
                 out.push(SchemaIssue::new(
                     path,
                     format!("字符串长度 {} 小于 minLength {min}", s.chars().count()),
+                ));
+            }
+        }
+        if let Some(max) = obj.get("maxLength").and_then(|v| v.as_u64()) {
+            if (s.chars().count() as u64) > max {
+                out.push(SchemaIssue::new(
+                    path,
+                    format!("字符串长度 {} 大于 maxLength {max}", s.chars().count()),
                 ));
             }
         }

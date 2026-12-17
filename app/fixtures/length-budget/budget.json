@@ -1,0 +1,67 @@
+{
+  "budget_digest": "ed50549477522d3e212bacae52b15ce2531e33886e8cbe062077f401a4a2aa8c",
+  "id": "lb_ed50549477522d3e",
+  "schema": "nf-length-budget/1",
+  "sections": [
+    {
+      "max": 30,
+      "name": "开场",
+      "section_id": "SEC-01",
+      "unit": "chars"
+    },
+    {
+      "max": 40,
+      "min": 5,
+      "name": "正文",
+      "section_id": "SEC-02",
+      "unit": "chars"
+    }
+  ],
+  "slots": [
+    {
+      "max": 20,
+      "min": 5,
+      "name": "标题",
+      "section_id": "SEC-01",
+      "slot_id": "SLT-01",
+      "unit": "chars"
+    },
+    {
+      "max": 30,
+      "min": 3,
+      "name": "正文",
+      "section_id": "SEC-02",
+      "slot_id": "SLT-02",
+      "unit": "chars"
+    },
+    {
+      "max": 5,
+      "min": 1,
+      "name": "正文",
+      "section_id": "SEC-02",
+      "slot_id": "SLT-02",
+      "unit": "words"
+    },
+    {
+      "max": 10,
+      "min": 2,
+      "name": "正文",
+      "section_id": "SEC-02",
+      "slot_id": "SLT-02",
+      "unit": "tokens"
+    }
+  ],
+  "totals": [
+    {
+      "max": 60,
+      "min": 10,
+      "unit": "chars"
+    }
+  ],
+  "units": {
+    "chars": "unicode_scalar_lf",
+    "primary": "chars",
+    "tokens": "ascii_runs_cjk_v1",
+    "words": "whitespace_tokens"
+  }
+}

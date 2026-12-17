@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-export.schema.json",
+  "title": "对象实例导出回执（nf-object-export/1）",
+  "description": "V6-21：object-instance-export 的返回；export 字段是完整 nf-object-instance/1 导出物（带 type/type_version/type_digest/fields，独立过该版本编译出的 JSON Schema）；export_digest = instance_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "id",
+    "type",
+    "type_version",
+    "type_digest",
+    "schema_digest",
+    "instance_digest",
+    "export_digest",
+    "out",
+    "path",
+    "schema_valid",
+    "export"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-export/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "type_version": {
+      "type": "string"
+    },
+    "type_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "instance_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "export_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "out": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "schema_valid": {
+      "const": true
+    },
+    "export": {
+      "type": "object"
+    }
+  }
+}

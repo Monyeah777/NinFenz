@@ -59,6 +59,36 @@ READ_OPS = frozenset({
     "assemble-dry-run", "order-can-build", "order-from-goal", "order-proposal-edit", "order-proposal-check", "order-from-proposal", "address-parse", "address-resolve", "address-alias-add", "address-index", "recipe-card", "param-validate", "param-table", "param-diff", "dry-run-compare", "assemble-explain", "assemble-explain-check", "assemble-explain-state", "assemble-inspect", "module-recall", "plan-replace", "edit-append", "edit-replay", "pack-resolve", "pack-lock-verify", "capability-list", "capability-registry", "capability-get", "cap-check",
     "sync-status", "sync-export", "sync-merge", "sync-apply",
     "repro-verify",
+    "run-lock-build", "run-lock-verify", "run-lock-upgrades", "run-lock-apply-upgrades",
+    # V6-18 做法升级与迁移（纯读：diff/升级候选/预览/记录列表/展示/复核；写面见 WRITE_OPS）
+    "recipe-diff", "recipe-upgrades", "recipe-migration-preview", "recipe-migration-list", "recipe-migration-show", "recipe-migration-verify",
+    # V6-19 引用影响面（谁在用）：只读查询/复核/定位；保存报告是显式写 op（见 WRITE_OPS）
+    "reference-impact", "reference-impact-verify", "reference-impact-locate",
+    # V6-20 离线包源：只读源视图/已装列表/详情/验签/审计；写面 install/upgrade/uninstall 见 WRITE_OPS
+    "package-source-list", "package-source-show", "package-installed-list",
+    "package-installed-show", "package-verify", "package-audit-list",
+    # V6-21 对象类型可视化建模器：只读（类型/实例列表/详情/校验/搜索/重验/导出核验）；写面见 WRITE_OPS
+    "object-type-list", "object-type-show", "object-type-validate",
+    "object-instance-list", "object-instance-show", "object-instance-validate",
+    "object-instance-search", "object-instance-revalidate", "object-export-verify",
+    # V6-22 数据槽位（Dataset Slot）：契约/数据校验/清单/绑定解析/换数据预览/重装配/产物查询（只读）；写面见 WRITE_OPS
+    "dataset-contract-validate", "dataset-contract-list", "dataset-contract-show",
+    "dataset-validate", "dataset-show", "dataset-list", "dataset-verify",
+    "dataset-slot-list", "dataset-slot-show", "dataset-binding-validate", "dataset-binding-list", "dataset-binding-show",
+    "dataset-swap-preview", "dataset-reassemble", "dataset-manifest", "dataset-order-view", "dataset-output-show",
+    # V6-23 可复算数字（nf-computed-number/1）：校验/求值/展示/列表/回溯（只读）；写面见 WRITE_OPS
+    "number-validate", "number-eval", "number-show", "number-list", "number-trace",
+    # V6-24 数据陈旧标记（nf-data-stale/1）：只读 check/preflight/show；写面 recompute/ignore 见 WRITE_OPS
+    "stale-check", "stale-preflight", "stale-show",
+    # V6-26 要点单元（nf-point-unit/1）：只读 list/show/usage/view-show；写面 point-create/edit/view-create/render 见 WRITE_OPS
+    "point-list", "point-show", "point-usage", "point-view-show",
+    # V6-25 长度预算槽位（nf-length-budget/1 + nf-length-check/1）：只读 build/check/verify；写面 save/set 见 WRITE_OPS
+    "length-budget-build", "length-check", "length-verify",
+    # V6-27 量纲与数值格式：只读 validate/parse/locales/units/date；render 可带 out_dir 落盘 → 归 WRITE_OPS（consent）
+    "quantity-validate", "quantity-parse", "quantity-locales", "quantity-units", "quantity-date",
+    "recording-show", "recording-check", "recording-replay",
+    "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
+    "induction-start", "induction-decide", "induction-check", "induction-show",
     # IADE 工作台只读面（app/core/src/ops/mod.rs 的 iade-*；逐条读过实现不落盘）
     "iade-annotations", "iade-asset-verify", "iade-catalog-verify", "iade-claim-list",
     "iade-list", "iade-open", "iade-receipt-verify", "iade-search", "iade-stats",
@@ -88,7 +118,66 @@ WRITE_OPS = frozenset({
     "iade-sync-import", "iade-update-annotation", "iade-update-block", "iade-rename-document",
     "agent-report-v2", "workbench-assemble-v2",
     "repro-export", "repro-import", "repro-rebuild",
+    # V6-16 运行锁：显式换锁是唯一改 head 的写 op（fs_write + capability edit + consent）
+    "run-lock-change",
+    # V6-18 做法升级与迁移：显式 confirm+reason 的 migrate/stay/rollback（fs_write + capability edit + consent；旧单/旧 recipe 不原地改）
+    "recipe-migration-migrate", "recipe-migration-stay", "recipe-migration-rollback",
+    # V6-19 引用影响面：保存报告写 root/reference-reports/<ref_id>.json（fs_write + edit + consent；--confirm）
+    "reference-impact-save",
+    # V6-20 离线包源：显式 --confirm 安装/升级/卸载本地包库（fs_write + edit + consent；旧单/旧锁不变）
+    "package-install", "package-upgrade", "package-uninstall",
+    # V6-21 对象类型建模器：显式 confirm 的类型注册/实例保存/导出/删除（fs_write + capability edit + consent）
+    "object-type-register", "object-instance-save", "object-instance-export", "object-instance-delete",
+    # V6-22 数据槽位：显式 confirm 的契约注册/数据集导入/槽位/绑定/换数据/产物保存（fs_write + capability edit + consent）
+    "dataset-contract-register", "dataset-import", "dataset-slot-save", "dataset-binding-save", "dataset-swap", "dataset-output-save",
+    # V6-23 可复算数字：显式 confirm 的节点保存/三格式渲染（fs_write + capability edit + consent）
+    "number-save", "number-render",
+    # V6-24 数据陈旧标记：显式 confirm 的只重算 stale 受影响项 / 记录 ignore ack（fs_write + capability edit + consent）
+    "stale-recompute", "stale-ignore",
+    # V6-26 要点单元：显式 confirm 的要点创建/编辑/三形态绑定/重渲染（fs_write + capability edit + consent）
+    "point-create", "point-edit", "point-view-create", "point-render",
+    # V6-25 长度预算槽位：显式 confirm 的预算保存 / 改 spec 的 slot.budget（fs_write + capability edit + consent）
+    "length-budget-save", "length-spec-budget-set",
+    # V6-27 量纲与数值格式：render 可 --out --confirm 落盘六 target+manifest（内存模式不传 out_dir 不写盘；按 fail-closed 归写面）
+    "quantity-render",
+    "reflow-apply",
+    "induction-apply",
+    # V6-13 录制为做法：start/step/stop/cancel/decide/recompile/save 是 fs_write（写 <root>/recordings 与 save 入库）；
+    # show/check/replay 是 above READ_OPS 的纯只读 op。
+    "recording-start", "recording-step", "recording-stop", "recording-cancel", "recording-decide",
+    "recording-recompile", "recording-save",
 })
+
+#: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），
+#: 不经 Rust dispatch 但走同一 registry / MCP / capability / consent 面：在这里登记副作用，
+#: 由 app/mcp-capability-tools.json 与 scripts/nf_capabilities.py 生成同一份能力契约。
+PY_OPS = {
+    "combo-workbench-catalog": "none",
+    "combo-workbench-list": "none",
+    "combo-workbench-show": "none",
+    "combo-workbench-solve": "none",
+    "combo-workbench-materialize-preview": "none",
+    "combo-workbench-save": "fs_write",
+    "combo-workbench-materialize": "fs_write",
+    "combo-workbench-create-order": "fs_write",
+    # V6-15 组合相容性报告（desktop/src/core/combo_compat.py；只读生成/list/show，写 save/ack）。
+    "combo-workbench-compat": "none",
+    "combo-workbench-compat-list": "none",
+    "combo-workbench-compat-show": "none",
+    "combo-workbench-compat-save": "fs_write",
+    "combo-workbench-compat-ack": "fs_write",
+    # V6-17 域包制作向导（desktop/src/core/domain_pack_wizard.py；只读 templates/list/show/check，
+    # 写 new/copy/edit/validate/install——写经 registry capability + consent）。
+    "domain-pack-templates": "none",
+    "domain-pack-list": "none",
+    "domain-pack-show": "none",
+    "domain-pack-check": "none",
+    "domain-pack-new": "fs_write",
+    "domain-pack-copy": "fs_write",
+    "domain-pack-edit": "fs_write",
+    "domain-pack-validate": "fs_write",
+    "domain-pack-install": "fs_write",
+}
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")
 GUIDE = "修复指引："
@@ -194,9 +283,10 @@ def build(root: Path) -> dict:
         except Exception:
             reg_entries = {}
     all_ops = READ_OPS | WRITE_OPS
-    extra = sorted(all_ops - set(ops))
+    names = sorted(set(ops) | set(PY_OPS))
+    extra = sorted(all_ops - set(names))
     rows = []
-    for name in ops:
+    for name in names:
         d = doc.get(name)
         fields = parse_fields(d["request"]) if d else []
         if d and not fields and name in REQUEST_ALIASES:
@@ -217,7 +307,7 @@ def build(root: Path) -> dict:
             "request": d["request"] if d else "",
             "result": d["result"] if d else "",
             "exit": d["exit"] if d else "",
-            "side_effect": classify(name),
+            "side_effect": PY_OPS.get(name) or classify(name),
             "ends": list(ENDS),
         })
     payload = {

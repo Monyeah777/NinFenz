@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-combo-compat.schema.json",
+  "title": "NF 组合相容性报告（nf-combo-compat/1）",
+  "description": "V6-15：基于 V6-14 工作台当前 revision/selection/combo digest 与源包元数据生成的物化前相容性报告。findings 必带 category/severity/code/path/target/message/fix/evidence；report_digest 只覆盖 schema/workbench_ref/generated_from/findings/delivery_coverage/disclaimer（不含 acks/state/summary/时间）；acks 只对 soft、且不可覆盖 hard。不是法律意见。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "report_digest",
+    "state",
+    "workbench_ref",
+    "generated_from",
+    "findings",
+    "delivery_coverage",
+    "summary",
+    "acks",
+    "disclaimer"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-combo-compat/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ccp_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "blocked",
+        "warn",
+        "ok",
+        "stale"
+      ]
+    },
+    "fresh": {
+      "type": "boolean"
+    },
+    "stale_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workbench_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workbench_id",
+        "workbench_revision",
+        "selection_digest",
+        "combo_digest"
+      ],
+      "properties": {
+        "workbench_id": {
+          "type": "string",
+          "pattern": "^cwb_[0-9a-f]{16}$"
+        },
+        "workbench_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "combo_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "generated_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "certificate_digest",
+        "engine_certificate_digest",
+        "source_digests",
+        "metadata_digest"
+      ],
+      "properties": {
+        "certificate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "engine_certificate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "source_digests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "metadata_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "delivery_coverage": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/coverage"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hard",
+        "soft",
+        "info",
+        "acked",
+        "soft_unacked",
+        "can_materialize",
+        "can_create_order"
+      ],
+      "properties": {
+        "hard": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "soft": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "acked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "soft_unacked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "can_materialize": {
+          "type": "boolean"
+        },
+        "can_create_order": {
+          "type": "boolean"
+        }
+      }
+    },
+    "acks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ack"
+      }
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "saved_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "saved_by": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source_pack",
+            "module",
+            "asset",
+            "certificate",
+            "output",
+            "outputs_index",
+            "protocol"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pack": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "asset": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "severity",
+        "code",
+        "message",
+        "fix",
+        "path",
+        "target",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^F-[0-9]{3,}$"
+        },
+        "category": {
+          "enum": [
+            "id_conflict",
+            "slot_conflict",
+            "dependency",
+            "license",
+            "delivery"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "hard",
+            "soft",
+            "info"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-CC-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap_ref"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "status",
+        "sources",
+        "gaps"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "covered",
+            "partial",
+            "uncovered"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "required_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_id",
+        "report_digest",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "pattern": "^F-[0-9]{3,}$"
+        },
+        "report_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "gap_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

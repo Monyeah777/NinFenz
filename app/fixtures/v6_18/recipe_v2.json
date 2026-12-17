@@ -1,0 +1,81 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-upgrade-demo",
+  "version": "2.0.0",
+  "title": "升级演示做法 2.0",
+  "form": "longform",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "graph": {
+      "id": "demo-graph",
+      "version": "1.0.0",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "spec": {
+      "id": "demo-spec",
+      "version": "1.0.0",
+      "digest": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "modules": [
+      {
+        "id": "mod-aa",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "id": "mod-bb",
+        "version": "1.0.0",
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "assets": [
+      {
+        "key": "tone",
+        "version": "1.0.0",
+        "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    ]
+  },
+  "output_presets": [
+    "md-default",
+    "report-default"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "audience"
+    ],
+    "properties": {
+      "tone": {
+        "type": "string",
+        "enum": [
+          "formal",
+          "friendly",
+          "casual"
+        ],
+        "default": "formal",
+        "title": "语气"
+      },
+      "max_words": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 5000,
+        "default": 1500,
+        "title": "字数上限"
+      },
+      "audience": {
+        "type": "string",
+        "enum": [
+          "general",
+          "expert"
+        ],
+        "title": "受众"
+      }
+    }
+  }
+}

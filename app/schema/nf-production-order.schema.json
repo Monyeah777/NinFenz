@@ -168,6 +168,133 @@
       ],
       "pattern": "^[0-9a-f]{64}$",
       "description": "V6-09：order.parameters 最近一次按 recipe.parameter_schema 校验时记录的 schema_digest；与当前 schema_digest 不符 → NF-PARAM-010 stale。"
+    },
+    "combo_workbench": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "V6-14：由组合工作台直接建单时写入的来源链（只增不改；selection_digest 是规范化选择的 canonical sha256；combo_digest/certificate_digest 都是 sha256(canonical(nf-combo/1 certificate)) 的 64 位小写 hex）。不由 order edit 单独改。",
+      "required": [
+        "workbench_id",
+        "workbench_revision",
+        "selection_digest",
+        "combo_digest",
+        "certificate_digest",
+        "source_packs",
+        "extra_modules",
+        "extra_assets"
+      ],
+      "properties": {
+        "workbench_id": {
+          "type": "string",
+          "pattern": "^cwb_[0-9a-f]{16}$",
+          "description": "来源工作台 id（不是 name）。"
+        },
+        "workbench_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "建单时工作台 revision。"
+        },
+        "selection_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "规范化 selection 的 canonical sha256（name/时间不进 digest）。"
+        },
+        "combo_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "sha256(canonical(nf-combo/1 certificate))；与工作台 result.combo_digest 相同。"
+        },
+        "certificate_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "证书内容摘要（同 combo_digest；证书自身的 nf-combo digest 字段仍为 32hex 引擎口径，保存在工作台 result.certificate.digest）。"
+        },
+        "source_packs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "来源域包（规范化排序）。"
+        },
+        "extra_modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "显式点选的模块全限定 id（规范化排序）。"
+        },
+        "extra_assets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "显式点选的资产 包名:资产键（规范化排序）。"
+        },
+        "compat": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "V6-15：建单时消费的 fresh 相容性报告与显式 soft acks（与工作台 order_ref.compat / materialized.compat 同形）；只在 draft 的 optional combo_workbench 内，不进 frozen_digest。",
+          "required": [
+            "report_id",
+            "report_digest",
+            "state",
+            "acks"
+          ],
+          "properties": {
+            "report_id": {
+              "type": "string",
+              "pattern": "^ccp_[0-9a-f]{16}$"
+            },
+            "report_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "state": {
+              "enum": [
+                "ok",
+                "warn",
+                "blocked",
+                "stale"
+              ]
+            },
+            "acks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "finding_id",
+                  "report_digest",
+                  "at",
+                  "by"
+                ],
+                "properties": {
+                  "finding_id": {
+                    "type": "string",
+                    "pattern": "^F-[0-9]{3,}$"
+                  },
+                  "report_digest": {
+                    "$ref": "#/$defs/digest"
+                  },
+                  "at": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "by": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -318,6 +445,10 @@
           "type": "string",
           "minLength": 1,
           "description": "相对 data_root 的 run 目录（POSIX）"
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "V6-16 可选：该 run 写入的 nf-run-lock/1 lock_digest；旧 run 无此字段不冒充有锁。"
         }
       }
     }

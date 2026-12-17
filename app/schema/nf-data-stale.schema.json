@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-data-stale.schema.json",
+  "title": "nf-data-stale/1 — V6-24 数据陈旧标记报告（recorded vs current dataset/value digests；stale/fresh/unknown/mixed）",
+  "description": "stale 依据可复算摘要：computed node 的 dataset_digest 对 V6-22 槽位当前数据集；dataset output 记录 / number-render manifest 的 value/computed/dataset digest 对当前节点。report_digest=sha256(canonical(去掉 id/generated_at/report_digest/acks))；id=dst_+report_digest[:16]。旧稿仍可读：item 带 recorded_value/display 与 path。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "generated_at",
+    "target",
+    "datasets",
+    "items",
+    "stale_items",
+    "unknown_items",
+    "summary",
+    "preflight",
+    "acks",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-data-stale/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dst_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "fresh",
+        "stale",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dataset_state"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "stale_items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "unknown_items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "preflight": {
+      "$ref": "#/$defs/preflight"
+    },
+    "acks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ack"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "digest_or_null": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "root",
+            "document",
+            "output",
+            "dataset",
+            "computed"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "output_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "dataset_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "recorded_digest",
+        "current_digest",
+        "state"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "current_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "source",
+        "source_kind",
+        "document_id",
+        "state",
+        "stale",
+        "reason",
+        "recorded_digest",
+        "current_digest",
+        "recorded_dataset_digest",
+        "current_dataset_digest",
+        "value_digest",
+        "slot",
+        "node_id",
+        "name",
+        "recorded_value",
+        "recorded_display",
+        "recorded_computed_digest",
+        "current_computed_digest",
+        "recorded_output_digest",
+        "target_ref",
+        "current_error"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "computed_number",
+            "table",
+            "card",
+            "paragraph",
+            "document"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "enum": [
+            "node",
+            "dataset_output",
+            "number_render",
+            null
+          ]
+        },
+        "document_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "unknown"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recorded_dataset_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_dataset_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "value_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "node_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_display": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recorded_computed_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_computed_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recorded_output_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "current_error": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stale",
+        "fresh",
+        "unknown",
+        "stale_outputs"
+      ],
+      "properties": {
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_outputs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "preflight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "counted",
+        "blocking",
+        "can_deliver"
+      ],
+      "properties": {
+        "counted": {
+          "const": true
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "can_deliver": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_digest",
+        "at",
+        "by"
+      ],
+      "properties": {
+        "report_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

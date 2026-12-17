@@ -16,9 +16,9 @@
     "tools": 12
   },
   "envelope": {
-    "manifest_digest": "3e935ea56f1db75c49a68530ea8e2b71fa47f748c7d65abb709883af46a5a5a1",
+    "manifest_digest": "7206fce1d56a346632537f6905c540bb3f08cc35aaf4095dbd3271f9bddae144",
     "pubkey": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-    "signature": "056d7041e40223e7dd2e71b123c400ee1049382580e9f91b5222180fafb827eeef33f9c93b4b9879e7ef1995b2919f4d67ae14a173083982de677813d734b00c"
+    "signature": "3ab3ceb7d4f74aada779485ca352cddd5ee4ed08170c61c9c5a4e954202a96e2f839f94aafbfeb3708fb7b70e3832c6c5bccc0bf728c322b82cf21f9ed6e750e"
   },
   "manifest": {
     "schema": "nf-tool-manifest/1",

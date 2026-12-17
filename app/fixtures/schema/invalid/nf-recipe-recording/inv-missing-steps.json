@@ -1,0 +1,42 @@
+{
+  "actor": {
+    "id": "local-user",
+    "kind": "user"
+  },
+  "id": "rec_86f96062e851267d",
+  "recipe": null,
+  "recording_digest": "0867d7bd27e538812383849cadc24c014307661a30cbe42f795f9039a71ebef9",
+  "redactions": [
+    {
+      "exposure": "redacted",
+      "field": "api_key",
+      "reason": "secret",
+      "seq": 3
+    }
+  ],
+  "replay": null,
+  "schema": "nf-recipe-recording/1",
+  "source": {
+    "base_snapshot": {
+      "assembly": null,
+      "exports": [],
+      "parameter_schema": null,
+      "parameters": {
+        "tone": "friendly"
+      },
+      "recipe_ref": null,
+      "schema": "nf-recording-state/1",
+      "slots": {
+        "audience": "开发团队"
+      },
+      "title": "录制样例"
+    },
+    "base_state_digest": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+    "order_ref": null,
+    "recipe_ref": null
+  },
+  "started_at": "2026-12-16T00:00:00Z",
+  "state": "stopped",
+  "stopped_at": "2026-12-16T00:00:10Z",
+  "title": "录制样例"
+}

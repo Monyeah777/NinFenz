@@ -136,7 +136,8 @@ def _materialize_result(ctx: Dict[str, Any]) -> Dict[str, Any]:
             "layers": {k: len(v) for k, v in sorted(ctx["layers"].items())},
             "files": len(ctx["files"]), "changed": len(ctx["changed"]),
             "written": len(ctx["written"]),
-            "combo_packs_flattened": ctx["combo_packs"], "certificate": ctx["cert"]}
+            "combo_packs_flattened": ctx["combo_packs"], "certificate": ctx["cert"],
+            "paths": sorted(ctx["files"])}
 
 
 def _combo_identity(packs: Sequence[str], combo_id: str,
@@ -148,7 +149,9 @@ def _combo_identity(packs: Sequence[str], combo_id: str,
 
 
 def materialize(root: str = ".", packs: Sequence[str] = (), combo_id: str = "",
-                category: str = "", write: bool = False) -> Dict[str, Any]:
+                category: str = "", write: bool = False,
+                extra_modules: Sequence[str] = (),
+                extra_assets: Sequence[str] = ()) -> Dict[str, Any]:
     """把一次组合落成**可装载的组合包**（派生协议 + 派生管线 + 借阅索引 + 机验产出面）。
 
     设计（守既有关禁）：
@@ -157,11 +160,22 @@ def materialize(root: str = ".", packs: Sequence[str] = (), combo_id: str = "",
     - 层位堆叠写进 `available`（**default 留空**）→ 规避 check15 ③「同层 default 冲突」；
     - 派生管线沿用 P00 九层骨架，`allowed_modules` = 官方核心 ∪ 借阅模块；
     - 产出面含 **T4 证书**（由 pack_combo 重算）与图表/图结构，全部 ≥T2。
+    - V6-14 工作台：可选 extra_modules / extra_assets 与 combine 的组件级选择同口径；
+      references 按证书 modules 的源包补全（含闭包借入/组件级点选的模块），源包只读。
     """
-    cert = combine(root, packs=packs)
+    cert = combine(root, packs=packs, extra_modules=extra_modules, extra_assets=extra_assets)
     if not cert["legal"]:
         return {"ok": False, "reason": "组合非法（先修五不变量）", "certificate": cert}
     src_map, combo_packs = _flatten_sources(root, packs)
+    # V6-14：证书的 modules 才是并集（含 references/闭包借入/组件级点选）。
+    # 只按证书补全 references 的源包映射（不复制模块/资产，源包只读）。
+    for m in cert.get("modules") or []:
+        rec = prof_get_module(root, m)
+        src = str(rec.get("pack") or "")
+        if src:
+            src_map.setdefault(src, [])
+            if m not in src_map[src]:
+                src_map[src].append(m)
     own = sorted({m for ms in src_map.values() for m in ms})
     if not own:
         return {"ok": False, "reason": "空组合（无借阅模块）", "certificate": cert}
@@ -175,9 +189,11 @@ def materialize(root: str = ".", packs: Sequence[str] = (), combo_id: str = "",
     refs = [(sp, ms) for sp, ms in sorted(src_map.items()) if ms]
     files = _bundle_files(root, name, pid, refs, layers,
                           {"category": cat, "packs": packs, "cert": cert})
-    _cleanup_stale_pipelines(Path(root) / "community" / name, pid)
+    # 只读预览绝不删盘：清理陈旧管线只在显式 write 时做（V6-14 预览必须无副作用）。
+    if write:
+        _cleanup_stale_pipelines(Path(root) / "community" / name, pid)
     changed, written = _write_bundle(root, files, write)
     return _materialize_result({"name": name, "pid": pid, "cat": cat, "refs": refs,
-                                "own": own, "layers": layers, "files": files,
-                                "combo_packs": combo_packs, "cert": cert,
-                                "changed": changed, "written": written})
+                               "own": own, "layers": layers, "files": files,
+                               "combo_packs": combo_packs, "cert": cert,
+                               "changed": changed, "written": written})

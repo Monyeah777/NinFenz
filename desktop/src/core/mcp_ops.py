@@ -40,7 +40,7 @@ READONLY_PATH_FIELDS = frozenset({("nf_repro_verify", "dir")})
 MAX_SAMPLE_CHARS = 300000
 #: `nf_op` 的 payload 是结构化对象（上游 core op 的请求），单独一档校验。
 STRUCTURED_FIELDS = frozenset({("nf_op", "payload"), ("nf_order", "plan"), ("nf_order", "inventory"),
-                                ("nf_order", "spec"),
+                                ("nf_order", "spec"), ("nf_order", "length"),
                                 ("nf_order_from_proposal", "proposal"), ("nf_order_from_proposal", "spec"),
                                 ("nf_recipe_card", "recipe"), ("nf_recipe_card", "spec"),
                                 ("nf_recipe_card", "graph"), ("nf_recipe_card", "example"),
@@ -212,11 +212,49 @@ def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
         raise ValueError(format_issues(name, issues, source="input_schema"))
 
 
+def _combo_op_names() -> set:
+    """V6-14 Python 面 op（combo-workbench-*）：与 registry/MCP 同一 input_schema，执行走 Python 核心。"""
+    try:
+        from core import combo_workbench as cw
+        return set(cw.PY_OPS)
+    except Exception:  # noqa: BLE001 - 缺件由调用方的清单检查报告
+        return set()
+
+
+def _tool_py_combo_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    from core import combo_workbench as cw
+    try:
+        return cw.run_op(name, args)
+    except cw.WorkbenchError as exc:
+        raise ValueError("%s %s（%s）" % (exc.code, exc.message, exc.fix or "按错误码修复")) from exc
+
+
+def _domain_pack_op_names() -> set:
+    """V6-17 Python 面 op（domain-pack-*）：与 registry/MCP 同一 input_schema，执行走 Python 核心。"""
+    try:
+        from core import domain_pack_wizard as dpw
+        return set(dpw.PY_OPS)
+    except Exception:  # noqa: BLE001 - 缺件由调用方的清单检查报告
+        return set()
+
+
+def _tool_py_domain_pack_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    from core import domain_pack_wizard as dpw
+    try:
+        return dpw.run_op(name, args)
+    except dpw.WizardError as exc:
+        raise ValueError("%s %s（%s）" % (exc.code, exc.message, exc.fix or "按错误码修复")) from exc
+
+
 def _tool_capability_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     """执行 registry 发布的 MCP 工具（tool name = op name；写闸在调用方已判）。"""
     root = _repo_root()
     if _manifest_ops(root).get(name) not in ("none", "fs_write"):
         raise ValueError("工具 %s 不在 registry/nf-tools 生成面（修复指引：先登记能力）" % name)
+    if name in _combo_op_names():
+        return _tool_py_combo_op(name, args)
+    if name in _domain_pack_op_names():
+        return _tool_py_domain_pack_op(name, args)
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
@@ -297,6 +335,10 @@ def _tool_op(args: Dict[str, Any]) -> Dict[str, Any]:
                          % (name, effect))
     # 兼容面与 registry 生成工具共用同一 input_schema（同一能力同参数判定）。
     _validate_capability_args(name, payload)
+    if name in _combo_op_names():
+        return {"ok": True, "exit": 0, "result": _tool_py_combo_op(name, payload), "error": None}
+    if name in _domain_pack_op_names():
+        return {"ok": True, "exit": 0, "result": _tool_py_domain_pack_op(name, payload), "error": None}
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
@@ -460,8 +502,16 @@ def _tool_order(args: Dict[str, Any]) -> Dict[str, Any]:
             max_nodes = args.get("max_nodes")
             if max_nodes is not None and (not isinstance(max_nodes, int) or isinstance(max_nodes, bool)):
                 raise ValueError("nf_order can_build 的 max_nodes 须为整数")
+            stale_flag = args.get("stale")
+            if stale_flag is not None and not isinstance(stale_flag, bool):
+                raise ValueError("nf_order can_build 的 stale 须为布尔（V6-24：true = 从数据根计算 nf-data-stale/1 并计入预检）")
             ns = SimpleNamespace(root=None, order_id=oid)
-            return dict(order_cmd.can_build_for_payload(ns, plan, inventory, max_nodes))
+            length_payload = args.get("length")
+            if length_payload is not None and not isinstance(length_payload, dict):
+                raise ValueError("nf_order can_build 的 length 须为对象（V6-25：nf-length-check/1 或 nf-length-verify/1；violations/unknown/stale → blockers）")
+            if length_payload is not None:
+                ns._length_payload = length_payload
+            return dict(order_cmd.can_build_for_payload(ns, plan, inventory, max_nodes, stale_flag))
         if action == "explain":
             ns = SimpleNamespace(root=None, order_id=oid, run=(args.get("run_id") or "latest"),
                                  fragment=args.get("fragment_id"), list=bool(args.get("list")),
@@ -786,6 +836,10 @@ OPS_TOOL_DEFS: List[Dict[str, Any]] = [
                               "description": "nf-can-build-inventory/1 snapshot for action=can_build; omit → verdict=unknown."},
                 "max_nodes": {"type": "integer", "minimum": 1,
                               "description": "search node limit for action=can_build (default 200000; hit → verdict=unknown)."},
+                "stale": {"type": "boolean",
+                          "description": "V6-24: for action=can_build, compute nf-data-stale/1 from the data root and count stale/unknown as blockers (same report_digest as nf stale check / nf order can-build --stale)."},
+                "length": {"type": "object", "additionalProperties": True,
+                           "description": "V6-25: for action=can_build, nf-length-check/1 or nf-length-verify/1 object (same check_digest as `nf length check` / `nf length verify`). violations/unknown/stale/invalid → length blockers (cannot_build); state=na (no budget) does not block."},
                 "sample": {"type": "string",
                            "description": "markdown sample text for action=from_goal (V6-06)."},
                 "sample_name": {"type": "string"},

@@ -1,0 +1,1036 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-combo-workbench.schema.json",
+  "title": "NF 组合工作台（nf-combo-workbench/1）",
+  "description": "命名的跨域组合选择（packs/modules/assets）+ 由真实 pack_combo.combine（nf-combo/1 证书）派生的只读投影 union/dedupe/usage/gaps + revision 历史 + 物化/建单来源链。name 只是标签，身份是 id；selection_digest 只覆盖 selection；combo_digest = sha256(canonical(nf-combo/1 certificate))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "revision",
+    "state",
+    "selection",
+    "selection_digest",
+    "result",
+    "derived_from",
+    "materialized",
+    "order_ref",
+    "created_at",
+    "updated_at",
+    "history"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-combo-workbench/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cwb_[0-9a-f]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "parent_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prev_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "solved",
+        "blocked",
+        "materialized",
+        "ordered",
+        "stale"
+      ]
+    },
+    "selection": {
+      "$ref": "#/$defs/selection"
+    },
+    "selection_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "derived_from": {
+      "$ref": "#/$defs/derived_from"
+    },
+    "materialized": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/materialized"
+        }
+      ]
+    },
+    "order_ref": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/order_ref"
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/history_item"
+      }
+    },
+    "freshness": {
+      "$ref": "#/$defs/freshness"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hex32": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "string_list": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packs",
+        "modules",
+        "assets"
+      ],
+      "properties": {
+        "packs": {
+          "$ref": "#/$defs/string_list"
+        },
+        "modules": {
+          "$ref": "#/$defs/string_list"
+        },
+        "assets": {
+          "$ref": "#/$defs/string_list"
+        }
+      }
+    },
+    "gap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target",
+        "detail",
+        "fix"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "unknown_pack",
+            "unknown_module",
+            "module_ambiguous",
+            "module_source_conflict",
+            "module_missing_contract",
+            "dependency_dangling",
+            "event_unbridged",
+            "event_unpublished",
+            "reference_unresolved",
+            "asset_unresolved"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "union": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules",
+        "assets",
+        "counts"
+      ],
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/union_asset"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "modules",
+            "assets"
+          ],
+          "properties": {
+            "modules": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "assets": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "union_asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec",
+        "pack",
+        "key",
+        "module",
+        "file",
+        "for_module",
+        "mode",
+        "origin"
+      ],
+      "properties": {
+        "spec": {
+          "type": "string",
+          "minLength": 3
+        },
+        "pack": {
+          "type": "string",
+          "minLength": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "module": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "for_module": {
+          "type": "string"
+        },
+        "mode": {
+          "const": "asset_readonly"
+        },
+        "origin": {
+          "enum": [
+            "pack",
+            "explicit",
+            "borrowed"
+          ]
+        }
+      }
+    },
+    "dedupe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "raw_module_mentions",
+        "unique_modules",
+        "unknown_module_mentions",
+        "duplicates",
+        "raw_assets",
+        "unique_assets",
+        "unresolved_asset_mentions",
+        "duplicate_assets",
+        "borrowed_modules",
+        "borrowed_assets"
+      ],
+      "properties": {
+        "raw_module_mentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_module_mentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "count",
+              "sources"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "raw_assets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unique_assets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved_asset_mentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_assets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "spec",
+              "count",
+              "sources"
+            ],
+            "properties": {
+              "spec": {
+                "type": "string",
+                "minLength": 3
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "borrowed_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "borrowed_assets": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "int_map": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "borrowed_module": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "module",
+        "from",
+        "by",
+        "mode",
+        "why"
+      ],
+      "properties": {
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "enum": [
+            "closure_pull",
+            "module_borrow"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "borrowed_asset": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "key",
+        "from",
+        "for_module",
+        "mode"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "for_module": {
+          "type": "string"
+        },
+        "mode": {
+          "const": "asset_readonly"
+        }
+      }
+    },
+    "pack_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "selected",
+        "declared_modules",
+        "declared_assets",
+        "modules_in_union",
+        "assets_in_union",
+        "borrowed_from"
+      ],
+      "properties": {
+        "pack": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "declared_modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "declared_assets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modules_in_union": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assets_in_union": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "borrowed_from": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modules",
+        "assets",
+        "by_pack",
+        "assets_by_pack",
+        "by_layer",
+        "by_origin",
+        "borrowed",
+        "references",
+        "modules_borrowed",
+        "assets_borrowed",
+        "pack_usage"
+      ],
+      "properties": {
+        "modules": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_pack": {
+          "$ref": "#/$defs/int_map"
+        },
+        "assets_by_pack": {
+          "$ref": "#/$defs/int_map"
+        },
+        "by_layer": {
+          "$ref": "#/$defs/int_map"
+        },
+        "by_origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pack",
+            "explicit",
+            "borrowed"
+          ],
+          "properties": {
+            "pack": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "explicit": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "borrowed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "borrowed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "modules",
+            "assets"
+          ],
+          "properties": {
+            "modules": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "assets": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "references": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "modules_borrowed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/borrowed_module"
+          }
+        },
+        "assets_borrowed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/borrowed_asset"
+          }
+        },
+        "pack_usage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pack_usage"
+          }
+        }
+      }
+    },
+    "layer_stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layer",
+        "modules"
+      ],
+      "properties": {
+        "layer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "module_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "layer",
+        "origin",
+        "explicit",
+        "borrowed",
+        "borrow"
+      ],
+      "properties": {
+        "pack": {
+          "type": "string"
+        },
+        "layer": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "pack",
+            "explicit",
+            "borrowed"
+          ]
+        },
+        "explicit": {
+          "type": "boolean"
+        },
+        "borrowed": {
+          "type": "boolean"
+        },
+        "borrow": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal",
+        "engine_legal",
+        "combo_digest",
+        "engine_certificate_digest",
+        "unknown_packs",
+        "union",
+        "dedupe",
+        "usage",
+        "layer_stacks",
+        "module_sources",
+        "gaps",
+        "certificate"
+      ],
+      "properties": {
+        "legal": {
+          "type": "boolean"
+        },
+        "engine_legal": {
+          "type": "boolean"
+        },
+        "combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "engine_certificate_digest": {
+          "$ref": "#/$defs/hex32"
+        },
+        "unknown_packs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "union": {
+          "$ref": "#/$defs/union"
+        },
+        "dedupe": {
+          "$ref": "#/$defs/dedupe"
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        },
+        "layer_stacks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/layer_stack"
+          }
+        },
+        "module_sources": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/module_source"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          }
+        },
+        "certificate": {
+          "type": "object"
+        }
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_packs",
+        "selected_modules",
+        "selected_assets",
+        "certificate_digest",
+        "certificate_schema",
+        "engine"
+      ],
+      "properties": {
+        "source_packs": {
+          "$ref": "#/$defs/string_list"
+        },
+        "selected_modules": {
+          "$ref": "#/$defs/string_list"
+        },
+        "selected_assets": {
+          "$ref": "#/$defs/string_list"
+        },
+        "certificate_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "certificate_schema": {
+          "const": "nf-combo/1"
+        },
+        "engine": {
+          "const": "pack_combo.combine"
+        }
+      }
+    },
+    "materialized": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package",
+        "path",
+        "pipeline",
+        "category",
+        "digest",
+        "combo_digest",
+        "selection_digest",
+        "certificate_digest",
+        "files",
+        "written",
+        "registered",
+        "at"
+      ],
+      "properties": {
+        "package": {
+          "type": "string",
+          "minLength": 2
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^community/"
+        },
+        "pipeline": {
+          "type": "string",
+          "pattern": "^P[0-9]{2,3}$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "selection_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "certificate_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "written": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registered": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section02",
+            "domain_list",
+            "protocols"
+          ],
+          "properties": {
+            "section02": {
+              "type": "boolean"
+            },
+            "domain_list": {
+              "type": "boolean"
+            },
+            "protocols": {
+              "type": "string"
+            }
+          }
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compat": {
+          "$ref": "#/$defs/compat_provenance"
+        }
+      }
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "workbench_revision",
+        "selection_digest",
+        "combo_digest",
+        "certificate_digest",
+        "address",
+        "at"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "workbench_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "selection_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "certificate_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "address": {
+          "type": "string",
+          "pattern": "^nf://order/"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compat": {
+          "$ref": "#/$defs/compat_provenance"
+        }
+      }
+    },
+    "history_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "action",
+        "at",
+        "actor",
+        "selection_digest",
+        "combo_digest",
+        "detail"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "enum": [
+            "created",
+            "edited",
+            "saved",
+            "renamed",
+            "materialized",
+            "ordered",
+            "refreshed"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selection_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fresh",
+        "reason",
+        "stored_combo_digest",
+        "current_combo_digest",
+        "stored_legal",
+        "current_legal",
+        "current_gaps"
+      ],
+      "properties": {
+        "fresh": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "",
+            "selection_mismatch",
+            "source_changed",
+            "legality_changed"
+          ]
+        },
+        "stored_combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "current_combo_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "stored_legal": {
+          "type": "boolean"
+        },
+        "current_legal": {
+          "type": "boolean"
+        },
+        "current_gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          }
+        }
+      }
+    },
+    "compat_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "report_digest",
+        "state",
+        "acks"
+      ],
+      "description": "V6-15：物化/建单时消费的 fresh nf-combo-compat/1 报告与显式 soft acks 来源链（report_digest = sha256(canonical({schema,workbench_ref,generated_from,findings,delivery_coverage,disclaimer}))；acks 仅 soft）。",
+      "properties": {
+        "report_id": {
+          "type": "string",
+          "pattern": "^ccp_[0-9a-f]{16}$"
+        },
+        "report_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "warn",
+            "blocked",
+            "stale"
+          ]
+        },
+        "acks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding_id",
+              "report_digest",
+              "at",
+              "by"
+            ],
+            "properties": {
+              "finding_id": {
+                "type": "string",
+                "pattern": "^F-[0-9]{3,}$"
+              },
+              "report_digest": {
+                "$ref": "#/$defs/hex64"
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

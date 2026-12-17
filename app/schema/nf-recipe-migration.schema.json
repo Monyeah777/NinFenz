@@ -1,0 +1,565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-migration.schema.json",
+  "title": "NF 做法迁移记录（nf-recipe-migration/1）",
+  "description": "V6-18 做法升级/迁移/继续旧版/回滚的记录：preview 只读返回不落盘；migrate/stay/rollback 必须显式 confirm+reason，落 <root>/recipe-migrations/<id>.json。旧 order revision/旧 recipe 永不原地改；迁移产生新 revision，回滚追加 reverse record+新 revision。migration_digest = sha256(canonical({schema,order_ref,from,to,diff,diff_digest,preview,decision:{kind,by,reason},applied,rollback_of,derived_from}))（不含 id/state/rolled_back_by/时间/migration_digest）；id = rmg_ + migration_digest 前 16 位。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "order_ref",
+    "from",
+    "to",
+    "diff",
+    "diff_digest",
+    "preview",
+    "decision",
+    "applied",
+    "rollback_of",
+    "rolled_back_by",
+    "derived_from",
+    "created_at",
+    "migration_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-migration/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rmg_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "preview",
+        "approved",
+        "applied",
+        "rejected",
+        "stale",
+        "rolled_back"
+      ]
+    },
+    "order_ref": {
+      "$ref": "#/$defs/order_ref"
+    },
+    "from": {
+      "$ref": "#/$defs/recipe_ref"
+    },
+    "to": {
+      "$ref": "#/$defs/recipe_ref"
+    },
+    "diff": {
+      "$ref": "#/$defs/recipe_diff"
+    },
+    "diff_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "preview": {
+      "$ref": "#/$defs/preview"
+    },
+    "decision": {
+      "$ref": "#/$defs/decision"
+    },
+    "applied": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/applied"
+        }
+      ]
+    },
+    "rollback_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^rmg_[0-9a-f]{16}$"
+    },
+    "rolled_back_by": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^rmg_[0-9a-f]{16}$"
+    },
+    "derived_from": {
+      "$ref": "#/$defs/derived_from"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "migration_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hex_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recipe_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "applied_order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest",
+        "release_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "release_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "old",
+        "new",
+        "breaking"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed"
+          ]
+        },
+        "old": {},
+        "new": {},
+        "breaking": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recipe_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "from",
+        "to",
+        "same",
+        "same_version_diff_digest",
+        "changes",
+        "severity",
+        "diff_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-recipe-diff/1"
+        },
+        "from": {
+          "$ref": "#/$defs/recipe_ref"
+        },
+        "to": {
+          "$ref": "#/$defs/recipe_ref"
+        },
+        "same": {
+          "type": "boolean"
+        },
+        "same_version_diff_digest": {
+          "type": "boolean"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "breaking",
+            "compatible",
+            "reasons"
+          ],
+          "properties": {
+            "breaking": {
+              "type": "boolean"
+            },
+            "compatible": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "diff_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "dry_run_verdict": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        }
+      ]
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "impact",
+        "param_issues",
+        "blockers",
+        "can_build",
+        "can_build_digest",
+        "would_plan_digest",
+        "dry_run_digest",
+        "dry_run_verdict",
+        "old_schema_digest",
+        "new_schema_digest",
+        "old_parameters_digest",
+        "new_parameters_digest",
+        "parameters_source",
+        "parameters",
+        "effective_parameters",
+        "defaulted",
+        "old_lock_digest"
+      ],
+      "properties": {
+        "impact": {
+          "enum": [
+            "compatible",
+            "needs_changes",
+            "blocked"
+          ]
+        },
+        "param_issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "can_build": {
+          "enum": [
+            "unknown",
+            "yes",
+            "no"
+          ]
+        },
+        "can_build_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "would_plan_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "dry_run_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "dry_run_verdict": {
+          "$ref": "#/$defs/dry_run_verdict"
+        },
+        "old_schema_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "new_schema_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "old_parameters_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "new_parameters_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "parameters_source": {
+          "enum": [
+            "order",
+            "request",
+            "baseline"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "effective_parameters": {
+          "type": "object"
+        },
+        "defaulted": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "old_lock_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "param_ok",
+        "can_build",
+        "can_build_digest",
+        "dry_run_verdict",
+        "dry_run_digest"
+      ],
+      "properties": {
+        "param_ok": {
+          "type": "boolean"
+        },
+        "can_build": {
+          "enum": [
+            "unknown",
+            "yes",
+            "no"
+          ]
+        },
+        "can_build_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "dry_run_verdict": {
+          "$ref": "#/$defs/dry_run_verdict"
+        },
+        "dry_run_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        }
+      }
+    },
+    "applied": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "new_order_ref",
+        "old_recipe_digest",
+        "new_recipe_digest",
+        "old_parameters_digest",
+        "new_parameters_digest",
+        "old_schema_digest",
+        "new_schema_digest",
+        "old_lock_digest",
+        "new_lock_digest",
+        "release_digest",
+        "verification"
+      ],
+      "properties": {
+        "new_order_ref": {
+          "$ref": "#/$defs/applied_order_ref"
+        },
+        "old_recipe_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "new_recipe_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "old_parameters_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "new_parameters_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "old_schema_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "new_schema_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "old_lock_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "new_lock_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "release_digest": {
+          "$ref": "#/$defs/hex_or_null"
+        },
+        "verification": {
+          "$ref": "#/$defs/verification"
+        }
+      }
+    },
+    "decision": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "by",
+            "at",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "migrate",
+                "stay",
+                "rollback"
+              ]
+            },
+            "by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "old_order_ref",
+        "old_recipe_digest",
+        "new_recipe_digest",
+        "diff_digest"
+      ],
+      "properties": {
+        "old_order_ref": {
+          "$ref": "#/$defs/order_ref"
+        },
+        "old_recipe_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "new_recipe_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "diff_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    }
+  }
+}

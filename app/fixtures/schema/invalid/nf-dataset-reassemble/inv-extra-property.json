@@ -1,0 +1,335 @@
+{
+  "bindings": [
+    {
+      "binding_digest": "06521f2d47f88973db5698242f858fce92827a953cd49f38ce23f6661945721c",
+      "id": "sales_chart",
+      "issues": [],
+      "resolved": {
+        "chart": {
+          "labels": null,
+          "null_count": 0,
+          "series": [
+            {
+              "name": "amount",
+              "values": [
+                99,
+                30
+              ]
+            }
+          ],
+          "x": [
+            "east",
+            "west"
+          ]
+        },
+        "columns": [
+          "region",
+          "month",
+          "amount"
+        ],
+        "display_rows": [
+          "east | 2026-01-01 | 99",
+          "west | 2026-02-01 | 30"
+        ],
+        "kind": "chart",
+        "row_count": 2,
+        "row_identities": [
+          {
+            "pk": {
+              "month": "2026-01-01",
+              "region": "east"
+            },
+            "row_digest": "4d18e70cbb88a924b5b6e7a22cbc8d3313f6d290dbff9b27cd6d0ddf82a2e6e1",
+            "row_index": 0,
+            "row_number": 1
+          },
+          {
+            "pk": {
+              "month": "2026-02-01",
+              "region": "west"
+            },
+            "row_digest": "5f6d04a7cdba194ca3abad920852dd21bff7823445ae11647a3fe906d0c71016",
+            "row_index": 1,
+            "row_number": 2
+          }
+        ],
+        "row_indexes": [
+          0,
+          1
+        ],
+        "rows": [
+          {
+            "amount": 99,
+            "month": "2026-01-01",
+            "region": "east"
+          },
+          {
+            "amount": 30,
+            "month": "2026-02-01",
+            "region": "west"
+          }
+        ],
+        "table": null,
+        "text": null
+      },
+      "target": {
+        "kind": "chart",
+        "ref": "chart:1"
+      }
+    },
+    {
+      "binding_digest": "4759da8ad2c4ed2fefb4c73ae38192aaf323dbcde33a5087d72950b058b30cab",
+      "id": "sales_table",
+      "issues": [],
+      "resolved": {
+        "chart": null,
+        "columns": [
+          "region",
+          "month",
+          "amount"
+        ],
+        "display_rows": [
+          "east | 2026-01-01 | 99",
+          "west | 2026-02-01 | 30"
+        ],
+        "kind": "table",
+        "row_count": 2,
+        "row_identities": [
+          {
+            "pk": {
+              "month": "2026-01-01",
+              "region": "east"
+            },
+            "row_digest": "4d18e70cbb88a924b5b6e7a22cbc8d3313f6d290dbff9b27cd6d0ddf82a2e6e1",
+            "row_index": 0,
+            "row_number": 1
+          },
+          {
+            "pk": {
+              "month": "2026-02-01",
+              "region": "west"
+            },
+            "row_digest": "5f6d04a7cdba194ca3abad920852dd21bff7823445ae11647a3fe906d0c71016",
+            "row_index": 1,
+            "row_number": 2
+          }
+        ],
+        "row_indexes": [
+          0,
+          1
+        ],
+        "rows": [
+          {
+            "amount": 99,
+            "month": "2026-01-01",
+            "region": "east"
+          },
+          {
+            "amount": 30,
+            "month": "2026-02-01",
+            "region": "west"
+          }
+        ],
+        "table": {
+          "columns": [
+            "region",
+            "month",
+            "amount"
+          ],
+          "display_rows": [
+            [
+              "east",
+              "2026-01-01",
+              "99"
+            ],
+            [
+              "west",
+              "2026-02-01",
+              "30"
+            ]
+          ],
+          "rows": [
+            [
+              "east",
+              "2026-01-01",
+              99
+            ],
+            [
+              "west",
+              "2026-02-01",
+              30
+            ]
+          ]
+        },
+        "text": null
+      },
+      "target": {
+        "kind": "table",
+        "ref": "table:1"
+      }
+    },
+    {
+      "binding_digest": "6eea59798ade03bfa5848113ea0f011e79a177616665a6bc76a343d31f3e49b0",
+      "id": "sales_text",
+      "issues": [],
+      "resolved": {
+        "chart": null,
+        "columns": [
+          "region",
+          "month",
+          "amount"
+        ],
+        "display_rows": [
+          "east | 2026-01-01 | 99",
+          "west | 2026-02-01 | 30"
+        ],
+        "kind": "text",
+        "row_count": 2,
+        "row_identities": [
+          {
+            "pk": {
+              "month": "2026-01-01",
+              "region": "east"
+            },
+            "row_digest": "4d18e70cbb88a924b5b6e7a22cbc8d3313f6d290dbff9b27cd6d0ddf82a2e6e1",
+            "row_index": 0,
+            "row_number": 1
+          },
+          {
+            "pk": {
+              "month": "2026-02-01",
+              "region": "west"
+            },
+            "row_digest": "5f6d04a7cdba194ca3abad920852dd21bff7823445ae11647a3fe906d0c71016",
+            "row_index": 1,
+            "row_number": 2
+          }
+        ],
+        "row_indexes": [
+          0,
+          1
+        ],
+        "rows": [
+          {
+            "amount": 99,
+            "month": "2026-01-01",
+            "region": "east"
+          },
+          {
+            "amount": 30,
+            "month": "2026-02-01",
+            "region": "west"
+          }
+        ],
+        "table": null,
+        "text": "east 2026-01-01: 99\nwest 2026-02-01: 30"
+      },
+      "target": {
+        "kind": "text",
+        "ref": "body:paragraph.2"
+      }
+    }
+  ],
+  "contract": {
+    "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+    "id": "sales_contract",
+    "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+    "version": "1.0.0"
+  },
+  "dataset": {
+    "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+    "contract_id": "sales_contract",
+    "contract_version": "1.0.0",
+    "dataset_digest": "6755cabb711b3f0ee78c30dcf6d7a4711aec347d9102b95d66b4b449a684de3e",
+    "dataset_id": "ds_f978746ef7bbdd17",
+    "row_count": 2,
+    "rows_digest": "b4e667280bd56aa051c9fd4231506a296da4b1d62e0aee54cce3b84cbe3c2805",
+    "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+    "slot": "sales",
+    "source_digest": "55f6906aa980b06f9f24e808da833efee894abe6f949974a8bcd9b472dc99d48"
+  },
+  "issues": [],
+  "ok": true,
+  "output_digest": "67ddc0a3fca8a2a36b604264dd04c1b2ecd7cbe1027a1d406bd49688103b5fd0",
+  "previous": null,
+  "provenance": {
+    "bindings": [
+      {
+        "binding_digest": "06521f2d47f88973db5698242f858fce92827a953cd49f38ce23f6661945721c",
+        "id": "sales_chart"
+      },
+      {
+        "binding_digest": "4759da8ad2c4ed2fefb4c73ae38192aaf323dbcde33a5087d72950b058b30cab",
+        "id": "sales_table"
+      },
+      {
+        "binding_digest": "6eea59798ade03bfa5848113ea0f011e79a177616665a6bc76a343d31f3e49b0",
+        "id": "sales_text"
+      }
+    ],
+    "chain": "source_digest -> dataset_digest -> binding_digest -> output_digest",
+    "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+    "dataset_digest": "6755cabb711b3f0ee78c30dcf6d7a4711aec347d9102b95d66b4b449a684de3e",
+    "output_digest": "67ddc0a3fca8a2a36b604264dd04c1b2ecd7cbe1027a1d406bd49688103b5fd0",
+    "rows_digest": "b4e667280bd56aa051c9fd4231506a296da4b1d62e0aee54cce3b84cbe3c2805",
+    "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+    "slot": "sales",
+    "source_digest": "55f6906aa980b06f9f24e808da833efee894abe6f949974a8bcd9b472dc99d48"
+  },
+  "rendered": {
+    "body:paragraph.2": "east 2026-01-01: 99\nwest 2026-02-01: 30",
+    "chart:1": {
+      "labels": null,
+      "null_count": 0,
+      "series": [
+        {
+          "name": "amount",
+          "values": [
+            99,
+            30
+          ]
+        }
+      ],
+      "x": [
+        "east",
+        "west"
+      ]
+    },
+    "table:1": {
+      "columns": [
+        "region",
+        "month",
+        "amount"
+      ],
+      "display_rows": [
+        [
+          "east",
+          "2026-01-01",
+          "99"
+        ],
+        [
+          "west",
+          "2026-02-01",
+          "30"
+        ]
+      ],
+      "rows": [
+        [
+          "east",
+          "2026-01-01",
+          99
+        ],
+        [
+          "west",
+          "2026-02-01",
+          30
+        ]
+      ]
+    }
+  },
+  "same_as_previous": null,
+  "schema": "nf-dataset-reassemble/1",
+  "slot": "sales",
+  "warnings": [],
+  "zzz_unexpected": 1
+}

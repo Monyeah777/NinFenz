@@ -1,0 +1,87 @@
+{
+  "schema": "nf-reference-impact/1",
+  "target": {
+    "kind": "module",
+    "id": "mod-x",
+    "version": "1.0.0",
+    "digest": null,
+    "scope": null,
+    "address": "nf://module/mod-x@1.0.0"
+  },
+  "generated_at": "2026-12-17T02:00:00+08:00",
+  "index": {
+    "index_schema": "nf-reference-index/1",
+    "index_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "scope": "data_root",
+    "stale": false,
+    "files_scanned": 2,
+    "objects_scanned": 2,
+    "edges_scanned": 1
+  },
+  "summary": {
+    "affected_objects": 1,
+    "locations": 1,
+    "by_kind": {
+      "recipe": 1
+    },
+    "unresolved": 0,
+    "possible_missing": 0
+  },
+  "affected": [
+    {
+      "kind": "recipe",
+      "id": "rcp-a",
+      "revision": null,
+      "address": null,
+      "locator": "path:recipes/rcp-a.json",
+      "state": null,
+      "is_current": null,
+      "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "source_file": "recipes/rcp-a.json",
+      "locations": [
+        {
+          "path": "refs.modules[0]",
+          "json_pointer": "/refs/modules/0",
+          "via": "recipe_refs_module",
+          "value": "mod-x",
+          "relation": "transitive",
+          "through": {
+            "kind": "recipe",
+            "id": "rcp-b"
+          },
+          "file": "recipes/rcp-a.json",
+          "source_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "evidence_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "address": null,
+          "address_kind": "path_fallback",
+          "locator": "path:recipes/rcp-a.json#/refs/modules/0"
+        }
+      ],
+      "locations_count": 1,
+      "evidence_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "coverage": {
+    "scope": "data_root",
+    "scanned_by_kind": {
+      "orders": 0,
+      "recipes": 1
+    },
+    "scanned_kinds": [
+      "orders",
+      "recipes"
+    ],
+    "not_scanned_kinds": [
+      "repro_bundles",
+      "community_repo",
+      "address_aliases",
+      "run_states"
+    ],
+    "failures": [],
+    "unsupported_shapes": [],
+    "warnings": [],
+    "complete": true
+  },
+  "unresolved": [],
+  "report_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

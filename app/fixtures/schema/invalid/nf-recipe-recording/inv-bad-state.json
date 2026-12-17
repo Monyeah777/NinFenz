@@ -1,0 +1,162 @@
+{
+  "actor": {
+    "id": "local-user",
+    "kind": "user"
+  },
+  "id": "rec_86f96062e851267d",
+  "recipe": null,
+  "recording_digest": "0867d7bd27e538812383849cadc24c014307661a30cbe42f795f9039a71ebef9",
+  "redactions": [
+    {
+      "exposure": "redacted",
+      "field": "api_key",
+      "reason": "secret",
+      "seq": 3
+    }
+  ],
+  "replay": null,
+  "schema": "nf-recipe-recording/1",
+  "source": {
+    "base_snapshot": {
+      "assembly": null,
+      "exports": [],
+      "parameter_schema": null,
+      "parameters": {
+        "tone": "friendly"
+      },
+      "recipe_ref": null,
+      "schema": "nf-recording-state/1",
+      "slots": {
+        "audience": "开发团队"
+      },
+      "title": "录制样例"
+    },
+    "base_state_digest": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+    "order_ref": null,
+    "recipe_ref": null
+  },
+  "started_at": "2026-12-16T00:00:00Z",
+  "state": "saved",
+  "steps": [
+    {
+      "action": "slot.set",
+      "after_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "before_digest": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+      "entry_digest": "f67a7218cd93fa2b9c18133c448c5c9f9125e89782f8c8daaf1ebe969d47effb",
+      "exposure": "public",
+      "id": "rst_001",
+      "input": {
+        "slot": "body",
+        "value": "这是正文。"
+      },
+      "label": "填写正文",
+      "original": null,
+      "prev": null,
+      "preview": "这是正文。",
+      "seq": 1,
+      "status": "kept",
+      "target": "nf://recording/rec_86f96062e851267d/slot/body"
+    },
+    {
+      "action": "param.set",
+      "after_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "before_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "entry_digest": "41ad6cd98863a4d75d00ad410f172edab8f48911ff66089c7844eba982c2da8d",
+      "exposure": "public",
+      "id": "rst_002",
+      "input": {
+        "param": "tone",
+        "value": "friendly"
+      },
+      "label": "设置语气（已编辑）",
+      "original": {
+        "diff": [
+          {
+            "from": "设置语气",
+            "path": "$.label",
+            "to": "设置语气（已编辑）"
+          }
+        ],
+        "step": {
+          "action": "param.set",
+          "after_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+          "before_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+          "entry_digest": "65903db28db54bc81365be96527f2a8319e658e054f6dccb1f7c7281ba9a17af",
+          "exposure": "public",
+          "id": "rst_002",
+          "input": {
+            "param": "tone",
+            "value": "friendly"
+          },
+          "label": "设置语气",
+          "original": null,
+          "prev": "f67a7218cd93fa2b9c18133c448c5c9f9125e89782f8c8daaf1ebe969d47effb",
+          "preview": "friendly",
+          "seq": 2,
+          "status": "kept",
+          "target": "nf://recording/rec_86f96062e851267d/param/tone"
+        }
+      },
+      "prev": "f67a7218cd93fa2b9c18133c448c5c9f9125e89782f8c8daaf1ebe969d47effb",
+      "preview": "friendly",
+      "seq": 2,
+      "status": "edited",
+      "target": "nf://recording/rec_86f96062e851267d/param/tone"
+    },
+    {
+      "action": "param.set",
+      "after_digest": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "before_digest": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "entry_digest": "bb0c7de40f875fbc254b474fbae8a2f103b747e45ed40dc696b7781828535cdc",
+      "exposure": "redacted",
+      "id": "rst_003",
+      "input": {
+        "param": "api_key",
+        "value_digest": "589e05b96e07668123cd93c1efc1dd0b0a1175d32798ab49b24315b1b23d70fd"
+      },
+      "label": "设置 API Key",
+      "original": null,
+      "prev": "41ad6cd98863a4d75d00ad410f172edab8f48911ff66089c7844eba982c2da8d",
+      "preview": "[redacted]",
+      "seq": 3,
+      "status": "kept",
+      "target": "nf://recording/rec_86f96062e851267d/param/api_key"
+    },
+    {
+      "action": "assemble",
+      "after_digest": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "before_digest": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "entry_digest": "7c6e1e97236be5cdd30925a47f910b6857dec81e09f26929fe52a606cecb2654",
+      "exposure": "public",
+      "id": "rst_004",
+      "input": {},
+      "label": "装配当前文档",
+      "original": null,
+      "prev": "bb0c7de40f875fbc254b474fbae8a2f103b747e45ed40dc696b7781828535cdc",
+      "preview": "装配 2 个槽位 → markdown_digest ef984b4817f3",
+      "seq": 4,
+      "status": "kept",
+      "target": "nf://recording/rec_86f96062e851267d/assemble"
+    },
+    {
+      "action": "export",
+      "after_digest": "ae39a3b45b445035c08678c6180a02603e78c8cd4cd79d79be09c5314e565199",
+      "before_digest": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "entry_digest": "7f98a4e1e21925efa669640feb3e7936bcbd6241b493d6a1b0f56f6cf6d7f836",
+      "exposure": "public",
+      "id": "rst_005",
+      "input": {
+        "format": "md"
+      },
+      "label": "导出 md",
+      "original": null,
+      "prev": "7c6e1e97236be5cdd30925a47f910b6857dec81e09f26929fe52a606cecb2654",
+      "preview": "导出 result.md · 46 bytes · sha256 ef984b4817f3",
+      "seq": 5,
+      "status": "removed",
+      "target": "nf://recording/rec_86f96062e851267d/export/md"
+    }
+  ],
+  "stopped_at": "2026-12-16T00:00:10Z",
+  "title": "录制样例"
+}

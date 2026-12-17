@@ -29,6 +29,23 @@
       }
     },
     "license": { "type": "string" },
+      "derived_from": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "V6-11 回槽派生链：reflow → order@rev → run → artifact → provenance → block。",
+        "required": ["reflow_id", "reflow_digest", "order_id", "order_revision", "run_id", "artifact_digest", "provenance_digest", "decision_id", "block_id"],
+        "properties": {
+          "reflow_id": {"type": "string", "pattern": "^rfl_[0-9a-f]{16}$"},
+          "reflow_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "order_id": {"type": "string", "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"},
+          "order_revision": {"type": "integer", "minimum": 1},
+          "run_id": {"type": "string", "pattern": "^[0-9a-f]{16}$"},
+          "artifact_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "provenance_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "decision_id": {"type": "string", "minLength": 1},
+          "block_id": {"type": "string", "minLength": 1}
+        }
+      },
     "created_at": { "type": "string" }
   }
 }

@@ -187,6 +187,22 @@
     },
     "as_of": {
       "type": "string"
+    },
+    "derived_from": {
+      "type": "object",
+      "description": "来源派生链（nf-recipe.derived_from 原样透传）：V6-11 reflow / V6-12 sample-induction / V6-13 recipe-recording；参与 card_digest。"
+    },
+    "lock_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ],
+      "description": "V6-16 可选：运行锁 lock_digest（来自显式 lock_digest 或 runs[-1].lock_digest）；旧卡/无运行无此字段。"
     }
   },
   "$defs": {

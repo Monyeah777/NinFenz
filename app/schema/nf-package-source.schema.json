@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-package-source.schema.json",
+  "title": "NF 离线包源只读视图（nf-package-source/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "packages",
+    "invalid",
+    "generated_at",
+    "source_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-package-source/1"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid"
+      }
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "location",
+        "digest",
+        "trust_root_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "folder",
+            "zip",
+            "installed"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "signer",
+        "fingerprint",
+        "trust_root_digest",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "unknown",
+            "invalid",
+            "revoked"
+          ]
+        },
+        "signer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-PKG-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "require": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "min"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "min": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "max": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "invalid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_path",
+        "message"
+      ],
+      "properties": {
+        "source_path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "version",
+        "digest",
+        "tree_digest",
+        "source_path",
+        "release_version",
+        "title",
+        "license",
+        "requires",
+        "valid",
+        "installable",
+        "issues",
+        "signature",
+        "origin",
+        "install_id",
+        "installed_versions",
+        "upgrade_available"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "kind": {
+          "enum": [
+            "domain-pack",
+            "template"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tree_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/require"
+          }
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "installable": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
+        },
+        "origin": {
+          "enum": [
+            "source",
+            "v6-20",
+            "v6-17"
+          ]
+        },
+        "install_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^pki_[0-9a-f]{16}$"
+        },
+        "installed_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upgrade_available": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

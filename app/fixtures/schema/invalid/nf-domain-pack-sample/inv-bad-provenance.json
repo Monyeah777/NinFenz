@@ -1,0 +1,38 @@
+{
+  "events": [
+    "dp_563f35_spec_ready",
+    "dp_563f35_spec_conflict"
+  ],
+  "id": "S01",
+  "inputs": {
+    "params": {
+      "language": "zh-CN",
+      "topic": "示例域 示例主题 01"
+    },
+    "request": "按本域口径登记并复核一条示例条目"
+  },
+  "module": "示例测试域:M01",
+  "notes": "真实可解析 JSON 样例；outputs 为结构示例，不宣称模型能力。",
+  "outputs": {
+    "items": [
+      {
+        "basis": "模板占位：请以真实域知识替换",
+        "id": "K01",
+        "name": "示例域 主口径示例"
+      }
+    ],
+    "summary": "示例条目已登记；口径判据齐备（模板占位输出，非模型实测）"
+  },
+  "pack": "示例测试域包",
+  "provenance": {
+    "copied_from": null,
+    "params_digest": "zz",
+    "template": {
+      "digest": "ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11",
+      "id": "domain-pack-basic",
+      "version": "1.0.0"
+    }
+  },
+  "schema": "nf-domain-pack-sample/1",
+  "title": "示例测试域包 · 样例 01"
+}

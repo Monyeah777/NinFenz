@@ -1,0 +1,26 @@
+{
+  "budget_digest": "c9edb3334ffe6a1cfdc8cf0fa4f943cf261d0134b7d831b23bca199d7dbbe9fc",
+  "id": "lb_c9edb3334ffe6a1c",
+  "schema": "nf-length-budget/1",
+  "sections": [],
+  "slots": [
+    {
+      "max": 8,
+      "min": 2,
+      "slot_id": "SLT-01",
+      "unit": "words"
+    }
+  ],
+  "totals": [
+    {
+      "max": 20,
+      "unit": "tokens"
+    }
+  ],
+  "units": {
+    "chars": "unicode_scalar_lf",
+    "primary": "chars",
+    "tokens": "ascii_runs_cjk_v1",
+    "words": "whitespace_tokens"
+  }
+}

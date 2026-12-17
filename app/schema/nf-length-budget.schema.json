@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-length-budget.schema.json",
+  "title": "NF 长度预算（nf-length-budget/1）",
+  "description": "V6-25 长度预算槽位：声明 sections/slots/totals 的最小-最大长度（chars/words/tokens）。与 nf-budget/1（资源/性能预算，budget-check）无共享语义。budget_digest = sha256(canonical(去掉 id/budget_digest 的本对象))；id = lb_ + budget_digest[:16]。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "budget_digest",
+    "units",
+    "slots",
+    "sections",
+    "totals"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-budget/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^lb_[0-9a-f]{16}$"
+    },
+    "budget_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "chars",
+        "words",
+        "tokens"
+      ],
+      "properties": {
+        "primary": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        },
+        "chars": {
+          "const": "unicode_scalar_lf"
+        },
+        "words": {
+          "const": "whitespace_tokens"
+        },
+        "tokens": {
+          "const": "ascii_runs_cjk_v1"
+        }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot_budget"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section_budget"
+      }
+    },
+    "totals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/total_budget"
+      }
+    }
+  },
+  "$defs": {
+    "slot_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "unit"
+      ],
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "section_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        }
+      }
+    },
+    "section_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section_id",
+        "unit"
+      ],
+      "properties": {
+        "section_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        }
+      }
+    },
+    "total_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "unit": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        }
+      }
+    }
+  }
+}

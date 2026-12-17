@@ -1,0 +1,13 @@
+{
+  "op": "sum",
+  "column": "amount",
+  "where": {
+    "region": "east"
+  },
+  "precision": {
+    "decimals": 2,
+    "scale": "decimal",
+    "rounding": "half_up",
+    "grouping": false
+  }
+}

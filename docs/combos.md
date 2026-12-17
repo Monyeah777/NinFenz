@@ -87,3 +87,78 @@ python scripts/nf.py combine verify                              # 在盘证书�
 - 广度证明是**抽样 + 全集两两**，不是 2^111 全枚举；不变量在抽样上成立不等于逐条枚举，
   但两两全集 + 定种子二至六元抽样已覆盖「层位堆叠 / 事件闭包 / 依赖闭合 / 资产借阅」交叉面。
 - 组合证书只证明**结构合法与可复算**，不证明组合出的内容质量；内容质量仍由各包口径与 T4 面承担。
+
+
+## 组合工作台（V6-14）
+
+`combine` 之上有可命名、可保存、可重开、可再编辑的**组合工作台**（`nf-combo-workbench/1`，
+数据根 `<root>/combos/workbenches/<cwb_id>.json` + 旧 revision 快照 `revisions/<cwb_id>/rN.json`）。
+它不另算一套合法性：求解/投影全部来自 `pack_combo.combine` 的 `nf-combo/1` 证书，
+物化复用 `pack_combo.materialize`。
+
+```
+python scripts/nf.py combine workbench catalog --query 视觉
+python scripts/nf.py combine workbench new --name "检索 + 数据管线" \
+    --packs "大语言模型域包,嵌入与检索表示域包" --modules "大语言模型:M01" --confirm --json
+python scripts/nf.py combine workbench show <cwb_id> --json          # 四块 + freshness；源变 -> state=stale
+python scripts/nf.py combine workbench edit <cwb_id> --expected-revision 1 --add-packs "视觉模型域包" --confirm
+python scripts/nf.py combine workbench solve <cwb_id> --json          # 只读求解，不写源
+python scripts/nf.py combine workbench materialize <cwb_id>           # 默认 dry-run 预览（不写盘）
+python scripts/nf.py combine workbench materialize <cwb_id> --write --confirm   # 落成组合包并登记
+python scripts/nf.py combine workbench create-order <cwb_id> --confirm --json   # draft，带 digest/来源
+```
+
+- 四块：`union`（去重模块/资产 + 来源归属）、`dedupe`（raw 提及 vs 唯一数 + 重复项）、
+  `usage`（by_pack/by_layer/by_origin/borrowed/references + 借入 why）、`gaps`（unknown_pack、
+  unknown_module、module_ambiguous、module_source_conflict、module_missing_contract、
+  dependency_dangling、event_unbridged、event_unpublished、reference_unresolved、asset_unresolved；
+  每项 kind/target/detail/fix；`legal=false` 不可物化/建单）。
+- `selection_digest = sha256(canonical(selection))`；`combo_digest = sha256(canonical(nf-combo/1 certificate))`；
+  name 只是标签，改名不改 digest；旧 revision 保留；`expected_revision` 冲突拒绝（NF-CWB-002）；
+  源包/证书变 → `state=stale`（NF-CWB-005），需重新 solve/save 后才能物化/建单。
+- 物化：默认预览，`--write --confirm` 才写 `community/<组合包>`（0 自有模块、references 只读借阅、
+  `mount_layers.available` 层栈、8 件机验产出面含 T4 证书）并登记三要件；不覆盖已有包；失败按快照回滚。
+- 建单：仅合法且当前的工作台可建 `nf-production-order/1` **draft**（不 release、不 run）；
+  order 顶层 `combo_workbench` 记 workbench_id/revision/selection_digest/combo_digest/来源包与组件；
+  随后用既有 `nf_app order can-build`（V6-05）与 `nf_app order dry-run`（V6-02）预检/干跑。
+- 独立页面/接口：`nf combine workbench`（CLI）、`combo-workbench-*`（registry/MCP；写需 consent+capability edit）、
+  Studio「组合工作台」页；错误码 `NF-CWB-001..012`；契约见 `app/docs/CLI.md §11` 与 `app/docs/CONTRACT.md §5.24`。
+
+## 组合相容性报告（V6-15）
+
+物化/建单前，用当前工作台的 revision/selection/combo digest 与真实 `nf-combo/1` 证书 + 源包元数据生成
+可复算、可保存、可重开的 `nf-combo-compat/1`（不是 `nf-conflict` 同步冲突，不是第二套组合不变量，也不是法律意见）。
+每条 finding 带 category（id_conflict/slot_conflict/dependency/license/delivery）、severity（hard/soft/info）、
+code（NF-CC-1xx）、path/target、message、fix 与 evidence；`delivery_coverage` 列出 covered/partial/uncovered
+的交付形态及在盘证据；`report_digest = sha256(canonical({schema,workbench_ref,generated_from,findings,delivery_coverage,disclaimer}))`，
+`id = ccp_ + report_digest[:16]`；acks/state/summary/时间不进 digest。
+
+```
+python scripts/nf.py combine workbench compat <cwb_id> --json            # 只读生成（exit 0 仅 fresh 且 ok）
+python scripts/nf.py combine workbench compat-save <cwb_id> --confirm    # 保存到 <root>/combos/compat_reports/
+python scripts/nf.py combine workbench compat-show <ccp_id> --json       # 重开/复算 digest/fresh/state
+python scripts/nf.py combine workbench compat-check <ccp_id> --json      # fresh 且 state=ok 才 exit 0
+python scripts/nf.py combine workbench compat-ack <ccp_id> --finding F-00x --by <who> --confirm
+python scripts/nf.py combine workbench compat-list --json
+python scripts/nf.py combine workbench materialize <cwb_id> --write --confirm [--report <ccp_id>]
+python scripts/nf.py combine workbench create-order <cwb_id> --confirm [--report <ccp_id>]
+```
+
+- 同 id 冲突按内容：同 id 同内容重复 = info（去重为一份，不阻断）；同 id 不同内容 = hard（含双方包/模块/摘要证据与 fix）。
+- 同槽冲突：模块 `machine_contract.slots` / 源包 `protocol.package.slots` 的 type/required/constraints 不兼容 = hard；
+  元数据缺失无法判定 = soft unknown；完全一致的兼容重合 = info（不误报）。
+- 缺依赖/缺合同/未知包或模块/事件未桥或无发布者/references 未解析/资产未解析：映射 V6-14 `gaps[]`（每条 finding 的
+  `gaps[]{kind,target}` 可逐条对账，同一事件双报合并为一条），全部 hard；fix 让用户改选择/补依赖后重算，不改源包。
+- 许可：源包 `protocol.yaml` 的 `license`（SPDX 风格声明）只做声明级比对；缺失/不可判定（含 NOASSERTION）= soft unknown
+  （不冒充兼容）；显式不可调和（小表或源包 `license_conflicts_with`）= hard；声明不同未命中显式规则 = info（不下法律结论）。
+- 交付形态覆盖：源包 `outputs/INDEX.json` 的 form 聚合，输出文件在盘且摘要可验才记 covered；部分缺失 = partial；
+  无证据/仅被 `required_forms`/`delivery_forms` 要求 = uncovered（并给 soft finding）。结构合法不等于内容覆盖。
+- 保存/重开/stale/ack：`<root>/combos/compat_reports/<ccp_id>.json`；acks 只对 soft、带 finding_id/report_digest/by/at；
+  hard 不可 ack；报告绑定 workbench_revision+selection_digest+combo_digest+源包/元数据摘要，任一变化 → stale；
+  旧报告保留审计但不可作通过凭据。`compat-save`/`compat-ack` 写需 `--confirm`（MCP 需 consent + capability grant `edit`）。
+- 物化/建单门：必须有与当前 revision 一致的 fresh 保存报告；无 → NF-CC-006；过期/绑定失效 → NF-CC-003；
+  hard>0 → NF-CC-004（带 report id/digest + findings/fix，不写盘不建单）；未 ack soft>0 → NF-CC-005；
+  ack 全部 soft 且无 hard 才放行，`materialized.compat`/`order_ref.compat`/order `combo_workbench.compat` 记来源链。
+- 三面：CLI `compat*/compat-save/compat-ack`（见 CLI.md §11.1）、registry/MCP `combo-workbench-compat*`（读写同表）、
+  Studio ComboWorkbenchPage「相容性报告」区块（筛选/展开/定位/ack/保存/重开；hard 或未 ack soft 禁用物化/建单按钮）。
+  错误码 NF-CC-001..012；契约 `app/docs/CONTRACT.md §5.26`、`app/docs/CLI.md §11.1`。

@@ -1,0 +1,7 @@
+{
+  "title": "A finding",
+  "confidence": 0,
+  "status": "accepted",
+  "verified": true,
+  "source": "nf://asset/asset_a"
+}

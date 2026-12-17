@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reference-impact.schema.json",
+  "title": "NF 引用影响面报告（nf-reference-impact/1）",
+  "description": "V6-19：给任意做法资产一个只读的「谁在用」报告：affected 是去重后的受影响对象（含 locations/证据/跳转），coverage 显式 scanned_by_kind/failures/unsupported_shapes，unresolved 不静默；report_digest 复算排除 report_digest 与 generated_at。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "target",
+    "generated_at",
+    "index",
+    "summary",
+    "affected",
+    "coverage",
+    "unresolved",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reference-impact/1"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "generated_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "请求 at 回显；不参与 report_digest。"
+    },
+    "index": {
+      "$ref": "#/$defs/index"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affected"
+      }
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest",
+        "scope",
+        "address"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "module",
+            "asset",
+            "template",
+            "constraint",
+            "recipe",
+            "spec",
+            "graph",
+            "pack",
+            "protocol",
+            "project",
+            "workbench",
+            "lock",
+            "migration",
+            "compat",
+            "document",
+            "order",
+            "induction",
+            "reflow",
+            "recording",
+            "run",
+            "provenance",
+            "pipeline",
+            "annotation",
+            "domain_pack",
+            "domain_pack_draft",
+            "block",
+            "object_type",
+            "object_instance"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scope": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "constraint 作用域（spec id）；其他 kind 为 null。"
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^nf://"
+        }
+      }
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index_schema",
+        "index_digest",
+        "scope",
+        "stale",
+        "files_scanned",
+        "objects_scanned",
+        "edges_scanned"
+      ],
+      "properties": {
+        "index_schema": {
+          "const": "nf-reference-index/1"
+        },
+        "index_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scope": {
+          "const": "data_root"
+        },
+        "stale": {
+          "const": false
+        },
+        "files_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "objects_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "edges_scanned": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "affected_objects",
+        "locations",
+        "by_kind",
+        "unresolved",
+        "possible_missing"
+      ],
+      "properties": {
+        "affected_objects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "possible_missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "jump": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "revision",
+        "file",
+        "json_pointer",
+        "address",
+        "locator",
+        "address_kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "json_pointer": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^nf://"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address_kind": {
+          "enum": [
+            "v6_07",
+            "path_fallback"
+          ]
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "json_pointer",
+        "via",
+        "value",
+        "relation",
+        "through",
+        "file",
+        "source_digest",
+        "evidence_digest",
+        "address",
+        "address_kind",
+        "locator"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "json_pointer": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "via": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidence_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^nf://"
+        },
+        "address_kind": {
+          "enum": [
+            "v6_07",
+            "path_fallback"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "direct",
+            "transitive"
+          ]
+        },
+        "through": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "id"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "minLength": 1
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "revision",
+        "address",
+        "locator",
+        "state",
+        "is_current",
+        "source_digest",
+        "source_file",
+        "locations",
+        "locations_count",
+        "evidence_digest"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "address": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^nf://"
+            }
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_current": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "locations_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "file",
+        "reason",
+        "message"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "scanned_by_kind",
+        "scanned_kinds",
+        "not_scanned_kinds",
+        "failures",
+        "unsupported_shapes",
+        "warnings",
+        "complete"
+      ],
+      "properties": {
+        "scope": {
+          "const": "data_root"
+        },
+        "scanned_by_kind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "scanned_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "not_scanned_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "failures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/failure"
+          }
+        },
+        "unsupported_shapes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/failure"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "complete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_id",
+        "source_revision",
+        "file",
+        "path",
+        "json_pointer",
+        "raw",
+        "reason",
+        "fix",
+        "target_kind",
+        "possible_missing"
+      ],
+      "properties": {
+        "source_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "file": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "json_pointer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/"
+        },
+        "raw": {},
+        "reason": {
+          "enum": [
+            "missing_source",
+            "bad_shape",
+            "bad_digest",
+            "target_not_found",
+            "unknown_shape",
+            "unreadable_file",
+            "ambiguous_target"
+          ]
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "possible_missing": {
+          "type": "boolean"
+        }
+      }
+    },
+    "through": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

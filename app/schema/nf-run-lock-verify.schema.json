@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-lock-verify.schema.json",
+  "title": "NF 运行锁校验报告（nf-run-lock-verify/1）",
+  "description": "V6-16：只读校验 nf-run-lock/1：结构、lock_digest 复算、规范化排序、registry/能力契约、可选 catalog 内容解析。任何缺失/同版本异内容/篡改 → ok=false；绝不回退最新。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "lock_digest",
+    "computed_digest",
+    "digest_match",
+    "normalized",
+    "registry_match",
+    "catalog_checked",
+    "content_checked",
+    "packages_checked",
+    "issues",
+    "missing"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-lock-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "lock_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "computed_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "digest_match": {
+      "type": "boolean"
+    },
+    "normalized": {
+      "type": "boolean"
+    },
+    "registry_match": {
+      "type": "boolean"
+    },
+    "catalog_checked": {
+      "type": "boolean"
+    },
+    "content_checked": {
+      "type": "boolean"
+    },
+    "packages_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-LOCK-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected": {},
+          "actual": {}
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "version",
+          "expected_digest",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pack",
+              "module",
+              "asset",
+              "protocol"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "expected_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "actual_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/digest"
+              }
+            ]
+          },
+          "reason": {
+            "enum": [
+              "not_in_catalog",
+              "content_file_missing",
+              "content_digest_mismatch",
+              "catalog_conflict"
+            ]
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-15.2"
+VERSION = "cap-reg-2026-12-17.5"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -177,11 +177,173 @@ EXTRA_REQUEST_SPECS = {
         "properties": {"home": {"type": "string"}, "created_at": {"type": "string"},
                        "include_evidence": {"type": "boolean"}},
     },
+    # V6-21 对象类型可视化建模器（Rust op，object_type.rs）：字段按 core handler 实读。
+    "object-type-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
+    },
+    "object-type-show": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "minLength": 1},
+                       "version": {"type": "string"}},
+    },
+    "object-type-validate": {
+        "required": ["type"],
+        "properties": {"type": {"type": "object"}},
+    },
+    "object-type-register": {
+        "required": ["root", "type", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "type": {"type": "object"},
+                       "confirm": {"type": "boolean"}, "at": {"type": "string"},
+                       "by": {"type": "string"}},
+    },
+    "object-instance-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "type_id": {"type": "string"}},
+    },
+    "object-instance-show": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "minLength": 1}},
+    },
+    "object-instance-validate": {
+        "required": ["fields"],
+        "anyOf": [{"required": ["type"]}, {"required": ["type_id"]}],
+        "properties": {"root": {"type": "string"}, "type": {"type": "object"},
+                       "type_id": {"type": "string"}, "type_version": {"type": "string"},
+                       "fields": {"type": "object"}, "id": {"type": "string"},
+                       "defer_refs": {"type": "boolean"}},
+    },
+    "object-instance-save": {
+        "required": ["root", "type_id", "fields", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "type_id": {"type": "string", "minLength": 1},
+                       "fields": {"type": "object"}, "id": {"type": "string"},
+                       "type_version": {"type": "string"}, "upgrade": {"type": "boolean"},
+                       "if_match_digest": {"type": "string"}, "defer_refs": {"type": "boolean"},
+                       "seed": {"type": "string"}, "confirm": {"type": "boolean"},
+                       "at": {"type": "string"}, "by": {"type": "string"}},
+    },
+    "object-instance-export": {
+        "required": ["root", "id", "out", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "minLength": 1},
+                       "out": {"type": "string", "minLength": 1},
+                       "confirm": {"type": "boolean"}, "at": {"type": "string"},
+                       "by": {"type": "string"}},
+    },
+    "object-instance-delete": {
+        "required": ["root", "id", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "minLength": 1},
+                       "confirm": {"type": "boolean"}, "if_match_digest": {"type": "string"},
+                       "at": {"type": "string"}, "by": {"type": "string"}},
+    },
+    "object-instance-search": {
+        "required": ["root", "query"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "query": {"type": "string", "minLength": 1},
+                       "type_id": {"type": "string"}, "field": {"type": "string"},
+                       "limit": {"type": "integer", "minimum": 1, "maximum": 1000}},
+    },
+    "object-instance-revalidate": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "type_id": {"type": "string"}},
+    },
+    "object-export-verify": {
+        "required": ["export"],
+        "properties": {"export": {"type": "object"}, "type": {"type": "object"},
+                       "root": {"type": "string"}},
+    },
+    # V6-22 数据槽位（Dataset Slot）：字段按 core dataset.rs handler 实读。
+    "dataset-contract-validate": {"required": ["contract"], "properties": {"contract": {"type": "object"}}},
+    "dataset-contract-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "dataset-contract-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
+    "dataset-validate": {"required": ["text"], "anyOf": [{"required": ["contract"]}, {"required": ["contract_id"]}], "properties": {"root": {"type": "string"}, "contract": {"type": "object"}, "contract_id": {"type": "string"}, "contract_version": {"type": "string"}, "text": {"type": "string"}, "format": {"enum": ["csv", "json"]}, "source_name": {"type": "string"}, "slot": {"type": "string"}}},
+    "dataset-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "dataset-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string"}, "contract_id": {"type": "string"}}},
+    "dataset-verify": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "text": {"type": "string"}}},
+    "dataset-slot-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "dataset-slot-show": {"required": ["root", "slot"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}}},
+    "dataset-binding-validate": {"required": ["root", "binding"], "properties": {"root": {"type": "string", "minLength": 1}, "binding": {"type": "object"}, "dataset_id": {"type": "string"}}},
+    "dataset-binding-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string"}}},
+    "dataset-binding-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "dataset-swap-preview": {"required": ["root", "slot", "dataset_id"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string", "minLength": 1}}},
+    "dataset-reassemble": {"required": ["root", "slot"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string"}, "binding_ids": {"type": "array", "items": {"type": "string"}}, "compare_to_dataset_id": {"type": "string"}}},
+    "dataset-manifest": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "dataset-order-view": {"required": ["root", "order"], "properties": {"root": {"type": "string", "minLength": 1}, "order": {"type": "object"}}},
+    "dataset-output-show": {"required": ["root", "output_digest"], "properties": {"root": {"type": "string", "minLength": 1}, "output_digest": {"type": "string", "minLength": 1}}},
+    "dataset-contract-register": {"required": ["root", "contract", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "contract": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "dataset-import": {"required": ["root", "contract_id", "text", "slot", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "contract_id": {"type": "string", "minLength": 1}, "contract_version": {"type": "string"}, "text": {"type": "string"}, "format": {"enum": ["csv", "json"]}, "source_name": {"type": "string"}, "slot": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "dataset-slot-save": {"required": ["root", "slot", "contract_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "contract_id": {"type": "string", "minLength": 1}, "contract_version": {"type": "string"}, "dataset_id": {"type": "string"}, "title": {"type": "string"}, "required": {"type": "boolean"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "dataset-binding-save": {"required": ["root", "binding", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "binding": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "dataset-swap": {"required": ["root", "slot", "dataset_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "dataset-output-save": {"required": ["root", "slot", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string"}, "binding_ids": {"type": "array", "items": {"type": "string"}}, "out": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "number-validate": {"required": [], "anyOf": [{"required": ["formula"]}, {"required": ["node"]}], "properties": {"root": {"type": "string"}, "formula": {"type": "object"}, "node": {"type": "object"}, "name": {"type": "string"}, "slot": {"type": "string"}, "dataset_id": {"type": "string"}}},
+    "number-eval": {"required": ["root"], "anyOf": [{"required": ["formula"]}, {"required": ["node"]}], "properties": {"root": {"type": "string", "minLength": 1}, "formula": {"type": "object"}, "node": {"type": "object"}, "name": {"type": "string"}, "description": {"type": "string"}, "slot": {"type": "string"}, "dataset_id": {"type": "string"}}},
+    "number-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "number-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string"}}},
+    "number-trace": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "value_digest": {"type": "string"}, "computed_digest": {"type": "string"}}},
+    "number-save": {"required": ["root", "confirm"], "anyOf": [{"required": ["formula"]}, {"required": ["node"]}], "properties": {"root": {"type": "string", "minLength": 1}, "formula": {"type": "object"}, "node": {"type": "object"}, "name": {"type": "string"}, "description": {"type": "string"}, "slot": {"type": "string"}, "dataset_id": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "number-render": {"required": ["root", "out_dir", "markdown", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "out_dir": {"type": "string", "minLength": 1}, "markdown": {"type": "string"}, "formats": {"type": "array", "items": {"enum": ["md", "html", "docx"]}}, "title": {"type": "string"}, "dataset_id": {"type": "string"}, "manifest": {"type": "boolean"}, "confirm": {"type": "boolean"}}},
+    # V6-24 数据陈旧标记（nf-data-stale/1）：字段按 core data_stale.rs handler 实读。
+    "stale-check": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
+    "stale-preflight": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
+    "stale-show": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string"}}},
+    "stale-recompute": {"required": ["root", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}, "expect_report_digest": {"type": "string"}}},
+    "stale-ignore": {"required": ["root", "confirm", "by"], "properties": {"root": {"type": "string", "minLength": 1}, "outputs": {"type": "array", "items": {"type": "string", "minLength": 1}}, "confirm": {"type": "boolean"}, "by": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "note": {"type": "string"}}},
+    # V6-26 要点单元（nf-point-unit/1 · nf-point-view/1 · nf-point-usage/1）：字段按 core point_unit.rs handler 实读。
+    "point-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "query": {"type": "string"}, "label": {"type": "string"}}},
+    "point-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "version": {"type": "integer", "minimum": 1}}},
+    "point-usage": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "point_id": {"type": "string", "minLength": 1}}},
+    "point-view-show": {"required": ["root"], "anyOf": [{"required": ["id"]}, {"required": ["point_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "point_id": {"type": "string", "minLength": 1}}},
+    "point-create": {"required": ["root", "title", "statement", "source", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "title": {"type": "string", "minLength": 1}, "statement": {"type": "string", "minLength": 1}, "labels": {"type": "array", "items": {"type": "string", "minLength": 1}}, "source": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}, "note": {"type": "string"}}},
+    "point-edit": {"required": ["root", "id", "if_match_digest", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "if_match_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "title": {"type": "string", "minLength": 1}, "statement": {"type": "string", "minLength": 1}, "labels": {"type": "array", "items": {"type": "string", "minLength": 1}}, "source": {"type": "object"}, "note": {"type": "string"}, "rerender": {"type": "boolean"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "point-view-create": {"required": ["root", "form", "point_id", "bind", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "form": {"enum": ["longform", "card", "qa"]}, "point_id": {"type": "string", "minLength": 1}, "bind": {"type": "object"}, "view_template": {"type": "object"}, "question": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "point-render": {"required": ["root", "confirm"], "anyOf": [{"required": ["view_id"]}, {"required": ["point_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "view_id": {"type": "string", "minLength": 1}, "point_id": {"type": "string", "minLength": 1}, "form": {"enum": ["longform", "card", "qa"]}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-25 长度预算槽位（nf-length-budget/1 + nf-length-check/1）：字段按 core length_budget.rs handler 实读。
+    "length-budget-build": {"anyOf": [{"required": ["budget"]}, {"required": ["spec"]}], "properties": {"budget": {"type": "object"}, "spec": {"type": "object"}}},
+    "length-check": {"anyOf": [{"required": ["budget"]}, {"required": ["spec"]}], "properties": {"budget": {"type": "object"}, "spec": {"type": "object"}, "contents": {"type": "object"}, "target": {"type": "object"}}},
+    "length-verify": {"required": ["report"], "anyOf": [{"required": ["budget"]}, {"required": ["spec"]}], "properties": {"report": {"type": "object"}, "budget": {"type": "object"}, "spec": {"type": "object"}, "contents": {"type": "object"}, "target": {"type": "object"}}},
+    "length-budget-save": {"required": ["root", "confirm"], "anyOf": [{"required": ["budget"]}, {"required": ["spec"]}], "properties": {"root": {"type": "string", "minLength": 1}, "budget": {"type": "object"}, "spec": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "length-spec-budget-set": {"required": ["root", "spec_path", "patch", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "spec_path": {"type": "string", "minLength": 1}, "patch": {"type": "array", "items": {"type": "object"}}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-27 量纲与数值格式（nf-quantity/1）：字段按 core quantity.rs handler 实读（只读 validate/parse/units/locales/date；render 可落盘归写面）。
+    "quantity-validate": {"required": [], "anyOf": [{"required": ["quantity"]}, {"required": ["value", "unit", "precision", "locale"]}, {"required": ["items"]}], "properties": {"value": {"description": "canonical decimal 字符串；非法类型由 core 拒 NF-QTY-018"}, "unit": {"type": "string", "minLength": 1}, "precision": {"type": "object"}, "locale": {"type": "string", "minLength": 1}, "dimension": {"type": "string"}, "quantity": {"type": "object"}, "items": {"type": "array", "items": {"type": "object"}}}},
+    "quantity-parse": {"required": ["display", "locale"], "properties": {"display": {"type": "string", "minLength": 1}, "locale": {"type": "string", "minLength": 1}, "rounding": {"enum": ["half_up", "half_even", "half_down", "truncate"]}, "scale": {"enum": ["decimal", "percent"]}, "batch": {"type": "integer", "minimum": 1, "maximum": 10000}}},
+    "quantity-units": {"required": [], "properties": {"dimension": {"type": "string", "minLength": 1, "description": "可选：只回该量纲的单位（如 mass/length/force）"}}},
+    "quantity-locales": {"required": [], "properties": {"locale": {"type": "string", "minLength": 1, "description": "可选：只回该 locale 的格式表"}}},
+    "quantity-date": {"required": ["value", "locale"], "properties": {"value": {"type": "string", "minLength": 1}, "locale": {"type": "string", "minLength": 1}}},
+    "quantity-render": {"required": [], "anyOf": [{"required": ["quantity"]}, {"required": ["value", "unit", "precision", "locale"]}], "properties": {"quantity": {"type": "object"}, "value": {"type": "string"}, "unit": {"type": "string"}, "precision": {"type": "object"}, "locale": {"type": "string"}, "dimension": {"type": "string"}, "targets": {"type": "array", "items": {"enum": ["md", "html", "docx", "pdf", "card", "qa"]}}, "title": {"type": "string"}, "out_dir": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}},
 }
-
 #: 已登记 op 中，CLI.md 的简写（斜杠备选、对象字面量、+ 继承）不能由通用解析器
 #: 精确还原的：按 core handler 的实读补正。仍以 registry 为唯一输出源。
 DOCUMENTED_SCHEMA_OVERRIDES = {
+    # V6-22 数据槽位互操作：order-can-build / run-lock-build 可选 datasets[]（nf-dataset/1 对象 → 摘要进报告/锁）
+    "order-can-build": {
+        "required": ["order", "plan"],
+        "properties": {
+            "order": {"type": "object"},
+            "plan": {"type": "object"},
+            "inventory": {"type": "object"},
+            "max_nodes": {"type": "integer"},
+            "datasets": {"type": "array", "items": {"type": "object"}},
+            "stale": {"type": "object", "description": "V6-24 nf-data-stale/1 报告：stale/unknown 计入 blockers（verdict=cannot_build）"},
+            "length": {"type": "object", "description": "V6-25 nf-length-check/1 或 nf-length-verify/1：violations/unknown/stale/invalid 计入 blockers；na（无预算）不拦"},
+        },
+    },
+    "run-lock-build": {
+        "required": [],
+        "properties": {
+            "order": {"type": "object"},
+            "recipe": {"type": "object"},
+            "plan": {"type": "object"},
+            "catalog": {"type": "object"},
+            "used": {"type": "array", "items": {"type": "string"}},
+            "at": {"type": "string"},
+            "datasets": {"type": "array", "items": {"type": "object"}},
+        },
+    },
     "export": {
         "required": ["format", "out_dir"],
         "anyOf": [{"required": ["markdown"]}, {"required": ["result"]}],
@@ -320,6 +482,480 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
         },
     },
 }
+
+#: V6-11 回槽：按 core reflow_* 入口实读字段/必填（对象是大文档，不用通用字符串猜测）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "reflow-start": {
+        "required": ["order", "run", "provenance", "artifact_text", "document"],
+        "properties": {
+            "order": {"type": "object"}, "run": {"type": "object"}, "provenance": {"type": "object"},
+            "artifact_text": {"type": "string"},
+            "document": {"type": "object"},
+            "iade_blocks": {"type": "array", "items": {"type": "object"}},
+            "compare_rule": {"type": "string", "enum": ["exact_bytes", "canonical_json"]},
+            "pack_ref": {"type": "object"},
+        },
+    },
+    "reflow-select": {
+        "required": ["blocks"],
+        "properties": {
+            "blocks": {"type": "array", "items": {"type": "object"}},
+            "selector": {"type": "object"}, "block_id": {"type": "string"},
+            "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer", "minimum": 1},
+        },
+    },
+    "reflow-decide": {
+        "required": ["reflow"],
+        "properties": {
+            "reflow": {"type": "object"}, "decision": {"type": "object"},
+            "remove_block": {"type": "string"},
+            "mode": {"type": "string", "enum": ["replace", "append"]},
+        },
+    },
+    "reflow-check": {
+        "required": ["reflow", "order", "run", "provenance", "artifact_text", "document"],
+        "properties": {
+            "reflow": {"type": "object"}, "order": {"type": "object"}, "run": {"type": "object"},
+            "provenance": {"type": "object"}, "artifact_text": {"type": "string"},
+            "document": {"type": "object"},
+            "iade_blocks": {"type": "array", "items": {"type": "object"}},
+            "template_text": {"type": "string"},
+        },
+    },
+    "reflow-apply": {
+        "required": ["root", "reflow", "order", "run", "provenance", "artifact_text", "document", "confirm"],
+        "properties": {
+            "root": {"type": "string"}, "reflow": {"type": "object"},
+            "order": {"type": "object"}, "run": {"type": "object"},
+            "provenance": {"type": "object"}, "artifact_text": {"type": "string"},
+            "document": {"type": "object"},
+            "iade_blocks": {"type": "array", "items": {"type": "object"}},
+            "template_text": {"type": "string"},
+            "confirm": {"type": "boolean"},
+            "expect_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        },
+    },
+    "reflow-show": {
+        "required": ["root", "reflow_id"],
+        "properties": {"root": {"type": "string"}, "reflow_id": {"type": "string"}},
+    },
+    "induction-start": {
+        "required": ["samples"],
+        "properties": {
+            "samples": {"type": "array", "items": {"type": "object"}},
+            "title": {"type": "string"},
+        },
+    },
+    "induction-decide": {
+        "required": ["draft", "cid"],
+        "properties": {
+            "draft": {"type": "object"}, "cid": {"type": "string"},
+            "action": {"type": "string", "enum": ["accept", "reject", "edit", "propose"]},
+            "proposal": {"type": "object"},
+        },
+    },
+    "induction-check": {
+        "required": ["draft"],
+        "properties": {
+            "draft": {"type": "object"},
+            "current_samples": {"type": "array", "items": {"type": "object"}},
+            "template_text": {"type": "string"},
+        },
+    },
+    "induction-apply": {
+        "required": ["root", "draft", "confirm"],
+        "properties": {
+            "root": {"type": "string"}, "draft": {"type": "object"}, "confirm": {"type": "boolean"},
+            "expect_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "current_samples": {"type": "array", "items": {"type": "object"}},
+        },
+    },
+    "induction-show": {
+        "required": ["root", "induction_id"],
+        "properties": {"root": {"type": "string"}, "induction_id": {"type": "string"}},
+    },
+})
+
+
+#: V6-13 录制为做法：按 core recording_* 入口实读字段/必填（对象是草案，不用通用字符串猜测）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "recording-start": {
+        "required": ["root", "at"],
+        "properties": {
+            "root": {"type": "string"}, "at": {"type": "string"},
+            "title": {"type": "string"}, "nonce": {"type": "string"},
+            "order": {"type": "object"}, "order_ref": {"type": "object"},
+            "recipe": {"type": "object"}, "slots": {"type": "object"},
+            "parameters": {"type": "object"}, "actor": {"type": ["object", "string"]},
+        },
+    },
+    "recording-step": {
+        "required": ["root", "recording_id", "action", "input"],
+        "properties": {
+            "root": {"type": "string"}, "recording_id": {"type": "string"},
+            "action": {"type": "string", "enum": ["slot.set", "slot.edit", "param.set", "assemble", "export"]},
+            "input": {"type": "object"}, "label": {"type": "string"},
+        },
+    },
+    "recording-stop": {
+        "required": ["root", "recording_id"],
+        "properties": {"root": {"type": "string"}, "recording_id": {"type": "string"}, "at": {"type": "string"}},
+    },
+    "recording-cancel": {
+        "required": ["root", "recording_id"],
+        "properties": {"root": {"type": "string"}, "recording_id": {"type": "string"}},
+    },
+    "recording-decide": {
+        "required": ["root", "recording_id", "seq", "action"],
+        "properties": {
+            "root": {"type": "string"}, "recording_id": {"type": "string"},
+            "seq": {"type": "integer", "minimum": 1},
+            "action": {"type": "string", "enum": ["edit", "remove", "restore"]},
+            "label": {"type": "string"},
+            "value": {"description": "slot 值（string）或 param 值（任意 JSON）；敏感字段由核心脱敏为 value_digest"},
+            "format": {"type": "string", "enum": ["md", "json"]},
+        },
+    },
+    "recording-recompile": {
+        "required": ["root", "recording_id"],
+        "properties": {"root": {"type": "string"}, "recording_id": {"type": "string"}},
+    },
+    "recording-check": {
+        "required": [],
+        "properties": {
+            "root": {"type": "string"}, "recording_id": {"type": "string"},
+            "draft": {"type": "object"},
+        },
+    },
+    "recording-replay": {
+        "required": [],
+        "properties": {
+            "root": {"type": "string"}, "recording_id": {"type": "string"},
+            "draft": {"type": "object"},
+        },
+    },
+    "recording-show": {
+        "required": ["root", "recording_id"],
+        "properties": {"root": {"type": "string"}, "recording_id": {"type": "string"}},
+    },
+    "recording-save": {
+        "required": ["root", "recording_id", "confirm"],
+        "properties": {
+            "root": {"type": "string"}, "recording_id": {"type": "string"},
+            "confirm": {"type": "boolean"},
+            "expect_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        },
+    },})
+
+#: V6-14 组合工作台（Python 面 op，combo-workbench-*）：字段按 desktop/src/core/combo_workbench.py
+#: run_op / 各公开函数实读；workbench_id 只做类型约束（形如 cwb_<16hex> 由 Python 侧 NF-CWB-011 判）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "combo-workbench-catalog": {
+        "required": [],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"}, "query": {"type": "string"}},
+    },
+    "combo-workbench-list": {
+        "required": [],
+        "properties": {"root": {"type": "string"}},
+    },
+    "combo-workbench-show": {
+        "required": ["workbench_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "revision": {"type": "integer", "minimum": 1}},
+    },
+    "combo-workbench-solve": {
+        "required": [],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "minLength": 1},
+                       "revision": {"type": "integer", "minimum": 1},
+                       "packs": {"type": "array", "items": {"type": "string"}},
+                       "modules": {"type": "array", "items": {"type": "string"}},
+                       "assets": {"type": "array", "items": {"type": "string"}},
+                       "at": {"type": "string"}},
+    },
+    "combo-workbench-materialize-preview": {
+        "required": ["workbench_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "expected_revision": {"type": "integer", "minimum": 1},
+                       "package_name": {"type": "string"}, "category": {"type": "string"}},
+    },
+    "combo-workbench-save": {
+        "required": ["confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string"}, "id": {"type": "string"},
+                       "expected_revision": {"type": "integer", "minimum": 1},
+                       "name": {"type": "string"},
+                       "packs": {"type": "array", "items": {"type": "string"}},
+                       "modules": {"type": "array", "items": {"type": "string"}},
+                       "assets": {"type": "array", "items": {"type": "string"}},
+                       "add": {"type": "object"}, "remove": {"type": "object"},
+                       "at": {"type": "string"}, "actor": {"type": "string"},
+                       "nonce": {"type": "string"}, "action": {"type": "string"},
+                       "confirm": {"type": "boolean"}},
+    },
+    "combo-workbench-materialize": {
+        "required": ["workbench_id", "confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "expected_revision": {"type": "integer", "minimum": 1},
+                       "package_name": {"type": "string"}, "category": {"type": "string"},
+                       "report_id": {"type": "string", "pattern": "^ccp_[0-9a-f]{16}$"},
+                       "at": {"type": "string"}, "actor": {"type": "string"},
+                       "confirm": {"type": "boolean"}},
+    },
+    "combo-workbench-create-order": {
+        "required": ["workbench_id", "confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "expected_revision": {"type": "integer", "minimum": 1},
+                       "order_id": {"type": "string"}, "title": {"type": "string"},
+                       "patch": {"type": "object"},
+                       "report_id": {"type": "string", "pattern": "^ccp_[0-9a-f]{16}$"},
+                       "at": {"type": "string"}, "actor": {"type": "string"},
+                       "confirm": {"type": "boolean"}},
+    },
+    # V6-15 组合相容性报告（Python 面 op，combo-workbench-compat*）：字段按 desktop/src/core/combo_compat.py 实读。
+    "combo-workbench-compat": {
+        "required": ["workbench_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "revision": {"type": "integer", "minimum": 1}},
+    },
+    "combo-workbench-compat-list": {
+        "required": [],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"}},
+    },
+    "combo-workbench-compat-show": {
+        "required": ["report_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "report_id": {"type": "string", "minLength": 1}},
+    },
+    "combo-workbench-compat-save": {
+        "required": ["workbench_id", "confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "workbench_id": {"type": "string", "minLength": 1},
+                       "revision": {"type": "integer", "minimum": 1},
+                       "at": {"type": "string"}, "actor": {"type": "string"},
+                       "confirm": {"type": "boolean"}},
+    },
+    "combo-workbench-compat-ack": {
+        "required": ["report_id", "finding_id", "confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "report_id": {"type": "string", "minLength": 1},
+                       "finding_id": {"type": "string", "pattern": "^F-[0-9]{3,}$"},
+                       "by": {"type": "string"}, "note": {"type": "string"},
+                       "at": {"type": "string"},
+                       "confirm": {"type": "boolean"}},
+    },
+})
+
+#: V6-17 域包制作向导（Python 面 op，domain-pack-*）：字段按 desktop/src/core/domain_pack_wizard.py run_op 实读。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "domain-pack-templates": {
+        "required": [],
+        "properties": {},
+    },
+    "domain-pack-list": {
+        "required": [],
+        "properties": {"root": {"type": "string"}},
+    },
+    "domain-pack-show": {
+        "required": ["draft_id"],
+        "properties": {"root": {"type": "string"}, "draft_id": {"type": "string", "minLength": 1}},
+    },
+    "domain-pack-check": {
+        "required": ["params"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "params": {"type": "object"}},
+    },
+    "domain-pack-new": {
+        "required": ["params"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "params": {"type": "object"}, "at": {"type": "string"}},
+    },
+    "domain-pack-copy": {
+        "required": ["source_pack"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "source_pack": {"type": "string", "minLength": 1},
+                       "pack_id": {"type": "string"}, "title": {"type": "string"},
+                       "category": {"type": "string"}, "version": {"type": "string"},
+                       "license": {"type": "string"}, "language": {"type": "string"},
+                       "description": {"type": "string"}, "at": {"type": "string"}},
+    },
+    "domain-pack-edit": {
+        "required": ["draft_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "draft_id": {"type": "string", "minLength": 1},
+                       "params": {"type": "object"}, "file_path": {"type": "string"},
+                       "content": {"type": "string"}, "at": {"type": "string"}},
+    },
+    "domain-pack-validate": {
+        "required": ["draft_id"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "draft_id": {"type": "string", "minLength": 1}, "at": {"type": "string"}},
+    },
+    "domain-pack-install": {
+        "required": ["draft_id", "confirm"],
+        "properties": {"root": {"type": "string"}, "repo": {"type": "string"},
+                       "draft_id": {"type": "string", "minLength": 1},
+                       "confirm": {"type": "boolean"}, "at": {"type": "string"}},
+    },
+})
+
+#: V6-18 做法升级与迁移（Rust op，recipe_upgrade.rs）：字段按 core handler 实读。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "recipe-diff": {
+        "required": ["from", "to"],
+        "properties": {"from": {"type": "object"}, "to": {"type": "object"}},
+    },
+    "recipe-upgrades": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string"}, "recipe_id": {"type": "string"}},
+    },
+    "recipe-migration-preview": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string"}, "order_id": {"type": "string"},
+                       "revision": {"type": "integer", "minimum": 1}, "new_recipe": {"type": "object"},
+                       "parameters": {"type": "object"}, "plan": {"type": "object"},
+                       "inventory": {"type": "object"}, "at": {"type": "string"},
+                       "migration_id": {"type": "string", "pattern": "^rmg_[0-9a-f]{16}$"}},
+    },
+    "recipe-migration-migrate": {
+        "required": ["root", "order_id", "new_recipe", "expected_preview_digest", "confirm", "reason", "at"],
+        "properties": {"root": {"type": "string"}, "order_id": {"type": "string"},
+                       "new_recipe": {"type": "object"}, "expected_preview_digest": {"type": "string"},
+                       "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "revision": {"type": "integer", "minimum": 1}, "parameters": {"type": "object"},
+                       "plan": {"type": "object"}, "inventory": {"type": "object"}},
+    },
+    "recipe-migration-stay": {
+        "required": ["root", "order_id", "new_recipe", "expected_preview_digest", "confirm", "reason", "at"],
+        "properties": {"root": {"type": "string"}, "order_id": {"type": "string"},
+                       "new_recipe": {"type": "object"}, "expected_preview_digest": {"type": "string"},
+                       "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "revision": {"type": "integer", "minimum": 1}, "parameters": {"type": "object"},
+                       "plan": {"type": "object"}, "inventory": {"type": "object"}},
+    },
+    "recipe-migration-rollback": {
+        "required": ["root", "migration_id", "confirm", "reason", "at"],
+        "properties": {"root": {"type": "string"},
+                       "migration_id": {"type": "string", "pattern": "^rmg_[0-9a-f]{16}$"},
+                       "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "expected_preview_digest": {"type": "string"},
+                       "plan": {"type": "object"}, "inventory": {"type": "object"}},
+    },
+    "recipe-migration-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string"}, "order_id": {"type": "string"}},
+    },
+    "recipe-migration-show": {
+        "required": ["root", "migration_id"],
+        "properties": {"root": {"type": "string"},
+                       "migration_id": {"type": "string", "pattern": "^rmg_[0-9a-f]{16}$"}},
+    },
+    "recipe-migration-verify": {
+        "required": ["root", "migration_id"],
+        "properties": {"root": {"type": "string"},
+                       "migration_id": {"type": "string", "pattern": "^rmg_[0-9a-f]{16}$"}},
+    },
+    # V6-19 引用影响面（Rust op，reference_impact.rs）：字段按 core handler 实读。
+    "reference-impact": {
+        "required": ["root", "target"],
+        "properties": {"root": {"type": "string"}, "target": {"type": "object", "required": ["kind"]},
+                       "at": {"type": "string"}},
+    },
+    "reference-impact-verify": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string"},
+                       "report_id": {"type": "string", "pattern": "^ref_[0-9a-f]{16}$"},
+                       "report": {"type": "object"}},
+    },
+    "reference-impact-locate": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string"}, "locator": {"type": "string"},
+                       "location": {"type": "object"}},
+    },
+    "reference-impact-save": {
+        "required": ["root", "target", "confirm"],
+        "properties": {"root": {"type": "string"}, "target": {"type": "object", "required": ["kind"]},
+                       "confirm": {"type": "boolean"}, "out_path": {"type": "string"},
+                       "at": {"type": "string"}},
+    },
+    # V6-20 离线包源（Rust op，package_source.rs）：字段按 core handler 实读。
+    "package-source-list": {
+        "required": ["source"],
+        "properties": {"source": {"type": "string", "minLength": 1},
+                       "trust_path": {"type": "string"}, "trust": {"type": "object"},
+                       "root": {"type": "string"}},
+    },
+    "package-source-show": {
+        "required": ["source", "id"],
+        "properties": {"source": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "trust_path": {"type": "string"},
+                       "trust": {"type": "object"}, "root": {"type": "string"}},
+    },
+    "package-installed-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "source": {"type": "string"}, "trust_path": {"type": "string"},
+                       "trust": {"type": "object"}},
+    },
+    "package-installed-show": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "trust_path": {"type": "string"},
+                       "trust": {"type": "object"}},
+    },
+    "package-verify": {
+        "required": ["id"],
+        "properties": {"id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "source": {"type": "string"},
+                       "root": {"type": "string"}, "trust_path": {"type": "string"},
+                       "trust": {"type": "object"}, "at": {"type": "string"}},
+    },
+    "package-install": {
+        "required": ["root", "source", "id", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "source": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "confirm": {"type": "boolean"},
+                       "trust_path": {"type": "string"}, "trust": {"type": "object"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "repo": {"type": "string"}},
+    },
+    "package-upgrade": {
+        "required": ["root", "source", "id", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "source": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "confirm": {"type": "boolean"},
+                       "trust_path": {"type": "string"}, "trust": {"type": "object"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "repo": {"type": "string"}},
+    },
+    "package-uninstall": {
+        "required": ["root", "id", "confirm"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+                       "version": {"type": "string"}, "confirm": {"type": "boolean"},
+                       "ack_dependents": {"type": "boolean"},
+                       "at": {"type": "string"}, "by": {"type": "string"},
+                       "repo": {"type": "string"}},
+    },
+    "package-audit-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
+    },
+})
+
 
 #: 弃用传递：旧名保留，replaced_by 必须是真实 entry。当前只登记 dispatch 里已确认的别名。
 DEPRECATED = {
@@ -986,7 +1622,7 @@ def validate(doc: dict) -> list[str]:
     if len(names) != len(set(names)):
         errs.append("entries[].name 重复")
     try:
-        dispatch = set(nf_tools.parse_dispatch(ROOT))
+        dispatch = set(nf_tools.parse_dispatch(ROOT)) | set(nf_tools.PY_OPS)
     except Exception:  # noqa: BLE001 - 缺 dispatch 时由 --check 的其它面报告，不在这里吞掉
         dispatch = set()
     if dispatch:

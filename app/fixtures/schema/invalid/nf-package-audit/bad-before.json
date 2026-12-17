@@ -1,0 +1,37 @@
+{
+  "action": "install",
+  "after": {
+    "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+    "id": "demo-pack",
+    "version": "1.0.0"
+  },
+  "at": "2026-12-17T02:00:00+08:00",
+  "before": {
+    "id": "x",
+    "version": "1.0.0"
+  },
+  "by": "local-user",
+  "dependents": [],
+  "event_digest": "660d11479033afb989078f8af764aecba7503a74d6f8ea7b8b48afcde3b40941",
+  "install_id": "pki_8ba241d882d4b96e",
+  "package": {
+    "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+    "id": "demo-pack",
+    "kind": "template",
+    "release_version": 1,
+    "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+    "version": "1.0.0"
+  },
+  "schema": "nf-package-audit/1",
+  "signature": {
+    "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+    "signer": "root-1",
+    "status": "verified",
+    "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+  },
+  "source": {
+    "digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f",
+    "kind": "folder",
+    "location": "$TMP/src"
+  }
+}

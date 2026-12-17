@@ -1,0 +1,715 @@
+{
+  "schema": "nf-quantity-fixtures/1",
+  "positive": [
+    {
+      "name": "kg-quantize-en",
+      "req": {
+        "value": "12345.678",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_even"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "12345.68",
+        "unit": "kg",
+        "dimension": "mass",
+        "display": "12,345.68 kg"
+      }
+    },
+    {
+      "name": "kg-quantize-de",
+      "req": {
+        "value": "12345.678",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_even"
+        },
+        "locale": "de-DE"
+      },
+      "expect": {
+        "value": "12345.68",
+        "unit": "kg",
+        "dimension": "mass",
+        "display": "12.345,68 kg"
+      }
+    },
+    {
+      "name": "kg-quantize-zh",
+      "req": {
+        "value": "12345.678",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_even"
+        },
+        "locale": "zh-CN"
+      },
+      "expect": {
+        "value": "12345.68",
+        "unit": "kg",
+        "dimension": "mass",
+        "display": "12,345.68 kg"
+      }
+    },
+    {
+      "name": "length-km",
+      "req": {
+        "value": "12.5",
+        "unit": "km",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "12.5",
+        "unit": "km",
+        "dimension": "length",
+        "display": "12.5 km"
+      }
+    },
+    {
+      "name": "microgram-alias",
+      "req": {
+        "value": "3.000",
+        "unit": "µg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "3",
+        "unit": "ug",
+        "dimension": "mass",
+        "display": "3.00 µg"
+      }
+    },
+    {
+      "name": "celsius-alias",
+      "req": {
+        "value": "36.60",
+        "unit": "°C",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_even"
+        },
+        "locale": "zh-CN"
+      },
+      "expect": {
+        "value": "36.6",
+        "unit": "Cel",
+        "dimension": "temperature",
+        "display": "36.6 °C"
+      }
+    },
+    {
+      "name": "compound-force",
+      "req": {
+        "value": "9.80665",
+        "unit": "kg*m/s2",
+        "precision": {
+          "decimals": 3,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "9.807",
+        "unit": "kg*m/s2",
+        "dimension": "force",
+        "display": "9.807 kg*m/s2"
+      }
+    },
+    {
+      "name": "compound-velocity",
+      "req": {
+        "value": "42.195",
+        "unit": "km/h",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "de-DE"
+      },
+      "expect": {
+        "value": "42.2",
+        "unit": "km/h",
+        "dimension": "velocity",
+        "display": "42,2 km/h"
+      }
+    },
+    {
+      "name": "prefixed-derived",
+      "req": {
+        "value": "2.5",
+        "unit": "kPa",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "2.5",
+        "unit": "kPa",
+        "dimension": "pressure",
+        "display": "2.5 kPa"
+      }
+    },
+    {
+      "name": "percent-unit-en",
+      "req": {
+        "value": "12.5",
+        "unit": "%",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "12.5",
+        "unit": "%",
+        "dimension": "dimensionless",
+        "display": "12.5%"
+      }
+    },
+    {
+      "name": "percent-unit-de",
+      "req": {
+        "value": "12.5",
+        "unit": "%",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "de-DE"
+      },
+      "expect": {
+        "value": "12.5",
+        "unit": "%",
+        "dimension": "dimensionless",
+        "display": "12,5 %"
+      }
+    },
+    {
+      "name": "percent-scale-en",
+      "req": {
+        "value": "0.125",
+        "unit": "1",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up",
+          "scale": "percent"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "0.125",
+        "unit": "1",
+        "dimension": "dimensionless",
+        "display": "12.5%"
+      }
+    },
+    {
+      "name": "percent-scale-de",
+      "req": {
+        "value": "0.125",
+        "unit": "1",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up",
+          "scale": "percent"
+        },
+        "locale": "de-DE"
+      },
+      "expect": {
+        "value": "0.125",
+        "unit": "1",
+        "dimension": "dimensionless",
+        "display": "12,5 %"
+      }
+    },
+    {
+      "name": "tie-half-even",
+      "req": {
+        "value": "2.345",
+        "unit": "m",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_even"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "2.34",
+        "unit": "m",
+        "dimension": "length",
+        "display": "2.34 m"
+      }
+    },
+    {
+      "name": "tie-half-up",
+      "req": {
+        "value": "2.345",
+        "unit": "m",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "2.35",
+        "unit": "m",
+        "dimension": "length",
+        "display": "2.35 m"
+      }
+    },
+    {
+      "name": "negative-half-up",
+      "req": {
+        "value": "-2.345",
+        "unit": "m",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "-2.35",
+        "unit": "m",
+        "dimension": "length",
+        "display": "-2.35 m"
+      }
+    },
+    {
+      "name": "truncate",
+      "req": {
+        "value": "2.349",
+        "unit": "m",
+        "precision": {
+          "decimals": 2,
+          "rounding": "truncate"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "2.34",
+        "unit": "m",
+        "dimension": "length",
+        "display": "2.34 m"
+      }
+    },
+    {
+      "name": "negative-zero",
+      "req": {
+        "value": "-0.001",
+        "unit": "m",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "0",
+        "unit": "m",
+        "dimension": "length",
+        "display": "0.00 m"
+      }
+    },
+    {
+      "name": "big-number",
+      "req": {
+        "value": "12345678901234567890.123456789",
+        "unit": "m",
+        "precision": {
+          "decimals": 6,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "expect": {
+        "value": "12345678901234567890.123457",
+        "unit": "m",
+        "dimension": "length",
+        "display": "12,345,678,901,234,567,890.123457 m"
+      }
+    },
+    {
+      "name": "zero-fr",
+      "req": {
+        "value": "0",
+        "unit": "L",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_even"
+        },
+        "locale": "fr-FR"
+      },
+      "expect": {
+        "value": "0",
+        "unit": "L",
+        "dimension": "volume",
+        "display": "0 L"
+      }
+    },
+    {
+      "name": "group-fr",
+      "req": {
+        "value": "1234567.5",
+        "unit": "L",
+        "precision": {
+          "decimals": 1,
+          "rounding": "half_up"
+        },
+        "locale": "fr-FR"
+      },
+      "expect": {
+        "value": "1234567.5",
+        "unit": "L",
+        "dimension": "volume",
+        "display": "1 234 567,5 L"
+      }
+    }
+  ],
+  "negative": [
+    {
+      "name": "unknown-unit",
+      "req": {
+        "value": "1",
+        "unit": "furlong",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-005",
+      "path": "$.unit"
+    },
+    {
+      "name": "empty-unit",
+      "req": {
+        "value": "1",
+        "unit": "",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-004",
+      "path": "$.unit"
+    },
+    {
+      "name": "missing-unit",
+      "req": {
+        "value": "1",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-001",
+      "path": "$.unit"
+    },
+    {
+      "name": "bad-unit-syntax",
+      "req": {
+        "value": "1",
+        "unit": "kg/",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-004",
+      "path": "$.unit"
+    },
+    {
+      "name": "space-unit",
+      "req": {
+        "value": "1",
+        "unit": "kg / m2",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-004",
+      "path": "$.unit"
+    },
+    {
+      "name": "dimension-mismatch",
+      "req": {
+        "value": "1",
+        "unit": "kg",
+        "dimension": "length",
+        "precision": {
+          "decimals": 0,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-006",
+      "path": "$.dimension"
+    },
+    {
+      "name": "negative-decimals",
+      "req": {
+        "value": "1",
+        "unit": "kg",
+        "precision": {
+          "decimals": -1,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-007",
+      "path": "$.precision.decimals"
+    },
+    {
+      "name": "too-many-decimals",
+      "req": {
+        "value": "1",
+        "unit": "kg",
+        "precision": {
+          "decimals": 13,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-007",
+      "path": "$.precision.decimals"
+    },
+    {
+      "name": "bad-rounding",
+      "req": {
+        "value": "1",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "bankers"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-008",
+      "path": "$.precision.rounding"
+    },
+    {
+      "name": "bad-locale",
+      "req": {
+        "value": "1",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-GB"
+      },
+      "code": "NF-QTY-009",
+      "path": "$.locale"
+    },
+    {
+      "name": "value-nan",
+      "req": {
+        "value": "NaN",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-002",
+      "path": "$.value"
+    },
+    {
+      "name": "value-inf",
+      "req": {
+        "value": "Infinity",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-002",
+      "path": "$.value"
+    },
+    {
+      "name": "value-exponent",
+      "req": {
+        "value": "1e3",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-002",
+      "path": "$.value"
+    },
+    {
+      "name": "value-empty",
+      "req": {
+        "value": "",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-002",
+      "path": "$.value"
+    },
+    {
+      "name": "value-number-type",
+      "req": {
+        "value": 12.5,
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-018",
+      "path": "$.value"
+    },
+    {
+      "name": "value-too-many-digits",
+      "req": {
+        "value": "9999999999999999999999999999999999999999999999999999999999999",
+        "unit": "kg",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-003",
+      "path": "$.value"
+    },
+    {
+      "name": "percent-double-scale",
+      "req": {
+        "value": "0.5",
+        "unit": "%",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up",
+          "scale": "percent"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-012",
+      "path": "$.precision.scale"
+    },
+    {
+      "name": "bad-scale",
+      "req": {
+        "value": "0.5",
+        "unit": "1",
+        "precision": {
+          "decimals": 2,
+          "rounding": "half_up",
+          "scale": "ratio"
+        },
+        "locale": "en-US"
+      },
+      "code": "NF-QTY-014",
+      "path": "$.precision.scale"
+    }
+  ],
+  "roundtrip": [
+    {
+      "value": "12345.678",
+      "unit": "kg",
+      "precision": {
+        "decimals": 2,
+        "rounding": "half_even"
+      }
+    },
+    {
+      "value": "0.125",
+      "unit": "1",
+      "precision": {
+        "decimals": 1,
+        "rounding": "half_up",
+        "scale": "percent"
+      }
+    },
+    {
+      "value": "12.5",
+      "unit": "%",
+      "precision": {
+        "decimals": 1,
+        "rounding": "half_up"
+      }
+    },
+    {
+      "value": "36.60",
+      "unit": "°C",
+      "precision": {
+        "decimals": 1,
+        "rounding": "half_even"
+      }
+    },
+    {
+      "value": "3.000",
+      "unit": "µg",
+      "precision": {
+        "decimals": 2,
+        "rounding": "half_up"
+      }
+    },
+    {
+      "value": "-2.345",
+      "unit": "m",
+      "precision": {
+        "decimals": 2,
+        "rounding": "half_down"
+      }
+    },
+    {
+      "value": "1234567.5",
+      "unit": "L",
+      "precision": {
+        "decimals": 1,
+        "rounding": "half_up"
+      }
+    }
+  ],
+  "locales": [
+    "en-US",
+    "de-DE",
+    "zh-CN",
+    "fr-FR",
+    "ja-JP"
+  ],
+  "targets": [
+    "md",
+    "html",
+    "docx",
+    "pdf",
+    "card",
+    "qa"
+  ]
+}

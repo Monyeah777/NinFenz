@@ -221,6 +221,18 @@ public sealed partial class MainWindow : Window
     private void OnBatch(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(BatchPage));
     private void OnRecipes(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RecipePage));
     private void OnPacks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackPage));
+    private void OnCombo(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ComboWorkbenchPage));
+    private void OnDomainPack(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DomainPackWizardPage));
+
+    private void OnRefs(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReferenceImpactPage));
+    private void OnPackages(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PackageSourcePage));
+
+    private void OnModeler(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ObjectModelerPage));
+    private void OnDataset(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DatasetPage));
+    private void OnNumber(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(NumberPage));
+    private void OnStale(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StalePage));
+    private void OnPoint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PointPage));
+    private void OnLength(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LengthPage));
     private void OnWorkbench(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(WorkbenchPage));
     private void OnIade(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(IadePage));
     private void OnValidate(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ValidationPage));

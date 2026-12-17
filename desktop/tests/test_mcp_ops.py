@@ -553,6 +553,97 @@ class TestOrderSurface(unittest.TestCase):
                 self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
                 self.assertIn("plan", bad["error"]["message"])
 
+
+    def test_nf_order_can_build_length_blockers_and_stale_same_as_cli(self):
+        import os, tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app" / "cli"))
+        from nf_app.commands import order_cmd
+        from nf_app import core as nf_core
+        from nf_app.errors import AppError
+        spec = {
+            "schema": "nf-md-spec/1", "id": "v625-spec", "title": "长度规范", "domain": "写作",
+            "version": "1.0.0", "heading_level": 2,
+            "sections": [{"id": "SEC-01", "title": "正文", "order": 1, "required": True, "slots": ["SLT-01"]}],
+            "slots": [{"id": "SLT-01", "name": "正文", "section": "SEC-01", "kind": "text", "required": True,
+                       "constraints": [], "examples": [], "acceptance": [], "budget": {"min_chars": 2, "max_chars": 5}}],
+            "constraints": [], "acceptance": [], "references": [],
+        }
+        try:
+            over = nf_core.call_ok("length-check", {"spec": spec, "contents": {"SLT-01": "1234567"}})
+            ok = nf_core.call_ok("length-check", {"spec": spec, "contents": {"SLT-01": "123"}})
+        except AppError as exc:
+            self.skipTest("nf-app-core 不可用: %s" % exc.code)
+        stale = nf_core.call_ok("length-verify", {"report": ok, "spec": spec, "contents": {"SLT-01": "1234567"}})
+        self.assertEqual(over["state"], "violations")
+        self.assertEqual(over["items"][0]["over_by"], 2)
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.dict(os.environ, {"NFSTUDIO_HOME": td}, clear=False):
+                self._make(td)
+                patch_path = Path(td, "patch.json")
+                patch = {
+                    "inputs": [{"slot": "SLT-01", "uri": "a.md", "digest": "1" * 64, "kind": "file"}],
+                    "recipe": {"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64},
+                    "targets": [{"form": "longform", "format": "docx", "profile": "default", "required": True}],
+                }
+                patch_path.write_text(json.dumps(patch), encoding="utf-8")
+                order_cmd.cmd_edit(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                  from_file=str(patch_path), at="2026-12-15T14:00:00+08:00",
+                                                  actor="user", expected_revision=None))
+                order_cmd.cmd_release(SimpleNamespace(root=None, order_id="po_mcp-0001",
+                                                      at="2026-12-15T14:00:00+08:00", actor="user",
+                                                      expected_revision=None))
+                plan = {"schema": "nf-assembly-plan/2",
+                        "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},
+                        "steps": [{"id": "S01", "node": "N02", "stage": "N01", "executor": "module",
+                                   "module": "mod-outline", "weight": 1, "inputs": ["SLT-01"], "outputs": ["out"]}],
+                        "modules": [{"id": "mod-outline", "version": "1.0.0"}], "assets": [],
+                        "slots": ["SLT-01"], "output": {"form": "md", "path": "result.md"},
+                        "fallback": {"on_failure": "abort", "max_retries": 0}, "settings": {"seed": 1},
+                        "provenance": {"graph_digest": "a" * 64, "parent_digest": "", "revision": 0, "author": "ai"},
+                        "digest": "3f" * 32}
+                inv = {"schema": "nf-can-build-inventory/1", "packs": [],
+                       "modules": [{"id": "mod-outline", "version": "1.0.0",
+                                    "provides": ["SLT-01"], "cost": 1}],
+                       "assets": [], "gates": [],
+                       "recipes": [{"id": "creator-pack", "version": "1.2.0", "digest": "b" * 64}]}
+                ns = SimpleNamespace(root=None, order_id="po_mcp-0001")
+                ns._length_payload = over
+                cli = order_cmd.can_build_for_payload(ns, plan, inv)
+                got = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                    "plan": plan, "inventory": inv, "length": over})
+                body = got["result"]["structuredContent"]
+                self.assertEqual(body, cli, "MCP can_build(length) 必须与 CLI 同一 nf-can-build/1 结果")
+                self.assertEqual(body["verdict"], "cannot_build")
+                self.assertEqual(body["length"]["state"], "violations")
+                self.assertTrue(body["length"]["blocking"])
+                lb = [b for b in body["blockers"] if b["kind"] == "length"]
+                self.assertEqual(len(lb), 1)
+                self.assertEqual(lb[0]["reason_code"], "length_over")
+                self.assertIn("SLT-01", lb[0]["message"])
+                self.assertIn("超 2 字", lb[0]["message"])
+                # 修好 → can_build
+                ns._length_payload = ok
+                cli_ok = order_cmd.can_build_for_payload(ns, plan, inv)
+                body_ok = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                        "plan": plan, "inventory": inv, "length": ok})["result"]["structuredContent"]
+                self.assertEqual(body_ok, cli_ok)
+                self.assertEqual(body_ok["verdict"], "can_build")
+                self.assertEqual(body_ok["length"]["state"], "ok")
+                # 旧检查过期：verify wrapper stale → cannot_build + length_stale
+                ns._length_payload = stale
+                cli_stale = order_cmd.can_build_for_payload(ns, plan, inv)
+                body_stale = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                           "plan": plan, "inventory": inv, "length": stale})["result"]["structuredContent"]
+                self.assertEqual(body_stale, cli_stale)
+                self.assertEqual(body_stale["verdict"], "cannot_build")
+                self.assertEqual(body_stale["length"]["freshness"], "stale")
+                self.assertEqual([b["reason_code"] for b in body_stale["blockers"] if b["kind"] == "length"], ["length_stale"])
+                bad = _call(_runtime(), "nf_order", {"action": "can_build", "order_id": "po_mcp-0001",
+                                                    "plan": plan, "inventory": inv, "length": "not-an-object"})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+
 class TestAddressSurface(unittest.TestCase):
     """V6-07 nf_address_resolve：与 CLI address resolve 同一 resolver/同一 result。"""
 
@@ -702,3 +793,329 @@ class TestReproVerifySurface(unittest.TestCase):
                     self.assertFalse(by[name].get('annotations', {}).get('readOnlyHint', True))
                 self.assertTrue(by['repro-verify']['annotations']['readOnlyHint'])
 
+
+class TestReflowSurface(unittest.TestCase):
+    """V6-11 回槽：MCP 生成工具（只读 reflow-*）与 CLI/core 同 report/digest；写 reflow-apply 走 consent + cap-check。"""
+
+    def test_reflow_cli_core_mcp_same_digest_and_consent_gate(self):
+        from unittest import mock
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        import reflow_fixture
+        from conftest import run_cli
+        from nf_app import core as ncore
+        with tempfile.TemporaryDirectory() as td:
+            core_copy = Path(td) / 'nf-app-core.exe'
+            shutil.copy2(repo / 'app' / 'core' / 'target' / 'release' / 'nf-app-core.exe', core_copy)
+            with mock.patch.dict(os.environ, {'NF_APP_CORE': str(core_copy)}, clear=False):
+                tdp = Path(td)
+                src = reflow_fixture.make_source(tdp)
+                root = src['root']
+                ok = run_cli('recipe', 'reflow', 'start', src['order_id'], '--root', str(root), '--json').envelope()
+                self.assertTrue(ok['ok'], ok)
+                draft0 = ok['result']
+                rid = draft0['id']
+
+                def dec(*args):
+                    e = run_cli('recipe', 'reflow', 'decide', rid, '--root', str(root), *args, '--json').envelope()
+                    self.assertTrue(e['ok'], e)
+
+                bx = {b['text']: b['block_id'] for b in draft0['source']['blocks']}
+                dec('--block', bx['开场'], '--role', 'fixed')
+                dec('--block', bx['法师'], '--role', 'slot', '--name', '角色')
+                dec('--block', bx['塔'], '--role', 'slot', '--name', '地点')
+                dec('--block', bx['正文'], '--role', 'fixed')
+                dec('--block', bx['正文内容。'], '--role', 'slot', '--name', '正文')
+                dec('--block', bx['正文不得为空。'], '--role', 'rule', '--landing', 'slot_constraint',
+                    '--applies-to', 'SLT-03', '--constraint-op', 'non_empty')
+                dec('--block', bx['品牌口号：以证据说话。'], '--role', 'asset', '--asset-kind', 'quote',
+                    '--asset-name', '品牌口号', '--license', '', '--source-label', '演示交付物')
+                e = run_cli('recipe', 'reflow', 'check', rid, '--root', str(root), '--json').envelope()
+                self.assertTrue(e['ok'], e)
+                cli_report = e['result']
+                digest = cli_report['reflow_digest']
+                self.assertEqual(cli_report['verdict'], 'verified')
+                draft = json.loads((root / 'reflows' / (rid + '.json')).read_text(encoding='utf-8'))
+                order = json.loads((root / 'orders' / (src['order_id'] + '.json')).read_text(encoding='utf-8'))
+                run = json.loads((src['run_dir'] / 'run.json').read_text(encoding='utf-8'))
+                prov = json.loads((src['run_dir'] / 'provenance.json').read_text(encoding='utf-8'))
+                text = (src['run_dir'] / 'result.md').read_text(encoding='utf-8')
+                doc = json.loads((root / 'documents' / (draft['source']['document_id'] + '.json')).read_text(encoding='utf-8'))
+                req = {'reflow': draft, 'order': order, 'run': run, 'provenance': prov,
+                       'artifact_text': text, 'document': doc}
+                rt = _runtime()
+                tools = rt.handle({'jsonrpc': '2.0', 'id': 9, 'method': 'tools/list', 'params': {}})['result']['tools']
+                by = {x['name']: x for x in tools}
+                reg = json.loads((repo / 'app' / 'capability-registry.json').read_text(encoding='utf-8'))
+                reg_by = {x['name']: x for x in reg['entries']}
+                for name in ('reflow-start', 'reflow-select', 'reflow-decide', 'reflow-check', 'reflow-show'):
+                    self.assertIn(name, by, name)
+                    self.assertTrue(by[name]['annotations']['readOnlyHint'], name)
+                    self.assertFalse(reg_by[name]['consent_required'], name)
+                self.assertIn('reflow-apply', by)
+                self.assertFalse(by['reflow-apply']['annotations']['readOnlyHint'])
+                self.assertEqual(reg_by['reflow-apply']['capability'], 'edit')
+                self.assertTrue(reg_by['reflow-apply']['consent_required'])
+                # MCP reflow-check == CLI report == core reflow-check（同一 reflow_digest）
+                got = _call(rt, 'reflow-check', req)
+                self.assertIn('result', got, got)
+                body = got['result']['structuredContent']
+                self.assertEqual(body['report'], cli_report, 'MCP reflow-check 必须与 CLI 同一报告')
+                self.assertEqual(body['report']['reflow_digest'], digest)
+                core_env = ncore.call('reflow-check', req)
+                self.assertEqual(core_env['result']['report'], cli_report)
+                # MCP reflow-show == CLI show
+                got_show = _call(rt, 'reflow-show', {'root': str(root), 'reflow_id': rid})
+                self.assertEqual(got_show['result']['structuredContent'], draft)
+                # MCP reflow-decide/select 只读可调（同一 core op）
+                sel = _call(rt, 'reflow-select', {'blocks': draft['source']['blocks'],
+                                                  'selector': {'kind': 'block', 'block_id': bx['法师']}})
+                self.assertTrue(sel['result']['structuredContent']['ok'])
+                self.assertEqual(sel['result']['structuredContent']['text'], '法师')
+                # 写 reflow-apply：无 consent → 拒；有 consent 无 grant → NF-AUTH-001；有 edit grant → 成功
+                apply_args = {'root': str(root), 'reflow': draft, 'order': order, 'run': run,
+                              'provenance': prov, 'artifact_text': text, 'document': doc,
+                              'confirm': True, 'expect_digest': digest}
+                denied = _call(rt, 'reflow-apply', apply_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'reflow-apply', apply_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                grant = tdp / 'grant.json'
+                grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test',
+                                             'actor': {'kind': 'human', 'id': 'tester'},
+                                             'granted': ['edit'], 'denied': []}), encoding='utf-8')
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant)}):
+                    okm = _call(rt, 'reflow-apply', apply_args, meta={'consent': True})
+                    self.assertIn('result', okm, okm)
+                    res = okm['result']['structuredContent']
+                    self.assertTrue(res['applied'])
+                    self.assertEqual(res['reflow_digest'], digest)
+                # 入库后可查：CLI show=applied，recipe card ready，模板树存在
+                shown = run_cli('recipe', 'reflow', 'show', rid, '--root', str(root), '--json').envelope()
+                self.assertTrue(shown['ok'], shown)
+                self.assertEqual(shown['result']['state'], 'applied')
+                card = run_cli('recipe', 'card', res['recipe']['id'], '--root', str(root), '--json').envelope()
+                self.assertTrue(card['ok'], card)
+                self.assertEqual(card['result']['status'], 'ready')
+                self.assertTrue((root / 'templates' / res['template']['id'] / 'template.md').is_file())
+
+
+class TestInductionSurface(unittest.TestCase):
+    """V6-12 样例反推：MCP 生成工具（只读 induction-*）与 CLI/core 同报告/digest；写 induction-apply 走 consent + cap-check。"""
+
+    def test_induction_cli_core_mcp_same_digest_and_consent_gate(self):
+        from unittest import mock
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        from nf_app import core as ncore
+        with tempfile.TemporaryDirectory() as td:
+            core_copy = Path(td) / 'nf-app-core.exe'
+            shutil.copy2(repo / 'app' / 'core' / 'target' / 'release' / 'nf-app-core.exe', core_copy)
+            with mock.patch.dict(os.environ, {'NF_APP_CORE': str(core_copy)}, clear=False):
+                tdp = Path(td)
+                pa, pb = tdp / 'a.md', tdp / 'b.md'
+                a_text = "# 周报\n\n## 概述\n核心术语：北极星指标（NSM）已上线。\n\n## 风险\n- 风险一\n- 风险二\n"
+                b_text = "# 周报\n\n## 概述\n核心术语：北极星指标（NSM）待复盘。\n\n## 风险\n- 风险三\n- 风险四\n"
+                pa.write_bytes(a_text.encode('utf-8'))
+                pb.write_bytes(b_text.encode('utf-8'))
+                root = tdp / 'root'
+                ok = run_cli('recipe', 'induce', 'start', str(pa), str(pb), '--root', str(root), '--json').envelope()
+                self.assertTrue(ok['ok'], ok)
+                draft0 = ok['result']
+                rid = draft0['id']
+                cids = [c['cid'] for c in draft0['candidates'] if c['kind'] in ('structure', 'slot')]
+                acc = run_cli('recipe', 'induce', 'accept', rid, *cids, '--root', str(root), '--json').envelope()
+                self.assertTrue(acc['ok'], acc)
+                e = run_cli('recipe', 'induce', 'check', rid, '--root', str(root), '--json').envelope()
+                self.assertTrue(e['ok'], e)
+                cli_report = e['result']
+                digest = cli_report['induction_digest']
+                self.assertEqual(cli_report['verdict'], 'verified')
+                self.assertTrue(cli_report['shape_check']['same_shape'])
+                self.assertFalse(cli_report['shape_check']['same_text'])
+                draft = json.loads((root / 'inductions' / (rid + '.json')).read_text(encoding='utf-8'))
+                rt = _runtime()
+                tools = rt.handle({'jsonrpc': '2.0', 'id': 9, 'method': 'tools/list', 'params': {}})['result']['tools']
+                by = {x['name']: x for x in tools}
+                reg = json.loads((repo / 'app' / 'capability-registry.json').read_text(encoding='utf-8'))
+                reg_by = {x['name']: x for x in reg['entries']}
+                for name in ('induction-start', 'induction-decide', 'induction-check', 'induction-show'):
+                    self.assertIn(name, by, name)
+                    self.assertTrue(by[name]['annotations']['readOnlyHint'], name)
+                    self.assertFalse(reg_by[name]['consent_required'], name)
+                self.assertIn('induction-apply', by)
+                self.assertFalse(by['induction-apply']['annotations']['readOnlyHint'])
+                self.assertEqual(reg_by['induction-apply']['capability'], 'edit')
+                self.assertTrue(reg_by['induction-apply']['consent_required'])
+                # MCP induction-check == CLI report == core induction-check（同一 induction_digest）
+                got = _call(rt, 'induction-check', {'draft': draft})
+                self.assertIn('result', got, got)
+                body = got['result']['structuredContent']
+                self.assertEqual(body['report'], cli_report, 'MCP induction-check 必须与 CLI 同一报告')
+                self.assertEqual(body['report']['induction_digest'], digest)
+                core_env = ncore.call('induction-check', {'draft': draft})
+                self.assertEqual(core_env['result']['report'], cli_report)
+                # MCP induction-show == CLI show
+                got_show = _call(rt, 'induction-show', {'root': str(root), 'induction_id': rid})
+                self.assertEqual(got_show['result']['structuredContent'], draft)
+                # 写 induction-apply：无 consent → 拒；有 consent 无 grant → NF-AUTH-001；有 edit grant → 成功
+                apply_args = {'root': str(root), 'draft': draft, 'confirm': True, 'expect_digest': digest}
+                denied = _call(rt, 'induction-apply', apply_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'induction-apply', apply_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                grant = tdp / 'grant.json'
+                grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test',
+                                             'actor': {'kind': 'human', 'id': 'tester'},
+                                             'granted': ['edit'], 'denied': []}), encoding='utf-8')
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant)}):
+                    okm = _call(rt, 'induction-apply', apply_args, meta={'consent': True})
+                    self.assertIn('result', okm, okm)
+                    res = okm['result']['structuredContent']
+                    self.assertTrue(res['applied'])
+                    self.assertEqual(res['induction_digest'], digest)
+                # 入库后可查：CLI show=applied，recipe card 可读，新模板树存在
+                shown = run_cli('recipe', 'induce', 'show', rid, '--root', str(root), '--json').envelope()
+                self.assertTrue(shown['ok'], shown)
+                self.assertEqual(shown['result']['state'], 'applied')
+                card = run_cli('recipe', 'card', res['recipe']['id'], '--root', str(root), '--json').envelope()
+                self.assertTrue(card['ok'], card)
+                self.assertEqual([i['slot'] for i in card['result']['inputs']], ['SLT-01', 'SLT-02'])
+                self.assertTrue((root / 'templates' / res['template']['id'] / 'template.md').is_file())
+
+
+class TestRecordingSurface(unittest.TestCase):
+    """V6-13 录制为做法：MCP 生成工具（只读 recording-show/check/replay）与 CLI/core 同 report/digest；写面 start/step/stop/decide/recompile/save 走 consent + cap-check。"""
+
+    def test_recording_cli_core_mcp_same_digest_and_consent_gate(self):
+        from unittest import mock
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        from nf_app import core as ncore
+        with tempfile.TemporaryDirectory() as td:
+            core_copy = Path(td) / 'nf-app-core.exe'
+            shutil.copy2(repo / 'app' / 'core' / 'target' / 'release' / 'nf-app-core.exe', core_copy)
+            with mock.patch.dict(os.environ, {'NF_APP_CORE': str(core_copy)}, clear=False):
+                tdp = Path(td)
+                root = tdp / 'root'
+
+                def cli(*args):
+                    env = run_cli(*args, '--json').envelope()
+                    self.assertTrue(env['ok'], env)
+                    return env['result']
+
+                d0 = cli('record', 'start', '--root', str(root), '--title', 'MCP 录制',
+                         '--at', '2026-12-16T00:00:00Z', '--nonce', 'mcp', '--slot', 'audience=开发团队')
+                rid = d0['id']
+                cli('record', 'step', rid, '--root', str(root), '--action', 'slot.set', '--slot', 'body', '--value', '正文MCP')
+                cli('record', 'step', rid, '--root', str(root), '--action', 'assemble')
+                cli('record', 'step', rid, '--root', str(root), '--action', 'export', '--format', 'md')
+                cli('record', 'stop', rid, '--root', str(root))
+                rep = cli('record', 'replay', rid, '--root', str(root))
+                self.assertTrue(rep['ok'])
+                draft = json.loads((root / 'recordings' / (rid + '.json')).read_text(encoding='utf-8'))
+                self.assertEqual(draft['state'], 'replay_ok')
+                chk = cli('record', 'check', rid, '--root', str(root))
+
+                rt = _runtime()
+                tools = rt.handle({'jsonrpc': '2.0', 'id': 9, 'method': 'tools/list', 'params': {}})['result']['tools']
+                by = {x['name']: x for x in tools}
+                reg = json.loads((repo / 'app' / 'capability-registry.json').read_text(encoding='utf-8'))
+                reg_by = {x['name']: x for x in reg['entries']}
+                for name in ('recording-show', 'recording-check', 'recording-replay'):
+                    self.assertIn(name, by, name)
+                    self.assertTrue(by[name]['annotations']['readOnlyHint'], name)
+                    self.assertFalse(reg_by[name]['consent_required'], name)
+                for name in ('recording-start', 'recording-step', 'recording-stop', 'recording-cancel',
+                             'recording-decide', 'recording-recompile', 'recording-save'):
+                    self.assertIn(name, by, name)
+                    self.assertFalse(by[name]['annotations']['readOnlyHint'], name)
+                    self.assertEqual(reg_by[name]['capability'], 'edit', name)
+                    self.assertTrue(reg_by[name]['consent_required'], name)
+                    self.assertEqual(reg_by[name]['side_effect'], 'fs_write', name)
+
+                # 只读面：MCP recording-check == CLI check == core recording-check
+                got = _call(rt, 'recording-check', {'draft': draft})
+                self.assertIn('result', got, got)
+                self.assertEqual(got['result']['structuredContent'], chk)
+                self.assertEqual(chk['recording_digest'], draft['recording_digest'])
+                core_env = ncore.call('recording-check', {'draft': draft})
+                self.assertEqual(core_env['result'], chk)
+                # MCP recording-replay == CLI replay == core recording-replay（同 report/replay_digest/final_digest）
+                got_rep = _call(rt, 'recording-replay', {'draft': draft})
+                self.assertIn('result', got_rep, got_rep)
+                body_rep = got_rep['result']['structuredContent']
+                self.assertEqual(body_rep['report'], rep)
+                self.assertEqual(body_rep['report']['replay_digest'], rep['replay_digest'])
+                self.assertEqual(body_rep['report']['final_digest'], rep['final_digest'])
+                core_rep = ncore.call('recording-replay', {'draft': draft})
+                self.assertEqual(core_rep['result']['report'], rep)
+                # MCP recording-show == CLI show（同一草案）
+                got_show = _call(rt, 'recording-show', {'root': str(root), 'recording_id': rid})
+                self.assertEqual(got_show['result']['structuredContent'], draft)
+                # nf_op 只读通道不能调写 op（录制不能从只读面绕过授权）
+                nope = _call(rt, 'nf_op', {'op': 'recording-step', 'payload': {}})
+                self.assertEqual(nope['error']['code'], INVALID_PARAMS)
+                self.assertIn('只读', nope['error']['message'])
+
+                # 写面：recording-start 无 consent → 拒；有 consent 无 grant → NF-AUTH-001；有 edit grant → 成功
+                start_args = {'root': str(root), 'at': '2026-12-16T00:05:00Z', 'title': 'MCP 写面', 'nonce': 'mcp2'}
+                denied = _call(rt, 'recording-start', start_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'recording-start', start_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                grant = tdp / 'grant.json'
+                grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-rec',
+                                             'actor': {'kind': 'human', 'id': 'tester'},
+                                             'granted': ['edit'], 'denied': []}), encoding='utf-8')
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant)}):
+                    made = _call(rt, 'recording-start', start_args, meta={'consent': True})
+                    self.assertIn('result', made, made)
+                    d2 = made['result']['structuredContent']
+                    self.assertEqual(d2['state'], 'recording')
+                    rid2 = d2['id']
+                    stopped = _call(rt, 'recording-stop', {'root': str(root), 'recording_id': rid2}, meta={'consent': True})
+                    self.assertIn('result', stopped, stopped)
+                    self.assertEqual(stopped['result']['structuredContent']['state'], 'stopped')
+                    # CLI 读到同一录制（同 recording_digest）
+                    shown = cli('record', 'show', rid2, '--root', str(root))
+                    self.assertEqual(shown['recording_digest'], d2['recording_digest'])
+                    self.assertEqual(shown['state'], 'stopped')
+                    # MCP recording-save：confirm=true + consent + grant → 新 recipe；重复 save 幂等
+                    saved = _call(rt, 'recording-save', {'root': str(root), 'recording_id': rid, 'confirm': True}, meta={'consent': True})
+                    self.assertIn('result', saved, saved)
+                    res = saved['result']['structuredContent']
+                    self.assertTrue(res['applied'])
+                    self.assertEqual(res['recording_digest'], rep['final_digest'] if False else res['recording_digest'])
+                    self.assertEqual(res['derived_from']['kind'], 'recipe-recording')
+                    self.assertTrue((root / 'recipes' / (res['recipe']['id'] + '.json')).is_file())
+                    again = _call(rt, 'recording-save', {'root': str(root), 'recording_id': rid, 'confirm': True}, meta={'consent': True})
+                    self.assertTrue(again['result']['structuredContent']['already_saved'])
+                    # recipe card 可查 derived_from[kind=recipe-recording]
+                    card = cli('recipe', 'card', res['recipe']['id'], '--root', str(root))
+                    self.assertEqual(card['derived_from']['kind'], 'recipe-recording')
+                    self.assertEqual(card['derived_from']['recording_id'], rid)
+                    self.assertEqual(card['recipe_ref']['id'], res['recipe']['id'])

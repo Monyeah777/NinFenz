@@ -532,8 +532,36 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
         None => return Err(usage("assemble-run 需要 run_dir（干跑请用 assemble-dry-run）")),
     };
     write_json(&run_dir.join("plan.json"), plan)?;
+    // V6-16：每次 run 都写一份 nf-run-lock/1（显式传入则校验并原样落盘；未传则从 plan 自动生成只读运行锁）。
+    // 旧调用方（直接 assemble-run）不需要新增参数也能得到 lock_digest；CLI/order run 传完整 order 绑定锁。
+    let lock_doc = match req.get("lock").filter(|v| v.is_object()) {
+        Some(l) => {
+            let mut n = crate::run_lock::seal_lock(l)?;
+            let d = crate::run_lock::require_valid_lock(&n, true)?;
+            if let (Some(oref), Some(lref)) = (req.get("order_ref").filter(|v| v.is_object()), n.get("order_ref").filter(|v| v.is_object())) {
+                let same_id = oref.get("order_id").and_then(Value::as_str) == lref.get("order_id").and_then(Value::as_str);
+                let same_rev = oref.get("revision").and_then(Value::as_i64) == lref.get("revision").and_then(Value::as_i64);
+                if !same_id || !same_rev {
+                    return Err(CoreError::new("NF-LOCK-009")
+                        .with_message("assemble-run 的 order_ref 与 lock.order_ref 不一致（order_id/revision）")
+                        .with_fix("用同一 order/revision 重新生成锁后再 run"));
+                }
+            }
+            n.as_object_mut().map(|o| { o.insert("lock_digest".into(), json!(d.clone())); });
+            let _ = &mut n;
+            n
+        }
+        None => {
+            let order = req.get("order").filter(|v| v.is_object());
+            let used = vec!["assemble-run".to_string()];
+            crate::run_lock::build_lock_value(order, None, Some(plan), None, &used, None)?
+        }
+    };
+    let lock_digest = lock_doc.get("lock_digest").and_then(Value::as_str).unwrap_or("").to_string();
+    write_json(&run_dir.join("lock.json"), &lock_doc)?;
     let order_ref = req.get("order_ref");
     let mut state = new_state(plan, &steps, mode, order_ref);
+    state["lock_digest"] = Value::String(lock_digest);
     state["status"] = Value::String("stopped".into());
     if let Some(p) = preflight {
         state["preflight_digest"] = Value::String(p);
@@ -557,6 +585,24 @@ fn load_run(run_dir: &Path) -> Result<Value, CoreError> {
             .with_exit(3));
     }
     check_state(&state, "run.json")?;
+    // V6-16：若 run 带 lock_digest，lock.json 必须在场且复算一致（缺件/篡改 fail-closed，绝不重解析最新）。
+    if let Some(ld) = state.get("lock_digest").and_then(|v| v.as_str()) {
+        let lp = run_dir.join("lock.json");
+        if !lp.is_file() {
+            return Err(CoreError::new("NF-LOCK-002")
+                .with_message(format!("run.json 记录 lock_digest={ld}，但 lock.json 缺失：{}", lp.display()))
+                .with_fix("从备份/复现包恢复 lock.json；不得重新解析最新版本代替")
+                .with_exit(1));
+        }
+        let lock = read_json(&lp, "lock.json")?;
+        let computed = crate::run_lock::require_valid_lock(&lock, true)?;
+        if computed != ld {
+            return Err(CoreError::new("NF-LOCK-002")
+                .with_message(format!("lock.json 的 lock_digest={computed} 与 run.json 记录 {ld} 不一致"))
+                .with_fix("恢复原 lock.json；旧 run 必须按旧锁重建，不能换用其它锁")
+                .with_exit(1));
+        }
+    }
     Ok(state)
 }
 
@@ -577,6 +623,7 @@ pub fn assemble_inspect(req: &Value) -> OpOutcome {
             "status": state.get("status").cloned().unwrap_or(Value::Null),
             "run_id": state.get("run_id").cloned().unwrap_or(Value::Null),
             "plan_digest": state.get("plan_digest").cloned().unwrap_or(Value::Null),
+            "lock_digest": state.get("lock_digest").cloned().unwrap_or(Value::Null),
             "plan_steps": plan.get("steps").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0),
             "steps_total": steps.len(),
             "steps_done": done,

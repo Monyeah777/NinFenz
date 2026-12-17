@@ -1,0 +1,103 @@
+{
+  "computed_digest": "769af01219590e3f814b87593c5eefe449e01404cbb383538b975bde3ea1fbfb",
+  "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+  "dataset_digest": "2456f1aff845d267ad6e2c2c4164950c0e6f97e39ef4979e6bbee121a8e9301e",
+  "dataset_id": "ds_021325ef74892643",
+  "dependencies": {
+    "aggregates": [
+      {
+        "column": "amount",
+        "null_rows": 0,
+        "op": "sum",
+        "path": "$.formula.numerator",
+        "period": null,
+        "rows_matched": 1,
+        "rows_used": 1,
+        "where": {
+          "region": "east"
+        }
+      },
+      {
+        "column": "amount",
+        "null_rows": 0,
+        "op": "sum",
+        "path": "$.formula.denominator",
+        "period": null,
+        "rows_matched": 2,
+        "rows_used": 2,
+        "where": null
+      }
+    ],
+    "columns": [
+      "amount",
+      "region"
+    ],
+    "filters": [
+      {
+        "path": "$.formula.numerator",
+        "where": {
+          "region": "east"
+        }
+      }
+    ],
+    "null_rows": 0,
+    "rows_scanned": 2,
+    "rows_used": 2,
+    "time": null,
+    "where": null
+  },
+  "formula": {
+    "denominator": {
+      "column": "amount",
+      "op": "sum"
+    },
+    "numerator": {
+      "column": "amount",
+      "op": "sum",
+      "where": {
+        "region": "east"
+      }
+    },
+    "op": "ratio",
+    "precision": {
+      "decimals": 1,
+      "grouping": false,
+      "rounding": "half_up",
+      "scale": "percent"
+    }
+  },
+  "formula_digest": "29403b82517250854f16934a8ef59db8b72f539a73ec3cdf0c0475619bfd5c4d",
+  "formula_text": "(sum(amount where region=\"east\")) / (sum(amount))",
+  "history": [
+    {
+      "computed_digest": "769af01219590e3f814b87593c5eefe449e01404cbb383538b975bde3ea1fbfb",
+      "dataset_digest": "2456f1aff845d267ad6e2c2c4164950c0e6f97e39ef4979e6bbee121a8e9301e",
+      "dataset_id": "ds_021325ef74892643",
+      "display": "33.3%",
+      "trace_digest": "e07c0a47a6688517b012173778b8fb981b1420410e463634e7c37027b946babe",
+      "value": "0.333",
+      "value_digest": "9b5c508e35aafe5675fc6b43debfa173d6e0c5029d0f9a3ff9b78de9f33918f7"
+    }
+  ],
+  "id": "num_6687e72da09284c5",
+  "name": "east_share",
+  "precision": {
+    "decimals": 1,
+    "grouping": false,
+    "rounding": "half_up",
+    "scale": "percent"
+  },
+  "recomputable": true,
+  "result": {
+    "display": "33.3%",
+    "value": "0.333"
+  },
+  "rows_digest": "2ecf207c2d1a297abf61c5c3e86e667c248f0183bf9699552c185da6a77d8af3",
+  "schema": "nf-computed-number/1",
+  "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+  "slot": "sales",
+  "trace_digest": "e07c0a47a6688517b012173778b8fb981b1420410e463634e7c37027b946babe",
+  "unit": "percent",
+  "value_digest": "9b5c508e35aafe5675fc6b43debfa173d6e0c5029d0f9a3ff9b78de9f33918f7",
+  "zzz_unexpected": 1
+}

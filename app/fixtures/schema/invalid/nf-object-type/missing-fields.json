@@ -1,0 +1,14 @@
+{
+  "description": "一条研究发现记录",
+  "id": "research_finding",
+  "schema": "nf-object-type/1",
+  "source": {
+    "digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+    "id": "local",
+    "kind": "local",
+    "path": "object-types/research_finding/1.0.0.json"
+  },
+  "title": "研究发现",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "version": "1.0.0"
+}

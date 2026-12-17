@@ -1,0 +1,1356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-reflow.schema.json",
+  "title": "产出→做法回槽草案（nf-recipe-reflow/1）",
+  "description": "V6-11：从有完整出处的已交付块化产出出发，把每段划为 slot/fixed/asset/rule/omit，形成带选区与来源的草案；state=verified 必须 replay.matched；reflow_digest 为除 state/reflow_digest 外整对象的 canonical sha256。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "source",
+    "decisions",
+    "target",
+    "replay",
+    "derived_from",
+    "reflow_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-reflow/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rfl_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "verified",
+        "applied",
+        "rejected",
+        "stale"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_ref",
+        "run_ref",
+        "artifact_digest",
+        "artifact_kind",
+        "artifact_name",
+        "document_id",
+        "provenance_digest",
+        "compare_rule",
+        "blocks"
+      ],
+      "properties": {
+        "order_ref": {
+          "$ref": "#/$defs/order_ref"
+        },
+        "run_ref": {
+          "$ref": "#/$defs/run_ref"
+        },
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifact_kind": {
+          "enum": [
+            "nf-sdir",
+            "iade-doc"
+          ]
+        },
+        "artifact_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "provenance_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "compare_rule": {
+          "enum": [
+            "exact_bytes",
+            "canonical_json"
+          ]
+        },
+        "pack_ref": {
+          "$ref": "#/$defs/pack_ref"
+        },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_block"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decision"
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe",
+        "template",
+        "spec",
+        "graph",
+        "asset_refs",
+        "rule_refs"
+      ],
+      "properties": {
+        "recipe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^rcp-rfl-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            }
+          }
+        },
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^tpl-rfl-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            }
+          }
+        },
+        "spec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^rfl-spec-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            }
+          }
+        },
+        "graph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^rfl-graph-[0-9a-f]{12}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            }
+          }
+        },
+        "asset_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^a_[a-z0-9][a-z0-9-]{1,62}$"
+          }
+        },
+        "rule_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^A-[0-9]{2}$"
+          }
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compare_rule",
+        "expected_digest",
+        "actual_digest",
+        "matched",
+        "inputs"
+      ],
+      "properties": {
+        "compare_rule": {
+          "enum": [
+            "exact_bytes",
+            "canonical_json"
+          ]
+        },
+        "expected_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "matched": {
+          "type": "boolean"
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "replay_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^replay_[0-9a-f]{16}$"
+        }
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_digest",
+        "order_ref",
+        "run_ref",
+        "provenance_digest"
+      ],
+      "properties": {
+        "artifact_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "order_ref": {
+          "$ref": "#/$defs/order_ref"
+        },
+        "run_ref": {
+          "$ref": "#/$defs/run_ref"
+        },
+        "provenance_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "reflow_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "run_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "revision",
+        "run_dir"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_dir": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pack_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "tree"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "tree": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "min_chars",
+            "max_chars",
+            "max_tokens",
+            "pattern",
+            "non_empty",
+            "starts_with",
+            "ends_with"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    "selector": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "block_id",
+            "block_hash"
+          ],
+          "properties": {
+            "kind": {
+              "const": "block"
+            },
+            "block_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "block_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "block_id",
+            "block_hash",
+            "start",
+            "end",
+            "quote"
+          ],
+          "properties": {
+            "kind": {
+              "const": "range"
+            },
+            "block_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "block_hash": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "suffix": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "source_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "block_type",
+        "block_hash",
+        "text",
+        "text_digest",
+        "anchor"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "anchor": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/anchor"
+            }
+          ]
+        }
+      }
+    },
+    "decision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "slot"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "slot"
+            },
+            "slot": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "slot_id",
+                "name",
+                "kind",
+                "required",
+                "example"
+              ],
+              "properties": {
+                "slot_id": {
+                  "type": "string",
+                  "pattern": "^SLT-[0-9]{2,5}$"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "alt_labels": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "text",
+                    "list",
+                    "table",
+                    "code",
+                    "json"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "example": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "constraints": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/constraint"
+                  }
+                },
+                "budget": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "max_chars"
+                  ],
+                  "properties": {
+                    "max_chars": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "max_tokens": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "fixed"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "fixed"
+            },
+            "fixed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sha256"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "asset"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "asset"
+            },
+            "asset": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "name",
+                "digest",
+                "size",
+                "license",
+                "source_label"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^a_[a-z0-9][a-z0-9-]{1,62}$"
+                },
+                "kind": {
+                  "enum": [
+                    "text",
+                    "file",
+                    "image",
+                    "fragment",
+                    "quote"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "mime": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": "string"
+                },
+                "source_label": {
+                  "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing",
+                "constraint"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "slot_constraint"
+                },
+                "constraint": {
+                  "$ref": "#/$defs/constraint"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "slot_acceptance"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "spec_acceptance"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "reason"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "omit"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "selector_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "block_id",
+        "block_hash"
+      ],
+      "properties": {
+        "kind": {
+          "const": "block"
+        },
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "selector_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "block_id",
+        "block_hash",
+        "start",
+        "end",
+        "quote"
+      ],
+      "properties": {
+        "kind": {
+          "const": "range"
+        },
+        "block_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "suffix": {
+          "type": "string"
+        }
+      }
+    },
+    "slot_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "selector",
+        "role",
+        "slot"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^map-[0-9]{2,4}$"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        },
+        "role": {
+          "const": "slot"
+        },
+        "slot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "slot_id",
+            "name",
+            "kind",
+            "required",
+            "example"
+          ],
+          "properties": {
+            "slot_id": {
+              "type": "string",
+              "pattern": "^SLT-[0-9]{2,5}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "alt_labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "kind": {
+              "enum": [
+                "text",
+                "list",
+                "table",
+                "code",
+                "json"
+              ]
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "example": {
+              "type": "string",
+              "minLength": 1
+            },
+            "constraints": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint"
+              }
+            },
+            "budget": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "max_chars"
+              ],
+              "properties": {
+                "max_chars": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_tokens": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fixed_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "selector",
+        "role",
+        "fixed"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^map-[0-9]{2,4}$"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        },
+        "role": {
+          "const": "fixed"
+        },
+        "fixed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "asset_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "selector",
+        "role",
+        "asset"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^map-[0-9]{2,4}$"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        },
+        "role": {
+          "const": "asset"
+        },
+        "asset": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "name",
+            "digest",
+            "size",
+            "license",
+            "source_label"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^a_[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            "kind": {
+              "enum": [
+                "text",
+                "file",
+                "image",
+                "fragment",
+                "quote"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mime": {
+              "type": "string"
+            },
+            "license": {
+              "type": "string"
+            },
+            "source_label": {
+              "type": "string"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "rule_decision": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing",
+                "constraint"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "slot_constraint"
+                },
+                "constraint": {
+                  "$ref": "#/$defs/constraint"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "slot_acceptance"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "selector",
+            "role",
+            "rule"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^map-[0-9]{2,4}$"
+            },
+            "selector": {
+              "$ref": "#/$defs/selector"
+            },
+            "role": {
+              "const": "rule"
+            },
+            "rule": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "applies_to",
+                "landing"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "applies_to": {
+                  "type": "string",
+                  "pattern": "^(SLT-[0-9]{2,5}|\\*)$"
+                },
+                "severity": {
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "landing": {
+                  "const": "spec_acceptance"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "omit_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "selector",
+        "role",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^map-[0-9]{2,4}$"
+        },
+        "selector": {
+          "$ref": "#/$defs/selector"
+        },
+        "role": {
+          "const": "omit"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

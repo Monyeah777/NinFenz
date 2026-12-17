@@ -1,0 +1,79 @@
+{
+  "context": "candidate",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "e3f6acceef8bdba432dbb2ab970c7623f39b657bd5373340645b4ec1b4336371",
+      "size": 12
+    },
+    {
+      "path": "docs/a.md",
+      "sha256": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+      "size": 6
+    }
+  ],
+  "found": true,
+  "installable": true,
+  "installed_versions": [],
+  "issues": [],
+  "manifest": {
+    "created_at": "2026-12-17T00:00:00Z",
+    "files": [
+      {
+        "path": "README.md",
+        "sha256": "e3f6acceef8bdba432dbb2ab970c7623f39b657bd5373340645b4ec1b4336371",
+        "size": 12
+      },
+      {
+        "path": "docs/a.md",
+        "sha256": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+        "size": 6
+      }
+    ],
+    "id": "demo-pack",
+    "kind": "template",
+    "license": "MIT",
+    "release_version": 1,
+    "requires": [],
+    "schema": "nf-package-manifest/1",
+    "signature": {
+      "alg": "ed25519",
+      "key_fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+      "public_key": "09be6ea4d5fd352805d4e89bb3de6a928c98216fee3c4f173533dab642dec44e",
+      "value": "e4e9f872b4c884eac3b0addfe33839c750e717d5dc8e1071c413dc32d40365d60d5a043411b7dc0a65209b845f3639191d8ab71eb3d54646fa85c7bb788b8809"
+    },
+    "title": "Demo Pack",
+    "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+    "version": "1.0.0"
+  },
+  "package": {
+    "created_at": "2026-12-17T00:00:00Z",
+    "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+    "id": "demo-pack",
+    "kind": "template",
+    "license": "MIT",
+    "release_version": 1,
+    "requires": [],
+    "title": "Demo Pack",
+    "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+    "version": "1.0.0"
+  },
+  "record": null,
+  "schema": "nf-package-detail/1",
+  "signature": {
+    "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+    "reason": "",
+    "signer": "root-1",
+    "status": "ok",
+    "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+  },
+  "source": {
+    "digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f",
+    "kind": "folder",
+    "location": "$TMP/src",
+    "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+  },
+  "source_path": "demo-pack",
+  "upgrade_available": false,
+  "valid": true
+}

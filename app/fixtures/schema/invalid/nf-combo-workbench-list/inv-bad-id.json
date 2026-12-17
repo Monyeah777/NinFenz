@@ -1,0 +1,30 @@
+{
+  "count": 2,
+  "invalid": [],
+  "root": "C:\\Users\\mon_7\\AppData\\Local\\Temp\\tmp8ak2lb4k",
+  "schema": "nf-combo-workbench-list/1",
+  "workbenches": [
+    {
+      "combo_digest": "23f2f5c3f517e949a8a3237d25ecb5a739240be307429cbe68af770f15493d91",
+      "id": "po_notawb",
+      "legal": true,
+      "name": "检索 + 数据管线",
+      "path": "combos/workbenches/cwb_49cde1f2c3ba9cad.json",
+      "revision": 1,
+      "selection_digest": "8813b994d9393dc95e091a8025da17d5ff6dc8003804b0c61229400e1c4cdf3b",
+      "state": "solved",
+      "updated_at": "2026-12-16T00:00:00Z"
+    },
+    {
+      "combo_digest": "6c764a3b6411fa3157767db35a771ea739ae7151b4a8c0744c5d469abcea88fb",
+      "id": "cwb_9bae3c6d9adfb059",
+      "legal": false,
+      "name": "非法示例",
+      "path": "combos/workbenches/cwb_9bae3c6d9adfb059.json",
+      "revision": 1,
+      "selection_digest": "985cc0a3cc3a41860337fdfe3599cedfae795bc5826c65e07f77c4287fd1eb67",
+      "state": "blocked",
+      "updated_at": "2026-12-16T00:01:00Z"
+    }
+  ]
+}

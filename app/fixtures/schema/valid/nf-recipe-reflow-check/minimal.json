@@ -1,0 +1,37 @@
+{
+  "schema": "nf-recipe-reflow-check/1",
+  "reflow_id": "rfl_0123456789abcdef",
+  "reflow_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "state": "verified",
+  "ok": true,
+  "verdict": "verified",
+  "issues": [],
+  "coverage": {
+    "total_blocks": 5,
+    "covered": 5,
+    "missing": [],
+    "duplicate": [],
+    "overlap": []
+  },
+  "replay": {
+    "compare_rule": "exact_bytes",
+    "expected_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "actual_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "matched": true,
+    "inputs": {
+      "SLT-01": "开场"
+    },
+    "replay_ref": "replay_0123456789abcdef"
+  },
+  "derived": {
+    "slot_count": 1,
+    "fixed_count": 1,
+    "asset_count": 1,
+    "rule_count": 1,
+    "omit_count": 1,
+    "spec_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "template_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "recipe_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "template_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+  }
+}

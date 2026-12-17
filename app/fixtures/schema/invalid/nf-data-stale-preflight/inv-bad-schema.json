@@ -1,0 +1,113 @@
+{
+  "schema": "nf-data-stale-preflight/2",
+  "ok": false,
+  "can_deliver": false,
+  "state": "stale",
+  "summary": {
+    "stale": 1,
+    "fresh": 0,
+    "unknown": 0,
+    "stale_outputs": 0
+  },
+  "report_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "blockers": [
+    {
+      "code": "data_stale",
+      "kind": "computed_number",
+      "id": "num_2222222222222222",
+      "path": "computed-numbers/num_2222222222222222.json",
+      "message": "数据已更新，但 computed_number num_2222222222222222 仍基于旧数据（dataset_digest_changed）；旧稿可看，不得当新数交付",
+      "fix": "运行 nf stale recompute --confirm 只重算受影响项；或查看旧稿并明确标注旧数据"
+    }
+  ],
+  "warnings": [],
+  "report": {
+    "schema": "nf-data-stale/1",
+    "id": "dst_2222222222222222",
+    "state": "stale",
+    "generated_at": "2026-12-17T02:00:00+08:00",
+    "target": {
+      "kind": "root",
+      "id": "root",
+      "output_digest": null
+    },
+    "datasets": [
+      {
+        "slot": "sales",
+        "recorded_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "current_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "state": "stale"
+      }
+    ],
+    "items": [
+      {
+        "kind": "computed_number",
+        "id": "num_2222222222222222",
+        "path": "computed-numbers/num_2222222222222222.json",
+        "source": "computed-numbers/num_2222222222222222.json",
+        "source_kind": "node",
+        "document_id": null,
+        "state": "stale",
+        "stale": true,
+        "reason": "dataset_digest_changed",
+        "recorded_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "recorded_dataset_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "current_dataset_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "value_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "slot": "sales",
+        "node_id": "num_2222222222222222",
+        "name": "east_sum",
+        "recorded_value": "260",
+        "recorded_display": "260.00",
+        "recorded_computed_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_computed_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "recorded_output_digest": null,
+        "target_ref": null,
+        "current_error": null
+      }
+    ],
+    "stale_items": [
+      {
+        "kind": "computed_number",
+        "id": "num_2222222222222222",
+        "path": "computed-numbers/num_2222222222222222.json",
+        "source": "computed-numbers/num_2222222222222222.json",
+        "source_kind": "node",
+        "document_id": null,
+        "state": "stale",
+        "stale": true,
+        "reason": "dataset_digest_changed",
+        "recorded_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "recorded_dataset_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "current_dataset_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "value_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "slot": "sales",
+        "node_id": "num_2222222222222222",
+        "name": "east_sum",
+        "recorded_value": "260",
+        "recorded_display": "260.00",
+        "recorded_computed_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_computed_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "recorded_output_digest": null,
+        "target_ref": null,
+        "current_error": null
+      }
+    ],
+    "unknown_items": [],
+    "summary": {
+      "stale": 1,
+      "fresh": 0,
+      "unknown": 0,
+      "stale_outputs": 0
+    },
+    "preflight": {
+      "counted": true,
+      "blocking": true,
+      "can_deliver": false
+    },
+    "acks": [],
+    "report_digest": "2222222222222222222222222222222222222222222222222222222222222222"
+  }
+}

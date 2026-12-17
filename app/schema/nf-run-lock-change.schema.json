@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-lock-change.schema.json",
+  "title": "NF 运行锁显式换锁记录（nf-run-lock-change/1）",
+  "description": "V6-16：只有显式 run-lock-change（confirm=true + 非空 reason）才产生本记录。保留 old_lock_digest 与原 run/lock 文件；新锁写成新的 lock revision；diff 列出 added/removed/changed 与 semver major/incompatible。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_ref",
+    "change_revision",
+    "old_lock_digest",
+    "new_lock_digest",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "diff",
+    "lock_path",
+    "change_path",
+    "previous_lock_path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-lock-change/1"
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "change_revision": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "old_lock_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "new_lock_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed",
+        "changed",
+        "capabilities_changed",
+        "tool_changed"
+      ],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "version",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "pack",
+                  "module",
+                  "asset",
+                  "protocol"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "tree": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "version",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "pack",
+                  "module",
+                  "asset",
+                  "protocol"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "tree": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "before",
+              "after",
+              "semver_relation",
+              "incompatible"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "pack",
+                  "module",
+                  "asset",
+                  "protocol"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "before": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "version",
+                  "digest"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              },
+              "after": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "version",
+                  "digest"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              },
+              "semver_relation": {
+                "enum": [
+                  "major",
+                  "minor",
+                  "patch",
+                  "same",
+                  "unknown"
+                ]
+              },
+              "incompatible": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "capabilities_changed": {
+          "type": "boolean"
+        },
+        "tool_changed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "lock_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "change_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "previous_lock_path": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

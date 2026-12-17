@@ -1,0 +1,59 @@
+{
+  "applied": false,
+  "bindings": [
+    {
+      "binding_digest": "06521f2d47f88973db5698242f858fce92827a953cd49f38ce23f6661945721c",
+      "id": "sales_chart",
+      "issues": [],
+      "target": {
+        "kind": "chart",
+        "ref": "chart:1"
+      },
+      "valid": true
+    },
+    {
+      "binding_digest": "4759da8ad2c4ed2fefb4c73ae38192aaf323dbcde33a5087d72950b058b30cab",
+      "id": "sales_table",
+      "issues": [],
+      "target": {
+        "kind": "table",
+        "ref": "table:1"
+      },
+      "valid": true
+    },
+    {
+      "binding_digest": "6eea59798ade03bfa5848113ea0f011e79a177616665a6bc76a343d31f3e49b0",
+      "id": "sales_text",
+      "issues": [],
+      "target": {
+        "kind": "text",
+        "ref": "body:paragraph.2"
+      },
+      "valid": true
+    }
+  ],
+  "can_swap": true,
+  "contract_same": true,
+  "issues": [],
+  "new": {
+    "dataset_digest": "6755cabb711b3f0ee78c30dcf6d7a4711aec347d9102b95d66b4b449a684de3e",
+    "dataset_id": "ds_f978746ef7bbdd17",
+    "row_count": 2,
+    "rows_digest": "b4e667280bd56aa051c9fd4231506a296da4b1d62e0aee54cce3b84cbe3c2805",
+    "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975"
+  },
+  "ok": true,
+  "old": {
+    "dataset_digest": "415a860f63a79bbdd548e31eab550f423383573e39ab7e871aa8d2e0909c0399",
+    "dataset_id": "ds_0ac01f0f093defca",
+    "row_count": 2,
+    "rows_digest": "2ecf207c2d1a297abf61c5c3e86e667c248f0183bf9699552c185da6a77d8af3",
+    "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975"
+  },
+  "record_path": null,
+  "schema": "nf-dataset-swap/1",
+  "slot": "sales",
+  "swap_digest": "c90615b156fc7a8a75b88d057993735e08a654190d2f6bd697e4d6dc82c0a8e4",
+  "warnings": [],
+  "zzz_unexpected": 1
+}

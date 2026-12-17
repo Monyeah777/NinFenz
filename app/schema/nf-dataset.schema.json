@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-dataset.schema.json",
+  "title": "nf-dataset/1 — 经由契约验证的数据集实例（含行快照，可复算 digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "slot",
+    "contract_id",
+    "contract_version",
+    "contract_digest",
+    "schema_digest",
+    "format",
+    "source_digest",
+    "source_name",
+    "columns",
+    "row_count",
+    "rows_digest",
+    "dataset_digest",
+    "defaulted",
+    "issues",
+    "rows"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-dataset/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ds_[a-z0-9]{16}$"
+    },
+    "slot": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "contract_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "contract_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "schema_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "format": {
+      "enum": [
+        "csv",
+        "json"
+      ]
+    },
+    "source_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "source_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 260
+    },
+    "source_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "rows_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "dataset_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "defaulted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "imported_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "imported_by": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix",
+        "severity"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-DS-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "row": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      }
+    }
+  }
+}

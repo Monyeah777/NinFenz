@@ -1,0 +1,43 @@
+{
+  "ast_digest": "b29b8b95880810c269bcbe99587ac2667e4eed3db165ff4e794120e2628b3e84",
+  "computed": [
+    {
+      "computed_digest": "769af01219590e3f814b87593c5eefe449e01404cbb383538b975bde3ea1fbfb",
+      "dataset_digest": "2456f1aff845d267ad6e2c2c4164950c0e6f97e39ef4979e6bbee121a8e9301e",
+      "display": "33.3%",
+      "formula_digest": "29403b82517250854f16934a8ef59db8b72f539a73ec3cdf0c0475619bfd5c4d",
+      "id": "num_6687e72da09284c5",
+      "name": "east_share",
+      "value": "0.333",
+      "value_digest": "9b5c508e35aafe5675fc6b43debfa173d6e0c5029d0f9a3ff9b78de9f33918f7"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 21,
+      "format": "md",
+      "name": "result.md",
+      "sha256": "2fdef8dc430d82e6c505f20f0a2c2f3837f7aebf196ea0a273a219ab85c56052"
+    },
+    {
+      "bytes": 640,
+      "format": "html",
+      "name": "result.html",
+      "sha256": "d0ba03b07b18e5b1992113d850032bb03da21c70ab35d35713ae5fdcdaad3ff1"
+    },
+    {
+      "bytes": 2765,
+      "format": "docx",
+      "name": "result.docx",
+      "sha256": "dfc661285d147ab51b82e833a482054e7f0cace2576c1a068d616b80e66cb07b"
+    }
+  ],
+  "formats": [
+    "pdf"
+  ],
+  "manifest_path": null,
+  "ok": true,
+  "out_dir": "C:\\Users\\mon_7\\AppData\\Local\\Temp\\v623-capture-1hdajnqe\\out",
+  "schema": "nf-computed-number-render/1",
+  "title": "V6-23 示例"
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "nf-point-unit/1",
+  "id": "pt_0123456789abcdef",
+  "version": 2,
+  "title": "成本下降",
+  "statement": "采用批处理后，单件处理成本下降 32%。",
+  "labels": [
+    "batch-cost"
+  ],
+  "source": {
+    "claim_refs": [
+      {
+        "ledger_id": "claims-main",
+        "claim_id": "claim-7",
+        "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ledger_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ],
+    "input_refs": [
+      {
+        "kind": "file",
+        "id": "data.csv",
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "locator": "inputs/data.csv"
+      }
+    ]
+  },
+  "derived_from": {
+    "claim_refs": [
+      "claim-7"
+    ],
+    "input_refs": [
+      "data.csv"
+    ]
+  },
+  "created_at": "2026-12-17T01:00:00Z",
+  "updated_at": "2026-12-17T02:00:00Z",
+  "by": "tester",
+  "note": "benchmark v2",
+  "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

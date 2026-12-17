@@ -1,6 +1,6 @@
 //! CLI 入口（CLI.md §1/§2）：单行 JSON 信封；诊断走 stderr；不写盘（out_dir 例外）。
 
-use crate::canonical::canonical_bytes;
+use crate::canonical::{canonical_bytes, canonical_string_allow_float};
 use crate::error::{CoreError, Envelope};
 use crate::ops;
 use serde_json::{json, Value};
@@ -41,7 +41,13 @@ pub fn envelope_bytes(env: &Envelope) -> Vec<u8> {
             b.push(b'\n');
             b
         }
-        Err(_) => b"{\"ok\":false,\"exit\":2,\"result\":null,\"error\":{\"code\":\"NF-E-003\",\"message\":\"envelope serialization failed\",\"fix\":\"check input\"}}\n".to_vec(),
+        Err(_) => {
+            // V6-21：允许 number 字段的浮点（默认值/实例/编译 schema）出现在信封里；
+            // 非浮点输入与 canonical 字节完全一致；仍为单行紧凑 JSON。
+            let mut b = canonical_string_allow_float(&env.to_value()).into_bytes();
+            b.push(b'\n');
+            b
+        }
     }
 }
 

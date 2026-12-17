@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-quantity.schema.json",
+  "title": "NF Quantity v1 (nf-quantity/1)",
+  "description": "V6-27 typed quantity: exact canonical decimal value + canonical UCUM subset unit + dimension + explicit decimal precision/rounding + locale display. value_digest is independent of locale; display_digest covers locale/display/format version.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "value",
+    "unit",
+    "dimension",
+    "precision",
+    "locale",
+    "value_digest",
+    "display",
+    "display_digest",
+    "format_version"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-quantity/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^qty_[0-9a-f]{16}$"
+    },
+    "value": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]*[1-9])?$",
+      "maxLength": 80,
+      "description": "canonical normalized decimal, already quantized by precision/rounding; no exponent, no f64, no trailing fractional zeros"
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9%]+(\\*[A-Za-z0-9%]+)*(/[A-Za-z0-9%]+)*$",
+      "description": "canonical UCUM-subset code (ASCII: ug/um/Cel/Ohm, * and / composition, optional exponent digits)",
+      "maxLength": 64
+    },
+    "dimension": {
+      "type": "string",
+      "pattern": "^[a-z_]+(\\^[-]?[0-9]+)?(\\*[a-z_]+(\\^[-]?[0-9]+)?)*$"
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimals",
+        "rounding",
+        "scale"
+      ],
+      "properties": {
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "rounding": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        },
+        "scale": {
+          "enum": [
+            "decimal",
+            "percent"
+          ],
+          "default": "decimal"
+        }
+      }
+    },
+    "locale": {
+      "enum": [
+        "en-US",
+        "de-DE",
+        "zh-CN",
+        "fr-FR",
+        "ja-JP"
+      ]
+    },
+    "value_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "display": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "display_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "format_version": {
+      "const": "nf-quantity-format/1"
+    }
+  }
+}

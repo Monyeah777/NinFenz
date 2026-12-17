@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reference-impact-verify.schema.json",
+  "title": "NF 引用影响面报告复核（nf-reference-impact-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "report_id",
+    "report_digest",
+    "computed_report_digest",
+    "digest_match",
+    "stale",
+    "saved_index_digest",
+    "current_index_digest",
+    "current_report_digest",
+    "saved_summary",
+    "current_summary",
+    "current",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reference-impact-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "verified",
+        "stale",
+        "failed"
+      ]
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^ref_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "computed_report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "digest_match": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "saved_index_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current_index_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current_report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "saved_summary": {
+      "type": "object"
+    },
+    "current_summary": {
+      "type": "object"
+    },
+    "current": {
+      "type": "object"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

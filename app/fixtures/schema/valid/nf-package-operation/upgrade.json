@@ -1,0 +1,221 @@
+{
+  "action": "upgrade",
+  "already": false,
+  "audit": {
+    "action": "upgrade",
+    "after": {
+      "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+      "id": "demo-pack",
+      "version": "2.0.0"
+    },
+    "at": "2026-12-17T03:00:00+08:00",
+    "before": {
+      "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+      "id": "demo-pack",
+      "version": "1.0.0"
+    },
+    "by": "local-user",
+    "dependents": [],
+    "event_digest": "9614f8eb0b2bda1c13698367fe02434845bcc301d0a3c24fcbf35be7fa435d3c",
+    "install_id": "pki_ca15f2a656b950c3",
+    "package": {
+      "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+      "id": "demo-pack",
+      "kind": "template",
+      "release_version": 2,
+      "tree_digest": "85777c19c6b7773147a9f0f782b8e931fcbd638f34cdd3a0bc00a7feb25bdeb6",
+      "version": "2.0.0"
+    },
+    "schema": "nf-package-audit/1",
+    "signature": {
+      "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+      "signer": "root-1",
+      "status": "verified",
+      "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+    },
+    "source": {
+      "digest": "3fc521cdf4138910a97c7c82344e537e288b1acdad686ac8d41258f28957223d",
+      "kind": "folder",
+      "location": "$TMP/src"
+    }
+  },
+  "dependents": [],
+  "from_version": "1.0.0",
+  "id": "demo-pack",
+  "local_repo": "$TMP/root/packages/local_repo",
+  "lock_advisory": {
+    "changed": false,
+    "message": "旧单与旧锁不变；需显式换锁（nf lock change）后新单才用新版"
+  },
+  "ok": true,
+  "previous_record": {
+    "derived_from": {
+      "source_digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f"
+    },
+    "files": [
+      {
+        "path": "README.md",
+        "sha256": "e3f6acceef8bdba432dbb2ab970c7623f39b657bd5373340645b4ec1b4336371",
+        "size": 12
+      },
+      {
+        "path": "docs/a.md",
+        "sha256": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+        "size": 6
+      }
+    ],
+    "id": "pki_8ba241d882d4b96e",
+    "install_digest": "d515430c4ed2a1a1aaaee6fa0de621b8e8d872876d5bf401bc2a359eab2110fb",
+    "installed": {
+      "at": "2026-12-17T02:00:00+08:00",
+      "by": "local-user",
+      "path": "packages/store/pki_8ba241d882d4b96e",
+      "state": "upgraded"
+    },
+    "manifest": {
+      "created_at": "2026-12-17T00:00:00Z",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "e3f6acceef8bdba432dbb2ab970c7623f39b657bd5373340645b4ec1b4336371",
+          "size": 12
+        },
+        {
+          "path": "docs/a.md",
+          "sha256": "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060",
+          "size": 6
+        }
+      ],
+      "id": "demo-pack",
+      "kind": "template",
+      "license": "MIT",
+      "release_version": 1,
+      "requires": [],
+      "schema": "nf-package-manifest/1",
+      "signature": {
+        "alg": "ed25519",
+        "key_fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "public_key": "09be6ea4d5fd352805d4e89bb3de6a928c98216fee3c4f173533dab642dec44e",
+        "value": "e4e9f872b4c884eac3b0addfe33839c750e717d5dc8e1071c413dc32d40365d60d5a043411b7dc0a65209b845f3639191d8ab71eb3d54646fa85c7bb788b8809"
+      },
+      "title": "Demo Pack",
+      "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+      "version": "1.0.0"
+    },
+    "package": {
+      "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+      "id": "demo-pack",
+      "kind": "template",
+      "license": "MIT",
+      "release_version": 1,
+      "title": "Demo Pack",
+      "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+      "version": "1.0.0"
+    },
+    "previous": null,
+    "requires": [],
+    "schema": "nf-package-install/1",
+    "signature": {
+      "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+      "reason": "",
+      "signer": "root-1",
+      "status": "verified",
+      "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+    },
+    "source": {
+      "digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f",
+      "kind": "folder",
+      "location": "$TMP/src"
+    },
+    "upgraded_to": "pki_ca15f2a656b950c3"
+  },
+  "record": {
+    "derived_from": {
+      "source_digest": "3fc521cdf4138910a97c7c82344e537e288b1acdad686ac8d41258f28957223d"
+    },
+    "files": [
+      {
+        "path": "README.md",
+        "sha256": "bedc295dddeb4d4eaabb9b022b6d9005c05e3b768553bc05c07bd293aa730dce",
+        "size": 15
+      },
+      {
+        "path": "docs/a.md",
+        "sha256": "ac87f7fdd6e31ebd160dcc5fd0fd6d21e5691d9996b9c7d57543207078778c6f",
+        "size": 9
+      }
+    ],
+    "id": "pki_ca15f2a656b950c3",
+    "install_digest": "77a47bd24baf0cffbe48b55f2d0a26eb9ec9f9ce3c1296087d503181dd9bdfbd",
+    "installed": {
+      "at": "2026-12-17T03:00:00+08:00",
+      "by": "local-user",
+      "path": "packages/store/pki_ca15f2a656b950c3",
+      "state": "installed"
+    },
+    "manifest": {
+      "created_at": "2026-12-17T00:00:00Z",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "bedc295dddeb4d4eaabb9b022b6d9005c05e3b768553bc05c07bd293aa730dce",
+          "size": 15
+        },
+        {
+          "path": "docs/a.md",
+          "sha256": "ac87f7fdd6e31ebd160dcc5fd0fd6d21e5691d9996b9c7d57543207078778c6f",
+          "size": 9
+        }
+      ],
+      "id": "demo-pack",
+      "kind": "template",
+      "license": "MIT",
+      "release_version": 2,
+      "requires": [],
+      "schema": "nf-package-manifest/1",
+      "signature": {
+        "alg": "ed25519",
+        "key_fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "public_key": "09be6ea4d5fd352805d4e89bb3de6a928c98216fee3c4f173533dab642dec44e",
+        "value": "036397153756775cb44d6b6b61fc03cddd135086dcd94a5cf1b0f039d3754ea2ace06d9ee510b147e997a4412928203bc6f2d14be62010912d16d6905f46020a"
+      },
+      "title": "Demo Pack",
+      "tree_digest": "85777c19c6b7773147a9f0f782b8e931fcbd638f34cdd3a0bc00a7feb25bdeb6",
+      "version": "2.0.0"
+    },
+    "package": {
+      "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+      "id": "demo-pack",
+      "kind": "template",
+      "license": "MIT",
+      "release_version": 2,
+      "title": "Demo Pack",
+      "tree_digest": "85777c19c6b7773147a9f0f782b8e931fcbd638f34cdd3a0bc00a7feb25bdeb6",
+      "version": "2.0.0"
+    },
+    "previous": {
+      "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+      "install_id": "pki_8ba241d882d4b96e",
+      "version": "1.0.0"
+    },
+    "requires": [],
+    "schema": "nf-package-install/1",
+    "signature": {
+      "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+      "reason": "",
+      "signer": "root-1",
+      "status": "verified",
+      "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+    },
+    "source": {
+      "digest": "3fc521cdf4138910a97c7c82344e537e288b1acdad686ac8d41258f28957223d",
+      "kind": "folder",
+      "location": "$TMP/src"
+    },
+    "upgraded_to": null
+  },
+  "removed": null,
+  "schema": "nf-package-operation/1",
+  "version": "2.0.0",
+  "warnings": []
+}

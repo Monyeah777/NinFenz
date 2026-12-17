@@ -1,0 +1,320 @@
+{
+  "created_at": "2026-12-16T00:00:00Z",
+  "derived_from": {
+    "certificate_digest": "23f2f5c3f517e949a8a3237d25ecb5a739240be307429cbe68af770f15493d91",
+    "certificate_schema": "nf-combo/1",
+    "engine": "pack_combo.combine",
+    "selected_assets": [],
+    "selected_modules": [],
+    "source_packs": [
+      "大语言模型域包",
+      "视觉模型域包"
+    ]
+  },
+  "history": [
+    {
+      "action": "created",
+      "actor": "user",
+      "at": "2026-12-16T00:00:00Z",
+      "combo_digest": "23f2f5c3f517e949a8a3237d25ecb5a739240be307429cbe68af770f15493d91",
+      "detail": "new",
+      "revision": 1,
+      "selection_digest": "8813b994d9393dc95e091a8025da17d5ff6dc8003804b0c61229400e1c4cdf3b"
+    }
+  ],
+  "id": "cwb_49cde1f2c3ba9cad",
+  "materialized": null,
+  "name": "检索 + 数据管线",
+  "order_ref": null,
+  "result": {
+    "certificate": {
+      "assets_borrowed": [],
+      "assets_unresolved": [],
+      "dependency_closure": {
+        "core": [
+          "M00",
+          "M06",
+          "M08",
+          "M10",
+          "M12",
+          "M13",
+          "M20",
+          "M22",
+          "M23",
+          "M24",
+          "M50",
+          "M80",
+          "M90",
+          "事件:M22",
+          "通用:M10"
+        ],
+        "dangling": [],
+        "explicit": [
+          "大语言模型:M01",
+          "视觉模型:M01"
+        ]
+      },
+      "digest": "685a3e018622ef35156dfe36658fb7c3",
+      "event_closure": {
+        "published": [
+          "a01_report_conflict",
+          "a01_report_ready",
+          "a01_spec_conflict",
+          "a01_spec_ready",
+          "a03_report_conflict",
+          "a03_report_ready",
+          "a03_spec_conflict",
+          "a03_spec_ready",
+          "doc_delta_committed",
+          "doc_structure_ready",
+          "intent_received",
+          "interaction_update",
+          "minute_tick",
+          "narrative_event",
+          "quest_state",
+          "tick_day",
+          "weather_state"
+        ],
+        "unbridged": []
+      },
+      "events_unpublished": [],
+      "extra_modules": [],
+      "layer_stacks": [
+        {
+          "layer": "P40",
+          "modules": [
+            "大语言模型:M01",
+            "视觉模型:M01"
+          ]
+        },
+        {
+          "layer": "P60",
+          "modules": [
+            "大语言模型:M02",
+            "视觉模型:M02"
+          ]
+        }
+      ],
+      "legal": true,
+      "module_count": 4,
+      "module_missing_contract": [],
+      "modules": [
+        "大语言模型:M01",
+        "大语言模型:M02",
+        "视觉模型:M01",
+        "视觉模型:M02"
+      ],
+      "modules_borrowed": [],
+      "packs": [
+        "大语言模型域包",
+        "视觉模型域包"
+      ],
+      "references_unresolved": [],
+      "schema": "nf-combo/1",
+      "unknown_packs": []
+    },
+    "combo_digest": "abc",
+    "dedupe": {
+      "borrowed_assets": 0,
+      "borrowed_modules": 0,
+      "duplicate_assets": [],
+      "duplicates": [],
+      "raw_assets": 6,
+      "raw_module_mentions": 4,
+      "unique_assets": 6,
+      "unique_modules": 4,
+      "unknown_module_mentions": 0,
+      "unresolved_asset_mentions": 0
+    },
+    "engine_certificate_digest": "685a3e018622ef35156dfe36658fb7c3",
+    "engine_legal": true,
+    "gaps": [],
+    "layer_stacks": [
+      {
+        "layer": "P40",
+        "modules": [
+          "大语言模型:M01",
+          "视觉模型:M01"
+        ]
+      },
+      {
+        "layer": "P60",
+        "modules": [
+          "大语言模型:M02",
+          "视觉模型:M02"
+        ]
+      }
+    ],
+    "legal": true,
+    "module_sources": {
+      "大语言模型:M01": {
+        "borrow": null,
+        "borrowed": false,
+        "explicit": false,
+        "layer": "P40",
+        "origin": "pack",
+        "pack": "大语言模型域包"
+      },
+      "大语言模型:M02": {
+        "borrow": null,
+        "borrowed": false,
+        "explicit": false,
+        "layer": "P60",
+        "origin": "pack",
+        "pack": "大语言模型域包"
+      },
+      "视觉模型:M01": {
+        "borrow": null,
+        "borrowed": false,
+        "explicit": false,
+        "layer": "P40",
+        "origin": "pack",
+        "pack": "视觉模型域包"
+      },
+      "视觉模型:M02": {
+        "borrow": null,
+        "borrowed": false,
+        "explicit": false,
+        "layer": "P60",
+        "origin": "pack",
+        "pack": "视觉模型域包"
+      }
+    },
+    "union": {
+      "assets": [
+        {
+          "file": "CONCEPT_GRAPH.md",
+          "for_module": "大语言模型:M01",
+          "key": "CONCEPT_GRAPH",
+          "mode": "asset_readonly",
+          "module": "大语言模型:M01",
+          "origin": "pack",
+          "pack": "大语言模型域包",
+          "spec": "大语言模型域包:CONCEPT_GRAPH"
+        },
+        {
+          "file": "DOMAIN_SPEC.md",
+          "for_module": "大语言模型:M01",
+          "key": "DOMAIN_SPEC",
+          "mode": "asset_readonly",
+          "module": "大语言模型:M01",
+          "origin": "pack",
+          "pack": "大语言模型域包",
+          "spec": "大语言模型域包:DOMAIN_SPEC"
+        },
+        {
+          "file": "STANDARDS_ANCHORS.md",
+          "for_module": "大语言模型:M02",
+          "key": "STANDARDS_ANCHORS",
+          "mode": "asset_readonly",
+          "module": "大语言模型:M02",
+          "origin": "pack",
+          "pack": "大语言模型域包",
+          "spec": "大语言模型域包:STANDARDS_ANCHORS"
+        },
+        {
+          "file": "CONCEPT_GRAPH.md",
+          "for_module": "视觉模型:M01",
+          "key": "CONCEPT_GRAPH",
+          "mode": "asset_readonly",
+          "module": "视觉模型:M01",
+          "origin": "pack",
+          "pack": "视觉模型域包",
+          "spec": "视觉模型域包:CONCEPT_GRAPH"
+        },
+        {
+          "file": "DOMAIN_SPEC.md",
+          "for_module": "视觉模型:M01",
+          "key": "DOMAIN_SPEC",
+          "mode": "asset_readonly",
+          "module": "视觉模型:M01",
+          "origin": "pack",
+          "pack": "视觉模型域包",
+          "spec": "视觉模型域包:DOMAIN_SPEC"
+        },
+        {
+          "file": "STANDARDS_ANCHORS.md",
+          "for_module": "视觉模型:M02",
+          "key": "STANDARDS_ANCHORS",
+          "mode": "asset_readonly",
+          "module": "视觉模型:M02",
+          "origin": "pack",
+          "pack": "视觉模型域包",
+          "spec": "视觉模型域包:STANDARDS_ANCHORS"
+        }
+      ],
+      "counts": {
+        "assets": 6,
+        "modules": 4
+      },
+      "modules": [
+        "大语言模型:M01",
+        "大语言模型:M02",
+        "视觉模型:M01",
+        "视觉模型:M02"
+      ]
+    },
+    "unknown_packs": [],
+    "usage": {
+      "assets": 6,
+      "assets_borrowed": [],
+      "assets_by_pack": {
+        "大语言模型域包": 3,
+        "视觉模型域包": 3
+      },
+      "borrowed": {
+        "assets": 0,
+        "modules": 0
+      },
+      "by_layer": {
+        "P40": 2,
+        "P60": 2
+      },
+      "by_origin": {
+        "borrowed": 0,
+        "explicit": 0,
+        "pack": 4
+      },
+      "by_pack": {
+        "大语言模型域包": 2,
+        "视觉模型域包": 2
+      },
+      "modules": 4,
+      "modules_borrowed": [],
+      "pack_usage": [
+        {
+          "assets_in_union": 3,
+          "borrowed_from": 0,
+          "declared_assets": 3,
+          "declared_modules": 2,
+          "modules_in_union": 2,
+          "pack": "大语言模型域包",
+          "selected": true
+        },
+        {
+          "assets_in_union": 3,
+          "borrowed_from": 0,
+          "declared_assets": 3,
+          "declared_modules": 2,
+          "modules_in_union": 2,
+          "pack": "视觉模型域包",
+          "selected": true
+        }
+      ],
+      "references": 0
+    }
+  },
+  "revision": 1,
+  "schema": "nf-combo-workbench/1",
+  "selection": {
+    "assets": [],
+    "modules": [],
+    "packs": [
+      "大语言模型域包",
+      "视觉模型域包"
+    ]
+  },
+  "selection_digest": "8813b994d9393dc95e091a8025da17d5ff6dc8003804b0c61229400e1c4cdf3b",
+  "state": "solved",
+  "updated_at": "2026-12-16T00:00:00Z"
+}

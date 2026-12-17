@@ -24,6 +24,8 @@ pub const EDITABLE_FIELDS: &[&str] = &[
     "recipe",
     "parameters",
     "parameter_schema_digest",
+    // V6-14 组合工作台来源链（只由工作台建单写入；draft 可随 --from 提供，不进 frozen_digest）
+    "combo_workbench",
     "targets",
     "gates",
     "tags",
@@ -555,6 +557,7 @@ pub fn view(order: &Value) -> Value {
             .and_then(|a| a.last())
             .cloned()
             .unwrap_or(Value::Null);
+        out["lock_digest"] = latest.get("lock_digest").cloned().unwrap_or(Value::Null);
         out["latest_run"] = latest;
         out["next_action"] = json!(next_action(order));
     }

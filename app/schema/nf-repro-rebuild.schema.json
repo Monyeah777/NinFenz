@@ -211,6 +211,18 @@
           "minLength": 1
         }
       ]
+    },
+    "lock_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ],
+      "description": "V6-16：重建所用/产出的 lock_digest；旧包无锁为 null，不冒充。"
     }
   },
   "$defs": {

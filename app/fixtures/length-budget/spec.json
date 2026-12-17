@@ -1,0 +1,76 @@
+{
+  "schema": "nf-md-spec/1",
+  "id": "demo-spec",
+  "title": "示例规范",
+  "domain": "写作",
+  "version": "1.0.0",
+  "heading_level": 2,
+  "sections": [
+    {
+      "id": "SEC-01",
+      "title": "开场",
+      "order": 1,
+      "required": true,
+      "slots": [
+        "SLT-01"
+      ],
+      "budget": {
+        "max_chars": 30
+      }
+    },
+    {
+      "id": "SEC-02",
+      "title": "正文",
+      "order": 2,
+      "required": true,
+      "slots": [
+        "SLT-02"
+      ],
+      "budget": {
+        "min_chars": 5,
+        "max_chars": 40
+      }
+    }
+  ],
+  "slots": [
+    {
+      "id": "SLT-01",
+      "name": "标题",
+      "section": "SEC-01",
+      "kind": "text",
+      "required": true,
+      "constraints": [],
+      "examples": [],
+      "acceptance": [],
+      "budget": {
+        "min_chars": 5,
+        "max_chars": 20
+      }
+    },
+    {
+      "id": "SLT-02",
+      "name": "正文",
+      "section": "SEC-02",
+      "kind": "text",
+      "required": true,
+      "constraints": [],
+      "examples": [],
+      "acceptance": [],
+      "budget": {
+        "min_chars": 3,
+        "max_chars": 30,
+        "min_words": 1,
+        "max_words": 5,
+        "min_tokens": 2,
+        "max_tokens": 10
+      }
+    }
+  ],
+  "constraints": [],
+  "acceptance": [],
+  "references": [],
+  "budget": {
+    "min_total_chars": 10,
+    "max_total_chars": 60
+  }
+}

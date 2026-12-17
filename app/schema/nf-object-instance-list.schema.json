@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-instance-list.schema.json",
+  "title": "对象实例列表（nf-object-instance-list/1）",
+  "description": "V6-21：扫 <root>/object-instances/*.json；按实例自带的 type 元数据自动列举（无 per-type 分支）。state=current/stale（有更新类型版本）/missing_type/invalid。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "instances",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-instance-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "instances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "type_version",
+          "type_digest",
+          "instance_digest",
+          "path",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "type_version": {
+            "type": "string"
+          },
+          "type_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "instance_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "missing_type",
+              "invalid"
+            ]
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid"
+      }
+    }
+  },
+  "$defs": {
+    "invalid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

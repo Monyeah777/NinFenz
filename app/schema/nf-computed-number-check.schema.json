@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number-check.schema.json",
+  "title": "nf-computed-number-check/1 — 公式/节点校验结果（结构 + 列/类型/where/time + 可选求值）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "valid",
+    "issues",
+    "evaluated",
+    "formula_digest",
+    "formula_text",
+    "precision",
+    "unit",
+    "normalized_formula",
+    "id",
+    "dataset_digest",
+    "contract_digest",
+    "result",
+    "error_count"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number-check/1"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "evaluated": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "error_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "formula_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "formula_text": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "precision": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/precision"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unit": {
+      "oneOf": [
+        {
+          "enum": [
+            "number",
+            "count",
+            "percent",
+            "ratio"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "normalized_formula": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^num_[a-z0-9]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dataset_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contract_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "display"
+          ],
+          "properties": {
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "display": {
+              "type": "string",
+              "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix",
+        "severity"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-CALC-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "display": {
+          "type": "string",
+          "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimals",
+        "scale",
+        "rounding",
+        "grouping"
+      ],
+      "properties": {
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "scale": {
+          "enum": [
+            "decimal",
+            "percent"
+          ]
+        },
+        "rounding": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        },
+        "grouping": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

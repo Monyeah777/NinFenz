@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-combo-workbench-list.schema.json",
+  "title": "NF 组合工作台列表（nf-combo-workbench-list/1）",
+  "description": "数据根下组合工作台摘要；坏文件进 invalid（不静默跳过）。只读。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "workbenches",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-combo-workbench-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "workbenches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "revision",
+          "state",
+          "legal",
+          "selection_digest",
+          "combo_digest",
+          "updated_at",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^cwb_[0-9a-f]{16}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "solved",
+              "blocked",
+              "materialized",
+              "ordered",
+              "stale"
+            ]
+          },
+          "legal": {
+            "type": "boolean"
+          },
+          "selection_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "combo_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^combos/workbenches/"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "error"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

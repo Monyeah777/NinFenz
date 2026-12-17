@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-upgrades.schema.json",
+  "title": "NF 做法升级候选（nf-recipe-upgrades/1）",
+  "description": "V6-18 只读升级候选：扫描 <root>/recipes 与 orders/revisions，列出每个被旧单引用的旧 recipe 引用的可用新版本/同版本异 digest 候选 + 受影响旧单。只读，不改任何旧单/旧 recipe；新单才用新版。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "total",
+    "scanned_recipes",
+    "scanned_order_revisions",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-upgrades/1"
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scanned_recipes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scanned_order_revisions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hex_or_null": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "version_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "state",
+        "is_current",
+        "ref_digest_match",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "released",
+            "closed",
+            "archived"
+          ]
+        },
+        "is_current": {
+          "type": "boolean"
+        },
+        "ref_digest_match": {
+          "type": "boolean"
+        },
+        "canonical_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "from",
+        "to",
+        "semver_relation",
+        "newer",
+        "same_version_diff_digest",
+        "old_recipe_present",
+        "diff_digest",
+        "breaking",
+        "reasons",
+        "affected_count",
+        "affected"
+      ],
+      "properties": {
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {
+          "$ref": "#/$defs/version_ref"
+        },
+        "to": {
+          "$ref": "#/$defs/version_ref"
+        },
+        "semver_relation": {
+          "enum": [
+            "major",
+            "minor",
+            "patch",
+            "same",
+            "unknown"
+          ]
+        },
+        "newer": {
+          "type": "boolean"
+        },
+        "same_version_diff_digest": {
+          "type": "boolean"
+        },
+        "old_recipe_present": {
+          "type": "boolean"
+        },
+        "diff_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "breaking": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "affected_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/affected"
+          }
+        }
+      }
+    }
+  }
+}

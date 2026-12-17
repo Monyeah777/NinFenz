@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number-eval.schema.json",
+  "title": "nf-computed-number-eval/1 — 只读求值结果（node + trace + trace_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "node",
+    "trace",
+    "trace_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number-eval/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "node": {
+      "type": "object"
+    },
+    "trace": {
+      "type": "object"
+    },
+    "trace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

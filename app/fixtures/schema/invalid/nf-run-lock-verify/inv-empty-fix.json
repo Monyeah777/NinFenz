@@ -1,0 +1,32 @@
+{
+  "schema": "nf-run-lock-verify/1",
+  "ok": false,
+  "verdict": "fail",
+  "lock_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "computed_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "digest_match": true,
+  "normalized": true,
+  "registry_match": true,
+  "catalog_checked": true,
+  "content_checked": false,
+  "packages_checked": 1,
+  "issues": [
+    {
+      "code": "NF-LOCK-010",
+      "path": "$.packages[module mod-aa]",
+      "message": "旧件缺失：catalog 中没有 module mod-aa@1.0.0",
+      "fix": "",
+      "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "missing": [
+    {
+      "kind": "module",
+      "id": "mod-aa",
+      "version": "1.0.0",
+      "expected_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "reason": "not_in_catalog",
+      "fix": "恢复旧内容"
+    }
+  ]
+}

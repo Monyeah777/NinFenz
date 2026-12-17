@@ -1,0 +1,33 @@
+{
+  "changes": [
+    {
+      "breaking": false,
+      "kind": "changed",
+      "new": "same version diff title",
+      "old": "升级演示做法",
+      "path": "title",
+      "reason": "title_changed"
+    }
+  ],
+  "diff_digest": "e49383533de3471ed4f571ea3bda741de8bc1db49419a531eed1dcb1f6522436",
+  "from": {
+    "digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+    "recipe_id": "rcp-upgrade-demo",
+    "version": "1.0.0"
+  },
+  "same": false,
+  "same_version_diff_digest": true,
+  "schema": "nf-recipe-diff/1",
+  "severity": {
+    "breaking": true,
+    "compatible": false,
+    "reasons": [
+      "same_version_different_digest"
+    ]
+  },
+  "to": {
+    "digest": "eea473df9b0941a81069967c7677d0c47c87ab6073495f46ce794a42973efa43",
+    "recipe_id": "rcp-upgrade-demo",
+    "version": "1.0.0"
+  }
+}

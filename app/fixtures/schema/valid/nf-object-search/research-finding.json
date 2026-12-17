@@ -1,0 +1,22 @@
+{
+  "count": 1,
+  "field": null,
+  "hits": [
+    {
+      "id": "obj_finding_001",
+      "matched_fields": [
+        "title"
+      ],
+      "path": "object-instances/obj_finding_001.json",
+      "score": 2,
+      "snippet": "A finding",
+      "type": "research_finding",
+      "type_known": true
+    }
+  ],
+  "query": "finding",
+  "root": "/nf-root",
+  "schema": "nf-object-search/1",
+  "total": 1,
+  "type_id": null
+}

@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-17",
+  "description": "参数化域包脚手架：生成 protocol.yaml、带 machine_contract 的模块、九层 Pipeline、域口径资产与 provenance、样例 JSON 与 README。",
+  "digest": "ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11",
+  "files": [],
+  "id": "domain-pack-basic",
+  "placeholders": [
+    "domain",
+    "category",
+    "pack_id",
+    "title",
+    "module_prefix",
+    "version",
+    "license",
+    "language",
+    "description",
+    "module_count",
+    "pipeline_count",
+    "asset_count",
+    "sample_count",
+    "stage",
+    "asset_keys",
+    "draft_id"
+  ],
+  "renderer": "domain-pack-basic/1",
+  "schema": "nf-domain-pack-template/1",
+  "source": "builtin",
+  "title": "内置域包基础模板",
+  "version": "1.0.0"
+}

@@ -1,0 +1,58 @@
+{
+  "description": "一条研究发现记录",
+  "fields": [
+    {
+      "label": "标题",
+      "max_length": 200,
+      "min_length": 1,
+      "name": "title",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "default": 0,
+      "label": "置信度",
+      "maximum": 1,
+      "minimum": 0,
+      "name": "confidence",
+      "required": false,
+      "type": "number"
+    },
+    {
+      "default": "draft",
+      "enum": [
+        "draft",
+        "accepted"
+      ],
+      "label": "状态",
+      "name": "status",
+      "required": true,
+      "type": "enum"
+    },
+    {
+      "default": false,
+      "label": "已验证",
+      "name": "verified",
+      "type": "boolean"
+    },
+    {
+      "label": "来源",
+      "name": "source",
+      "ref": {
+        "kind": "asset"
+      },
+      "type": "ref"
+    }
+  ],
+  "id": "Bad-Id",
+  "schema": "nf-object-type/1",
+  "source": {
+    "digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+    "id": "local",
+    "kind": "local",
+    "path": "object-types/research_finding/1.0.0.json"
+  },
+  "title": "研究发现",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "version": "1.0.0"
+}

@@ -10,6 +10,7 @@ namespace NFStudio.App.Pages;
 public sealed partial class OrderDetailPage : Page
 {
     private string _path = "";
+    private string _orderIdForReflow = "";
 
     public OrderDetailPage()
     {
@@ -43,6 +44,12 @@ public sealed partial class OrderDetailPage : Page
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => Load();
+
+    private void OnReflow(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_orderIdForReflow)) { ReflowJumpStatusText.Text = "订单尚未载入"; return; }
+        Frame.Navigate(typeof(ReflowPage), _orderIdForReflow);
+    }
 
     private void OnCopyAddress(object sender, RoutedEventArgs e)
     {
@@ -100,6 +107,7 @@ public sealed partial class OrderDetailPage : Page
             return;
         }
         _reproOrderId = Str(doc["id"]);
+        _orderIdForReflow = Str(doc["id"]);
         ClearRepro();
         var state = Str(doc["state"]);
         TitleText.Text = Str(doc["title"]);
@@ -736,6 +744,127 @@ public sealed partial class OrderDetailPage : Page
         if (outs is null || outs.Count == 0) ReproOutputsList.Items.Add("（无输出比对）");
         AddReproMissing(r);
         AddReproDivergences(r);
+    }
+
+
+    // ---------------- V6-16 运行锁（只读展示 + 显式换锁；与 CLI/MCP 同 core op 同 lock_digest）
+
+    private void ClearLock()
+    {
+        LockDigestText.Text = "";
+        LockStatusText.Text = "";
+        LockPackagesList.Items.Clear();
+        LockUpgradesList.Items.Clear();
+        LockIssuesList.Items.Clear();
+    }
+
+    private void FillLockPackages(JsonObject? lock)
+    {
+        var pkgs = lock?["packages"] as JsonArray;
+        if (pkgs is not null)
+            foreach (var p in pkgs.OfType<JsonObject>())
+                LockPackagesList.Items.Add(Str(p["kind"]) + ":" + Str(p["id"]) + "@" + Str(p["version"]) + " · digest=" + Str(p["digest"]));
+        if (pkgs is null || pkgs.Count == 0) LockPackagesList.Items.Add("（锁内没有 packages）");
+        var caps = lock?["capabilities"] as JsonObject;
+        if (caps is not null)
+            LockPackagesList.Items.Add("capabilities · registry_digest=" + Str(caps["registry_digest"]) + " · used=" + ((caps["used"] as JsonArray)?.Count ?? 0));
+    }
+
+    private void FillLockUpgrades(JsonObject? up)
+    {
+        var rows = up?["available_upgrades"] as JsonArray;
+        if (rows is not null)
+            foreach (var u in rows.OfType<JsonObject>())
+            {
+                var incompatible = u["incompatible"]?.GetValue<bool>() == true;
+                var tag = incompatible ? "不相容" : "兼容";
+                var change = Str(u["change"]);
+                LockUpgradesList.Items.Add("[" + tag + " · " + Str(u["semver_relation"]) + (change == "digest_drift" ? " · 同版本异内容" : "") + "] "
+                    + Str(u["kind"]) + ":" + Str(u["id"]) + " " + Str(u["locked_version"]) + " → " + Str(u["current_version"]) + " · 仅提示（不改旧锁；新单才用新版本）");
+            }
+        if (rows is null || rows.Count == 0) LockUpgradesList.Items.Add("（没有可用升级）");
+    }
+
+    private void FillLockIssues(JsonObject? r)
+    {
+        var missing = r?["missing"] as JsonArray;
+        if (missing is not null)
+            foreach (var m in missing.OfType<JsonObject>())
+                LockIssuesList.Items.Add("缺件 " + Str(m["kind"]) + ":" + Str(m["id"]) + "@" + Str(m["version"])
+                    + " · expected=" + Str(m["expected_digest"]) + " · " + Str(m["reason"]) + " · fix: " + Str(m["fix"]));
+        var issues = r?["issues"] as JsonArray;
+        if (issues is not null)
+            foreach (var it in issues.OfType<JsonObject>())
+                LockIssuesList.Items.Add("问题 " + Str(it["code"]) + " · " + Str(it["path"]) + " · " + Str(it["message"]) + " · fix: " + Str(it["fix"]));
+        if ((missing?.Count ?? 0) == 0 && (issues?.Count ?? 0) == 0) LockIssuesList.Items.Add("（无缺件 / 无校验问题）");
+    }
+
+    private void OnLockShow(object sender, RoutedEventArgs e)
+    {
+        ClearLock();
+        var svc = AppServices.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var res = svc.LockShow(_reproOrderId);
+        if (!res.Ok) { LockStatusText.Text = "读取运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        var lockObj = r?["lock"] as JsonObject;
+        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · source=" + Str(r?["source"]) + " · " + Str(r?["lock_path"]);
+        LockStatusText.Text = "运行锁已读取（只读）：旧锁不被升级修改；旧单按旧锁重建；换锁必须显式确认+原因。";
+        FillLockPackages(lockObj);
+        if (r?["upgrades"] is JsonObject up) FillLockUpgrades(up); else LockUpgradesList.Items.Add("（未发现 catalog：无升级提示，不猜、不改锁）");
+    }
+
+    private void OnLockUpgrades(object sender, RoutedEventArgs e)
+    {
+        ClearLock();
+        var svc = AppServices.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var res = svc.LockUpgrades(_reproOrderId);
+        if (!res.Ok) { LockStatusText.Text = "读取升级提示失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · advisory=true · changes_lock=false";
+        LockStatusText.Text = "有可用升级（仅提示；不改旧锁；新单才用新版本）。换锁必须显式操作：填原因 + 勾选确认后点「升级并换锁」。";
+        FillLockUpgrades(r);
+    }
+
+    private void OnLockVerify(object sender, RoutedEventArgs e)
+    {
+        ClearLock();
+        var svc = AppServices.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var res = svc.LockVerify(_reproOrderId);
+        if (!res.Ok) { LockStatusText.Text = "校验运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var r = res.Result as JsonObject;
+        var ok = r?["ok"]?.GetValue<bool>() == true;
+        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · computed=" + Short(Str(r?["computed_digest"])) + " · registry_match=" + Str(r?["registry_match"]);
+        LockStatusText.Text = (ok ? "校验通过（pass）" : "校验未通过（fail-closed：缺件/同版本异内容/篡改均不改锁、不回退最新）")
+            + " · digest_match=" + Str(r?["digest_match"]) + " normalized=" + Str(r?["normalized"]) + " catalog=" + Str(r?["catalog_checked"]) + " content=" + Str(r?["content_checked"]);
+        FillLockIssues(r);
+    }
+
+    private void OnLockChangeLatest(object sender, RoutedEventArgs e)
+    {
+        ClearLock();
+        var svc = AppServices.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var reason = (LockReasonBox.Text ?? "").Trim();
+        var confirm = LockConfirmCheck.IsChecked == true;
+        var res = svc.LockChangeLatest(_reproOrderId, reason, "ui", confirm);
+        if (!res.Ok) { LockStatusText.Text = "换锁被拒绝/失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
+        var rec = res.Result as JsonObject;
+        var diff = rec?["diff"] as JsonObject;
+        LockDigestText.Text = "old_lock_digest=" + Str(rec?["old_lock_digest"]) + " · new_lock_digest=" + Str(rec?["new_lock_digest"]);
+        LockStatusText.Text = "显式换锁已记录（lock revision " + Number(rec?["change_revision"]) + "）· by=" + Str(rec?["by"]) + " · reason=" + Str(rec?["reason"])
+            + " · 旧锁保留；下一次 run 用新锁；请重新 preflight（dry-run / can-build）。";
+        var changed = diff?["changed"] as JsonArray;
+        if (changed is not null)
+            foreach (var c in changed.OfType<JsonObject>())
+            {
+                var incompatible = c["incompatible"]?.GetValue<bool>() == true;
+                LockUpgradesList.Items.Add((incompatible ? "[不相容 · " : "[兼容 · ") + Str(c["semver_relation"]) + "] "
+                    + Str(c["kind"]) + ":" + Str(c["id"]) + " " + Str(c["before"]?["version"]) + " → " + Str(c["after"]?["version"]) + " · " + Str(c["before"]?["digest"]) + " → " + Str(c["after"]?["digest"]));
+            }
+        if (changed is null || changed.Count == 0) LockUpgradesList.Items.Add("（无包差异）");
     }
 
 }

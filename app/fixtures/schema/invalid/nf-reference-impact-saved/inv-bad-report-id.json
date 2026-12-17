@@ -1,0 +1,12 @@
+{
+  "schema": "nf-reference-impact-saved/1",
+  "report_id": "bad",
+  "report_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "saved": {
+    "path": "reference-reports/ref_0123456789abcdef.json",
+    "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "bytes": 1024,
+    "saved_at": "2026-12-17T02:00:00+08:00"
+  },
+  "already_saved": false
+}

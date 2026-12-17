@@ -1,0 +1,20 @@
+{
+  "schema": "nf-dataset-binding/1",
+  "id": "sales_text",
+  "slot": "sales",
+  "target": {
+    "kind": "text",
+    "ref": "body:paragraph.2"
+  },
+  "scope": {
+    "columns": [
+      "region",
+      "month",
+      "amount"
+    ],
+    "rows": {
+      "mode": "all"
+    }
+  },
+  "template": "{region} {month}: {amount}"
+}

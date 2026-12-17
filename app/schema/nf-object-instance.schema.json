@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-instance.schema.json",
+  "title": "NF 对象实例（nf-object-instance/1）",
+  "description": "V6-21：按 nf-object-type/1 生成的通用对象实例。fields 须通过由 type 编译的 JSON Schema（additionalProperties=false）；defaulted 记录本次应用默认值的字段名；instance_digest = sha256(nf-obj-canonical(去掉 instance_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "type",
+    "type_version",
+    "type_digest",
+    "fields",
+    "defaulted",
+    "derived_from",
+    "instance_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-instance/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^obj_[a-z0-9_]{3,64}$"
+    },
+    "type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,47}$"
+    },
+    "type_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "type_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fields": {
+      "type": "object"
+    },
+    "defaulted": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "type_version",
+        "type_digest",
+        "schema_digest"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "type_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "type_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "instance_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

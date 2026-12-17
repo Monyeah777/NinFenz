@@ -1,0 +1,77 @@
+{
+  "schema": "nf-data-stale-preflight/1",
+  "ok": true,
+  "can_deliver": true,
+  "state": "fresh",
+  "summary": {
+    "stale": 0,
+    "fresh": 1,
+    "unknown": 0,
+    "stale_outputs": 0
+  },
+  "report_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+  "blockers": [],
+  "warnings": [],
+  "report": {
+    "schema": "nf-data-stale/1",
+    "id": "dst_1111111111111111",
+    "state": "fresh",
+    "generated_at": "2026-12-17T02:00:00+08:00",
+    "target": {
+      "kind": "root",
+      "id": "root",
+      "output_digest": null
+    },
+    "datasets": [
+      {
+        "slot": "sales",
+        "recorded_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "current_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "state": "fresh"
+      }
+    ],
+    "items": [
+      {
+        "kind": "computed_number",
+        "id": "num_1111111111111111",
+        "path": "computed-numbers/num_1111111111111111.json",
+        "source": "computed-numbers/num_1111111111111111.json",
+        "source_kind": "node",
+        "document_id": null,
+        "state": "fresh",
+        "stale": false,
+        "reason": "dataset_digest_match",
+        "recorded_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "recorded_dataset_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "current_dataset_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "value_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "slot": "sales",
+        "node_id": "num_1111111111111111",
+        "name": "east_sum",
+        "recorded_value": "260",
+        "recorded_display": "260.00",
+        "recorded_computed_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "current_computed_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "recorded_output_digest": null,
+        "target_ref": null,
+        "current_error": null
+      }
+    ],
+    "stale_items": [],
+    "unknown_items": [],
+    "summary": {
+      "stale": 0,
+      "fresh": 1,
+      "unknown": 0,
+      "stale_outputs": 0
+    },
+    "preflight": {
+      "counted": true,
+      "blocking": false,
+      "can_deliver": true
+    },
+    "acks": [],
+    "report_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+  }
+}

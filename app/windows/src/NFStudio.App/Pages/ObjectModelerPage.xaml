@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.ObjectModelerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="对象类型建模器（V6-21；nf-object-type/1 → JSON Schema → 自动表单 → nf-object-instance/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="对象类型可视化建模器页面标题：字段增删改 类型 必填 默认 枚举 引用 实时预览 自动表单 校验 保存 搜索 导出" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：类型是纯数据，新增类型只写数据不改代码" />
+            <TextBlock x:Name="HintText" Text="类型是纯数据（字段：name/label/type/required/default/enum/ref/约束）→ 核心编译 JSON Schema 2020-12 子集 + 自动表单；实例校验/保存/重开/导出/搜索都认它。写/注册/导出/删除需勾选确认；无脚本执行；不联网。" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="说明：纯数据定义 即时自动表单 同源校验 需勾选确认" />
+
+            <TextBlock Text="1) 类型（本地库 + 已装域包 + V6-20 已装离线包；每 id 活动版本）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="TypeList" Height="140" SelectionMode="Single" SelectionChanged="OnTypeSelected" KeyDown="OnTypeKeyDown" AutomationProperties.Name="对象类型列表：id 版本 字段数 来源 type_digest schema_digest；选中载入字段表" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="RefreshTypesButton" Content="刷新类型列表（只读）" Click="OnRefreshTypes" AutomationProperties.Name="刷新对象类型列表：只读列出类型与来源" />
+                <Button x:Name="NewTypeButton" Content="新建类型（清空编辑区）" Click="OnNewType" AutomationProperties.Name="新建对象类型：清空字段编辑区，填 id 标题 版本 与字段" />
+                <Button x:Name="PreviewTypeButton" Content="校验并预览 Schema（只读）" Click="OnPreviewType" AutomationProperties.Name="校验类型草稿并实时预览编译出的 JSON Schema 与 schema_digest" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TypeIdBox" Header="类型 id（^[a-z][a-z0-9_]{1,47}$）" Width="210" TextChanged="OnTypeMetaChanged" AutomationProperties.Name="类型 id：小写字母开头，可含数字下划线" />
+                <TextBox x:Name="TypeTitleBox" Header="标题" Width="220" TextChanged="OnTypeMetaChanged" AutomationProperties.Name="类型标题（字段表上方显示名）" />
+                <TextBox x:Name="TypeVersionBox" Header="版本（x.y.z；改类型要升版本）" Width="180" TextChanged="OnTypeMetaChanged" AutomationProperties.Name="类型版本号：语义化版本 x.y.z，改类型必须升版本" />
+                <TextBox x:Name="TypeDescBox" Header="说明（可选）" Width="300" TextChanged="OnTypeMetaChanged" AutomationProperties.Name="类型说明（可选）" />
+            </StackPanel>
+            <TextBlock x:Name="TypeSourceText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="类型来源 provenance：kind id path digest 版本 活动版本" />
+            <TextBlock x:Name="SchemaDigestText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="type_digest 与 schema_digest 文字化摘要" />
+
+            <TextBlock Text="2) 字段可视化表格（编辑后 校验并预览 / 注册）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="FieldList" Height="150" SelectionMode="Single" SelectionChanged="OnFieldSelected" KeyDown="OnFieldKeyDown" AutomationProperties.Name="字段列表：name label type required default enum ref 约束；选中回填编辑器" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="FieldNameBox" Header="字段 name" Width="150" AutomationProperties.Name="字段 name：唯一，小写字母数字下划线" />
+                <TextBox x:Name="FieldLabelBox" Header="label" Width="160" AutomationProperties.Name="字段显示标签 label" />
+                <ComboBox x:Name="FieldTypeBox" Header="type" Width="130" SelectedIndex="0" SelectionChanged="OnFieldTypeChanged" AutomationProperties.Name="字段类型：string number integer boolean enum ref，按类型切换对应控件">
+                    <ComboBoxItem Content="string" />
+                    <ComboBoxItem Content="number" />
+                    <ComboBoxItem Content="integer" />
+                    <ComboBoxItem Content="boolean" />
+                    <ComboBoxItem Content="enum" />
+                    <ComboBoxItem Content="ref" />
+                </ComboBox>
+                <CheckBox x:Name="FieldRequiredCheck" Content="必填" VerticalAlignment="Bottom" AutomationProperties.Name="字段是否必填 required" />
+                <TextBox x:Name="FieldDefaultBox" Header="default（JSON 字面量，可空）" Width="190" AutomationProperties.Name="字段默认值 default：JSON 字面量，如 0.5 或 accepted 的带引号写法" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="FieldEnumBox" Header="enum 选项（逗号分隔，仅 enum）" Width="280" AutomationProperties.Name="枚举选项：逗号分隔的字符串，仅 type=enum 使用" />
+                <TextBox x:Name="FieldMinLengthBox" Header="min_length" Width="100" AutomationProperties.Name="字符串最小长度 min_length" />
+                <TextBox x:Name="FieldMaxLengthBox" Header="max_length" Width="100" AutomationProperties.Name="字符串最大长度 max_length" />
+                <TextBox x:Name="FieldMinimumBox" Header="minimum" Width="100" AutomationProperties.Name="数字最小值 minimum" />
+                <TextBox x:Name="FieldMaximumBox" Header="maximum" Width="100" AutomationProperties.Name="数字最大值 maximum" />
+                <TextBox x:Name="FieldPatternBox" Header="pattern" Width="170" AutomationProperties.Name="字符串正则 pattern" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="FieldRefKindBox" Header="ref.kind" Width="130" SelectedIndex="0" AutomationProperties.Name="引用目标 kind：object order document module asset any">
+                    <ComboBoxItem Content="object" />
+                    <ComboBoxItem Content="order" />
+                    <ComboBoxItem Content="document" />
+                    <ComboBoxItem Content="module" />
+                    <ComboBoxItem Content="asset" />
+                    <ComboBoxItem Content="any" />
+                </ComboBox>
+                <TextBox x:Name="FieldRefTypeBox" Header="ref.type（对象类型 id，可空）" Width="220" AutomationProperties.Name="引用限定的对象类型 ref.type（仅 object/any）" />
+                <ComboBox x:Name="FieldRefScopeBox" Header="ref.scope" Width="110" SelectedIndex="2" AutomationProperties.Name="引用范围 scope：local store any">
+                    <ComboBoxItem Content="local" />
+                    <ComboBoxItem Content="store" />
+                    <ComboBoxItem Content="any" />
+                </ComboBox>
+                <TextBox x:Name="FieldDescriptionBox" Header="字段说明" Width="300" AutomationProperties.Name="字段说明（可选；自动表单显示）" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="AddFieldButton" Content="添加字段" Click="OnAddField" AutomationProperties.Name="把编辑器内容作为新字段添加到字段表" />
+                <Button x:Name="UpdateFieldButton" Content="更新选中字段" Click="OnUpdateField" AutomationProperties.Name="更新选中的字段定义" />
+                <Button x:Name="RemoveFieldButton" Content="删除选中字段" Click="OnRemoveField" AutomationProperties.Name="删除选中的字段" />
+                <Button x:Name="MoveUpButton" Content="上移" Click="OnMoveUp" AutomationProperties.Name="字段上移" />
+                <Button x:Name="MoveDownButton" Content="下移" Click="OnMoveDown" AutomationProperties.Name="字段下移" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox x:Name="ConfirmCheck" Content="我确认写入类型库 / 实例库 / 导出物（写操作）" VerticalAlignment="Bottom" AutomationProperties.Name="显式确认写操作：注册类型 保存实例 导出 删除 需勾选" />
+                <Button x:Name="TypeSaveButton" Content="注册 / 保存类型（需确认）" Click="OnTypeSave" AutomationProperties.Name="注册或保存对象类型到本地类型库（需勾选确认）" />
+            </StackPanel>
+            <TextBlock x:Name="SchemaPreviewText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontFamily="Consolas" AutomationProperties.Name="实时编译的 JSON Schema 2020-12 子集预览与类型校验 issues" />
+            <ListView x:Name="TypeIssueList" Height="100" SelectionMode="None" AutomationProperties.Name="类型校验问题列表：code path message fix" />
+
+            <TextBlock Text="3) 对象实例（按类型自动生成表单；保存/重开/导出/搜索/重验）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="InstanceTypeBox" Header="实例类型 id（选中类型自动填入）" Width="240" AutomationProperties.Name="实例所属对象类型 id" />
+                <TextBox x:Name="InstanceIdBox" Header="实例 id（obj_…；留空=新建自动生成）" Width="270" AutomationProperties.Name="实例 id：obj_ 开头；留空新建自动生成" />
+                <CheckBox x:Name="UpgradeCheck" Content="显式切到当前活动版本（upgrade）" VerticalAlignment="Bottom" AutomationProperties.Name="显式升级实例到新类型版本（不悄悄改旧数据）" />
+                <CheckBox x:Name="DeferRefsCheck" Content="显式延后 ref 目标校验（defer_refs）" VerticalAlignment="Bottom" AutomationProperties.Name="显式延后引用目标存在性校验（保存为 deferred，不静默通过）" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="NewInstanceButton" Content="新建实例（自动表单）" Click="OnNewInstance" AutomationProperties.Name="按选中类型自动生成空白表单（控件/必填/默认/枚举/引用）" />
+                <Button x:Name="ValidateButton" Content="校验（只读）" Click="OnValidateInstance" AutomationProperties.Name="校验实例字段：required 类型 枚举 约束 引用 未知字段，默认值应用并记 defaulted" />
+                <Button x:Name="SaveInstanceButton" Content="保存（需确认）" Click="OnSaveInstance" AutomationProperties.Name="保存实例到 object-instances（需勾选确认；无效保存被拒且原对象不变）" />
+                <Button x:Name="RevalidateButton" Content="重验全部（只读）" Click="OnRevalidate" AutomationProperties.Name="重验全部实例：valid stale invalid missing_type 与 latest_issues" />
+            </StackPanel>
+            <TextBlock x:Name="FormHintText" Text="自动表单：控件由字段 type 决定（string→文本、number/integer→数字、boolean→复选、enum→下拉、ref→地址）。* 必填；错误在下方文字化显示（不只颜色）。" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="自动表单说明：控件由字段类型自动生成，必填星号，错误文字化" />
+            <ScrollViewer x:Name="FormScroll" Height="330" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="FormPanel" Spacing="8" />
+            </ScrollViewer>
+            <TextBlock x:Name="StaleText" TextWrapping="Wrap" Foreground="DarkOrange" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="陈旧提示：实例绑定旧类型版本 stale、活动版本 latest_valid latest_issues" />
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态文字：校验 保存 导出 搜索 重验结果与 digest" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引 path" />
+            <ListView x:Name="InstanceIssueList" Height="120" SelectionMode="None" AutomationProperties.Name="实例校验问题列表：code path field message fix" />
+            <ListView x:Name="InstanceList" Height="130" SelectionMode="Single" SelectionChanged="OnInstanceSelected" KeyDown="OnInstanceKeyDown" AutomationProperties.Name="对象实例列表：id type@version state instance_digest path；选中重开自动表单" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="DeleteInstanceButton" Content="删除选中实例（需确认）" Click="OnDeleteInstance" AutomationProperties.Name="删除选中实例（需勾选确认；只删该实例文件）" />
+                <TextBox x:Name="ExportOutBox" Header="导出相对路径（数据根内，.json 结尾）" Width="330" AutomationProperties.Name="导出物相对数据根的路径，如 exports/obj_x.json" />
+                <Button x:Name="ExportButton" Content="导出（需确认）" Click="OnExport" AutomationProperties.Name="导出选中实例为可独立过 schema 校验的 JSON（需勾选确认）" />
+                <Button x:Name="VerifyExportButton" Content="独立核验导出物（只读）" Click="OnVerifyExport" AutomationProperties.Name="读取刚导出的文件，独立核验结构 instance_digest 与类型 schema" />
+            </StackPanel>
+            <TextBlock x:Name="ExportResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果文字：schema_valid 已过校验 type_digest schema_digest instance_digest" />
+
+            <TextBlock Text="4) 搜索（实例自带 type 元数据 + fields 字段名/值；新类型自动可搜，无 per-type 分支）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="SearchBox" Header="搜索词（子串，不区分大小写）" Width="300" KeyDown="OnSearchKeyDown" AutomationProperties.Name="搜索词：匹配实例 type、字段名、字段值子串，回车搜索" />
+                <TextBox x:Name="SearchFieldBox" Header="限定字段 field（可空）" Width="170" AutomationProperties.Name="可选：只在该字段值里搜索" />
+                <Button x:Name="SearchButton" Content="搜索（只读）" Click="OnSearch" AutomationProperties.Name="执行搜索：返回 type id path score matched_fields snippet" />
+            </StackPanel>
+            <ListView x:Name="SearchResultList" Height="150" SelectionMode="Single" SelectionChanged="OnSearchSelected" AutomationProperties.Name="搜索结果列表：type id path matched_fields snippet；选中可重开该实例" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="互操作说明：V6-07 引用目标；V6-17 域包类型；V6-19 谁在用；V6-20 离线包类型；CLI 与 MCP 同 digest" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

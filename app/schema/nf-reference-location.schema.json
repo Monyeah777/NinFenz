@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reference-location.schema.json",
+  "title": "NF 引用位置解析（nf-reference-location/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "locator",
+    "source_kind",
+    "source_id",
+    "source_revision",
+    "file",
+    "json_pointer",
+    "path",
+    "value",
+    "value_digest",
+    "address",
+    "address_kind",
+    "jump",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reference-location/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "locator": {
+      "type": "string"
+    },
+    "source_kind": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "json_pointer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value": {},
+    "value_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^nf://"
+        }
+      ]
+    },
+    "address_kind": {
+      "enum": [
+        "v6_07",
+        "path_fallback",
+        "none"
+      ]
+    },
+    "jump": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.ReflowPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="产出→做法回槽向导（V6-11）" Style="{StaticResource TitleTextBlockStyle}" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock Text="① 选源：已完成 run 的真实块化交付物（order/run/provenance/result.md）" FontWeight="Bold" />
+            <TextBox x:Name="OrderIdBox" PlaceholderText="生产单 id（po_...）" AutomationProperties.Name="回槽源生产单 id" />
+            <TextBox x:Name="RunBox" PlaceholderText="run：latest | run_id | run_dir（缺省 latest）" AutomationProperties.Name="回槽源运行选择" />
+            <TextBox x:Name="SdirBox" PlaceholderText="可选：nf-sdir/1 文件路径（留空 → 把 result.md 正文真实块化）" AutomationProperties.Name="可选 nf-sdir 块文档路径" />
+            <Button x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" />
+            <TextBlock x:Name="SourceStatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="ReflowDigestText" Foreground="Gray" TextWrapping="Wrap" />
+
+            <TextBlock Text="② 源块（选一块 → 选角色 → 填定义；每块恰好一次决定）" FontWeight="Bold" />
+            <ListView x:Name="BlocksList" Height="180" SelectionMode="Single" SelectionChanged="OnBlockSelected" AutomationProperties.Name="回槽源块列表" />
+            <TextBlock x:Name="BlockDetailText" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="SourceAddressText" TextWrapping="Wrap" />
+            <TextBox x:Name="RangeStartBox" PlaceholderText="可选范围起点（UTF-16，留空=整块）" AutomationProperties.Name="范围选区起点 UTF-16" />
+            <TextBox x:Name="RangeEndBox" PlaceholderText="可选范围终点（UTF-16，不含）" AutomationProperties.Name="范围选区终点 UTF-16" />
+            <ComboBox x:Name="RoleBox" Header="角色（slot/fixed/asset/rule/omit）" AutomationProperties.Name="块角色选择" />
+            <TextBlock Text="slot 定义（name 必填；example 留空=取原片段；constraints 为 JSON 数组）" FontWeight="SemiBold" />
+            <TextBox x:Name="SlotNameBox" PlaceholderText="槽位名（必填、唯一）" AutomationProperties.Name="槽位名称" />
+            <TextBox x:Name="SlotIdBox" PlaceholderText="可选 SLT-xx（留空自动取下一个）" AutomationProperties.Name="槽位 id SLT-xx" />
+            <ComboBox x:Name="SlotKindBox" Header="槽位 kind" AutomationProperties.Name="槽位内容类型" />
+            <CheckBox x:Name="SlotRequiredCheck" Content="槽位必填（required）" IsChecked="True" AutomationProperties.Name="槽位是否必填" />
+            <TextBox x:Name="SlotExampleBox" PlaceholderText="可选 example（必须等于原片段）" AutomationProperties.Name="槽位样例" />
+            <TextBox x:Name="SlotConstraintsBox" PlaceholderText='可选 constraints JSON，如 [{"op":"non_empty"}]' AutomationProperties.Name="槽位约束 JSON" />
+            <TextBlock Text="asset 定义（digest/size 由原片段自动计算；license/source_label 可空但显式）" FontWeight="SemiBold" />
+            <ComboBox x:Name="AssetKindBox" Header="资产 kind" AutomationProperties.Name="资产类型" />
+            <TextBox x:Name="AssetNameBox" PlaceholderText="资产名（留空取片段前 24 字）" AutomationProperties.Name="资产名称" />
+            <TextBox x:Name="LicenseBox" PlaceholderText="license（可空，缺省空串）" AutomationProperties.Name="资产许可" />
+            <TextBox x:Name="SourceLabelBox" PlaceholderText="source_label（可空，缺省空串）" AutomationProperties.Name="资产来源标签" />
+            <TextBlock Text="rule 定义（text 取原句；slot_* 必须指向已有 SLT-xx；slot_constraint 需可验 constraint）" FontWeight="SemiBold" />
+            <ComboBox x:Name="LandingBox" Header="规则落点 landing" AutomationProperties.Name="规则落点" />
+            <TextBox x:Name="AppliesToBox" PlaceholderText="applies_to：SLT-xx 或 *" AutomationProperties.Name="规则适用范围" />
+            <ComboBox x:Name="ConstraintOpBox" Header="constraint.op" AutomationProperties.Name="规则约束 op" />
+            <TextBox x:Name="ConstraintValueBox" PlaceholderText="constraint.value（non_empty 留空；数字或字符串）" AutomationProperties.Name="规则约束值" />
+            <ComboBox x:Name="SeverityBox" Header="acceptance severity" AutomationProperties.Name="规则严重级" />
+            <TextBlock Text="omit 定义（丢弃也要写明原因）" FontWeight="SemiBold" />
+            <TextBox x:Name="ReasonBox" PlaceholderText="omit reason（必填）" AutomationProperties.Name="丢弃原因" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="DecideButton" Content="记下这一块的决定（decide）" Click="OnDecide" AutomationProperties.Name="保存当前块的设色决定" />
+                <Button x:Name="RemoveDecisionButton" Content="清除该块决定" Click="OnRemoveDecision" AutomationProperties.Name="清除当前块的决定" />
+            </StackPanel>
+            <TextBlock x:Name="DecideStatusText" TextWrapping="Wrap" />
+            <ListView x:Name="DecisionsList" Height="120" SelectionMode="None" AutomationProperties.Name="已记录的角色决定列表" />
+
+            <TextBlock Text="③ 校验与样例回放（按声明 compare_rule 对原 artifact digest）" FontWeight="Bold" />
+            <CheckBox x:Name="FromLibraryCheck" Content="用库里已保存 template.md 复核（改固定原文 → differs）" AutomationProperties.Name="用库模板复核回放" />
+            <Button x:Name="CheckButton" Content="校验并回放（check）" Click="OnCheck" AutomationProperties.Name="校验回槽草案并回放样例" />
+            <TextBlock x:Name="CheckStatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="ReplayText" TextWrapping="Wrap" />
+            <TextBlock x:Name="CoverageText" TextWrapping="Wrap" />
+            <ListView x:Name="IssuesList" Height="120" SelectionMode="None" AutomationProperties.Name="回槽校验问题列表" />
+
+            <TextBlock Text="④ 保存为新做法（新 id/version；不覆盖旧 recipe/template/asset；写库需显式确认）" FontWeight="Bold" />
+            <CheckBox x:Name="ConfirmApplyCheck" Content="我确认把 verified 草案写为新做法/模板/资产/规则" AutomationProperties.Name="确认写入新做法" />
+            <Button x:Name="ApplyButton" Content="入库为新做法（apply）" Click="OnApply" AutomationProperties.Name="保存为新做法并入库" />
+            <TextBlock x:Name="ApplyStatusText" TextWrapping="Wrap" />
+            <ListView x:Name="AppliedList" Height="140" SelectionMode="None" AutomationProperties.Name="新做法入库结果列表" />
+            <TextBlock Text="只用键盘：Tab 到源块/角色/定义/按钮，Enter/空格触发；状态与错误均有文字（不只颜色）。" Foreground="Gray" TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,34 @@
+{
+  "columns": [
+    {
+      "name": "region",
+      "required": true,
+      "type": "string"
+    },
+    {
+      "name": "month",
+      "required": true,
+      "type": "date"
+    },
+    {
+      "minimum": 0,
+      "name": "amount",
+      "required": true,
+      "type": "integer"
+    },
+    {
+      "name": "note",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+  "id": "sales_contract",
+  "primary_key": [
+    "region",
+    "month"
+  ],
+  "schema": "nf-dataset-contract/1",
+  "title": "销售明细",
+  "version": "1.0.0"
+}

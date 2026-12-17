@@ -33,11 +33,14 @@ WRITE_WORDS = ("import", "export", "apply", "merge", "append", "write", "create"
 # - edit-append：追加的是「返回的日志数组」，写盘由调用方决定（核心不碰 FS）。
 # - assemble-dry-run / dry-run-compare：V6-02 干跑是纯预报（nf-dry-run/1），不写盘、不建 run；
 #   名字里的 assemble/run 是「装配计划」不是「执行」。
-READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff",
+READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-sniff", "object-export-verify",
                                   "migrate-plan", "edit-append", "draft-create", "suggestion-apply",
                                   "draft-merge", "outline-apply", "sync-export", "sync-merge", "sync-apply",
                                   "order-record-run", "assemble-dry-run", "dry-run-compare",
-                                  "address-parse", "address-resolve", "address-index", "address-alias-add"})
+                                  "address-parse", "address-resolve", "address-index", "address-alias-add",
+                                  # V6-16 run-lock-build/verify/upgrades/apply-upgrades 是只读计算/校验（不改锁、不写盘）；
+                                  # 真正写锁的只有 run-lock-change（fs_write）。
+                                  "run-lock-build", "run-lock-verify", "run-lock-upgrades", "run-lock-apply-upgrades"})
 # address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 
@@ -47,7 +50,9 @@ def _payload() -> dict:
 
 def test_manifest_covers_dispatch_exactly() -> None:
     names = [o["name"] for o in _payload()["ops"]]
-    assert names == nf_tools.parse_dispatch(ROOT), "清单与 dispatch 的 op 集合不一致"
+    # V6-14：Python 面 op（PY_OPS）不经 Rust dispatch，但也入同一工具清单/registry/MCP。
+    expected = sorted(set(nf_tools.parse_dispatch(ROOT)) | set(nf_tools.PY_OPS))
+    assert names == expected, "清单与 dispatch ∪ PY_OPS 的 op 集合不一致"
 
 
 def test_committed_file_is_regenerable() -> None:
@@ -79,7 +84,7 @@ def test_undocumented_ops_reported_not_invented() -> None:
     doc = nf_tools.parse_doc(ROOT)
     undocumented = [o["name"] for o in payload["ops"] if not o["documented"]]
     assert undocumented == payload["undocumented"]
-    assert set(undocumented) == set(nf_tools.parse_dispatch(ROOT)) - set(doc)
+    assert set(undocumented) == (set(nf_tools.parse_dispatch(ROOT)) | set(nf_tools.PY_OPS)) - set(doc)
     reg = json.loads((ROOT / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     reg_by = {e["name"]: e for e in reg["entries"]}
     for op in payload["ops"]:

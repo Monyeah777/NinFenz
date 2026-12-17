@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-type-list.schema.json",
+  "title": "对象类型注册表列表（nf-object-type-list/1）",
+  "description": "V6-21：本地类型库（object-types/<id>/<version>.json）+ 已装域包 types/*.json + V6-20 已装离线包 types/*.json 的只读合并视图；每个 id 一行（活动版本）。坏文件进 invalid，不静默跳过。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "types",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-type-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "version",
+          "type_digest",
+          "schema_digest",
+          "field_count",
+          "origin",
+          "source_kind",
+          "source_id",
+          "path",
+          "versions_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "type_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "schema_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "field_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "origin": {
+            "enum": [
+              "local",
+              "domain-pack",
+              "offline-package"
+            ]
+          },
+          "source_kind": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "versions_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid"
+      }
+    }
+  },
+  "$defs": {
+    "invalid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

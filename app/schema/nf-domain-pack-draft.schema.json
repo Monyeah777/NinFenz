@@ -1,0 +1,553 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-domain-pack-draft.schema.json",
+  "title": "域包制作草案（nf-domain-pack-draft/1）",
+  "description": "向导产物：params/basis/allocation/files/validation/install/derived_from/draft_digest。files[].content 是草案可编辑正文（digest=sha256(content)）；draft_digest 不含时间/绝对路径/validation。",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "relpath": {
+      "type": "string",
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"
+    },
+    "template_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "copied_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack",
+        "id",
+        "version",
+        "tree_digest"
+      ],
+      "properties": {
+        "pack": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "tree_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_category": {
+          "type": "string"
+        },
+        "old_module_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "old_pipeline_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "old_asset_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain",
+        "category",
+        "pack_id",
+        "title",
+        "module_prefix",
+        "version",
+        "license",
+        "language",
+        "description",
+        "module_count",
+        "pipeline_count",
+        "asset_count",
+        "sample_count"
+      ],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[\\u4e00-\\u9fffA-Za-z0-9][\\u4e00-\\u9fffA-Za-z0-9_.·-]{0,39}$"
+        },
+        "pack_id": {
+          "type": "string",
+          "pattern": "^[\\u4e00-\\u9fffA-Za-z0-9][\\u4e00-\\u9fffA-Za-z0-9_.·-]{0,39}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "module_prefix": {
+          "type": "string",
+          "pattern": "^[^:]{1,40}:M$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "module_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "pipeline_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "asset_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack_id",
+        "category",
+        "module_ids",
+        "pipeline_ids",
+        "asset_keys",
+        "sample_ids"
+      ],
+      "properties": {
+        "pack_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "module_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^([^:]*:)?M[0-9]{2}$"
+          }
+        },
+        "pipeline_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^P[0-9]{2,3}$"
+          }
+        },
+        "asset_keys": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]+$"
+          }
+        },
+        "sample_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^S[0-9]{2}$"
+          }
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "digest",
+        "content"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "protocol",
+            "module",
+            "pipeline",
+            "asset",
+            "sample",
+            "readme"
+          ]
+        },
+        "path": {
+          "$ref": "#/$defs/relpath"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "source",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_-]+$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "ok",
+        "issues"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "evaluated_digest",
+        "validated_digest",
+        "validated_at",
+        "validator",
+        "issues",
+        "checks"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "evaluated_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "validated_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "validated_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        }
+      }
+    },
+    "install": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "path",
+        "installed_at",
+        "tree_digest",
+        "local_repo"
+      ],
+      "properties": {
+        "status": {
+          "const": "installed"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "installed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tree_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "local_repo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template",
+        "params_digest",
+        "copied_from"
+      ],
+      "properties": {
+        "template": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "params_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "copied_from": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/copied_from"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "params",
+    "basis",
+    "allocation",
+    "files",
+    "validation",
+    "install",
+    "derived_from",
+    "draft_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-domain-pack-draft/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dpd_[0-9a-f]{16}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "validated",
+        "invalid",
+        "installed",
+        "stale"
+      ]
+    },
+    "params": {
+      "$ref": "#/$defs/params"
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template",
+        "copied_from"
+      ],
+      "properties": {
+        "template": {
+          "$ref": "#/$defs/template_ref"
+        },
+        "copied_from": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/copied_from"
+            }
+          ]
+        }
+      }
+    },
+    "allocation": {
+      "$ref": "#/$defs/allocation"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 6,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "validation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/validation"
+        }
+      ]
+    },
+    "install": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/install"
+        }
+      ]
+    },
+    "derived_from": {
+      "$ref": "#/$defs/derived_from"
+    },
+    "draft_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "acks": [
+    {
+      "finding_id": "F-001",
+      "report_digest": "6c3514fcc121d4689bc7bbb0af82925a224da51216ab094d6839932f632f3876",
+      "at": "2026-12-17T01:02:00Z",
+      "by": "local-user"
+    }
+  ],
+  "delivery_coverage": [],
+  "disclaimer": "本报告依据源包声明元数据做机器比对，只描述声明级相容性与可验证的交付形态，不构成法律意见，也不为内容质量或来源合法性背书；未知/缺失的许可声明一律显式标为 unknown。",
+  "findings": [
+    {
+      "category": "license",
+      "code": "NF-CC-130",
+      "evidence": [
+        {
+          "detail": "源包元数据文件摘要",
+          "digest": "45252fdd57ccf20d12a808b81df42063877a97c1e704f1fbb5d42522d8671d95",
+          "kind": "source_pack",
+          "pack": "包乙",
+          "path": "community/包乙"
+        },
+        {
+          "detail": "license=(缺失)",
+          "digest": "7753d841e171798d661b94505e3147320d21970643b0d9bde99d570aedfdbf0c",
+          "kind": "protocol",
+          "pack": "包乙",
+          "path": "community/包乙/protocol.yaml"
+        }
+      ],
+      "fix": "换选已声明许可的源包后重算；或理解未知许可风险后对 finding 显式 ack 再继续（非法律意见）",
+      "id": "F-001",
+      "message": "源包 包乙 的许可声明 unknown（缺失）：不视为兼容，也不断言冲突",
+      "path": "selection.packs[0]",
+      "severity": "soft",
+      "target": "license:包乙"
+    },
+    {
+      "category": "license",
+      "code": "NF-CC-130",
+      "evidence": [
+        {
+          "detail": "源包元数据文件摘要",
+          "digest": "fcc45f297f3118b7170b61a9cd18c0d26645bbc4e66b31b4dad3f5c34a9679b4",
+          "kind": "source_pack",
+          "pack": "包甲",
+          "path": "community/包甲"
+        },
+        {
+          "detail": "license=(缺失)",
+          "digest": "0977cd5745915ebccc275ca05bfd609a13a3caa3092ddd0cca8314493f4919e6",
+          "kind": "protocol",
+          "pack": "包甲",
+          "path": "community/包甲/protocol.yaml"
+        }
+      ],
+      "fix": "换选已声明许可的源包后重算；或理解未知许可风险后对 finding 显式 ack 再继续（非法律意见）",
+      "id": "F-002",
+      "message": "源包 包甲 的许可声明 unknown（缺失）：不视为兼容，也不断言冲突",
+      "path": "selection.packs[1]",
+      "severity": "soft",
+      "target": "license:包甲"
+    }
+  ],
+  "fresh": true,
+  "generated_from": {
+    "certificate_digest": "109ef0d7ec72a83a6cc10d4a66a0a53067376bb347de0ff1f19346a0e275bef5",
+    "engine_certificate_digest": "99b7bf430cbf12777f82cdf577ceadfb",
+    "metadata_digest": "13c8dc66937f8b078c4dd487874f49a709b609b08048db37cc3d173bd6aee623",
+    "source_digests": [
+      "45252fdd57ccf20d12a808b81df42063877a97c1e704f1fbb5d42522d8671d95",
+      "fcc45f297f3118b7170b61a9cd18c0d26645bbc4e66b31b4dad3f5c34a9679b4"
+    ]
+  },
+  "id": "ccp_6c3514fcc121d468",
+  "report_digest": "6c3514fcc121d4689bc7bbb0af82925a224da51216ab094d6839932f632f3876",
+  "saved_at": "2026-12-17T01:01:00Z",
+  "saved_by": "user",
+  "schema": "nf-combo-compat/1",
+  "state": "warn",
+  "summary": {
+    "hard": 0,
+    "soft": 2,
+    "info": 0,
+    "acked": 1,
+    "soft_unacked": 1,
+    "can_materialize": false,
+    "can_create_order": false
+  },
+  "workbench_ref": {
+    "combo_digest": "109ef0d7ec72a83a6cc10d4a66a0a53067376bb347de0ff1f19346a0e275bef5",
+    "selection_digest": "cc2a7b1d088158ddd865faf024e43482fb9623be943a6fc485c2e93e90ed991f",
+    "workbench_id": "cwb_02ae17df0795b1ad",
+    "workbench_revision": 1
+  }
+}

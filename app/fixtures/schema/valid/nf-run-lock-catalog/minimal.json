@@ -1,0 +1,12 @@
+{
+  "schema": "nf-run-lock-catalog/1",
+  "packages": [
+    {
+      "kind": "module",
+      "id": "mod-aa",
+      "version": "1.0.0",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "path": "content/mod-aa-1.0.0.bin"
+    }
+  ]
+}

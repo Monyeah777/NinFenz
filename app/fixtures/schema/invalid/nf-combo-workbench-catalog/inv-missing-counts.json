@@ -1,0 +1,178 @@
+{
+  "assets": [
+    {
+      "file": "CONCEPT_GRAPH.md",
+      "key": "CONCEPT_GRAPH",
+      "module": "图像生成与视觉创作:M01",
+      "pack": "图像生成与视觉创作域包",
+      "spec": "图像生成与视觉创作域包:CONCEPT_GRAPH"
+    },
+    {
+      "file": "DOMAIN_SPEC.md",
+      "key": "DOMAIN_SPEC",
+      "module": "图像生成与视觉创作:M01",
+      "pack": "图像生成与视觉创作域包",
+      "spec": "图像生成与视觉创作域包:DOMAIN_SPEC"
+    },
+    {
+      "file": "STANDARDS_ANCHORS.md",
+      "key": "STANDARDS_ANCHORS",
+      "module": "图像生成与视觉创作:M02",
+      "pack": "图像生成与视觉创作域包",
+      "spec": "图像生成与视觉创作域包:STANDARDS_ANCHORS"
+    },
+    {
+      "file": "CONCEPT_GRAPH.md",
+      "key": "CONCEPT_GRAPH",
+      "module": "图像生成与视觉设计:M01",
+      "pack": "图像生成与视觉设计域包",
+      "spec": "图像生成与视觉设计域包:CONCEPT_GRAPH"
+    },
+    {
+      "file": "DOMAIN_SPEC.md",
+      "key": "DOMAIN_SPEC",
+      "module": "图像生成与视觉设计:M01",
+      "pack": "图像生成与视觉设计域包",
+      "spec": "图像生成与视觉设计域包:DOMAIN_SPEC"
+    },
+    {
+      "file": "STANDARDS_ANCHORS.md",
+      "key": "STANDARDS_ANCHORS",
+      "module": "图像生成与视觉设计:M02",
+      "pack": "图像生成与视觉设计域包",
+      "spec": "图像生成与视觉设计域包:STANDARDS_ANCHORS"
+    },
+    {
+      "file": "CONCEPT_GRAPH.md",
+      "key": "CONCEPT_GRAPH",
+      "module": "视觉模型:M01",
+      "pack": "视觉模型域包",
+      "spec": "视觉模型域包:CONCEPT_GRAPH"
+    },
+    {
+      "file": "DOMAIN_SPEC.md",
+      "key": "DOMAIN_SPEC",
+      "module": "视觉模型:M01",
+      "pack": "视觉模型域包",
+      "spec": "视觉模型域包:DOMAIN_SPEC"
+    },
+    {
+      "file": "STANDARDS_ANCHORS.md",
+      "key": "STANDARDS_ANCHORS",
+      "module": "视觉模型:M02",
+      "pack": "视觉模型域包",
+      "spec": "视觉模型域包:STANDARDS_ANCHORS"
+    }
+  ],
+  "modules": [
+    {
+      "id": "图像生成与视觉创作:M01",
+      "layer": "P40",
+      "pack": "图像生成与视觉创作域包",
+      "stem": "E07a"
+    },
+    {
+      "id": "图像生成与视觉创作:M02",
+      "layer": "P60",
+      "pack": "图像生成与视觉创作域包",
+      "stem": "E07b"
+    },
+    {
+      "id": "图像生成与视觉设计:M01",
+      "layer": "P40",
+      "pack": "图像生成与视觉设计域包",
+      "stem": "B15a"
+    },
+    {
+      "id": "图像生成与视觉设计:M02",
+      "layer": "P60",
+      "pack": "图像生成与视觉设计域包",
+      "stem": "B15b"
+    },
+    {
+      "id": "视觉模型:M01",
+      "layer": "P40",
+      "pack": "视觉模型域包",
+      "stem": "A03a"
+    },
+    {
+      "id": "视觉模型:M02",
+      "layer": "P60",
+      "pack": "视觉模型域包",
+      "stem": "A03b"
+    }
+  ],
+  "packs": [
+    {
+      "assets": [
+        "图像生成与视觉创作域包:CONCEPT_GRAPH",
+        "图像生成与视觉创作域包:DOMAIN_SPEC",
+        "图像生成与视觉创作域包:STANDARDS_ANCHORS"
+      ],
+      "layers": {
+        "P40": [
+          "图像生成与视觉创作:M01"
+        ],
+        "P60": [
+          "图像生成与视觉创作:M02"
+        ]
+      },
+      "module_count": 2,
+      "modules": [
+        "图像生成与视觉创作:M01",
+        "图像生成与视觉创作:M02"
+      ],
+      "name": "图像生成与视觉创作域包",
+      "pipeline": "P85",
+      "references": 0
+    },
+    {
+      "assets": [
+        "图像生成与视觉设计域包:CONCEPT_GRAPH",
+        "图像生成与视觉设计域包:DOMAIN_SPEC",
+        "图像生成与视觉设计域包:STANDARDS_ANCHORS"
+      ],
+      "layers": {
+        "P40": [
+          "图像生成与视觉设计:M01"
+        ],
+        "P60": [
+          "图像生成与视觉设计:M02"
+        ]
+      },
+      "module_count": 2,
+      "modules": [
+        "图像生成与视觉设计:M01",
+        "图像生成与视觉设计:M02"
+      ],
+      "name": "图像生成与视觉设计域包",
+      "pipeline": "P41",
+      "references": 0
+    },
+    {
+      "assets": [
+        "视觉模型域包:CONCEPT_GRAPH",
+        "视觉模型域包:DOMAIN_SPEC",
+        "视觉模型域包:STANDARDS_ANCHORS"
+      ],
+      "layers": {
+        "P40": [
+          "视觉模型:M01"
+        ],
+        "P60": [
+          "视觉模型:M02"
+        ]
+      },
+      "module_count": 2,
+      "modules": [
+        "视觉模型:M01",
+        "视觉模型:M02"
+      ],
+      "name": "视觉模型域包",
+      "pipeline": "P12",
+      "references": 0
+    }
+  ],
+  "root": "D:\\NinFenz",
+  "schema": "nf-combo-workbench-catalog/1"
+}

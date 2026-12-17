@@ -161,6 +161,8 @@ def _view(doc: dict, check: dict) -> dict:
     view = dict(doc)
     view["latest_run"] = check.get("latest_run")
     view["next_action"] = check.get("next_action")
+    # V6-16：order view 带最新 run 的 lock_digest（旧 run 无锁 → null，不冒充）
+    view["lock_digest"] = check.get("lock_digest")
     return view
 
 
@@ -589,9 +591,16 @@ def _load_inventory(args) -> dict | None:
 
 
 def can_build_for_payload(
-    args, plan: Any, inventory: dict | None = None, max_nodes: int | None = None
+    args, plan: Any, inventory: dict | None = None, max_nodes: int | None = None, stale: Any = None,
+    length: Any = None,
 ) -> dict:
-    """读当前生产单（不拿锁、不写盘）并调纯核心 order-can-build。MCP 复用本函数保持同一真相。"""
+    """读当前生产单（不拿锁、不写盘）并调纯核心 order-can-build。MCP 复用本函数保持同一真相。
+
+    V6-24：stale=True 或 args.stale 时从 --root 计算 nf-data-stale/1 报告并传给 core order-can-build；
+    报告里的 stale/unknown 会变成 core 的 blockers（verdict=cannot_build），并写入结果 stale 统计。
+    V6-25：length 参数或 args._length_payload / args.length / args.length_check 可提供长度检查/复核，
+    计入 core order-can-build 的 length blockers（na 不拦；缺内容/超限/过期 → 阻断）。
+    """
     root = _root(args)
     doc, _check = _load_order(_order_path(root, args.order_id))
     from . import param_cmd
@@ -609,6 +618,29 @@ def can_build_for_payload(
     n = max_nodes if max_nodes is not None else getattr(args, "max_nodes", None)
     if n is not None:
         req["max_nodes"] = int(n)
+    if stale is True or (stale is None and getattr(args, "stale", False)):
+        stale = core.call_ok("stale-check", {"root": str(root)})
+    if isinstance(stale, dict):
+        req["stale"] = stale
+    # V6-25：可选长度预算检查/复核（--length / --length-check；或 MCP 传入的 _length_payload）。
+    if length is None:
+        payload = getattr(args, "_length_payload", None)
+        if payload is not None:
+            length = payload
+    if length is None and getattr(args, "length_check", None):
+        from . import length_cmd
+        length = length_cmd.verify_from_args(
+            args, args.length_check, budget_attr="length_budget", spec_attr="length_spec",
+            template_attr="__none__", recipe_attr="__none__", contents_attr="contents",
+        )
+    elif length is None and getattr(args, "length", False):
+        from . import length_cmd
+        length = length_cmd.check_from_args(
+            args, budget_attr="length_budget", spec_attr="length_spec",
+            template_attr="__none__", recipe_attr="__none__", contents_attr="contents",
+        )
+    if isinstance(length, dict):
+        req["length"] = length
     return core.call_ok("order-can-build", req)
 
 
@@ -631,6 +663,34 @@ def _can_build_human(cb: dict) -> str:
         f"search: engine={sr.get('engine')} nodes={sr.get('nodes')} limit={sr.get('limit')}"
         f" hit_limit={sr.get('hit_limit')} exhausted={sr.get('exhausted')}",
     ]
+    ss = cb.get("stale")
+    if isinstance(ss, dict):
+        sm = ss.get("summary") or {}
+        lines.append(
+            "stale: counted=%s · state=%s · stale=%s fresh=%s unknown=%s · blocking=%s · report_digest=%s" % (
+                ss.get("counted"), ss.get("state"), sm.get("stale"), sm.get("fresh"),
+                sm.get("unknown"), ss.get("blocking"), ss.get("report_digest"),
+            )
+        )
+    ls = cb.get("length")
+    if isinstance(ls, dict):
+        lsm = ls.get("summary") or {}
+        lines.append(
+            "length: counted=%s · applicable=%s · state=%s · freshness=%s · blocking=%s · can_deliver=%s"
+            " · ok=%s over=%s under=%s unknown=%s · check_digest=%s" % (
+                ls.get("counted"), ls.get("applicable"), ls.get("state"), ls.get("freshness"),
+                ls.get("blocking"), ls.get("can_deliver"), lsm.get("ok"), lsm.get("over"),
+                lsm.get("under"), lsm.get("unknown"), ls.get("check_digest"),
+            )
+        )
+        for isu in ls.get("issues") or []:
+            lines.append(
+                "  长度 [%s] %s %s · path=%s · used=%s/%s %s · over_by=%s under_by=%s · 修复：%s" % (
+                    isu.get("code"), isu.get("kind"), isu.get("id"), isu.get("path"),
+                    isu.get("used"), isu.get("max"), isu.get("unit"), isu.get("over_by"),
+                    isu.get("under_by"), isu.get("fix"),
+                )
+            )
     w = cb.get("witness")
     if isinstance(w, dict):
         fills = w.get("fills") or {}
@@ -803,12 +863,20 @@ def cmd_run(args) -> Outcome:
                     path="$.verdict",
                 )
             run_cb_digest = cb.get("can_build_digest")
+        # V6-16：run 前生成/取回该单的 nf-run-lock/1（有显式换锁 head 则用 head，否则从当前声明构建）。
+        # 失败（缺旧件/同版本异内容/篡改/目录冲突）在创建 run_dir 与写任何 run 文件之前 fail-closed。
+        from . import lock_cmd
+        lock_doc = lock_cmd.build_lock_for_run(
+            root, doc, check, plan, _at(args),
+            used_extra=(["assemble"] if spec_doc is not None else []),
+        )
         run_dir = _next_run_dir(root, args.order_id, rev)
         req = {
             "plan": plan,
             "mode": args.mode,
             "run_dir": str(run_dir),
             "order_ref": {"order_id": args.order_id, "revision": rev},
+            "lock": lock_doc,
         }
         if from_digest is not None:
             req["preflight_digest"] = from_digest
@@ -818,6 +886,14 @@ def cmd_run(args) -> Outcome:
             req["until"] = args.until
         try:
             run_state = core.call_ok("assemble-run", req)
+            if run_state.get("lock_digest") != lock_doc.get("lock_digest"):
+                raise AppError(
+                    "NF-LOCK-002",
+                    message=(f"run 记录 lock_digest={run_state.get('lock_digest')} 与写入的锁 "
+                             f"{lock_doc.get('lock_digest')} 不一致（锁在 run 期间被改或写盘失败）"),
+                    fix="检查 run_dir/lock.json 与 run.json；旧单必须按同一旧锁重建",
+                    path="$.lock_digest",
+                )
         except AppError as exc:
             # #2 last_error：失败的原因写回单，让详情能看到；不把失败当成 run 引用，也不改 state。
             now = _at(args)
@@ -840,7 +916,8 @@ def cmd_run(args) -> Outcome:
             write_json_atomic(run_dir / "result.meta.json", rendered["meta"], canonical=True)
             write_json_atomic(run_dir / "provenance.json", rendered["provenance"], canonical=True)
         rel = run_dir.relative_to(root).as_posix()
-        run_ref = {"run_id": run_state.get("run_id"), "revision": rev, "run_dir": rel}
+        run_ref = {"run_id": run_state.get("run_id"), "revision": rev, "run_dir": rel,
+                   "lock_digest": lock_doc.get("lock_digest")}
         rec = {"order": doc, "run_ref": run_ref, "at": _at(args), "actor": _actor(args)}
         if expected is not None:
             rec["expected_revision"] = expected
@@ -909,6 +986,8 @@ def cmd_recover_runs(args) -> Outcome:
                     skipped.append({"run_json": str(rj), "reason": f"order_ref revision={oref.get('revision')} != current {rev}"})
                     continue
                 ref = {"run_id": rid, "revision": rev, "run_dir": rel}
+                if isinstance(rs.get("lock_digest"), str) and rs.get("lock_digest"):
+                    ref["lock_digest"] = rs.get("lock_digest")
                 try:
                     out = core.call_ok("order-record-run", {"order": cur, "run_ref": ref, "at": at, "actor": actor})
                 except AppError as exc:
@@ -1332,5 +1411,4 @@ def cmd_from_proposal(args) -> Outcome:
         "下一步：order edit 绑输入/digest → order release → order can-build / dry-run → order run",
     ]) + preflight_line
     return Outcome(result=out, human=human)
-
 

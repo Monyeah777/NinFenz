@@ -1,0 +1,21 @@
+{
+  "base_ok": true,
+  "chain_ok": true,
+  "dependencies": [],
+  "dependencies_ok": true,
+  "digest_ok": true,
+  "issues": [],
+  "ok": true,
+  "recording_digest": "58ccc79edd603d52c945cf2db15d6fd09188e81388728918db236578b05431c8",
+  "recording_id": "rec_86f96062e851267d",
+  "schema": "nf-recipe-recording-check/1",
+  "state": "stopped",
+  "summary": {
+    "edited": 0,
+    "kept": 5,
+    "redacted": 1,
+    "removed": 0,
+    "steps": 5
+  },
+  "verdict": "ok"
+}

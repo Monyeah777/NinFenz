@@ -1,0 +1,92 @@
+{
+  "binding": {
+    "binding_digest": "6eea59798ade03bfa5848113ea0f011e79a177616665a6bc76a343d31f3e49b0",
+    "id": "sales_text",
+    "schema": "nf-dataset-binding/1",
+    "scope": {
+      "columns": [
+        "region",
+        "month",
+        "amount"
+      ],
+      "rows": {
+        "mode": "all"
+      }
+    },
+    "slot": "sales",
+    "target": {
+      "kind": "text",
+      "ref": "body:paragraph.2"
+    },
+    "template": "{region} {month}: {amount}"
+  },
+  "binding_id": "sales_text",
+  "columns": [
+    "region",
+    "month",
+    "amount"
+  ],
+  "dataset_digest": "415a860f63a79bbdd548e31eab550f423383573e39ab7e871aa8d2e0909c0399",
+  "dataset_id": "ds_0ac01f0f093defca",
+  "issues": [],
+  "resolved": {
+    "chart": null,
+    "columns": [
+      "region",
+      "month",
+      "amount"
+    ],
+    "display_rows": [
+      "east | 2026-01-01 | 10",
+      "west | 2026-02-01 | 20"
+    ],
+    "kind": "text",
+    "row_count": 2,
+    "row_identities": [
+      {
+        "pk": {
+          "month": "2026-01-01",
+          "region": "east"
+        },
+        "row_digest": "07525187a1a674bcd74747ffa6c23f51a86915949d29a45f432683b825387299",
+        "row_index": 0,
+        "row_number": 1
+      },
+      {
+        "pk": {
+          "month": "2026-02-01",
+          "region": "west"
+        },
+        "row_digest": "8d5d75f0909da69fd02df780a9b6fb1dcc899e48cf4afe5dfc6bc0726a282910",
+        "row_index": 1,
+        "row_number": 2
+      }
+    ],
+    "row_indexes": [
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "amount": 10,
+        "month": "2026-01-01",
+        "region": "east"
+      },
+      {
+        "amount": 20,
+        "month": "2026-02-01",
+        "region": "west"
+      }
+    ],
+    "table": null,
+    "text": "east 2026-01-01: 10\nwest 2026-02-01: 20"
+  },
+  "row_count": 2,
+  "schema": "nf-dataset-binding-check/1",
+  "slot": "sales",
+  "target": {
+    "kind": "text",
+    "ref": "body:paragraph.2"
+  },
+  "valid": true
+}

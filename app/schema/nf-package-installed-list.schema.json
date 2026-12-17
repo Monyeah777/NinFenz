@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-package-installed-list.schema.json",
+  "title": "NF 已装包列表（nf-package-installed-list/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "generated_at",
+    "installed",
+    "upgrades",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-package-installed-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "installed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "install_id",
+          "id",
+          "kind",
+          "version",
+          "release_version",
+          "digest",
+          "tree_digest",
+          "state",
+          "installed_at",
+          "by",
+          "path",
+          "source",
+          "signature",
+          "requires",
+          "origin",
+          "managed",
+          "install_digest",
+          "upgrade_available"
+        ],
+        "properties": {
+          "install_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^pki_[0-9a-f]{16}$"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "domain-pack",
+              "template"
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "release_version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "tree_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "enum": [
+              "installed",
+              "upgraded",
+              "removed"
+            ]
+          },
+          "installed_at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "location",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "folder",
+                  "zip",
+                  "installed"
+                ]
+              },
+              "location": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "signature": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "signer",
+              "fingerprint",
+              "trust_root_digest",
+              "reason"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "verified",
+                  "unknown",
+                  "invalid",
+                  "revoked"
+                ]
+              },
+              "signer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "fingerprint": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "trust_root_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "requires": {
+            "type": "array",
+            "items": {}
+          },
+          "origin": {
+            "enum": [
+              "v6-20",
+              "v6-17"
+            ]
+          },
+          "managed": {
+            "type": "boolean"
+          },
+          "install_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "upgrade_available": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "upgrades": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from_version",
+          "from_digest",
+          "to_version",
+          "to_digest",
+          "release_version",
+          "installable",
+          "signature_status",
+          "source_path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from_version": {
+            "type": "string"
+          },
+          "from_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "to_version": {
+            "type": "string"
+          },
+          "to_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "release_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "installable": {
+            "type": "boolean"
+          },
+          "signature_status": {
+            "enum": [
+              "verified",
+              "unknown",
+              "invalid",
+              "revoked"
+            ]
+          },
+          "source_path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_path",
+          "message"
+        ],
+        "properties": {
+          "source_path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

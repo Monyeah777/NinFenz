@@ -1,0 +1,18 @@
+{
+  "dimension": "mass",
+  "display": "12,345.68 kg",
+  "display_digest": "d487d7517f7e8eabf57f00eaa98c4ab649d85f055b6320488195ff868eaa5750",
+  "format_version": "nf-quantity-format/1",
+  "id": "qty_0168ed8c312deef2",
+  "locale": "en-US",
+  "precision": {
+    "decimals": 2,
+    "rounding": "half_even",
+    "scale": "decimal"
+  },
+  "schema": "nf-quantity/1",
+  "unit": "kg",
+  "value": "12345.68",
+  "value_digest": "0168ed8c312deef20b9a3b86483ec5999e93fa7db05eae0ffcfb2b895e7284d9",
+  "note": "text suffix"
+}

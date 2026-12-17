@@ -1,0 +1,212 @@
+{
+  "applied": {
+    "new_lock_digest": null,
+    "new_order_ref": {
+      "canonical_digest": "5f9d7b02993478064ba010c462f1dac6a05816b02f54065fe55106c9c92d804e",
+      "order_id": "po_upg-0001",
+      "release_digest": "b4689101d761598750e7d298a36168e46b47c591ad90d252104b333c1b2933a5",
+      "revision": 3
+    },
+    "new_parameters_digest": "1ca890f7c87a854329ef44762a0dc03e966abb09b7c503789bdd84cf76c1fb02",
+    "new_recipe_digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+    "new_schema_digest": "495d2e25927b9491f35066e1c1211162ee2b2e299b0552dcccc5f296d4906833",
+    "old_lock_digest": null,
+    "old_parameters_digest": "b191c89091f57baad92986486c94bd492978e948296428080f3b2027f42b1fd6",
+    "old_recipe_digest": "1dd7cf1a42d52fd6c11b14879a23a5014ea138cbceda8965dc30a5be7b000c8c",
+    "old_schema_digest": "10f28f5600ba7be84e2d89c56fb7fc4986a40cb28d664dd8a2e5cc8a270e4756",
+    "release_digest": "b4689101d761598750e7d298a36168e46b47c591ad90d252104b333c1b2933a5",
+    "verification": {
+      "can_build": "unknown",
+      "can_build_digest": null,
+      "dry_run_digest": null,
+      "dry_run_verdict": null,
+      "param_ok": true
+    }
+  },
+  "created_at": "2026-12-17T03:00:00+08:00",
+  "decision": {
+    "at": "2026-12-17T03:00:00+08:00",
+    "by": "reviewer",
+    "kind": "rollback",
+    "reason": "回滚到 1.0 旧基线"
+  },
+  "derived_from": {
+    "diff_digest": "0b25066cfe6f7f98dd8a732390c10acfb85377f7c9eb4cdfd775b1d381ab2de5",
+    "new_recipe_digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+    "old_order_ref": {
+      "canonical_digest": "3d0b76fdfe7550c20d6c0029e51fa7feb3d40a07ad4fbf0eeb4218dfc23207e4",
+      "order_id": "po_upg-0001",
+      "revision": 2
+    },
+    "old_recipe_digest": "1dd7cf1a42d52fd6c11b14879a23a5014ea138cbceda8965dc30a5be7b000c8c"
+  },
+  "diff": {
+    "changes": [
+      {
+        "breaking": true,
+        "kind": "removed",
+        "new": null,
+        "old": "report-default",
+        "path": "output_presets",
+        "reason": "output_preset_removed"
+      },
+      {
+        "breaking": true,
+        "kind": "removed",
+        "new": null,
+        "old": {
+          "enum": [
+            "general",
+            "expert"
+          ],
+          "title": "受众",
+          "type": "string"
+        },
+        "path": "parameter_schema.properties.audience",
+        "reason": "param_removed"
+      },
+      {
+        "breaking": true,
+        "kind": "changed",
+        "new": 1200,
+        "old": 1500,
+        "path": "parameter_schema.properties.max_words.default",
+        "reason": "param_default_changed"
+      },
+      {
+        "breaking": true,
+        "kind": "removed",
+        "new": null,
+        "old": "casual",
+        "path": "parameter_schema.properties.tone.enum",
+        "reason": "enum_narrowed"
+      },
+      {
+        "breaking": false,
+        "kind": "removed",
+        "new": null,
+        "old": "audience",
+        "path": "parameter_schema.required",
+        "reason": "required_param_removed"
+      },
+      {
+        "breaking": true,
+        "kind": "changed",
+        "new": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "old": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "path": "refs.assets.tone.digest",
+        "reason": "ref_digest_changed"
+      },
+      {
+        "breaking": true,
+        "kind": "removed",
+        "new": null,
+        "old": {
+          "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "id": "mod-bb",
+          "version": "1.0.0"
+        },
+        "path": "refs.modules.mod-bb",
+        "reason": "module_removed"
+      },
+      {
+        "breaking": true,
+        "kind": "changed",
+        "new": "2222222222222222222222222222222222222222222222222222222222222222",
+        "old": "3333333333333333333333333333333333333333333333333333333333333333",
+        "path": "refs.spec.digest",
+        "reason": "ref_digest_changed"
+      },
+      {
+        "breaking": false,
+        "kind": "changed",
+        "new": "升级演示做法",
+        "old": "升级演示做法 2.0",
+        "path": "title",
+        "reason": "title_changed"
+      },
+      {
+        "breaking": true,
+        "kind": "changed",
+        "new": "1.0.0",
+        "old": "2.0.0",
+        "path": "version",
+        "reason": "version_downgrade"
+      }
+    ],
+    "diff_digest": "0b25066cfe6f7f98dd8a732390c10acfb85377f7c9eb4cdfd775b1d381ab2de5",
+    "from": {
+      "digest": "1dd7cf1a42d52fd6c11b14879a23a5014ea138cbceda8965dc30a5be7b000c8c",
+      "recipe_id": "rcp-upgrade-demo",
+      "version": "2.0.0"
+    },
+    "same": false,
+    "same_version_diff_digest": false,
+    "schema": "nf-recipe-diff/1",
+    "severity": {
+      "breaking": true,
+      "compatible": false,
+      "reasons": [
+        "enum_narrowed",
+        "module_removed",
+        "output_preset_removed",
+        "param_default_changed",
+        "param_removed",
+        "ref_digest_changed",
+        "version_downgrade"
+      ]
+    },
+    "to": {
+      "digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+      "recipe_id": "rcp-upgrade-demo",
+      "version": "1.0.0"
+    }
+  },
+  "diff_digest": "0b25066cfe6f7f98dd8a732390c10acfb85377f7c9eb4cdfd775b1d381ab2de5",
+  "from": {
+    "digest": "1dd7cf1a42d52fd6c11b14879a23a5014ea138cbceda8965dc30a5be7b000c8c",
+    "recipe_id": "rcp-upgrade-demo",
+    "version": "2.0.0"
+  },
+  "id": "rmg_33f062d2cb7f76cc",
+  "migration_digest": "33f062d2cb7f76cc4a869a39429e86d100d50bc211ce87421398b9983aedd945",
+  "order_ref": {
+    "canonical_digest": "3d0b76fdfe7550c20d6c0029e51fa7feb3d40a07ad4fbf0eeb4218dfc23207e4",
+    "order_id": "po_upg-0001",
+    "revision": 2
+  },
+  "preview": {
+    "blockers": [],
+    "can_build": "unknown",
+    "can_build_digest": null,
+    "defaulted": [],
+    "dry_run_digest": null,
+    "dry_run_verdict": null,
+    "effective_parameters": {
+      "max_words": 2000,
+      "tone": "friendly"
+    },
+    "impact": "compatible",
+    "new_parameters_digest": "1ca890f7c87a854329ef44762a0dc03e966abb09b7c503789bdd84cf76c1fb02",
+    "new_schema_digest": "495d2e25927b9491f35066e1c1211162ee2b2e299b0552dcccc5f296d4906833",
+    "old_lock_digest": null,
+    "old_parameters_digest": "b191c89091f57baad92986486c94bd492978e948296428080f3b2027f42b1fd6",
+    "old_schema_digest": "10f28f5600ba7be84e2d89c56fb7fc4986a40cb28d664dd8a2e5cc8a270e4756",
+    "param_issues": [],
+    "parameters": {
+      "max_words": 2000,
+      "tone": "friendly"
+    },
+    "parameters_source": "baseline",
+    "would_plan_digest": null
+  },
+  "rollback_of": "rmg_c85e5b709fff61c4",
+  "rolled_back_by": null,
+  "schema": "nf-recipe-migration/1",
+  "state": "applied",
+  "to": {
+    "digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+    "recipe_id": "rcp-upgrade-demo",
+    "version": "1.0.0"
+  }
+}

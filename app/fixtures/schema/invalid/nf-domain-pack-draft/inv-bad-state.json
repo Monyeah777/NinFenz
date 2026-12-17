@@ -1,0 +1,152 @@
+{
+  "allocation": {
+    "asset_keys": [
+      "DP563F35_DOMAIN_SPEC"
+    ],
+    "category": "示例测试域",
+    "module_ids": [
+      "示例测试域:M01",
+      "示例测试域:M02"
+    ],
+    "pack_id": "示例测试域包",
+    "pipeline_ids": [
+      "P111"
+    ],
+    "sample_ids": [
+      "S01"
+    ]
+  },
+  "basis": {
+    "copied_from": null,
+    "template": {
+      "digest": "ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11",
+      "id": "domain-pack-basic",
+      "version": "1.0.0"
+    }
+  },
+  "derived_from": {
+    "copied_from": null,
+    "params_digest": "32303ec094ef7faa1130e2a9f1057aee70595a3b75f7175483d1946203c5e262",
+    "template": {
+      "digest": "ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11",
+      "id": "domain-pack-basic",
+      "version": "1.0.0"
+    }
+  },
+  "draft_digest": "95d53cbfb4d8234193e2b050e0295859286c05611007dc748d86bb8d0cf05ee5",
+  "files": [
+    {
+      "content": "# 示例测试域包\n\n> 域包 示例测试域包 · 版本 0.1.0 · 许可 未声明 · 语言 zh-CN\n> 由 nf 域包制作向导按内置模板 domain-pack-basic1.0.0 生成（template digest ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11）；机读真相 = protocol.yaml，本文件为人读速览（check14 双源一致）。\n> 简介：夹具：模板生成并实跑校验的草案\n\n## 1. 包速览\n\n| 项 | 值 |\n| --- | --- |\n| 包 id | 示例测试域包 |\n| 管线 | P111 |\n| 模块 | 2 个：示例测试域:M01、示例测试域:M02 |\n| 资产 | 1 个：DP563F35_DOMAIN_SPEC |\n| 样例 | 1 个：S01 |\n| 来源 | 新域（模板 domain-pack-basic@1.0.0）；参数摘要 params_digest 32303ec094ef7faa |\n\n## 2. 文件清单\n\n- assets/DP563F35_DOMAIN_SPEC.md（asset）\n- assets/provenance.json（asset）\n- modules/Dp563f35M01_口径登记.md（module）\n- modules/Dp563f35M02_域报告汇总.md（module）\n- pipelines/P111_装配流.md（pipeline）\n- protocol.yaml（protocol）\n- samples/sample_01.json（sample）\n\n## 3. 校验与安装\n\n- 生成后必须先经现有校验器实跑：nf domain-pack validate dpd_69a23b265b671d42（schema_lint + pipelinerun + conformance_scan + protocol_wizard.self_check + pack_combo 组合投影）。\n- 校验通过（validated）且显式确认后才可本地安装：nf domain-pack install dpd_69a23b265b671d42 --confirm。\n- 安装位置是本地库（数据根 domain_packs/installed/示例测试域包），不改 community/* 的既有包；本地仓库视图 domain_packs/local_repo 供 nf combine workbench --repo <local_repo> 选中本包。\n\n## 4. 边界与不宣称\n\n- 本包是向导生成的草案起点：结构可机检，业务口径/样例内容须作者补全；校验通过 ≠ 内容质量认证。\n- 外部标准与权威锚仅作口径参照，不作质量背书。\n",
+      "digest": "d756ce5a8a92c1065bfa2625c9c3b618a2782b6701f54b329a4a6dd0186fb614",
+      "kind": "readme",
+      "path": "README.md"
+    },
+    {
+      "content": "# 资产 DP563F35_DOMAIN_SPEC · 域口径表\n\n> 包：示例测试域包｜版本 0.1.0｜资产键：DP563F35_DOMAIN_SPEC｜归属模块：示例测试域:M01\n> 由域包制作向导按模板 domain-pack-basic1.0.0 生成（template digest: ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11）。\n\n## 条目\n\n| 条目 | 名称 | 可机验判据 | 失效模式 |\n| --- | --- | --- | --- |\n| K01 | 示例域 主口径 | outputs.items 含条目 id 与 basis 字段 | 缺项 / 判据为空 |\n| K02 | 示例域 冲突上报 | 越界或矛盾时必须发布冲突事件 | 静默忽略 |\n| K03 | 示例域 一致性复核 | 每次输出与资产条目逐项对账 | 口径与输出不一致 |\n\n## 边界\n\n- 本资产是模板生成的草案起点：条目为示例占位，不代表权威标准；真实域知识须由作者补全并自证。\n",
+      "digest": "be19118a4c545140efbf9f34fb801cd645fd573f0fff4c742774ece379c7007b",
+      "kind": "asset",
+      "path": "assets/DP563F35_DOMAIN_SPEC.md"
+    },
+    {
+      "content": "{\n  \"assets\": [\n    {\n      \"added\": \"2026-12-17\",\n      \"file\": \"DP563F35_DOMAIN_SPEC.md\",\n      \"key\": \"DP563F35_DOMAIN_SPEC\",\n      \"module\": \"示例测试域:M01\",\n      \"source\": \"域包制作向导模板 domain-pack-basic@1.0.0 生成（template digest ec85c75f89f10ebd）；示例占位，待作者以真实域知识补全\",\n      \"status\": \"active\",\n      \"version\": \"1.0\"\n    }\n  ],\n  \"generated_by\": \"nf-domain-pack-wizard\",\n  \"schema_version\": \"1\",\n  \"template\": {\n    \"digest\": \"ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11\",\n    \"id\": \"domain-pack-basic\",\n    \"version\": \"1.0.0\"\n  },\n  \"tier\": \"local\"\n}\n",
+      "digest": "aca0eb5c6295b1761f4bf989ae97add5171bed3a219b02d25b41c8c99c33882d",
+      "kind": "asset",
+      "path": "assets/provenance.json"
+    },
+    {
+      "content": "# 模块 示例测试域:M01 · 口径登记\n\n> 类别：示例测试域｜来源：社区（示例测试域包，域包制作向导生成）｜挂载点：P40 行为决策（active，default）｜依赖：M00、M50｜发布：dp_563f35_spec_ready、dp_563f35_spec_conflict｜状态：active\n> 用途：逐条登记本域口径（定义 / 可机验判据 / 失效模式）并校验边界\n\n```yaml\nmachine_contract:\n  conformance: \"L1\"\n  schema: \"1\"\n  id: \"示例测试域:M01\"\n  name: \"口径登记\"\n  category: \"示例测试域\"\n  layer: P40\n  inputs: [\"M00\", \"M50\"]\n  outputs: [\"domain_spec\", \"spec_conflict_list\"]\n  events:\n    publish: [\"dp_563f35_spec_ready\", \"dp_563f35_spec_conflict\"]\n    subscribe: []\n  interfaces: [\"domain_spec_query\"]\n  io_types:\n    outputs:\n      domain_spec: untyped\n      spec_conflict_list: untyped\n    inputs:\n      M00: state\n      M50: untyped\n```\n\n## 1. 职责\n\n读取本域口径资产，逐条登记口径条目；判据齐备且边界合法时发布就绪事件，缺项或越界发布冲突事件。\n\n域知识结构不写死在模块里：口径与资产分离（三正交分离，I1）；本模块只声明能力与契约。\n\n## 2. 协议声明（01 §1 模块协议）\n\n```yaml\nModule:\n  id: \"示例测试域:M01\"\n  name: \"口径登记\"\n  layer: P40\n  inputs: [\"M00\", \"M50\"]\n  outputs: [\"domain_spec\", \"spec_conflict_list\"]\n  events:\n    publish: [\"dp_563f35_spec_ready\", \"dp_563f35_spec_conflict\"]\n    subscribe: []\n  core:\n    assets: [\"DP563F35_DOMAIN_SPEC\"]\n    logic:\n      读取: 读取本域口径资产与模块状态（模板生成起点，作者须以真实域知识补全）\n      判定: 按口径条目逐项检查；缺项或越界发布冲突事件\n      落槽: 写入 outputs 声明的数据槽\n      发布: 全通过发布就绪事件；否则发布冲突事件\n  replaceable: true\n```\n\n## 3. 产出面（可机验）\n\n| 产出 | 形态 | 说明 |\n| --- | --- | --- |\n| outputs 声明 | 数据槽 | domain_spec、spec_conflict_list |\n| 样例 | samples/*.json | 与 samples 的 inputs/outputs 对齐（见 samples/） |\n| 资产 | assets/ | DP563F35_DOMAIN_SPEC |\n\n## 4. 事件联动（机读契约）\n\n- 发布：dp_563f35_spec_ready、dp_563f35_spec_conflict；订阅：无\n- 事件名带本包唯一前缀（dp_563f35_），避免与其他包同名事件冲突。\n\n## 5. 边界与不宣称\n\n- 本模块为向导模板生成的草案起点：契约结构可机检，但业务口径须由作者补全并经真实使用验证。\n- 校验通过 ≠ 内容质量认证；不宣称模型能力或外部标准背书。\n",
+      "digest": "c43fd60c83d5e9accbea26686a71514239eabd406505004c928ffe3b311f7a3c",
+      "kind": "module",
+      "path": "modules/Dp563f35M01_口径登记.md"
+    },
+    {
+      "content": "# 模块 示例测试域:M02 · 域报告汇总\n\n> 类别：示例测试域｜来源：社区（示例测试域包，域包制作向导生成）｜挂载点：P60 长期演变（active，default）｜依赖：M00、M50、示例测试域:M01｜发布：dp_563f35_report_ready｜状态：active\n> 用途：汇总口径登记结果并派生可复算的域报告\n\n```yaml\nmachine_contract:\n  conformance: \"L1\"\n  schema: \"1\"\n  id: \"示例测试域:M02\"\n  name: \"域报告汇总\"\n  category: \"示例测试域\"\n  layer: P60\n  inputs: [\"M00\", \"M50\", \"示例测试域:M01\"]\n  outputs: [\"domain_report\"]\n  events:\n    publish: [\"dp_563f35_report_ready\"]\n    subscribe: [\"dp_563f35_spec_ready\"]\n  interfaces: [\"domain_report_query\"]\n  io_types:\n    outputs:\n      domain_report: untyped\n    inputs:\n      M00: state\n      M50: untyped\n```\n\n## 1. 职责\n\n订阅口径就绪事件，读取口径状态并汇总为域报告；报告字段与样例 outputs 对齐，发布报告就绪事件。\n\n域知识结构不写死在模块里：口径与资产分离（三正交分离，I1）；本模块只声明能力与契约。\n\n## 2. 协议声明（01 §1 模块协议）\n\n```yaml\nModule:\n  id: \"示例测试域:M02\"\n  name: \"域报告汇总\"\n  layer: P60\n  inputs: [\"M00\", \"M50\", \"示例测试域:M01\"]\n  outputs: [\"domain_report\"]\n  events:\n    publish: [\"dp_563f35_report_ready\"]\n    subscribe: [\"dp_563f35_spec_ready\"]\n  core:\n    assets: [\"DP563F35_DOMAIN_SPEC\"]\n    logic:\n      读取: 读取本域口径资产与模块状态（模板生成起点，作者须以真实域知识补全）\n      判定: 按口径条目逐项检查；缺项或越界发布冲突事件\n      落槽: 写入 outputs 声明的数据槽\n      发布: 全通过发布就绪事件；否则发布冲突事件\n  replaceable: true\n```\n\n## 3. 产出面（可机验）\n\n| 产出 | 形态 | 说明 |\n| --- | --- | --- |\n| outputs 声明 | 数据槽 | domain_report |\n| 样例 | samples/*.json | 与 samples 的 inputs/outputs 对齐（见 samples/） |\n| 资产 | assets/ | DP563F35_DOMAIN_SPEC |\n\n## 4. 事件联动（机读契约）\n\n- 发布：dp_563f35_report_ready；订阅：dp_563f35_spec_ready\n- 事件名带本包唯一前缀（dp_563f35_），避免与其他包同名事件冲突。\n\n## 5. 边界与不宣称\n\n- 本模块为向导模板生成的草案起点：契约结构可机检，但业务口径须由作者补全并经真实使用验证。\n- 校验通过 ≠ 内容质量认证；不宣称模型能力或外部标准背书。\n",
+      "digest": "5c1739553ce47c7e0c3862d4b9e240f716fe2511ffba56cadabe1c9035838b7a",
+      "kind": "module",
+      "path": "modules/Dp563f35M02_域报告汇总.md"
+    },
+    {
+      "content": "# 管线 P111 · 示例域装配流\n\n> 社区版「示例测试域包」使用的管线（域包制作向导按模板 domain-pack-basic1.0.0 生成；派生自 P00 通用骨架，九层位名沿用骨架）。\n> 允许编号段固化（R2）：本包 allowed_modules 只含官方核心承载件与本包类内段编号；references=[] 零跨包零借阅。\n\n```yaml\nPipeline:\n  id: P111\n  name: \"示例域装配流\"\n  structure:\n    type: linear\n    flow:\n      - from: P00\n        to: P10\n      - from: P10\n        to: P20\n      - from: P20\n        to: P30\n      - from: P30\n        to: P40\n      - from: P40\n        to: P50\n      - from: P50\n        to: P60\n      - from: P60\n        to: P70\n      - from: P70\n        to: P80\n      - from: P80\n        to: P00\n        condition: =data_bus.round.phase == \"roll\"\n  layers:\n    - id: P00\n      name: 数据基座\n      description: \"数据基座：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"M00\"]\n    - id: P10\n      name: 世界推进\n      description: \"世界推进：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"通用:M10\"]\n    - id: P20\n      name: 角色状态\n      description: \"角色状态：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"M23\"]\n    - id: P30\n      name: 事件生产\n      description: \"事件生产：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"事件:M22\", \"M06\", \"M13\"]\n    - id: P40\n      name: 行为决策\n      description: \"行为决策：域包模板九层位（P00 骨架派生）；本包挂载 示例测试域:M01\"\n      optional: false\n      default_modules: [\"示例测试域:M01\"]\n      allowed_modules: [\"示例测试域:M01\"]\n    - id: P50\n      name: 交互执行\n      description: \"交互执行：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"M12\"]\n    - id: P60\n      name: 长期演变\n      description: \"长期演变：域包模板九层位（P00 骨架派生）；本包挂载 示例测试域:M02\"\n      optional: false\n      default_modules: [\"示例测试域:M02\"]\n      allowed_modules: [\"示例测试域:M02\"]\n    - id: P70\n      name: 叙事素材\n      description: \"叙事素材：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"M20\", \"M24\"]\n    - id: P80\n      name: 输出呈现\n      description: \"输出呈现：域包模板九层位（P00 骨架派生）\"\n      optional: false\n      default_modules: []\n      allowed_modules: [\"M80\"]\n  dependencies:\n    - from: P30\n      to: P40\n      reason: 候选内容是决策的输入\n    - from: P40\n      to: P50\n      reason: 决策结果驱动装配\n  tags: [域包, \"示例域\", 向导生成]\n```\n\n## 说明\n\n- 九层位 P00–P80 沿用 03_管线库/P00_通用文档生成管线.md 骨架；本域模块挂载在 P40/P60（按模块 layer 声明，其他层留空）。\n- 本管线为向导生成件：模板 domain-pack-basic1.0.0；每条管线 id 由编号查重后分配。\n",
+      "digest": "fcf2faacf137121cfb2a64d0583da81bff8145269214879134f025fa71081f63",
+      "kind": "pipeline",
+      "path": "pipelines/P111_装配流.md"
+    },
+    {
+      "content": "# protocol.yaml — 第三方协议声明（示例测试域包）\n# 由 nf domain-pack 向导按内置模板 domain-pack-basic1.0.0 生成（template digest: ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11）\n# 依据 01 §6.1 Schema 模板骨架 + 02 §8.3 第三方协议登记；机读真相 = 本文件，人读速览 = README.md\nprotocol:\n  schema_version: \"2\"\npackage:\n  conformance: \"L1\"\n  id: 示例测试域包\n  name: \"示例测试域包\"\n  version: \"0.1.0\"\n  pipeline: P111\n  module_id_range:\n    - \"示例测试域:M01\"\n    - \"示例测试域:M02\"\n  categories:\n    - \"示例测试域\"\n  dependencies:\n    core_only: true\n    core_modules: [M00, 通用:M10, M50, M80]\n    cross_package: []\n  references: []\n  modules:\n    - id: \"示例测试域:M01\"\n      desc: \"逐条登记本域口径（定义 / 可机验判据 / 失效模式）并校验边界\"\n    - id: \"示例测试域:M02\"\n      desc: \"汇总口径登记结果并派生可复算的域报告\"\n  assets:\n    count: 1\n    readme: README.md\n  mount_layers:\n    P40 行为决策: {default: [\"示例测试域:M01\"], available: []}\n    P60 长期演变: {default: [\"示例测试域:M02\"], available: []}\n",
+      "digest": "e079f424464c4960c8e942d9c4f8c62ceab52c01b2001d4b35191260772086d1",
+      "kind": "protocol",
+      "path": "protocol.yaml"
+    },
+    {
+      "content": "{\n  \"events\": [\n    \"dp_563f35_spec_ready\",\n    \"dp_563f35_spec_conflict\"\n  ],\n  \"id\": \"S01\",\n  \"inputs\": {\n    \"params\": {\n      \"language\": \"zh-CN\",\n      \"topic\": \"示例域 示例主题 01\"\n    },\n    \"request\": \"按本域口径登记并复核一条示例条目\"\n  },\n  \"module\": \"示例测试域:M01\",\n  \"notes\": \"真实可解析 JSON 样例；outputs 为结构示例，不宣称模型能力。\",\n  \"outputs\": {\n    \"items\": [\n      {\n        \"basis\": \"模板占位：请以真实域知识替换\",\n        \"id\": \"K01\",\n        \"name\": \"示例域 主口径示例\"\n      }\n    ],\n    \"summary\": \"示例条目已登记；口径判据齐备（模板占位输出，非模型实测）\"\n  },\n  \"pack\": \"示例测试域包\",\n  \"provenance\": {\n    \"copied_from\": null,\n    \"params_digest\": \"32303ec094ef7faa1130e2a9f1057aee70595a3b75f7175483d1946203c5e262\",\n    \"template\": {\n      \"digest\": \"ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11\",\n      \"id\": \"domain-pack-basic\",\n      \"version\": \"1.0.0\"\n    }\n  },\n  \"schema\": \"nf-domain-pack-sample/1\",\n  \"title\": \"示例测试域包 · 样例 01\"\n}\n",
+      "digest": "047120e8b3566bbcad4faaebd0a06081457d82ad69a48dbc23f6716fc98738b6",
+      "kind": "sample",
+      "path": "samples/sample_01.json"
+    }
+  ],
+  "id": "dpd_69a23b265b671d42",
+  "install": null,
+  "params": {
+    "asset_count": 1,
+    "category": "示例测试域",
+    "description": "夹具：模板生成并实跑校验的草案",
+    "domain": "示例域",
+    "language": "zh-CN",
+    "license": "未声明",
+    "module_count": 2,
+    "module_prefix": "示例测试域:M",
+    "pack_id": "示例测试域包",
+    "pipeline_count": 1,
+    "sample_count": 1,
+    "title": "示例测试域包",
+    "version": "0.1.0"
+  },
+  "schema": "nf-domain-pack-draft/1",
+  "state": "green",
+  "validation": {
+    "checks": [
+      {
+        "detail": "六个必需 kind / 路径安全 / digest / allocation 一致 / README 双源 / 复制残留",
+        "issues": 0,
+        "name": "draft.structure",
+        "ok": true
+      },
+      {
+        "detail": "core.protocol_wizard.self_check（01 §6.1 粗校验）",
+        "issues": 0,
+        "name": "protocol.self_check",
+        "ok": true
+      },
+      {
+        "detail": "core.schema_lint.scan(check28) stats={\"asset_entries\": 0, \"contract_covered\": 15, \"module_docs\": 15, \"pipelines\": 4, \"protocols\": 1, \"schema_files\": 9}",
+        "issues": 0,
+        "name": "schema_lint",
+        "ok": true
+      },
+      {
+        "detail": "core.pipelinerun.sweep: pipelines=4 hard=0",
+        "issues": 0,
+        "name": "pipelinerun",
+        "ok": true
+      },
+      {
+        "detail": "core.conformance_scan.scan(check29) stats={\"export_items\": 4, \"modules_mc\": 15, \"packages\": 1}",
+        "issues": 0,
+        "name": "conformance_scan",
+        "ok": true
+      },
+      {
+        "detail": "combo_workbench.project(pack_combo.combine): legal=True gaps=0 selection_digest=d83f1770c5d3ff2d3ac60f2b23efc7f6c9bef2bd78e62096e3014cfb446cf306",
+        "issues": 0,
+        "name": "v6_14_workbench",
+        "ok": true
+      }
+    ],
+    "evaluated_digest": "95d53cbfb4d8234193e2b050e0295859286c05611007dc748d86bb8d0cf05ee5",
+    "issues": [],
+    "ok": true,
+    "validated_at": "2026-12-17T00:00:00Z",
+    "validated_digest": "95d53cbfb4d8234193e2b050e0295859286c05611007dc748d86bb8d0cf05ee5",
+    "validator": "existing: schema_lint.scan(check28) + pipelinerun.sweep(pipeline-dryrun) + conformance_scan.scan(check29) + protocol_wizard.self_check + combo_workbench.project(pack_combo.combine)"
+  }
+}

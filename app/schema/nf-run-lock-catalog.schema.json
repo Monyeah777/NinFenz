@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-lock-catalog.schema.json",
+  "title": "NF 能力目录快照（nf-run-lock-catalog/1）",
+  "description": "V6-16：当前可用的包版本目录（id/version/内容 digest）。作为升级提示与旧锁内容解析的输入；修改目录不改旧锁。path 可选：给出时按 <root>/<path> 读文件并校验 sha256==digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "packages"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-lock-catalog/1"
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "version",
+          "digest"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pack",
+              "module",
+              "asset",
+              "protocol"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "tree": {
+            "$ref": "#/$defs/digest"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "可选：相对 data root 的内容文件；存在时校验 sha256(file bytes)==digest"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "applicable": true,
+  "current": {
+    "budget_digest": "c9edb3334ffe6a1cfdc8cf0fa4f943cf261d0134b7d831b23bca199d7dbbe9fc",
+    "check_digest": "f06a9040db15871934266a95c84d60e1acde3d1c15d010101c0efc422798308a",
+    "content_digest": "968a3c4cdc8b83a0df7b39a00fd10731ef9859f70ccc0d9bffe05a17e10b23fd",
+    "state": "violations",
+    "summary": {
+      "applicable": true,
+      "ok": 1,
+      "over": 0,
+      "total": 2,
+      "under": 1,
+      "unknown": 0,
+      "violations": 1
+    }
+  },
+  "id": "lv_f85262c84dc38c3a",
+  "issues": [
+    {
+      "code": "NF-LEN-010",
+      "fix": "重新运行 nf length check 与 nf order can-build --length，拿新的 budget_digest/content_digest/check_digest",
+      "message": "长度预算已变（budget_digest 不同），旧检查已过期",
+      "path": "$.recorded.check_digest"
+    }
+  ],
+  "reasons": [
+    "budget_digest_changed",
+    "check_digest_changed"
+  ],
+  "recorded": {
+    "budget_digest": "ed50549477522d3e212bacae52b15ce2531e33886e8cbe062077f401a4a2aa8c",
+    "check_digest": "2c712bfee9baf17b1a2ccc0596dd3620f1e6ea82bfb93c3ee301d327d3cebfc7",
+    "content_digest": "968a3c4cdc8b83a0df7b39a00fd10731ef9859f70ccc0d9bffe05a17e10b23fd",
+    "state": "ok"
+  },
+  "report": {
+    "applicable": true,
+    "budget_digest": "c9edb3334ffe6a1cfdc8cf0fa4f943cf261d0134b7d831b23bca199d7dbbe9fc",
+    "budget_id": "lb_c9edb3334ffe6a1c",
+    "check_digest": "f06a9040db15871934266a95c84d60e1acde3d1c15d010101c0efc422798308a",
+    "id": "lc_f06a9040db158719",
+    "issues": [
+      {
+        "code": "NF-LEN-003",
+        "fix": "补 1 词（或把下限从 2 调到 1；或调整模板预算）",
+        "id": "SLT-01",
+        "kind": "slot",
+        "max": 8,
+        "message": "槽位 SLT-01（章节 SLT-01）低于下限：已用 1 词，下限 2 词，还差 1 词",
+        "min": 2,
+        "over_by": 0,
+        "path": "slots[0]",
+        "section_id": null,
+        "severity": "error",
+        "slot_id": "SLT-01",
+        "status": "under",
+        "under_by": 1,
+        "unit": "words",
+        "used": 1
+      }
+    ],
+    "items": [
+      {
+        "fix": "补 1 词（或把下限从 2 调到 1；或调整模板预算）",
+        "id": "SLT-01",
+        "kind": "slot",
+        "max": 8,
+        "min": 2,
+        "name": null,
+        "over_by": 0,
+        "path": "slots[0]",
+        "remaining": 7,
+        "section_id": null,
+        "slot_id": "SLT-01",
+        "status": "under",
+        "under_by": 1,
+        "unit": "words",
+        "used": 1
+      },
+      {
+        "fix": "在预算内，无需修改",
+        "id": "total:tokens",
+        "kind": "total",
+        "max": 20,
+        "min": null,
+        "name": null,
+        "over_by": 0,
+        "path": "totals[0]",
+        "remaining": 10,
+        "section_id": null,
+        "slot_id": null,
+        "status": "ok",
+        "under_by": 0,
+        "unit": "tokens",
+        "used": 10
+      }
+    ],
+    "schema": "nf-length-check/1",
+    "state": "violations",
+    "summary": {
+      "applicable": true,
+      "ok": 1,
+      "over": 0,
+      "total": 2,
+      "under": 1,
+      "unknown": 0,
+      "violations": 1
+    },
+    "target": {
+      "content_digest": "968a3c4cdc8b83a0df7b39a00fd10731ef9859f70ccc0d9bffe05a17e10b23fd",
+      "kind": "contents",
+      "ref": "inline"
+    },
+    "units": {
+      "chars": "unicode_scalar_lf",
+      "primary": "chars",
+      "tokens": "ascii_runs_cjk_v1",
+      "words": "whitespace_tokens"
+    },
+    "version": "length-rules-2026-12-17"
+  },
+  "schema": "nf-length-verify/1",
+  "state": "stale",
+  "verify_digest": "f85262c84dc38c3a56bd6f40c28af1b341d5d9c5907056c29a0beab17d9d46a3"
+}

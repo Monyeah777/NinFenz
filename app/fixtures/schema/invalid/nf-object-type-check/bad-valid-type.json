@@ -1,0 +1,208 @@
+{
+  "compiled": {
+    "$id": "urn:nf:object-type:research_finding:1.0.0",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "一条研究发现记录",
+    "properties": {
+      "confidence": {
+        "default": 0,
+        "maximum": 1,
+        "minimum": 0,
+        "title": "置信度",
+        "type": "number"
+      },
+      "source": {
+        "format": "nf-address",
+        "pattern": "^nf://",
+        "title": "来源",
+        "type": "string",
+        "x-nf-ref": {
+          "kind": "asset"
+        }
+      },
+      "status": {
+        "default": "draft",
+        "enum": [
+          "draft",
+          "accepted"
+        ],
+        "title": "状态",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "标题",
+        "type": "string"
+      },
+      "verified": {
+        "default": false,
+        "title": "已验证",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "title",
+      "status"
+    ],
+    "title": "研究发现",
+    "type": "object"
+  },
+  "form": {
+    "description": "一条研究发现记录",
+    "fields": [
+      {
+        "constraints": {
+          "max_length": 200,
+          "min_length": 1
+        },
+        "control": "text",
+        "description": "",
+        "error_path": "$.title",
+        "has_default": false,
+        "label": "标题",
+        "name": "title",
+        "options": [],
+        "ref": null,
+        "required": true
+      },
+      {
+        "constraints": {
+          "maximum": 1,
+          "minimum": 0
+        },
+        "control": "number",
+        "default": 0,
+        "description": "",
+        "error_path": "$.confidence",
+        "has_default": true,
+        "label": "置信度",
+        "name": "confidence",
+        "options": [],
+        "ref": null,
+        "required": false
+      },
+      {
+        "constraints": {},
+        "control": "select",
+        "default": "draft",
+        "description": "",
+        "error_path": "$.status",
+        "has_default": true,
+        "label": "状态",
+        "name": "status",
+        "options": [
+          {
+            "label": "draft",
+            "value": "draft"
+          },
+          {
+            "label": "accepted",
+            "value": "accepted"
+          }
+        ],
+        "ref": null,
+        "required": true
+      },
+      {
+        "constraints": {},
+        "control": "checkbox",
+        "default": false,
+        "description": "",
+        "error_path": "$.verified",
+        "has_default": true,
+        "label": "已验证",
+        "name": "verified",
+        "options": [],
+        "ref": null,
+        "required": false
+      },
+      {
+        "constraints": {},
+        "control": "ref",
+        "description": "",
+        "error_path": "$.source",
+        "has_default": false,
+        "label": "来源",
+        "name": "source",
+        "options": [],
+        "ref": {
+          "kind": "asset"
+        },
+        "required": false
+      }
+    ],
+    "schema": "nf-object-form/1",
+    "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+    "title": "研究发现",
+    "type": "research_finding",
+    "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+    "type_version": "1.0.0"
+  },
+  "issues": [],
+  "schema": "nf-object-type-check/1",
+  "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+  "type": {
+    "description": "一条研究发现记录",
+    "fields": [
+      {
+        "label": "标题",
+        "max_length": 200,
+        "min_length": 1,
+        "name": "title",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "default": 0,
+        "label": "置信度",
+        "maximum": 1,
+        "minimum": 0,
+        "name": "confidence",
+        "required": false,
+        "type": "number"
+      },
+      {
+        "default": "draft",
+        "enum": [
+          "draft",
+          "accepted"
+        ],
+        "label": "状态",
+        "name": "status",
+        "required": true,
+        "type": "enum"
+      },
+      {
+        "default": false,
+        "label": "已验证",
+        "name": "verified",
+        "type": "boolean"
+      },
+      {
+        "label": "来源",
+        "name": "source",
+        "ref": {
+          "kind": "asset"
+        },
+        "type": "ref"
+      }
+    ],
+    "id": "research_finding",
+    "schema": "nf-object-type/1",
+    "source": {
+      "digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+      "id": "local",
+      "kind": "local",
+      "path": "object-types/research_finding/1.0.0.json"
+    },
+    "title": "研究发现",
+    "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+    "version": "1.0.0"
+  },
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "type_id": "research_finding",
+  "type_version": "1.0.0",
+  "valid": "yes"
+}

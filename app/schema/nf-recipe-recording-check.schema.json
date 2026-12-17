@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-recording-check.schema.json",
+  "title": "V6-13 录制草案完整性校验报告（nf-recipe-recording-check/1）",
+  "description": "只读校验：schema、recording_digest 复算、seq/prev/entry_digest 链、base_state_digest、动作/字段白名单与敏感脱敏不变量、删除后的静态依赖（slot.edit 需要已有槽位；export 需要前序 kept assemble）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "recording_id",
+    "recording_digest",
+    "state",
+    "ok",
+    "verdict",
+    "chain_ok",
+    "dependencies_ok",
+    "digest_ok",
+    "base_ok",
+    "summary",
+    "issues",
+    "dependencies"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-recording-check/1"
+    },
+    "recording_id": {
+      "type": "string",
+      "pattern": "^rec_[0-9a-f]{16}$"
+    },
+    "recording_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "recording",
+        "stopped",
+        "compiled",
+        "replay_ok",
+        "replay_failed",
+        "rejected",
+        "stale"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "verified",
+        "blocked",
+        "stale"
+      ]
+    },
+    "chain_ok": {
+      "type": "boolean"
+    },
+    "dependencies_ok": {
+      "type": "boolean"
+    },
+    "digest_ok": {
+      "type": "boolean"
+    },
+    "base_ok": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "kept",
+        "edited",
+        "removed",
+        "redacted"
+      ],
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "edited": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "redacted": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-REC-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "needs_seq",
+          "what"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "needs_seq": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 1
+              }
+            ]
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

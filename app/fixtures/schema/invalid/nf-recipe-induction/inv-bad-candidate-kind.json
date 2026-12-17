@@ -1,0 +1,496 @@
+{
+  "candidates": [
+    {
+      "cid": "c-struct-01",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/0",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/0",
+          "sid": "S2"
+        }
+      ],
+      "kind": "bogus",
+      "proposal": {
+        "at": 0,
+        "label": "周报",
+        "level": 1,
+        "node": "Header"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-struct-02",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/1",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/1",
+          "sid": "S2"
+        }
+      ],
+      "kind": "structure",
+      "proposal": {
+        "at": 1,
+        "label": "概述",
+        "level": 2,
+        "node": "Header"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-struct-03",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "sid": "S2"
+        }
+      ],
+      "kind": "structure",
+      "proposal": {
+        "at": 2,
+        "node": "Para"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-struct-04",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/3",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/3",
+          "sid": "S2"
+        }
+      ],
+      "kind": "structure",
+      "proposal": {
+        "at": 3,
+        "label": "风险",
+        "level": 2,
+        "node": "Header"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-struct-05",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/4",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/4",
+          "sid": "S2"
+        }
+      ],
+      "kind": "structure",
+      "proposal": {
+        "at": 4,
+        "item_count": 2,
+        "node": "BulletList"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-slot-01",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "sid": "S2"
+        }
+      ],
+      "kind": "slot",
+      "proposal": {
+        "at": 2,
+        "examples": [
+          "核心术语：北极星指标（NSM）已上线。",
+          "核心术语：北极星指标（NSM）待复盘。"
+        ],
+        "kind": "text",
+        "name": "概述正文",
+        "required": true,
+        "slot_id": "SLT-01"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-slot-02",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/4",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/4",
+          "sid": "S2"
+        }
+      ],
+      "kind": "slot",
+      "proposal": {
+        "at": 4,
+        "examples": [
+          "- 风险一\n- 风险二",
+          "- 风险三\n- 风险四"
+        ],
+        "kind": "list",
+        "name": "风险列表",
+        "required": true,
+        "slot_id": "SLT-02"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-const-01",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "sid": "S2"
+        }
+      ],
+      "kind": "constraint",
+      "proposal": {
+        "on": "SLT-01",
+        "op": "non_empty",
+        "why": "样例 2/2 份正文非空（安全下界，仍需确认）"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-const-02",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "sid": "S2"
+        }
+      ],
+      "kind": "constraint",
+      "proposal": {
+        "on": "SLT-01",
+        "op": "max_chars",
+        "value": 19,
+        "why": "样例最长 19 字符（支持 2/2；只是观察值，不是硬规则）"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-const-03",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "sid": "S2"
+        }
+      ],
+      "kind": "constraint",
+      "proposal": {
+        "on": "SLT-01",
+        "op": "pattern",
+        "value": "^(核心术语：北极星指标（NSM）已上线。|核心术语：北极星指标（NSM）待复盘。)$",
+        "why": "样例取值仅 核心术语：北极星指标（NSM）已上线。、核心术语：北极星指标（NSM）待复盘。（观察枚举/子串，非定义；接受才成约束）"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-const-04",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/4",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/4",
+          "sid": "S2"
+        }
+      ],
+      "kind": "constraint",
+      "proposal": {
+        "on": "SLT-02",
+        "op": "non_empty",
+        "why": "样例 2/2 份正文非空（安全下界，仍需确认）"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-const-05",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/4",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/4",
+          "sid": "S2"
+        }
+      ],
+      "kind": "constraint",
+      "proposal": {
+        "on": "SLT-02",
+        "op": "max_chars",
+        "value": 11,
+        "why": "样例最长 11 字符（支持 2/2；只是观察值，不是硬规则）"
+      },
+      "status": "accepted",
+      "support": 2
+    },
+    {
+      "cid": "c-term-01",
+      "coverage": "2/2",
+      "evidence": [
+        {
+          "path": "blocks/2",
+          "quote": "核心术语：北极星指标（NSM）已上线。",
+          "sid": "S1"
+        },
+        {
+          "path": "blocks/2",
+          "quote": "核心术语：北极星指标（NSM）待复盘。",
+          "sid": "S2"
+        }
+      ],
+      "kind": "term",
+      "proposal": {
+        "count": 4,
+        "label": "北极星指标",
+        "variants": [
+          "NSM"
+        ],
+        "why": "样例中出现 4 次（2/2 份）；术语/同义词候选，不是定义"
+      },
+      "status": "accepted",
+      "support": 2
+    }
+  ],
+  "derived_from": [
+    {
+      "ast_digest": "3c951f41fe4a30cae85b1e361477fb26e36eedade6f75d4fa146f0a68ee06d88",
+      "format": "markdown",
+      "name": "weekly-a.md",
+      "sid": "S1",
+      "source_digest": "f2b50245bde25055bb30b15fc6f9b605bc148597c909d45108d6e26600f779f5"
+    },
+    {
+      "ast_digest": "b76c4d72ae3dd8a2fbec5dd1d520a6a288066d3066099a342e016b9a00171079",
+      "format": "markdown",
+      "name": "weekly-b.md",
+      "sid": "S2",
+      "source_digest": "e9e8d5f9a76bf75cbf11b450b34a18a49f0b4b808142a96af13dc8030d46aff2"
+    }
+  ],
+  "draft": {
+    "computed": true,
+    "graph_digest": "560c276e130baadb0bdc74c5dc04d1e39b0eabe7049f3e970c133b69d5ccea48",
+    "recipe_digest": "8c2ca13c236a8a7178719f07628807eed4f4d669e8b19e0fbb1ab9c04fabd9ad",
+    "spec_digest": "aa700f4301cc040a47ea1f6031d3521d534c4bb7a2831f50d40211355a3f67d7",
+    "target": {
+      "graph_id": "ind-graph-c5c02dbf25e0",
+      "recipe_id": "rcp-ind-c5c02dbf25e0",
+      "spec_id": "ind-spec-c5c02dbf25e0",
+      "template_id": "tpl-ind-c5c02dbf25e0"
+    },
+    "template_digest": "a83a69fc9b3bd604912bd8a372d35b5f732aa1cf284355f1cdc05602df747c83",
+    "template_sha256": "d88b1d95512a3449232be305a5759df5dd4dba2504cf00b2a648a869ff51b399"
+  },
+  "id": "rind_2c5f08d1dff798fc",
+  "induction_digest": "3b893d76b8cea4258e77368fc7cbb799873141c09512afc1fed033eb82b3451b",
+  "samples": [
+    {
+      "ast": [
+        {
+          "level": 1,
+          "t": "Header",
+          "text": "周报"
+        },
+        {
+          "level": 2,
+          "t": "Header",
+          "text": "概述"
+        },
+        {
+          "t": "Para",
+          "text": "核心术语：北极星指标（NSM）已上线。"
+        },
+        {
+          "level": 2,
+          "t": "Header",
+          "text": "风险"
+        },
+        {
+          "items": [
+            {
+              "text": "风险一"
+            },
+            {
+              "text": "风险二"
+            }
+          ],
+          "t": "BulletList"
+        }
+      ],
+      "ast_digest": "3c951f41fe4a30cae85b1e361477fb26e36eedade6f75d4fa146f0a68ee06d88",
+      "block_count": 5,
+      "format": "markdown",
+      "name": "weekly-a.md",
+      "sid": "S1",
+      "source_digest": "f2b50245bde25055bb30b15fc6f9b605bc148597c909d45108d6e26600f779f5"
+    },
+    {
+      "ast": [
+        {
+          "level": 1,
+          "t": "Header",
+          "text": "周报"
+        },
+        {
+          "level": 2,
+          "t": "Header",
+          "text": "概述"
+        },
+        {
+          "t": "Para",
+          "text": "核心术语：北极星指标（NSM）待复盘。"
+        },
+        {
+          "level": 2,
+          "t": "Header",
+          "text": "风险"
+        },
+        {
+          "items": [
+            {
+              "text": "风险三"
+            },
+            {
+              "text": "风险四"
+            }
+          ],
+          "t": "BulletList"
+        }
+      ],
+      "ast_digest": "b76c4d72ae3dd8a2fbec5dd1d520a6a288066d3066099a342e016b9a00171079",
+      "block_count": 5,
+      "format": "markdown",
+      "name": "weekly-b.md",
+      "sid": "S2",
+      "source_digest": "e9e8d5f9a76bf75cbf11b450b34a18a49f0b4b808142a96af13dc8030d46aff2"
+    }
+  ],
+  "schema": "nf-recipe-induction/1",
+  "shape_check": {
+    "checked": true,
+    "expected_shape": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+    "generated_shape": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+    "instance_checks": [
+      {
+        "same_shape": true,
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S1"
+      },
+      {
+        "same_shape": true,
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S2"
+      }
+    ],
+    "placeholder_inputs": {
+      "SLT-01": "〔待填 SLT-01〕",
+      "SLT-02": "- 〔待填 SLT-02〕\n- 〔待填 SLT-02〕"
+    },
+    "same_shape": true,
+    "same_text": false,
+    "sample_shapes": [
+      {
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S1"
+      },
+      {
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S2"
+      }
+    ],
+    "shape_rule": "nf-shape/1",
+    "skeleton_ast": [
+      {
+        "level": 1,
+        "t": "Header",
+        "text": "周报"
+      },
+      {
+        "level": 2,
+        "t": "Header",
+        "text": "概述"
+      },
+      {
+        "t": "Para",
+        "text": "〔待填 SLT-01〕"
+      },
+      {
+        "level": 2,
+        "t": "Header",
+        "text": "风险"
+      },
+      {
+        "items": [
+          {
+            "text": "〔待填 SLT-02〕"
+          },
+          {
+            "text": "〔待填 SLT-02〕"
+          }
+        ],
+        "t": "BulletList"
+      }
+    ],
+    "skeleton_markdown": "# 周报\n\n## 概述\n\n〔待填 SLT-01〕\n\n## 风险\n\n- 〔待填 SLT-02〕\n- 〔待填 SLT-02〕\n"
+  },
+  "state": "verified",
+  "title": "周报样例反推"
+}

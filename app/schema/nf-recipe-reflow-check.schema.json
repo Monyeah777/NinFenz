@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-reflow-check.schema.json",
+  "title": "回槽校验与样例回放报告（nf-recipe-reflow-check/1）",
+  "description": "V6-11：对 nf-recipe-reflow/1 草案做覆盖/角色/槽位/资产/规则/provenance 校验与样例回放比对；ok=true 且 verdict=verified 才可 apply。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "reflow_id",
+    "reflow_digest",
+    "state",
+    "ok",
+    "verdict",
+    "issues",
+    "coverage",
+    "replay",
+    "derived"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-reflow-check/1"
+    },
+    "reflow_id": {
+      "type": "string",
+      "pattern": "^rfl_[0-9a-f]{16}$"
+    },
+    "reflow_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "verified",
+        "applied",
+        "rejected",
+        "stale"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "verified",
+        "blocked",
+        "stale"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_blocks",
+        "covered",
+        "missing",
+        "duplicate",
+        "overlap"
+      ],
+      "properties": {
+        "total_blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "covered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "duplicate": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overlap": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "compare_rule",
+        "expected_digest",
+        "actual_digest",
+        "matched",
+        "inputs"
+      ],
+      "properties": {
+        "compare_rule": {
+          "enum": [
+            "exact_bytes",
+            "canonical_json"
+          ]
+        },
+        "expected_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "matched": {
+          "type": "boolean"
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "replay_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^replay_[0-9a-f]{16}$"
+        }
+      }
+    },
+    "derived": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_count",
+        "fixed_count",
+        "asset_count",
+        "rule_count",
+        "omit_count"
+      ],
+      "properties": {
+        "slot_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fixed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asset_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rule_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "omit_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spec_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recipe_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

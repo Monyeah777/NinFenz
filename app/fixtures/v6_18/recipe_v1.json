@@ -1,0 +1,64 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-upgrade-demo",
+  "version": "1.0.0",
+  "title": "升级演示做法",
+  "form": "longform",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "graph": {
+      "id": "demo-graph",
+      "version": "1.0.0",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "spec": {
+      "id": "demo-spec",
+      "version": "1.0.0",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "modules": [
+      {
+        "id": "mod-aa",
+        "version": "1.0.0",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "assets": [
+      {
+        "key": "tone",
+        "version": "1.0.0",
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "output_presets": [
+    "md-default"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "tone": {
+        "type": "string",
+        "enum": [
+          "formal",
+          "friendly"
+        ],
+        "default": "formal",
+        "title": "语气"
+      },
+      "max_words": {
+        "type": "integer",
+        "minimum": 100,
+        "maximum": 5000,
+        "default": 1200,
+        "title": "字数上限"
+      }
+    }
+  }
+}

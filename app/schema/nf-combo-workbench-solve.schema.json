@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-combo-workbench-solve.schema.json",
+  "title": "NF 组合工作台只读求解（nf-combo-workbench-solve/1）",
+  "description": "只读 solve 的结果：selection 规范化 + selection_digest + 真实 pack_combo.combine 的投影；不写任何文件。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "workbench_id",
+    "workbench_name",
+    "revision",
+    "selection",
+    "selection_digest",
+    "result",
+    "derived_from",
+    "legal",
+    "state",
+    "solved_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-combo-workbench-solve/1"
+    },
+    "workbench_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workbench_name": {
+      "type": "string"
+    },
+    "revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packs",
+        "modules",
+        "assets"
+      ],
+      "properties": {
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "selection_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "legal",
+        "engine_legal",
+        "combo_digest",
+        "engine_certificate_digest",
+        "unknown_packs",
+        "union",
+        "dedupe",
+        "usage",
+        "layer_stacks",
+        "module_sources",
+        "gaps",
+        "certificate"
+      ],
+      "properties": {
+        "legal": {
+          "type": "boolean"
+        },
+        "engine_legal": {
+          "type": "boolean"
+        },
+        "combo_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "engine_certificate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "unknown_packs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "union": {
+          "type": "object",
+          "required": [
+            "modules",
+            "assets",
+            "counts"
+          ]
+        },
+        "dedupe": {
+          "type": "object",
+          "required": [
+            "raw_module_mentions",
+            "unique_modules",
+            "raw_assets",
+            "unique_assets"
+          ]
+        },
+        "usage": {
+          "type": "object",
+          "required": [
+            "modules",
+            "assets",
+            "by_pack",
+            "by_layer",
+            "borrowed"
+          ]
+        },
+        "layer_stacks": {
+          "type": "array"
+        },
+        "module_sources": {
+          "type": "object"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "target",
+              "detail",
+              "fix"
+            ]
+          }
+        },
+        "certificate": {
+          "type": "object"
+        }
+      }
+    },
+    "derived_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_packs",
+        "selected_modules",
+        "selected_assets",
+        "certificate_digest",
+        "certificate_schema",
+        "engine"
+      ],
+      "properties": {
+        "source_packs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selected_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selected_assets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "certificate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "certificate_schema": {
+          "const": "nf-combo/1"
+        },
+        "engine": {
+          "const": "pack_combo.combine"
+        }
+      }
+    },
+    "legal": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "solved",
+        "blocked"
+      ]
+    },
+    "solved_at": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

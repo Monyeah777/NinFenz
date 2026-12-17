@@ -1,0 +1,43 @@
+{
+  "column_count": 4,
+  "contract_id": "sales_contract",
+  "contract_version": "1.0.0",
+  "issues": [],
+  "normalized": {
+    "columns": [
+      {
+        "name": "region",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "month",
+        "required": true,
+        "type": "date"
+      },
+      {
+        "minimum": 0,
+        "name": "amount",
+        "required": true,
+        "type": "integer"
+      },
+      {
+        "name": "note",
+        "required": false,
+        "type": "string"
+      }
+    ],
+    "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+    "id": "sales_contract",
+    "primary_key": [
+      "region",
+      "month"
+    ],
+    "schema": "nf-dataset-contract/1",
+    "title": "销售明细",
+    "version": "1.0.0"
+  },
+  "schema": "nf-dataset-contract-check/1",
+  "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+  "valid": true
+}

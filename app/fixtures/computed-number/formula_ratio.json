@@ -1,0 +1,20 @@
+{
+  "op": "ratio",
+  "numerator": {
+    "op": "sum",
+    "column": "amount",
+    "where": {
+      "region": "east"
+    }
+  },
+  "denominator": {
+    "op": "sum",
+    "column": "amount"
+  },
+  "precision": {
+    "decimals": 1,
+    "scale": "percent",
+    "rounding": "half_up",
+    "grouping": false
+  }
+}

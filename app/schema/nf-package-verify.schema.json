@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-package-verify.schema.json",
+  "title": "NF 离线包验签/完整性报告（nf-package-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "target",
+    "id",
+    "version",
+    "digest",
+    "tree_digest",
+    "checks",
+    "signature",
+    "source",
+    "checked_at",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-package-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "verified",
+        "unverified",
+        "failed"
+      ]
+    },
+    "target": {
+      "enum": [
+        "candidate",
+        "installed"
+      ]
+    },
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "tree_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest",
+        "files",
+        "tree",
+        "record",
+        "signature"
+      ],
+      "properties": {
+        "manifest": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "boolean"
+        },
+        "tree": {
+          "type": "boolean"
+        },
+        "record": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "signature": {
+          "type": "boolean"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "signer",
+        "fingerprint",
+        "trust_root_digest",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "unknown",
+            "invalid",
+            "revoked"
+          ]
+        },
+        "signer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "location",
+        "digest",
+        "trust_root_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "folder",
+            "zip",
+            "installed"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "trust_root_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "checked_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-PKG-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

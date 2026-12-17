@@ -717,6 +717,67 @@ pub fn verify_report(root: &Path) -> Value {
         } else {
             push_div(&mut bundle, "bundle", "NF-REPRO-006", "data/outputs/run.json", "缺 run 快照或不是合法 JSON", "重新导出", None, None);
         }
+        // ---- V6-16 运行锁：lock_digest 进 manifest/run.json，lock.json + lock_ref 可复算；篡改/缺件 fail-closed ----
+        let manifest_lock_digest = m.get("lock_digest").and_then(Value::as_str).filter(|s| !s.is_empty()).map(|s| s.to_string());
+        if let Some(rr_ld) = m.pointer("/run_ref/lock_digest").and_then(Value::as_str) {
+            if m.get("lock_digest").and_then(Value::as_str) != Some(rr_ld) {
+                push_div(&mut bundle, "bundle", "NF-LOCK-009", "$.run_ref.lock_digest", "manifest.run_ref.lock_digest 与 manifest.lock_digest 不一致", "重新导出；同一 run 的锁摘要必须一致", Some(json!(rr_ld)), m.get("lock_digest").cloned());
+            }
+        }
+        match &manifest_lock_digest {
+            Some(ld) => {
+                if let Some(run) = &run_json {
+                    check_str(&mut bundle, run.get("lock_digest").and_then(Value::as_str), Some(ld.as_str()), "run.json#lock_digest", "run.lock_digest");
+                }
+                match payload_json(root, "lock.json") {
+                    Ok(l) => {
+                        let (computed, self_issues) = crate::run_lock::lock_self_issues(&l);
+                        for i in self_issues {
+                            let code = i.get("code").and_then(Value::as_str).unwrap_or("NF-LOCK-001");
+                            let path = i.get("path").and_then(Value::as_str).unwrap_or("$");
+                            push_div(&mut bundle, "bundle", code, format!("lock.json#{}", path.trim_start_matches("$.")), i.get("message").and_then(Value::as_str).unwrap_or("运行锁自检失败"), i.get("fix").and_then(Value::as_str).unwrap_or("重新导出/按锁修复"), i.get("expected").cloned(), i.get("actual").cloned());
+                        }
+                        if computed.as_deref() != Some(ld.as_str()) {
+                            push_div(&mut bundle, "bundle", "NF-LOCK-002", "lock.json#lock_digest", format!("lock.json 复算 lock_digest 与 manifest.lock_digest 不符：expected {ld} actual {}", computed.clone().unwrap_or_default()), "恢复原 lock.json；旧单必须按旧锁重建，不得替换为最新", Some(json!(ld)), computed.clone().map(Value::String));
+                        }
+                        check_str(&mut bundle, l.pointer("/order_ref/order_id").and_then(Value::as_str), m.pointer("/order_ref/order_id").and_then(Value::as_str), "lock.json#order_ref.order_id", "lock.order_ref.order_id");
+                        if l.pointer("/order_ref/revision").and_then(Value::as_i64) != m.pointer("/order_ref/revision").and_then(Value::as_i64) {
+                            push_div(&mut bundle, "bundle", "NF-LOCK-009", "lock.json#order_ref.revision", "lock.order_ref.revision 与 manifest.order_ref.revision 不一致", "重新导出或恢复原锁；不得把旧 revision 的锁用于新 revision", m.pointer("/order_ref/revision").cloned(), l.pointer("/order_ref/revision").cloned());
+                        }
+                        if let Ok(prov) = payload_json(root, "outputs/provenance.json") {
+                            if let Some(pcd) = prov.pointer("/order_ref/canonical_digest").and_then(Value::as_str) {
+                                if l.pointer("/order_ref/canonical_digest").and_then(Value::as_str) != Some(pcd) {
+                                    push_div(&mut bundle, "bundle", "NF-LOCK-009", "lock.json#order_ref.canonical_digest", "lock.order_ref.canonical_digest 与 provenance.order_ref（run 前 order 快照）不一致", "恢复原锁或从原单重新导出；锁契约与 provenance 同源", Some(json!(pcd)), l.pointer("/order_ref/canonical_digest").cloned());
+                                }
+                            }
+                        }
+                    }
+                    Err(_) => push_div(&mut bundle, "bundle", "NF-LOCK-010", "data/lock.json", "manifest.lock_digest 非空但缺 lock.json 或不是合法 JSON", "从原 run 重新导出；缺旧锁时不得伪造/重解析最新", Some(json!(ld)), None),
+                }
+                match m.get("lock_ref").filter(|v| v.is_object()) {
+                    Some(lr) => {
+                        if lr.get("digest").and_then(Value::as_str) != Some(ld.as_str()) {
+                            push_div(&mut bundle, "bundle", "NF-LOCK-009", "$.lock_ref.digest", "manifest.lock_ref.digest 与 manifest.lock_digest 不一致", "重新导出", Some(json!(ld)), lr.get("digest").cloned());
+                        }
+                        let want = lr.get("sha256").and_then(Value::as_str).unwrap_or("");
+                        match file_info.get("data/lock.json") {
+                            Some((_, got)) if got == want => {}
+                            Some((_, got)) => push_div(&mut bundle, "bundle", "NF-LOCK-013", "data/lock.json", format!("lock.json 字节摘要与 manifest.lock_ref.sha256 不符（被改/被换）：expected {want} actual {got}"), "恢复原 lock.json；不接受被修改的锁", Some(json!(want)), Some(json!(got))),
+                            None => push_div(&mut bundle, "bundle", "NF-LOCK-010", "data/lock.json", "manifest.lock_ref 指向的 data/lock.json 不存在", "从原 run 重新导出", Some(json!(want)), None),
+                        }
+                    }
+                    None => push_div(&mut bundle, "bundle", "NF-LOCK-009", "$.lock_ref", "manifest.lock_digest 非空但缺 lock_ref", "重新导出；锁摘要必须可由包内 lock.json 字节复算", None, None),
+                }
+            }
+            None => {
+                if run_json.as_ref().and_then(|r| r.get("lock_digest")).and_then(Value::as_str).is_some() {
+                    push_div(&mut bundle, "bundle", "NF-LOCK-009", "$.lock_digest", "run.json 记录了 lock_digest，但 manifest.lock_digest 为空（不允许丢掉锁引用冒充旧包）", "重新导出；若为旧 run 无锁，run.json 也不应有 lock_digest", None, run_json.as_ref().and_then(|r| r.get("lock_digest")).cloned());
+                }
+                if m.get("lock_ref").map(|v| !v.is_null()).unwrap_or(false) {
+                    push_div(&mut bundle, "bundle", "NF-LOCK-009", "$.lock_ref", "manifest.lock_digest 为空但 lock_ref 非空", "重新导出", None, None);
+                }
+            }
+        }
         // run/run.json 必须与 outputs/run.json 字节一致；plan.json 同理
         for (a, b) in [("data/run/run.json", "data/outputs/run.json"), ("data/plan.json", "data/outputs/plan.json")] {
             match (file_info.get(a), file_info.get(b)) {

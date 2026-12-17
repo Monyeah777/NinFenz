@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-data-stale-preflight.schema.json",
+  "title": "nf-data-stale-preflight/1 — V6-24 交付前预检：stale/unknown 可见并计入 blockers；can_deliver 仅在全 fresh 且无 unknown 时为 true",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "can_deliver",
+    "state",
+    "summary",
+    "report_digest",
+    "blockers",
+    "warnings",
+    "report"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-data-stale-preflight/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "can_deliver": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "fresh",
+        "stale",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stale",
+        "fresh",
+        "unknown",
+        "stale_outputs"
+      ],
+      "properties": {
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_outputs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "id",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "data_stale",
+              "data_stale_unknown"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report": {
+      "type": "object"
+    }
+  }
+}

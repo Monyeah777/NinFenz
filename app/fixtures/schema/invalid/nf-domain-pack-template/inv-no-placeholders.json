@@ -1,0 +1,43 @@
+{
+  "created": "2026-12-17",
+  "description": "参数化域包脚手架：生成 protocol.yaml、带 machine_contract 的模块、九层 Pipeline、域口径资产与 provenance、样例 JSON 与 README。",
+  "digest": "ec85c75f89f10ebde53f48b1c29cdcf4c0b97a071c378a00f170ad060129eb11",
+  "files": [
+    {
+      "description": "01 §6.1 protocol.yaml（schema v2；L1 声明；module_id_range/modules/mount_layers 与生成文件一致）",
+      "kind": "protocol",
+      "path_pattern": "protocol.yaml"
+    },
+    {
+      "description": "带 machine_contract 的模块文档（P40 口径登记 / P60 域报告汇总 / 扩展模块）",
+      "kind": "module",
+      "path_pattern": "modules/<stem>M{NN}_<title>.md"
+    },
+    {
+      "description": "九层 Pipeline 声明（P00–P80 层位，本域模块挂 P40/P60）",
+      "kind": "pipeline",
+      "path_pattern": "pipelines/<Pxxx>_装配流.md"
+    },
+    {
+      "description": "域口径资产与 provenance 台账（key/module/file/added）",
+      "kind": "asset",
+      "path_pattern": "assets/<KEY>.md + assets/provenance.json"
+    },
+    {
+      "description": "nf-domain-pack-sample/1 样例（inputs/outputs/events/provenance 明确）",
+      "kind": "sample",
+      "path_pattern": "samples/sample_{NN}.json"
+    },
+    {
+      "description": "人读速览（含包名、管线 id、资产数，check14 双源一致）",
+      "kind": "readme",
+      "path_pattern": "README.md"
+    }
+  ],
+  "id": "domain-pack-basic",
+  "renderer": "domain-pack-basic/1",
+  "schema": "nf-domain-pack-template/1",
+  "source": "builtin",
+  "title": "内置域包基础模板",
+  "version": "1.0.0"
+}

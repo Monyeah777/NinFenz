@@ -155,6 +155,18 @@
         "run_dir": {
           "type": "string",
           "minLength": 1
+        },
+        "lock_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ],
+          "description": "V6-16 可选：该 run 的 lock_digest（旧 run 为 null/缺省，不冒充）。"
         }
       }
     },
@@ -400,6 +412,48 @@
           }
         }
       ]
+    },
+    "lock_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ],
+      "description": "V6-16 可选：运行锁 nf-run-lock/1 的 lock_digest；与 run.json.lock_digest、lock.json 复算值一致。"
+    },
+    "lock_ref": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "const": "lock.json"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ],
+      "description": "V6-16 可选：包内 data/lock.json 的字节摘要与 lock_digest。"
     }
   },
   "$defs": {

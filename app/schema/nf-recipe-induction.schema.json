@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-induction.schema.json",
+  "title": "样例→做法反推草案（nf-recipe-induction/1）",
+  "description": "V6-12：任意样张（Markdown 或 nf-sdir/1）→ Pandoc-like 块 AST → 带证据的 structure/slot/constraint/term 候选（proposed|accepted|edited|rejected）→ 用户确认后才生成新 spec/template/recipe；样例文字只进 examples/evidence；空输入同形须经 shape_check。与 V6-11 有 lineage 的回槽不同，本对象不承诺回放原 artifact digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "title",
+    "samples",
+    "candidates",
+    "draft",
+    "shape_check",
+    "derived_from",
+    "induction_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-induction/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rind_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "verified",
+        "applied",
+        "rejected",
+        "stale"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "computed",
+        "spec_digest",
+        "template_digest",
+        "recipe_digest",
+        "graph_digest",
+        "template_sha256",
+        "target"
+      ],
+      "properties": {
+        "computed": {
+          "type": "boolean"
+        },
+        "spec_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "recipe_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "graph_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "template_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/target"
+            }
+          ]
+        }
+      }
+    },
+    "shape_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checked",
+        "shape_rule",
+        "expected_shape",
+        "sample_shapes",
+        "generated_shape",
+        "same_shape",
+        "same_text",
+        "skeleton_markdown",
+        "skeleton_ast",
+        "placeholder_inputs",
+        "instance_checks"
+      ],
+      "properties": {
+        "checked": {
+          "type": "boolean"
+        },
+        "shape_rule": {
+          "const": "nf-shape/1"
+        },
+        "expected_shape": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sample_shapes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sid",
+              "shape_digest"
+            ],
+            "properties": {
+              "sid": {
+                "type": "string",
+                "pattern": "^S[0-9]{1,3}$"
+              },
+              "shape_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "generated_shape": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "same_shape": {
+          "type": "boolean"
+        },
+        "same_text": {
+          "const": false
+        },
+        "skeleton_markdown": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skeleton_ast": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "placeholder_inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "instance_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sid",
+              "shape_digest",
+              "same_shape"
+            ],
+            "properties": {
+              "sid": {
+                "type": "string",
+                "pattern": "^S[0-9]{1,3}$"
+              },
+              "shape_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "same_shape": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "derived_from": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sid",
+          "name",
+          "format",
+          "source_digest",
+          "ast_digest"
+        ],
+        "properties": {
+          "sid": {
+            "type": "string",
+            "pattern": "^S[0-9]{1,3}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "markdown",
+              "sdir"
+            ]
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "ast_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "induction_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sid",
+        "name",
+        "format",
+        "source_digest",
+        "ast_digest",
+        "block_count",
+        "ast"
+      ],
+      "properties": {
+        "sid": {
+          "type": "string",
+          "pattern": "^S[0-9]{1,3}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "markdown",
+            "sdir"
+          ]
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ast_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "block_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ast": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object"
+          }
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sid",
+        "path"
+      ],
+      "properties": {
+        "sid": {
+          "type": "string",
+          "pattern": "^S[0-9]{1,3}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^blocks/[0-9]+$"
+        },
+        "quote": {
+          "type": "string"
+        }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from": {},
+        "to": {}
+      }
+    },
+    "structure_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node",
+        "at"
+      ],
+      "properties": {
+        "node": {
+          "enum": [
+            "Header",
+            "Para",
+            "BulletList",
+            "OrderedList",
+            "Table",
+            "CodeBlock",
+            "BlockQuote",
+            "Image",
+            "Note",
+            "Div"
+          ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label_support": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cols": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "slot_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "name",
+        "kind",
+        "required",
+        "examples",
+        "at"
+      ],
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "pattern": "^SLT-[0-9]{2,5}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "list",
+            "table",
+            "code",
+            "json"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "constraint_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "op",
+        "why"
+      ],
+      "properties": {
+        "on": {
+          "type": "string",
+          "pattern": "^SLT-[0-9]{2,5}$"
+        },
+        "op": {
+          "enum": [
+            "non_empty",
+            "max_chars",
+            "min_chars",
+            "max_tokens",
+            "pattern",
+            "starts_with",
+            "ends_with"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "term_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "variants",
+        "count",
+        "why"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spec_id",
+        "template_id",
+        "recipe_id",
+        "graph_id"
+      ],
+      "properties": {
+        "spec_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "graph_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cid",
+        "kind",
+        "status",
+        "support",
+        "coverage",
+        "evidence",
+        "proposal"
+      ],
+      "properties": {
+        "cid": {
+          "type": "string",
+          "pattern": "^c-(struct|slot|const|term)-[0-9]{2,5}$"
+        },
+        "kind": {
+          "enum": [
+            "structure",
+            "slot",
+            "constraint",
+            "term"
+          ]
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "edited",
+            "rejected"
+          ]
+        },
+        "support": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {
+          "type": "string",
+          "pattern": "^[0-9]+/[0-9]+$"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "proposal": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/structure_proposal"
+            },
+            {
+              "$ref": "#/$defs/slot_proposal"
+            },
+            {
+              "$ref": "#/$defs/constraint_proposal"
+            },
+            {
+              "$ref": "#/$defs/term_proposal"
+            }
+          ]
+        },
+        "original_proposal": {
+          "type": "object"
+        },
+        "diff": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diff"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

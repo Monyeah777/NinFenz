@@ -1,0 +1,19 @@
+{
+  "schema": "nf-point-view/1",
+  "id": "ptv_0123456789abcdef",
+  "form": "longform",
+  "point_id": "pt_0123456789abcdef",
+  "point_version": 2,
+  "point_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "view_template": {
+    "slot": "body",
+    "wraps": "rewrite"
+  },
+  "bind": {
+    "doc": "guide-main",
+    "path": "body/0"
+  },
+  "render_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+  "created_at": "2026-12-17T02:01:00Z",
+  "rendered_at": "2026-12-17T02:01:00Z"
+}

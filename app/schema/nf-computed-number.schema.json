@@ -1,0 +1,1105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number.schema.json",
+  "title": "nf-computed-number/1 — 可复算数字节点：受限 formula AST + dataset/contract 引用 + canonical result/digests",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "slot",
+    "dataset_id",
+    "dataset_digest",
+    "contract_digest",
+    "schema_digest",
+    "formula",
+    "formula_text",
+    "precision",
+    "unit",
+    "recomputable",
+    "result",
+    "dependencies",
+    "formula_digest",
+    "value_digest",
+    "computed_digest",
+    "trace_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^num_[a-z0-9]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_id": {
+      "type": "string",
+      "pattern": "^ds_[a-z0-9]{16}$"
+    },
+    "dataset_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contract_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "schema_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rows_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "formula": {
+      "$ref": "#/$defs/formula"
+    },
+    "formula_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "precision": {
+      "$ref": "#/$defs/precision_full"
+    },
+    "unit": {
+      "enum": [
+        "number",
+        "count",
+        "percent",
+        "ratio"
+      ]
+    },
+    "recomputable": {
+      "const": true
+    },
+    "result": {
+      "$ref": "#/$defs/result"
+    },
+    "dependencies": {
+      "$ref": "#/$defs/dependencies"
+    },
+    "formula_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "value_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "computed_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/history_item"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "precision_full": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimals",
+        "scale",
+        "rounding",
+        "grouping"
+      ],
+      "properties": {
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "scale": {
+          "enum": [
+            "decimal",
+            "percent"
+          ]
+        },
+        "rounding": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        },
+        "grouping": {
+          "type": "boolean"
+        }
+      }
+    },
+    "formula": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/formula_sum"
+        },
+        {
+          "$ref": "#/$defs/formula_count"
+        },
+        {
+          "$ref": "#/$defs/formula_avg"
+        },
+        {
+          "$ref": "#/$defs/formula_min"
+        },
+        {
+          "$ref": "#/$defs/formula_max"
+        },
+        {
+          "$ref": "#/$defs/formula_ratio"
+        },
+        {
+          "$ref": "#/$defs/formula_percent"
+        },
+        {
+          "$ref": "#/$defs/formula_round"
+        },
+        {
+          "$ref": "#/$defs/formula_growth"
+        },
+        {
+          "$ref": "#/$defs/formula_yoy"
+        }
+      ]
+    },
+    "formula_one": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/formula_sum"
+        },
+        {
+          "$ref": "#/$defs/formula_count"
+        },
+        {
+          "$ref": "#/$defs/formula_avg"
+        },
+        {
+          "$ref": "#/$defs/formula_min"
+        },
+        {
+          "$ref": "#/$defs/formula_max"
+        },
+        {
+          "$ref": "#/$defs/formula_ratio"
+        },
+        {
+          "$ref": "#/$defs/formula_percent"
+        },
+        {
+          "$ref": "#/$defs/formula_round"
+        },
+        {
+          "$ref": "#/$defs/formula_growth"
+        },
+        {
+          "$ref": "#/$defs/formula_yoy"
+        }
+      ]
+    },
+    "formula_sum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "sum"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "count"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_avg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "avg"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_min": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "min"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_max": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "max"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_ratio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "numerator",
+        "denominator",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "ratio"
+        },
+        "numerator": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "denominator": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "percent"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value",
+        "decimals",
+        "mode",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "round"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "mode": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_growth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value",
+        "previous",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "growth"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "previous": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "formula_yoy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "metric",
+        "time_column",
+        "grain",
+        "offset",
+        "precision"
+      ],
+      "properties": {
+        "op": {
+          "const": "yoy"
+        },
+        "metric": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "time_column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grain": {
+          "enum": [
+            "month",
+            "quarter",
+            "year"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "require_unique_period": {
+          "type": "boolean"
+        },
+        "precision": {
+          "$ref": "#/$defs/precision_full"
+        }
+      }
+    },
+    "expr_one": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/expr_sum"
+        },
+        {
+          "$ref": "#/$defs/expr_count"
+        },
+        {
+          "$ref": "#/$defs/expr_avg"
+        },
+        {
+          "$ref": "#/$defs/expr_min"
+        },
+        {
+          "$ref": "#/$defs/expr_max"
+        },
+        {
+          "$ref": "#/$defs/expr_ratio"
+        },
+        {
+          "$ref": "#/$defs/expr_percent"
+        },
+        {
+          "$ref": "#/$defs/expr_round"
+        },
+        {
+          "$ref": "#/$defs/expr_growth"
+        },
+        {
+          "$ref": "#/$defs/expr_yoy"
+        }
+      ]
+    },
+    "expr_sum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column"
+      ],
+      "properties": {
+        "op": {
+          "const": "sum"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "expr_count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "const": "count"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "expr_avg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column"
+      ],
+      "properties": {
+        "op": {
+          "const": "avg"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "expr_min": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column"
+      ],
+      "properties": {
+        "op": {
+          "const": "min"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "expr_max": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "column"
+      ],
+      "properties": {
+        "op": {
+          "const": "max"
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "expr_ratio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "op": {
+          "const": "ratio"
+        },
+        "numerator": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "denominator": {
+          "$ref": "#/$defs/expr_one"
+        }
+      }
+    },
+    "expr_percent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value"
+      ],
+      "properties": {
+        "op": {
+          "const": "percent"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        }
+      }
+    },
+    "expr_round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value",
+        "decimals",
+        "mode"
+      ],
+      "properties": {
+        "op": {
+          "const": "round"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "mode": {
+          "enum": [
+            "half_up",
+            "half_even",
+            "half_down",
+            "truncate"
+          ]
+        }
+      }
+    },
+    "expr_growth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value",
+        "previous"
+      ],
+      "properties": {
+        "op": {
+          "const": "growth"
+        },
+        "value": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "previous": {
+          "$ref": "#/$defs/expr_one"
+        }
+      }
+    },
+    "expr_yoy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "metric",
+        "time_column",
+        "grain",
+        "offset"
+      ],
+      "properties": {
+        "op": {
+          "const": "yoy"
+        },
+        "metric": {
+          "$ref": "#/$defs/expr_one"
+        },
+        "time_column": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grain": {
+          "enum": [
+            "month",
+            "quarter",
+            "year"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "where": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "require_unique_period": {
+          "type": "boolean"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "display"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "display": {
+          "type": "string",
+          "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "history_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "computed_digest",
+        "value_digest",
+        "dataset_id",
+        "dataset_digest",
+        "value",
+        "display",
+        "trace_digest"
+      ],
+      "properties": {
+        "computed_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9]{16}$"
+        },
+        "dataset_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "display": {
+          "type": "string",
+          "pattern": "^-?[0-9][0-9,]*(\\.[0-9]+)?%?$",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "trace_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "columns",
+        "where",
+        "rows_scanned",
+        "rows_used",
+        "null_rows",
+        "aggregates",
+        "filters",
+        "time"
+      ],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "where": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "null_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aggregates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "op",
+              "column",
+              "where",
+              "rows_matched",
+              "rows_used",
+              "null_rows"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "op": {
+                "enum": [
+                  "sum",
+                  "count",
+                  "avg",
+                  "min",
+                  "max"
+                ]
+              },
+              "column": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "where": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rows_matched": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rows_used": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "null_rows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "period": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "where"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "where": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "time": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

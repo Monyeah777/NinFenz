@@ -1,0 +1,28 @@
+{
+  "schema": "nf-reference-location/1",
+  "ok": true,
+  "locator": "path:recipes/rcp-a.json#/refs/modules/0",
+  "source_kind": "recipe",
+  "source_id": "rcp-a",
+  "source_revision": null,
+  "file": "recipes/rcp-a.json",
+  "json_pointer": "/refs/modules/0",
+  "path": null,
+  "value": {
+    "id": "mod-x"
+  },
+  "value_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+  "address": null,
+  "address_kind": "magic",
+  "jump": {
+    "kind": "recipe",
+    "id": "rcp-a",
+    "revision": null,
+    "file": "recipes/rcp-a.json",
+    "json_pointer": "/refs/modules/0",
+    "address": null,
+    "locator": "path:recipes/rcp-a.json#/refs/modules/0",
+    "address_kind": "path_fallback"
+  },
+  "issues": []
+}

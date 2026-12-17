@@ -1,0 +1,31 @@
+{
+  "defaulted": [
+    "verified"
+  ],
+  "deferred_refs": [],
+  "fields": {
+    "confidence": 0,
+    "source": "nf://asset/asset_a",
+    "status": "accepted",
+    "title": "A finding",
+    "verified": false
+  },
+  "instance_digest": "36f203de2152a1eb7a6c83810c1cbe3b815bee0f0633a97be33e0555dd97693d",
+  "instance_id": "obj_finding_001",
+  "issues": [
+    {
+      "code": "BAD",
+      "path": "$.x",
+      "field": "x",
+      "message": "m",
+      "fix": "f"
+    }
+  ],
+  "refs_checked": true,
+  "schema": "nf-object-check/1",
+  "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "type_id": "research_finding",
+  "type_version": "1.0.0",
+  "valid": true
+}

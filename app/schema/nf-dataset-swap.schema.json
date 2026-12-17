@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-dataset-swap.schema.json",
+  "title": "nf-dataset-swap/1 — 同 schema 换数据预览/应用（异 schema 拒绝并定位到列）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "can_swap",
+    "applied",
+    "slot",
+    "old",
+    "new",
+    "contract_same",
+    "bindings",
+    "issues",
+    "warnings",
+    "swap_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-dataset-swap/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "can_swap": {
+      "type": "boolean"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "old": {
+      "$ref": "#/$defs/ref"
+    },
+    "new": {
+      "$ref": "#/$defs/ref"
+    },
+    "contract_same": {
+      "type": "boolean"
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "binding_digest",
+          "target",
+          "valid",
+          "issues"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "binding_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/issue"
+            }
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "swap_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "record_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "computed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "description": "V6-23：按槽位 computed-number 节点用本数据集重算的结果（每个 {id,name,ok,result,value_digest,formula_digest,computed_digest,dataset_digest,trace_digest,error}; 有节点时计入 output_digest.computed）"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix",
+        "severity"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-(DS|CALC)-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "row": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_digest",
+        "schema_digest",
+        "rows_digest",
+        "row_count"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "dataset_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rows_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

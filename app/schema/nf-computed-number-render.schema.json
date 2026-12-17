@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-computed-number-render.schema.json",
+  "title": "nf-computed-number-render/1 — 同一 computed-number AST 渲染 md/html/docx 的清单（同节点同显示串 + value_digest/display）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "title",
+    "formats",
+    "out_dir",
+    "files",
+    "computed",
+    "ast_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-computed-number-render/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "title": {
+      "type": "string"
+    },
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "md",
+          "html",
+          "docx"
+        ]
+      }
+    },
+    "out_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "name",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "format": {
+            "enum": [
+              "md",
+              "html",
+              "docx"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "computed": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "value",
+          "display",
+          "value_digest",
+          "formula_digest",
+          "computed_digest",
+          "dataset_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^num_[a-z0-9]{16}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "formula_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "computed_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "dataset_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "ast_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_path": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "markdown": {
+      "type": "string",
+      "description": "V6-24：渲染模板原文（stale recompute 只重渲染受影响输出）；旧 manifest 可无此字段"
+    }
+  }
+}

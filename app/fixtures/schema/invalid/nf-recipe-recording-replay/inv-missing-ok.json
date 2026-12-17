@@ -1,0 +1,74 @@
+{
+  "base_digest": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+  "expected_final_digest": "ae39a3b45b445035c08678c6180a02603e78c8cd4cd79d79be09c5314e565199",
+  "failure": null,
+  "final_digest": "ae39a3b45b445035c08678c6180a02603e78c8cd4cd79d79be09c5314e565199",
+  "fresh_root": true,
+  "recording_id": "rec_86f96062e851267d",
+  "replay_digest": "0bd852ba99ec0968cb2ea0b40f6869c449d33efc2785277e7c4c923b6ef3c34a",
+  "schema": "nf-recipe-recording-replay/1",
+  "steps": [
+    {
+      "action": "slot.set",
+      "actual_after": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "actual_before": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+      "expected_after": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "expected_before": "7daf6a81400b731fddfc62c4beab319a4825d3bd6868cbcfef61682a5391dba4",
+      "id": "rst_001",
+      "match": true,
+      "seq": 1,
+      "status": "match"
+    },
+    {
+      "action": "param.set",
+      "actual_after": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "actual_before": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "expected_after": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "expected_before": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "id": "rst_002",
+      "match": true,
+      "seq": 2,
+      "status": "match"
+    },
+    {
+      "action": "param.set",
+      "actual_after": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "actual_before": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "expected_after": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "expected_before": "fcbee1136ee91900b15e197e6504d93690ab29556f7c606dc3358d672237e95e",
+      "id": "rst_003",
+      "match": true,
+      "seq": 3,
+      "status": "match"
+    },
+    {
+      "action": "assemble",
+      "actual_after": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "actual_before": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "expected_after": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "expected_before": "51d4470302799dbc7761222255fb12d8fb62c49221ba53e2c9e1704cda77feed",
+      "id": "rst_004",
+      "match": true,
+      "seq": 4,
+      "status": "match"
+    },
+    {
+      "action": "export",
+      "actual_after": "ae39a3b45b445035c08678c6180a02603e78c8cd4cd79d79be09c5314e565199",
+      "actual_before": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "expected_after": "ae39a3b45b445035c08678c6180a02603e78c8cd4cd79d79be09c5314e565199",
+      "expected_before": "c7d2ffd3ecd9f63ee7c0db4cb372592f3983f5b201da91c59b4a3bfb8a9e034c",
+      "id": "rst_005",
+      "match": true,
+      "seq": 5,
+      "status": "match"
+    }
+  ],
+  "summary": {
+    "kept": 5,
+    "matched": 5,
+    "mismatched": 0,
+    "removed": 0,
+    "total": 5
+  }
+}

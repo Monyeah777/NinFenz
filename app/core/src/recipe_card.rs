@@ -481,6 +481,18 @@ pub fn recipe_card(req: &Value) -> OpOutcome {
         "runnable": runnable,
         "as_of": as_of,
     });
+    // V6-16：运行锁摘要（显式 lock_digest 优先，其次最近一次 run 的 lock_digest）；仅在有值时写入，
+    // 旧卡/无运行输入保持原卡输出与 card_digest 不变（加法兼容）。
+    let lock_dg = req.get("lock_digest").and_then(Value::as_str)
+        .filter(|s| *s != "")
+        .or_else(|| recent.last().and_then(|r| r.get("lock_digest")).and_then(Value::as_str).filter(|s| *s != ""));
+    if let Some(ld) = lock_dg {
+        body["lock_digest"] = json!(ld);
+    }
+    // V6-13：来源派生链原样透传（reflow / sample-induction / recipe-recording），参与 card_digest。
+    if let Some(df) = recipe.get("derived_from").filter(|v| v.is_object()) {
+        body["derived_from"] = df.clone();
+    }
     let card_digest = sha(&body);
     body["card_digest"] = json!(card_digest);
     body["card_id"] = json!(format!("rcpt_{}", &card_digest[..16]));

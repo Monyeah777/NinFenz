@@ -1,0 +1,20 @@
+{
+  "defaulted": [
+    "confidence",
+    "status",
+    "verified"
+  ],
+  "fields": {
+    "confidence": 0,
+    "source": "nf://asset/asset_a",
+    "status": "draft",
+    "title": "A finding",
+    "verified": false
+  },
+  "id": "obj_finding_001",
+  "instance_digest": "00e86f80ebaf09f74dea04330996f1a4cc61611fc05892c916d4c384f5ddf204",
+  "schema": "nf-object-instance/1",
+  "type": "research_finding",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "type_version": "1.0.0"
+}

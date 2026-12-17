@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-run-lock.schema.json",
+  "title": "NF 运行锁（nf-run-lock/1）",
+  "description": "V6-16：一次运行（或准备运行）见过的 packs/modules/assets/protocols 精确 id/version/digest 与能力注册表快照。lock_digest = sha256(canonical(本对象去掉 lock_digest 与 created_at 后、经规范化排序的视图))；时间/来源路径/显示标签不进 digest。旧锁不被升级重解析；换锁只走显式 run-lock-change。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "lock_digest",
+    "packages",
+    "capabilities",
+    "tool",
+    "sources"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-lock/1"
+    },
+    "lock_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "order_ref": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "order_id",
+            "revision",
+            "canonical_digest"
+          ],
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "canonical_digest": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "version",
+          "digest"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pack",
+              "module",
+              "asset",
+              "protocol"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "tree": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry_digest",
+        "used"
+      ],
+      "properties": {
+        "registry_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "used": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "contract_digest"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contract_digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nf_app_core",
+        "schema_set_digest"
+      ],
+      "properties": {
+        "nf_app_core": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema_set_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "pack_set_lock": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "root",
+            "packs",
+            "set_digest"
+          ],
+          "properties": {
+            "schema": {
+              "const": "nf-pack-set-lock/1"
+            },
+            "root": {
+              "type": "string",
+              "minLength": 1
+            },
+            "packs": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "version",
+                  "tree"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,63}$"
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+                  },
+                  "tree": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              }
+            },
+            "set_digest": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      ]
+    },
+    "unpinned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "version",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pack",
+              "module",
+              "asset",
+              "protocol"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "slot",
+          "dataset_digest",
+          "schema_digest",
+          "rows_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ds_[a-z0-9]{16}$"
+          },
+          "slot": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "dataset_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "schema_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "rows_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "contract_digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "contract_id": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "pack",
+            "module",
+            "asset",
+            "protocol"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "tree": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "pack_set_lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "root",
+        "packs",
+        "set_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-pack-set-lock/1"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "packs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version",
+              "tree"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{1,63}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "tree": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "set_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

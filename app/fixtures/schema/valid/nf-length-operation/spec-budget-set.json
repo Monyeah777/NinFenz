@@ -1,0 +1,18 @@
+{
+  "action": "spec-budget-set",
+  "after_digest": "36bf9475c25217de65e1a7085cf06a516fc10452de6d8b229032a537368de28d",
+  "already": false,
+  "at": "2026-12-17T02:00:00+08:00",
+  "before_digest": "3ff7ecf2911f7f13402fe82cde51b98e73e3275bd678572891fe8e6d7c7ae9a7",
+  "budget_digest": "437d0de7ec0b0427b4840019a0f915aac8bc542169bfc70abb9e89de567e03ea",
+  "budget_id": "lb_437d0de7ec0b0427",
+  "by": "tester",
+  "changed_slots": [
+    "SLT-01"
+  ],
+  "id": "lbo_b622fa30db37eb35",
+  "ok": true,
+  "path": "templates/demo/spec.json",
+  "schema": "nf-length-operation/1",
+  "template_path": "templates/demo/template.json"
+}

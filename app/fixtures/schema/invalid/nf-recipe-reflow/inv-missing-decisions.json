@@ -1,0 +1,129 @@
+{
+  "schema": "nf-recipe-reflow/1",
+  "id": "rfl_0123456789abcdef",
+  "state": "verified",
+  "source": {
+    "order_ref": {
+      "order_id": "po_demo-0001",
+      "revision": 1,
+      "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "run_ref": {
+      "run_id": "0123456789abcdef",
+      "revision": 1,
+      "run_dir": "runs/po_demo-0001/r1-01"
+    },
+    "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "artifact_kind": "nf-sdir",
+    "artifact_name": "result.md",
+    "document_id": "doc-0123456789ab",
+    "provenance_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "compare_rule": "exact_bytes",
+    "blocks": [
+      {
+        "block_id": "b0001",
+        "block_type": "heading",
+        "block_hash": "111111111111111111111111111111111111111111111111111111111111abcd",
+        "text": "开场",
+        "text_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "anchor": {
+          "start": 0,
+          "end": 2
+        }
+      },
+      {
+        "block_id": "b0002",
+        "block_type": "paragraph",
+        "block_hash": "111111111111111111111111111111111111111111111111111111111111abcd",
+        "text": "法师",
+        "text_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+        "anchor": {
+          "start": 4,
+          "end": 6
+        }
+      },
+      {
+        "block_id": "b0003",
+        "block_type": "paragraph",
+        "block_hash": "111111111111111111111111111111111111111111111111111111111111abcd",
+        "text": "品牌口号：以证据说话。",
+        "text_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+        "anchor": {
+          "start": 8,
+          "end": 20
+        }
+      },
+      {
+        "block_id": "b0004",
+        "block_type": "paragraph",
+        "block_hash": "111111111111111111111111111111111111111111111111111111111111abcd",
+        "text": "正文不得为空。",
+        "text_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+        "anchor": {
+          "start": 22,
+          "end": 29
+        }
+      },
+      {
+        "block_id": "b0005",
+        "block_type": "paragraph",
+        "block_hash": "111111111111111111111111111111111111111111111111111111111111abcd",
+        "text": "仅此稿的页脚",
+        "text_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+        "anchor": {
+          "start": 31,
+          "end": 38
+        }
+      }
+    ]
+  },
+  "target": {
+    "recipe": {
+      "id": "rcp-rfl-0123456789ab",
+      "version": "0.1.0"
+    },
+    "template": {
+      "id": "tpl-rfl-0123456789ab",
+      "version": "0.1.0"
+    },
+    "spec": {
+      "id": "rfl-spec-0123456789ab",
+      "version": "0.1.0"
+    },
+    "graph": {
+      "id": "rfl-graph-0123456789ab",
+      "version": "0.1.0"
+    },
+    "asset_refs": [
+      "a_rfl-0123456789ab"
+    ],
+    "rule_refs": [
+      "A-01"
+    ]
+  },
+  "replay": {
+    "compare_rule": "exact_bytes",
+    "expected_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "actual_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "matched": true,
+    "inputs": {
+      "SLT-01": "开场"
+    },
+    "replay_ref": "replay_0123456789abcdef"
+  },
+  "derived_from": {
+    "artifact_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "order_ref": {
+      "order_id": "po_demo-0001",
+      "revision": 1,
+      "canonical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "run_ref": {
+      "run_id": "0123456789abcdef",
+      "revision": 1,
+      "run_dir": "runs/po_demo-0001/r1-01"
+    },
+    "provenance_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "reflow_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-length-check.schema.json",
+  "title": "NF 长度检查结果（nf-length-check/1）",
+  "description": "V6-25 只读长度检查：对真实槽位内容按固定口径计数（chars=Unicode scalar+LF 归一；words=Unicode 空白分词；tokens=ascii_runs_cjk_v1 估算）。state=na 表示无预算（不冒充通过）。check_digest = sha256(canonical({schema:'nf-length-check-digest/1', target:{content_digest}, budget_digest, units, applicable, items, issues, summary, state, version}))；id = lc_ + check_digest[:16]。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "state",
+    "applicable",
+    "target",
+    "budget_id",
+    "budget_digest",
+    "units",
+    "items",
+    "summary",
+    "issues",
+    "check_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-check/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^lc_[0-9a-f]{16}$"
+    },
+    "version": {
+      "const": "length-rules-2026-12-17"
+    },
+    "state": {
+      "enum": [
+        "ok",
+        "violations",
+        "unknown",
+        "na"
+      ]
+    },
+    "applicable": {
+      "type": "boolean"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "content_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "contents",
+            "spec",
+            "budget",
+            "template",
+            "recipe",
+            "draft",
+            "order"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "budget_id": {
+      "type": "string",
+      "pattern": "^lb_[0-9a-f]{16}$"
+    },
+    "budget_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "chars",
+        "words",
+        "tokens"
+      ],
+      "properties": {
+        "primary": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        },
+        "chars": {
+          "const": "unicode_scalar_lf"
+        },
+        "words": {
+          "const": "whitespace_tokens"
+        },
+        "tokens": {
+          "const": "ascii_runs_cjk_v1"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "check_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "slot_id",
+        "section_id",
+        "name",
+        "path",
+        "unit",
+        "used",
+        "min",
+        "max",
+        "remaining",
+        "over_by",
+        "under_by",
+        "status",
+        "fix"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "section",
+            "total"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "section_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "name": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        },
+        "used": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "remaining": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "over_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "under_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "over",
+            "under",
+            "unknown"
+          ]
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "kind",
+        "id",
+        "slot_id",
+        "section_id",
+        "path",
+        "unit",
+        "used",
+        "min",
+        "max",
+        "over_by",
+        "under_by",
+        "status",
+        "message",
+        "fix",
+        "severity"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-LEN-[0-9]{3}$"
+        },
+        "kind": {
+          "enum": [
+            "slot",
+            "section",
+            "total"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "section_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "enum": [
+            "chars",
+            "words",
+            "tokens"
+          ]
+        },
+        "used": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "min": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ]
+        },
+        "max": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1
+            }
+          ]
+        },
+        "over_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "under_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "over",
+            "under",
+            "unknown"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ok",
+        "over",
+        "under",
+        "unknown",
+        "total",
+        "violations",
+        "applicable"
+      ],
+      "properties": {
+        "ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "under": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "applicable": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

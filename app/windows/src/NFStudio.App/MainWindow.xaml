@@ -40,6 +40,16 @@
             <Button x:Name="BatchNav" Content="Batch" HorizontalAlignment="Stretch" Click="OnBatch" />
             <Button x:Name="RecipesNav" Content="Recipes" HorizontalAlignment="Stretch" Click="OnRecipes" />
             <Button x:Name="PacksNav" Content="Packs" HorizontalAlignment="Stretch" Click="OnPacks" />
+            <Button x:Name="ComboNav" Content="组合工作台" HorizontalAlignment="Stretch" Click="OnCombo" AutomationProperties.Name="打开组合工作台（跨域自由组合）" />
+            <Button x:Name="DomainPackNav" Content="域包向导" HorizontalAlignment="Stretch" Click="OnDomainPack" AutomationProperties.Name="打开域包制作向导（参数化模板草案 校验 本地安装 复制现有包）" />
+        <Button x:Name="RefsNav" Content="谁在用" HorizontalAlignment="Stretch" Click="OnRefs" AutomationProperties.Name="打开引用影响面（谁在用）：查任一做法资产被哪些对象引用并可跳转" />
+            <Button x:Name="PackagesNav" Content="离线包源" HorizontalAlignment="Stretch" Click="OnPackages" AutomationProperties.Name="打开离线包源：本地文件夹 zip 已装区的看包 验签 安装 升级 卸载（全程离线）" />
+            <Button x:Name="ModelerNav" Content="对象类型建模器" HorizontalAlignment="Stretch" Click="OnModeler" AutomationProperties.Name="打开对象类型可视化建模器：字段建模 自动表单 校验 保存 搜索 导出（V6-21）" />
+            <Button x:Name="DatasetNav" Content="数据槽位" HorizontalAlignment="Stretch" Click="OnDataset" AutomationProperties.Name="打开数据槽位工作台：数据集导入 列契约 绑定 校验 换数据 重装配 清单 digest（V6-22）" />
+            <Button x:Name="NumberNav" Content="可复算数字" HorizontalAlignment="Stretch" Click="OnNumber" AutomationProperties.Name="打开可复算数字：受限公式 AST 求值 recomputable 标记 回溯 三格式一致（V6-23）" />
+            <Button x:Name="StaleNav" Content="数据陈旧标记" HorizontalAlignment="Stretch" Click="OnStale" AutomationProperties.Name="打开数据陈旧标记：旧稿可看但标 stale 预检阻断 一键只重算受影响项（V6-24）" />
+<Button x:Name="PointNav" Content="要点单元" HorizontalAlignment="Stretch" Click="OnPoint" AutomationProperties.Name="打开要点单元：一个要点一份真相 三形态只引用同一点 改一次同步 来源可追 被谁引用可看（V6-26）" />
+            <Button x:Name="LengthNav" Content="长度预算" HorizontalAlignment="Stretch" Click="OnLength" AutomationProperties.Name="打开长度预算槽位：模板可配 min max 实时用量 超限定位到槽位与差多少 预检拦截（V6-25）" />
             <Button x:Name="WorkbenchNav" Content="工作台" HorizontalAlignment="Stretch" Click="OnWorkbench" />
             <Button x:Name="IADENav" Content="IADE" HorizontalAlignment="Stretch" Click="OnIade" />
             <Button x:Name="ValidateNav" Content="Validate" HorizontalAlignment="Stretch" Click="OnValidate" />

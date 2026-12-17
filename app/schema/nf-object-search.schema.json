@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-object-search.schema.json",
+  "title": "对象实例搜索（nf-object-search/1）",
+  "description": "V6-21：统一搜索：按实例的 type 元数据 + fields 文本/字段名/字段值 子串匹配（大小写不敏感），可按 type_id 与 field 过滤；返回 type/id/path。新类型无需改代码即可被搜到。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "query",
+    "type_id",
+    "field",
+    "count",
+    "total",
+    "hits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-object-search/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "field": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "id",
+          "path",
+          "score",
+          "matched_fields",
+          "snippet",
+          "type_known"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "matched_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "type_known": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

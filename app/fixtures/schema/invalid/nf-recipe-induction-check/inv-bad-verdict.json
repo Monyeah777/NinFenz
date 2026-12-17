@@ -1,0 +1,102 @@
+{
+  "derived": {
+    "graph_digest": "560c276e130baadb0bdc74c5dc04d1e39b0eabe7049f3e970c133b69d5ccea48",
+    "recipe_digest": "8c2ca13c236a8a7178719f07628807eed4f4d669e8b19e0fbb1ab9c04fabd9ad",
+    "spec_digest": "aa700f4301cc040a47ea1f6031d3521d534c4bb7a2831f50d40211355a3f67d7",
+    "target": {
+      "graph_id": "ind-graph-c5c02dbf25e0",
+      "recipe_id": "rcp-ind-c5c02dbf25e0",
+      "spec_id": "ind-spec-c5c02dbf25e0",
+      "template_id": "tpl-ind-c5c02dbf25e0"
+    },
+    "template_digest": "a83a69fc9b3bd604912bd8a372d35b5f732aa1cf284355f1cdc05602df747c83",
+    "template_sha256": "d88b1d95512a3449232be305a5759df5dd4dba2504cf00b2a648a869ff51b399"
+  },
+  "induction_digest": "3b893d76b8cea4258e77368fc7cbb799873141c09512afc1fed033eb82b3451b",
+  "induction_id": "rind_2c5f08d1dff798fc",
+  "issues": [],
+  "ok": true,
+  "schema": "nf-recipe-induction-check/1",
+  "shape_check": {
+    "checked": true,
+    "expected_shape": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+    "generated_shape": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+    "instance_checks": [
+      {
+        "same_shape": true,
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S1"
+      },
+      {
+        "same_shape": true,
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S2"
+      }
+    ],
+    "placeholder_inputs": {
+      "SLT-01": "〔待填 SLT-01〕",
+      "SLT-02": "- 〔待填 SLT-02〕\n- 〔待填 SLT-02〕"
+    },
+    "same_shape": true,
+    "same_text": false,
+    "sample_shapes": [
+      {
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S1"
+      },
+      {
+        "shape_digest": "4ab692394bdc28846f5fec26a359697c42f2cd67833cff9f19a54bdbe629031b",
+        "sid": "S2"
+      }
+    ],
+    "shape_rule": "nf-shape/1",
+    "skeleton_ast": [
+      {
+        "level": 1,
+        "t": "Header",
+        "text": "周报"
+      },
+      {
+        "level": 2,
+        "t": "Header",
+        "text": "概述"
+      },
+      {
+        "t": "Para",
+        "text": "〔待填 SLT-01〕"
+      },
+      {
+        "level": 2,
+        "t": "Header",
+        "text": "风险"
+      },
+      {
+        "items": [
+          {
+            "text": "〔待填 SLT-02〕"
+          },
+          {
+            "text": "〔待填 SLT-02〕"
+          }
+        ],
+        "t": "BulletList"
+      }
+    ],
+    "skeleton_markdown": "# 周报\n\n## 概述\n\n〔待填 SLT-01〕\n\n## 风险\n\n- 〔待填 SLT-02〕\n- 〔待填 SLT-02〕\n"
+  },
+  "state": "verified",
+  "summary": {
+    "accepted": 13,
+    "accepted_constraint": 5,
+    "accepted_slot": 2,
+    "accepted_structure": 5,
+    "accepted_term": 1,
+    "candidates": 13,
+    "consensus": true,
+    "edited": 0,
+    "proposed": 0,
+    "rejected": 0,
+    "samples": 2
+  },
+  "verdict": "weird"
+}

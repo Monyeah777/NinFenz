@@ -110,6 +110,10 @@
     "can_build_digest": {
       "$ref": "#/$defs/digest",
       "description": "V6-05 可选：正式 run 通过 --from-can-build / --require-can-build 携带的 nf-can-build/1 can_build_digest；只记录，过期由重算校验，不是第二份预检。"
+    },
+    "lock_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "V6-16 可选：该 run 的 nf-run-lock/1 lock_digest（lock.json 必须存在且复算一致）；旧 run 无此字段不冒充有锁。"
     }
   },
   "$defs": {

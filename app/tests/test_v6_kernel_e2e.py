@@ -494,7 +494,8 @@ def test_g2_golden_chain_one_revision_digest_chain_and_fresh_rebuild(golden) -> 
     assert nf["bundle_id"] == "rb_" + dg(seed)[:16]
     assert nf["bundle_id"].startswith("rb_") and len(nf["bundle_id"]) == 19
     out_paths = [o["path"] for o in nf["outputs"]]
-    assert len(out_paths) == len(set(out_paths)) == 9, out_paths
+    assert len(out_paths) == len(set(out_paths)) == 10, out_paths  # V6-16: + outputs/lock.json
+    assert "outputs/lock.json" in out_paths
     assert {o["compare_rule"] for o in nf["outputs"]} <= {"exact_bytes", "canonical_json"}
     by_path = {o["path"]: o for o in nf["outputs"]}
     assert by_path["outputs/result.md"]["compare_rule"] == "exact_bytes"

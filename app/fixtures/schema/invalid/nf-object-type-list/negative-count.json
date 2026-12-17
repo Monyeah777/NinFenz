@@ -1,0 +1,21 @@
+{
+  "count": -1,
+  "invalid": [],
+  "root": "/nf-root",
+  "schema": "nf-object-type-list/1",
+  "types": [
+    {
+      "field_count": 5,
+      "id": "research_finding",
+      "origin": "local",
+      "path": "object-types/research_finding/1.0.0.json",
+      "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+      "source_id": "local",
+      "source_kind": "local",
+      "title": "研究发现",
+      "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+      "version": "1.0.0",
+      "versions_count": 1
+    }
+  ]
+}

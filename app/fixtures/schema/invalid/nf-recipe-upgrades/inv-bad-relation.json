@@ -1,0 +1,42 @@
+{
+  "items": [
+    {
+      "affected": [
+        {
+          "canonical_digest": "edcf12205d3231be6f898e30f7dd4c1ca3754745bb380d7544bfef08f22fa9b7",
+          "is_current": true,
+          "order_id": "po_upg-0001",
+          "ref_digest_match": true,
+          "revision": 1,
+          "state": "released"
+        }
+      ],
+      "affected_count": 1,
+      "breaking": true,
+      "diff_digest": "3db670d8765716d46118c3a0c08f68f0c2b87348406b3fcf3e2763c5c4d433d8",
+      "from": {
+        "digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+        "version": "1.0.0"
+      },
+      "newer": true,
+      "old_recipe_present": true,
+      "reasons": [
+        "major_version_bump",
+        "param_default_changed",
+        "ref_digest_changed",
+        "required_param_added"
+      ],
+      "recipe_id": "rcp-upgrade-demo",
+      "same_version_diff_digest": false,
+      "semver_relation": "sideways",
+      "to": {
+        "digest": "1dd7cf1a42d52fd6c11b14879a23a5014ea138cbceda8965dc30a5be7b000c8c",
+        "version": "2.0.0"
+      }
+    }
+  ],
+  "scanned_order_revisions": 1,
+  "scanned_recipes": 2,
+  "schema": "nf-recipe-upgrades/1",
+  "total": 1
+}

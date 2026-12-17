@@ -1449,6 +1449,101 @@ def _add_parser_integration(sub):
     cb_m.add_argument("--category", default="", help="独占类别（缺省 组合域-<名>）")
     cb_m.add_argument("--write", action="store_true", help="落盘并登记（缺省 dry-run）")
     cb_m.add_argument("--json", action="store_true", help="输出结构化 JSON")
+    cb_wb = cbsub.add_parser("workbench",
+                             help="V6-14 组合工作台：命名选择/保存/重开/再编辑 + 物化/直接建生产单",
+                             description="组合工作台：选择 packs/modules/assets 交给真实 pack_combo.combine，",
+                             )
+    cb_wb.add_argument("--json", action="store_true", help="输出结构化 JSON")
+    cwbsub = cb_wb.add_subparsers(dest="workbench_cmd", required=True)
+
+    def _cwb(name, help_text):
+        p = cwbsub.add_parser(name, help=help_text)
+        p.add_argument("--json", action="store_true", help="输出结构化 JSON")
+        p.add_argument("--root", default=None, help="工作台/建单数据根（默认 NFSTUDIO_HOME/平台数据根）")
+        p.add_argument("--repo", default=None, help="组合引擎仓库根（默认本仓库）")
+        return p
+
+    p = _cwb("catalog", "候选目录：已登记 packs/modules/assets（只读）")
+    p.add_argument("--query", default="", help="按名字过滤（包名/模块 id/资产键）")
+    p = _cwb("list", "列出工作台（只读；坏文件进 invalid）")
+    p = _cwb("show", "看工作台（只读；附 freshness，源变->state=stale；旧 revision 可查）")
+    p.add_argument("id", metavar="cwb_id")
+    p.add_argument("--revision", type=int, default=None, help="读旧 revision 快照（revisions/<id>/rN.json）")
+    p = _cwb("new", "命名新建工作台（写：需 --confirm；生成 cwb_ id + revision 1）")
+    p.add_argument("--name", required=True, help="可读名称（只是标签，不是身份）")
+    p.add_argument("--packs", default="", help="包名，逗号分隔")
+    p.add_argument("--modules", default="", help="模块 id，逗号分隔（可跨包；全限定或唯一裸号）")
+    p.add_argument("--assets", default="", help="资产，包名:资产键，逗号分隔")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入工作台 store")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    p.add_argument("--actor", default="user", help="操作者")
+    p.add_argument("--nonce", default=None, help="id 生成 nonce（确定性测试用）")
+    for _verb, _h in (("edit", "再编辑：必须 --expected-revision；选择/改名产出新 revision"),
+                      ("save", "保存新 revision（同 edit；--name 改名不改 digest）")):
+        p = _cwb(_verb, _h)
+        p.add_argument("id", metavar="cwb_id")
+        p.add_argument("--expected-revision", type=int, required=True, help="当前 revision（不符 -> NF-CWB-002）")
+        p.add_argument("--name", default=None, help="改可读名（不改 selection/combo digest）")
+        p.add_argument("--packs", default=None, help="整体替换 packs（逗号分隔；空串=清空）")
+        p.add_argument("--modules", default=None, help="整体替换 modules")
+        p.add_argument("--assets", default=None, help="整体替换 assets")
+        p.add_argument("--add-packs", dest="add_packs", default="", help="增量加包")
+        p.add_argument("--remove-packs", dest="remove_packs", default="", help="增量去包")
+        p.add_argument("--add-modules", dest="add_modules", default="", help="增量加模块")
+        p.add_argument("--remove-modules", dest="remove_modules", default="", help="增量去模块")
+        p.add_argument("--add-assets", dest="add_assets", default="", help="增量加资产")
+        p.add_argument("--remove-assets", dest="remove_assets", default="", help="增量去资产")
+        p.add_argument("--confirm", action="store_true", help="显式确认写入（新 revision；旧 revision 保留）")
+        p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+        p.add_argument("--actor", default="user", help="操作者")
+    p = _cwb("solve", "只读求解：给 --id 或直接给 --packs/--modules/--assets（不写盘）")
+    p.add_argument("--id", default=None, metavar="cwb_id")
+    p.add_argument("--revision", type=int, default=None, help="求解某旧 revision 保存的 selection")
+    p.add_argument("--packs", default=None, help="包名，逗号分隔")
+    p.add_argument("--modules", default=None, help="模块 id，逗号分隔")
+    p.add_argument("--assets", default=None, help="资产 包名:资产键，逗号分隔")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    p = _cwb("materialize", "物化：默认 dry-run 预览；--write --confirm 才落成组合包并登记")
+    p.add_argument("id", metavar="cwb_id")
+    p.add_argument("--write", action="store_true", help="显式落盘（缺省只读预览）")
+    p.add_argument("--confirm", action="store_true", help="确认写盘（--write 时必须）")
+    p.add_argument("--expected-revision", type=int, default=None, help="可选并发保护")
+    p.add_argument("--package-name", dest="package_name", default=None, help="组合包名（缺省派生；不覆盖已有包）")
+    p.add_argument("--category", default=None, help="独占类别（缺省派生）")
+    p.add_argument("--report", dest="report", default=None, help="V6-15 可选：显式 fresh 相容性报告 id（缺省自动找与当前 revision 一致的 fresh 报告）")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    p.add_argument("--actor", default="user", help="操作者")
+    p = _cwb("create-order", "从合法且当前的工作台直接建 order draft（不 release/run；需 --confirm）")
+    p.add_argument("id", metavar="cwb_id")
+    p.add_argument("--order-id", dest="order_id", default=None, help="po_...（缺省自动生成）")
+    p.add_argument("--title", default=None, help="order 标题（缺省工作台 name）")
+    p.add_argument("--from", dest="from_file", default=None, help="可选 order patch JSON（inputs/recipe/targets/parameters/gates）")
+    p.add_argument("--expected-revision", type=int, default=None, help="可选并发保护")
+    p.add_argument("--report", dest="report", default=None, help="V6-15 可选：显式 fresh 相容性报告 id（缺省自动找与当前 revision 一致的 fresh 报告）")
+    p.add_argument("--confirm", action="store_true", help="确认写入生产单 store")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    p.add_argument("--actor", default="user", help="操作者")
+    p = _cwb("compat", "V6-15 生成相容性报告（只读，不保存）：nf-combo-compat/1 findings/覆盖/summary/report_digest")
+    p.add_argument("id", metavar="cwb_id")
+    p.add_argument("--revision", type=int, default=None, help="针对某个旧 revision 快照生成（会标 stale）")
+    p = _cwb("compat-list", "V6-15 列出已保存相容性报告（只读；坏文件进 invalid）")
+    p = _cwb("compat-show", "V6-15 只读重开已保存报告：复算 report_digest 并按当前工作台/源重判 fresh/state")
+    p.add_argument("id", metavar="ccp_id")
+    p = _cwb("compat-check", "V6-15 检查已保存报告：fresh 且 state=ok 才 exit 0（blocked/warn/stale -> exit 1）")
+    p.add_argument("id", metavar="ccp_id")
+    p = _cwb("compat-save", "V6-15 生成并保存相容性报告（写：需 --confirm；绑定当前 revision/selection/combo/源包摘要）")
+    p.add_argument("id", metavar="cwb_id")
+    p.add_argument("--revision", type=int, default=None, help="仅与 --revision 对应快照绑定（一般为当前 revision）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入报告 store")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    p.add_argument("--actor", default="user", help="操作者")
+    p = _cwb("compat-ack", "V6-15 对 soft finding 记录显式 ack（写：需 --confirm；hard 永不可 ack）")
+    p.add_argument("id", metavar="ccp_id")
+    p.add_argument("--finding", dest="finding", required=True, help="soft finding id（F-001…，见 compat-show）")
+    p.add_argument("--by", default="local-user", help="确认者（显式记入 acks[].by）")
+    p.add_argument("--note", default=None, help="可选确认说明")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 ack")
+    p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
     dc = sub.add_parser("decide",
                         help="决策层（typed-decision 三原语 choice/noul/score：候选集上报概率 + arg"
                             "max）",
@@ -1683,6 +1778,11 @@ def _add_parser_governance(sub):
                      help="显式允许把产物写进真源面目录（缺省 fail-closed："
                           "拒写 protocol/ 03_管线库/ 04_模块库/ 05_资产库/ community/ library/ 等）"
                               "")
+    asm.add_argument("--plan-token", dest="plan_token", metavar="TOKEN.json",
+                     help="一次性计划令牌文件（nf-plan-token/1；写 --build 产物前必须消费，"
+                          "缺了不写盘）")
+    asm.add_argument("--confirm-phrase", dest="confirm_phrase", metavar="TEXT",
+                     help="精确确认语（须与签发令牌时逐字一致）")
     rel = sub.add_parser("release",
                          help="发布前体检与编排（体检照旧；--plan 出有序发布计划；--freeze [--apply"
                              "] 按序走冻结链）",
@@ -1749,6 +1849,32 @@ def _add_parser_governance(sub):
                      help="WP-23：交付打包（需 --assembly 且 delivered）")
     agr.add_argument("--sidecar", action="store_true",
                      help="交付包附带 evidence/sidecar.json（可选，不阻塞）")
+    agr.add_argument("--plan-token", dest="plan_token", metavar="TOKEN.json",
+                     help="一次性计划令牌文件（nf-plan-token/1；--deliver 写盘前必须消费）")
+    agr.add_argument("--confirm-phrase", dest="confirm_phrase", metavar="TEXT",
+                     help="精确确认语（须与签发令牌时逐字一致）")
+
+    ptk = sub.add_parser("plan-token",
+                         help="一次性计划令牌（nf-plan-token/1）：issue / digest / show",
+                         description="写盘/发布前的一次性计划令牌：issue 签发（绑定计划/对象摘要/"
+                                     "确认语/TTL），写盘路径（delivery、assemble --build）"
+                                     "必须消费它；消费即 `consumed`，重复使用即拒")
+    ptsub = ptk.add_subparsers(dest="plan_token_cmd", required=True)
+    pti = ptsub.add_parser("issue", help="签发令牌（TTL 秒）")
+    pti.add_argument("--plan", required=True, help="被批准的计划正文")
+    pti.add_argument("--subject-digest", dest="subject_digest", required=True,
+                     help="被作用对象摘要（sha256 hex；可用 nf plan-token digest <文件> 算）")
+    pti.add_argument("--confirm-phrase", dest="confirm_phrase", required=True,
+                     help="精确确认语")
+    pti.add_argument("--ttl", type=int, default=600, help="有效期（秒，缺省 600）")
+    pti.add_argument("--out", required=True, help="令牌 JSON 落盘路径")
+    pti.add_argument("--now", type=int, default=None, help=argparse.SUPPRESS)
+    ptd = ptsub.add_parser("digest", help="算文件正文的 sha256（subject-digest 口径）")
+    ptd.add_argument("path", help="文件路径")
+    ptd.add_argument("--json", action="store_true", help="机读输出")
+    pts = ptsub.add_parser("show", help="只读查看令牌字段与 consumed 状态")
+    pts.add_argument("token", help="令牌 JSON 文件")
+    pts.add_argument("--json", action="store_true", help="机读输出")
 
     kwp = sub.add_parser("keywords",
                          help="关键词/扩展口（WP-52：§17 标签索引 + §18 OPEN 扩展口）",
@@ -1983,6 +2109,7 @@ def _make_parser() -> argparse.ArgumentParser:
     _add_parser_validation(sub)
     _add_parser_integration(sub)
     _add_parser_governance(sub)
+    _add_parser_domain_pack(sub)
     _add_parser_terminal(sub)
     nfl = sub.add_parser("nfal",
                          help="NFA-L 装配语言：guard 表达式 解析/检查/编译/求值（声明层借 YAML/IDL"
@@ -3413,6 +3540,94 @@ def _cmd_decide(args):
         print("  ✗ 缺 scripts/nf_commands/decide.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
     return run(args, ROOT, _machine_fail)
+
+
+def _add_parser_domain_pack(sub):
+    dp = sub.add_parser("domain-pack",
+                        help="V6-17 域包制作向导：参数化模板草案 → 编号查重 → 现有校验器实跑 → 本地安装；也可从现有包复制",
+                        description="域包制作向导（V6-17）：内置模板 domain-pack-basic@1.0.0 生成 protocol/modules/pipelines/assets/samples/README 完整草案；编号查重；既有校验器实跑（schema_lint/pipelinerun/conformance_scan/protocol_wizard.self_check/pack_combo）；validate ok + --confirm 后原子本地安装（不改 community 源包）。数据根 --root（缺省 NFSTUDIO_HOME/平台数据根）。")
+    dps = dp.add_subparsers(dest="domain_pack_cmd", required=True)
+
+    def _common(p, *, root=True, repo=True):
+        p.add_argument("--json", action="store_true", help="输出结构化 JSON")
+        if root:
+            p.add_argument("--root", default=None, help="数据根（草案/本地库；缺省 NFSTUDIO_HOME/平台数据根）")
+        if repo:
+            p.add_argument("--repo", default=None, help="仓库根（community 源包/校验器镜像；缺省本仓库）")
+
+    def _param_args(p, *, with_file=True):
+        if with_file:
+            p.add_argument("--params-file", dest="params_file", default=None, help="JSON 参数文件（flags 覆盖 file 字段）")
+        p.add_argument("--domain", default=None)
+        p.add_argument("--category", default=None)
+        p.add_argument("--pack-id", dest="pack_id", default=None)
+        p.add_argument("--title", default=None)
+        p.add_argument("--module-prefix", dest="module_prefix", default=None)
+        p.add_argument("--version", default=None)
+        p.add_argument("--license", default=None)
+        p.add_argument("--language", default=None)
+        p.add_argument("--description", default=None)
+        p.add_argument("--module-count", dest="module_count", type=int, default=None)
+        p.add_argument("--pipeline-count", dest="pipeline_count", type=int, default=None)
+        p.add_argument("--asset-count", dest="asset_count", type=int, default=None)
+        p.add_argument("--sample-count", dest="sample_count", type=int, default=None)
+
+    t = dps.add_parser("templates", help="内置模板清单（id/version/digest/files/placeholders）")
+    _common(t, root=False, repo=False)
+    l = dps.add_parser("list", help="列出数据根中的草案（只读）")
+    _common(l, repo=False)
+    s = dps.add_parser("show", help="看草案（重算 draft_digest/state；只读）")
+    s.add_argument("draft_id", metavar="dpd_id")
+    _common(s, repo=False)
+    c = dps.add_parser("check", help="编号查重候选检查（只读；不写盘）：conflicts + suggestions")
+    _param_args(c, with_file=True)
+    _common(c)
+    n = dps.add_parser("new", help="空白新建：params → 编号分配 → 完整草案")
+    _param_args(n)
+    n.add_argument("--at", default=None)
+    _common(n)
+    dr = dps.add_parser("draft", help="同 new，但参数来自 --params-file")
+    _param_args(dr)
+    dr.add_argument("--at", default=None)
+    _common(dr)
+    cp = dps.add_parser("copy", help="从现有包复制为新 id 草案（新前缀/重写旧 id/copied_from；源包只读）")
+    cp.add_argument("source_pack", help="源包名（community/<包名> 或本地已安装包名）")
+    for name in ("pack-id", "category", "title", "version", "license", "language", "description"):
+        cp.add_argument("--" + name, dest=name.replace("-", "_"), default=None)
+    cp.add_argument("--at", default=None)
+    _common(cp)
+    ed = dps.add_parser("edit", help="改参数（模板草案重新渲染）或改生成文件内容；改后旧 validation 失效（stale）")
+    ed.add_argument("draft_id", metavar="dpd_id")
+    _param_args(ed, with_file=False)
+    ed.add_argument("--file", default=None, help="要改的生成文件 path（草案相对）")
+    ed.add_argument("--content", default=None, help="新文件内容（文字）")
+    ed.add_argument("--from-file", dest="from_file", default=None, help="从本地文件读新内容")
+    ed.add_argument("--at", default=None)
+    _common(ed)
+    v = dps.add_parser("validate", help="实跑既有校验器；ok 才 validated（issues path/fix；修改后须重验）")
+    v.add_argument("draft_id", metavar="dpd_id")
+    v.add_argument("--at", default=None)
+    _common(v)
+    ins = dps.add_parser("install", help="install：仅 fresh validated + --confirm；staging→原子改名→本地 catalog（失败回滚）")
+    ins.add_argument("draft_id", metavar="dpd_id")
+    ins.add_argument("--confirm", action="store_true", help="显式确认本地安装（缺省拒绝，零副作用）")
+    ins.add_argument("--at", default=None)
+    _common(ins)
+    rp = dps.add_parser("repo", help="构建/显示本地仓库视图（读）：--repo <该路径> 可被 V6-14 工作台选中本包")
+    _common(rp)
+
+
+def _cmd_domain_pack(args):
+    """nf domain-pack：V6-17 域包制作向导（参数化模板/编号查重/现有校验/本地安装/复制）。"""
+    _here = os.path.dirname(os.path.abspath(__file__))
+    if _here not in sys.path:
+        sys.path.insert(0, _here)
+    try:
+        from nf_commands.domain_pack import run
+    except ImportError:
+        print("  ✗ 缺 scripts/nf_commands/domain_pack.py（修复指引：恢复该分片）", file=sys.stderr)
+        return 2
+    return run(args, ROOT)
 
 
 def _cmd_combine(args):
@@ -5040,7 +5255,57 @@ def _cmd_wiki(args) -> int:
 
 
 
+def _cmd_plan_token(args) -> int:
+    """nf plan-token：一次性计划令牌的签发/摘要/查看（写盘必须消费）。"""
+    import time as _time
+    from core import plan_token as pt
+    cmd = getattr(args, "plan_token_cmd", "")
+    if cmd == "digest":
+        try:
+            text = Path(args.path).read_text(encoding="utf-8")
+        except OSError as exc:
+            print("✗ 读不出文件：%s" % exc, file=sys.stderr)
+            return 1
+        digest = pt.digest_text(text)
+        if getattr(args, "json", False):
+            print('{"sha256": "%s"}' % digest)
+        else:
+            print(digest)
+        return 0
+    if cmd == "issue":
+        try:
+            tok = pt.issue(args.plan, args.subject_digest, args.confirm_phrase, args.ttl,
+                           int(_time.time()) if args.now is None else int(args.now))
+        except ValueError as exc:
+            print("✗ 签发失败：%s" % exc, file=sys.stderr)
+            return 1
+        try:
+            pt.save(args.out, tok)
+        except OSError as exc:
+            print("✗ 令牌落盘失败：%s（修复指引：给可写文件路径）" % exc, file=sys.stderr)
+            return 1
+        print("✓ 令牌已签发：%s（TTL %ds · 单次消费）" % (args.out, args.ttl))
+        return 0
+    if cmd == "show":
+        try:
+            tok = pt.load(args.token)
+        except ValueError as exc:
+            print("✗ %s" % exc, file=sys.stderr)
+            return 1
+        if getattr(args, "json", False):
+            import json as _json
+            print(_json.dumps(tok, ensure_ascii=False, indent=2, sort_keys=True))
+        else:
+            print("令牌：%s" % args.token)
+            print("  主体摘要：%s" % tok.get("subject_digest"))
+            print("  到期：%s · 已消费：%s" % (tok.get("expires_at"), tok.get("consumed")))
+        return 0
+    print("✗ 未知 plan-token 子命令", file=sys.stderr)
+    return 2
+
+
 _COMMAND_HANDLERS = {
+    "plan-token": _cmd_plan_token,
     "shell": _cmd_shell, "terminal": _cmd_shell,
     "agent": _cmd_agent,
     "keywords": _cmd_keywords,
@@ -5088,6 +5353,7 @@ _COMMAND_HANDLERS = {
     "transparency": _cmd_transparency,
     "output": _cmd_output,
     "domain": _cmd_domain,
+    "domain-pack": _cmd_domain_pack,
     "combine": _cmd_combine,
     "decide": _cmd_decide,
     "workloop": _cmd_workloop,

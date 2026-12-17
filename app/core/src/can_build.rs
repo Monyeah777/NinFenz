@@ -679,6 +679,8 @@ pub fn build_can_build(
     plan: &Value,
     inventory: Option<&Value>,
     max_nodes: u64,
+    datasets: Option<&[Value]>,
+    stale: Option<&Value>,
 ) -> Result<Value, CoreError> {
     // ---- 入口校验
     if let Some(first) = po::check_invariants(order).first() {
@@ -717,6 +719,19 @@ pub fn build_can_build(
     }
     if max_nodes == 0 {
         return Err(crate::ops::usage("max_nodes 必须 >= 1"));
+    }
+    // V6-24：可选 stale 报告（nf-data-stale/1）；给了就必须计入预检（stale/unknown → blocker + cannot_build）。
+    if let Some(sv) = stale {
+        let sissues = validate("nf-data-stale", sv);
+        if let Some(first) = sissues.first() {
+            return Err(CoreError::new("NF-STALE-009")
+                .with_message(format!(
+                    "stale 报告不合法：{}（path={}）",
+                    first.message, first.path
+                ))
+                .at(format!("$.stale{}", &first.path[1..]))
+                .with_exit(1));
+        }
     }
 
     let plan_digest = digest_value(plan)?;
@@ -923,17 +938,90 @@ pub fn build_can_build(
         let text = format!("输入槽 {slot} 需要绑定 64 位 digest");
         let d = inp.get("digest").cloned().unwrap_or(Value::Null);
         let has = d.as_str().map(|s| s.len() == 64).unwrap_or(false);
+        let input_kind = inp.get("kind").and_then(Value::as_str).unwrap_or("");
         if has {
-            input_drafts.push(met(
-                id,
-                "input",
-                path,
-                text,
-                "order",
-                format!("$.order.inputs[{i}].digest"),
-                "输入 digest 已绑定（64hex）".to_string(),
-                None,
-            ));
+            if input_kind == "dataset" {
+                // V6-22：kind=dataset 的输入必须能在 datasets[] 清单中找到同 digest、内部一致且 slot 匹配的数据集；
+                // 缺清单/缺数据集/坏 digest/slot 不符 → fail-closed（blocker），不把缺数据当作可装配。
+                let digest_s = d.as_str().unwrap_or("");
+                let mut ds_problem: Option<(&'static str, String)> = None;
+                let mut ds_detail = String::new();
+                let mut fo: Vec<Value> = Vec::new();
+                match datasets {
+                    None => {
+                        ds_problem = Some(("dataset_missing", format!("输入槽 {slot} kind=dataset 但请求未提供 datasets[] 清单（缺 dataset listing，不当作可装配）")));
+                        fo.push(fix("bind_input", &path, "order-can-build 请求带 datasets[]（nf-dataset/1 对象，从 nf dataset show/list 取）"));
+                    }
+                    Some(list) => {
+                        let hit = list.iter().find(|x| x.get("dataset_digest").and_then(Value::as_str) == Some(digest_s));
+                        match hit {
+                            None => {
+                                ds_problem = Some(("dataset_missing", format!("输入槽 {slot} 的 dataset digest {digest_s} 不在 datasets 清单中")));
+                                fo.push(fix("bind_input", &path, "nf dataset import ... 或把对应 nf-dataset/1 放进 datasets[]"));
+                            }
+                            Some(ds) => {
+                                if let Some(msg) = crate::dataset::dataset_integrity_problem(ds) {
+                                    ds_problem = Some(("dataset_invalid", format!("输入槽 {slot} 的 dataset {digest_s} 内部一致性复核失败：{msg}")));
+                                    fo.push(fix("bind_input", &path, "按 dataset-verify 修复/重新导入；不要用坏 digest 的数据集"));
+                                } else {
+                                    // order.inputs[].slot 是订单槽位，dataset.slot 是数据槽位库的槽位名：允许不同名（按 digest 钉住内容）。
+                                    ds_detail = format!(
+                                        "dataset_digest={} schema_digest={} rows_digest={} row_count={} dataset_slot={}",
+                                        ds.get("dataset_digest").and_then(Value::as_str).unwrap_or(""),
+                                        ds.get("schema_digest").and_then(Value::as_str).unwrap_or(""),
+                                        ds.get("rows_digest").and_then(Value::as_str).unwrap_or(""),
+                                        ds.get("row_count").and_then(Value::as_u64).unwrap_or(0),
+                                        ds.get("slot").and_then(Value::as_str).unwrap_or(""),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                match ds_problem {
+                    None => {
+                        input_drafts.push(met(
+                            id,
+                            "input",
+                            path,
+                            text,
+                            "order",
+                            format!("$.order.inputs[{i}].digest"),
+                            format!("dataset 输入 digest 已绑定（{ds_detail}）"),
+                            None,
+                        ));
+                    }
+                    Some((reason_code, message)) => {
+                        static_unmet.push(id.clone());
+                        input_drafts.push(unmet(
+                            id,
+                            "input",
+                            path.clone(),
+                            text,
+                            block(
+                                "missing_input",
+                                path,
+                                message,
+                                "dataset input cannot be verified".to_string(),
+                                reason_code,
+                                fo,
+                                None,
+                            ),
+                        ));
+                    }
+                }
+            } else {
+                input_drafts.push(met(
+                    id,
+                    "input",
+                    path,
+                    text,
+                    "order",
+                    format!("$.order.inputs[{i}].digest"),
+                    "输入 digest 已绑定（64hex）".to_string(),
+                    None,
+                ));
+            }
         } else {
             let mut fo = vec![fix(
                 "bind_input",
@@ -1552,12 +1640,72 @@ pub fn build_can_build(
         gaps.push(json!({"message": "没有提供 inventory 快照（inventory=null）：不把候选清单当成已装；inventory 依赖的 requirements 为 unknown"}));
     }
 
+    // ---- V6-24：stale 报告计入预检（stale/unknown 均阻断交付；ignore ack 不解除阻断）
+    let mut stale_summary_value: Option<Value> = None;
+    let mut stale_unknown = false;
+    if let Some(sv) = stale {
+        let summary = &sv["summary"];
+        let stale_n = summary["stale"].as_u64().unwrap_or(0);
+        let unknown_n = summary["unknown"].as_u64().unwrap_or(0);
+        let state = sv["state"].as_str().unwrap_or("unknown");
+        let blocking = stale_n > 0 || unknown_n > 0;
+        let rd = sv["report_digest"].as_str().unwrap_or("");
+        stale_summary_value = Some(json!({
+            "counted": true, "state": state, "blocking": blocking, "can_deliver": !blocking,
+            "report_digest": rd,
+            "summary": {
+                "stale": stale_n, "fresh": summary["fresh"].as_u64().unwrap_or(0),
+                "unknown": unknown_n, "stale_outputs": summary["stale_outputs"].as_u64().unwrap_or(0),
+            },
+        }));
+        if stale_n > 0 {
+            let bid = format!("blk:{}", blockers.len() + 1);
+            let req_id = "req:stale:data".to_string();
+            blockers.push(json!({
+                "id": bid, "kind": "stale", "path": "$.stale",
+                "message": format!("数据陈旧：{stale_n} 个 stale 项、{unknown_n} 个 unknown 项未处理（state={state}）——旧稿可看，但不得当新数交付"),
+                "reason": "stale data: recorded digest != current active dataset/value digest",
+                "reason_code": "data_stale",
+                "requirements": [req_id],
+                "fix_options": [{
+                    "action": "none", "target": "stale-recompute",
+                    "why": "运行 nf stale recompute --confirm 只重算受影响项；ignore 仅记录 ack，不解除交付阻断",
+                }],
+            }));
+            requirements.push(json!({
+                "id": req_id, "kind": "stale", "path": "$.stale", "text": "数据依赖新鲜（stale_data）",
+                "status": "unmet", "evidence": {"kind": "blocker", "ref": bid, "detail": rd},
+            }));
+        }
+        if unknown_n > 0 {
+            let bid = format!("blk:{}", blockers.len() + 1);
+            let req_id = if stale_n > 0 { "req:stale:unknown".to_string() } else { "req:stale:data".to_string() };
+            blockers.push(json!({
+                "id": bid, "kind": "stale", "path": "$.stale",
+                "message": format!("数据依赖无法确认：{unknown_n} 个 unknown 项（state={state}）——unknown 不等于 fresh，不得当新数交付"),
+                "reason": "unknown data dependency: no recorded digest or slot/dataset/node unresolved",
+                "reason_code": "data_stale_unknown",
+                "requirements": [req_id],
+                "fix_options": [{
+                    "action": "none", "target": "stale-check",
+                    "why": "修复缺失槽位/数据集/节点/输出 manifest 后重跑 nf stale check；unknown 不可当 fresh 交付",
+                }],
+            }));
+            requirements.push(json!({
+                "id": req_id, "kind": "stale", "path": "$.stale", "text": "数据依赖可确认（unknown != fresh）",
+                "status": if stale_n > 0 { "unmet" } else { "unknown" },
+                "evidence": {"kind": "blocker", "ref": bid, "detail": rd},
+            }));
+            stale_unknown = true;
+        }
+    }
+
     let unmet_ids: Vec<String> = drafts
         .iter()
         .filter(|d| d.status == "unmet")
         .map(|d| d.id.clone())
         .collect();
-    let any_unknown = drafts.iter().any(|d| d.status == "unknown");
+    let any_unknown = drafts.iter().any(|d| d.status == "unknown") || stale_unknown;
     let has_blockers = !blockers.is_empty();
 
     let verdict = if has_blockers {
@@ -1592,6 +1740,12 @@ pub fn build_can_build(
         if unsat_core.is_empty() {
             if let Some(first) = unmet_ids.first() {
                 unsat_core = vec![first.clone()];
+            }
+        }
+        if unsat_core.is_empty() && stale.is_some() {
+            let sv = stale.unwrap();
+            if sv["summary"]["stale"].as_u64().unwrap_or(0) > 0 || sv["summary"]["unknown"].as_u64().unwrap_or(0) > 0 {
+                unsat_core = vec!["req:stale:data".to_string()];
             }
         }
     }
@@ -1695,6 +1849,9 @@ pub fn build_can_build(
         },
         "gaps": gaps,
     });
+    if let Some(ss) = stale_summary_value {
+        report["stale"] = ss;
+    }
     let d = digest_value(&report)?;
     report["can_build_digest"] = Value::String(d);
 
@@ -1784,6 +1941,24 @@ pub fn order_can_build(req: &Value) -> OpOutcome {
             .as_u64()
             .ok_or_else(|| crate::ops::usage("max_nodes 必须是正整数"))?,
     };
-    let report = build_can_build(order, plan, inventory, max_nodes)?;
+    // V6-22：可选 datasets[]（nf-dataset/1 对象）用于 kind=dataset 的输入校验；不给则 dataset 输入 fail-closed。
+    let datasets_owned = req.get("datasets").and_then(Value::as_array).cloned();
+    // V6-24：可选 stale 报告（nf-data-stale/1）；给了就计入 stale 统计 + blocker（stale/unknown 阻断）。
+    let stale_owned: Option<Value> = match req.get("stale") {
+        None | Some(Value::Null) => None,
+        Some(v) if v.is_object() => Some(v.clone()),
+        Some(_) => {
+            return Err(CoreError::new("NF-STALE-009")
+                .with_message("stale 必须是 nf-data-stale/1 报告对象")
+                .at("$.stale")
+                .with_exit(1))
+        }
+    };
+    let report = build_can_build(order, plan, inventory, max_nodes, datasets_owned.as_deref(), stale_owned.as_ref())?;
+    // V6-25：可选长度预算检查/复核（nf-length-check/1 或 nf-length-verify/1）；计入 length blockers。
+    let mut report = report;
+    if let Some(lv) = req.get("length").filter(|v| !v.is_null()) {
+        crate::length_budget::apply_to_can_build(&mut report, lv)?;
+    }
     Ok((0, report))
 }

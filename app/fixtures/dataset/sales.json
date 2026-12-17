@@ -1,0 +1,13 @@
+[
+  {
+    "region": "east",
+    "month": "2026-01-01",
+    "amount": 10,
+    "note": "a, \"quoted\" note"
+  },
+  {
+    "region": "west",
+    "month": "2026-02-01",
+    "amount": 20
+  }
+]

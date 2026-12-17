@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-point-usage.schema.json",
+  "title": "NF 要点引用清账（Point Usage）— 谁在用、按形态计数、可跳转 locator",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "point_id",
+    "point_version",
+    "point_digest",
+    "point_state",
+    "issues",
+    "by_form",
+    "used_by",
+    "summary",
+    "scope",
+    "invalid",
+    "usage_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-point-usage/1"
+    },
+    "point_id": {
+      "type": "string",
+      "pattern": "^pt_[0-9a-f]{16}$"
+    },
+    "point_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "point_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "point_state": {
+      "enum": [
+        "valid",
+        "invalid"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "by_form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longform",
+        "card",
+        "qa"
+      ],
+      "properties": {
+        "longform": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qa": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "used_by": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/use"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "fresh",
+        "stale"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scanned_dirs",
+        "views_scanned",
+        "forms"
+      ],
+      "properties": {
+        "scanned_dirs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "views_scanned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "longform",
+              "card",
+              "qa"
+            ]
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bad"
+      }
+    },
+    "usage_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-PT-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "bad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "message"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "view_id",
+        "id",
+        "doc",
+        "path",
+        "state",
+        "stale",
+        "point_version",
+        "point_digest",
+        "render_digest",
+        "locator",
+        "address"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "longform",
+            "card",
+            "qa"
+          ]
+        },
+        "view_id": {
+          "type": "string",
+          "pattern": "^ptv_[0-9a-f]{16}$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "fresh",
+            "stale"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "point_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "point_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "render_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

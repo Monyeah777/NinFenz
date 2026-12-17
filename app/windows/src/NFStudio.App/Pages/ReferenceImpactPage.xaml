@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.ReferenceImpactPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="引用影响面 · 谁在用（V6-19；nf-reference-impact/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与扫描范围" />
+            <TextBlock Text="目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。" TextWrapping="Wrap" Foreground="Gray" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="TargetKindBox" Header="target kind" Width="170" SelectedIndex="0" AutomationProperties.Name="目标类型：module asset template constraint recipe spec graph 等">
+                    <ComboBoxItem Content="module" />
+                    <ComboBoxItem Content="asset" />
+                    <ComboBoxItem Content="template" />
+                    <ComboBoxItem Content="constraint" />
+                    <ComboBoxItem Content="recipe" />
+                    <ComboBoxItem Content="spec" />
+                    <ComboBoxItem Content="graph" />
+                    <ComboBoxItem Content="pack" />
+                    <ComboBoxItem Content="protocol" />
+                    <ComboBoxItem Content="project" />
+                    <ComboBoxItem Content="workbench" />
+                    <ComboBoxItem Content="document" />
+                    <ComboBoxItem Content="order" />
+                </ComboBox>
+                <TextBox x:Name="TargetIdBox" Header="target id（asset 可留空只填 digest）" Width="300" AutomationProperties.Name="目标 id" />
+                <TextBox x:Name="VersionBox" Header="version/revision（可选）" Width="160" AutomationProperties.Name="目标版本或 revision（可选）" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="DigestBox" Header="digest（可选，64hex）" Width="380" AutomationProperties.Name="目标内容摘要 digest（可选）" />
+                <TextBox x:Name="ScopeBox" Header="scope（constraint 的 spec id）" Width="240" AutomationProperties.Name="constraint 作用域 spec id" />
+                <Button x:Name="LookupButton" Content="谁在用（只读）" Click="OnLookup" AutomationProperties.Name="查询谁在用（只读扫描全部已知引用来源）" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="查询状态文字" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
+            <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="影响面数量摘要：受影响对象 位置 按类型计数 unresolved" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="report_digest 与 index_digest（可复算）" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="KindFilterBox" Header="按类型筛选（留空=全部）" Width="200" TextChanged="OnFilterTextChanged" AutomationProperties.Name="按受影响对象类型筛选" />
+                <CheckBox x:Name="TransitiveOnlyCheck" Content="只看转导(transitive)" Click="OnFilterChanged" AutomationProperties.Name="只看经由其它受影响对象转导的引用" />
+                <TextBlock x:Name="FilterCountText" VerticalAlignment="Bottom" AutomationProperties.Name="筛选后列表数量" />
+            </StackPanel>
+            <TextBlock Text="受影响对象（list + 数量；选中后看位置）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="AffectedList" Height="200" SelectionMode="Single" SelectionChanged="OnAffectedSelected" KeyDown="OnAffectedKeyDown" AutomationProperties.Name="受影响对象列表：kind id revision state 位置数 relation" />
+            <TextBlock Text="引用位置（path / via / relation / 证据；选中后可跳转定位）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="LocationsList" Height="200" SelectionMode="Single" SelectionChanged="OnLocationSelected" KeyDown="OnLocationKeyDown" AutomationProperties.Name="引用位置列表：字段路径 via 关系 定位器" />
+            <TextBlock x:Name="JumpDetailText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="定位结果：源对象 文件 JSON Pointer 值摘要 可读错误" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="JumpButton" Content="跳转到受影响对象 / 字段" Click="OnJump" AutomationProperties.Name="跳转到当前选中引用的源对象或字段" />
+                <Button x:Name="CopyLocatorButton" Content="复制 locator" Click="OnCopyLocator" AutomationProperties.Name="复制当前引用的 locator（地址加 JSON Pointer）" />
+            </StackPanel>
+            <TextBox x:Name="LocatorBox" Header="当前 locator（可复制；V6-07 地址#/pointer 或 path:相对文件#/pointer）" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="当前 locator 文本框" />
+
+            <TextBlock Text="覆盖范围（扫了哪些 kind、未扫 kind、失败 / 不支持 shape）——0 影响不等于没扫" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Name="CoverageText" TextWrapping="Wrap" AutomationProperties.Name="覆盖范围：scanned_by_kind not_scanned failures unsupported_shapes complete" />
+
+            <TextBlock Text="可疑 / 无来源引用 unresolved（不算无影响；possible_missing 提示可能漏报）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="UnresolvedList" Height="130" SelectionMode="None" AutomationProperties.Name="unresolved 清单：来源 位置 原文 原因 修复" />
+
+            <TextBlock Text="保存 / 复核（保存是写 op：须勾选确认；MCP 需 consent + capability grant）" FontWeight="Bold" TextWrapping="Wrap" />
+            <CheckBox x:Name="SaveConfirmCheck" Content="我确认把当前目标的 fresh 报告保存到数据根 reference-reports/（不覆盖不同内容；不修改任何源对象）" AutomationProperties.Name="显式确认保存引用影响面报告" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="OutPathBox" Header="out_path（可选：root 内相对路径）" Width="340" AutomationProperties.Name="可选保存相对路径" />
+                <Button x:Name="SaveButton" Content="保存报告（需确认）" Click="OnSave" AutomationProperties.Name="显式确认后保存报告（写盘 op）" />
+            </StackPanel>
+            <TextBlock x:Name="SaveResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保存结果：report_id 路径 摘要" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReportIdBox" Header="已保存 report_id（ref_<16hex>）" Width="300" AutomationProperties.Name="要复核的已保存报告 id" />
+                <Button x:Name="VerifyButton" Content="复核报告（digest / stale）" Click="OnVerify" AutomationProperties.Name="复核已保存报告的摘要并检测过期 stale" />
+            </StackPanel>
+            <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：verdict digest_match stale 当前重算数量 修复指引" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="交叉入口：V6-07 地址 V6-18 迁移 V6-16 锁 V6-14 工作台" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

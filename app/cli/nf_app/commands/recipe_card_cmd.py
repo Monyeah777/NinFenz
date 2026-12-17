@@ -77,16 +77,56 @@ def build_card_req(recipe: dict, *, spec: Any = None, graph: Any = None, runs: A
     return req
 
 
+def _find_ref_doc(root: Path, subdir: str, ref: Any) -> Any:
+    """按 recipe.refs.<key> 的 id+digest 在 <root>/<subdir>/*.json 里找解析源（V6-11 新做法入库后可查）。"""
+    if not isinstance(ref, dict) or not ref.get("id"):
+        return None
+    d = root / subdir
+    if not d.is_dir():
+        return None
+    for f in sorted(d.glob("*.json")):
+        try:
+            doc = read_json(f)
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(doc, dict) or doc.get("id") != ref.get("id"):
+            continue
+        if ref.get("digest") and canonical_digest(doc) != ref.get("digest"):
+            continue
+        return doc
+    return None
+
+
 def card_for_args(args) -> dict:
     root = _root(args)
     recipe, _origin = load_recipe(root, args.recipe)
+    spec = _read_json_arg(getattr(args, "spec", None), "spec")
+    graph = _read_json_arg(getattr(args, "graph", None), "graph")
+    refs = recipe.get("refs") if isinstance(recipe.get("refs"), dict) else {}
+    if spec is None:
+        spec = _find_ref_doc(root, "specs", refs.get("spec"))
+    if graph is None:
+        graph = _find_ref_doc(root, "graphs", refs.get("graph"))
+    runs = _read_json_arg(getattr(args, "runs", None), "runs")
+    example = _read_json_arg(getattr(args, "example", None), "example")
+    example_results = _read_json_arg(getattr(args, "example_results", None), "example_results")
+    if example is None and example_results is None and recipe.get("id"):
+        ev = root / "recipe-examples" / f"{recipe.get('id')}.json"
+        if ev.is_file():
+            try:
+                ev_doc = read_json(ev)
+            except Exception:  # noqa: BLE001
+                ev_doc = None
+            if isinstance(ev_doc, dict):
+                example = ev_doc.get("example") if isinstance(ev_doc.get("example"), dict) else None
+                example_results = ev_doc.get("example_results") if isinstance(ev_doc.get("example_results"), list) else None
     return core.call_ok("recipe-card", build_card_req(
         recipe,
-        spec=_read_json_arg(getattr(args, "spec", None), "spec"),
-        graph=_read_json_arg(getattr(args, "graph", None), "graph"),
-        runs=_read_json_arg(getattr(args, "runs", None), "runs"),
-        example=_read_json_arg(getattr(args, "example", None), "example"),
-        example_results=_read_json_arg(getattr(args, "example_results", None), "example_results"),
+        spec=spec,
+        graph=graph,
+        runs=runs,
+        example=example,
+        example_results=example_results,
         owner=_read_json_arg(getattr(args, "owner", None), "owner"),
         now=getattr(args, "now", None),
         expected_source_digest=getattr(args, "expected_source_digest", None),

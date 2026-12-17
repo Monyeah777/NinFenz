@@ -1,0 +1,61 @@
+{
+  "created_at": "2026-12-17T02:00:00+08:00",
+  "gates": [],
+  "history": [
+    {
+      "action": "created",
+      "actor": "user",
+      "at": "2026-12-17T02:00:00+08:00",
+      "detail": "",
+      "revision": 1
+    },
+    {
+      "action": "edited",
+      "actor": "fixture",
+      "at": "2026-12-17T02:00:00+08:00",
+      "detail": "fields: inputs,parameters,recipe,targets",
+      "revision": 1
+    },
+    {
+      "action": "released",
+      "actor": "fixture",
+      "at": "2026-12-17T02:00:00+08:00",
+      "detail": "revision 1",
+      "revision": 1
+    }
+  ],
+  "id": "po_upg-0001",
+  "inputs": [
+    {
+      "digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "kind": "text",
+      "slot": "SLT-01",
+      "uri": null
+    }
+  ],
+  "parameters": {
+    "max_words": 2000,
+    "tone": "friendly"
+  },
+  "recipe": {
+    "digest": "2574a4c1576b61e78f983f1c2f448be3511d2c687929119f7a85fff3af236d98",
+    "id": "rcp-upgrade-demo",
+    "version": "1.0.0"
+  },
+  "release_digest": "b4689101d761598750e7d298a36168e46b47c591ad90d252104b333c1b2933a5",
+  "revision": 1,
+  "runs": [],
+  "schema": "nf-production-order/1",
+  "state": "released",
+  "tags": [],
+  "targets": [
+    {
+      "form": "longform",
+      "format": "md",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "升级演示旧单",
+  "updated_at": "2026-12-17T02:00:00+08:00"
+}

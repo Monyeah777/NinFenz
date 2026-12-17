@@ -1,0 +1,1100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-recording.schema.json",
+  "title": "V6-13 做法录制会话与可编辑做法草案（nf-recipe-recording/1）",
+  "description": "显式 start 后的语义动作录制：seq/prev/entry_digest 链 + 每步 before/after digest；仅白名单动作（slot.set/slot.edit/param.set/assemble/export）与白名单字段；敏感字段只记 exposure=redacted|skipped + value_digest，无原文。recording_digest = digest_value(body)，body 为对象去掉 recording_digest/state/recipe/started_at/stopped_at。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "title",
+    "actor",
+    "started_at",
+    "stopped_at",
+    "source",
+    "steps",
+    "redactions",
+    "replay",
+    "recipe",
+    "recording_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-recording/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rec_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "recording",
+        "stopped",
+        "compiled",
+        "replay_ok",
+        "replay_failed",
+        "rejected",
+        "stale"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "started_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stopped_at": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_ref",
+        "recipe_ref",
+        "base_state_digest",
+        "base_snapshot"
+      ],
+      "properties": {
+        "order_ref": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "order_id",
+                "revision",
+                "canonical_digest"
+              ],
+              "properties": {
+                "order_id": {
+                  "type": "string",
+                  "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "canonical_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        "recipe_ref": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "version",
+                "digest"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        "base_state_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "title",
+            "recipe_ref",
+            "parameter_schema",
+            "slots",
+            "parameters",
+            "assembly",
+            "exports"
+          ],
+          "properties": {
+            "schema": {
+              "const": "nf-recording-state/1"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "recipe_ref": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/recipe_ref"
+                }
+              ]
+            },
+            "parameter_schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "slots": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "parameters": {
+              "type": "object"
+            },
+            "assembly": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/assembly"
+                }
+              ]
+            },
+            "exports": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/export_result"
+              }
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "id",
+          "prev",
+          "action",
+          "label",
+          "target",
+          "input",
+          "exposure",
+          "preview",
+          "before_digest",
+          "after_digest",
+          "status",
+          "original",
+          "entry_digest"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^rst_[0-9]{3,5}$"
+          },
+          "prev": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/hex64"
+              }
+            ]
+          },
+          "action": {
+            "enum": [
+              "slot.set",
+              "slot.edit",
+              "param.set",
+              "assemble",
+              "export"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "$ref": "#/$defs/step_input"
+          },
+          "exposure": {
+            "enum": [
+              "public",
+              "redacted",
+              "skipped"
+            ]
+          },
+          "preview": {
+            "type": "string"
+          },
+          "before_digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "after_digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "status": {
+            "enum": [
+              "kept",
+              "edited",
+              "removed"
+            ]
+          },
+          "original": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/original"
+              }
+            ]
+          },
+          "entry_digest": {
+            "$ref": "#/$defs/hex64"
+          }
+        }
+      }
+    },
+    "redactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "field",
+          "reason",
+          "exposure"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "enum": [
+              "secret"
+            ]
+          },
+          "exposure": {
+            "enum": [
+              "redacted",
+              "skipped"
+            ]
+          }
+        }
+      }
+    },
+    "replay": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "recording_id",
+            "ok",
+            "fresh_root",
+            "base_digest",
+            "final_digest",
+            "expected_final_digest",
+            "steps",
+            "summary",
+            "failure",
+            "replay_digest"
+          ],
+          "properties": {
+            "schema": {
+              "const": "nf-recipe-recording-replay/1"
+            },
+            "recording_id": {
+              "type": "string",
+              "pattern": "^rec_[0-9a-f]{16}$"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "fresh_root": {
+              "const": true
+            },
+            "base_digest": {
+              "$ref": "#/$defs/hex64"
+            },
+            "final_digest": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              ]
+            },
+            "expected_final_digest": {
+              "$ref": "#/$defs/hex64"
+            },
+            "steps": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/replay_step"
+              }
+            },
+            "summary": {
+              "$ref": "#/$defs/replay_summary"
+            },
+            "failure": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/replay_failure"
+                }
+              ]
+            },
+            "replay_digest": {
+              "$ref": "#/$defs/hex64"
+            }
+          }
+        }
+      ]
+    },
+    "recipe": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "recording_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hex_or_null": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "user",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "order_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "revision",
+        "canonical_digest"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canonical_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "recipe_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "markdown",
+        "markdown_digest",
+        "result_digest",
+        "spec_digest",
+        "plan_digest",
+        "meta"
+      ],
+      "properties": {
+        "markdown": {
+          "type": "string"
+        },
+        "markdown_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "spec_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "meta": {
+          "type": "object"
+        }
+      }
+    },
+    "export_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "name",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "md",
+            "json"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "state_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "title",
+        "recipe_ref",
+        "parameter_schema",
+        "slots",
+        "parameters",
+        "assembly",
+        "exports"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-recording-state/1"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recipe_ref": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/recipe_ref"
+            }
+          ]
+        },
+        "parameter_schema": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "assembly": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/assembly"
+            }
+          ]
+        },
+        "exports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/export_result"
+          }
+        }
+      }
+    },
+    "step_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "动作输入字段白名单（全部动作共享的并集；按 action 的允许字段与 exposure 约束由核心 recording-check 严格校验）：slot/value/value_digest/param/format。不存在 command/script/eval/args 等任意执行字段。",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "value": {},
+        "value_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "param": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+        },
+        "format": {
+          "enum": [
+            "md",
+            "json"
+          ]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "prev",
+        "action",
+        "label",
+        "target",
+        "input",
+        "exposure",
+        "preview",
+        "before_digest",
+        "after_digest",
+        "status",
+        "original",
+        "entry_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^rst_[0-9]{3,5}$"
+        },
+        "prev": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/hex64"
+            }
+          ]
+        },
+        "action": {
+          "enum": [
+            "slot.set",
+            "slot.edit",
+            "param.set",
+            "assemble",
+            "export"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "$ref": "#/$defs/step_input"
+        },
+        "exposure": {
+          "enum": [
+            "public",
+            "redacted",
+            "skipped"
+          ]
+        },
+        "preview": {
+          "type": "string"
+        },
+        "before_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "status": {
+          "enum": [
+            "kept",
+            "edited",
+            "removed"
+          ]
+        },
+        "original": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/original"
+            }
+          ]
+        },
+        "entry_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "diff"
+      ],
+      "properties": {
+        "step": {
+          "type": "object"
+        },
+        "diff": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "from",
+              "to"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {},
+              "to": {}
+            }
+          }
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "field",
+        "reason",
+        "exposure"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "enum": [
+            "secret"
+          ]
+        },
+        "exposure": {
+          "enum": [
+            "redacted",
+            "skipped"
+          ]
+        }
+      }
+    },
+    "replay_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "action",
+        "status",
+        "match",
+        "expected_before",
+        "actual_before",
+        "expected_after",
+        "actual_after"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "slot.set",
+            "slot.edit",
+            "param.set",
+            "assemble",
+            "export"
+          ]
+        },
+        "status": {
+          "enum": [
+            "match",
+            "mismatch",
+            "dependency_missing"
+          ]
+        },
+        "match": {
+          "type": "boolean"
+        },
+        "expected_before": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "actual_before": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "expected_after": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_after": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        }
+      }
+    },
+    "replay_failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "code",
+        "message",
+        "fix",
+        "expected",
+        "actual"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-REC-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "string"
+        }
+      }
+    },
+    "replay_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "kept",
+        "matched",
+        "mismatched",
+        "removed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "recording_id",
+        "ok",
+        "fresh_root",
+        "base_digest",
+        "final_digest",
+        "expected_final_digest",
+        "steps",
+        "summary",
+        "failure",
+        "replay_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-recipe-recording-replay/1"
+        },
+        "recording_id": {
+          "type": "string",
+          "pattern": "^rec_[0-9a-f]{16}$"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "fresh_root": {
+          "const": true
+        },
+        "base_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "final_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "expected_final_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/replay_step"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/replay_summary"
+        },
+        "failure": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/replay_failure"
+            }
+          ]
+        },
+        "replay_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "saved_recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

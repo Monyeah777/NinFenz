@@ -1,0 +1,19 @@
+{
+  "action": "upsert",
+  "already": false,
+  "at": "2026-12-17T02:00:00+08:00",
+  "by": "tester",
+  "defaulted": [],
+  "id": "research_finding",
+  "instance_digest": null,
+  "instance_id": null,
+  "ok": true,
+  "out": null,
+  "path": "object-types/research_finding/1.0.0.json",
+  "schema": "nf-object-operation/1",
+  "schema_digest": "4edb6446a061c2abfd95cac7f381227cbfb10fde86e67aa2b26609b0fd9970d9",
+  "type": "research_finding",
+  "type_digest": "30458c2a25c6c503deed37bf4bc6f25d8614798303be56ff927515130639eecd",
+  "version": "1.0.0",
+  "warnings": []
+}

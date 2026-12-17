@@ -137,6 +137,7 @@ fn summary(order: &Value) -> Value {
         "state": order.get("state").cloned().unwrap_or(Value::Null),
         "revision": order.get("revision").cloned().unwrap_or(Value::Null),
         "latest_run": view.get("latest_run").cloned().unwrap_or(Value::Null),
+        "lock_digest": view.get("lock_digest").cloned().unwrap_or(Value::Null),
         "next_action": view.get("next_action").cloned().unwrap_or(Value::Null),
         "updated_at": order.get("updated_at").cloned().unwrap_or(Value::Null),
         "tag_count": order.get("tags").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0),
@@ -169,6 +170,7 @@ pub fn order_check(req: &Value) -> OpOutcome {
             "state": state,
             "next_action": next,
             "latest_run": latest,
+            "lock_digest": po::view(&order).get("lock_digest").cloned().unwrap_or(Value::Null),
             "canonical_digest": po::canonical_digest(&order)?,
             "frozen_digest": po::frozen_digest(&order)?,
             "summary": summary(&order)

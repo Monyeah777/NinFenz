@@ -1,0 +1,23 @@
+{
+  "schema": "nf-run-lock-upgrades/1",
+  "lock_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "advisory": true,
+  "changes_lock": false,
+  "registry_match": true,
+  "registry_digest_recorded": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "registry_digest_current": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "catalog_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "available_upgrades": [
+    {
+      "kind": "module",
+      "id": "mod-aa",
+      "locked_version": "1.0.0",
+      "locked_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "current_version": "2.0.0",
+      "current_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "semver_relation": "major",
+      "incompatible": true,
+      "change": "upgrade"
+    }
+  ]
+}

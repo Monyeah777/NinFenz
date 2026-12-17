@@ -1,0 +1,83 @@
+{
+  "contracts": [
+    {
+      "column_count": 4,
+      "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+      "id": "sales_contract",
+      "path": "dataset-contracts/sales_contract/1.0.0.json",
+      "primary_key": [
+        "region",
+        "month"
+      ],
+      "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+      "title": "销售明细",
+      "version": "1.0.0"
+    }
+  ],
+  "count": 7,
+  "datasets": [
+    {
+      "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+      "contract_id": "sales_contract",
+      "contract_version": "1.0.0",
+      "dataset_digest": "415a860f63a79bbdd548e31eab550f423383573e39ab7e871aa8d2e0909c0399",
+      "format": "csv",
+      "id": "ds_0ac01f0f093defca",
+      "path": "datasets/ds_0ac01f0f093defca.json",
+      "row_count": 2,
+      "rows_digest": "2ecf207c2d1a297abf61c5c3e86e667c248f0183bf9699552c185da6a77d8af3",
+      "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+      "slot": "sales",
+      "source_digest": "312eb15d3fd07b7402b9dcbc51fa3ce06a2ef85ac0347796829aaceb61c3086b",
+      "source_name": "sales.csv",
+      "state": "pass"
+    },
+    {
+      "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+      "contract_id": "sales_contract",
+      "contract_version": "1.0.0",
+      "dataset_digest": "6755cabb711b3f0ee78c30dcf6d7a4711aec347d9102b95d66b4b449a684de3e",
+      "format": "csv",
+      "id": "ds_f978746ef7bbdd17",
+      "path": "datasets/ds_f978746ef7bbdd17.json",
+      "row_count": 2,
+      "rows_digest": "b4e667280bd56aa051c9fd4231506a296da4b1d62e0aee54cce3b84cbe3c2805",
+      "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+      "slot": "sales",
+      "source_digest": "55f6906aa980b06f9f24e808da833efee894abe6f949974a8bcd9b472dc99d48",
+      "source_name": "sales_v2.csv",
+      "state": "pass"
+    }
+  ],
+  "invalid": [],
+  "manifest_digest": "e2b6f9a49529eac906e5656380998bbb6a3c5b517a75d8a1fbbe24bc8b97bed5",
+  "missing": {
+    "bindings": false,
+    "contracts": false,
+    "datasets": false,
+    "note": "n/a：空类别在对应数组为 []；槽位无数据集时 dataset_id/dataset_digest/rows_digest=null 且 dataset_state=n/a；槽位无绑定 binding_state=n/a；order 非 dataset 输入在 dataset-order-view 中为 null + note=n/a。",
+    "outputs": true,
+    "slots": false
+  },
+  "outputs": [],
+  "root": "data-root",
+  "schema": "nf-dataset-manifest/1",
+  "slots": [
+    {
+      "binding_state": "present",
+      "bindings": 3,
+      "contract_digest": "856afb9ece4795fa6374d6a538291a6a4efb32a0c8a8ad4e5d379a3203936717",
+      "contract_id": "sales_contract",
+      "contract_version": "1.0.0",
+      "dataset_digest": "6755cabb711b3f0ee78c30dcf6d7a4711aec347d9102b95d66b4b449a684de3e",
+      "dataset_id": "ds_f978746ef7bbdd17",
+      "dataset_state": "pass",
+      "id": "sales",
+      "path": "dataset-slots/sales.json",
+      "rows_digest": "b4e667280bd56aa051c9fd4231506a296da4b1d62e0aee54cce3b84cbe3c2805",
+      "schema_digest": "578bc7ce78217b915f54bc892948da10e5a4c4a0ecdbf19327f4f0725f5d3975",
+      "stale": false,
+      "title": "sales_contract"
+    }
+  ]
+}

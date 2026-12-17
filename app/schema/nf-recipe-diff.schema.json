@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-recipe-diff.schema.json",
+  "title": "NF 做法版本差异（nf-recipe-diff/1）",
+  "description": "V6-18 只读版本 diff：按 path 列出 recipe 字段/refs/parameter_schema/presets/overrides 的 added/removed/changed（old/new/breaking）；同 version 异 digest 显式标 same_version_diff_digest 且 severity.breaking=true，不冒充同版。diff_digest = sha256(canonical(diff 去掉 diff_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "from",
+    "to",
+    "same",
+    "same_version_diff_digest",
+    "changes",
+    "severity",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-diff/1"
+    },
+    "from": {
+      "$ref": "#/$defs/recipe_ref"
+    },
+    "to": {
+      "$ref": "#/$defs/recipe_ref"
+    },
+    "same": {
+      "type": "boolean"
+    },
+    "same_version_diff_digest": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "severity": {
+      "$ref": "#/$defs/severity"
+    },
+    "diff_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recipe_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind",
+        "old",
+        "new",
+        "breaking"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed"
+          ]
+        },
+        "old": {},
+        "new": {},
+        "breaking": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "breaking",
+        "compatible",
+        "reasons"
+      ],
+      "properties": {
+        "breaking": {
+          "type": "boolean"
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

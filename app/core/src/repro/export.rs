@@ -374,6 +374,33 @@ pub fn repro_export_op(req: &Value) -> OpOutcome {
     {
         return Err(err("NF-REPRO-007", "run.json.order_ref 与生产单不一致"));
     }
+    // V6-16：运行锁随 run 快照一起导出；lock_digest 进 manifest + lock_ref（字节摘要）。
+    // 旧 run 无 lock_digest → 如如实输出 null，不冒充有锁。
+    let lock_path = run_path.join("lock.json");
+    let mut lock_doc: Option<Value> = None;
+    let mut lock_manifest_digest: Value = Value::Null;
+    let mut lock_ref_manifest: Value = Value::Null;
+    if let Some(ld) = jstr(&run_json, "lock_digest") {
+        if !lock_path.is_file() {
+            return Err(err("NF-REPRO-006", format!("run.json 记录 lock_digest={ld}，但 run_dir 缺 lock.json；拒绝导出（不能重解析最新代替）")));
+        }
+        let lock = read_json_file(&lock_path).map_err(|e| err("NF-REPRO-006", format!("lock.json 不合法：{}", e.message)))?;
+        let computed = crate::run_lock::require_valid_lock(&lock, false).map_err(|e| err("NF-REPRO-006", format!("运行锁校验失败：{}", e.message)))?;
+        if computed != ld {
+            return Err(err("NF-REPRO-006", format!("lock.json 复算 lock_digest={computed} 与 run.json.lock_digest={ld} 不符（锁被改过）")));
+        }
+        if lock.pointer("/order_ref/order_id").and_then(Value::as_str) != Some(order_id)
+            || lock.pointer("/order_ref/revision").and_then(Value::as_i64) != Some(revision)
+        {
+            return Err(err("NF-REPRO-006", "lock.json 的 order_ref(order_id/revision) 与生产单不一致"));
+        }
+        // order_ref.canonical_digest 是 run 前 order 快照摘要（与 provenance.order_ref 同源，避免自引用）；
+        // 它与 provenance 的一致性由 verify_report 在打包前/导出后自检时核对。
+        let lb = canon(&lock)?;
+        lock_ref_manifest = json!({"path": "lock.json", "sha256": sha_bytes(&lb), "digest": ld});
+        lock_manifest_digest = json!(ld);
+        lock_doc = Some(lock);
+    }
     let plan_path = run_path.join("plan.json");
     if !plan_path.is_file() {
         return Err(err("NF-REPRO-007", "run_dir 缺 plan.json（无法重建）"));
@@ -882,8 +909,14 @@ pub fn repro_export_op(req: &Value) -> OpOutcome {
     outputs.sort_by(|a, b| jstr(a, "path").cmp(&jstr(b, "path")));
     payload.insert("run/run.json".to_string(), canon(&run_json)?);
     payload.insert("plan.json".to_string(), canon(&plan)?);
+    if let Some(l) = &lock_doc {
+        payload.insert("lock.json".to_string(), canon(l)?);
+    }
 
-    let run_ref_manifest = json!({"run_id": run_id, "revision": revision, "run_dir": run_dir_rel});
+    let mut run_ref_manifest = json!({"run_id": run_id, "revision": revision, "run_dir": run_dir_rel});
+    if let Some(ld) = run_json.get("lock_digest").and_then(Value::as_str) {
+        run_ref_manifest["lock_digest"] = json!(ld);
+    }
     let output_for_rebuild = match payload.get("outputs/provenance.json") {
         Some(_) => "outputs",
         None => "outputs",
@@ -933,6 +966,8 @@ pub fn repro_export_op(req: &Value) -> OpOutcome {
             "compare_rules": ["exact_bytes", "canonical_json"],
         },
         "missing": missing,
+        "lock_digest": lock_manifest_digest,
+        "lock_ref": lock_ref_manifest,
         "repro_digest": "",
     });
     let bid = compute_bundle_id(&manifest)?;

@@ -1,0 +1,114 @@
+{
+  "count": 3,
+  "events": [
+    {
+      "action": "install",
+      "after": {
+        "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+        "id": "demo-pack",
+        "version": "1.0.0"
+      },
+      "at": "2026-12-17T02:00:00+08:00",
+      "before": null,
+      "by": "local-user",
+      "dependents": [],
+      "event_digest": "660d11479033afb989078f8af764aecba7503a74d6f8ea7b8b48afcde3b40941",
+      "install_id": "pki_8ba241d882d4b96e",
+      "package": {
+        "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+        "id": "demo-pack",
+        "kind": "template",
+        "release_version": 1,
+        "tree_digest": "717c2a8c30cda920159c89ccab572ec5af8fe1d814145c9132af50f9396bdd77",
+        "version": "1.0.0"
+      },
+      "schema": "nf-package-audit/1",
+      "signature": {
+        "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "signer": "root-1",
+        "status": "verified",
+        "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+      },
+      "source": {
+        "digest": "b82cc909cf76a3f02be561c27f8cadb15e617539e5449d82f63ff1887911fd5f",
+        "kind": "folder",
+        "location": "$TMP/src"
+      }
+    },
+    {
+      "action": "upgrade",
+      "after": {
+        "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+        "id": "demo-pack",
+        "version": "2.0.0"
+      },
+      "at": "2026-12-17T03:00:00+08:00",
+      "before": {
+        "digest": "8b04447cb68a3c08c8efcc09d59ed12b7188983a01679effc77815d35d3188c9",
+        "id": "demo-pack",
+        "version": "1.0.0"
+      },
+      "by": "local-user",
+      "dependents": [],
+      "event_digest": "9614f8eb0b2bda1c13698367fe02434845bcc301d0a3c24fcbf35be7fa435d3c",
+      "install_id": "pki_ca15f2a656b950c3",
+      "package": {
+        "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+        "id": "demo-pack",
+        "kind": "template",
+        "release_version": 2,
+        "tree_digest": "85777c19c6b7773147a9f0f782b8e931fcbd638f34cdd3a0bc00a7feb25bdeb6",
+        "version": "2.0.0"
+      },
+      "schema": "nf-package-audit/1",
+      "signature": {
+        "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "signer": "root-1",
+        "status": "verified",
+        "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+      },
+      "source": {
+        "digest": "3fc521cdf4138910a97c7c82344e537e288b1acdad686ac8d41258f28957223d",
+        "kind": "folder",
+        "location": "$TMP/src"
+      }
+    },
+    {
+      "action": "uninstall",
+      "after": null,
+      "at": "2026-12-17T04:00:00+08:00",
+      "before": {
+        "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+        "id": "demo-pack",
+        "version": "2.0.0"
+      },
+      "by": "local-user",
+      "dependents": [],
+      "event_digest": "b855e1d710199cf3cbafb3676852d03abc4dc28cfff2173e546b3faed0aa68c9",
+      "install_id": "pki_ca15f2a656b950c3",
+      "package": {
+        "digest": "d9bf814163eb70fa0061beaf5df7488ee4614623b0d811b75295154c24ae9704",
+        "id": "demo-pack",
+        "kind": "template",
+        "release_version": 2,
+        "tree_digest": "85777c19c6b7773147a9f0f782b8e931fcbd638f34cdd3a0bc00a7feb25bdeb6",
+        "version": "2.0.0"
+      },
+      "schema": "nf-package-audit/1",
+      "signature": {
+        "fingerprint": "44beca14caca14cdb8c180abbc82f304da1f674322f926ed85160081d1060aa8",
+        "signer": "root-1",
+        "status": "verified",
+        "trust_root_digest": "097c715bac96a4b00e7678742f73db892a9d839dfc28cb3a612b915946fda3a4"
+      },
+      "source": {
+        "digest": "3fc521cdf4138910a97c7c82344e537e288b1acdad686ac8d41258f28957223d",
+        "kind": "folder",
+        "location": "$TMP/src"
+      }
+    }
+  ],
+  "generated_at": "2026-12-16T19:08:23Z",
+  "root": "$TMP/root",
+  "schema": "nf-package-audit-list/1"
+}

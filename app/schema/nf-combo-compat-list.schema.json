@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-combo-compat-list.schema.json",
+  "title": "NF 组合相容性报告清单（nf-combo-compat-list/1）",
+  "description": "V6-15：<root>/combos/compat_reports/ 下已保存报告的只读清单；坏文件进 invalid，不静默跳过；附 repo 时逐条复算 fresh/state。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "reports",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-combo-compat-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "report_digest",
+          "workbench_id",
+          "workbench_revision",
+          "state",
+          "fresh",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ccp_[0-9a-f]{16}$"
+          },
+          "report_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "workbench_id": {
+            "type": "string",
+            "pattern": "^cwb_[0-9a-f]{16}$"
+          },
+          "workbench_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "blocked",
+              "warn",
+              "ok",
+              "stale"
+            ]
+          },
+          "fresh": {
+            "type": "boolean"
+          },
+          "hard": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "soft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "saved_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "saved_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "error"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

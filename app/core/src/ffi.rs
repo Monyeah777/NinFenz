@@ -1,6 +1,6 @@
 //! C ABI（CLI.md §5）：JSON over C ABI；panic → NULL + stderr；可重入（无共享可变全局）。
 
-use crate::canonical::canonical_bytes;
+use crate::canonical::{canonical_bytes, canonical_string_allow_float};
 use crate::cli;
 use crate::error::{CoreError, Envelope};
 use crate::ops;
@@ -64,7 +64,11 @@ fn call_inner(req_json: *const c_char) -> Result<Vec<u8>, CoreError> {
     };
     let mut value = env.to_value();
     value["op"] = Value::String(op.to_string());
-    canonical_bytes(&value)
+    match canonical_bytes(&value) {
+        Ok(b) => Ok(b),
+        // V6-21：number 字段带浮点的信封（CLI/Studio/MCP 同形）走允许浮点的同一规范编码。
+        Err(_) => Ok(canonical_string_allow_float(&value).into_bytes()),
+    }
 }
 
 /// 正常错误也走信封；只有 panic/入参非法才返回 NULL。
@@ -80,9 +84,9 @@ pub extern "C" fn nf_app_core_call(req_json: *const c_char) -> *mut c_char {
             let env = Envelope::failure(&err, None);
             let mut value = env.to_value();
             value["op"] = Value::String(op.to_string());
-            match canonical_bytes(&value)
-                .ok()
-                .and_then(|b| CString::new(b).ok())
+            let bytes = canonical_bytes(&value)
+                .unwrap_or_else(|_| canonical_string_allow_float(&value).into_bytes());
+            match CString::new(bytes).ok()
             {
                 Some(c) => c.into_raw(),
                 None => std::ptr::null_mut(),
