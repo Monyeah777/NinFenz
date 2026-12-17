@@ -59,7 +59,7 @@
       "properties": {
         "code": {
           "type": "string",
-          "pattern": "^NF-DS-[0-9]{3}$"
+          "pattern": "^(NF-DS|NF-MAP)-[0-9]{3}$"
         },
         "path": {
           "type": "string",

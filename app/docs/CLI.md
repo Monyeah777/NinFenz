@@ -657,3 +657,25 @@ void        nf_app_core_free(char* ptr);            // 释放 call 返回值
 - **既有 export/manifest**：`nf export`（core op）新增可选 `quantities:[节点或请求]`；校验后 `nf-export-manifest/1` 增加 `quantities:[{id,value,unit,dimension,precision,locale,display,value_digest,display_digest,format_version}]`；md/html/docx/pdf 等正文必须包含每个 canonical display，否则 NF-QTY-016；无 quantities 的旧清单不出现该键。CLI `nf export ... --quantities q.json`（单节点或数组）传同一字段。
 - **Studio**：`NFStudio.App.Core.NumberService` 新增 `QuantityValidate/QuantityParse/QuantityLocales/QuantityUnits`（均调同一 core op）；`NumberPage` 第 4 区「量纲与 locale 预览」：数值/单位/decimals/rounding/scale/locale 控件 → 只读预览 display/value_digest/display_digest → round-trip 解析校验同 id/摘要；有 AutomationProperties.Name/LiveSetting/AccessKey（Alt+Q 预览、Alt+R 解析）。WinUI 整体构建在本机 XamlCompiler 环境失败，UI 未实跑（Core 项目构建通过、静态契约通过）。
 - **MCP 写 consent 实跑**：OpsRuntime + grant 文件 `granted:["edit"]` + `_meta.consent=true` + args.confirm=true → `quantity-render` 落盘六 target+manifest（与 core/CLI 同 digest）；无 consent / 错 grant 桶（NF-AUTH-001）/ 无 grant 均拒且不落盘。
+
+## 24. `nf mapping` 子命令（V6-28 数据输入映射表）
+
+> 核心 op：`mapping-validate`/`mapping-list`/`mapping-show`/`mapping-preview`/`mapping-order-view` 只读（side_effect=none、免 consent）；`mapping-save`/`mapping-apply`/`mapping-archive` 写面（fs_write + capability edit；CLI 必须 `--confirm`，MCP 必须 `_meta.consent=true` + grant edit）。
+
+- `nf mapping validate <mapping.json> --root <数据根>`：校验 `nf-input-mapping/1` 草稿：schema/target 属于契约/required 全映射/source,target 唯一/contract 绑定。也可 `--contract-file` 配内联契约。
+- `nf mapping save <mapping.json> --root <数据根> --confirm`：保存命名预设。version 不可变：同 version 同 digest 幂等、不同内容拒（NF-MAP-115）；不写 version 自动取最新+1（或首次 1）。写 `<root>/input-mappings/<id>@<version>.json` 与最新指针 `<id>.json`；`contract_digest` 自动绑定所注册契约，`mapping_digest` canonical 复算。
+- `nf mapping list --root <数据根> [--contract id]`：列预设（version/全部 versions/digest_ok/contract/format/extra_columns/columns）。
+- `nf mapping show <map_id> --root <数据根> [--version N]`：source→target 表（带契约 type/required）、版本历史、mapping_digest、未映射 required。
+- `nf mapping preview <data.csv|data.json|-> --root <数据根> --mapping <id> [--mapping-version N] [--slot S] [--format csv|json]`：按显式 source→target 应用并走 V6-22 校验（类型/约束/主键/行摘要），不落盘；返回 `mapping_digest`/`mapping_source`/`source_header_digest`/`rows_digest`/`dataset_digest`；错列给 `NF-MAP-110/111/106/...` + path/source_column/target_column/fix/suggestion。也可 `--recipe recipe.json` / `--template template.json` / `--default-mapping-id` 声明默认；显式 `--mapping` 可覆盖（`mapping_overridden=true`）。`--mapping-file` 内联草稿仅 preview/validate 可用。
+- `nf mapping apply <data.csv|data.json|-> --root <数据根> --slot <slot> --confirm [--mapping id | --recipe/--template 默认]`：应用预设 → 复用 V6-22 dataset 写盘/槽位/幂等；数据落盘 `datasets/<id>.json` 的 `input_mapping` 归档（mapping id/version/digest/columns/snapshot/source_header_digest）；结果 `nf-input-mapping-operation/1`（action=apply）带 `mapping_digest`/`dataset_digest`。错列/类型错返回 valid=false（不产生成功 dataset）。
+- `nf mapping archive <po_id> --root <数据根> --mapping <id> [--mapping-version N] [--slot S] [--dataset-id ds_...] --confirm`：把映射快照/digest（可带数据集 source header digest）归档进生产单 `input_mappings`；仅 draft 可写，同槽位不静默换映射；不改 release_digest 公式，旧无映射单兼容。
+- `nf mapping order-view <po_id> --root <数据根>`：只读复核旧单归档的 mapping_digest/columns/contract 绑定；旧单 `legacy_without_mapping=true`。
+- 错列：缺映射 source → NF-MAP-110（suggestion 给最相近源表头）；未知源列/字段（extra_columns=error）→ NF-MAP-111；未映射必填 target → NF-MAP-106；CSV 表头重排按 source 名匹配仍可用；V6-22 值类型/约束错保留 NF-DS-1xx，并补 `source_column`/`target_column`/`source_path`。
+- `extra_columns`：`error`（默认，不静默忽略未知列/字段）| `ignore`（显式策略，忽略的列回报 `extras_ignored`）；无隐式 coercion/eval/transform。
+- 错误码 NF-MAP-101..125 见 `app/schema/error_codes.json`；schema `app/schema/nf-input-mapping.schema.json` + `nf-input-mapping-operation.schema.json`；测试 `app/tests/test_v6_28_contract.py` / `test_v6_28_e2e.py`。
+
+### 24.1 模板/recipe 默认映射与留档（V6-28 延续）
+
+- `nf-recipe/1` 与 `nf-template/1` 可选 `default_mapping:{id, version?}`：显式声明默认预设；`mapping preview/apply` 解析 `--recipe`/`--template`（或 `default_mapping` 直接给）→ `mapping_source=default`；显式 `--mapping` 覆盖 → `mapping_source=explicit`、`mapping_overridden=true`；无默认且未显式给 → NF-MAP-113；默认缺失/非法 → NF-MAP-114（带 fix）。
+- 生产单 `nf-production-order/1` 可选 `input_mappings[]`（V6-28 归档记录：slot/mapping_id/mapping_version/mapping_digest/contract*/format/extra_columns/columns/source_header(_digest)/dataset_id/dataset_digest/snapshot/archived_at/by）。`mapping-archive` 仅 draft 可写（released 后旧单不变）；改/删预设不影响旧单/旧 dataset（它们各自保存 snapshot + digest）。
+- dataset `nf-dataset/1` 可选 `input_mapping`：用 `mapping-apply` 导入时写入；`dataset-verify` 额外复核 `input_mapping_digest`/contract 绑定/id-version 与 snapshot 一致。无映射导入的旧 dataset 没有该字段，digest 不变。

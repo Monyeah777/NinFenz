@@ -1,0 +1,5 @@
+{
+  "schema": "nf-input-mapping-operation/1",
+  "action": "guess-by-position",
+  "ok": true
+}

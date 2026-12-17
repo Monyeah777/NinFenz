@@ -4040,6 +4040,181 @@
       "exit": 1,
       "message": "输入类型非法：JSON number/boolean/null 等（不接受二进制浮点或 NaN/Inf）",
       "fix": "value 用 canonical decimal 字符串；请求字段类型按 CLI/op 契约"
+    },
+    {
+      "code": "NF-MAP-101",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入映射结构不合法：缺字段/未知字段/columns 非数组/列项非 {source,target}",
+      "fix": "按 nf-input-mapping/1 schema 修正；见 app/docs/CONTRACT.md §5.39"
+    },
+    {
+      "code": "NF-MAP-102",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射字段非法：id/name/version/source/target 为空或格式不符",
+      "fix": "id 用 ^[a-z][a-z0-9_-]{1,63}$；name 非空；version ≥1；source/target 非空且 source 无首尾空白"
+    },
+    {
+      "code": "NF-MAP-103",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射 source 重复（同一源列映射到多个 target，歧义）",
+      "fix": "每个 source 只出现一次；先在源数据消除同名表头"
+    },
+    {
+      "code": "NF-MAP-104",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射 target 重复（同一契约列被多个 source 映射）",
+      "fix": "每个 target 只保留一个 source，删除重复项"
+    },
+    {
+      "code": "NF-MAP-105",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射 target 不属于目标契约列",
+      "fix": "target 必须是 V6-22 contract 的列名；用 nf dataset contract show 查列"
+    },
+    {
+      "code": "NF-MAP-106",
+      "severity": "error",
+      "exit": 1,
+      "message": "必填契约列未在映射中指定 source（required target 未映射）",
+      "fix": "在 columns 增加 {source: <源列名>, target: <必填列>}；不按位置猜"
+    },
+    {
+      "code": "NF-MAP-107",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射与契约绑定不符：contract_id/contract_version/contract_digest 不匹配或契约不可用",
+      "fix": "先注册契约；按契约当前 digest 重存映射新版本；不要跨契约静默复用"
+    },
+    {
+      "code": "NF-MAP-108",
+      "severity": "error",
+      "exit": 1,
+      "message": "mapping_digest 复算不符：预设或归档快照被改动",
+      "fix": "mapping_digest 由 canonical 复算；删掉重算并保存新版本，或恢复未改动文件"
+    },
+    {
+      "code": "NF-MAP-109",
+      "severity": "error",
+      "exit": 1,
+      "message": "mapping 预设不存在或 id 非法",
+      "fix": "nf mapping list 看已有 preset；先 nf mapping save <file> --root <数据根> --confirm"
+    },
+    {
+      "code": "NF-MAP-110",
+      "severity": "error",
+      "exit": 1,
+      "message": "源数据缺少映射要求的 source 列/键（错列）",
+      "fix": "按 suggestion 把源表头改成映射的 source，或给映射存新版本改 source/target"
+    },
+    {
+      "code": "NF-MAP-111",
+      "severity": "error",
+      "exit": 1,
+      "message": "源数据含映射未声明的未知列/字段（extra_columns=error 不静默忽略）",
+      "fix": "在 preset 声明该列；或把映射新版本存为 extra_columns=ignore 显式忽略"
+    },
+    {
+      "code": "NF-MAP-112",
+      "severity": "error",
+      "exit": 1,
+      "message": "源数据表头重复导致 source 匹配歧义",
+      "fix": "修正源文件重复表头；映射不按位置猜"
+    },
+    {
+      "code": "NF-MAP-113",
+      "severity": "error",
+      "exit": 1,
+      "message": "未指定输入映射（或 apply/archive 传了 inline mapping 而非已保存预设）",
+      "fix": "给 --mapping <id>，或让模板/recipe 声明 default_mapping；inline 草稿只能 validate/preview"
+    },
+    {
+      "code": "NF-MAP-114",
+      "severity": "error",
+      "exit": 1,
+      "message": "模板/recipe 的 default_mapping 缺失、非法或指向不存在的预设",
+      "fix": "把 default_mapping 改成已保存 {id,version}，或显式 --mapping 覆盖；先 nf mapping save"
+    },
+    {
+      "code": "NF-MAP-115",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射版本冲突：同 version 内容不同或不能补写旧版本（version 不可变）",
+      "fix": "改映射请升 version；不写 version 时 save 自动取最新+1；旧版本保留可查"
+    },
+    {
+      "code": "NF-MAP-116",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射写操作缺显式确认（CLI --confirm / MCP consent）",
+      "fix": "加 --confirm；MCP 传 params._meta.consent=true；无确认零副作用"
+    },
+    {
+      "code": "NF-MAP-117",
+      "severity": "error",
+      "exit": 1,
+      "message": "落盘映射文件损坏或未过 nf-input-mapping schema",
+      "fix": "重新 nf mapping save 合法版本；查看 invalid 列表定位坏文件"
+    },
+    {
+      "code": "NF-MAP-118",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射应用未通过 V6-22 数据校验（值类型/约束/主键/空值等）",
+      "fix": "按 issues 的 path/source_column/target_column/fix 修正源值；不做隐式转换"
+    },
+    {
+      "code": "NF-MAP-119",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单映射归档冲突或状态不允许（仅 draft 可写；同槽位不静默换映射）",
+      "fix": "在 draft 阶段归档；换映射需显式编辑或新建生产单；release 后旧单不变"
+    },
+    {
+      "code": "NF-MAP-120",
+      "severity": "error",
+      "exit": 1,
+      "message": "格式/策略/版本参数不受支持（format 仅 csv/json；extra_columns 仅 error/ignore）",
+      "fix": "修正 format/extra_columns/mapping_version；映射不跨格式复用"
+    },
+    {
+      "code": "NF-MAP-121",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射请求缺少必要对象（mapping/contract/root）",
+      "fix": "按 CLI help/op 入参补 mapping、root、contract_id 等字段"
+    },
+    {
+      "code": "NF-MAP-122",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射写盘失败（IO）",
+      "fix": "检查数据根目录可写/权限；重试前确认是否已写入"
+    },
+    {
+      "code": "NF-MAP-123",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单归档视图请求缺 order 或读取失败",
+      "fix": "把生产单 JSON 放 order 字段；用 nf order show 取单"
+    },
+    {
+      "code": "NF-MAP-124",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射应用输入不合法：源数据为空/超过上限/格式不可判定",
+      "fix": "检查 CSV/JSON 文本、大小上限与 format/source_name"
+    },
+    {
+      "code": "NF-MAP-125",
+      "severity": "error",
+      "exit": 1,
+      "message": "映射操作被拒绝（路径/权限/版本状态）",
+      "fix": "检查数据根路径与操作阶段；读面 list/show/preview 不需要写权限"
     }
   ]
 }

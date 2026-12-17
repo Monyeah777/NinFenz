@@ -34,6 +34,7 @@ public static class AppServices
     public static ObjectTypeService? ObjectTypes { get; private set; }
     public static DatasetService? Datasets { get; private set; }
     public static NumberService? Numbers { get; private set; }
+    public static MappingService? Mappings { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
     public static LengthService? Length { get; private set; }
@@ -127,6 +128,7 @@ public static class AppServices
             var objectTypes = new ObjectTypeService(client, home);
             var datasets = new DatasetService(client, home);
             var numbers = new NumberService(client, home);
+            var mappings = new MappingService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
             var length = new LengthService(client, home);
@@ -147,6 +149,7 @@ public static class AppServices
             ObjectTypes = objectTypes;
             Datasets = datasets;
             Numbers = numbers;
+            Mappings = mappings;
             Stale = stale;
             Points = points;
             Length = length;

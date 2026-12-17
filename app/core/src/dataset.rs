@@ -74,18 +74,18 @@ const MAX_COLUMNS: usize = 512;
 const MAX_ISSUES: usize = 200;
 const COLUMN_TYPES: [&str; 6] = ["string", "integer", "number", "boolean", "date", "enum"];
 
-fn fail(code: &str, msg: impl Into<String>) -> CoreError {
+pub(crate) fn fail(code: &str, msg: impl Into<String>) -> CoreError {
     CoreError::new(code).with_message(msg)
 }
 
-fn code_fix(code: &str) -> String {
+pub(crate) fn code_fix(code: &str) -> String {
     code_registry()
         .get(code)
         .map(|m| m.fix.clone())
         .unwrap_or_else(|| "修正输入后重试（见 app/docs/CONTRACT.md V6-22）".to_string())
 }
 
-fn issue_full(
+pub(crate) fn issue_full(
     code: &str,
     path: impl Into<String>,
     column: Option<&str>,
@@ -105,11 +105,11 @@ fn issue_full(
     })
 }
 
-fn issue_at(code: &str, path: impl Into<String>, message: impl Into<String>) -> Value {
+pub(crate) fn issue_at(code: &str, path: impl Into<String>, message: impl Into<String>) -> Value {
     issue_full(code, path, None, None, None, message)
 }
 
-fn issue_col(
+pub(crate) fn issue_col(
     code: &str,
     path: impl Into<String>,
     column: &str,
@@ -120,7 +120,7 @@ fn issue_col(
     issue_full(code, path, Some(column), row, line, message)
 }
 
-fn err_from_issue(v: &Value) -> CoreError {
+pub(crate) fn err_from_issue(v: &Value) -> CoreError {
     let code = v.get("code").and_then(Value::as_str).unwrap_or("NF-DS-001");
     let path = v.get("path").and_then(Value::as_str).unwrap_or("$");
     let msg = v.get("message").and_then(Value::as_str).unwrap_or("校验失败");
@@ -133,7 +133,7 @@ fn err_from_issue(v: &Value) -> CoreError {
     e
 }
 
-fn now_iso() -> String {
+pub(crate) fn now_iso() -> String {
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_secs() as i64)
@@ -154,7 +154,7 @@ fn now_iso() -> String {
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-fn is_hex64(s: &str) -> bool {
+pub(crate) fn is_hex64(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
@@ -189,26 +189,26 @@ fn valid_contract_id(s: &str) -> bool {
         && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_' || *c == b'-')
 }
 
-fn valid_short_id(s: &str) -> bool {
+pub(crate) fn valid_short_id(s: &str) -> bool {
     let b = s.as_bytes();
     (1..=64).contains(&b.len())
         && b[0].is_ascii_lowercase()
         && b.iter().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_' || *c == b'-')
 }
 
-fn valid_column_name(s: &str) -> bool {
+pub(crate) fn valid_column_name(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 128
         && s.trim() == s
         && !s.chars().any(|c| c == '\n' || c == '\r' || c == '\t' || c == '\u{0}')
 }
 
-fn read_json_file(p: &Path) -> Option<Value> {
+pub(crate) fn read_json_file(p: &Path) -> Option<Value> {
     let bytes = fs::read(p).ok()?;
     serde_json::from_slice::<Value>(&bytes).ok()
 }
 
-fn write_text_atomic(p: &Path, text: &str) -> Result<(), CoreError> {
+pub(crate) fn write_text_atomic(p: &Path, text: &str) -> Result<(), CoreError> {
     let parent = p.parent().unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent)
         .map_err(|e| fail("NF-DS-022", format!("创建目录失败：{}（{e}）", parent.display())))?;
@@ -227,7 +227,7 @@ fn write_text_atomic(p: &Path, text: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn root_of(req: &Value) -> Result<PathBuf, CoreError> {
+pub(crate) fn root_of(req: &Value) -> Result<PathBuf, CoreError> {
     let s = req_str(req, "root")?;
     if s.trim().is_empty() {
         return Err(usage("root 不能为空"));
@@ -235,20 +235,20 @@ fn root_of(req: &Value) -> Result<PathBuf, CoreError> {
     Ok(PathBuf::from(s.replace('\\', "/")))
 }
 
-fn require_root_dir(root: &Path) -> Result<(), CoreError> {
+pub(crate) fn require_root_dir(root: &Path) -> Result<(), CoreError> {
     if !root.is_dir() {
         return Err(fail("NF-DS-003", format!("数据根不存在或不是目录：{}", root.display())));
     }
     Ok(())
 }
 
-fn abs_rel(root: &Path, p: &Path) -> String {
+pub(crate) fn abs_rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root)
         .map(|x| x.to_string_lossy().replace('\\', "/"))
         .unwrap_or_else(|_| p.to_string_lossy().replace('\\', "/"))
 }
 
-fn ensure_schema(name: &str, value: &Value) -> Result<(), CoreError> {
+pub(crate) fn ensure_schema(name: &str, value: &Value) -> Result<(), CoreError> {
     let issues = validate(name, value);
     if let Some(first) = issues.first() {
         return Err(CoreError::new("NF-DS-002")
@@ -270,7 +270,7 @@ fn rel_file(root: &Path, rel: &str) -> Result<PathBuf, CoreError> {
     Ok(root.join(rel.replace('\\', "/")))
 }
 
-fn sorted_json_files(dir: &Path) -> Vec<PathBuf> {
+pub(crate) fn sorted_json_files(dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     if let Ok(rd) = fs::read_dir(dir) {
         for e in rd.flatten() {
@@ -297,7 +297,7 @@ fn sorted_subdirs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-fn require_confirm(req: &Value) -> Result<(), CoreError> {
+pub(crate) fn require_confirm(req: &Value) -> Result<(), CoreError> {
     if !opt_bool(req, "confirm")? {
         return Err(fail(
             "NF-DS-012",
@@ -307,7 +307,7 @@ fn require_confirm(req: &Value) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn req_at_by(req: &Value) -> Result<(String, String), CoreError> {
+pub(crate) fn req_at_by(req: &Value) -> Result<(String, String), CoreError> {
     let at = opt_str(req, "at")?
         .filter(|x| !x.is_empty())
         .map(str::to_string)
@@ -329,7 +329,7 @@ fn digest_or_null(v: Option<&Value>) -> Value {
 pub(crate) struct ColumnDef {
     pub(crate) name: String,
     pub(crate) ty: String,
-    required: bool,
+    pub(crate) required: bool,
     enum_values: Option<Vec<String>>,
     minimum: Option<f64>,
     maximum: Option<f64>,
@@ -344,12 +344,12 @@ pub(crate) struct ColumnDef {
 pub(crate) struct ContractAnalysis {
     pub(crate) issues: Vec<Value>,
     normalized: Option<Value>,
-    id: Option<String>,
-    version: Option<String>,
-    contract_digest: Option<String>,
-    schema_digest: Option<String>,
+    pub(crate) id: Option<String>,
+    pub(crate) version: Option<String>,
+    pub(crate) contract_digest: Option<String>,
+    pub(crate) schema_digest: Option<String>,
     pub(crate) columns: Vec<ColumnDef>,
-    primary_key: Vec<String>,
+    pub(crate) primary_key: Vec<String>,
 }
 
 fn valid_date(s: &str) -> bool {
@@ -924,22 +924,29 @@ fn parse_csv_records(text: &str) -> (Vec<CsvRecord>, Vec<Value>) {
 
 // ============================================================ data validation
 
-struct DataCheck {
-    valid: bool,
+pub(crate) struct DataCheck {
+    pub(crate) valid: bool,
     validated: bool,
-    format: String,
-    source_digest: String,
-    source_name: String,
-    source_bytes: usize,
-    issues: Vec<Value>,
-    warnings: Vec<Value>,
-    issue_count: usize,
-    formula_risk_count: usize,
-    issues_truncated: bool,
-    columns: Vec<String>,
-    row_count: usize,
-    rows: Vec<Value>,
-    row_digests: Vec<String>,
+    pub(crate) format: String,
+    pub(crate) source_digest: String,
+    pub(crate) source_name: String,
+    pub(crate) source_bytes: usize,
+    pub(crate) issues: Vec<Value>,
+    pub(crate) warnings: Vec<Value>,
+    pub(crate) issue_count: usize,
+    pub(crate) formula_risk_count: usize,
+    pub(crate) issues_truncated: bool,
+    pub(crate) columns: Vec<String>,
+    pub(crate) row_count: usize,
+    pub(crate) rows: Vec<Value>,
+    pub(crate) row_digests: Vec<String>,
+}
+
+/// V6-28：source column → target contract field 的显式映射计划（由 input_mapping 构造；绝不按位置猜）。
+#[derive(Clone, Debug, Default)]
+pub(crate) struct MappingPlan {
+    pub(crate) source_for_target: BTreeMap<String, String>,
+    pub(crate) extra_columns: String,
 }
 
 fn finalize_check(mut d: DataCheck, mut issues: Vec<Value>, warnings: Vec<Value>) -> DataCheck {
@@ -1264,12 +1271,13 @@ fn formula_warn(
     }
 }
 
-fn validate_data(
+fn validate_data_inner(
     cols: &[ColumnDef],
     pk: &[String],
     format: &str,
     text: &str,
     source_name: &str,
+    mapping: Option<&MappingPlan>,
 ) -> DataCheck {
     let col_names: Vec<String> = cols.iter().map(|c| c.name.clone()).collect();
     let d = DataCheck {
@@ -1327,31 +1335,79 @@ fn validate_data(
                 header_ok = false;
             }
         }
-        for cn in &col_names {
-            if !header.contains(cn) {
-                issues.push(issue_full(
-                    "NF-DS-101", format!("columns.{cn}"), Some(cn), None, None,
-                    format!("缺少契约要求的列 {cn:?}"),
-                ));
-                header_ok = false;
+        let mut pos: Vec<Option<usize>> = Vec::new();
+        if let Some(mp) = mapping {
+            // V6-28：显式 source→target；缺 source/未知 source/未映射 required 都带 column/path/fix/suggestion。
+            let mapped_sources: Vec<&str> = mp.source_for_target.values().map(|s| s.as_str()).collect();
+            for cd in cols {
+                if let Some(src) = mp.source_for_target.get(&cd.name) {
+                    match header.iter().position(|h| h == src) {
+                        Some(pi) => pos.push(Some(pi)),
+                        None => {
+                            let mut it = issue_full(
+                                "NF-MAP-110", format!("$.columns.{src}"), Some(src), None, Some(records[0].line),
+                                format!("缺少映射要求的源列 {src:?}（目标列 {}）；源表头为 {header:?}", cd.name),
+                            );
+                            it["source_column"] = json!(src);
+                            it["target_column"] = json!(cd.name);
+                            it["suggestion"] = json!(suggest_source(src, &header));
+                            issues.push(it);
+                            header_ok = false;
+                            pos.push(None);
+                        }
+                    }
+                } else if cd.required {
+                    let mut it = issue_full(
+                        "NF-MAP-106", format!("$.columns.{}", cd.name), None, None, None,
+                        format!("必填目标列 {} 未在映射中指定 source（不按位置猜测）", cd.name),
+                    );
+                    it["target_column"] = json!(cd.name);
+                    it["suggestion"] = json!(format!("在 preset.columns 增加 {{source: <源列名>, target: \"{}\"}}", cd.name));
+                    issues.push(it);
+                    header_ok = false;
+                    pos.push(None);
+                } else {
+                    pos.push(None); // 未映射的 optional target：该键不写入 canonical 行
+                }
             }
-        }
-        for (i, h) in header.iter().enumerate() {
-            if !h.is_empty() && !col_names.contains(h) {
-                issues.push(issue_full(
-                    "NF-DS-102", format!("columns.{h}"), Some(h), None, Some(records[0].line),
-                    format!("未知列 {h:?}（契约未声明；不静默忽略/丢弃）"),
-                ));
-                let _ = i;
-                header_ok = false;
+            for (i, h) in header.iter().enumerate() {
+                if !h.is_empty() && !mapped_sources.iter().any(|s| s == h) && mp.extra_columns == "error" {
+                    let mut it = issue_full(
+                        "NF-MAP-111", format!("$.columns[{i}]"), Some(h), None, Some(records[0].line),
+                        format!("未知源列 {h:?}（映射未声明；extra_columns=error 不静默忽略）"),
+                    );
+                    it["source_column"] = json!(h);
+                    it["suggestion"] = json!(format!("若应导入：在 preset.columns 增加 {{source: \"{h}\", target: <契约字段>}}；若应忽略：以 extra_columns=ignore 存新版本"));
+                    issues.push(it);
+                    header_ok = false;
+                }
+            }
+        } else {
+            for cn in &col_names {
+                if !header.contains(cn) {
+                    issues.push(issue_full(
+                        "NF-DS-101", format!("columns.{cn}"), Some(cn), None, None,
+                        format!("缺少契约要求的列 {cn:?}"),
+                    ));
+                    header_ok = false;
+                }
+            }
+            for (i, h) in header.iter().enumerate() {
+                if !h.is_empty() && !col_names.contains(h) {
+                    issues.push(issue_full(
+                        "NF-DS-102", format!("columns.{h}"), Some(h), None, Some(records[0].line),
+                        format!("未知列 {h:?}（契约未声明；不静默忽略/丢弃）"),
+                    ));
+                    let _ = i;
+                    header_ok = false;
+                }
+            }
+            for cn in &col_names {
+                pos.push(header.iter().position(|h| h == cn));
             }
         }
         if !header_ok {
             return finalize_check(d, issues, warnings);
-        }
-        let mut pos: Vec<usize> = Vec::new();
-        for cn in &col_names {
-            pos.push(header.iter().position(|h| h == cn).unwrap_or(0));
         }
         let data_records = &records[1..];
         if data_records.len() > MAX_ROWS {
@@ -1380,7 +1436,11 @@ fn validate_data(
             }
             let mut row = Map::new();
             for (ci, cd) in cols.iter().enumerate() {
-                let raw = &rec.fields[pos[ci]];
+                let Some(pi) = pos[ci] else {
+                    row.insert(cd.name.clone(), Value::Null);
+                    continue;
+                };
+                let raw = &rec.fields[pi];
                 let path = format!("rows[{i}].{}", cd.name);
                 let parsed = match parse_csv_cell(cd, raw) {
                     Ok(v) => v,
@@ -1425,7 +1485,7 @@ fn validate_data(
             return finalize_check(d, issues, warnings);
         }
     };
-    let (raw_rows, explicit_cols): (Vec<Value>, Option<Vec<String>>) = match &parsed {
+    let (mut raw_rows, mut explicit_cols): (Vec<Value>, Option<Vec<String>>) = match &parsed {
         Value::Array(a) => (a.clone(), None),
         Value::Object(o) => {
             for k in o.keys() {
@@ -1468,6 +1528,53 @@ fn validate_data(
             return finalize_check(d, issues, warnings);
         }
     };
+    if let Some(mp) = mapping {
+        // V6-28：JSON 源 key → target 字段（显式映射；未知 key 按 extra_columns 处理）。
+        let sources: Vec<&str> = mp.source_for_target.values().map(|s| s.as_str()).collect();
+        let mut observed_keys: BTreeSet<String> = BTreeSet::new();
+        for r in raw_rows.iter() {
+            if let Some(ro) = r.as_object() {
+                for k in ro.keys() { observed_keys.insert(k.clone()); }
+            }
+        }
+        let observed_list: Vec<String> = observed_keys.iter().cloned().collect();
+        for (target, source) in &mp.source_for_target {
+            if !observed_keys.contains(source) {
+                let mut it = issue_full(
+                    "NF-MAP-110", format!("$.columns.{source}"), Some(source), None, None,
+                    format!("缺少映射要求的源字段 {source:?}（目标列 {target}）；源键为 {observed_list:?}"),
+                );
+                it["source_column"] = json!(source);
+                it["target_column"] = json!(target);
+                it["suggestion"] = json!(suggest_source(source, &observed_list));
+                issues.push(it);
+            }
+        }
+        let mut converted: Vec<Value> = Vec::new();
+        for (i, r) in raw_rows.iter().enumerate() {
+            let Some(ro) = r.as_object() else { converted.push(r.clone()); continue; };
+            for k in ro.keys() {
+                if !sources.iter().any(|s| s == k) && mp.extra_columns == "error" {
+                    let mut it = issue_full(
+                        "NF-MAP-111", format!("rows[{i}].{k}"), Some(k), Some(i + 1), None,
+                        format!("未知源字段 {k:?}（映射未声明；extra_columns=error 不静默忽略）"),
+                    );
+                    it["source_column"] = json!(k);
+                    it["suggestion"] = json!(format!("若应导入：在 preset.columns 增加 {{source: \"{k}\", target: <契约字段>}}；若应忽略：以 extra_columns=ignore 存新版本"));
+                    issues.push(it);
+                }
+            }
+            let mut out = Map::new();
+            for (target, source) in &mp.source_for_target {
+                if let Some(v) = ro.get(source) {
+                    out.insert(target.clone(), v.clone());
+                }
+            }
+            converted.push(Value::Object(out));
+        }
+        raw_rows = converted;
+        explicit_cols = Some(col_names.clone());
+    }
     if !issues.is_empty() {
         return finalize_check(d, issues, warnings);
     }
@@ -1591,6 +1698,125 @@ fn validate_data(
     finalize_check(d, issues, warnings)
 }
 
+fn validate_data(
+    cols: &[ColumnDef],
+    pk: &[String],
+    format: &str,
+    text: &str,
+    source_name: &str,
+) -> DataCheck {
+    validate_data_inner(cols, pk, format, text, source_name, None)
+}
+
+/// V6-28：带显式映射的校验（仍走 V6-22 类型/约束/主键/行摘要逻辑，不重复造验证或 digest）。
+pub(crate) fn validate_data_mapped(
+    cols: &[ColumnDef],
+    pk: &[String],
+    format: &str,
+    text: &str,
+    source_name: &str,
+    mp: &MappingPlan,
+) -> DataCheck {
+    let mut d = validate_data_inner(cols, pk, format, text, source_name, Some(mp));
+    annotate_mapping_issues(&mut d.issues, mp);
+    d
+}
+
+/// 给 V6-22 的 issue 补上 source_column/target_column/source_path（数据错误也定位原始源列）。
+fn annotate_mapping_issues(issues: &mut [Value], mp: &MappingPlan) {
+    let reverse: BTreeMap<&str, &str> = mp.source_for_target.iter().map(|(t, s)| (s.as_str(), t.as_str())).collect();
+    for it in issues.iter_mut() {
+        let Some(c) = it.get("column").and_then(Value::as_str).map(str::to_string) else { continue; };
+        if let Some(src) = mp.source_for_target.get(&c) {
+            it["target_column"] = json!(c);
+            it["source_column"] = json!(src);
+            if let Some(p) = it.get("path").and_then(Value::as_str) {
+                if p.starts_with("rows[") && p.ends_with(&format!(".{c}")) {
+                    let prefix = &p[..p.len() - c.len()];
+                    it["source_path"] = json!(format!("{prefix}{src}"));
+                }
+            }
+        } else if let Some(tgt) = reverse.get(c.as_str()) {
+            it["source_column"] = json!(c);
+            it["target_column"] = json!(tgt);
+        }
+    }
+}
+
+/// 给源列缺失错误一个有界建议：同长度/相似的表头列名（不联网、不做模糊猜测映射）。
+pub(crate) fn suggest_source(missing: &str, header: &[String]) -> String {
+    let mut best: Option<(usize, &String)> = None;
+    for h in header {
+        if h.is_empty() { continue; }
+        let d = edit_distance(missing, h);
+        if best.map(|(bd, _)| d < bd).unwrap_or(true) {
+            best = Some((d, h));
+        }
+    }
+    match best {
+        Some((d, h)) if d <= 3 || h.contains(missing) || missing.contains(h.as_str()) => {
+            format!("数据列为 {h:?}，映射需要 {missing:?}；可把 source 改成 {h:?} 并升 mapping 版本（或在源文件改表头）")
+        }
+        _ => format!("源表头中没有相似的列；检查数据文件表头，或在 preset 中把 target 的 source 设为实际列名并升版本"),
+    }
+}
+
+fn edit_distance(a: &str, b: &str) -> usize {
+    let aa: Vec<char> = a.chars().collect();
+    let bb: Vec<char> = b.chars().collect();
+    let mut prev: Vec<usize> = (0..=bb.len()).collect();
+    let mut cur = vec![0usize; bb.len() + 1];
+    for i in 1..=aa.len() {
+        cur[0] = i;
+        for j in 1..=bb.len() {
+            let cost = if aa[i - 1] == bb[j - 1] { 0 } else { 1 };
+            cur[j] = (prev[j] + 1).min(cur[j - 1] + 1).min(prev[j - 1] + cost);
+        }
+        std::mem::swap(&mut prev, &mut cur);
+    }
+    prev[bb.len()]
+}
+
+/// V6-28 preview：无论是否给 slot，都用 V6-22 同一公式算 rows_digest/dataset_digest（不另造 digest）。
+pub(crate) fn mapped_digests(preview: &DataCheck, ca: &ContractAnalysis) -> Option<(String, String)> {
+    let sd = ca.schema_digest.clone()?;
+    let cd = ca.contract_digest.clone()?;
+    let cols: Vec<String> = ca.columns.iter().map(|c| c.name.clone()).collect();
+    let rd = rows_digest_of(&preview.row_digests);
+    let dd = dataset_digest_of(&sd, &cd, &preview.format, &preview.source_digest, &cols, preview.row_count, &rd);
+    Some((rd, dd))
+}
+
+/// V6-28：从源 CSV 表头/JSON 键取 source header（用于 header digest 与错误建议；不参与契约字段匹配）。
+pub(crate) fn source_header_of(format: &str, text: &str) -> Vec<String> {
+    if format == "csv" {
+        let (records, _syntax) = parse_csv_records(text);
+        if let Some(r) = records.first() {
+            return r.fields.iter().map(|s| s.trim().to_string()).collect();
+        }
+        return Vec::new();
+    }
+    let Ok(v) = serde_json::from_str::<Value>(text) else { return Vec::new(); };
+    let rows: Vec<&Value> = match &v {
+        Value::Array(a) => a.iter().collect(),
+        Value::Object(o) => o.get("rows").and_then(Value::as_array).map(|a| a.iter().collect()).unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    let mut set: BTreeSet<String> = BTreeSet::new();
+    for r in rows {
+        if let Some(ro) = r.as_object() {
+            for k in ro.keys() {
+                set.insert(k.clone());
+            }
+        }
+    }
+    set.into_iter().collect()
+}
+
+pub(crate) fn dataset_id_for(slot: &str, dataset_digest: &str) -> String {
+    dataset_id_of(slot, dataset_digest)
+}
+
 fn row_digest_of(columns: &[String], row: &Value) -> String {
     digest_allow_float(&json!({"schema": "nf-dataset-row/1", "columns": columns, "values": row}))
 }
@@ -1705,6 +1931,7 @@ fn build_dataset(
     slot: &str,
     at: &str,
     by: &str,
+    mapping_archive: Option<&Value>,
 ) -> Result<Value, CoreError> {
     let normalized = ca.normalized.as_ref().ok_or_else(|| fail("NF-DS-001", "契约尚未通过校验，无法生成 dataset"))?;
     let contract_digest = ca.contract_digest.clone().ok_or_else(|| fail("NF-DS-001", "缺 contract_digest"))?;
@@ -1719,7 +1946,7 @@ fn build_dataset(
         &columns, preview.row_count, &rows_digest,
     );
     let id = dataset_id_of(slot, &dataset_digest);
-    let ds = json!({
+    let mut ds = json!({
         "schema": DATASET_VALUE,
         "id": id,
         "slot": slot,
@@ -1742,6 +1969,9 @@ fn build_dataset(
         "imported_at": at,
         "imported_by": by,
     });
+    if let Some(ma) = mapping_archive {
+        ds["input_mapping"] = ma.clone();
+    }
     ensure_schema(DATASET_SCHEMA, &ds)?;
     Ok(ds)
 }
@@ -1824,6 +2054,26 @@ pub(crate) fn verify_dataset_value(root: &Path, ds: &Value, text: Option<&str>) 
         verdict = "failed";
     }
     // source text check (stale if changed)
+    if let Some(ma) = ds.get("input_mapping") {
+        let stored_md = ma.get("mapping_digest").and_then(Value::as_str).unwrap_or("");
+        let snap = ma.get("snapshot").cloned().unwrap_or(Value::Null);
+        let computed_md = crate::input_mapping::mapping_digest_of(&snap);
+        let m_map = !stored_md.is_empty() && stored_md == computed_md;
+        let snap_cd = snap.get("contract_digest").and_then(Value::as_str).unwrap_or("");
+        let m_cd = snap_cd == ds["contract_digest"].as_str().unwrap_or("");
+        let m_id = ma.get("mapping_id").and_then(Value::as_str) == snap.get("id").and_then(Value::as_str)
+            && ma.get("mapping_version").and_then(Value::as_u64) == snap.get("version").and_then(Value::as_u64);
+        checks.insert("input_mapping".into(), json!({"stored": stored_md, "computed": computed_md, "match": m_map, "contract_binding_match": m_cd, "id_version_match": m_id}));
+        if !m_map {
+            issues.push(issue_at("NF-MAP-108", "$.input_mapping.mapping_digest", format!("归档 mapping_digest 不符：stored {stored_md} computed {computed_md}")));
+        }
+        if !m_cd {
+            issues.push(issue_at("NF-MAP-107", "$.input_mapping.mapping.contract_digest", "归档映射的 contract_digest 与 dataset.contract_digest 不一致"));
+        }
+        if !m_id {
+            issues.push(issue_at("NF-MAP-108", "$.input_mapping", "归档 mapping_id/version 与快照不一致"));
+        }
+    }
     let stored_src = ds["source_digest"].as_str().unwrap_or("");
     if let Some(t) = text {
         let computed = sha256_hex(t.as_bytes());
@@ -3199,7 +3449,7 @@ pub fn dataset_contract_show_op(req: &Value) -> Result<(i32, Value), CoreError> 
 
 // ============================================================ ops: data validate/import/show/list/verify
 
-fn parse_data_req(req: &Value) -> Result<(String, String, String), CoreError> {
+pub(crate) fn parse_data_req(req: &Value) -> Result<(String, String, String), CoreError> {
     let text = req_str(req, "text")?.to_string();
     let source_name_in = opt_str(req, "source_name")?.unwrap_or("").to_string();
     let name_clean = source_name_in
@@ -3236,7 +3486,7 @@ fn parse_data_req(req: &Value) -> Result<(String, String, String), CoreError> {
     Ok((format, text, source_name))
 }
 
-fn contract_for_data(req: &Value) -> Result<(ContractAnalysis, LoadedContract), CoreError> {
+pub(crate) fn contract_for_data(req: &Value) -> Result<(ContractAnalysis, LoadedContract), CoreError> {
     if let Some(def) = req.get("contract").filter(|v| v.is_object()) {
         let an = analyze_contract(def);
         if let Some(first) = an.issues.first() {
@@ -3279,6 +3529,14 @@ pub fn dataset_validate_op(req: &Value) -> Result<(i32, Value), CoreError> {
 }
 
 pub fn dataset_import_op(req: &Value) -> Result<(i32, Value), CoreError> {
+    dataset_import_impl(req, None)
+}
+
+/// V6-28：带显式映射的导入复用同一实现（同一 V6-22 校验/digest/写盘/槽位/幂等逻辑）。
+pub(crate) fn dataset_import_impl(
+    req: &Value,
+    mapped: Option<(&MappingPlan, &Value)>,
+) -> Result<(i32, Value), CoreError> {
     require_confirm(req)?;
     let root = root_of(req)?;
     require_root_dir(&root)?;
@@ -3289,16 +3547,21 @@ pub fn dataset_import_op(req: &Value) -> Result<(i32, Value), CoreError> {
     if !valid_short_id(&slot) {
         return Err(fail("NF-DS-004", format!("slot 非法：{slot:?}（须 ^[a-z][a-z0-9_-]{{0,63}}$）")));
     }
-    let preview = validate_data(&an.columns, &an.primary_key, &format, &text, &source_name);
+    let preview = match mapped {
+        Some((mp, _)) => validate_data_mapped(&an.columns, &an.primary_key, &format, &text, &source_name, mp),
+        None => validate_data(&an.columns, &an.primary_key, &format, &text, &source_name),
+    };
     if !preview.valid {
         let mut out = check_value(&preview, &an, Some(&slot));
         if out["issues"].as_array().map(|a| a.is_empty()).unwrap_or(true) {
             out["issues"] = json!([issue_at("NF-DS-023", "$", "数据集未通过契约校验")]);
         }
-        ensure_schema(CHECK_SCHEMA, &out)?;
+        if mapped.is_none() {
+            ensure_schema(CHECK_SCHEMA, &out)?;
+        }
         return Ok((1, out));
     }
-    let ds = build_dataset(&preview, &an, &slot, &at, &by)?;
+    let ds = build_dataset(&preview, &an, &slot, &at, &by, mapped.map(|(_, ma)| ma))?;
     let id = ds["id"].as_str().unwrap_or("").to_string();
     let cdig = ds["contract_digest"].as_str().unwrap_or("").to_string();
     let sdig = ds["schema_digest"].as_str().unwrap_or("").to_string();

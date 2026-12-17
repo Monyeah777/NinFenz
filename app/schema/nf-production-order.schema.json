@@ -295,6 +295,152 @@
           }
         }
       }
+    },
+    "input_mappings": {
+      "type": "array",
+      "description": "V6-28：draft 阶段归档的输入映射快照/digest（V6-28 mapping-archive 写入）。不改既有 inputs/recipe/parameters/targets/gates 与 release_digest 公式；旧无映射生产单没有此字段仍合法。",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "mapping_id",
+          "mapping_version",
+          "mapping_digest",
+          "contract_id",
+          "contract_version",
+          "contract_digest",
+          "format",
+          "extra_columns",
+          "columns",
+          "snapshot",
+          "archived_at",
+          "archived_by"
+        ],
+        "properties": {
+          "slot": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mapping_id": {
+            "type": "string"
+          },
+          "mapping_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mapping_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contract_id": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "contract_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "json"
+            ]
+          },
+          "extra_columns": {
+            "enum": [
+              "error",
+              "ignore"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "target"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "source_header": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_header_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "dataset_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dataset_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "mapping_source": {
+            "type": "string"
+          },
+          "default_mapping": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "mapping_overridden": {
+            "type": "boolean"
+          },
+          "snapshot": {
+            "type": "object",
+            "required": [
+              "schema",
+              "id",
+              "version",
+              "mapping_digest",
+              "columns"
+            ]
+          },
+          "archived_at": {
+            "type": "string"
+          },
+          "archived_by": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "$defs": {

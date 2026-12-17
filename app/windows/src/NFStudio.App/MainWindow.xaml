@@ -46,7 +46,8 @@
             <Button x:Name="PackagesNav" Content="离线包源" HorizontalAlignment="Stretch" Click="OnPackages" AutomationProperties.Name="打开离线包源：本地文件夹 zip 已装区的看包 验签 安装 升级 卸载（全程离线）" />
             <Button x:Name="ModelerNav" Content="对象类型建模器" HorizontalAlignment="Stretch" Click="OnModeler" AutomationProperties.Name="打开对象类型可视化建模器：字段建模 自动表单 校验 保存 搜索 导出（V6-21）" />
             <Button x:Name="DatasetNav" Content="数据槽位" HorizontalAlignment="Stretch" Click="OnDataset" AutomationProperties.Name="打开数据槽位工作台：数据集导入 列契约 绑定 校验 换数据 重装配 清单 digest（V6-22）" />
-            <Button x:Name="NumberNav" Content="可复算数字" HorizontalAlignment="Stretch" Click="OnNumber" AutomationProperties.Name="打开可复算数字：受限公式 AST 求值 recomputable 标记 回溯 三格式一致（V6-23）" />
+            <Button x:Name="MappingNav" Content="输入映射表" HorizontalAlignment="Stretch" Click="OnMapping" AutomationProperties.Name="打开数据输入映射表：选预设 源列到字段映射 错列提示 默认映射 订单档案 digest（V6-28）" />
+                <Button x:Name="NumberNav" Content="可复算数字" HorizontalAlignment="Stretch" Click="OnNumber" AutomationProperties.Name="打开可复算数字：受限公式 AST 求值 recomputable 标记 回溯 三格式一致（V6-23）" />
             <Button x:Name="StaleNav" Content="数据陈旧标记" HorizontalAlignment="Stretch" Click="OnStale" AutomationProperties.Name="打开数据陈旧标记：旧稿可看但标 stale 预检阻断 一键只重算受影响项（V6-24）" />
 <Button x:Name="PointNav" Content="要点单元" HorizontalAlignment="Stretch" Click="OnPoint" AutomationProperties.Name="打开要点单元：一个要点一份真相 三形态只引用同一点 改一次同步 来源可追 被谁引用可看（V6-26）" />
             <Button x:Name="LengthNav" Content="长度预算" HorizontalAlignment="Stretch" Click="OnLength" AutomationProperties.Name="打开长度预算槽位：模板可配 min max 实时用量 超限定位到槽位与差多少 预检拦截（V6-25）" />

@@ -160,7 +160,7 @@ def test_registry_input_schemas_are_typed_and_closed_on_documented_ops():
         for field in inp.get("required") or []:
             assert field in inp["properties"], (e["name"], field)
     assert total >= 400 and typed >= total - 3, (typed, total)
-    assert core_handler == 92, "CLI.md 未登记的 op 必须由 core handler 字段补录（+V6-27 6: 5 读 + 1 写；+V6-26 8: 4 读 + 4 写；+V6-25 5: 3 读 + 2 写；+V6-24 5: 3 读 + 2 写；+V6-23 7: 5 读 + 2 写；+V6-22 23: 17 读 + 6 写；+V6-21 13: 9 读 + 4 写）"
+    assert core_handler == 100, "CLI.md 未登记的 op 必须由 core handler 字段补录（+V6-28 8: 5 读 + 3 写；+V6-27 6: 5 读 + 1 写；+V6-26 8: 4 读 + 4 写；+V6-25 5: 3 读 + 2 写；+V6-24 5: 3 读 + 2 写；+V6-23 7: 5 读 + 2 写；+V6-22 23: 17 读 + 6 写；+V6-21 13: 9 读 + 4 写）"
     by = {e["name"]: e for e in reg["entries"]}
     assert by["capability-get"]["input_schema"]["required"] == ["name"]
     assert by["iade-search"]["input_schema"]["properties"]["field"]["enum"] == [
@@ -277,7 +277,7 @@ def test_examples_are_executable_golden_for_canonical_and_capability_get(core):
 def test_every_write_capability_has_a_schema_valid_example_contract():
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     writes = [e for e in reg["entries"] if not e["annotations"]["readOnlyHint"]]
-    assert len(writes) == 120  # + V6-27 quantity-render (1) + V6-25 length-budget-save/length-spec-budget-set (2) + V6-24 stale-recompute/stale-ignore (2) + V6-23 number-save/number-render (2) + V6-22 dataset slot (6) + V6-21 object type modeler (4: register/save/export/delete) + V6-20 package install/upgrade/uninstall (3) + V6-19 reference-impact-save (1) + V6-18 migrate/stay/rollback (3) + V6-17 (5) + V6-16 (1) + V6-15 (2) + V6-14 (3)
+    assert len(writes) == 123  # + V6-28 mapping-save/apply/archive (3) + V6-27 quantity-render (1) + V6-25 length-budget-save/length-spec-budget-set (2) + V6-24 stale-recompute/stale-ignore (2) + V6-23 number-save/number-render (2) + V6-22 dataset slot (6) + V6-21 object type modeler (4: register/save/export/delete) + V6-20 package install/upgrade/uninstall (3) + V6-19 reference-impact-save (1) + V6-18 migrate/stay/rollback (3) + V6-17 (5) + V6-16 (1) + V6-15 (2) + V6-14 (3)
     for e in writes:
         assert e["examples"], e["name"]
         assert any("output" in ex for ex in e["examples"]), "写能力必须有实跑输出：" + e["name"]

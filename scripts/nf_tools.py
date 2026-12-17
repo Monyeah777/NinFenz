@@ -86,6 +86,8 @@ READ_OPS = frozenset({
     "length-budget-build", "length-check", "length-verify",
     # V6-27 量纲与数值格式：只读 validate/parse/locales/units/date；render 可带 out_dir 落盘 → 归 WRITE_OPS（consent）
     "quantity-validate", "quantity-parse", "quantity-locales", "quantity-units", "quantity-date",
+    # V6-28 数据输入映射表：只读 validate/list/show/preview/order-view；写面 save/apply/archive 见 WRITE_OPS
+    "mapping-validate", "mapping-list", "mapping-show", "mapping-preview", "mapping-order-view",
     "recording-show", "recording-check", "recording-replay",
     "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
     "induction-start", "induction-decide", "induction-check", "induction-show",
@@ -140,6 +142,8 @@ WRITE_OPS = frozenset({
     "length-budget-save", "length-spec-budget-set",
     # V6-27 量纲与数值格式：render 可 --out --confirm 落盘六 target+manifest（内存模式不传 out_dir 不写盘；按 fail-closed 归写面）
     "quantity-render",
+    # V6-28 输入映射：save/apply/archive 必须 confirm（fs_write + capability edit + consent；旧单/旧 dataset 不变）
+    "mapping-save", "mapping-apply", "mapping-archive",
     "reflow-apply",
     "induction-apply",
     # V6-13 录制为做法：start/step/stop/cancel/decide/recompile/save 是 fs_write（写 <root>/recordings 与 save 入库）；

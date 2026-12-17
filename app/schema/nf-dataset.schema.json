@@ -118,6 +118,132 @@
     "imported_by": {
       "type": "string",
       "minLength": 1
+    },
+    "input_mapping": {
+      "type": "object",
+      "description": "V6-28：用 nf-input-mapping 预设应用时归档的完整映射快照（id/version/digest/columns/snapshot/source_header_digest）；不用映射导入的旧 dataset 没有此字段（兼容）。",
+      "additionalProperties": true,
+      "required": [
+        "mapping_id",
+        "mapping_version",
+        "mapping_digest",
+        "contract_id",
+        "contract_version",
+        "contract_digest",
+        "format",
+        "extra_columns",
+        "columns",
+        "snapshot",
+        "applied_at",
+        "applied_by"
+      ],
+      "properties": {
+        "slot": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mapping_id": {
+          "type": "string"
+        },
+        "mapping_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mapping_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "contract_id": {
+          "type": "string"
+        },
+        "contract_version": {
+          "type": "string"
+        },
+        "contract_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "json"
+          ]
+        },
+        "extra_columns": {
+          "enum": [
+            "error",
+            "ignore"
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "target"
+            ],
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "source_header": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_header_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "mapping_source": {
+          "type": "string"
+        },
+        "default_mapping": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "mapping_overridden": {
+          "type": "boolean"
+        },
+        "snapshot": {
+          "type": "object",
+          "required": [
+            "schema",
+            "id",
+            "version",
+            "mapping_digest",
+            "columns"
+          ]
+        },
+        "applied_at": {
+          "type": "string"
+        },
+        "applied_by": {
+          "type": "string"
+        }
+      }
     }
   },
   "$defs": {

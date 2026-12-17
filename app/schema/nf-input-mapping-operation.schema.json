@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-input-mapping-operation.schema.json",
+  "title": "NF 输入映射操作结果（nf-input-mapping-operation/1）",
+  "description": "V6-28 mapping-validate/save/list/show/preview/apply/archive/order-view 的统一结果封套：action 区分动词；validate/preview/apply 的 issues 带 code/path/source_column/target_column/fix/suggestion；digest 与 CLI/Studio/MCP 同源。",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "action",
+    "ok"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-input-mapping-operation/1"
+    },
+    "action": {
+      "enum": [
+        "validate",
+        "save",
+        "list",
+        "show",
+        "preview",
+        "apply",
+        "archive",
+        "order-view"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "mapping_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mapping_version": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "mapping_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mapping_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "default_mapping": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "mapping_overridden": {
+      "type": "boolean"
+    },
+    "contract_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contract_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contract_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "format": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "extra_columns": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source_header": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source_header_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "mapping_columns": {
+      "type": "array"
+    },
+    "columns": {
+      "type": "array"
+    },
+    "issues": {
+      "type": "array"
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "mappings": {
+      "type": "array"
+    },
+    "versions": {
+      "type": "array"
+    },
+    "entries": {
+      "type": "array"
+    },
+    "snapshot": {},
+    "order": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "archive": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

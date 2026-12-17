@@ -3359,6 +3359,48 @@
       ],
       "schema": "nf-quantity",
       "violated": "value canonical decimal pattern（不得把单位写进值）"
+    },
+    "invalid/nf-input-mapping/inv-missing-required.json": {
+      "codes": [
+        "NF-MAP-101"
+      ],
+      "schema": "nf-input-mapping",
+      "violated": "缺少必填字段 mapping_digest（以及 mapping_digest pattern）"
+    },
+    "invalid/nf-input-mapping/inv-bad-extra-policy.json": {
+      "codes": [
+        "NF-MAP-120"
+      ],
+      "schema": "nf-input-mapping",
+      "violated": "extra_columns 不在 enum error|ignore"
+    },
+    "invalid/nf-input-mapping/inv-empty-columns.json": {
+      "codes": [
+        "NF-MAP-101"
+      ],
+      "schema": "nf-input-mapping",
+      "violated": "columns minItems 1"
+    },
+    "invalid/nf-input-mapping-operation/inv-missing-required.json": {
+      "codes": [
+        "NF-MAP-121"
+      ],
+      "schema": "nf-input-mapping-operation",
+      "violated": "缺少必填字段 schema"
+    },
+    "invalid/nf-input-mapping-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-MAP-120"
+      ],
+      "schema": "nf-input-mapping-operation",
+      "violated": "action 不在 enum validate/save/list/show/preview/apply/archive/order-view"
+    },
+    "invalid/nf-input-mapping-operation/inv-ok-type.json": {
+      "codes": [
+        "NF-MAP-101"
+      ],
+      "schema": "nf-input-mapping-operation",
+      "violated": "ok 必须是 boolean"
     }
   }
 }

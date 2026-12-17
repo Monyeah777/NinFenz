@@ -132,6 +132,25 @@
           "$ref": "#/$defs/derived_from_recording"
         }
       ]
+    },
+    "default_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "description": "V6-28：默认输入映射预设引用（显式 id + 可选 version；应用时可见、可被显式 --mapping 覆盖，并随生产单归档）。",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "$defs": {

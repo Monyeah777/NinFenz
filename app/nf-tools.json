@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 338,
+  "count": 346,
   "documented_count": 246,
   "undocumented": [
     "agent-policy-resolve",
@@ -57,6 +57,14 @@
     "length-verify",
     "macro-plan",
     "macro-validate",
+    "mapping-apply",
+    "mapping-archive",
+    "mapping-list",
+    "mapping-order-view",
+    "mapping-preview",
+    "mapping-save",
+    "mapping-show",
+    "mapping-validate",
     "number-eval",
     "number-list",
     "number-render",
@@ -104,8 +112,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 218,
-    "fs_write": 120,
+    "none": 223,
+    "fs_write": 123,
     "unknown": 0
   },
   "ops": [
@@ -3201,6 +3209,179 @@
       "request": "`import`: nf-import/1, `spec?`: nf-md-spec/1",
       "result": "`nf-import/1`（`suggested` 已填）",
       "exit": "无候选 → NF-MAP-001 (warn)",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-apply",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "default_mapping",
+        "format",
+        "mapping_id",
+        "mapping_version",
+        "recipe",
+        "root",
+        "slot",
+        "source_name",
+        "template",
+        "text"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-archive",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "dataset_id",
+        "mapping_id",
+        "mapping_version",
+        "order",
+        "root",
+        "slot",
+        "source_header_digest"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-list",
+      "documented": false,
+      "request_fields": [
+        "contract_id",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-order-view",
+      "documented": false,
+      "request_fields": [
+        "order",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-preview",
+      "documented": false,
+      "request_fields": [
+        "default_mapping",
+        "format",
+        "mapping",
+        "mapping_id",
+        "mapping_version",
+        "recipe",
+        "root",
+        "slot",
+        "source_name",
+        "template",
+        "text"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-save",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "contract_id",
+        "contract_version",
+        "mapping",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-show",
+      "documented": false,
+      "request_fields": [
+        "id",
+        "root",
+        "version"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "mapping-validate",
+      "documented": false,
+      "request_fields": [
+        "contract",
+        "contract_id",
+        "contract_version",
+        "mapping",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -6504,7 +6685,7 @@
       ]
     }
   ],
-  "registry_digest": "601dcc1d01bd1c1e82d6d78bad159299131f69238e984f1cb0b51503a92b7f2d",
-  "registry_version": "cap-reg-2026-12-17.5",
-  "digest": "ca29c15010520fe7c8cd27086367f42efe0433a78b48bf4f439d2dddd78447ef"
+  "registry_digest": "34b9be85e4388fb86a29b63877494e69eb7d6990f409ea451918f42db7f7dbe1",
+  "registry_version": "cap-reg-2026-12-17.6",
+  "digest": "2e2a2832539d775a2a9e9751dd597e250a4520a16f9b2ec6cf3211aeb22b15bb"
 }

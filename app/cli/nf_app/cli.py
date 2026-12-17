@@ -34,6 +34,7 @@ from .commands import (
     package_cmd,
     object_cmd,
     dataset_cmd,
+    mapping_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -1434,6 +1435,77 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(dsub, "order-view", "order inputs 视图：kind=dataset 的输入解析到 dataset/schema/rows digest；非 dataset 明确 n/a（只读）", dataset_cmd.cmd_order_view)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("file", metavar="order.json")
+
+    # ---------------------------------------------------------------- mapping (V6-28)
+    mp = sub.add_parser("mapping", help="V6-28 数据输入映射表：validate/save/list/show/preview/apply/archive/order-view（nf-input-mapping/1）")
+    _add_json_flag(mp)
+    mp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")
+    mpsub = mp.add_subparsers(dest="mapping_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(mpsub, "validate", "校验映射草稿（只读）：target 属于契约 / required 全映射 / source,target 唯一 / digest", mapping_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--contract", help="已注册契约 id（也可在 mapping.contract_id 给）")
+    p.add_argument("--contract-version", dest="contract_version")
+    p.add_argument("--contract-file", dest="contract_file", help="内联契约草稿 JSON")
+    p.add_argument("file", metavar="mapping.json", help="nf-input-mapping/1 草稿（- 表示 stdin）")
+
+    p = leaf(mpsub, "save", "保存命名映射预设（写 op：--confirm；version 不可变，改映射自动升版或显式升 version）", mapping_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm", action="store_true", help="显式确认写映射库（缺省拒绝）")
+    p.add_argument("--contract")
+    p.add_argument("--contract-version", dest="contract_version")
+    p.add_argument("--at")
+    p.add_argument("--by")
+    p.add_argument("file", metavar="mapping.json")
+
+    p = leaf(mpsub, "list", "列出映射预设（含全部版本/digest_ok/contract）", mapping_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--contract", help="按契约 id 过滤")
+
+    p = leaf(mpsub, "show", "看预设：source→target 表/类型/required/版本历史/digest", mapping_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--version", type=int)
+    p.add_argument("mapping_id", metavar="map_id")
+
+    def _mapping_source_args(p):
+        p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        p.add_argument("--mapping", help="已保存预设 id（显式选择，优先于模板默认）")
+        p.add_argument("--mapping-version", dest="mapping_version", type=int)
+        p.add_argument("--mapping-file", dest="mapping_file", help="内联 mapping JSON（仅 validate/preview 草稿）")
+        p.add_argument("--recipe", help="nf-recipe/1 JSON（其 default_mapping 作默认映射）")
+        p.add_argument("--template", help="nf-template/1 JSON（其 default_mapping 作默认映射）")
+        p.add_argument("--default-mapping-id", dest="default_mapping_id", help="直接声明默认映射 id（等价模板默认）")
+        p.add_argument("--default-mapping-version", dest="default_mapping_version", type=int)
+        p.add_argument("--format", choices=["csv", "json"])
+        p.add_argument("--source-name", dest="source_name")
+        p.add_argument("--slot")
+
+    p = leaf(mpsub, "preview", "选预设预览：CSV/JSON 源表头→target，V6-22 校验+digest；错列带 source/target/path/fix/suggestion（只读）", mapping_cmd.cmd_preview)
+    _mapping_source_args(p)
+    p.add_argument("file", metavar="data.csv|data.json|-")
+
+    p = leaf(mpsub, "apply", "按预设应用并导入数据集（写 op：--confirm；V6-22 校验/digest；映射快照归档到 dataset.input_mapping）", mapping_cmd.cmd_apply)
+    _mapping_source_args(p)
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘数据集/归档映射（缺省拒绝）")
+    p.add_argument("--at")
+    p.add_argument("--by")
+    p.add_argument("file", metavar="data.csv|data.json|-")
+
+    p = leaf(mpsub, "archive", "把映射快照/digest 归档到生产单 input_mappings（写 op：--confirm；仅 draft；旧单不变）", mapping_cmd.cmd_archive)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--mapping", required=True, help="已保存预设 id")
+    p.add_argument("--mapping-version", dest="mapping_version", type=int)
+    p.add_argument("--slot")
+    p.add_argument("--dataset-id", dest="dataset_id", help="用该数据集归档的映射来源/header（推荐；与所选 preset 一致性校验）")
+    p.add_argument("--source-header-digest", dest="source_header_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写生产单（缺省拒绝）")
+    p.add_argument("--at")
+    p.add_argument("--by")
+    p.add_argument("order_id", metavar="po_...")
+
+    p = leaf(mpsub, "order-view", "看生产单归档的映射快照并复核 digest（只读；旧无映射单 legacy=true）", mapping_cmd.cmd_order_view)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...")
 
     # ---------------------------------------------------------------- number (V6-23)
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")

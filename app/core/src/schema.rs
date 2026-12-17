@@ -190,6 +190,8 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-point-unit",
     "nf-point-view",
     "nf-point-usage",
+    "nf-input-mapping",
+    "nf-input-mapping-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -384,6 +386,8 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-length-verify" => "../../schema/nf-length-verify.schema.json",
     "nf-length-operation" => "../../schema/nf-length-operation.schema.json",
     "nf-quantity" => "../../schema/nf-quantity.schema.json",
+    "nf-input-mapping" => "../../schema/nf-input-mapping.schema.json",
+    "nf-input-mapping-operation" => "../../schema/nf-input-mapping-operation.schema.json",
     "nf-point-unit" => "../../schema/nf-point-unit.schema.json",
     "nf-point-view" => "../../schema/nf-point-view.schema.json",
     "nf-point-usage" => "../../schema/nf-point-usage.schema.json",
