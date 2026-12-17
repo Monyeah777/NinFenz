@@ -1540,6 +1540,62 @@
       "schema": "nf-fidelity",
       "violated": "score 必须在 0..100"
     },
+    "invalid/nf-form-preview-source/inv-bad-source-digest.json": {
+      "codes": [
+        "NF-PRV-023"
+      ],
+      "schema": "nf-form-preview-source",
+      "violated": "source_digest 必须 64 位小写 hex"
+    },
+    "invalid/nf-form-preview-source/inv-missing-anchor.json": {
+      "codes": [
+        "NF-PRV-024"
+      ],
+      "schema": "nf-form-preview-source",
+      "violated": "required anchor 缺失（item/anchor 回源定位）"
+    },
+    "invalid/nf-form-preview-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-PRV-021"
+      ],
+      "schema": "nf-form-preview-verify",
+      "violated": "verify_digest 必须 64 位小写 hex"
+    },
+    "invalid/nf-form-preview-verify/inv-missing-valid.json": {
+      "codes": [
+        "NF-PRV-020"
+      ],
+      "schema": "nf-form-preview-verify",
+      "violated": "required valid 缺失"
+    },
+    "invalid/nf-form-preview/inv-bad-preview-digest.json": {
+      "codes": [
+        "NF-PRV-021"
+      ],
+      "schema": "nf-form-preview",
+      "violated": "preview_digest 必须 64 位小写 hex"
+    },
+    "invalid/nf-form-preview/inv-bad-view-kind.json": {
+      "codes": [
+        "NF-PRV-030"
+      ],
+      "schema": "nf-form-preview",
+      "violated": "view.kind 只能是 blocks|pages|list（不能把其它形态标成长文）"
+    },
+    "invalid/nf-form-preview/inv-item-missing-source-links.json": {
+      "codes": [
+        "NF-PRV-031"
+      ],
+      "schema": "nf-form-preview",
+      "violated": "items[].source_links 必填（每项必须可回源）"
+    },
+    "invalid/nf-form-preview/inv-missing-export-parity.json": {
+      "codes": [
+        "NF-PRV-030"
+      ],
+      "schema": "nf-form-preview",
+      "violated": "required export_parity 缺失（无对齐证据）"
+    },
     "invalid/nf-form-sample/inv-bad-order-id.json": {
       "codes": [
         "NF-FT-006"
@@ -1567,34 +1623,6 @@
       ],
       "schema": "nf-form-sample",
       "violated": "required template_id 缺失"
-    },
-    "invalid/nf-start-state/inv-bad-start-kind.json": {
-      "codes": [
-        "NF-ST-003"
-      ],
-      "schema": "nf-start-state",
-      "violated": "start_kind 只能是 sample|template|blank|null"
-    },
-    "invalid/nf-start-state/inv-missing-options.json": {
-      "codes": [
-        "NF-ST-003"
-      ],
-      "schema": "nf-start-state",
-      "violated": "required options 缺失（首问选项快照必填）"
-    },
-    "invalid/nf-start-state/inv-persona-field.json": {
-      "codes": [
-        "NF-ST-003"
-      ],
-      "schema": "nf-start-state",
-      "violated": "additionalProperties=false：schema 不允许 persona/industry/role 等人群分组字段"
-    },
-    "invalid/nf-start-state/inv-step-4.json": {
-      "codes": [
-        "NF-ST-003"
-      ],
-      "schema": "nf-start-state",
-      "violated": "step 1..3、step_count 1..3（三步上限）"
     },
     "invalid/nf-form-template/inv-bad-template-digest.json": {
       "codes": [
@@ -3646,6 +3674,34 @@
       ],
       "schema": "nf-source",
       "violated": "status 不在 live/stale/dead/unverified"
+    },
+    "invalid/nf-start-state/inv-bad-start-kind.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "start_kind 只能是 sample|template|blank|null"
+    },
+    "invalid/nf-start-state/inv-missing-options.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "required options 缺失（首问选项快照必填）"
+    },
+    "invalid/nf-start-state/inv-persona-field.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "additionalProperties=false：schema 不允许 persona/industry/role 等人群分组字段"
+    },
+    "invalid/nf-start-state/inv-step-4.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "step 1..3、step_count 1..3（三步上限）"
     },
     "invalid/nf-style-template/inv-format.json": {
       "codes": [

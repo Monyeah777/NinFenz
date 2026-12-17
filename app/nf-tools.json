@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 416,
-  "documented_count": 312,
+  "count": 420,
+  "documented_count": 316,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,7 +116,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 268,
+    "none": 272,
     "fs_write": 148,
     "unknown": 0
   },
@@ -5594,6 +5594,92 @@
       ]
     },
     {
+      "name": "preview-build",
+      "documented": true,
+      "request_fields": [
+        "artifact",
+        "artifact_digest",
+        "artifact_id",
+        "artifact_kind",
+        "form_id",
+        "format",
+        "page_capacity",
+        "root"
+      ],
+      "request": "`artifact`（内联 `nf-projection-graph/1` / `nf-card-deck/1` / `nf-qa-set/1`）或 `root`+`artifact_kind`+`artifact_id`(+`artifact_digest?`), `form_id?`, `format?`: md",
+      "result": "html",
+      "exit": "json, `page_capacity?`: 1..50",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preview-show",
+      "documented": true,
+      "request_fields": [
+        "artifact",
+        "artifact_digest",
+        "artifact_id",
+        "artifact_kind",
+        "form_id",
+        "format",
+        "page_capacity",
+        "root"
+      ],
+      "request": "`root`+`artifact{kind,id,digest?}` 或 `artifact_kind`+`artifact_id`(+`root`)+`artifact_digest?`；也接受内联 `artifact`；`form_id?`,`format?`,`page_capacity?`",
+      "result": "同 `nf-form-preview/1`（同 preview_digest/export_parity）",
+      "exit": "只读；按 root 中真实 artifact（projections/card-decks/qa-sets）；给 `digest` 时读 *-history/<id>/<digest>.json 历史快照（artifact.historical=true）；找不到/路径穿越 → NF-PRV-006",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preview-source",
+      "documented": true,
+      "request_fields": [
+        "anchor",
+        "item_id",
+        "preview",
+        "root"
+      ],
+      "request": "`preview`, `item_id?`/`anchor?`（至少一个）, `root?`",
+      "result": "`nf-form-preview-source/1`（query,item,anchor,links[{anchor,kind,ref,...,path,locator,digest,state,current_digest?,excerpt?,resolved?}],resolved,issues[],source_digest）",
+      "exit": "只读；按 item_id 或 anchor 回源；给 root 时真实读 point-units/computed-numbers/projections 文件复算 digest → fresh/stale/missing（缺失/过期不造假链接）；无 root → unverified；找不到 → NF-PRV-024",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preview-verify",
+      "documented": true,
+      "request_fields": [
+        "artifact",
+        "artifact_digest",
+        "artifact_id",
+        "artifact_kind",
+        "preview",
+        "root"
+      ],
+      "request": "`preview`: nf-form-preview/1, `root?`, `artifact?`（内联）或 `artifact_kind/artifact_id`",
+      "result": "`nf-form-preview-verify/1`（valid,stale,freshness_checked,preview_digest_recorded/computed/matches,preview_html_digest_*,id_matches,export_parity{重算+recorded_aligned/recorded_*_digest/digests_match},current_preview_digest,current_matches,current_artifact_digest,issues[],verify_digest）",
+      "exit": "只读；复算 digest/html/id、重跑真实 export parity、按 root/artifact 检查 stale 与 anchor；内容被改/摘要不符 → NF-PRV-021，过期 → NF-PRV-022，来源缺失/过期 → NF-PRV-023；valid=false 仍返回报告（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "project-validate",
       "documented": true,
       "request_fields": [
@@ -8021,7 +8107,7 @@
       ]
     }
   ],
-  "registry_digest": "b4246e0e1bd14fad35ab69abeb9cab0034c2c53a74414371004d077242396ce5",
-  "registry_version": "cap-reg-2026-12-17.10",
-  "digest": "7bda6636a4ee58e0ea4ff88f61ff68f6d8e3d4c54248b15832a58af933a51f04"
+  "registry_digest": "4a9feb537e8947900805341cc97f5ce046235b9c958a7a3866d9176778ecefb5",
+  "registry_version": "cap-reg-2026-12-17.11",
+  "digest": "22dd79acaff908ce075ae8046ef27aec652dd77559ab8eebed53f60985a27bbb"
 }

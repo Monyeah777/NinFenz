@@ -4629,87 +4629,705 @@
       "message": "qa-confirm 被拒：无来源/坏来源/来源 outdated/已删除，或 set 状态与 history/来源不一致",
       "fix": "确保 source_refs 非空且来源有效（当前版本）；先 qa-reproject 再重新审阅；无来源 A 只能 candidate"
     },
-    {"code": "NF-CONS-001", "severity": "error", "exit": 3, "message": "consistency 请求字段缺失/类型非法（root/policy/policy_id/report/id 等）", "fix": "按 path 补字段：root 非空 string；policy 传对象；check 需 policy_id"},
-    {"code": "NF-CONS-002", "severity": "error", "exit": 3, "message": "consistency policy 校验不过（schema/语义；issues 带 path/fix）", "fix": "按 issues[].path/fix 修 policy；用 nf consistency policy validate 复验；不合法不参与 check"},
-    {"code": "NF-CONS-003", "severity": "error", "exit": 3, "message": "consistency policy 不存在", "fix": "用 nf consistency policy list 查看已保存 policy；先 nf consistency policy save <file> --root D --confirm"},
-    {"code": "NF-CONS-004", "severity": "error", "exit": 3, "message": "source graph 不存在/不可读/非法（V6-30 projections/<proj_id>.json）", "fix": "确认 policy.source_graph.id 指向真实来源图；用 nf projection show <proj_id> --root D 复核"},
-    {"code": "NF-CONS-005", "severity": "error", "exit": 3, "message": "参与复核的 artifact（graph/deck/qa set）digest 或 schema 校验失败（内容被改/损坏）", "fix": "恢复该 artifact 的已保存版本或用 V6-30/31/32 既有 reproject/reset 重新生成；不要手改已落盘 JSON"},
-    {"code": "NF-CONS-006", "severity": "error", "exit": 3, "message": "artifact 绑定非法（id 形态/类型不对，或 deck/qa set 的 source_graph.id 与 policy 的来源图不一致）", "fix": "检查 policy.artifacts / check 的 artifacts 映射；cards 用 deck_*，qa 用 qaset_*，且须由同一来源图投影"},
-    {"code": "NF-CONS-007", "severity": "error", "exit": 3, "message": "consistency report 非法（schema 不通过/report_digest 不可复算/id 或 summary 与 items 不一致）", "fix": "用 nf consistency check 重新生成报告；不要手改报告正文；verify 复核"},
-    {"code": "NF-CONS-008", "severity": "error", "exit": 3, "message": "consistency report 不存在", "fix": "用 nf consistency list 查看已保存报告 id（cr_<16hex>）"},
-    {"code": "NF-CONS-009", "severity": "error", "exit": 3, "message": "写操作需显式确认（policy save / report save）；无确认零副作用", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"},
-    {"code": "NF-CONS-010", "severity": "error", "exit": 3, "message": "policy 保存冲突：同 id 已有不同内容（不静默覆盖）", "fix": "提高 version 或显式 --replace --confirm 重新保存；旧 report 仍保留可按 report_digest 追"},
-    {"code": "NF-CONS-011", "severity": "error", "exit": 3, "message": "report 保存冲突：同 id 已存在不同字节（报告不可变，不覆盖旧报告）", "fix": "重新 nf consistency check 生成新 report；旧报告保持在 consistency-reports/<id>.json"},
-    {"code": "NF-CONS-012", "severity": "error", "exit": 3, "message": "policy/report id 非法（防止路径穿越；只允许约定字符集）", "fix": "policy id 用 [a-z][a-z0-9_]{0,63}；report id 用 cr_<16hex>"},
-    {"code": "NF-CONS-020", "severity": "error", "exit": 3, "message": "policy schema 校验失败（units/kind/forms/field/policy_digest 等字段不合 schema）", "fix": "按 issues[].path/fix 修 policy；nf consistency policy validate 复验"},
-    {"code": "NF-CONS-021", "severity": "error", "exit": 3, "message": "policy 语义校验失败（空 units/重复 unit id/重复 form/未知 kind/form/field/match/normalize/source_id 不在来源图/field 与 source kind 不匹配）", "fix": "按 issues[].path/fix 修 policy；source_id 用来源图 sources[].id；point_unit 用 title/statement，computed_number/quantity 用 display"},
-    {"code": "NF-CONS-022", "severity": "error", "exit": 3, "message": "policy_digest 不可复算（文件被改或摘要未重算）", "fix": "policy_digest=sha256(canonical(policy 去掉 policy_digest/created_at/updated_at/by))；重算后保存"},
-    {"code": "NF-CONS-030", "severity": "error", "exit": 3, "message": "canonical expected 不可解析：unit.source_id 的当前源缺失/无效/坏 digest/字段为空", "fix": "修源或恢复来源后重跑 check；坏来源不判 passed；不伪造 expected"},
-    {"code": "NF-CONS-031", "severity": "error", "exit": 3, "message": "kind=number 但 canonical expected 文本没有数值 token（无法得到 expected 数字）", "fix": "确认来源字段含可比较数字（如 32%），或把 unit 改声明为 conclusion/name 并改用精确/包含比较"},
-    {"code": "NF-CONS-032", "severity": "error", "exit": 3, "message": "所需形态的 artifact 缺失（无 cards deck / qa set / 选择歧义）", "fix": "先由 V6-31 card-project / V6-32 qa-generate 从同一来源图生成，再 check；或在 policy.artifacts 指定 artifact id；缺失不判 passed"},
-    {"code": "NF-CONS-033", "severity": "error", "exit": 3, "message": "某形态缺该 source 的 occurrence（例如 deck 被 max_cards 截断无对应卡、QA 无该源条目/被删除）", "fix": "由既有 card-project/card-reproject、qa-generate/qa-reproject 补出该源形态（需 --confirm）；missing 不判 passed"},
-    {"code": "NF-CONS-034", "severity": "error", "exit": 3, "message": "同一来源图存在多个候选 artifact，无法自动选择形态输入（歧义）", "fix": "在 policy.artifacts.<form>.id 或 check 请求 artifacts.<form> 显式指定 deck/qaset id"},
-    {"code": "NF-CONS-035", "severity": "warn", "exit": 0, "message": "policy 声明的 source_graph.digest 或 artifact 钉住 digest 与当前不同（按当前输入复核，报告 inputs 记当前 digest）", "fix": "如需固定到新版本，用 policy save --replace --confirm 更新声明；旧 report 可按 inputs digest 追"},
-    {"code": "NF-CONS-036", "severity": "warn", "exit": 0, "message": "旧 report 相对当前 policy/inputs 已过期（verify 的 current=false；报告自身摘要仍有效）", "fix": "重新 nf consistency check 生成当前报告；不要用旧报告冒充当前；重投影修复后重检"},
-    {"code": "NF-CONS-037", "severity": "error", "exit": 3, "message": "观察文本里没有数值 token（kind=number 无法判定该形态 found）", "fix": "检查该形态文本是否被改没了数字，或把该 unit 改为 conclusion/name 比较；unknown 不判 passed"},
-    {"code": "NF-FT-001", "severity": "error", "exit": 3, "message": "form-template/form-sample 请求字段缺失或类型非法（root/id/template/sample/confirm 等）", "fix": "按 CLI --help / op 文档补字段：root 非空 string；confirm 布尔；template/sample 为对象"},
-    {"code": "NF-FT-002", "severity": "error", "exit": 3, "message": "form template 草稿校验不过（schema/语义/与注册表 form 不一致）", "fix": "用 nf form-template validate 查看 issues[].path/fix；修 units/starter/form 引用后再登记"},
-    {"code": "NF-FT-003", "severity": "error", "exit": 3, "message": "form template 不存在（未在 builtin 或已装域包 templates 注册）", "fix": "用 nf form-template list 查看已注册模板；域包放 <root>/domain_packs/installed/<pack>/templates/*.json"},
-    {"code": "NF-FT-004", "severity": "error", "exit": 3, "message": "form template 不可用：id 冲突或注册数据非法（fail-closed）", "fix": "看 nf form-template list 的 conflicts/invalid；换唯一 id 或修模板数据；坏模板不参与起手"},
-    {"code": "NF-FT-005", "severity": "error", "exit": 3, "message": "form sample 不存在（未在 builtin 或已装域包 samples 注册）", "fix": "用 nf form-sample list 查看已注册样例；域包放 <root>/domain_packs/installed/<pack>/samples/*.json"},
-    {"code": "NF-FT-006", "severity": "error", "exit": 3, "message": "form sample 草稿校验不过（schema/模板或 form 引用不一致/order 不合法/预期与实测不符）", "fix": "用 nf form-sample validate 或 verify 查看 issues[].path/fix；样例必须引用已注册模板/form 且 order 带 delivery_form"},
-    {"code": "NF-FT-007", "severity": "error", "exit": 3, "message": "form template start 需要显式确认（confirm=true / CLI --confirm / MCP consent）", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant；无确认零写入"},
-    {"code": "NF-FT-008", "severity": "error", "exit": 3, "message": "form template start 目标生产单已存在或写入锁冲突（不覆盖旧单）", "fix": "换 --id 或先用 nf order show 查看已有单；旧单不会被模板起手覆盖"},
-    {"code": "NF-FT-009", "severity": "error", "exit": 3, "message": "form template start 无法生成合法订单（starter 与 order schema/form-check 不一致）", "fix": "用 nf form-template validate 修 starter；缺必填/非法 units/target_formats 会被拒"},
-    {"code": "NF-FT-010", "severity": "error", "exit": 3, "message": "form sample export 需要显式确认（confirm=true / CLI --confirm / MCP consent）", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"},
-    {"code": "NF-FT-011", "severity": "error", "exit": 3, "message": "form sample export 目标格式不在 form.target_formats 或 sample.expected.export_formats 中", "fix": "用 nf form-sample show 看允许格式；只导出形态/样例声明的格式"},
-    {"code": "NF-FT-012", "severity": "error", "exit": 3, "message": "form sample export 导出失败（核心 export 返回错误或输出文件为空/缺失）", "fix": "按导出错误的 fix 修；不要用失败的导出当证据"},
-    {"code": "NF-FT-013", "severity": "error", "exit": 3, "message": "form sample open 需要显式确认（把样例订单写入本机 store）", "fix": "CLI 加 --confirm；MCP 需 consent；open 不覆盖已存在且内容不同的订单"},
-    {"code": "NF-FT-014", "severity": "error", "exit": 3, "message": "form sample open 目标订单已存在且内容不同（不覆盖）", "fix": "换 root 或先处理已有订单；样例不会被静默覆盖"},
-    {"code": "NF-FT-015", "severity": "error", "exit": 3, "message": "form sample verify 未通过（打开/装配/导出实际结果不符合样例 expected）", "fix": "看 verify 报告 issues[].path/fix 与 open/can_build/export 各段；修样例文档/order/build 或重建导出 sha"},
-    {"code": "NF-FT-016", "severity": "error", "exit": 3, "message": "form template/sample 写入路径非法或不安全（id/out_dir 路径穿越）", "fix": "id 只用约定字符集；out_dir 用合法仓库相对/绝对目录，勿含 .."},
-    {"code": "NF-FT-017", "severity": "error", "exit": 3, "message": "capability/授权拒绝（缺 edit grant 或 consent）", "fix": "给会话 grant 含 edit：NF_CAPABILITY_GRANT 指向 nf-capability-grant/1；MCP params._meta.consent=true；CLI --confirm"},
-    {"code": "NF-FT-018", "severity": "error", "exit": 3, "message": "form sample verify 的导出校验无法执行（临时目录/核心导出失败）", "fix": "检查系统临时目录可写与核心二进制；verify 需要真实 export 一次"},
-    {"code": "NF-FT-019", "severity": "error", "exit": 3, "message": "form sample verify 未找到模板或模板已变化（样例过期 stale）", "fix": "用当前模板重新生成样例并更新 template_digest/expected outputs；旧样例不冒充当前"},
-    {"code": "NF-FT-020", "severity": "error", "exit": 3, "message": "form template/sample 注册表读取/写入 IO 失败", "fix": "检查数据根权限与磁盘；坏 JSON 会被列入 invalid 而非静默跳过"},
-    { "code": "NF-ST-001", "severity": "error", "exit": 3, "message": "start 请求字段缺失或类型非法（root/id/form_id/kind 等）", "fix": "按 CLI --help / CONTRACT 传必填字段；root 非空 string；id 为 start_ 开头小写 id" },
-    { "code": "NF-ST-002", "severity": "error", "exit": 3, "message": "start state 不存在（<root>/start-states/<id>.json 未找到）", "fix": "用 nf start new --root <root> --confirm 新建，或核对 state id 与数据根" },
-    { "code": "NF-ST-003", "severity": "error", "exit": 3, "message": "nf-start-state/1 不合法或 state_digest 与内容复算不符（state 损坏/被改）", "fix": "不要手改 state；用 nf start show 复核，或 nf start new 新建（不静默信任被改 state）" },
-    { "code": "NF-ST-004", "severity": "error", "exit": 3, "message": "未知/未注册交付形态（不在 V6-29 registry 的 builtin + 已装域包 forms 中）", "fix": "用 nf start options 查看已注册形态；形态必须来自 registry，不能写死/猜测" },
-    { "code": "NF-ST-005", "severity": "error", "exit": 3, "message": "交付形态处于注册表冲突/注册数据非法/选择已过期（form_digest 变化）", "fix": "先解决 nf form list 的 conflicts/invalid；registry 变化后重新 nf start choose" },
-    { "code": "NF-ST-006", "severity": "error", "exit": 3, "message": "非法 start_kind（必须是 sample|template|blank）", "fix": "用 --kind sample | template | blank" },
-    { "code": "NF-ST-007", "severity": "error", "exit": 3, "message": "start 写操作需要显式确认（confirm=true / --confirm / MCP consent+grant）", "fix": "CLI 加 --confirm；MCP params._meta.consent=true + 含 edit 的 capability grant；无确认零写入" },
-    { "code": "NF-ST-008", "severity": "error", "exit": 3, "message": "步骤前置条件不满足（未 choose 不能 start；open state step 不允许该操作）", "fix": "按 new → choose → start 三步；先 nf start show 看当前 state/next" },
-    { "code": "NF-ST-009", "severity": "error", "exit": 3, "message": "start state 状态非 open（created 后不可换形态/后退；cancelled/blocked 不继续）", "fix": "已创建要对同一请求幂等或 nf start new 新建 state；原单保持不动" },
-    { "code": "NF-ST-010", "severity": "error", "exit": 3, "message": "已选形态缺少可用模板（显式缺模板），不能 template 起手", "fix": "改用 --kind blank --title <标题>（或 sample，若有）；域包可在 templates/*.json 提供该形态模板" },
-    { "code": "NF-ST-011", "severity": "error", "exit": 3, "message": "已选形态缺少可用样例（显式缺样例），不能 sample 起手", "fix": "改用 --kind template（若有）或 --kind blank --title <标题>；不要伪造样例起手" },
-    { "code": "NF-ST-012", "severity": "error", "exit": 3, "message": "起点选择缺失/未知/不属于已选形态（缺 sample_id/template_id，或样例/模板不存在、跨形态）", "fix": "显式传该形态的 choices.samples[].id / choices.templates[].id；不静默默认/不跨形态" },
-    { "code": "NF-ST-013", "severity": "error", "exit": 3, "message": "start state 已创建订单，本次 start 参数与已创建起点不一致（不重复建单/不静默改单）", "fix": "同一请求重试幂等返回 already=true 同 order_id；换起点/形态请 nf start new 新建 state" },
-    { "code": "NF-ST-014", "severity": "error", "exit": 3, "message": "目标订单已存在且内容不匹配/订单不合法（不覆盖已有订单）", "fix": "换一个 start state（新 order id）或先处理已有订单；不覆盖、不把不合法订单交给下一步" },
-    { "code": "NF-ST-015", "severity": "error", "exit": 3, "message": "blank 起点必须显式给非空 title（不静默默认标题）", "fix": "传 --title <标题>；blank 只要求标题，其余用 V6-01 order-new draft 结构" },
-    { "code": "NF-ST-016", "severity": "error", "exit": 3, "message": "start state / 订单写入锁被占用（并发写入者）", "fix": "等另一个写入者完成；确认残留锁后再处理该 .lock（本工具不自动删锁）" },
-    { "code": "NF-ST-017", "severity": "error", "exit": 3, "message": "start-states 目录/state 文件读取或写入 IO 失败", "fix": "检查数据根目录权限、磁盘空间与文件占用；坏 state 不继续" },
-    { "code": "NF-ST-018", "severity": "error", "exit": 3, "message": "start new 指定的 state id 已存在（不覆盖已有 state）", "fix": "省略 --id 生成新 state，或用 nf start show <已有 id> 恢复后再操作" },
-    { "code": "NF-ST-019", "severity": "error", "exit": 3, "message": "orders 目录/订单文件写入 IO 失败", "fix": "检查数据根 orders 目录权限、磁盘空间与文件占用" },
-    {"code":"NF-PSPEC-001","severity":"error","exit":3,"message":"投影声明未过 nf-projection-spec/1 schema（结构/字段/枚举/上限不合法）","fix":"按 issues[].path 修声明：只允许 schema/id/version/rules 等白名单字段；rule 必填 id/source_kind/form_id/unit_id/path/template"},
-    {"code":"NF-PSPEC-002","severity":"error","exit":3,"message":"projection-spec 请求字段缺失或类型非法（root/spec/sources/graph_id 等）","fix":"按 CLI --help / CONTRACT 提供 root、spec（对象）与 sources 或 source_graph"},
-    {"code":"NF-PSPEC-003","severity":"error","exit":3,"message":"投影规则 id 重复（rule id 必须唯一）","fix":"给每条 rule 换唯一 id"},
-    {"code":"NF-PSPEC-004","severity":"error","exit":3,"message":"投影目标 form 未在 V6-29 交付形态注册表登记或处于冲突状态","fix":"用 nf form list 看可用 form；先注册交付形态或改 form_id（含已装域包 forms）"},
-    {"code":"NF-PSPEC-005","severity":"error","exit":3,"message":"rule 的 unit_id 不属于目标 form 的 units","fix":"用 nf form show <form_id> 看 units，改 unit_id 为该 form 的 unit"},
-    {"code":"NF-PSPEC-006","severity":"error","exit":3,"message":"rule.path 非法：必须含且仅含一个 {index}，只允许 path 语法（a.b[{index}].c），非空 ≤200 不含空白","fix":"把 path 写成如 body.paragraph[{index}] / cards[{index}].line；{index} 由声明式计数生成"},
-    {"code":"NF-PSPEC-007","severity":"error","exit":3,"message":"模板占位符不在该 source_kind 的白名单内","fix":"只用白名单：point_unit{id,title,label,statement,version} / computed_number{id,value,display,unit} / quantity{value,display,unit,locale}"},
-    {"code":"NF-PSPEC-008","severity":"error","exit":3,"message":"模板语法非法（花括号不成对/空占位符/占位符名非法；仅支持 {name} 简单占位）","fix":"模板用纯文本 + {name} 占位符；不支持 {{ }}、嵌套花括号、表达式"},
-    {"code":"NF-PSPEC-009","severity":"error","exit":3,"message":"模板含禁用构造（脚本/eval/任意表达式标记）；v1 只允许纯文本与白名单占位符，不 eval","fix":"删除 eval/exec/import/模板表达式/脚本标记，只保留纯文本 + 白名单 {placeholder}"},
-    {"code":"NF-PSPEC-010","severity":"error","exit":3,"message":"规则冲突：同一 source_kind 对同一 form/unit/path 模式重复声明（或其它静态冲突）","fix":"合并/删除重复规则，或为不同 source_kind 使用不同 path"},
-    {"code":"NF-PSPEC-011","severity":"error","exit":3,"message":"projection-spec apply 需要显式确认（confirm=true / CLI --confirm / MCP consent）","fix":"CLI 加 --confirm；MCP params._meta.consent=true + capability edit"},
-    {"code":"NF-PSPEC-012","severity":"error","exit":3,"message":"spec_digest 与声明内容复算不符（声明被改/损坏）","fix":"删掉 spec_digest 让核心重算，或用 validate 返回的 spec_digest 重签"},
-    {"code":"NF-PSPEC-013","severity":"error","exit":3,"message":"投影来源非法/不存在/来源无效，无法解析为 typed source","fix":"先修 source 本体（nf point show / nf number show 的 issues）并确保 ref 存在；见 issues[].path"},
-    {"code":"NF-PSPEC-014","severity":"error","exit":3,"message":"没有任何规则匹配来源，投影为空（至少需要 1 条 rule 命中 ≥1 个来源）","fix":"检查 rules[].source_kind 与 sources[].kind 是否一致，或提供匹配的来源"},
-    {"code":"NF-PSPEC-015","severity":"error","exit":3,"message":"模板占位符在来源上无值（missing value）；该 source_kind 的字段缺失","fix":"改用来源实际提供的占位符（nf projection-spec validate 看白名单），或修来源字段"},
-    {"code":"NF-PSPEC-016","severity":"error","exit":3,"message":"渲染结果超过 8000 字符（nf-projection-graph/1 的 rendered 上限）","fix":"缩短 template 或给 rule 加 limit 减少放置"},
-    {"code":"NF-PSPEC-017","severity":"error","exit":3,"message":"两个 placement 生成相同 form/unit/path 定位（不唯一）","fix":"调整 rule.path 模式或 unit/form；同一路径模式的规则共享 {index} 计数，不要用固定数字绕过"},
-    {"code":"NF-PSPEC-018","severity":"error","exit":3,"message":"projection-spec apply 目标 graph id 已存在且内容不同（旧 graph 不被改写）","fix":"省略 graph_id 让核心按 spec_digest 派生新 id（改 spec 即新 id），或换 graph_id"},
-    {"code":"NF-PSPEC-019","severity":"error","exit":3,"message":"root/projection-specs 下的声明文件非法（坏 JSON/schema/与内置 id 冲突）","fix":"修 root/projection-specs/<id>.json，或删除冲突 id；用 nf projection-spec validate <file> 预检"},
-    {"code":"NF-PSPEC-020","severity":"error","exit":3,"message":"未找到该 id 的投影声明（builtin 与 root/projection-specs 都没有）","fix":"用 nf projection-spec list 看可用 id；或把声明放到 <root>/projection-specs/<id>.json"}
+    {
+      "code": "NF-CONS-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "consistency 请求字段缺失/类型非法（root/policy/policy_id/report/id 等）",
+      "fix": "按 path 补字段：root 非空 string；policy 传对象；check 需 policy_id"
+    },
+    {
+      "code": "NF-CONS-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "consistency policy 校验不过（schema/语义；issues 带 path/fix）",
+      "fix": "按 issues[].path/fix 修 policy；用 nf consistency policy validate 复验；不合法不参与 check"
+    },
+    {
+      "code": "NF-CONS-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "consistency policy 不存在",
+      "fix": "用 nf consistency policy list 查看已保存 policy；先 nf consistency policy save <file> --root D --confirm"
+    },
+    {
+      "code": "NF-CONS-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "source graph 不存在/不可读/非法（V6-30 projections/<proj_id>.json）",
+      "fix": "确认 policy.source_graph.id 指向真实来源图；用 nf projection show <proj_id> --root D 复核"
+    },
+    {
+      "code": "NF-CONS-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "参与复核的 artifact（graph/deck/qa set）digest 或 schema 校验失败（内容被改/损坏）",
+      "fix": "恢复该 artifact 的已保存版本或用 V6-30/31/32 既有 reproject/reset 重新生成；不要手改已落盘 JSON"
+    },
+    {
+      "code": "NF-CONS-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "artifact 绑定非法（id 形态/类型不对，或 deck/qa set 的 source_graph.id 与 policy 的来源图不一致）",
+      "fix": "检查 policy.artifacts / check 的 artifacts 映射；cards 用 deck_*，qa 用 qaset_*，且须由同一来源图投影"
+    },
+    {
+      "code": "NF-CONS-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "consistency report 非法（schema 不通过/report_digest 不可复算/id 或 summary 与 items 不一致）",
+      "fix": "用 nf consistency check 重新生成报告；不要手改报告正文；verify 复核"
+    },
+    {
+      "code": "NF-CONS-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "consistency report 不存在",
+      "fix": "用 nf consistency list 查看已保存报告 id（cr_<16hex>）"
+    },
+    {
+      "code": "NF-CONS-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作需显式确认（policy save / report save）；无确认零副作用",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"
+    },
+    {
+      "code": "NF-CONS-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "policy 保存冲突：同 id 已有不同内容（不静默覆盖）",
+      "fix": "提高 version 或显式 --replace --confirm 重新保存；旧 report 仍保留可按 report_digest 追"
+    },
+    {
+      "code": "NF-CONS-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "report 保存冲突：同 id 已存在不同字节（报告不可变，不覆盖旧报告）",
+      "fix": "重新 nf consistency check 生成新 report；旧报告保持在 consistency-reports/<id>.json"
+    },
+    {
+      "code": "NF-CONS-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "policy/report id 非法（防止路径穿越；只允许约定字符集）",
+      "fix": "policy id 用 [a-z][a-z0-9_]{0,63}；report id 用 cr_<16hex>"
+    },
+    {
+      "code": "NF-CONS-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "policy schema 校验失败（units/kind/forms/field/policy_digest 等字段不合 schema）",
+      "fix": "按 issues[].path/fix 修 policy；nf consistency policy validate 复验"
+    },
+    {
+      "code": "NF-CONS-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "policy 语义校验失败（空 units/重复 unit id/重复 form/未知 kind/form/field/match/normalize/source_id 不在来源图/field 与 source kind 不匹配）",
+      "fix": "按 issues[].path/fix 修 policy；source_id 用来源图 sources[].id；point_unit 用 title/statement，computed_number/quantity 用 display"
+    },
+    {
+      "code": "NF-CONS-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "policy_digest 不可复算（文件被改或摘要未重算）",
+      "fix": "policy_digest=sha256(canonical(policy 去掉 policy_digest/created_at/updated_at/by))；重算后保存"
+    },
+    {
+      "code": "NF-CONS-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "canonical expected 不可解析：unit.source_id 的当前源缺失/无效/坏 digest/字段为空",
+      "fix": "修源或恢复来源后重跑 check；坏来源不判 passed；不伪造 expected"
+    },
+    {
+      "code": "NF-CONS-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "kind=number 但 canonical expected 文本没有数值 token（无法得到 expected 数字）",
+      "fix": "确认来源字段含可比较数字（如 32%），或把 unit 改声明为 conclusion/name 并改用精确/包含比较"
+    },
+    {
+      "code": "NF-CONS-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "所需形态的 artifact 缺失（无 cards deck / qa set / 选择歧义）",
+      "fix": "先由 V6-31 card-project / V6-32 qa-generate 从同一来源图生成，再 check；或在 policy.artifacts 指定 artifact id；缺失不判 passed"
+    },
+    {
+      "code": "NF-CONS-033",
+      "severity": "error",
+      "exit": 3,
+      "message": "某形态缺该 source 的 occurrence（例如 deck 被 max_cards 截断无对应卡、QA 无该源条目/被删除）",
+      "fix": "由既有 card-project/card-reproject、qa-generate/qa-reproject 补出该源形态（需 --confirm）；missing 不判 passed"
+    },
+    {
+      "code": "NF-CONS-034",
+      "severity": "error",
+      "exit": 3,
+      "message": "同一来源图存在多个候选 artifact，无法自动选择形态输入（歧义）",
+      "fix": "在 policy.artifacts.<form>.id 或 check 请求 artifacts.<form> 显式指定 deck/qaset id"
+    },
+    {
+      "code": "NF-CONS-035",
+      "severity": "warn",
+      "exit": 0,
+      "message": "policy 声明的 source_graph.digest 或 artifact 钉住 digest 与当前不同（按当前输入复核，报告 inputs 记当前 digest）",
+      "fix": "如需固定到新版本，用 policy save --replace --confirm 更新声明；旧 report 可按 inputs digest 追"
+    },
+    {
+      "code": "NF-CONS-036",
+      "severity": "warn",
+      "exit": 0,
+      "message": "旧 report 相对当前 policy/inputs 已过期（verify 的 current=false；报告自身摘要仍有效）",
+      "fix": "重新 nf consistency check 生成当前报告；不要用旧报告冒充当前；重投影修复后重检"
+    },
+    {
+      "code": "NF-CONS-037",
+      "severity": "error",
+      "exit": 3,
+      "message": "观察文本里没有数值 token（kind=number 无法判定该形态 found）",
+      "fix": "检查该形态文本是否被改没了数字，或把该 unit 改为 conclusion/name 比较；unknown 不判 passed"
+    },
+    {
+      "code": "NF-FT-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-template/form-sample 请求字段缺失或类型非法（root/id/template/sample/confirm 等）",
+      "fix": "按 CLI --help / op 文档补字段：root 非空 string；confirm 布尔；template/sample 为对象"
+    },
+    {
+      "code": "NF-FT-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template 草稿校验不过（schema/语义/与注册表 form 不一致）",
+      "fix": "用 nf form-template validate 查看 issues[].path/fix；修 units/starter/form 引用后再登记"
+    },
+    {
+      "code": "NF-FT-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template 不存在（未在 builtin 或已装域包 templates 注册）",
+      "fix": "用 nf form-template list 查看已注册模板；域包放 <root>/domain_packs/installed/<pack>/templates/*.json"
+    },
+    {
+      "code": "NF-FT-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template 不可用：id 冲突或注册数据非法（fail-closed）",
+      "fix": "看 nf form-template list 的 conflicts/invalid；换唯一 id 或修模板数据；坏模板不参与起手"
+    },
+    {
+      "code": "NF-FT-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample 不存在（未在 builtin 或已装域包 samples 注册）",
+      "fix": "用 nf form-sample list 查看已注册样例；域包放 <root>/domain_packs/installed/<pack>/samples/*.json"
+    },
+    {
+      "code": "NF-FT-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample 草稿校验不过（schema/模板或 form 引用不一致/order 不合法/预期与实测不符）",
+      "fix": "用 nf form-sample validate 或 verify 查看 issues[].path/fix；样例必须引用已注册模板/form 且 order 带 delivery_form"
+    },
+    {
+      "code": "NF-FT-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template start 需要显式确认（confirm=true / CLI --confirm / MCP consent）",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant；无确认零写入"
+    },
+    {
+      "code": "NF-FT-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template start 目标生产单已存在或写入锁冲突（不覆盖旧单）",
+      "fix": "换 --id 或先用 nf order show 查看已有单；旧单不会被模板起手覆盖"
+    },
+    {
+      "code": "NF-FT-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template start 无法生成合法订单（starter 与 order schema/form-check 不一致）",
+      "fix": "用 nf form-template validate 修 starter；缺必填/非法 units/target_formats 会被拒"
+    },
+    {
+      "code": "NF-FT-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample export 需要显式确认（confirm=true / CLI --confirm / MCP consent）",
+      "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"
+    },
+    {
+      "code": "NF-FT-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample export 目标格式不在 form.target_formats 或 sample.expected.export_formats 中",
+      "fix": "用 nf form-sample show 看允许格式；只导出形态/样例声明的格式"
+    },
+    {
+      "code": "NF-FT-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample export 导出失败（核心 export 返回错误或输出文件为空/缺失）",
+      "fix": "按导出错误的 fix 修；不要用失败的导出当证据"
+    },
+    {
+      "code": "NF-FT-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample open 需要显式确认（把样例订单写入本机 store）",
+      "fix": "CLI 加 --confirm；MCP 需 consent；open 不覆盖已存在且内容不同的订单"
+    },
+    {
+      "code": "NF-FT-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample open 目标订单已存在且内容不同（不覆盖）",
+      "fix": "换 root 或先处理已有订单；样例不会被静默覆盖"
+    },
+    {
+      "code": "NF-FT-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample verify 未通过（打开/装配/导出实际结果不符合样例 expected）",
+      "fix": "看 verify 报告 issues[].path/fix 与 open/can_build/export 各段；修样例文档/order/build 或重建导出 sha"
+    },
+    {
+      "code": "NF-FT-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template/sample 写入路径非法或不安全（id/out_dir 路径穿越）",
+      "fix": "id 只用约定字符集；out_dir 用合法仓库相对/绝对目录，勿含 .."
+    },
+    {
+      "code": "NF-FT-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "capability/授权拒绝（缺 edit grant 或 consent）",
+      "fix": "给会话 grant 含 edit：NF_CAPABILITY_GRANT 指向 nf-capability-grant/1；MCP params._meta.consent=true；CLI --confirm"
+    },
+    {
+      "code": "NF-FT-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample verify 的导出校验无法执行（临时目录/核心导出失败）",
+      "fix": "检查系统临时目录可写与核心二进制；verify 需要真实 export 一次"
+    },
+    {
+      "code": "NF-FT-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "form sample verify 未找到模板或模板已变化（样例过期 stale）",
+      "fix": "用当前模板重新生成样例并更新 template_digest/expected outputs；旧样例不冒充当前"
+    },
+    {
+      "code": "NF-FT-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "form template/sample 注册表读取/写入 IO 失败",
+      "fix": "检查数据根权限与磁盘；坏 JSON 会被列入 invalid 而非静默跳过"
+    },
+    {
+      "code": "NF-ST-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "start 请求字段缺失或类型非法（root/id/form_id/kind 等）",
+      "fix": "按 CLI --help / CONTRACT 传必填字段；root 非空 string；id 为 start_ 开头小写 id"
+    },
+    {
+      "code": "NF-ST-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "start state 不存在（<root>/start-states/<id>.json 未找到）",
+      "fix": "用 nf start new --root <root> --confirm 新建，或核对 state id 与数据根"
+    },
+    {
+      "code": "NF-ST-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "nf-start-state/1 不合法或 state_digest 与内容复算不符（state 损坏/被改）",
+      "fix": "不要手改 state；用 nf start show 复核，或 nf start new 新建（不静默信任被改 state）"
+    },
+    {
+      "code": "NF-ST-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "未知/未注册交付形态（不在 V6-29 registry 的 builtin + 已装域包 forms 中）",
+      "fix": "用 nf start options 查看已注册形态；形态必须来自 registry，不能写死/猜测"
+    },
+    {
+      "code": "NF-ST-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付形态处于注册表冲突/注册数据非法/选择已过期（form_digest 变化）",
+      "fix": "先解决 nf form list 的 conflicts/invalid；registry 变化后重新 nf start choose"
+    },
+    {
+      "code": "NF-ST-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "非法 start_kind（必须是 sample|template|blank）",
+      "fix": "用 --kind sample | template | blank"
+    },
+    {
+      "code": "NF-ST-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "start 写操作需要显式确认（confirm=true / --confirm / MCP consent+grant）",
+      "fix": "CLI 加 --confirm；MCP params._meta.consent=true + 含 edit 的 capability grant；无确认零写入"
+    },
+    {
+      "code": "NF-ST-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "步骤前置条件不满足（未 choose 不能 start；open state step 不允许该操作）",
+      "fix": "按 new → choose → start 三步；先 nf start show 看当前 state/next"
+    },
+    {
+      "code": "NF-ST-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "start state 状态非 open（created 后不可换形态/后退；cancelled/blocked 不继续）",
+      "fix": "已创建要对同一请求幂等或 nf start new 新建 state；原单保持不动"
+    },
+    {
+      "code": "NF-ST-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "已选形态缺少可用模板（显式缺模板），不能 template 起手",
+      "fix": "改用 --kind blank --title <标题>（或 sample，若有）；域包可在 templates/*.json 提供该形态模板"
+    },
+    {
+      "code": "NF-ST-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "已选形态缺少可用样例（显式缺样例），不能 sample 起手",
+      "fix": "改用 --kind template（若有）或 --kind blank --title <标题>；不要伪造样例起手"
+    },
+    {
+      "code": "NF-ST-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "起点选择缺失/未知/不属于已选形态（缺 sample_id/template_id，或样例/模板不存在、跨形态）",
+      "fix": "显式传该形态的 choices.samples[].id / choices.templates[].id；不静默默认/不跨形态"
+    },
+    {
+      "code": "NF-ST-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "start state 已创建订单，本次 start 参数与已创建起点不一致（不重复建单/不静默改单）",
+      "fix": "同一请求重试幂等返回 already=true 同 order_id；换起点/形态请 nf start new 新建 state"
+    },
+    {
+      "code": "NF-ST-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标订单已存在且内容不匹配/订单不合法（不覆盖已有订单）",
+      "fix": "换一个 start state（新 order id）或先处理已有订单；不覆盖、不把不合法订单交给下一步"
+    },
+    {
+      "code": "NF-ST-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "blank 起点必须显式给非空 title（不静默默认标题）",
+      "fix": "传 --title <标题>；blank 只要求标题，其余用 V6-01 order-new draft 结构"
+    },
+    {
+      "code": "NF-ST-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "start state / 订单写入锁被占用（并发写入者）",
+      "fix": "等另一个写入者完成；确认残留锁后再处理该 .lock（本工具不自动删锁）"
+    },
+    {
+      "code": "NF-ST-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "start-states 目录/state 文件读取或写入 IO 失败",
+      "fix": "检查数据根目录权限、磁盘空间与文件占用；坏 state 不继续"
+    },
+    {
+      "code": "NF-ST-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "start new 指定的 state id 已存在（不覆盖已有 state）",
+      "fix": "省略 --id 生成新 state，或用 nf start show <已有 id> 恢复后再操作"
+    },
+    {
+      "code": "NF-ST-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "orders 目录/订单文件写入 IO 失败",
+      "fix": "检查数据根 orders 目录权限、磁盘空间与文件占用"
+    },
+    {
+      "code": "NF-PSPEC-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "投影声明未过 nf-projection-spec/1 schema（结构/字段/枚举/上限不合法）",
+      "fix": "按 issues[].path 修声明：只允许 schema/id/version/rules 等白名单字段；rule 必填 id/source_kind/form_id/unit_id/path/template"
+    },
+    {
+      "code": "NF-PSPEC-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection-spec 请求字段缺失或类型非法（root/spec/sources/graph_id 等）",
+      "fix": "按 CLI --help / CONTRACT 提供 root、spec（对象）与 sources 或 source_graph"
+    },
+    {
+      "code": "NF-PSPEC-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "投影规则 id 重复（rule id 必须唯一）",
+      "fix": "给每条 rule 换唯一 id"
+    },
+    {
+      "code": "NF-PSPEC-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "投影目标 form 未在 V6-29 交付形态注册表登记或处于冲突状态",
+      "fix": "用 nf form list 看可用 form；先注册交付形态或改 form_id（含已装域包 forms）"
+    },
+    {
+      "code": "NF-PSPEC-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "rule 的 unit_id 不属于目标 form 的 units",
+      "fix": "用 nf form show <form_id> 看 units，改 unit_id 为该 form 的 unit"
+    },
+    {
+      "code": "NF-PSPEC-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "rule.path 非法：必须含且仅含一个 {index}，只允许 path 语法（a.b[{index}].c），非空 ≤200 不含空白",
+      "fix": "把 path 写成如 body.paragraph[{index}] / cards[{index}].line；{index} 由声明式计数生成"
+    },
+    {
+      "code": "NF-PSPEC-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板占位符不在该 source_kind 的白名单内",
+      "fix": "只用白名单：point_unit{id,title,label,statement,version} / computed_number{id,value,display,unit} / quantity{value,display,unit,locale}"
+    },
+    {
+      "code": "NF-PSPEC-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板语法非法（花括号不成对/空占位符/占位符名非法；仅支持 {name} 简单占位）",
+      "fix": "模板用纯文本 + {name} 占位符；不支持 {{ }}、嵌套花括号、表达式"
+    },
+    {
+      "code": "NF-PSPEC-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板含禁用构造（脚本/eval/任意表达式标记）；v1 只允许纯文本与白名单占位符，不 eval",
+      "fix": "删除 eval/exec/import/模板表达式/脚本标记，只保留纯文本 + 白名单 {placeholder}"
+    },
+    {
+      "code": "NF-PSPEC-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "规则冲突：同一 source_kind 对同一 form/unit/path 模式重复声明（或其它静态冲突）",
+      "fix": "合并/删除重复规则，或为不同 source_kind 使用不同 path"
+    },
+    {
+      "code": "NF-PSPEC-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection-spec apply 需要显式确认（confirm=true / CLI --confirm / MCP consent）",
+      "fix": "CLI 加 --confirm；MCP params._meta.consent=true + capability edit"
+    },
+    {
+      "code": "NF-PSPEC-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "spec_digest 与声明内容复算不符（声明被改/损坏）",
+      "fix": "删掉 spec_digest 让核心重算，或用 validate 返回的 spec_digest 重签"
+    },
+    {
+      "code": "NF-PSPEC-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "投影来源非法/不存在/来源无效，无法解析为 typed source",
+      "fix": "先修 source 本体（nf point show / nf number show 的 issues）并确保 ref 存在；见 issues[].path"
+    },
+    {
+      "code": "NF-PSPEC-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "没有任何规则匹配来源，投影为空（至少需要 1 条 rule 命中 ≥1 个来源）",
+      "fix": "检查 rules[].source_kind 与 sources[].kind 是否一致，或提供匹配的来源"
+    },
+    {
+      "code": "NF-PSPEC-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板占位符在来源上无值（missing value）；该 source_kind 的字段缺失",
+      "fix": "改用来源实际提供的占位符（nf projection-spec validate 看白名单），或修来源字段"
+    },
+    {
+      "code": "NF-PSPEC-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "渲染结果超过 8000 字符（nf-projection-graph/1 的 rendered 上限）",
+      "fix": "缩短 template 或给 rule 加 limit 减少放置"
+    },
+    {
+      "code": "NF-PSPEC-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "两个 placement 生成相同 form/unit/path 定位（不唯一）",
+      "fix": "调整 rule.path 模式或 unit/form；同一路径模式的规则共享 {index} 计数，不要用固定数字绕过"
+    },
+    {
+      "code": "NF-PSPEC-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection-spec apply 目标 graph id 已存在且内容不同（旧 graph 不被改写）",
+      "fix": "省略 graph_id 让核心按 spec_digest 派生新 id（改 spec 即新 id），或换 graph_id"
+    },
+    {
+      "code": "NF-PSPEC-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "root/projection-specs 下的声明文件非法（坏 JSON/schema/与内置 id 冲突）",
+      "fix": "修 root/projection-specs/<id>.json，或删除冲突 id；用 nf projection-spec validate <file> 预检"
+    },
+    {
+      "code": "NF-PSPEC-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "未找到该 id 的投影声明（builtin 与 root/projection-specs 都没有）",
+      "fix": "用 nf projection-spec list 看可用 id；或把声明放到 <root>/projection-specs/<id>.json"
+    },
+    {
+      "code": "NF-PRV-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 请求不合法（缺 artifact/preview、字段类型错、JSON 不可解析）",
+      "fix": "给 preview-build 内联 artifact 或 root + artifact{kind,id}；preview-verify/source 给 preview 对象；字段类型见 CLI.md §33"
+    },
+    {
+      "code": "NF-PRV-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "未知或不支持的交付形态（V6-37 仅支持 builtin longform/cards/qa）",
+      "fix": "form_id 用 longform|cards|qa；已装域包自定义形态当前无专用预览，不用长文预览冒充"
+    },
+    {
+      "code": "NF-PRV-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "artifact kind 与 form 不匹配（或 artifact kind 不是 projection_graph/card_deck/qa_set）",
+      "fix": "longform←projection_graph、cards←card_deck、qa←qa_set；按 artifact.schema 选对输入"
+    },
+    {
+      "code": "NF-PRV-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "artifact 摘要缺失/复算不符（artifact 被改或非 canonical）",
+      "fix": "不要手改 artifact/deck_digest/set_digest/projection_digest；用对应 V6-30/31/32 show 或历史 digest 重取"
+    },
+    {
+      "code": "NF-PRV-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "artifact 结构/schema 不合法（坏 artifact，不当作预览输入）",
+      "fix": "用对应 nf-projection-graph/nf-card-deck/nf-qa-set schema 校验并修复源 artifact；空数组仅作显式 empty 预览，其余错误拒绝"
+    },
+    {
+      "code": "NF-PRV-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "按 root 找不到 artifact 文件或 id 非法（路径穿越拒绝）",
+      "fix": "检查 --root 与 id；id 只允许字母数字下划线连字符；确认 root 下 projections/card-decks/qa-sets 存在该文件"
+    },
+    {
+      "code": "NF-PRV-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 与真实导出可见文本不一致（parity mismatch，blocker）",
+      "fix": "看 export_parity.mismatch.first_diff；修 artifact 文本或导出后端；aligned=false 的预览不算通过，不改摘要伪装对齐"
+    },
+    {
+      "code": "NF-PRV-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "不支持的 preview parity 导出格式（仅 md/html/json/docx）",
+      "fix": "format 用 md|html|json|docx；预览不新增导出后端"
+    },
+    {
+      "code": "NF-PRV-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "真实导出执行失败/输出缺失/与 manifest sha 不符（无法证明 parity）",
+      "fix": "检查临时目录权限与导出格式；修源文本；不要用失败导出冒充 aligned"
+    },
+    {
+      "code": "NF-PRV-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "page_capacity 非法（必须是 1..=50 的整数）",
+      "fix": "CLI --page-capacity 取 1..50；默认 3"
+    },
+    {
+      "code": "NF-PRV-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "待 verify 的 preview 不合法/不是 nf-form-preview/1",
+      "fix": "检查传入 preview JSON 顶层 schema 与必填字段；build 输出应过 nf-form-preview schema"
+    },
+    {
+      "code": "NF-PRV-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview_digest / preview_html_digest / id 复算不符（预览内容被改）",
+      "fix": "用 preview-build 重建预览；不要手改 items/text/html 或摘要"
+    },
+    {
+      "code": "NF-PRV-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 过期 stale（artifact 已前进，记录 digest != 当前 digest）",
+      "fix": "用当前 artifact 重跑 preview-build；旧 preview 保留但不算当前，不冒充 aligned 当前稿"
+    },
+    {
+      "code": "NF-PRV-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "来源锚点不可解析/源文件缺失或当前 digest 与记录不符（不造假链接）",
+      "fix": "看 preview-source 的 links[].state/path/locator 与 issues；修 root 或重投影后再预览"
+    },
+    {
+      "code": "NF-PRV-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview-source 找不到指定 item_id / anchor（或两者都未给）",
+      "fix": "用 --item <item id> 或 --anchor <src_NNNN>（见 preview 的 items[].id / source_links[].anchor）；两者给其一时不要给未知值"
+    },
+    {
+      "code": "NF-PRV-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 未通过 export parity（aligned=false）",
+      "fix": "按 export_parity.mismatch 修预览/导出源；aligned=true 才可宣称预览与导出一致"
+    },
+    {
+      "code": "NF-PRV-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 输出未通过 nf-form-preview schema 自检（内部错误）",
+      "fix": "检查 core 与 schema 版本一致；这是实现缺陷，报告可复现输入"
+    },
+    {
+      "code": "NF-PRV-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "preview 内部 source_links/anchor 不一致（anchor 重复/悬空/缺来源）",
+      "fix": "用 preview-build 重建；每项必须有 source_refs/source_links，顶层 anchor 唯一"
+    }
   ]
 }

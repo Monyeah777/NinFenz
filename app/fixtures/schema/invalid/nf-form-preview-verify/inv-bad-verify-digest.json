@@ -1,0 +1,46 @@
+{
+  "artifact": {
+    "digest": "3f43f7a9a726d7a11b0a286589b433b81600e9187ffefc775dc94db3608a63e4",
+    "id": "deck_4d9a5b91f7e31f50",
+    "kind": "card_deck"
+  },
+  "current_artifact_digest": null,
+  "current_matches": null,
+  "current_preview_digest": null,
+  "export_parity": {
+    "aligned": true,
+    "digests_match": true,
+    "empty": false,
+    "expected_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5",
+    "export_digest": "803c688caf03978633ce501c2355311470eececbcdb0036acb0f092c985f8645",
+    "export_file": {
+      "bytes": 846,
+      "name": "result.md",
+      "sha256": "803c688caf03978633ce501c2355311470eececbcdb0036acb0f092c985f8645"
+    },
+    "export_manifest_digest": "a79132fd3618684a379116c190af43c3efc2b25993f4e584899d76b7fb11385a",
+    "format": "md",
+    "method": "real_export_canonical_visible_text",
+    "mismatch": null,
+    "preview_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5",
+    "recorded_aligned": true,
+    "recorded_expected_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5",
+    "recorded_export_digest": "803c688caf03978633ce501c2355311470eececbcdb0036acb0f092c985f8645",
+    "recorded_preview_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5"
+  },
+  "form_id": "cards",
+  "freshness_checked": false,
+  "id_matches": true,
+  "issues": [],
+  "preview_digest_computed": "cb0cf303f9f4e289eb75cadad0fdf357b075ae740702c05f542ba869e59923d7",
+  "preview_digest_matches": true,
+  "preview_digest_recorded": "cb0cf303f9f4e289eb75cadad0fdf357b075ae740702c05f542ba869e59923d7",
+  "preview_html_digest_computed": "e273f3338129a325972798994d2d5d6f9963125613423bb3b0f93ffa8c51a0d8",
+  "preview_html_digest_matches": true,
+  "preview_html_digest_recorded": "e273f3338129a325972798994d2d5d6f9963125613423bb3b0f93ffa8c51a0d8",
+  "preview_id": "prv_18da0371f9678bce",
+  "schema": "nf-form-preview-verify/1",
+  "stale": false,
+  "valid": true,
+  "verify_digest": "bad"
+}

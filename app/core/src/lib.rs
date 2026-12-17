@@ -13,6 +13,7 @@ pub mod data_stale;
 pub mod delivery_form;
 pub mod form_templates;
 pub mod start_state;
+pub mod preview;
 pub mod projection_graph;
 pub mod projection_spec;
 pub mod card_deck;

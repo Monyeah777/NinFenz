@@ -1,0 +1,1456 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-form-preview.schema.json",
+  "title": "nf-form-preview/1",
+  "description": "V6-37 形态专用预览：longform=blocks（title/lead/heading/paragraph/source），cards=pages（按 page_capacity 分页，每卡恰好一次），qa=list（问答 items，带 status/resolved/included）；每项带 source_refs 与 source_links(anchor)；source_links 顶层索引含唯一 anchor；export_parity 记录真实 V6-10 export 的可见文本摘要与 aligned；preview_digest=sha256(canonical(preview 去掉 preview_digest))，id=prv_<preview_digest[..16]>。只读，不落盘。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "form_id",
+    "form_version",
+    "form_digest",
+    "title",
+    "artifact",
+    "view",
+    "items",
+    "pages",
+    "source_links",
+    "export_parity",
+    "preview_html",
+    "preview_html_digest",
+    "preview_digest",
+    "issues"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-form-preview/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prv_[0-9a-f]{16}$"
+    },
+    "form_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "form_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "form_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "projection_graph",
+            "card_deck",
+            "qa_set"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "historical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "item_count",
+        "empty"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "blocks",
+            "pages",
+            "list"
+          ]
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page_capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "empty": {
+          "type": "boolean"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ordinal",
+          "role",
+          "text",
+          "source_refs",
+          "source_links"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "enum": [
+              "title",
+              "lead",
+              "heading",
+              "paragraph",
+              "source",
+              "cover",
+              "point",
+              "sources",
+              "qa"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 60000
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 400
+          },
+          "level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 6
+          },
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "page_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "question": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "answer": {
+            "type": "string",
+            "maxLength": 80000
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "needs_review",
+              "confirmed",
+              "deleted"
+            ]
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "included": {
+            "type": "boolean"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "render_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "source_links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "anchor",
+                "kind",
+                "ref",
+                "digest",
+                "path",
+                "label",
+                "href",
+                "state"
+              ],
+              "properties": {
+                "anchor": {
+                  "type": "string",
+                  "pattern": "^src_[0-9]{4,6}$"
+                },
+                "kind": {
+                  "enum": [
+                    "point_unit",
+                    "computed_number",
+                    "quantity",
+                    "projection_graph",
+                    "card_deck",
+                    "qa_set"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "version": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "locator": {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                "citation": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                },
+                "current_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 320
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "href": {
+                  "type": "string",
+                  "pattern": "^#source-src_[0-9]{4,6}$"
+                },
+                "state": {
+                  "enum": [
+                    "unverified",
+                    "fresh",
+                    "stale",
+                    "missing"
+                  ]
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 600
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page_index",
+          "page_number",
+          "page_count",
+          "title",
+          "item_count",
+          "items"
+        ],
+        "properties": {
+          "page_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "page_number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "page_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "item_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "ordinal",
+                "role",
+                "text",
+                "source_refs",
+                "source_links"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "ordinal": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "role": {
+                  "enum": [
+                    "title",
+                    "lead",
+                    "heading",
+                    "paragraph",
+                    "source",
+                    "cover",
+                    "point",
+                    "sources",
+                    "qa"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 60000
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 400
+                },
+                "level": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "unit_id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "page_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "question": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "answer": {
+                  "type": "string",
+                  "maxLength": 80000
+                },
+                "status": {
+                  "enum": [
+                    "candidate",
+                    "needs_review",
+                    "confirmed",
+                    "deleted"
+                  ]
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "included": {
+                  "type": "boolean"
+                },
+                "source_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "render_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "source_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "source_links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "anchor",
+                      "kind",
+                      "ref",
+                      "digest",
+                      "path",
+                      "label",
+                      "href",
+                      "state"
+                    ],
+                    "properties": {
+                      "anchor": {
+                        "type": "string",
+                        "pattern": "^src_[0-9]{4,6}$"
+                      },
+                      "kind": {
+                        "enum": [
+                          "point_unit",
+                          "computed_number",
+                          "quantity",
+                          "projection_graph",
+                          "card_deck",
+                          "qa_set"
+                        ]
+                      },
+                      "ref": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "source_id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "version": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      },
+                      "locator": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "citation": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 1
+                      },
+                      "digest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "path": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 320
+                      },
+                      "label": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 600
+                      },
+                      "href": {
+                        "type": "string",
+                        "pattern": "^#source-src_[0-9]{4,6}$"
+                      },
+                      "state": {
+                        "enum": [
+                          "unverified",
+                          "fresh",
+                          "stale",
+                          "missing"
+                        ]
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "excerpt": {
+                        "type": "string",
+                        "maxLength": 600
+                      },
+                      "current_digest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "source_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor",
+          "kind",
+          "ref",
+          "digest",
+          "path",
+          "label",
+          "href",
+          "state"
+        ],
+        "properties": {
+          "anchor": {
+            "type": "string",
+            "pattern": "^src_[0-9]{4,6}$"
+          },
+          "kind": {
+            "enum": [
+              "point_unit",
+              "computed_number",
+              "quantity",
+              "projection_graph",
+              "card_deck",
+              "qa_set"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "locator": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "citation": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "href": {
+            "type": "string",
+            "pattern": "^#source-src_[0-9]{4,6}$"
+          },
+          "state": {
+            "enum": [
+              "unverified",
+              "fresh",
+              "stale",
+              "missing"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "current_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "export_parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "aligned",
+        "method",
+        "preview_text_digest",
+        "expected_text_digest",
+        "export_digest",
+        "export_file",
+        "export_manifest_digest",
+        "mismatch",
+        "empty"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "md",
+            "html",
+            "json"
+          ]
+        },
+        "aligned": {
+          "type": "boolean"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preview_text_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_text_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "export_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "export_file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "sha256",
+            "bytes"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "export_manifest_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "empty": {
+          "type": "boolean"
+        },
+        "mismatch": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "expected_text_digest",
+                "actual_text_digest",
+                "first_diff"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "expected_text_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "actual_text_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "first_diff": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "at_char",
+                    "expected",
+                    "actual"
+                  ],
+                  "properties": {
+                    "at_char": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "expected": {
+                      "type": "string"
+                    },
+                    "actual": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "preview_html": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview_html_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ordinal",
+        "role",
+        "text",
+        "source_refs",
+        "source_links"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "enum": [
+            "title",
+            "lead",
+            "heading",
+            "paragraph",
+            "source",
+            "cover",
+            "point",
+            "sources",
+            "qa"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 60000
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 400
+        },
+        "level": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 6
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 80000
+        },
+        "status": {
+          "enum": [
+            "candidate",
+            "needs_review",
+            "confirmed",
+            "deleted"
+          ]
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "included": {
+          "type": "boolean"
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "render_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "source_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "anchor",
+              "kind",
+              "ref",
+              "digest",
+              "path",
+              "label",
+              "href",
+              "state"
+            ],
+            "properties": {
+              "anchor": {
+                "type": "string",
+                "pattern": "^src_[0-9]{4,6}$"
+              },
+              "kind": {
+                "enum": [
+                  "point_unit",
+                  "computed_number",
+                  "quantity",
+                  "projection_graph",
+                  "card_deck",
+                  "qa_set"
+                ]
+              },
+              "ref": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "locator": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "citation": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "href": {
+                "type": "string",
+                "pattern": "^#source-src_[0-9]{4,6}$"
+              },
+              "state": {
+                "enum": [
+                  "unverified",
+                  "fresh",
+                  "stale",
+                  "missing"
+                ]
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "excerpt": {
+                "type": "string",
+                "maxLength": 600
+              },
+              "current_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_index",
+        "page_number",
+        "page_count",
+        "title",
+        "item_count",
+        "items"
+      ],
+      "properties": {
+        "page_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "page_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "item_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "ordinal",
+              "role",
+              "text",
+              "source_refs",
+              "source_links"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "role": {
+                "enum": [
+                  "title",
+                  "lead",
+                  "heading",
+                  "paragraph",
+                  "source",
+                  "cover",
+                  "point",
+                  "sources",
+                  "qa"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 60000
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 400
+              },
+              "level": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 6
+              },
+              "unit_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "page_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "question": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "answer": {
+                "type": "string",
+                "maxLength": 80000
+              },
+              "status": {
+                "enum": [
+                  "candidate",
+                  "needs_review",
+                  "confirmed",
+                  "deleted"
+                ]
+              },
+              "resolved": {
+                "type": "boolean"
+              },
+              "included": {
+                "type": "boolean"
+              },
+              "source_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "render_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "source_refs": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "source_links": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "anchor",
+                    "kind",
+                    "ref",
+                    "digest",
+                    "path",
+                    "label",
+                    "href",
+                    "state"
+                  ],
+                  "properties": {
+                    "anchor": {
+                      "type": "string",
+                      "pattern": "^src_[0-9]{4,6}$"
+                    },
+                    "kind": {
+                      "enum": [
+                        "point_unit",
+                        "computed_number",
+                        "quantity",
+                        "projection_graph",
+                        "card_deck",
+                        "qa_set"
+                      ]
+                    },
+                    "ref": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "source_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "title": {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    "version": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    },
+                    "locator": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "citation": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 1
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 320
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 600
+                    },
+                    "href": {
+                      "type": "string",
+                      "pattern": "^#source-src_[0-9]{4,6}$"
+                    },
+                    "state": {
+                      "enum": [
+                        "unverified",
+                        "fresh",
+                        "stale",
+                        "missing"
+                      ]
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "excerpt": {
+                      "type": "string",
+                      "maxLength": 600
+                    },
+                    "current_digest": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "anchor",
+        "kind",
+        "ref",
+        "digest",
+        "path",
+        "label",
+        "href",
+        "state"
+      ],
+      "properties": {
+        "anchor": {
+          "type": "string",
+          "pattern": "^src_[0-9]{4,6}$"
+        },
+        "kind": {
+          "enum": [
+            "point_unit",
+            "computed_number",
+            "quantity",
+            "projection_graph",
+            "card_deck",
+            "qa_set"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "locator": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "citation": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^#source-src_[0-9]{4,6}$"
+        },
+        "state": {
+          "enum": [
+            "unverified",
+            "fresh",
+            "stale",
+            "missing"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "excerpt": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "current_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

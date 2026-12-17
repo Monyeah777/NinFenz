@@ -94,6 +94,8 @@ READ_OPS = frozenset({
     "form-sample-list", "form-sample-show", "form-sample-validate", "form-sample-verify",
     # V6-36 按形态起步（nf-start-state/1）：只读 options/show/resume(=show)；写面 new/choose/back/start 见 WRITE_OPS
     "start-options", "start-show",
+    # V6-37 形态专用预览（nf-form-preview/1）：4 op 全只读（build/show/verify/source；export parity 只在系统临时目录，结束清理）；写面无新增。
+    "preview-build", "preview-show", "preview-verify", "preview-source",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS

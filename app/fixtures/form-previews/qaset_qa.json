@@ -1,0 +1,143 @@
+{
+  "by": "v6-37-fixtures",
+  "created_at": "2026-12-17T20:10:00+08:00",
+  "form_check": {
+    "check_digest": "6eff6ef8e624cfe3629faf91464cdc2d20e310d1a9ebaa004f8e204aa82a65ab",
+    "checked": [
+      "required_units",
+      "ordered_units",
+      "target_formats_supported"
+    ],
+    "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+    "form_id": "qa",
+    "form_version": "1.0.0",
+    "issues": [],
+    "passed": true,
+    "requested_formats": [
+      "md",
+      "html",
+      "json"
+    ],
+    "schema": "nf-delivery-form-check/1",
+    "target_formats": [
+      "md",
+      "html",
+      "json"
+    ]
+  },
+  "id": "qaset_e6c2ccf8fe8b6853",
+  "items": [
+    {
+      "answer": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+      "derived_from": {
+        "path": "point-units/pt_019354c7b5779c61/v1.json",
+        "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+        "rule_id": "qa_one_per_point",
+        "rule_version": "1.0.0",
+        "source_id": "src_0",
+        "source_kind": "point_unit",
+        "template_index": 0
+      },
+      "edits": [],
+      "history": [],
+      "id": "qa_9772100ef25add24",
+      "item_digest": "47e1358ba6fb8a6ff371cbb25abeaffc783ef35061cfbc58ed47dbeb09e94c97",
+      "ordinal": 0,
+      "question": "关于「结论」，要点是什么？",
+      "source_refs": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "locator": "statement",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "quote": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        }
+      ],
+      "status": "candidate"
+    },
+    {
+      "answer": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+      "derived_from": {
+        "path": "point-units/pt_8669aab469c7e847/v1.json",
+        "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+        "rule_id": "qa_one_per_point",
+        "rule_version": "1.0.0",
+        "source_id": "src_1",
+        "source_kind": "point_unit",
+        "template_index": 0
+      },
+      "edits": [],
+      "history": [],
+      "id": "qa_1f863f94e351e2e6",
+      "item_digest": "d189eb12f4807847e3e29f4418d3789fff2d3542997b848de83b2325e7a8b5e3",
+      "ordinal": 1,
+      "question": "关于「原因」，要点是什么？",
+      "source_refs": [
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "locator": "statement",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "quote": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        }
+      ],
+      "status": "candidate"
+    },
+    {
+      "answer": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+      "derived_from": {
+        "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+        "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+        "rule_id": "qa_one_per_point",
+        "rule_version": "1.0.0",
+        "source_id": "src_2",
+        "source_kind": "point_unit",
+        "template_index": 0
+      },
+      "edits": [],
+      "history": [],
+      "id": "qa_868a521d75bdf4f8",
+      "item_digest": "d0460d1b6913828f97070ece18922df31a25d3429a270bcde6bd6f84c9874c58",
+      "ordinal": 2,
+      "question": "关于「边界」，要点是什么？",
+      "source_refs": [
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "locator": "statement",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "quote": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "status": "candidate"
+    }
+  ],
+  "ready": true,
+  "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
+  "rule_id": "qa_one_per_point",
+  "rule_version": "1.0.0",
+  "schema": "nf-qa-set/1",
+  "set_digest": "6fc888755928ce2db5cbfd9124263a89b7a51975067822f509c63cb3ff688757",
+  "source_graph": {
+    "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+    "id": "proj_45c6269139603eee"
+  },
+  "source_version_digest": "b3c4793e90e6ddba4141b3181615519dc8c1468e1d7deeb6522a7f274423900b",
+  "title": "成本简报：批处理降本 32%",
+  "updated_at": "2026-12-17T20:10:00+08:00"
+}

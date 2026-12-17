@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-form-preview-source.schema.json",
+  "title": "nf-form-preview-source/1",
+  "description": "V6-37 预览回源解析（只读）：按 item_id 或 anchor 解析预览项/来源链接 → source ref/path/locator/digest；带 root 时真实读源文件并复算 digest（fresh/stale/missing），不造假链接。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "preview_id",
+    "form_id",
+    "artifact",
+    "query",
+    "item",
+    "anchor",
+    "links",
+    "resolved",
+    "issues",
+    "source_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-form-preview-source/1"
+    },
+    "preview_id": {
+      "type": "string"
+    },
+    "form_id": {
+      "type": "string"
+    },
+    "artifact": {
+      "type": "object"
+    },
+    "query": {
+      "type": "object"
+    },
+    "item": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "anchor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "resolved": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

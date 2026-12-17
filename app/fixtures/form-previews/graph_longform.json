@@ -1,0 +1,91 @@
+{
+  "by": "v6-37-fixtures",
+  "created_at": "2026-12-17T20:10:00+08:00",
+  "delivery_form_ids": [
+    "longform",
+    "cards",
+    "qa"
+  ],
+  "id": "proj_45c6269139603eee",
+  "placements": [
+    {
+      "form": "longform",
+      "id": "pl_lead",
+      "path": "lead.summary[0]",
+      "render_digest": "9dd6f5e78c76efc99cf03a048495b97a43ce85fc6053c9b7bc94a980647e2c2f",
+      "rendered": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+      "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "source_id": "src_0",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "lead"
+    },
+    {
+      "form": "longform",
+      "id": "pl_body_0",
+      "path": "body.paragraph[0]",
+      "render_digest": "9dd6f5e78c76efc99cf03a048495b97a43ce85fc6053c9b7bc94a980647e2c2f",
+      "rendered": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+      "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "source_id": "src_0",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    },
+    {
+      "form": "longform",
+      "id": "pl_body_1",
+      "path": "body.paragraph[1]",
+      "render_digest": "feb45a16cd5a6f79d3c5745af1330040349e497131fa74d7768b472eb83581f5",
+      "rendered": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+      "source_digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+      "source_id": "src_1",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    },
+    {
+      "form": "longform",
+      "id": "pl_body_2",
+      "path": "body.paragraph[2]",
+      "render_digest": "8342c21bf6b039f682c4f941e8bae2c70bd1a943e0b8b9dcd90890342d0118c4",
+      "rendered": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+      "source_digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "source_id": "src_2",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    }
+  ],
+  "projection_digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+  "schema": "nf-projection-graph/1",
+  "sources": [
+    {
+      "id": "src_0",
+      "kind": "point_unit",
+      "ref": "pt_019354c7b5779c61",
+      "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "version": 1
+    },
+    {
+      "id": "src_1",
+      "kind": "point_unit",
+      "ref": "pt_8669aab469c7e847",
+      "source_digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+      "version": 1
+    },
+    {
+      "id": "src_2",
+      "kind": "point_unit",
+      "ref": "pt_cf3cb92742a3ccf4",
+      "source_digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "version": 1
+    }
+  ],
+  "title": "成本简报：批处理降本 32%",
+  "updated_at": "2026-12-17T20:10:00+08:00"
+}

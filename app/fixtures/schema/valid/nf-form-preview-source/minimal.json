@@ -1,0 +1,81 @@
+{
+  "anchor": "src_0002",
+  "artifact": {
+    "digest": "3f43f7a9a726d7a11b0a286589b433b81600e9187ffefc775dc94db3608a63e4",
+    "id": "deck_4d9a5b91f7e31f50",
+    "kind": "card_deck"
+  },
+  "form_id": "cards",
+  "issues": [
+    {
+      "code": "source_unverified",
+      "fix": "CLI 加 --root <数据根> 以真实读源文件并复算 digest",
+      "message": "未给 root：只能解析锚点到 path/locator/digest，无法真实读源文件复算 digest（state=unverified）",
+      "path": "$.links",
+      "severity": "warning"
+    }
+  ],
+  "item": {
+    "id": "card_pt_019354c7b5779c61",
+    "ordinal": 1,
+    "page_index": 0,
+    "render_digest": "a61cbe86474fc1420770dee2d08c5a5c26798805b16437b5e4ad856af0c53080",
+    "role": "point",
+    "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+    "source_links": [
+      {
+        "anchor": "src_0002",
+        "citation": 1,
+        "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+        "href": "#source-src_0002",
+        "kind": "point_unit",
+        "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+        "path": "point-units/pt_019354c7b5779c61/v1.json",
+        "ref": "pt_019354c7b5779c61",
+        "source_id": "src_0",
+        "state": "unverified",
+        "title": "结论",
+        "version": 1
+      }
+    ],
+    "source_refs": [
+      {
+        "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+        "kind": "point_unit",
+        "path": "point-units/pt_019354c7b5779c61/v1.json",
+        "point_id": "pt_019354c7b5779c61",
+        "ref": "pt_019354c7b5779c61",
+        "source_id": "src_0",
+        "title": "结论",
+        "version": 1
+      }
+    ],
+    "text": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+    "title": "结论"
+  },
+  "links": [
+    {
+      "anchor": "src_0002",
+      "citation": 1,
+      "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "href": "#source-src_0002",
+      "kind": "point_unit",
+      "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+      "path": "point-units/pt_019354c7b5779c61/v1.json",
+      "ref": "pt_019354c7b5779c61",
+      "resolved": true,
+      "source_id": "src_0",
+      "state": "unverified",
+      "title": "结论",
+      "version": 1
+    }
+  ],
+  "preview_id": "prv_18da0371f9678bce",
+  "query": {
+    "anchor": null,
+    "item_id": "card_pt_019354c7b5779c61"
+  },
+  "resolved": true,
+  "schema": "nf-form-preview-source/1",
+  "source_digest": "cbb571a27896fd8e6f817c21956a5c6025375ad4130d656d25cf5c8ab011c8bd"
+}

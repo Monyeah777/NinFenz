@@ -1,0 +1,604 @@
+{
+  "artifact": {
+    "digest": "3f43f7a9a726d7a11b0a286589b433b81600e9187ffefc775dc94db3608a63e4",
+    "id": "deck_4d9a5b91f7e31f50",
+    "kind": "card_deck"
+  },
+  "export_parity": {
+    "aligned": true,
+    "empty": false,
+    "expected_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5",
+    "export_digest": "803c688caf03978633ce501c2355311470eececbcdb0036acb0f092c985f8645",
+    "export_file": {
+      "bytes": 846,
+      "name": "result.md",
+      "sha256": "803c688caf03978633ce501c2355311470eececbcdb0036acb0f092c985f8645"
+    },
+    "export_manifest_digest": "a79132fd3618684a379116c190af43c3efc2b25993f4e584899d76b7fb11385a",
+    "format": "md",
+    "method": "real_export_canonical_visible_text",
+    "mismatch": null,
+    "preview_text_digest": "d28a41b733c2f14a23927bb188231b8cdbae453334eac2e4dfcf5497e824b1e5"
+  },
+  "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+  "form_id": "cards",
+  "form_version": "1.0.0",
+  "id": "prv_18da0371f9678bce",
+  "issues": [],
+  "items": [
+    {
+      "id": "card_cover",
+      "ordinal": 0,
+      "page_index": 0,
+      "render_digest": "cc67ce00d9a4610a1481ade2233384021b53bd15752c0c826167c117250e2cf7",
+      "role": "cover",
+      "source_digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+      "source_links": [
+        {
+          "anchor": "src_0001",
+          "citation": null,
+          "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+          "href": "#source-src_0001",
+          "kind": "projection_graph",
+          "label": "来源图：proj_45c6269139603eee（proj_45c6269139603eee）",
+          "path": "projections/proj_45c6269139603eee.json",
+          "ref": "proj_45c6269139603eee",
+          "source_id": "proj_45c6269139603eee",
+          "state": "unverified",
+          "version": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+          "kind": "projection_graph",
+          "path": "projections/proj_45c6269139603eee.json",
+          "ref": "proj_45c6269139603eee",
+          "source_id": "proj_45c6269139603eee",
+          "version": 1
+        }
+      ],
+      "text": "",
+      "title": "成本简报：批处理降本 32%"
+    },
+    {
+      "id": "card_pt_019354c7b5779c61",
+      "ordinal": 1,
+      "page_index": 0,
+      "render_digest": "a61cbe86474fc1420770dee2d08c5a5c26798805b16437b5e4ad856af0c53080",
+      "role": "point",
+      "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "source_links": [
+        {
+          "anchor": "src_0002",
+          "citation": 1,
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "href": "#source-src_0002",
+          "kind": "point_unit",
+          "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "state": "unverified",
+          "title": "结论",
+          "version": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        }
+      ],
+      "text": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+      "title": "结论"
+    },
+    {
+      "id": "card_pt_8669aab469c7e847",
+      "ordinal": 2,
+      "page_index": 0,
+      "render_digest": "9972b48dcaa96bad5513c1d06f0e4f1cca1796dffb01cbee0015f8615a1da5ae",
+      "role": "point",
+      "source_digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+      "source_links": [
+        {
+          "anchor": "src_0003",
+          "citation": 2,
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "href": "#source-src_0003",
+          "kind": "point_unit",
+          "label": "来源 2：原因（pt_8669aab469c7e847@v1）",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "state": "unverified",
+          "title": "原因",
+          "version": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        }
+      ],
+      "text": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+      "title": "原因"
+    },
+    {
+      "id": "card_pt_cf3cb92742a3ccf4",
+      "ordinal": 3,
+      "page_index": 1,
+      "render_digest": "735a7078d5b556ca8a5bd096cf7f3a3339ae7d716c747c1b0e67aac9ea3a02e1",
+      "role": "point",
+      "source_digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "source_links": [
+        {
+          "anchor": "src_0004",
+          "citation": 3,
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "href": "#source-src_0004",
+          "kind": "point_unit",
+          "label": "来源 3：边界（pt_cf3cb92742a3ccf4@v1）",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "state": "unverified",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "text": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+      "title": "边界"
+    },
+    {
+      "id": "card_sources",
+      "ordinal": 4,
+      "page_index": 1,
+      "render_digest": "b336568f3d67e0923d46bc3e37ea1ffb1b17db7acdd113f2bf927f07a9cab579",
+      "role": "sources",
+      "source_digest": "9d674abf15f73120d7de13e30d2179edd7ea7f59d5060725bbcabcd36e57bfa5",
+      "source_links": [
+        {
+          "anchor": "src_0002",
+          "citation": 1,
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "href": "#source-src_0002",
+          "kind": "point_unit",
+          "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "state": "unverified",
+          "title": "结论",
+          "version": 1
+        },
+        {
+          "anchor": "src_0003",
+          "citation": 2,
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "href": "#source-src_0003",
+          "kind": "point_unit",
+          "label": "来源 2：原因（pt_8669aab469c7e847@v1）",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "state": "unverified",
+          "title": "原因",
+          "version": 1
+        },
+        {
+          "anchor": "src_0004",
+          "citation": 3,
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "href": "#source-src_0004",
+          "kind": "point_unit",
+          "label": "来源 3：边界（pt_cf3cb92742a3ccf4@v1）",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "state": "unverified",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "source_refs": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        },
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        },
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "text": "来源脚注（规则 source_footnote，position=end）：\n- 结论 · source src_0 · point pt_019354c7b5779c61 · v1 · f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf\n- 原因 · source src_1 · point pt_8669aab469c7e847 · v1 · de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22\n- 边界 · source src_2 · point pt_cf3cb92742a3ccf4 · v1 · 0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "title": "来源脚注"
+    }
+  ],
+  "pages": [
+    {
+      "item_count": 3,
+      "items": [
+        {
+          "id": "card_cover",
+          "ordinal": 0,
+          "page_index": 0,
+          "render_digest": "cc67ce00d9a4610a1481ade2233384021b53bd15752c0c826167c117250e2cf7",
+          "role": "cover",
+          "source_digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+          "source_links": [
+            {
+              "anchor": "src_0001",
+              "citation": null,
+              "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+              "href": "#source-src_0001",
+              "kind": "projection_graph",
+              "label": "来源图：proj_45c6269139603eee（proj_45c6269139603eee）",
+              "path": "projections/proj_45c6269139603eee.json",
+              "ref": "proj_45c6269139603eee",
+              "source_id": "proj_45c6269139603eee",
+              "state": "unverified",
+              "version": 1
+            }
+          ],
+          "source_refs": [
+            {
+              "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+              "kind": "projection_graph",
+              "path": "projections/proj_45c6269139603eee.json",
+              "ref": "proj_45c6269139603eee",
+              "source_id": "proj_45c6269139603eee",
+              "version": 1
+            }
+          ],
+          "text": "",
+          "title": "成本简报：批处理降本 32%"
+        },
+        {
+          "id": "card_pt_019354c7b5779c61",
+          "ordinal": 1,
+          "page_index": 0,
+          "render_digest": "a61cbe86474fc1420770dee2d08c5a5c26798805b16437b5e4ad856af0c53080",
+          "role": "point",
+          "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "source_links": [
+            {
+              "anchor": "src_0002",
+              "citation": 1,
+              "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+              "href": "#source-src_0002",
+              "kind": "point_unit",
+              "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+              "path": "point-units/pt_019354c7b5779c61/v1.json",
+              "ref": "pt_019354c7b5779c61",
+              "source_id": "src_0",
+              "state": "unverified",
+              "title": "结论",
+              "version": 1
+            }
+          ],
+          "source_refs": [
+            {
+              "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+              "kind": "point_unit",
+              "path": "point-units/pt_019354c7b5779c61/v1.json",
+              "point_id": "pt_019354c7b5779c61",
+              "ref": "pt_019354c7b5779c61",
+              "source_id": "src_0",
+              "title": "结论",
+              "version": 1
+            }
+          ],
+          "text": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+          "title": "结论"
+        },
+        {
+          "id": "card_pt_8669aab469c7e847",
+          "ordinal": 2,
+          "page_index": 0,
+          "render_digest": "9972b48dcaa96bad5513c1d06f0e4f1cca1796dffb01cbee0015f8615a1da5ae",
+          "role": "point",
+          "source_digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "source_links": [
+            {
+              "anchor": "src_0003",
+              "citation": 2,
+              "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+              "href": "#source-src_0003",
+              "kind": "point_unit",
+              "label": "来源 2：原因（pt_8669aab469c7e847@v1）",
+              "path": "point-units/pt_8669aab469c7e847/v1.json",
+              "ref": "pt_8669aab469c7e847",
+              "source_id": "src_1",
+              "state": "unverified",
+              "title": "原因",
+              "version": 1
+            }
+          ],
+          "source_refs": [
+            {
+              "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+              "kind": "point_unit",
+              "path": "point-units/pt_8669aab469c7e847/v1.json",
+              "point_id": "pt_8669aab469c7e847",
+              "ref": "pt_8669aab469c7e847",
+              "source_id": "src_1",
+              "title": "原因",
+              "version": 1
+            }
+          ],
+          "text": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+          "title": "原因"
+        }
+      ],
+      "page_count": 2,
+      "page_index": 0,
+      "page_number": 1,
+      "title": "第 1 页 / 共 2 页"
+    },
+    {
+      "item_count": 2,
+      "items": [
+        {
+          "id": "card_pt_cf3cb92742a3ccf4",
+          "ordinal": 3,
+          "page_index": 1,
+          "render_digest": "735a7078d5b556ca8a5bd096cf7f3a3339ae7d716c747c1b0e67aac9ea3a02e1",
+          "role": "point",
+          "source_digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "source_links": [
+            {
+              "anchor": "src_0004",
+              "citation": 3,
+              "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+              "href": "#source-src_0004",
+              "kind": "point_unit",
+              "label": "来源 3：边界（pt_cf3cb92742a3ccf4@v1）",
+              "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+              "ref": "pt_cf3cb92742a3ccf4",
+              "source_id": "src_2",
+              "state": "unverified",
+              "title": "边界",
+              "version": 1
+            }
+          ],
+          "source_refs": [
+            {
+              "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+              "kind": "point_unit",
+              "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+              "point_id": "pt_cf3cb92742a3ccf4",
+              "ref": "pt_cf3cb92742a3ccf4",
+              "source_id": "src_2",
+              "title": "边界",
+              "version": 1
+            }
+          ],
+          "text": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+          "title": "边界"
+        },
+        {
+          "id": "card_sources",
+          "ordinal": 4,
+          "page_index": 1,
+          "render_digest": "b336568f3d67e0923d46bc3e37ea1ffb1b17db7acdd113f2bf927f07a9cab579",
+          "role": "sources",
+          "source_digest": "9d674abf15f73120d7de13e30d2179edd7ea7f59d5060725bbcabcd36e57bfa5",
+          "source_links": [
+            {
+              "anchor": "src_0002",
+              "citation": 1,
+              "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+              "href": "#source-src_0002",
+              "kind": "point_unit",
+              "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+              "path": "point-units/pt_019354c7b5779c61/v1.json",
+              "ref": "pt_019354c7b5779c61",
+              "source_id": "src_0",
+              "state": "unverified",
+              "title": "结论",
+              "version": 1
+            },
+            {
+              "anchor": "src_0003",
+              "citation": 2,
+              "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+              "href": "#source-src_0003",
+              "kind": "point_unit",
+              "label": "来源 2：原因（pt_8669aab469c7e847@v1）",
+              "path": "point-units/pt_8669aab469c7e847/v1.json",
+              "ref": "pt_8669aab469c7e847",
+              "source_id": "src_1",
+              "state": "unverified",
+              "title": "原因",
+              "version": 1
+            },
+            {
+              "anchor": "src_0004",
+              "citation": 3,
+              "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+              "href": "#source-src_0004",
+              "kind": "point_unit",
+              "label": "来源 3：边界（pt_cf3cb92742a3ccf4@v1）",
+              "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+              "ref": "pt_cf3cb92742a3ccf4",
+              "source_id": "src_2",
+              "state": "unverified",
+              "title": "边界",
+              "version": 1
+            }
+          ],
+          "source_refs": [
+            {
+              "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+              "kind": "point_unit",
+              "path": "point-units/pt_019354c7b5779c61/v1.json",
+              "point_id": "pt_019354c7b5779c61",
+              "ref": "pt_019354c7b5779c61",
+              "source_id": "src_0",
+              "title": "结论",
+              "version": 1
+            },
+            {
+              "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+              "kind": "point_unit",
+              "path": "point-units/pt_8669aab469c7e847/v1.json",
+              "point_id": "pt_8669aab469c7e847",
+              "ref": "pt_8669aab469c7e847",
+              "source_id": "src_1",
+              "title": "原因",
+              "version": 1
+            },
+            {
+              "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+              "kind": "point_unit",
+              "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+              "point_id": "pt_cf3cb92742a3ccf4",
+              "ref": "pt_cf3cb92742a3ccf4",
+              "source_id": "src_2",
+              "title": "边界",
+              "version": 1
+            }
+          ],
+          "text": "来源脚注（规则 source_footnote，position=end）：\n- 结论 · source src_0 · point pt_019354c7b5779c61 · v1 · f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf\n- 原因 · source src_1 · point pt_8669aab469c7e847 · v1 · de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22\n- 边界 · source src_2 · point pt_cf3cb92742a3ccf4 · v1 · 0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "title": "来源脚注"
+        }
+      ],
+      "page_count": 2,
+      "page_index": 1,
+      "page_number": 2,
+      "title": "第 2 页 / 共 2 页"
+    }
+  ],
+  "preview_digest": "not-a-digest",
+  "preview_html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>成本简报：批处理降本 32%</title>\n</head>\n<body>\n<nav id=\"page-nav\" aria-label=\"卡片分页\"><a href=\"#page-0\">第 1 页</a> <a href=\"#page-1\">第 2 页</a> </nav>\n<main id=\"preview-content\">\n<section class=\"page\" id=\"page-0\" data-page-index=\"0\" data-page-number=\"1\" data-page-count=\"2\" aria-label=\"第 1 页，共 2 页\">\n<article class=\"card card-cover\" id=\"item-card_cover\" data-role=\"cover\"><h1>成本简报：批处理降本 32%</h1></article>\n<article class=\"card card-point\" id=\"item-card_pt_019354c7b5779c61\" data-role=\"point\"><h2>卡 01 · 结论</h2><p>批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。 <a class=\"src-link\" href=\"#source-src_0002\" aria-label=\"来源 1：结论（pt_019354c7b5779c61@v1）\">[1]</a></p></article>\n<article class=\"card card-point\" id=\"item-card_pt_8669aab469c7e847\" data-role=\"point\"><h2>卡 02 · 原因</h2><p>人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。 <a class=\"src-link\" href=\"#source-src_0003\" aria-label=\"来源 2：原因（pt_8669aab469c7e847@v1）\">[2]</a></p></article>\n</section>\n<section class=\"page\" id=\"page-1\" data-page-index=\"1\" data-page-number=\"2\" data-page-count=\"2\" aria-label=\"第 2 页，共 2 页\">\n<article class=\"card card-point\" id=\"item-card_pt_cf3cb92742a3ccf4\" data-role=\"point\"><h2>卡 03 · 边界</h2><p>适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。 <a class=\"src-link\" href=\"#source-src_0004\" aria-label=\"来源 3：边界（pt_cf3cb92742a3ccf4@v1）\">[3]</a></p></article>\n<article class=\"card card-sources\" id=\"item-card_sources\" data-role=\"sources\"><h2>来源脚注</h2><p>来源脚注（规则 source_footnote，position=end）：\n结论 · source src_0 · point pt_019354c7b5779c61 · v1 · f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf\n原因 · source src_1 · point pt_8669aab469c7e847 · v1 · de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22\n边界 · source src_2 · point pt_cf3cb92742a3ccf4 · v1 · 0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593 <a class=\"src-link\" href=\"#source-src_0002\" aria-label=\"来源 1：结论（pt_019354c7b5779c61@v1）\">[1]</a> <a class=\"src-link\" href=\"#source-src_0003\" aria-label=\"来源 2：原因（pt_8669aab469c7e847@v1）\">[2]</a> <a class=\"src-link\" href=\"#source-src_0004\" aria-label=\"来源 3：边界（pt_cf3cb92742a3ccf4@v1）\">[3]</a></p></article>\n</section>\n</main>\n<section id=\"sources\" aria-labelledby=\"sources-heading\">\n<h2 id=\"sources-heading\">来源与回源</h2>\n<ol class=\"source-list\">\n<li id=\"source-src_0001\" data-anchor=\"src_0001\" data-kind=\"projection_graph\" data-ref=\"proj_45c6269139603eee\" data-path=\"projections/proj_45c6269139603eee.json\" data-digest=\"787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8\" data-state=\"unverified\"><span class=\"src-num\">[图]</span> <span class=\"src-label\">来源图：proj_45c6269139603eee（proj_45c6269139603eee）</span> <code>projection_graph/proj_45c6269139603eee</code> <code>projections/proj_45c6269139603eee.json</code> <code>787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_cover\">返回正文</a></li>\n<li id=\"source-src_0002\" data-anchor=\"src_0002\" data-kind=\"point_unit\" data-ref=\"pt_019354c7b5779c61\" data-path=\"point-units/pt_019354c7b5779c61/v1.json\" data-digest=\"f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf\" data-state=\"unverified\"><span class=\"src-num\">[1]</span> <span class=\"src-label\">来源 1：结论（pt_019354c7b5779c61@v1）</span> <code>point_unit/pt_019354c7b5779c61</code> <code>point-units/pt_019354c7b5779c61/v1.json</code> <code>f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_pt_019354c7b5779c61\">返回正文</a></li>\n<li id=\"source-src_0003\" data-anchor=\"src_0003\" data-kind=\"point_unit\" data-ref=\"pt_8669aab469c7e847\" data-path=\"point-units/pt_8669aab469c7e847/v1.json\" data-digest=\"de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22\" data-state=\"unverified\"><span class=\"src-num\">[2]</span> <span class=\"src-label\">来源 2：原因（pt_8669aab469c7e847@v1）</span> <code>point_unit/pt_8669aab469c7e847</code> <code>point-units/pt_8669aab469c7e847/v1.json</code> <code>de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_pt_8669aab469c7e847\">返回正文</a></li>\n<li id=\"source-src_0004\" data-anchor=\"src_0004\" data-kind=\"point_unit\" data-ref=\"pt_cf3cb92742a3ccf4\" data-path=\"point-units/pt_cf3cb92742a3ccf4/v1.json\" data-digest=\"0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593\" data-state=\"unverified\"><span class=\"src-num\">[3]</span> <span class=\"src-label\">来源 3：边界（pt_cf3cb92742a3ccf4@v1）</span> <code>point_unit/pt_cf3cb92742a3ccf4</code> <code>point-units/pt_cf3cb92742a3ccf4/v1.json</code> <code>0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_pt_cf3cb92742a3ccf4\">返回正文</a></li>\n</ol>\n</section>\n</body>\n</html>\n",
+  "preview_html_digest": "e273f3338129a325972798994d2d5d6f9963125613423bb3b0f93ffa8c51a0d8",
+  "schema": "nf-form-preview/1",
+  "source_links": [
+    {
+      "anchor": "src_0001",
+      "citation": null,
+      "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+      "href": "#source-src_0001",
+      "items": [
+        "card_cover"
+      ],
+      "kind": "projection_graph",
+      "label": "来源图：proj_45c6269139603eee（proj_45c6269139603eee）",
+      "path": "projections/proj_45c6269139603eee.json",
+      "ref": "proj_45c6269139603eee",
+      "source_id": "proj_45c6269139603eee",
+      "state": "unverified",
+      "version": 1
+    },
+    {
+      "anchor": "src_0002",
+      "citation": 1,
+      "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "href": "#source-src_0002",
+      "items": [
+        "card_pt_019354c7b5779c61",
+        "card_sources"
+      ],
+      "kind": "point_unit",
+      "label": "来源 1：结论（pt_019354c7b5779c61@v1）",
+      "path": "point-units/pt_019354c7b5779c61/v1.json",
+      "ref": "pt_019354c7b5779c61",
+      "source_id": "src_0",
+      "state": "unverified",
+      "title": "结论",
+      "version": 1
+    },
+    {
+      "anchor": "src_0003",
+      "citation": 2,
+      "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+      "href": "#source-src_0003",
+      "items": [
+        "card_pt_8669aab469c7e847",
+        "card_sources"
+      ],
+      "kind": "point_unit",
+      "label": "来源 2：原因（pt_8669aab469c7e847@v1）",
+      "path": "point-units/pt_8669aab469c7e847/v1.json",
+      "ref": "pt_8669aab469c7e847",
+      "source_id": "src_1",
+      "state": "unverified",
+      "title": "原因",
+      "version": 1
+    },
+    {
+      "anchor": "src_0004",
+      "citation": 3,
+      "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "href": "#source-src_0004",
+      "items": [
+        "card_pt_cf3cb92742a3ccf4",
+        "card_sources"
+      ],
+      "kind": "point_unit",
+      "label": "来源 3：边界（pt_cf3cb92742a3ccf4@v1）",
+      "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+      "ref": "pt_cf3cb92742a3ccf4",
+      "source_id": "src_2",
+      "state": "unverified",
+      "title": "边界",
+      "version": 1
+    }
+  ],
+  "title": "成本简报：批处理降本 32%",
+  "view": {
+    "empty": false,
+    "item_count": 5,
+    "kind": "pages",
+    "page_capacity": 3,
+    "page_count": 2
+  }
+}

@@ -38,6 +38,7 @@ from .commands import (
     form_cmd,
     form_template_cmd,
     start_cmd,
+    preview_cmd,
     projection_cmd,
     projection_spec_cmd,
     card_cmd,
@@ -1668,6 +1669,44 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(stsub, "resume", "只读：中断后按当前 state 恢复（= show + next[] 继续指引；不写盘）", start_cmd.cmd_resume)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("state_id", metavar="state_id")
+
+    # ---------------------------------------------------------------- preview (V6-37)
+    pv = sub.add_parser("preview", help="V6-37 形态专用预览：build/show/verify/source（全部只读；nf-form-preview/1：longform blocks / cards pages / qa list；与真实 export 可见文本 parity；source anchor 回源）")
+    _add_json_flag(pv)
+    pv.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（scan artifact 与 point/computed 来源；预览不写 root）")
+    pvsub = pv.add_subparsers(dest="preview_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(pvsub, "build", "只读：从 artifact 生成形态专用预览（longform=blocks / cards=pages 分页 / qa=list）；每项 source_links 锚点；真实 export 可见文本 parity aligned + preview_digest", preview_cmd.cmd_build)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--form", help="longform|cards|qa（缺省由 artifact schema 推断：projection_graph→longform、card_deck→cards、qa_set→qa）")
+    p.add_argument("--format", choices=["md", "html", "json"], default="md", help="parity 用真实导出格式（默认 md）")
+    p.add_argument("--page-capacity", dest="page_capacity", type=int, default=None, help="cards 每页卡片数 1..50（默认 3）；其它形态忽略")
+    p.add_argument("file", metavar="artifact.json", help="nf-projection-graph/1 | nf-card-deck/1 | nf-qa-set/1（- 表示 stdin）")
+
+    p = leaf(pvsub, "show", "只读：按 root 中真实 artifact（--graph/--deck/--qaset，可选 --digest 历史快照）或内联文件生成同一预览（同 preview_digest/export parity）", preview_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--form", help="可选 form id（缺省由 artifact 推断；与 artifact 不匹配 NF-PRV-003）")
+    p.add_argument("--format", choices=["md", "html", "json"], default="md")
+    p.add_argument("--page-capacity", dest="page_capacity", type=int, default=None)
+    p.add_argument("--graph", help="V6-30 projection_graph id（root/projections/<id>.json）")
+    p.add_argument("--deck", help="V6-31 card_deck id（root/card-decks/<id>.json）")
+    p.add_argument("--qaset", help="V6-32 qa_set id（root/qa-sets/<id>.json）")
+    p.add_argument("--digest", help="按历史快照 digest 读取（projection-history/card-deck-history/qa-set-history）；默认当前 head")
+    p.add_argument("file", nargs="?", metavar="artifact.json", help="可选内联 artifact 文件（- 表 stdin）；给了就不按 root 查")
+
+    p = leaf(pvsub, "verify", "只读：复算 preview_digest/html_digest/id + 重跑真实 export 可见文本 parity + 来源锚点/stale 检查 → valid/stale/issues（valid=false 也返回报告）", preview_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--artifact", help="当前 artifact JSON 文件（对照 preview 检查 stale/重建；- 表 stdin）")
+    p.add_argument("--graph", help="按 root 当前 projection_graph id 对照（需 --root）")
+    p.add_argument("--deck", help="按 root 当前 card_deck id 对照（需 --root）")
+    p.add_argument("--qaset", help="按 root 当前 qa_set id 对照（需 --root）")
+    p.add_argument("file", metavar="preview.json", help="nf-form-preview/1（- 表 stdin）")
+
+    p = leaf(pvsub, "source", "只读：按 --item/--anchor 回源（ref/path/locator/digest/excerpt；给 root 时真实读源文件复算 digest → fresh/stale/missing，不造假链接）", preview_cmd.cmd_source)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--item", dest="item", help="preview.items[].id")
+    p.add_argument("--anchor", help="preview.source_links[].anchor（src_NNNN）")
+    p.add_argument("file", metavar="preview.json", help="nf-form-preview/1（- 表 stdin）")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

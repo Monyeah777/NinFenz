@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-form-preview-verify.schema.json",
+  "title": "nf-form-preview-verify/1",
+  "description": "V6-37 预览复核（只读）：复算 preview_digest/preview_html_digest/id、真实 export 可见文本 parity、来源锚点状态、artifact 是否前进（stale）。valid 仅当自洽、aligned 且无 error issues 且未 stale。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "preview_id",
+    "form_id",
+    "artifact",
+    "valid",
+    "stale",
+    "freshness_checked",
+    "preview_digest_recorded",
+    "preview_digest_computed",
+    "preview_digest_matches",
+    "preview_html_digest_recorded",
+    "preview_html_digest_computed",
+    "preview_html_digest_matches",
+    "id_matches",
+    "export_parity",
+    "current_preview_digest",
+    "current_matches",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-form-preview-verify/1"
+    },
+    "preview_id": {
+      "type": "string"
+    },
+    "form_id": {
+      "type": "string"
+    },
+    "artifact": {
+      "type": "object"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "freshness_checked": {
+      "type": "boolean"
+    },
+    "preview_digest_recorded": {
+      "type": "string"
+    },
+    "preview_digest_computed": {
+      "type": "string"
+    },
+    "preview_digest_matches": {
+      "type": "boolean"
+    },
+    "preview_html_digest_recorded": {
+      "type": "string"
+    },
+    "preview_html_digest_computed": {
+      "type": "string"
+    },
+    "preview_html_digest_matches": {
+      "type": "boolean"
+    },
+    "id_matches": {
+      "type": "boolean"
+    },
+    "export_parity": {
+      "type": "object"
+    },
+    "current_preview_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_matches": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current_artifact_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.10"
+VERSION = "cap-reg-2026-12-17.11"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -455,6 +455,11 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "start-choose": {"required": ["root", "id", "form_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "form_id": {"type": "string", "minLength": 1}, "form_version": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
     "start-back": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
     "start-start": {"required": ["root", "id", "kind", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "enum": ["sample", "template", "blank"]}, "sample_id": {"type": "string", "minLength": 1}, "template_id": {"type": "string", "minLength": 1}, "title": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
+    # V6-37 形态专用预览（nf-form-preview/1 · verify/source）：字段按 core preview.rs handler 实读；4 op 全只读（side_effect=none、免 consent）。
+    "preview-build": {"required": [], "anyOf": [{"required": ["artifact"]}, {"required": ["artifact_kind", "artifact_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "artifact": {"type": "object"}, "artifact_kind": {"enum": ["projection_graph", "card_deck", "qa_set"]}, "artifact_id": {"type": "string", "minLength": 1}, "artifact_digest": {"type": "string"}, "form_id": {"type": "string", "minLength": 1}, "format": {"enum": ["md", "html", "json"]}, "page_capacity": {"type": "integer", "minimum": 1, "maximum": 50}}},
+    "preview-show": {"required": [], "anyOf": [{"required": ["artifact"]}, {"required": ["root", "artifact_kind", "artifact_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "artifact": {"type": "object"}, "artifact_kind": {"enum": ["projection_graph", "card_deck", "qa_set"]}, "artifact_id": {"type": "string", "minLength": 1}, "artifact_digest": {"type": "string"}, "form_id": {"type": "string", "minLength": 1}, "format": {"enum": ["md", "html", "json"]}, "page_capacity": {"type": "integer", "minimum": 1, "maximum": 50}}},
+    "preview-verify": {"required": ["preview"], "properties": {"preview": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "artifact": {"type": "object"}, "artifact_kind": {"enum": ["projection_graph", "card_deck", "qa_set"]}, "artifact_id": {"type": "string", "minLength": 1}, "artifact_digest": {"type": "string"}}},
+    "preview-source": {"required": ["preview"], "anyOf": [{"required": ["item_id"]}, {"required": ["anchor"]}], "properties": {"preview": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "anchor": {"type": "string", "minLength": 1}}},
     "run-lock-build": {
         "required": [],
         "properties": {

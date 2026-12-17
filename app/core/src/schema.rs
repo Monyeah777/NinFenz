@@ -211,6 +211,9 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-form-template",
     "nf-form-sample",
     "nf-start-state",
+    "nf-form-preview",
+    "nf-form-preview-verify",
+    "nf-form-preview-source",
 ];
 
 macro_rules! embed_schemas {
@@ -429,6 +432,9 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-form-template" => "../../schema/nf-form-template.schema.json",
     "nf-form-sample" => "../../schema/nf-form-sample.schema.json",
     "nf-start-state" => "../../schema/nf-start-state.schema.json",
+    "nf-form-preview" => "../../schema/nf-form-preview.schema.json",
+    "nf-form-preview-verify" => "../../schema/nf-form-preview-verify.schema.json",
+    "nf-form-preview-source" => "../../schema/nf-form-preview-source.schema.json",
         )
     })
 }
@@ -1243,6 +1249,18 @@ macro_rules! lazy_schema {
         "nf-start-state" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-start-state.schema.json")).expect(concat!("schema ", "nf-start-state", " 非法 JSON"))))
+        },
+        "nf-form-preview" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-preview.schema.json")).expect(concat!("schema ", "nf-form-preview", " 非法 JSON"))))
+        },
+        "nf-form-preview-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-preview-verify.schema.json")).expect(concat!("schema ", "nf-form-preview-verify", " 非法 JSON"))))
+        },
+        "nf-form-preview-source" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-preview-source.schema.json")).expect(concat!("schema ", "nf-form-preview-source", " 非法 JSON"))))
         },
             _ => None,
         }

@@ -1,0 +1,247 @@
+{
+  "by": "v6-37-fixtures",
+  "cards": [
+    {
+      "base_digest": "88cfb7225fe77a375e0505205d92a5177e48aef6cc03adb77ca92a6f2b1ce866",
+      "body": null,
+      "id": "card_cover",
+      "ordinal": 0,
+      "rationale": {
+        "basis": "source_graph.title",
+        "path": "projections/proj_45c6269139603eee.json",
+        "rule": "cover",
+        "rule_id": "one_point_cards",
+        "why": "rule.cover.enabled=true 且 from=source.title：封面卡由 V6-30 来源图 proj_45c6269139603eee 的 title 生成，先于正文（order[0]=cover，对应 cards form 的 title 单元）"
+      },
+      "render_digest": "cc67ce00d9a4610a1481ade2233384021b53bd15752c0c826167c117250e2cf7",
+      "role": "cover",
+      "source_digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+      "source_refs": [
+        {
+          "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+          "kind": "projection_graph",
+          "path": "projections/proj_45c6269139603eee.json",
+          "ref": "proj_45c6269139603eee",
+          "source_id": "proj_45c6269139603eee",
+          "version": 1
+        }
+      ],
+      "title": "成本简报：批处理降本 32%",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "ad831911945cdfcc38f63ea6da0305c9a99241eac5734abf5a30684ff4a44ba5",
+      "body": "批处理让单件处理成本从 4.7 元降到 3.2 元，下降 32%。",
+      "id": "card_pt_019354c7b5779c61",
+      "ordinal": 1,
+      "rationale": {
+        "basis": "point.statement",
+        "path": "point-units/pt_019354c7b5779c61/v1.json",
+        "rule": "one_point_one_card",
+        "rule_id": "one_point_cards",
+        "why": "point pt_019354c7b5779c61 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_0（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+      },
+      "render_digest": "a61cbe86474fc1420770dee2d08c5a5c26798805b16437b5e4ad856af0c53080",
+      "role": "point",
+      "source_digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+      "source_refs": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        }
+      ],
+      "title": "结论",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "0b5f8118385ced828249e2d0e6d063dc4d3d2ab00347d8b91f740a268229b151",
+      "body": "人工录入工时从每批 120 分钟降到 43 分钟，返工率从 8% 降到 2%。",
+      "id": "card_pt_8669aab469c7e847",
+      "ordinal": 2,
+      "rationale": {
+        "basis": "point.statement",
+        "path": "point-units/pt_8669aab469c7e847/v1.json",
+        "rule": "one_point_one_card",
+        "rule_id": "one_point_cards",
+        "why": "point pt_8669aab469c7e847 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_1（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+      },
+      "render_digest": "9972b48dcaa96bad5513c1d06f0e4f1cca1796dffb01cbee0015f8615a1da5ae",
+      "role": "point",
+      "source_digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+      "source_refs": [
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        }
+      ],
+      "title": "原因",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "b4c0bfec7f60f7e5a56bea3a9e0eae4f85dc282f31636f3311eae8e3d3768d23",
+      "body": "适合字段结构稳定、可按批回滚的任务；逐单确认的例外流程仍保留逐单入口。",
+      "id": "card_pt_cf3cb92742a3ccf4",
+      "ordinal": 3,
+      "rationale": {
+        "basis": "point.statement",
+        "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+        "rule": "one_point_one_card",
+        "rule_id": "one_point_cards",
+        "why": "point pt_cf3cb92742a3ccf4 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_2（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+      },
+      "render_digest": "735a7078d5b556ca8a5bd096cf7f3a3339ae7d716c747c1b0e67aac9ea3a02e1",
+      "role": "point",
+      "source_digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "source_refs": [
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "title": "边界",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "2628c471ba4a0e43f5106486df7fdc2474500256679b109a9312d24eb57cdc0b",
+      "body": "来源脚注（规则 source_footnote，position=end）：\n- 结论 · source src_0 · point pt_019354c7b5779c61 · v1 · f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf\n- 原因 · source src_1 · point pt_8669aab469c7e847 · v1 · de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22\n- 边界 · source src_2 · point pt_cf3cb92742a3ccf4 · v1 · 0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+      "entries": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        },
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        },
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "id": "card_sources",
+      "ordinal": 4,
+      "rationale": {
+        "basis": "card.source_refs[]",
+        "path": "cards/card_sources",
+        "rule": "source_footnote",
+        "rule_id": "one_point_cards",
+        "why": "rule.source_footnote.enabled=true 且 position=end：末尾来源脚注卡由本 deck 实际引用的 point source_refs 逐条派生（title/source_id/point id/version/digest），不漏不伪造"
+      },
+      "render_digest": "b336568f3d67e0923d46bc3e37ea1ffb1b17db7acdd113f2bf927f07a9cab579",
+      "role": "sources",
+      "source_digest": "9d674abf15f73120d7de13e30d2179edd7ea7f59d5060725bbcabcd36e57bfa5",
+      "source_refs": [
+        {
+          "digest": "f236db1e4663886953d8496a9249acc447471d3bb2e202364b7da27e12edcabf",
+          "kind": "point_unit",
+          "path": "point-units/pt_019354c7b5779c61/v1.json",
+          "point_id": "pt_019354c7b5779c61",
+          "ref": "pt_019354c7b5779c61",
+          "source_id": "src_0",
+          "title": "结论",
+          "version": 1
+        },
+        {
+          "digest": "de3a6e6966b2fa179c3d3e38846cfc8d5b855a757e20e3b6c7c4040fcc571c22",
+          "kind": "point_unit",
+          "path": "point-units/pt_8669aab469c7e847/v1.json",
+          "point_id": "pt_8669aab469c7e847",
+          "ref": "pt_8669aab469c7e847",
+          "source_id": "src_1",
+          "title": "原因",
+          "version": 1
+        },
+        {
+          "digest": "0d009687d0308b7dfec72f85c41cfdb53ecba83e33b4165fcb7b3e1175252593",
+          "kind": "point_unit",
+          "path": "point-units/pt_cf3cb92742a3ccf4/v1.json",
+          "point_id": "pt_cf3cb92742a3ccf4",
+          "ref": "pt_cf3cb92742a3ccf4",
+          "source_id": "src_2",
+          "title": "边界",
+          "version": 1
+        }
+      ],
+      "title": "来源脚注",
+      "tweak": null,
+      "tweak_digest": null
+    }
+  ],
+  "created_at": "2026-12-17T20:10:00+08:00",
+  "deck_digest": "3f43f7a9a726d7a11b0a286589b433b81600e9187ffefc775dc94db3608a63e4",
+  "form_check": {
+    "check_digest": "7fec212b9d33601a97a4908714d4149a9c1a95f2b1edbde5d5d8445131a59c34",
+    "checked": [
+      "required_units",
+      "ordered_units",
+      "target_formats_supported"
+    ],
+    "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+    "form_id": "cards",
+    "form_version": "1.0.0",
+    "issues": [],
+    "passed": true,
+    "requested_formats": [
+      "md",
+      "html"
+    ],
+    "schema": "nf-delivery-form-check/1",
+    "target_formats": [
+      "md",
+      "html"
+    ]
+  },
+  "id": "deck_4d9a5b91f7e31f50",
+  "ready": true,
+  "rule_digest": "a0b719e784ae73ee36b2397464313b6aeb648e91ba99190e22926b5c0294fdbb",
+  "rule_id": "one_point_cards",
+  "rule_version": "1.0.0",
+  "schema": "nf-card-deck/1",
+  "source_graph": {
+    "digest": "787210899e0b7575246c454d25a7e37857bf3d0ab48d268391648f5ac8db8ca8",
+    "id": "proj_45c6269139603eee"
+  },
+  "source_version_digest": "9d674abf15f73120d7de13e30d2179edd7ea7f59d5060725bbcabcd36e57bfa5",
+  "title": "成本简报：批处理降本 32%",
+  "updated_at": "2026-12-17T20:10:00+08:00"
+}
