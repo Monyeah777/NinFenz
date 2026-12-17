@@ -532,9 +532,27 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
         None => return Err(usage("assemble-run 需要 run_dir（干跑请用 assemble-dry-run）")),
     };
     write_json(&run_dir.join("plan.json"), plan)?;
+    // V6-38：可选输入指纹锁（order run 必带；直接 assemble-run 不带则保持旧语义）。
+    let input_lock_doc = req.get("input_lock").filter(|v| v.is_object()).cloned();
+    let input_lock_digest: Option<String> = match &input_lock_doc {
+        Some(il) => Some(crate::input_lock::require_valid_lock(il)?),
+        None => None,
+    };
+    if let Some(il) = &input_lock_doc {
+        let pd = crate::canonical::digest_value(plan)?;
+        let expected_run_id = pd[..16.min(pd.len())].to_string();
+        if let Some(rr) = il.get("run_ref").and_then(Value::as_str) {
+            if rr != expected_run_id {
+                return Err(CoreError::new("NF-FPR-032")
+                    .with_message(format!("input_lock.run_ref={rr} 与本次 run_id={expected_run_id} 不符"))
+                    .with_fix("input-lock-build 的 run_ref 用 plan_digest[..16]；或留空由 run 记录绑定")
+                    .with_exit(1));
+            }
+        }
+    }
     // V6-16：每次 run 都写一份 nf-run-lock/1（显式传入则校验并原样落盘；未传则从 plan 自动生成只读运行锁）。
     // 旧调用方（直接 assemble-run）不需要新增参数也能得到 lock_digest；CLI/order run 传完整 order 绑定锁。
-    let lock_doc = match req.get("lock").filter(|v| v.is_object()) {
+    let mut lock_doc = match req.get("lock").filter(|v| v.is_object()) {
         Some(l) => {
             let mut n = crate::run_lock::seal_lock(l)?;
             let d = crate::run_lock::require_valid_lock(&n, true)?;
@@ -557,11 +575,23 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
             crate::run_lock::build_lock_value(order, None, Some(plan), None, &used, None)?
         }
     };
+    if let Some(il) = &input_lock_doc {
+        lock_doc = crate::run_lock::attach_input_lock(&lock_doc, il)?;
+    }
     let lock_digest = lock_doc.get("lock_digest").and_then(Value::as_str).unwrap_or("").to_string();
     write_json(&run_dir.join("lock.json"), &lock_doc)?;
+    if let Some(il) = &input_lock_doc {
+        write_json(&run_dir.join("input-lock.json"), il)?;
+    }
     let order_ref = req.get("order_ref");
     let mut state = new_state(plan, &steps, mode, order_ref);
     state["lock_digest"] = Value::String(lock_digest);
+    if let Some(d) = &input_lock_digest {
+        state["input_lock_digest"] = Value::String(d.clone());
+        if let Some(il) = &input_lock_doc {
+            if let Some(id) = il.get("id") { state["input_lock_id"] = id.clone(); }
+        }
+    }
     state["status"] = Value::String("stopped".into());
     if let Some(p) = preflight {
         state["preflight_digest"] = Value::String(p);
@@ -603,6 +633,41 @@ fn load_run(run_dir: &Path) -> Result<Value, CoreError> {
                 .with_exit(1));
         }
     }
+    // V6-38：若 run 带 input_lock_digest，input-lock.json 必须在场且复算一致（缺件/篡改 fail-closed）。
+    if let Some(ild) = state.get("input_lock_digest").and_then(|v| v.as_str()) {
+        let ip = run_dir.join("input-lock.json");
+        if !ip.is_file() {
+            return Err(CoreError::new("NF-FPR-022")
+                .with_message(format!("run.json 记录 input_lock_digest={ild}，但 input-lock.json 缺失：{}", ip.display()))
+                .with_fix("从备份/复现包恢复原 input-lock.json；不得重新生成近似锁冒充旧 run")
+                .with_exit(1));
+        }
+        let il = read_json(&ip, "input-lock.json")?;
+        let computed = crate::input_lock::require_valid_lock(&il)?;
+        if computed != ild {
+            return Err(CoreError::new("NF-FPR-022")
+                .with_message(format!("input-lock.json 的 lock_digest={computed} 与 run.json 记录 {ild} 不一致（输入锁被改？）"))
+                .with_fix("恢复原 input-lock.json；旧 run 必须按原输入锁重建")
+                .with_exit(1));
+        }
+        if let Some(ld) = state.get("lock_digest").and_then(|v| v.as_str()) {
+            let lp = run_dir.join("lock.json");
+            if lp.is_file() {
+                if let Ok(lock) = read_json(&lp, "lock.json") {
+                    if let Some(rd) = lock.get("input_lock_digest").and_then(Value::as_str) {
+                        if rd != ild {
+                            return Err(CoreError::new("NF-FPR-032")
+                                .with_message(format!("run-lock 的 input_lock_digest={rd} 与 run.json 记录 {ild} 不一致"))
+                                .with_fix("恢复原 lock.json/input-lock.json；不得混用不同输入指纹锁")
+                                .with_exit(1));
+                        }
+                    } else {
+                        let _ = ld;
+                    }
+                }
+            }
+        }
+    }
     Ok(state)
 }
 
@@ -624,6 +689,7 @@ pub fn assemble_inspect(req: &Value) -> OpOutcome {
             "run_id": state.get("run_id").cloned().unwrap_or(Value::Null),
             "plan_digest": state.get("plan_digest").cloned().unwrap_or(Value::Null),
             "lock_digest": state.get("lock_digest").cloned().unwrap_or(Value::Null),
+            "input_lock_digest": state.get("input_lock_digest").cloned().unwrap_or(Value::Null),
             "plan_steps": plan.get("steps").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0),
             "steps_total": steps.len(),
             "steps_done": done,

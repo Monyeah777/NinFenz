@@ -43,6 +43,7 @@ pub mod fsutil;
 pub mod golden;
 pub mod iade;
 pub mod induction;
+pub mod input_lock;
 pub mod layout;
 pub mod license_entitlement;
 pub mod length_budget;

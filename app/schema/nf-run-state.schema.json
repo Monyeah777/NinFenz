@@ -114,6 +114,15 @@
     "lock_digest": {
       "$ref": "#/$defs/digest",
       "description": "V6-16 可选：该 run 的 nf-run-lock/1 lock_digest（lock.json 必须存在且复算一致）；旧 run 无此字段不冒充有锁。"
+    },
+    "input_lock_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "V6-38 可选：本 run 的 input-lock.json nf-input-fingerprint-lock/1 lock_digest；文件必须存在且复算一致。旧 run 无此字段不冒充有输入锁。"
+    },
+    "input_lock_id": {
+      "type": "string",
+      "pattern": "^fp_[0-9a-f]{16}$",
+      "description": "V6-38 可选：本 run 的输入指纹锁 id。"
     }
   },
   "$defs": {

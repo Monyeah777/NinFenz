@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.11"
+VERSION = "cap-reg-2026-12-17.12"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -460,6 +460,12 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "preview-show": {"required": [], "anyOf": [{"required": ["artifact"]}, {"required": ["root", "artifact_kind", "artifact_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "artifact": {"type": "object"}, "artifact_kind": {"enum": ["projection_graph", "card_deck", "qa_set"]}, "artifact_id": {"type": "string", "minLength": 1}, "artifact_digest": {"type": "string"}, "form_id": {"type": "string", "minLength": 1}, "format": {"enum": ["md", "html", "json"]}, "page_capacity": {"type": "integer", "minimum": 1, "maximum": 50}}},
     "preview-verify": {"required": ["preview"], "properties": {"preview": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "artifact": {"type": "object"}, "artifact_kind": {"enum": ["projection_graph", "card_deck", "qa_set"]}, "artifact_id": {"type": "string", "minLength": 1}, "artifact_digest": {"type": "string"}}},
     "preview-source": {"required": ["preview"], "anyOf": [{"required": ["item_id"]}, {"required": ["anchor"]}], "properties": {"preview": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "anchor": {"type": "string", "minLength": 1}}},
+    # V6-38 输入指纹锁（nf-input-fingerprint-lock/1 · diff · verify）：字段按 core input_lock.rs handler 实读；read 4 + write save 1。
+    "input-lock-build": {"required": [], "anyOf": [{"required": ["order"]}, {"required": ["order_id"]}, {"required": ["inputs"]}], "properties": {"root": {"type": "string", "minLength": 1}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "inputs": {"type": "array", "items": {"type": "object"}}, "texts": {"type": "object"}, "run_ref": {"type": "string"}, "at": {"type": "string"}, "order_ref": {"type": "string"}, "order_revision": {"type": "integer"}}},
+    "input-lock-show": {"required": [], "anyOf": [{"required": ["lock"]}, {"required": ["order_id"]}, {"required": ["run_dir"]}, {"required": ["lock_path"]}], "properties": {"root": {"type": "string", "minLength": 1}, "lock": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "lock_path": {"type": "string", "minLength": 1}, "lock_digest": {"type": "string"}}},
+    "input-lock-verify": {"required": ["lock"], "properties": {"lock": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "texts": {"type": "object"}}},
+    "input-lock-diff": {"required": ["from_lock", "to_lock"], "properties": {"from_lock": {"type": "object"}, "to_lock": {"type": "object"}}},
+    "input-lock-save": {"required": ["root", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "lock": {"type": "object"}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "texts": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {
@@ -468,6 +474,7 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
             "plan": {"type": "object"},
             "catalog": {"type": "object"},
             "used": {"type": "array", "items": {"type": "string"}},
+            "input_lock": {"type": "object"},
             "at": {"type": "string"},
             "datasets": {"type": "array", "items": {"type": "object"}},
         },

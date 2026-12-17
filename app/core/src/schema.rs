@@ -214,6 +214,9 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-form-preview",
     "nf-form-preview-verify",
     "nf-form-preview-source",
+    "nf-input-fingerprint-lock",
+    "nf-input-fingerprint-diff",
+    "nf-input-fingerprint-verify",
 ];
 
 macro_rules! embed_schemas {
@@ -435,6 +438,9 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-form-preview" => "../../schema/nf-form-preview.schema.json",
     "nf-form-preview-verify" => "../../schema/nf-form-preview-verify.schema.json",
     "nf-form-preview-source" => "../../schema/nf-form-preview-source.schema.json",
+    "nf-input-fingerprint-lock" => "../../schema/nf-input-fingerprint-lock.schema.json",
+    "nf-input-fingerprint-diff" => "../../schema/nf-input-fingerprint-diff.schema.json",
+    "nf-input-fingerprint-verify" => "../../schema/nf-input-fingerprint-verify.schema.json",
         )
     })
 }
@@ -1261,6 +1267,18 @@ macro_rules! lazy_schema {
         "nf-form-preview-source" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-preview-source.schema.json")).expect(concat!("schema ", "nf-form-preview-source", " 非法 JSON"))))
+        },
+        "nf-input-fingerprint-lock" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-fingerprint-lock.schema.json")).expect(concat!("schema ", "nf-input-fingerprint-lock", " 非法 JSON"))))
+        },
+        "nf-input-fingerprint-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-fingerprint-diff.schema.json")).expect(concat!("schema ", "nf-input-fingerprint-diff", " 非法 JSON"))))
+        },
+        "nf-input-fingerprint-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-fingerprint-verify.schema.json")).expect(concat!("schema ", "nf-input-fingerprint-verify", " 非法 JSON"))))
         },
             _ => None,
         }

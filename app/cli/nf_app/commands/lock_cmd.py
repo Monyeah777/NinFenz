@@ -185,7 +185,7 @@ def _pre_run_order(order: dict) -> dict | None:
     return pre
 
 
-def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, used_extra: list[str] | None = None) -> dict:
+def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, used_extra: list[str] | None = None, input_lock: dict | None = None) -> dict:
     """order run 的锁准备：已有针对当前 order 摘要的显式换锁 head → 原样使用并校验；否则从当前声明构建新锁。
     缺旧件/同版本异内容/篡改 fail-closed（在写任何 run 文件之前；不自动换锁、不 fallback latest）。"""
     order_id = str(doc.get("id"))
@@ -205,6 +205,11 @@ def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, 
         report = _call("run-lock-verify", req)
         if not isinstance(report, dict) or not report.get("ok"):
             _raise_verify(report if isinstance(report, dict) else {})
+        if input_lock is not None and lock.get("input_lock_digest") != input_lock.get("lock_digest"):
+            raise AppError("NF-FPR-032",
+                           message="显式换锁 head 的运行锁与当前输入指纹锁不一致（缺 input_lock_digest 或 digest 不同）",
+                           fix="用同一 input_lock 经 run-lock-build 重新生成目标锁后显式换锁；旧锁不静默换输入指纹",
+                           path="$.input_lock_digest")
         return lock
     recipe = _recipe_for(root, doc)
     used = ["run-lock-build", "assemble-run"] + list(used_extra or [])
@@ -213,6 +218,8 @@ def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, 
         req["recipe"] = recipe
     if catalog is not None:
         req["catalog"] = catalog
+    if input_lock is not None:
+        req["input_lock"] = input_lock
     lock = _call("run-lock-build", req)
     if not isinstance(lock, dict):
         raise AppError("NF-LOCK-001", message="run-lock-build 未返回对象锁", fix="升级/重建 nf-app-core")

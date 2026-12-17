@@ -96,6 +96,8 @@ READ_OPS = frozenset({
     "start-options", "start-show",
     # V6-37 形态专用预览（nf-form-preview/1）：4 op 全只读（build/show/verify/source；export parity 只在系统临时目录，结束清理）；写面无新增。
     "preview-build", "preview-show", "preview-verify", "preview-source",
+    # V6-38 输入指纹锁（nf-input-fingerprint-lock/1）：只读 build/show/verify/diff；写面 save 见 WRITE_OPS。
+    "input-lock-build", "input-lock-show", "input-lock-verify", "input-lock-diff",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -183,6 +185,8 @@ WRITE_OPS = frozenset({
     "form-template-start", "form-sample-open", "form-sample-export",
     # V6-36 按形态起步：显式 confirm 的 state new/choose/back 与 start 建单/开样例单（fs_write + capability edit + consent）
     "start-new", "start-choose", "start-back", "start-start",
+    # V6-38 输入指纹锁：显式 confirm+reason 保存输入锁到 root/input-locks（fs_write + capability edit + consent）
+    "input-lock-save",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

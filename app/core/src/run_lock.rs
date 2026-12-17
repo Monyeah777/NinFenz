@@ -241,6 +241,30 @@ pub fn normalize_lock(lock: &Value) -> Result<Value, CoreError> {
         out.insert("sources".into(), Value::Array(s.into_iter().map(Value::String).collect()));
     }
 
+    // V6-38：可选 input_fingerprints[]（按 slot 的输入内容指纹摘要）——排序去重并参与 lock_digest。
+    if let Some(fps) = obj.get("input_fingerprints").and_then(Value::as_array) {
+        let mut rows: Vec<Value> = Vec::new();
+        for f in fps {
+            let mut clean = Map::new();
+            clean.insert("slot".into(), json!(f.get("slot").and_then(Value::as_str).unwrap_or("")));
+            clean.insert("kind".into(), json!(f.get("kind").and_then(Value::as_str).unwrap_or("")));
+            clean.insert("digest".into(), json!(f.get("digest").and_then(Value::as_str).unwrap_or("")));
+            clean.insert("bytes".into(), json!(f.get("bytes").and_then(Value::as_u64).unwrap_or(0)));
+            for key in ["uri", "source", "dataset_digest"] {
+                if let Some(v) = f.get(key) {
+                    if !v.is_null() { clean.insert(key.into(), v.clone()); }
+                }
+            }
+            rows.push(Value::Object(clean));
+        }
+        rows.sort_by(|a, b| {
+            (a["slot"].as_str().unwrap_or(""), a["kind"].as_str().unwrap_or(""), a["digest"].as_str().unwrap_or(""))
+                .cmp(&(b["slot"].as_str().unwrap_or(""), b["kind"].as_str().unwrap_or(""), b["digest"].as_str().unwrap_or("")))
+        });
+        rows.dedup();
+        out.insert("input_fingerprints".into(), Value::Array(rows));
+    }
+
     if let Some(unp) = obj.get("unpinned").and_then(Value::as_array) {
         let mut rows: Vec<Value> = unp.iter().map(|u| json!({
             "kind": u.get("kind").and_then(Value::as_str).unwrap_or(""),
@@ -278,6 +302,38 @@ pub fn seal_lock(lock: &Value) -> Result<Value, CoreError> {
     let d = compute_lock_digest(&n)?;
     n["lock_digest"] = json!(d);
     Ok(n)
+}
+
+/// V6-38：把已校验的 nf-input-fingerprint-lock/1 关联进 nf-run-lock/1。
+/// 加入 input_lock_digest / input_lock_id / input_fingerprints[slot,kind,digest,bytes,...] 后重封。
+/// 旧锁不含这些字段时不受影响；已有不同 input_lock_digest → NF-FPR-032。
+pub fn attach_input_lock(lock: &Value, input_lock: &Value) -> Result<Value, CoreError> {
+    let d = crate::input_lock::require_valid_lock(input_lock)?;
+    if let Some(prev) = lock.get("input_lock_digest").and_then(Value::as_str) {
+        if prev != d {
+            return Err(err_fix("NF-FPR-032", format!("run-lock 已有不同 input_lock_digest：{prev} vs {d}"), "用同一 input_lock 重新生成 run-lock；旧锁不静默换输入指纹"));
+        }
+    }
+    let mut fps: Vec<Value> = Vec::new();
+    for e in input_lock.get("entries").and_then(Value::as_array).cloned().unwrap_or_default() {
+        let mut row = Map::new();
+        for key in ["slot", "kind", "uri", "digest", "bytes", "source", "dataset_digest"] {
+            if let Some(v) = e.get(key) {
+                if !v.is_null() { row.insert(key.into(), v.clone()); }
+            }
+        }
+        fps.push(Value::Object(row));
+    }
+    let mut doc = lock.clone();
+    if let Some(o) = doc.as_object_mut() { o.remove("lock_digest"); }
+    doc["input_lock_digest"] = json!(d);
+    doc["input_lock_id"] = input_lock.get("id").cloned().unwrap_or(Value::Null);
+    doc["input_fingerprints"] = Value::Array(fps);
+    let sealed = seal_lock(&doc)?;
+    if let Some(i) = validate(LOCK_SCHEMA_NAME, &sealed).into_iter().next() {
+        return Err(err_fix("NF-FPR-032", format!("带输入指纹的运行锁未过 nf-run-lock/1 自检：{}（path={}）", i.message, i.path), "核对 input_lock entries；不要手编"));
+    }
+    Ok(sealed)
 }
 
 // ---------------------------------------------------------------- build
@@ -568,6 +624,14 @@ pub fn verify_lock_report(lock: &Value, catalog: Option<&Value>, root: Option<&P
     });
 
     if schema_ok {
+        // V6-38：输入指纹链接字段必须成对完整（旧锁无这些字段不受影响）。
+        if lock.get("input_fingerprints").is_some() || lock.get("input_lock_digest").is_some() || lock.get("input_lock_id").is_some() {
+            let d_ok = lock.get("input_lock_digest").and_then(Value::as_str).map(is_hex64).unwrap_or(false);
+            let n = lock.get("input_fingerprints").and_then(Value::as_array).map(|a| a.len()).unwrap_or(0);
+            if !d_ok || n == 0 {
+                issues.push(issue_json("NF-LOCK-001", "$.input_fingerprints", "运行锁声明了输入指纹但缺 input_lock_digest（64hex）或 input_fingerprints 为空（V6-38）", "用带 input_lock 的 run-lock-build 重新生成锁；不得手工拼缺字段的锁", Some(json!(n)), lock.get("input_lock_digest").cloned()));
+            }
+        }
         let reg = match registry_info() {
             Ok(r) => Some(r),
             Err(e) => {
@@ -1017,7 +1081,15 @@ pub fn run_lock_build_op(req: &Value) -> OpOutcome {
     }
     let at = opt_str(req, "at")?;
     let datasets_owned = req.get("datasets").and_then(Value::as_array).cloned();
-    let lock = build_lock_value_with_datasets(order, recipe, plan, catalog, &used, at, datasets_owned.as_deref())?;
+    let mut lock = build_lock_value_with_datasets(order, recipe, plan, catalog, &used, at, datasets_owned.as_deref())?;
+    if let Some(il) = req.get("input_lock").filter(|v| v.is_object()) {
+        if let (Some(o), Some(oref)) = (order, il.get("order_ref").and_then(Value::as_str)) {
+            if o.get("id").and_then(Value::as_str) != Some(oref) {
+                return Err(err_fix("NF-FPR-019", format!("input_lock.order_ref={oref} 与 run-lock-build 的 order 不符"), "用同一 order 的 input_lock 构建 run 锁"));
+            }
+        }
+        lock = attach_input_lock(&lock, il)?;
+    }
     Ok((0, lock))
 }
 

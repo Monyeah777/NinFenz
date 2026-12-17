@@ -163,6 +163,7 @@ def _view(doc: dict, check: dict) -> dict:
     view["next_action"] = check.get("next_action")
     # V6-16：order view 带最新 run 的 lock_digest（旧 run 无锁 → null，不冒充）
     view["lock_digest"] = check.get("lock_digest")
+    view["input_lock_digest"] = check.get("input_lock_digest")
     return view
 
 
@@ -909,12 +910,25 @@ def cmd_run(args) -> Outcome:
                     path="$.verdict",
                 )
             run_cb_digest = cb.get("can_build_digest")
+        # V6-38 输入指纹锁：带 delivery_form 的新单默认强制；legacy 单仅在显式 --require-input-lock 时强制（保持 V6-01/16 旧语义）。
+        # 在任何 run_dir/lock 写入之前构建：缺 digest/内容不符/文件缺失/坏路径/url 未抓取 → 直接失败，不自动填 digest。
+        require_input_lock = bool(doc.get("delivery_form")) or bool(getattr(args, "require_input_lock", False))
+        input_lock_doc = None
+        if require_input_lock:
+            il_req: dict[str, Any] = {"root": str(root), "order": doc, "at": _at(args)}
+            if inputs_doc is not None:
+                il_req["texts"] = inputs_doc
+            input_lock_doc = core.call_ok("input-lock-build", il_req)
+            if not isinstance(input_lock_doc, dict) or input_lock_doc.get("schema") != "nf-input-fingerprint-lock/1":
+                raise AppError("NF-FPR-016", message="input-lock-build 未返回 nf-input-fingerprint-lock/1",
+                               fix="升级/重建 nf-app-core")
         # V6-16：run 前生成/取回该单的 nf-run-lock/1（有显式换锁 head 则用 head，否则从当前声明构建）。
         # 失败（缺旧件/同版本异内容/篡改/目录冲突）在创建 run_dir 与写任何 run 文件之前 fail-closed。
         from . import lock_cmd
         lock_doc = lock_cmd.build_lock_for_run(
             root, doc, check, plan, _at(args),
             used_extra=(["assemble"] if spec_doc is not None else []),
+            input_lock=input_lock_doc,
         )
         run_dir = _next_run_dir(root, args.order_id, rev)
         req = {
@@ -924,6 +938,8 @@ def cmd_run(args) -> Outcome:
             "order_ref": {"order_id": args.order_id, "revision": rev},
             "lock": lock_doc,
         }
+        if input_lock_doc is not None:
+            req["input_lock"] = input_lock_doc
         if from_digest is not None:
             req["preflight_digest"] = from_digest
         if run_cb_digest is not None:
@@ -939,6 +955,14 @@ def cmd_run(args) -> Outcome:
                              f"{lock_doc.get('lock_digest')} 不一致（锁在 run 期间被改或写盘失败）"),
                     fix="检查 run_dir/lock.json 与 run.json；旧单必须按同一旧锁重建",
                     path="$.lock_digest",
+                )
+            if input_lock_doc is not None and run_state.get("input_lock_digest") != input_lock_doc.get("lock_digest"):
+                raise AppError(
+                    "NF-FPR-022",
+                    message=(f"run 记录 input_lock_digest={run_state.get('input_lock_digest')} 与输入指纹锁 "
+                             f"{input_lock_doc.get('lock_digest')} 不一致（input-lock.json 缺失/被改或写盘失败）"),
+                    fix="检查 run_dir/input-lock.json 与 run.json；旧 run 必须按原输入锁重建",
+                    path="$.input_lock_digest",
                 )
         except AppError as exc:
             # #2 last_error：失败的原因写回单，让详情能看到；不把失败当成 run 引用，也不改 state。
@@ -964,6 +988,9 @@ def cmd_run(args) -> Outcome:
         rel = run_dir.relative_to(root).as_posix()
         run_ref = {"run_id": run_state.get("run_id"), "revision": rev, "run_dir": rel,
                    "lock_digest": lock_doc.get("lock_digest")}
+        if input_lock_doc is not None:
+            run_ref["input_lock_digest"] = input_lock_doc.get("lock_digest")
+            run_ref["input_lock_id"] = input_lock_doc.get("id")
         rec = {"order": doc, "run_ref": run_ref, "at": _at(args), "actor": _actor(args)}
         if expected is not None:
             rec["expected_revision"] = expected
@@ -1034,6 +1061,10 @@ def cmd_recover_runs(args) -> Outcome:
                 ref = {"run_id": rid, "revision": rev, "run_dir": rel}
                 if isinstance(rs.get("lock_digest"), str) and rs.get("lock_digest"):
                     ref["lock_digest"] = rs.get("lock_digest")
+                if isinstance(rs.get("input_lock_digest"), str) and rs.get("input_lock_digest"):
+                    ref["input_lock_digest"] = rs.get("input_lock_digest")
+                    if isinstance(rs.get("input_lock_id"), str) and rs.get("input_lock_id"):
+                        ref["input_lock_id"] = rs.get("input_lock_id")
                 try:
                     out = core.call_ok("order-record-run", {"order": cur, "run_ref": ref, "at": at, "actor": actor})
                 except AppError as exc:
@@ -1466,4 +1497,3 @@ def cmd_from_proposal(args) -> Outcome:
         "下一步：order edit 绑输入/digest → order release → order can-build / dry-run → order run",
     ]) + preflight_line
     return Outcome(result=out, human=human)
-

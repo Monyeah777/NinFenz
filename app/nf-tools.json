@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 420,
-  "documented_count": 316,
+  "count": 425,
+  "documented_count": 321,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 272,
-    "fs_write": 148,
+    "none": 276,
+    "fs_write": 149,
     "unknown": 0
   },
   "ops": [
@@ -3703,6 +3703,112 @@
       ]
     },
     {
+      "name": "input-lock-build",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "inputs",
+        "order",
+        "order_id",
+        "order_ref",
+        "order_revision",
+        "root",
+        "run_ref",
+        "texts"
+      ],
+      "request": "`root?`, `order?`（nf-production-order/1）或 `order_id?`/`inputs?`, `texts?`（{slot:text}）, `run_ref?`, `at?`",
+      "result": "`nf-input-fingerprint-lock/1`（schema,id(fp_+16hex),order_ref?,order_revision?,order_inputs_digest?,run_ref?,entries[{slot,kind,uri,digest,bytes,source,dataset_digest?/schema_digest?/rows_digest?/contract_digest?/source_digest?/dataset_id?/dataset_slot?/row_count?}],unresolved=[],summary{inputs,with_digest,bytes_total,by_kind},created_at?,lock_digest）",
+      "exit": "只读；缺 digest/null→NF-FPR-002 (1)，非法 digest→003，未知 kind→004，file 缺失→005，路径越界/链接→006 (3)，实算不符→007，text 无内容→008，slot 重复→009，dataset 缺失/坏→011/012，url 未抓取→013，order 非法→014，锁 schema→016；绝不自动填 digest",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "input-lock-diff",
+      "documented": true,
+      "request_fields": [
+        "from_lock",
+        "to_lock"
+      ],
+      "request": "`from_lock`: nf-input-fingerprint-lock/1, `to_lock`: nf-input-fingerprint-lock/1",
+      "result": "`nf-input-fingerprint-diff/1`（from_lock,to_lock,from_id,to_id,from_order_ref,to_order_ref,changes[{slot,state:added",
+      "exit": "removed",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "input-lock-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "lock",
+        "order",
+        "order_id",
+        "reason",
+        "root",
+        "texts"
+      ],
+      "request": "`root`, `lock`（或 order/order_id 现算）, `texts?`, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-input-fingerprint-save/1`（saved,already,order_ref,order_revision,lock_id,lock_digest,lock_path,head_path,saved_at,by,reason,confirm=true）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-FPR-030 (3)、空 reason→031 (3)；保存前现场复核实际内容（不符→007 等、零写）；存 `<root>/input-locks/<order>/<lock_digest>.json` + `head.json`（原子写；同 digest 异内容→024）；写盘失败→034 (1)",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "input-lock-show",
+      "documented": true,
+      "request_fields": [
+        "lock",
+        "lock_digest",
+        "lock_path",
+        "order_id",
+        "root",
+        "run_dir"
+      ],
+      "request": "`root?`, `lock?` 或 `order_id?`(+`lock_digest?`) 或 `run_dir?` 或 `lock_path?`",
+      "result": "同 `nf-input-fingerprint-lock/1`（复算摘要/id 后返回）",
+      "exit": "只读；order_id → input-locks/<order>/head.json 指向的锁，无 head 取最新 run 的 input-lock.json；找不到→023；坏/被改→016/017/018；不写盘",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "input-lock-verify",
+      "documented": true,
+      "request_fields": [
+        "lock",
+        "order",
+        "order_id",
+        "root",
+        "texts"
+      ],
+      "request": "`lock`: nf-input-fingerprint-lock/1, `root?`, `order?`/`order_id?`, `texts?`",
+      "result": "`nf-input-fingerprint-verify/1`（ok,verdict,id/computed_id/id_match,lock_digest/computed_digest/digest_match,schema_ok,normalized,content_checked,entries_checked,summary,issues[],missing[]）",
+      "exit": "只读；复算 digest/id/规范化；给 root 逐条现场重算实际内容（file/text 字节、dataset digest+schema/rows/contract）；内联 text 需 texts；给 order 比槽位/声明 digest/order_inputs_digest；tamper/内容变/缺件 → ok=false + NF-FPR-017/007/019 等",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "layout-import",
       "documented": true,
       "request_fields": [
@@ -7264,6 +7370,7 @@
         "at",
         "catalog",
         "datasets",
+        "input_lock",
         "order",
         "plan",
         "recipe",
@@ -8107,7 +8214,7 @@
       ]
     }
   ],
-  "registry_digest": "4a9feb537e8947900805341cc97f5ce046235b9c958a7a3866d9176778ecefb5",
-  "registry_version": "cap-reg-2026-12-17.11",
-  "digest": "22dd79acaff908ce075ae8046ef27aec652dd77559ab8eebed53f60985a27bbb"
+  "registry_digest": "6deb7adbda773bd44000b7a33146e8f9fdefe4a58c58f8bf479f4cc6e957781f",
+  "registry_version": "cap-reg-2026-12-17.12",
+  "digest": "8902f7c574733e0fb5571892a97603183fac28a38ac4bb4151fab7da5ec76911"
 }

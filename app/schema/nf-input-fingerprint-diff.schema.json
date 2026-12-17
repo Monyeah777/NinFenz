@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-input-fingerprint-diff.schema.json",
+  "title": "NF 输入指纹锁差异（nf-input-fingerprint-diff/1）",
+  "description": "V6-38：两份 nf-input-fingerprint-lock/1 按 slot 对齐（主键 slot），逐槽 added/removed/changed/equal；old/new 为完整 entry（含 digest/bytes）。diff_digest=sha256(canonical(diff 去掉 diff_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "from_lock",
+    "to_lock",
+    "changes",
+    "summary",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-input-fingerprint-diff/1"
+    },
+    "from_lock": {
+      "$ref": "#/$defs/digest"
+    },
+    "to_lock": {
+      "$ref": "#/$defs/digest"
+    },
+    "from_id": {
+      "type": "string",
+      "pattern": "^fp_[0-9a-f]{16}$"
+    },
+    "to_id": {
+      "type": "string",
+      "pattern": "^fp_[0-9a-f]{16}$"
+    },
+    "from_order_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "to_order_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "state",
+          "old",
+          "new",
+          "old_digest",
+          "new_digest",
+          "old_bytes",
+          "new_bytes",
+          "changed_fields"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "added",
+              "removed",
+              "changed",
+              "equal"
+            ]
+          },
+          "old": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/entry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/entry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "old_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "old_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "new_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "changed_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "added",
+        "removed",
+        "changed",
+        "equal"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "diff_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "kind",
+        "uri",
+        "digest",
+        "bytes",
+        "source"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "text",
+            "dataset",
+            "url"
+          ]
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "schema_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rows_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9]{16}$"
+        },
+        "dataset_slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

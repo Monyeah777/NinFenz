@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-input-fingerprint-verify.schema.json",
+  "title": "NF 输入指纹锁复核报告（nf-input-fingerprint-verify/1）",
+  "description": "V6-38：复算 nf-input-fingerprint-lock/1 的 schema/规范化/lock_digest/id；给 root 或 texts 时逐 entry 现场重算实际内容；给 order 时比对槽位/声明 digest。ok=false 即被改/过期/不一致，不能通过。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "verdict",
+    "id",
+    "computed_id",
+    "id_match",
+    "lock_digest",
+    "computed_digest",
+    "digest_match",
+    "schema_ok",
+    "normalized",
+    "content_checked",
+    "entries_checked",
+    "summary",
+    "issues",
+    "missing"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-input-fingerprint-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "computed_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id_match": {
+      "type": "boolean"
+    },
+    "lock_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "computed_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "digest_match": {
+      "type": "boolean"
+    },
+    "schema_ok": {
+      "type": "boolean"
+    },
+    "normalized": {
+      "type": "boolean"
+    },
+    "content_checked": {
+      "type": "boolean"
+    },
+    "entries_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "with_digest"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_digest": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dataset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "url": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-FPR-[0-9]{3}$"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {},
+        "actual": {}
+      }
+    }
+  }
+}

@@ -196,6 +196,7 @@ pub fn order_check(req: &Value) -> OpOutcome {
             "next_action": next,
             "latest_run": latest,
             "lock_digest": po::view(&order).get("lock_digest").cloned().unwrap_or(Value::Null),
+            "input_lock_digest": po::view(&order).get("input_lock_digest").cloned().unwrap_or(Value::Null),
             "canonical_digest": po::canonical_digest(&order)?,
             "frozen_digest": po::frozen_digest(&order)?,
             "delivery_form": df_info,

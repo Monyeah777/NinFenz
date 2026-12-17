@@ -443,38 +443,120 @@
       }
     },
     "delivery_form": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "description": "V6-29：新建生产单必须显式选择的已注册交付形态归档（id/version/form_digest/source/snapshot/selected_at）。snapshot 保留所选 form 契约，域包升级/卸载后旧单仍可校验；调整形态不得静默改旧单。旧单缺该字段=显式 legacy（可读可查；can-build 保持旧语义）。",
       "additionalProperties": false,
-      "required": ["id", "version", "form_digest", "source", "snapshot", "selected_at"],
+      "required": [
+        "id",
+        "version",
+        "form_digest",
+        "source",
+        "snapshot",
+        "selected_at"
+      ],
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
-        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"},
-        "form_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "title": {"type": "string"},
-        "source": {"type": "object"},
-        "snapshot": {"type": "object"},
-        "selected_at": {"type": "string"}
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$"
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object"
+        },
+        "snapshot": {
+          "type": "object"
+        },
+        "selected_at": {
+          "type": "string"
+        }
       }
     },
     "form_origin": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "description": "V6-34：经 form-template-start / form-sample-open 写入的来源链（模板/样例只读，不被修改）；旧单/普通 order new 无此字段不补默认。旧单保持原 version/template_digest，模板后续升级不静默改旧单。",
       "additionalProperties": false,
-      "required": ["kind", "template_id", "template_version", "template_digest", "form_id", "form_version", "form_digest", "at"],
+      "required": [
+        "kind",
+        "template_id",
+        "template_version",
+        "template_digest",
+        "form_id",
+        "form_version",
+        "form_digest",
+        "at"
+      ],
       "properties": {
-        "kind": {"enum": ["form_template_start", "form_sample_open"]},
-        "template_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"},
-        "template_version": {"type": "string", "minLength": 1},
-        "template_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "form_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
-        "form_version": {"type": "string", "minLength": 1},
-        "form_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "sample_id": {"type": ["string", "null"]},
-        "sample_digest": {"type": ["string", "null"]},
-        "source": {"type": ["object", "null"]},
-        "at": {"type": "string", "minLength": 1},
-        "by": {"type": "string"}
+        "kind": {
+          "enum": [
+            "form_template_start",
+            "form_sample_open"
+          ]
+        },
+        "template_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "form_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sample_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sample_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string"
+        }
       }
     }
   },
@@ -630,6 +712,15 @@
         "lock_digest": {
           "$ref": "#/$defs/digest",
           "description": "V6-16 可选：该 run 写入的 nf-run-lock/1 lock_digest；旧 run 无此字段不冒充有锁。"
+        },
+        "input_lock_digest": {
+          "$ref": "#/$defs/digest",
+          "description": "V6-38 可选：该 run 写入的 nf-input-fingerprint-lock/1 lock_digest（run_dir/input-lock.json 必须存在并复算一致）；旧 run 无此字段不冒充。"
+        },
+        "input_lock_id": {
+          "type": "string",
+          "pattern": "^fp_[0-9a-f]{16}$",
+          "description": "V6-38 可选：该 run 的输入指纹锁 id。"
         }
       }
     }

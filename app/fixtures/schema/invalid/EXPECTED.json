@@ -3884,6 +3884,76 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-input-fingerprint-lock/inv-null-digest.json": {
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.digest 为 null（required 且 $ref digest 不允许 null）",
+      "codes": [
+        "NF-FPR-016"
+      ]
+    },
+    "invalid/nf-input-fingerprint-lock/inv-bad-digest-pattern.json": {
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.digest 不匹配 ^[0-9a-f]{64}$",
+      "codes": [
+        "NF-FPR-016"
+      ]
+    },
+    "invalid/nf-input-fingerprint-lock/inv-bad-kind.json": {
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.kind 不在 file|text|dataset|url",
+      "codes": [
+        "NF-FPR-016"
+      ]
+    },
+    "invalid/nf-input-fingerprint-lock/inv-missing-bytes.json": {
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry 缺 required bytes",
+      "codes": [
+        "NF-FPR-016"
+      ]
+    },
+    "invalid/nf-input-fingerprint-diff/inv-bad-state.json": {
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "changes[].state 不在 added|removed|changed|equal",
+      "codes": [
+        "NF-FPR-021"
+      ]
+    },
+    "invalid/nf-input-fingerprint-diff/inv-missing-summary.json": {
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "缺 required summary",
+      "codes": [
+        "NF-FPR-021"
+      ]
+    },
+    "invalid/nf-input-fingerprint-diff/inv-bad-diff-digest.json": {
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "diff_digest 不匹配 64hex",
+      "codes": [
+        "NF-FPR-021"
+      ]
+    },
+    "invalid/nf-input-fingerprint-verify/inv-missing-ok.json": {
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "缺 required ok",
+      "codes": [
+        "NF-FPR-020"
+      ]
+    },
+    "invalid/nf-input-fingerprint-verify/inv-bad-verdict.json": {
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "verdict 不在 pass|fail",
+      "codes": [
+        "NF-FPR-020"
+      ]
+    },
+    "invalid/nf-input-fingerprint-verify/inv-bad-issue-code.json": {
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "issues[].code 不匹配 ^NF-FPR-[0-9]{3}$",
+      "codes": [
+        "NF-FPR-020"
+      ]
     }
   }
 }

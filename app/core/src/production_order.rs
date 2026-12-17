@@ -561,6 +561,7 @@ pub fn view(order: &Value) -> Value {
             .cloned()
             .unwrap_or(Value::Null);
         out["lock_digest"] = latest.get("lock_digest").cloned().unwrap_or(Value::Null);
+        out["input_lock_digest"] = latest.get("input_lock_digest").cloned().unwrap_or(Value::Null);
         out["latest_run"] = latest;
         out["next_action"] = json!(next_action(order));
     }

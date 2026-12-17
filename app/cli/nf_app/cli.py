@@ -23,6 +23,7 @@ from .commands import (
     author_cmd,
     bundle_cmd,
     lock_cmd,
+    input_lock_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -288,6 +289,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--inventory", help="V6-05 nf-can-build-inventory/1 快照（配合 --from-can-build / --require-can-build；缺省 <root>/inventory.json）")
     p.add_argument("--from-can-build", dest="from_can_build", help="V6-05 可满足性预检闸：can_build_digest 与当前重算不符 → NF-CAN-004；verdict 非 can_build → NF-CAN-005")
     p.add_argument("--require-can-build", dest="require_can_build", action="store_true", help="V6-05：开跑前必须 verdict=can_build，否则 NF-CAN-006")
+    p.add_argument("--require-input-lock", "--input-lock", dest="require_input_lock", action="store_true", help="V6-38：旧式 legacy 单也强制输入指纹锁（缺 digest/内容不符/文件缺失 → NF-FPR-* 失败，不建 run）；带 delivery_form 的新单默认强制")
     p.add_argument("--spec", help="(V6-03) nf-md-spec/1 JSON：带它则构建时生成 markdown + provenance")
     p.add_argument("--inputs", help="(V6-03) {slot: text} JSON（配合 --spec）")
     p.add_argument("--if-match-revision", type=int, dest="expected_revision")
@@ -1707,6 +1709,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--item", dest="item", help="preview.items[].id")
     p.add_argument("--anchor", help="preview.source_links[].anchor（src_NNNN）")
     p.add_argument("file", metavar="preview.json", help="nf-form-preview/1（- 表 stdin）")
+
+    # ---------------------------------------------------------------- input-lock (V6-38)
+    il = sub.add_parser("input-lock", help="V6-38 输入指纹锁：build/show/verify/diff（nf-input-fingerprint-lock/1；按 order 槽位内容寻址 digest；缺 digest 直接失败；两次 run 按 slot diff；verify 复算/tamper fail）")
+    _add_json_flag(il)
+    il.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    ils = il.add_subparsers(dest="input_lock_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(ils, "build", "只读：按 order.inputs 每槽位实际内容算指纹（file 字节 sha256 / text 实际 UTF-8 / dataset digest+rows/schema/contract）；缺 digest/不符/缺文件/url 未抓取 → NF-FPR-* 直接失败，不自动填", input_lock_cmd.cmd_build)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--inputs", help="可选 {slot: text} JSON（kind=text 的实际文本；与 order run --inputs 同形；给定则改写/决定 text digest）")
+    p.add_argument("--out", help="可选：把锁 JSON 写到本地文件（canonical；不写数据根）")
+    p.add_argument("--save", action="store_true", help="写 op：锁存 <root>/input-locks/<order>/<lock_digest>.json + head（需 --confirm 与 --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存输入指纹锁（缺省 NF-FPR-030，exit 3）")
+    p.add_argument("--reason", help="保存原因（非空；写入 head，空 → NF-FPR-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（created_at；不进 lock_digest）")
+
+    p = leaf(ils, "show", "只读：显示输入指纹锁（order id → head/最新 run 的 input-lock.json；或锁 JSON 文件 / run 目录）；复算 lock_digest/id", input_lock_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="order_id|lock.json|run_dir")
+
+    p = leaf(ils, "verify", "只读：复核输入指纹锁（复算 lock_digest/id/规范化；给 --root 逐条现场重算实际内容；内联 text 给 --inputs；order id 目标对比 order 槽位/声明 digest）→ ok/verdict/issues；tamper/过期 exit 非零", input_lock_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--inputs", help="可选 {slot: text} JSON（复核内联 text 条目的实际内容；不给则内联 text 报 NF-FPR-008）")
+    p.add_argument("--order", help="可选：对照当前 order id（目标为文件/run 目录时用）")
+    p.add_argument("target", metavar="order_id|lock.json|run_dir")
+
+    p = leaf(ils, "diff", "只读：两份输入指纹锁按 slot 主键 diff → added/removed/changed/equal，old/new 完整 entry（digest/bytes/source）与 summary/diff_digest；复算两份锁摘要防止拿被改锁比较", input_lock_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("from_target", metavar="runA|lockA.json|orderA")
+    p.add_argument("to_target", metavar="runB|lockB.json|orderB")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

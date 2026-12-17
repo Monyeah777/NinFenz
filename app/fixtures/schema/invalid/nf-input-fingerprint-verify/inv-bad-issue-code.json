@@ -1,0 +1,36 @@
+{
+  "computed_digest": "cdd1eac386bc07f34700f83e0dd430a16df3dc3382fd722a4ea81bbddcd5180d",
+  "computed_id": "fp_cdd1eac386bc07f3",
+  "content_checked": true,
+  "digest_match": true,
+  "entries_checked": 2,
+  "id": "fp_cdd1eac386bc07f3",
+  "id_match": true,
+  "issues": [
+    {
+      "code": "FPR-1",
+      "severity": "error",
+      "path": "$",
+      "message": "x",
+      "fix": "y"
+    }
+  ],
+  "lock_digest": "cdd1eac386bc07f34700f83e0dd430a16df3dc3382fd722a4ea81bbddcd5180d",
+  "missing": [],
+  "normalized": true,
+  "ok": true,
+  "schema": "nf-input-fingerprint-verify/1",
+  "schema_ok": true,
+  "summary": {
+    "by_kind": {
+      "dataset": 0,
+      "file": 1,
+      "text": 1,
+      "url": 0
+    },
+    "bytes_total": 145,
+    "inputs": 2,
+    "with_digest": 2
+  },
+  "verdict": "pass"
+}

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-input-fingerprint-lock.schema.json",
+  "title": "NF 输入指纹锁（nf-input-fingerprint-lock/1）",
+  "description": "V6-38：按 order 槽位的内容寻址输入指纹清单。entries 每条由实际内容复算 digest/bytes；缺 digest/内容/摘要不符直接失败（不自动填）。lock_digest=sha256(canonical(lock 去掉 lock_digest/created_at/id))；id=fp_<lock_digest[..16]>；entries 按 slot 升序唯一。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "entries",
+    "unresolved",
+    "summary",
+    "lock_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-input-fingerprint-lock/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fp_[0-9a-f]{16}$"
+    },
+    "order_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "order_inputs_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "run_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "maxItems": 0,
+      "items": {
+        "type": "object"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lock_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "kind",
+        "uri",
+        "digest",
+        "bytes",
+        "source"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "text",
+            "dataset",
+            "url"
+          ]
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "schema_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rows_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "contract_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "source_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9]{16}$"
+        },
+        "dataset_slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "with_digest"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_digest": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "file": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "text": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "dataset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "url": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

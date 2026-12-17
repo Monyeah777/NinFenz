@@ -1952,3 +1952,100 @@ class TestStartMcp(unittest.TestCase):
                 # 只读 options 前后 registry/options digest 稳定
                 opt2 = _call(rt, 'start-options', {'root': str(root)})['result']['structuredContent']
                 self.assertEqual(opt2['options_digest'], opt['options_digest'])
+
+
+class TestInputLockMcp(unittest.TestCase):
+    """V6-38 输入指纹锁：只读 build/verify/diff 免 consent 且与 CLI 同 lock_digest/diff_digest；
+    save 写闸：无 consent 拒绝、无 edit grant 拒绝、confirm=false/空 reason → NF-FPR-030/031 零写；
+    consent+grant+confirm+reason 才保存，CLI show 同 lock_digest。"""
+
+    def test_input_lock_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-17T20:40:00+08:00"
+        with tempfile.TemporaryDirectory(prefix="v638-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            (root / "brief.txt").write_text("V6-38 输入指纹锁 MCP 实跑。\n", encoding="utf-8")
+            digest = hashlib.sha256((root / "brief.txt").read_bytes()).hexdigest()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            patch = tdp / "patch.json"
+            patch.write_text(json.dumps({"inputs": [{"slot": "brief", "uri": "brief.txt",
+                                                      "digest": digest, "kind": "file"}]}, ensure_ascii=False), encoding="utf-8")
+            made = run_cli("order", "new", "--legacy", "--root", str(root), "--id", "po_mcp-lock1",
+                           "--title", "输入指纹锁 MCP", "--from", str(patch), "--at", at, "--json")
+            self.assertTrue(made.envelope()["ok"], made.stderr[:500])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读：MCP 免 consent；与 CLI 同 lock_digest/id/entries
+                m = _call(rt, "input-lock-build", {"root": str(root), "order_id": "po_mcp-lock1"})
+                self.assertIn("result", m, m)
+                lock = m["result"]["structuredContent"]
+                cli = run_cli("input-lock", "build", "po_mcp-lock1", "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(lock["lock_digest"], cli["lock_digest"])
+                self.assertEqual(lock["id"], cli["id"])
+                self.assertEqual(lock["entries"], cli["entries"])
+                self.assertEqual(lock["entries"][0]["digest"], digest)
+                # 缺 digest 直接失败：MCP 返回 NF-FPR-002；不写锁不补 digest
+                bad = _call(rt, "input-lock-build", {"root": str(root), "inputs": [
+                    {"slot": "brief", "uri": "brief.txt", "digest": None, "kind": "file"}]})
+                self.assertIn("NF-FPR-002", json.dumps(bad, ensure_ascii=False))
+                # verify 只读 → ok true；与 CLI verify 同 ok/lock_digest
+                mv = _call(rt, "input-lock-verify", {"lock": lock, "root": str(root)})["result"]["structuredContent"]
+                self.assertTrue(mv["ok"] and mv["content_checked"] and mv["digest_match"])
+                lf = tdp / "lock.json"
+                lf.write_text(json.dumps(lock, ensure_ascii=False), encoding="utf-8")
+                cv = run_cli("input-lock", "verify", str(lf), "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual((mv["ok"], mv["lock_digest"]), (cv["ok"], cv["lock_digest"]))
+                # tamper → verify ok false（不伪装通过）
+                tampered = json.loads(json.dumps(lock))
+                tampered["entries"][0]["bytes"] = 1
+                tv = _call(rt, "input-lock-verify", {"lock": tampered, "root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(tv["ok"])
+                self.assertTrue(any(i["code"] in ("NF-FPR-017", "NF-FPR-015", "NF-FPR-018") for i in tv["issues"]))
+                # diff 只读：同锁全 equal；与 CLI 同 diff_digest
+                md = _call(rt, "input-lock-diff", {"from_lock": lock, "to_lock": lock})["result"]["structuredContent"]
+                lf2 = tdp / "lock2.json"
+                lf2.write_text(json.dumps(lock, ensure_ascii=False), encoding="utf-8")
+                cd = run_cli("input-lock", "diff", str(lf), str(lf2), "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(md["diff_digest"], cd["diff_digest"])
+                self.assertEqual(md["summary"], {"total": 1, "added": 0, "removed": 0, "changed": 0, "equal": 1})
+                # save：无 consent → 拒；无 grant → NF-AUTH-001；confirm=false/空 reason → NF-FPR-030/031 零写
+                args = {"root": str(root), "lock": lock, "confirm": True, "reason": "MCP 保存输入锁", "at": at, "by": "tester"}
+                denied = _call(rt, "input-lock-save", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "input-lock-save", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "input-lock-save", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-FPR-030", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "input-lock-save", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-FPR-031", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "input-locks").exists())
+                saved = _call(rt, "input-lock-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and saved["confirm"])
+                self.assertEqual(saved["lock_digest"], lock["lock_digest"])
+                self.assertTrue((root / saved["lock_path"]).is_file())
+                self.assertTrue((root / saved["head_path"]).is_file())
+                # MCP/CLI show 同 lock_digest；CLI show 不写盘
+                ms = _call(rt, "input-lock-show", {"root": str(root), "order_id": "po_mcp-lock1"})["result"]["structuredContent"]
+                cs = run_cli("input-lock", "show", "po_mcp-lock1", "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(ms["lock_digest"], cs["lock_digest"])
+                self.assertEqual(ms["lock_digest"], lock["lock_digest"])

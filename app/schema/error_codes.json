@@ -5328,6 +5328,202 @@
       "exit": 3,
       "message": "preview 内部 source_links/anchor 不一致（anchor 重复/悬空/缺来源）",
       "fix": "用 preview-build 重建；每项必须有 source_refs/source_links，顶层 anchor 唯一"
+    },
+    {
+      "code": "NF-FPR-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "input-lock 请求不合法（缺 lock/order/inputs/root 或字段类型错）",
+      "fix": "按 CLI.md §34 传 order/order_id 或 inputs[]、root、texts；字段类型必须匹配"
+    },
+    {
+      "code": "NF-FPR-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "装配输入缺 digest（null/缺失）：直接失败，不自动填",
+      "fix": "先准备真实内容并计算 sha256，把 order.inputs[].digest 写成 64 位小写十六进制后重试；禁止占位或自动补 digest"
+    },
+    {
+      "code": "NF-FPR-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入 digest 非法（须 64 位小写十六进制）",
+      "fix": "用 sha256(canonical/实际字节) 的 64 位小写十六进制；不得用大写/截断/占位"
+    },
+    {
+      "code": "NF-FPR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入 kind 不支持（只允许 file|text|dataset|url；url 无内容直接失败）",
+      "fix": "把输入改成 file/text/dataset 中真实可读的形态；url 先抓取为本地快照"
+    },
+    {
+      "code": "NF-FPR-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入文件缺失/不可读/不是普通文件",
+      "fix": "把输入文件放回数据根（相对 POSIX 路径）并确认 sha256 与 order.inputs[].digest 一致；不要伪造文件或摘要"
+    },
+    {
+      "code": "NF-FPR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "输入路径不安全（绝对/.. /盘符/ADS/反斜杠/符号链接/越出数据根）",
+      "fix": "input.uri 只给数据根内相对 POSIX 路径（或 file:// 指向数据根内普通文件）；不接受符号链接/越界"
+    },
+    {
+      "code": "NF-FPR-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入声明 digest 与实际内容复算不符（file/text 字节或 dataset_digest）",
+      "fix": "核对实际内容与 order.inputs[].digest；内容有意变更走 order edit → release → run 新输入锁；不得手改 digest 冒充"
+    },
+    {
+      "code": "NF-FPR-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "text 输入无实际内容（缺 texts[slot] 且无可读本地文件）",
+      "fix": "在 root 下放文本文件并用 uri 指向它，或在 order run/--inputs 与 input-lock 请求的 texts 里给 slot 实际文本；不凭声明 digest 锁"
+    },
+    {
+      "code": "NF-FPR-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入槽 slot 重复（槽位是主键，必须唯一）",
+      "fix": "合并/改名让每个 slot 唯一；重复槽位不得静默取其一"
+    },
+    {
+      "code": "NF-FPR-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入槽 slot 为空或超长（1..128）",
+      "fix": "给每条 order.inputs[] 唯一非空 slot（≤128 字符）"
+    },
+    {
+      "code": "NF-FPR-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "dataset 输入缺失或 uri 无法解析",
+      "fix": "用 nf dataset import 导入数据集，uri 写 nf://dataset/<ds_id>（或 root 下 dataset JSON 相对路径）"
+    },
+    {
+      "code": "NF-FPR-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "dataset 内部摘要复核失败（schema/rows_digest/dataset_digest/id 不一致或 id 与路径不符）",
+      "fix": "用 dataset-verify 查 issues 并重新 dataset import；不要手改数据集或只改 dataset_digest"
+    },
+    {
+      "code": "NF-FPR-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "url 输入未抓取/无本地实际内容，不能进输入指纹锁",
+      "fix": "先抓取并保存为本地文件（file）或文本（text），计算实际内容 sha256；不凭 URL/声明 digest 通过"
+    },
+    {
+      "code": "NF-FPR-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单/order 输入对象缺失或不合法",
+      "fix": "确认 order_id 存在（<root>/orders/<po_id>.json）且通过 nf-production-order/1；给合法 inputs[] 数组"
+    },
+    {
+      "code": "NF-FPR-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "entry.bytes 与实际内容字节数不符",
+      "fix": "重新 input-lock-build；不得手改 bytes"
+    },
+    {
+      "code": "NF-FPR-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "nf-input-fingerprint-lock/1 不合法（schema/结构/字段/摘要格式）",
+      "fix": "用 input-lock-build 重新生成；不得手编缺字段/digest 的锁"
+    },
+    {
+      "code": "NF-FPR-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "lock_digest 与复算不符（锁被改/摘要不一致）",
+      "fix": "恢复原锁或重新 input-lock-build；verify 不得忽略摘要不符"
+    },
+    {
+      "code": "NF-FPR-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入锁 id 与 lock_digest 派生不符，或 entries 未按 slot 排序/重复/summary 不一致",
+      "fix": "用 input-lock-build / seal_lock 重新生成规范锁；不要手改顺序、summary、id"
+    },
+    {
+      "code": "NF-FPR-019",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入锁与当前 order 不符（order_ref/revision/order_inputs_digest/槽位/声明 digest）",
+      "fix": "对当前 released order revision 重新 input-lock-build；旧锁/旧 revision 不冒充当前输入"
+    },
+    {
+      "code": "NF-FPR-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入锁复核失败（报告自检失败或无可归因的失败）",
+      "fix": "看 report.issues[].fix 修复输入/锁后重试；不要把 fail 当 pass"
+    },
+    {
+      "code": "NF-FPR-021",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入锁 diff 的输入不合法（锁结构/摘要/规范化失败）",
+      "fix": "两份输入都必须是有效 nf-input-fingerprint-lock/1（先 input-lock verify）；旧锁不得被改后拿来 diff"
+    },
+    {
+      "code": "NF-FPR-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "run 的 input-lock 缺失/被改，或 run.json/input-lock.json 的 input_lock_digest 不一致",
+      "fix": "从备份/复现包恢复原 input-lock.json；不得重新生成近似锁冒充旧 run"
+    },
+    {
+      "code": "NF-FPR-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "找不到已保存/绑定 run 的输入指纹锁",
+      "fix": "先 input-lock build --save（confirm+reason）或对 order run；再用 input-lock show/verify"
+    },
+    {
+      "code": "NF-FPR-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 lock_digest 的已存锁内容不同（疑似被改），拒绝覆盖",
+      "fix": "检查 <root>/input-locks/<order>/<digest>.json 是否被手改；恢复原锁，不覆盖"
+    },
+    {
+      "code": "NF-FPR-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存输入指纹锁被拒绝：缺显式 confirm=true",
+      "fix": "先看 input-lock build/show 的 lock_digest，再带 --confirm/confirm=true + reason 重试"
+    },
+    {
+      "code": "NF-FPR-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存输入指纹锁被拒绝：reason 为空",
+      "fix": "加非空 reason（为什么保存/锁哪次输入）重试"
+    },
+    {
+      "code": "NF-FPR-032",
+      "severity": "error",
+      "exit": 1,
+      "message": "run-lock 的输入指纹链接不一致（input_lock_digest/id/input_fingerprints 缺失或不同）",
+      "fix": "用同一 input_lock 经 run-lock-build 生成带 input_fingerprints 的锁，并让 assemble-run 使用同一 input_lock"
+    },
+    {
+      "code": "NF-FPR-034",
+      "severity": "error",
+      "exit": 1,
+      "message": "保存输入指纹锁写盘失败（mkdir/write/rename）",
+      "fix": "检查数据根目录权限/磁盘空间后重试；不得把失败当保存成功"
     }
   ]
 }

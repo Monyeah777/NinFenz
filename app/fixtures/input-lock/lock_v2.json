@@ -1,0 +1,38 @@
+{
+  "created_at": "2026-12-17T20:37:00+08:00",
+  "entries": [
+    {
+      "bytes": 105,
+      "digest": "525ca3a816c8e3bdb4d06fa42dbce687a28617789e700154fe8918ecf447f0bf",
+      "kind": "file",
+      "slot": "brief",
+      "source": "brief.txt",
+      "uri": "brief.txt"
+    },
+    {
+      "bytes": 53,
+      "digest": "a7082b4dcad081fbf10d96e792dd573ccf14c18c8c1e06d594b856616dcaa404",
+      "kind": "file",
+      "slot": "extra",
+      "source": "extra.txt",
+      "uri": "extra.txt"
+    }
+  ],
+  "id": "fp_1fa4f58d778fa6c9",
+  "lock_digest": "1fa4f58d778fa6c9fa8b3860a3e64109977c7cc2653eae69e36354711b720eac",
+  "order_ref": "po_fpr-demo",
+  "order_revision": 1,
+  "schema": "nf-input-fingerprint-lock/1",
+  "summary": {
+    "by_kind": {
+      "dataset": 0,
+      "file": 2,
+      "text": 0,
+      "url": 0
+    },
+    "bytes_total": 158,
+    "inputs": 2,
+    "with_digest": 2
+  },
+  "unresolved": []
+}

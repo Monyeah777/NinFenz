@@ -280,6 +280,65 @@
           }
         }
       }
+    },
+    "input_lock_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "V6-38 可选：关联的 nf-input-fingerprint-lock/1 lock_digest（输入指纹锁必须存在于 run 的 input-lock.json 且复算一致）。旧锁无此字段不冒充输入指纹锁。"
+    },
+    "input_lock_id": {
+      "type": "string",
+      "pattern": "^fp_[0-9a-f]{16}$",
+      "description": "V6-38 可选：关联输入指纹锁 id。"
+    },
+    "input_fingerprints": {
+      "type": "array",
+      "description": "V6-38 可选：按 slot 的输入内容指纹摘要（来自 nf-input-fingerprint-lock/1 entries；参与 lock_digest，按 slot 排序）。旧锁无此字段语义不变。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slot",
+          "kind",
+          "digest",
+          "bytes"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "file",
+              "text",
+              "dataset",
+              "url"
+            ]
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uri": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dataset_digest": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
     }
   },
   "$defs": {

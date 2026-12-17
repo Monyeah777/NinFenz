@@ -1,0 +1,90 @@
+{
+  "changes": [
+    {
+      "changed_fields": [
+        "bytes",
+        "digest"
+      ],
+      "new": {
+        "bytes": 105,
+        "digest": "525ca3a816c8e3bdb4d06fa42dbce687a28617789e700154fe8918ecf447f0bf",
+        "kind": "file",
+        "slot": "brief",
+        "source": "brief.txt",
+        "uri": "brief.txt"
+      },
+      "new_bytes": 105,
+      "new_digest": "525ca3a816c8e3bdb4d06fa42dbce687a28617789e700154fe8918ecf447f0bf",
+      "old": {
+        "bytes": 90,
+        "digest": "04bdb81c67fb3c0249953e7ff22eceab76708d2678d74faace897c4c751604f9",
+        "kind": "file",
+        "slot": "brief",
+        "source": "brief.txt",
+        "uri": "brief.txt"
+      },
+      "old_bytes": 90,
+      "old_digest": "04bdb81c67fb3c0249953e7ff22eceab76708d2678d74faace897c4c751604f9",
+      "slot": "brief",
+      "state": "changed"
+    },
+    {
+      "changed_fields": [
+        "slot",
+        "kind",
+        "uri",
+        "digest",
+        "bytes",
+        "source"
+      ],
+      "new": {
+        "bytes": 53,
+        "digest": "a7082b4dcad081fbf10d96e792dd573ccf14c18c8c1e06d594b856616dcaa404",
+        "kind": "file",
+        "slot": "extra",
+        "source": "extra.txt",
+        "uri": "extra.txt"
+      },
+      "new_bytes": 53,
+      "new_digest": "a7082b4dcad081fbf10d96e792dd573ccf14c18c8c1e06d594b856616dcaa404",
+      "old": null,
+      "old_bytes": null,
+      "old_digest": null,
+      "slot": "extra",
+      "state": "added"
+    },
+    {
+      "changed_fields": [
+        "slot",
+        "kind",
+        "uri",
+        "digest",
+        "bytes",
+        "source"
+      ],
+      "new": null,
+      "new_bytes": null,
+      "new_digest": null,
+      "old": {
+        "bytes": 55,
+        "digest": "bbc5e14c2482b044c8b14a0a836cd60141638b0948cfac7184bd177365c95e65",
+        "kind": "text",
+        "slot": "notes",
+        "source": "notes.md",
+        "uri": "notes.md"
+      },
+      "old_bytes": 55,
+      "old_digest": "bbc5e14c2482b044c8b14a0a836cd60141638b0948cfac7184bd177365c95e65",
+      "slot": "notes",
+      "state": "removed"
+    }
+  ],
+  "diff_digest": "0337970cb79a2d8cd6d91b9f25de967860c1191044e70a36353bf4251053bdb6",
+  "from_id": "fp_cdd1eac386bc07f3",
+  "from_lock": "cdd1eac386bc07f34700f83e0dd430a16df3dc3382fd722a4ea81bbddcd5180d",
+  "from_order_ref": "po_fpr-demo",
+  "schema": "nf-input-fingerprint-diff/1",
+  "to_id": "fp_1fa4f58d778fa6c9",
+  "to_lock": "1fa4f58d778fa6c9fa8b3860a3e64109977c7cc2653eae69e36354711b720eac",
+  "to_order_ref": "po_fpr-demo"
+}
