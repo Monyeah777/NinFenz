@@ -81,6 +81,7 @@ pub mod rebuild;
 pub mod report_ops;
 pub mod reuse;
 pub mod run_lock;
+pub mod runtime_variables;
 pub mod schema;
 pub mod sdir;
 pub mod sdir_io;

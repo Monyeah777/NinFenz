@@ -2692,3 +2692,122 @@ class TestAssemblyDiffMcp(unittest.TestCase):
                 e = run_cli("--json", "diff", "accept", report["id"], "--side", "to", "--root", str(root)).envelope()
                 self.assertNotEqual(e["exit"], 0)
                 self.assertEqual(e["error"]["code"], "NF-AD-012")
+
+class TestVariablesMcp(unittest.TestCase):
+    """V6-44 可变项声明：只读 var-resolve/show/list/usage/audit/diff 免 consent 且与 CLI 同 variables_digest/id；
+    var-freeze/var-refresh 写闸：无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-VAR-005/006 零写；
+    consent+grant+confirm+reason 才冻结/刷新；同配置 freeze 幂等 already=true；被改清单 show → NF-VAR-002。"""
+
+    def test_variables_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T00:30:00+08:00"
+        at2 = "2026-12-19T09:00:00+08:00"
+        decls = [
+            {"name": "today", "kind": "date", "timezone": "Asia/Shanghai",
+             "used_by": [{"slot": "SLT-01", "path": "sections[0].slots[0]", "artifact": "result.md"}]},
+            {"name": "sample_id", "kind": "random", "seed": "mcp-seed"},
+        ]
+        with tempfile.TemporaryDirectory(prefix="v644-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            root2 = tdp / "root2"
+            root2.mkdir()
+            vars_file = tdp / "vars.json"
+            vars_file.write_text(json.dumps(decls, ensure_ascii=False), encoding="utf-8")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 resolve：MCP 免 consent；与 CLI 同 id / variables_digest
+                m = _call(rt, "var-resolve", {"variables": decls, "at": at})
+                self.assertIn("result", m, m)
+                man = m["result"]["structuredContent"]
+                cli = run_cli("--json", "var", "resolve", "--vars", str(vars_file), "--at", at).envelope()["result"]
+                self.assertEqual(man["variables_digest"], cli["variables_digest"])
+                self.assertEqual(man["id"], cli["id"])
+                self.assertEqual(man["schema"], "nf-runtime-variables/1")
+                self.assertEqual(man["variables"][0]["value"], "2026-12-18")
+                # 只读 resolve 未冻结 → 不能冒充可挂 run
+                self.assertTrue(all(v["frozen"] is False for v in man["variables"]))
+                # freeze 写闸：无 consent → 拒；无 grant → NF-AUTH-001；confirm=false/空 reason → NF-VAR-005/006 零写
+                args = {"root": str(root), "variables": decls, "at": at, "confirm": True,
+                        "reason": "MCP 冻结运行时变量", "by": "tester"}
+                denied = _call(rt, "var-freeze", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "var-freeze", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "var-freeze", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-VAR-005", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "var-freeze", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-VAR-006", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "runtime-variables").exists(), "拒绝的写 op 零写")
+                # 真实冻结成功（consent + grant + confirm + reason）
+                frozen = _call(rt, "var-freeze", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(frozen["action"], "freeze")
+                self.assertTrue(frozen["changed"] and frozen["confirm"] and not frozen["already"])
+                self.assertEqual(frozen["manifest"]["variables"][0]["value"], "2026-12-18")
+                self.assertTrue((root / frozen["snapshot_path"]).is_file())
+                self.assertTrue((root / "runtime-variables" / "active.json").is_file())
+                # 同配置再 freeze 幂等 already=true；与 CLI 在 root2 上同 id/digest
+                again = _call(rt, "var-freeze", {**args, "at": at2}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(again["already"])
+                self.assertFalse(again["changed"])
+                self.assertEqual(again["id"], frozen["id"])
+                clif = run_cli("--json", "var", "freeze", "--root", str(root2), "--vars", str(vars_file), "--at", at,
+                               "--confirm", "--reason", "MCP 冻结运行时变量", "--by", "tester").envelope()["result"]
+                self.assertEqual(clif["id"], frozen["id"])
+                self.assertEqual(clif["variables_digest"], frozen["variables_digest"])
+                # show/list/usage/diff 只读免 consent 且同摘要
+                ms = _call(rt, "var-show", {"root": str(root), "id": "active"})["result"]["structuredContent"]
+                self.assertEqual(ms["id"], frozen["id"])
+                ml = _call(rt, "var-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml["count"], 1)
+                self.assertEqual(ml["active_id"], frozen["id"])
+                self.assertTrue(ml["active_valid"])
+                mu = _call(rt, "var-usage", {"root": str(root), "id": "active"})["result"]["structuredContent"]
+                self.assertEqual(mu["locations"][0]["variable"], "today")
+                self.assertIsNone(mu["locations"][0]["resolved"])
+                md = _call(rt, "var-diff", {"old": man, "new": frozen["manifest"]})["result"]["structuredContent"]
+                self.assertFalse(md["equal"])
+                ma = _call(rt, "var-audit", {"root": str(root), "id": "active"})["result"]["structuredContent"]
+                self.assertEqual(ma["verdict"], "not_checked")
+                # refresh：无 consent 拒；consent+grant 后显式刷新 → 新值/新 digest
+                denied_r = _call(rt, "var-refresh", {"root": str(root), "at": at2, "confirm": True, "reason": "next"})
+                self.assertEqual(denied_r["error"]["code"], INVALID_PARAMS)
+                rf = _call(rt, "var-refresh", {"root": str(root), "at": at2, "confirm": True, "reason": "next"},
+                           meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(rf["changed"])
+                self.assertNotEqual(rf["id"], frozen["id"])
+                self.assertEqual(rf["manifest"]["variables"][0]["value"], "2026-12-19")
+                self.assertEqual(rf["manifest"]["variables"][1]["draw"], 1)
+                clirf = run_cli("--json", "var", "refresh", "--root", str(root2), "--at", at2,
+                                "--confirm", "--reason", "next").envelope()["result"]
+                self.assertEqual(clirf["id"], rf["id"])
+                self.assertEqual(clirf["variables_digest"], rf["variables_digest"])
+                # 被改 active：show → NF-VAR-002；list active_valid=false
+                ap = root / "runtime-variables" / "active.json"
+                tam = json.loads(ap.read_text(encoding="utf-8"))
+                tam["variables"][0]["value"] = "2020-01-01"
+                ap.write_text(json.dumps(tam, ensure_ascii=False), encoding="utf-8")
+                ms2 = _call(rt, "var-show", {"root": str(root), "id": "active"})
+                self.assertIn("NF-VAR-002", json.dumps(ms2.get("error"), ensure_ascii=False))
+                ml2 = _call(rt, "var-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(ml2["active_valid"])

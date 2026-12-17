@@ -243,6 +243,7 @@ public sealed partial class MainWindow : Window
     private void OnRebuild(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RebuildPage));
     private void OnImpact(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ImpactPage));
     private void OnEnvironment(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EnvironmentPage));
+    private void OnVariables(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(VariablesPage));
     private void OnRegression(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(RegressionPage));
     private void OnDiff(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DiffPage));
     private void OnProjectionSpec(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionSpecPage));

@@ -578,6 +578,10 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
     if let Some(il) = &input_lock_doc {
         lock_doc = crate::run_lock::attach_input_lock(&lock_doc, il)?;
     }
+    // V6-44：可选运行时变量清单（必须 frozen=true）；挂进 run-lock 后重封，并进 run.json 状态摘要。
+    if let Some(rv) = req.get("runtime_variables").filter(|v| v.is_object()) {
+        lock_doc = crate::run_lock::attach_runtime_variables(&lock_doc, rv)?;
+    }
     let lock_digest = lock_doc.get("lock_digest").and_then(Value::as_str).unwrap_or("").to_string();
     write_json(&run_dir.join("lock.json"), &lock_doc)?;
     if let Some(il) = &input_lock_doc {
@@ -586,6 +590,12 @@ pub fn assemble_run(req: &Value) -> OpOutcome {
     let order_ref = req.get("order_ref");
     let mut state = new_state(plan, &steps, mode, order_ref);
     state["lock_digest"] = Value::String(lock_digest);
+    if let Some(rv) = lock_doc.get("runtime_variables").filter(|v| v.is_object()) {
+        let (rvd, rvid) = crate::runtime_variables::require_valid_manifest(rv)?;
+        crate::runtime_variables::require_all_frozen(rv)?;
+        state["runtime_variables_digest"] = Value::String(rvd);
+        state["runtime_variables_id"] = Value::String(rvid);
+    }
     if let Some(d) = &input_lock_digest {
         state["input_lock_digest"] = Value::String(d.clone());
         if let Some(il) = &input_lock_doc {
@@ -665,6 +675,42 @@ fn load_run(run_dir: &Path) -> Result<Value, CoreError> {
                         let _ = ld;
                     }
                 }
+            }
+        }
+    }
+    // V6-44：若 run 带 runtime_variables_digest，lock.json.runtime_variables 必须在场且复算一致（缺件/篡改 fail-closed）。
+    if let Some(rvd) = state.get("runtime_variables_digest").and_then(|v| v.as_str()) {
+        let lp = run_dir.join("lock.json");
+        if !lp.is_file() {
+            return Err(CoreError::new("NF-VAR-003")
+                .with_message(format!("run.json 记录 runtime_variables_digest={rvd}，但 lock.json 缺失：{}", lp.display()))
+                .with_fix("从备份/复现包恢复锁与运行时变量清单；不得重新 freeze 近似值冒充旧 run")
+                .with_exit(1));
+        }
+        let lock = read_json(&lp, "lock.json")?;
+        match lock.get("runtime_variables").filter(|v| v.is_object()) {
+            Some(rv) => {
+                let (gotd, gotid) = crate::runtime_variables::require_valid_manifest(rv)?;
+                if gotd != rvd {
+                    return Err(CoreError::new("NF-VAR-002")
+                        .with_message(format!("lock.json.runtime_variables.variables_digest={gotd} 与 run.json 记录 {rvd} 不一致（变量清单被改？）"))
+                        .with_fix("恢复原 lock.json；旧 run 必须按旧运行时变量清单重建，不能换成刷新后的值")
+                        .with_exit(1));
+                }
+                if let Some(rid) = state.get("runtime_variables_id").and_then(|v| v.as_str()) {
+                    if rid != gotid {
+                        return Err(CoreError::new("NF-VAR-002")
+                            .with_message(format!("lock.json.runtime_variables.id={gotid} 与 run.json 记录 {rid} 不一致"))
+                            .with_fix("恢复原 lock.json；旧 run 的运行时变量清单不可换")
+                            .with_exit(1));
+                    }
+                }
+            }
+            None => {
+                return Err(CoreError::new("NF-VAR-003")
+                    .with_message(format!("run.json 记录 runtime_variables_digest={rvd}，但 lock.json 缺少 runtime_variables"))
+                    .with_fix("恢复原 lock.json；不得伪造运行时变量清单")
+                    .with_exit(1));
             }
         }
     }

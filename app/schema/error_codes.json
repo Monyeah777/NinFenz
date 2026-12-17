@@ -6252,6 +6252,21 @@
       "exit": 3,
       "message": "from/to 形态或对齐策略不一致，无法按同一对齐键比较",
       "fix": "两边给同一形态与同一对齐方式（longform md↔md/preview/graph、cards deck↔preview、qa set↔preview）；不按整篇文本硬比冒充按块对齐"
-    }
+    },
+    {"code": "NF-VAR-001", "severity": "error", "exit": 2, "message": "运行时变量请求不合法（缺 root/variables/manifest 或字段类型/范围错）", "fix": "按 nf var --help：variables 为非空声明数组；root 非空；at 为 RFC3339；confirm 为 bool；manifest 为 nf-runtime-variables/1"},
+    {"code": "NF-VAR-002", "severity": "error", "exit": 1, "message": "运行时变量清单非法或被改（不满足 nf-runtime-variables/1、variables_digest/id 复算不符、值非 canonical、名称重复、used_by 无定位符、random 缺 seed/draw）", "fix": "重新 nf var freeze/refresh 生成清单；不要手改 runtime-variables/active.json、快照或 run-lock.runtime_variables；旧摘要不可伪造"},
+    {"code": "NF-VAR-003", "severity": "error", "exit": 1, "message": "运行时变量清单/快照不存在（show 的 rv id 未保存，或 run/lock 未记录 runtime_variables）", "fix": "nf var list --root D 查看已保存快照/当前 active；旧 run 未记录变量 → 不冒充已有变量清单"},
+    {"code": "NF-VAR-004", "severity": "error", "exit": 1, "message": "变量声明非法（空声明、名称重复/非法、未知 kind、random 缺 seed、used_by 无定位符或字段非法、value 非 canonical RFC3339/随机格式）", "fix": "variables[] 每项给 name/kind（date|time|random|machine|env）与 used_by；random 必带 seed；date 值 YYYY-MM-DD；time 值 RFC3339 含 offset；used_by 至少 slot/path/artifact 之一"},
+    {"code": "NF-VAR-005", "severity": "error", "exit": 3, "message": "冻结/刷新运行时变量被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）", "fix": "先 nf var resolve 看当前值/digest，再带 --confirm --reason <原因> 重试"},
+    {"code": "NF-VAR-006", "severity": "error", "exit": 3, "message": "冻结/刷新运行时变量被拒绝：--reason 为空", "fix": "加 --reason <非空原因> 重试"},
+    {"code": "NF-VAR-007", "severity": "error", "exit": 1, "message": "同 rv id 的快照已存在但内容不同或已损坏；或 active.json/declaration.json 损坏：拒绝覆盖", "fix": "不要覆盖旧快照/旧 active；从备份恢复；重新 refresh 生成新值→新 id"},
+    {"code": "NF-VAR-008", "severity": "error", "exit": 1, "message": "运行时变量采集/写盘失败（env 变量缺失、疑似密钥环境变量被拒、mkdir/write/rename 失败）", "fix": "检查声明的 env 名（不以 KEY/TOKEN/SECRET/PASSWORD 等疑似密钥段结尾）并设置该环境变量；检查数据根权限/磁盘后重试"},
+    {"code": "NF-VAR-009", "severity": "error", "exit": 2, "message": "timezone 非法或不支持（空/过长/非法字符/未知时区名）", "fix": "用 UTC、±HH:MM 或内置常见 IANA/Windows 时区 id（Asia/Shanghai、China Standard Time 等；固定偏移，无 DST 数据库）；at 本身带 offset 也可"},
+    {"code": "NF-VAR-010", "severity": "error", "exit": 1, "message": "run-lock 已有不同 variables_digest：拒绝静默替换（同变量摘要可重封同 digest）", "fix": "用同一运行时变量清单重新 run-lock-build；显式换锁 head 必须与当前 active 变量摘要一致；不自动换变量"},
+    {"code": "NF-VAR-011", "severity": "error", "exit": 1, "message": "运行时变量未冻结（存在 frozen=false 变量）或 active 清单不能用于 run：拒绝把可变声明当确定性值挂进 run-lock", "fix": "先 nf var freeze --root D --vars <声明> --confirm --reason <原因> 冻结当前值；只有 frozen=true 的清单才能挂 run-lock/run.json"},
+    {"code": "NF-VAR-012", "severity": "error", "exit": 1, "message": "声明/active 状态文件不是合法 JSON、路径不安全或文件名非法（runtime-variables/）", "fix": "检查 <root>/runtime-variables/declaration.json 与 active.json；路径必须为 data root 下相对 POSIX 路径；从备份恢复或重新 freeze"},
+    {"code": "NF-VAR-020", "severity": "warn", "exit": 1, "message": "变量使用审计：run 内容产物中出现了变量值，但没有 used_by 指向该 artifact（未记录的用法）", "fix": "在该变量的 used_by[] 补 {slot,path,artifact} 声明用了哪里；或确认该内容不是该变量产生的，再调整值/声明；不忽略未报告用法"},
+    {"code": "NF-VAR-021", "severity": "warn", "exit": 1, "message": "变量使用审计：used_by 指向的 artifact 不存在（声明的使用位置无法定位）", "fix": "检查 artifact 相对 run 目录的路径（如 result.md）；用 nf var usage --root D --run <run_dir> 查看解析结果，改正声明后重新 freeze/refresh"},
+    {"code": "NF-VAR-022", "severity": "warn", "exit": 1, "message": "变量使用审计：used_by 声明用在该 artifact，但 artifact 中未找到该变量值（声明与内容不符或值已不同）", "fix": "核对声明的值（today 等）与 artifact 内容；如果值来自刷新后的变量，用同一运行时的变量清单（lock.json.runtime_variables）审计该 run"}
   ]
 }

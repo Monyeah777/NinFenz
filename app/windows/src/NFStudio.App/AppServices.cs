@@ -47,6 +47,7 @@ public static class AppServices
     public static RebuildService? Rebuild { get; private set; }
     public static ImpactService? Impact { get; private set; }
     public static EnvironmentService? Environment { get; private set; }
+    public static VariablesService? Variables { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -156,6 +157,7 @@ public static class AppServices
         var rebuild = new RebuildService(client, home);
         var impact = new ImpactService(client, home);
         var environment = new EnvironmentService(client, home);
+        var variables = new VariablesService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -192,6 +194,7 @@ public static class AppServices
         Rebuild = rebuild;
         Impact = impact;
         Environment = environment;
+        Variables = variables;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

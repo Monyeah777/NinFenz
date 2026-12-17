@@ -88,9 +88,14 @@
         "environment_difference",
         "content_difference",
         "unclassified",
-        "blocked"
+        "blocked",
+        "variable_drift"
       ],
-      "description": "V6-41 可选：归类。identical=内容逐项相等；environment_only=内容相等但有效环境不同；environment_difference=内容不同且有效环境不同（先按环境对齐重跑，不直接判内容坏）；content_difference=内容不同且有效环境相同；unclassified=内容不同但基线 run 未记录环境（旧 run/显式换锁）不能归因；blocked=verdict blocked。"
+      "description": "V6-41/V6-44 可选：归类。identical=内容逐项相等；environment_only=内容相等但有效环境不同；environment_difference=内容不同且有效环境不同；content_difference=内容不同且有效环境相同；variable_drift=old/new 运行时变量不同（即使内容相同，也先核对冻结/刷新设置；variable_drift 优先于环境归类）；unclassified=内容不同但基线 run 未记录环境（旧 run/显式换锁）不能归因；blocked=verdict blocked。"
+    },
+    "runtime_variables": {
+      "$ref": "#/$defs/runtime_variables_analysis",
+      "description": "V6-44 可选：本次重建验证的运行时变量分析（baseline 来自基线 lock.json.runtime_variables；rebuild 来自显式 runtime_variables 覆盖、root 的 runtime-variables/active.json，否则沿用 baseline；old/new 变量值相同→comparison=same/status=stable，不同→different/variable_drift）。旧报告无此字段仍合法。"
     }
   },
   "$defs": {
@@ -893,6 +898,365 @@
           "items": {
             "type": "string",
             "minLength": 1
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    },
+    "rv_usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "V6-44：变量使用位置（至少给 slot/path/artifact 之一；anchor 可定位段/块）。由声明给出，var-usage/var-audit 核验 artifact。",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "rv_variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "value",
+        "frozen",
+        "source",
+        "used_by"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "kind": {
+          "enum": [
+            "date",
+            "time",
+            "random",
+            "machine",
+            "env"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_+\\-./: ]+$"
+        },
+        "frozen": {
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "system",
+            "seed",
+            "config",
+            "env"
+          ]
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "draw": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "env": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+        },
+        "used_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rv_usage"
+          }
+        }
+      }
+    },
+    "runtime_variables_manifest": {
+      "description": "V6-44 可变项声明（确定性开关）：每次运行/装配显式列出用到/声明的可变项（date/time/random/machine/env）的 name/kind/value/timezone/frozen/source/seed/draw/env/used_by。variables_digest=sha256(canonical(variables[]))；id=rv_<variables_digest[:16]>；captured_at/revision 不进摘要（同变量值+同设置→同摘要）。date 值 RFC3339 full-date（YYYY-MM-DD），time 值 RFC3339 date-time（含 offset）；random 值为由 seed+draw 确定的 16 位小写十六进制；machine 值 m_<16hex>（主机名哈希）；env 值来自显式声明的环境变量名。值/时间 canonical（含时区）与 used_by 至少一个定位符由 core 完整性校验（NF-VAR-002/004）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "captured_at",
+        "variables",
+        "variables_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-runtime-variables/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^rv_[0-9a-f]{16}$"
+        },
+        "captured_at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+          "description": "RFC3339 采集时间（不进 variables_digest）"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "可选：refresh 次数版本（不进 variables_digest）"
+        },
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rv_variable"
+          }
+        },
+        "variables_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "runtime_variables_diff": {
+      "description": "V6-44：两份 nf-runtime-variables/1 的变量级 diff（按 name 对齐；比较 kind/value/timezone/frozen/source/seed/draw/env/used_by）。diff_digest=sha256(canonical(diff 去掉 diff_digest/id))；id=vd_<diff_digest[:16]>；equal 仅当无 added/removed/changed 且 old_digest==new_digest。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "old_id",
+        "new_id",
+        "old_digest",
+        "new_digest",
+        "equal",
+        "variables",
+        "added",
+        "removed",
+        "changed",
+        "summary",
+        "diff_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-runtime-variables-diff/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^vd_[0-9a-f]{16}$"
+        },
+        "old_id": {
+          "type": "string",
+          "pattern": "^rv_[0-9a-f]{16}$"
+        },
+        "new_id": {
+          "type": "string",
+          "pattern": "^rv_[0-9a-f]{16}$"
+        },
+        "old_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "new_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "equal": {
+          "type": "boolean"
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "state",
+              "changed_fields"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "state": {
+                "enum": [
+                  "equal",
+                  "diff"
+                ]
+              },
+              "changed_fields": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "equal",
+            "diff",
+            "state"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "equal": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "diff": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "state": {
+              "enum": [
+                "same",
+                "different"
+              ]
+            }
+          }
+        },
+        "diff_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "runtime_variables_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline",
+        "rebuild",
+        "diff",
+        "comparison",
+        "status",
+        "changed_names",
+        "added",
+        "removed",
+        "reason"
+      ],
+      "properties": {
+        "baseline": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/runtime_variables_manifest"
+            }
+          ]
+        },
+        "rebuild": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/runtime_variables_manifest"
+            }
+          ]
+        },
+        "diff": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/runtime_variables_diff"
+            }
+          ]
+        },
+        "comparison": {
+          "enum": [
+            "same",
+            "different",
+            "unknown"
+          ]
+        },
+        "status": {
+          "enum": [
+            "stable",
+            "variable_drift",
+            "unknown"
+          ]
+        },
+        "changed_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         },
         "reason": {

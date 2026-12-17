@@ -453,12 +453,18 @@ fn attach_environment_analysis(report: &mut Value, req: &Value) -> Result<(), Co
     let root = req.get("root").and_then(Value::as_str).unwrap_or("");
     let run_rel = report.pointer("/run_ref/run_dir").and_then(Value::as_str).unwrap_or("").to_string();
     let mut baseline_fp: Option<Value> = None;
+    let mut baseline_rv: Option<Value> = None;
     if !root.is_empty() && !run_rel.is_empty() && crate::fsutil::validate_rel_path(&run_rel).is_ok() {
         let lp = PathBuf::from(root.replace('\\', "/")).join(&run_rel).join("lock.json");
         if let Some(l) = read_json_file(&lp) {
             if let Some(env) = l.get("environment").filter(|v| v.is_object()) {
                 if crate::environment::fingerprint_integrity_issues(env).is_empty() {
                     baseline_fp = Some(env.clone());
+                }
+            }
+            if let Some(rv) = l.get("runtime_variables").filter(|v| v.is_object()) {
+                if crate::runtime_variables::manifest_integrity_issues(rv).is_empty() {
+                    baseline_rv = Some(rv.clone());
                 }
             }
         }
@@ -479,23 +485,60 @@ fn attach_environment_analysis(report: &mut Value, req: &Value) -> Result<(), Co
     let rebuild_view = crate::environment::view_of(&current);
     let baseline_view = baseline_fp.as_ref().map(crate::environment::view_of);
     let verdict = report.get("verdict").and_then(Value::as_str).unwrap_or("blocked").to_string();
-    let (env, label) = crate::environment::environment_analysis(&verdict, baseline_view.as_ref(), &rebuild_view)?;
+    let (env, _env_label) = crate::environment::environment_analysis(&verdict, baseline_view.as_ref(), &rebuild_view)?;
+    let env_comparison = env.get("comparison").and_then(Value::as_str).unwrap_or("unknown").to_string();
+
+    // V6-44：runtime_variables 分析。baseline=基线 lock.runtime_variables；new = 显式 req.runtime_variables（可为 null）
+    // > <root>/runtime-variables/active.json > baseline（无 active 时沿用 baseline，保持旧 run 稳定）。
+    let new_rv: Option<Value> = if req.as_object().map(|o| o.contains_key("runtime_variables")).unwrap_or(false) {
+        match req.get("runtime_variables") {
+            None | Some(Value::Null) => None,
+            Some(v) if v.is_object() => {
+                if let Some(i) = crate::runtime_variables::manifest_integrity_issues(v).first() {
+                    return Err(err_at("NF-VAR-002", i.get("path").and_then(Value::as_str).unwrap_or("$.runtime_variables"),
+                        format!("rebuild 的 runtime_variables 清单非法/被改：{}", i.get("message").and_then(Value::as_str).unwrap_or(""))));
+                }
+                Some(v.clone())
+            }
+            Some(_) => return Err(err_at("NF-VAR-001", "$.runtime_variables", "runtime_variables 必须是 nf-runtime-variables/1 对象或 null")),
+        }
+    } else if !root.is_empty() {
+        let ap = PathBuf::from(root.replace('\\', "/")).join("runtime-variables").join("active.json");
+        if ap.is_file() {
+            match read_json_file(&ap) {
+                Some(v) => {
+                    if let Some(i) = crate::runtime_variables::manifest_integrity_issues(&v).first() {
+                        return Err(err_at("NF-VAR-002", i.get("path").and_then(Value::as_str).unwrap_or("$"),
+                            format!("rebuild 读取 runtime-variables/active.json 非法/被改：{}", i.get("message").and_then(Value::as_str).unwrap_or(""))));
+                    }
+                    Some(v)
+                }
+                None => return Err(err_at("NF-VAR-012", "$.runtime_variables", "runtime-variables/active.json 不是合法 JSON")),
+            }
+        } else { baseline_rv.clone() }
+    } else { baseline_rv.clone() };
+    let rv_present = baseline_rv.is_some() || new_rv.is_some();
+    let rv_analysis = crate::runtime_variables::variables_analysis(&verdict, baseline_rv.as_ref(), new_rv.as_ref())?;
+    let rv_cmp = if rv_present { rv_analysis.get("comparison").and_then(Value::as_str) } else { None };
+    let label = crate::runtime_variables::classification_with_variables(&verdict, &env_comparison, rv_cmp).to_string();
     if let Some(o) = report.as_object_mut() {
         o.remove("report_digest");
         o.remove("id");
         o.insert("environment".into(), env);
         o.insert("classification".into(), json!(label));
+        if rv_present { o.insert("runtime_variables".into(), rv_analysis); }
     }
     let digest = report_digest_of(report)?;
     report["report_digest"] = json!(digest);
     report["id"] = json!(format!("rb_{}", &digest[..16]));
     if let Some(i) = validate(REPORT_SCHEMA_NAME, report).into_iter().next() {
-        return Err(err("NF-RB-016", format!("nf-rebuild-report/1 附环境分析后自检失败：{}（path={}）", i.message, i.path)));
+        return Err(err("NF-RB-016", format!("nf-rebuild-report/1 附环境/变量分析后自检失败：{}（path={}）", i.message, i.path)));
     }
-    let extra = environment_report_issues(report);
+    let mut extra = environment_report_issues(report);
+    extra.extend(crate::runtime_variables::variables_report_issues(report));
     if let Some(i) = extra.first() {
         let code = i.get("code").and_then(Value::as_str).unwrap_or("NF-RB-019");
-        return Err(err(code, format!("附环境分析后的重建报告不自洽：{}（path={}）", i.get("message").and_then(Value::as_str).unwrap_or(""), i.get("path").and_then(Value::as_str).unwrap_or("$"))));
+        return Err(err(code, format!("附环境/变量分析后的重建报告不自洽：{}（path={}）", i.get("message").and_then(Value::as_str).unwrap_or(""), i.get("path").and_then(Value::as_str).unwrap_or("$"))));
     }
     let _ = timezone_req;
     Ok(())
@@ -1377,6 +1420,7 @@ fn report_integrity_issues(report: &Value) -> Vec<Value> {
         issues.push(issue("NF-RB-019", "$.verdict", format!("verdict={} 与 entries/blockers 不一致（应为 {want_verdict}）", report.get("verdict").and_then(Value::as_str).unwrap_or(""))));
     }
     issues.extend(environment_report_issues(report));
+    issues.extend(crate::runtime_variables::variables_report_issues(report));
     issues
 }
 
@@ -1445,7 +1489,8 @@ fn environment_report_issues(report: &Value) -> Vec<Value> {
             issues.push(issue("NF-RB-019", "$.environment.comparison", format!("comparison={comparison} 与 effective_changed_fields 不一致（应 {want_cmp}）")));
         }
     }
-    let want_class = crate::environment::classify_verdict(verdict, comparison);
+    let rv_cmp = report.pointer("/runtime_variables/comparison").and_then(Value::as_str);
+    let want_class = crate::runtime_variables::classification_with_variables(verdict, comparison, rv_cmp);
     if class != want_class {
         issues.push(issue("NF-RB-019", "$.classification", format!("classification={class} 与 verdict/environment 不一致（应 {want_class}）")));
     }

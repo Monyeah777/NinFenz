@@ -356,6 +356,27 @@ pub fn attach_environment(lock: &Value, environment: &Value) -> Result<Value, Co
     Ok(sealed)
 }
 
+/// V6-44：把已校验的 nf-runtime-variables/1 关联进 nf-run-lock/1（可选 runtime_variables 字段）。
+/// 必须全部 frozen=true（NF-VAR-011）；已有不同 variables_digest → NF-VAR-010，不静默替换。
+pub fn attach_runtime_variables(lock: &Value, runtime_variables: &Value) -> Result<Value, CoreError> {
+    let (digest, _id) = crate::runtime_variables::require_valid_manifest(runtime_variables)?;
+    crate::runtime_variables::require_all_frozen(runtime_variables)?;
+    if let Some(prev) = lock.get("runtime_variables").filter(|v| v.is_object()) {
+        let prev_digest = prev.get("variables_digest").and_then(Value::as_str).unwrap_or("");
+        if prev_digest != digest {
+            return Err(err_fix("NF-VAR-010", format!("run-lock 已有不同 variables_digest：{prev_digest} vs {digest}"), "用同一运行时变量清单重新 run-lock-build；旧锁不静默换运行时变量"));
+        }
+    }
+    let mut doc = lock.clone();
+    if let Some(o) = doc.as_object_mut() { o.remove("lock_digest"); }
+    doc["runtime_variables"] = runtime_variables.clone();
+    let sealed = seal_lock(&doc)?;
+    if let Some(i) = validate(LOCK_SCHEMA_NAME, &sealed).into_iter().next() {
+        return Err(err_fix("NF-VAR-010", format!("带运行时变量清单的运行锁未过 nf-run-lock/1 自检：{}（path={}）", i.message, i.path), "核对 runtime_variables 清单；不要手编"));
+    }
+    Ok(sealed)
+}
+
 // ---------------------------------------------------------------- build
 
 #[derive(Default)]
@@ -840,6 +861,13 @@ pub fn lock_self_issues(lock: &Value) -> (Option<String>, Vec<Value>) {
                 "重新捕获环境指纹并用 run-lock-build 重新生成锁；不要手改 lock.json 的 environment", None, None));
         }
     }
+    if let Some(rv) = lock.get("runtime_variables").filter(|v| v.is_object()) {
+        for i in crate::runtime_variables::manifest_integrity_issues(rv) {
+            issues.push(issue_json("NF-LOCK-001", i.get("path").and_then(Value::as_str).unwrap_or("$.runtime_variables"),
+                format!("lock.runtime_variables 非法/被改（NF-VAR-002）：{}", i.get("message").and_then(Value::as_str).unwrap_or("")),
+                "重新 freeze/refresh 运行时变量并用 run-lock-build 重新生成锁；不要手改 lock.json 的 runtime_variables", None, None));
+        }
+    }
     let norm = match normalize_lock(lock) {
         Ok(n) => n,
         Err(e) => {
@@ -1121,6 +1149,11 @@ pub fn run_lock_build_op(req: &Value) -> OpOutcome {
         None | Some(Value::Null) => {}
         Some(v) if v.is_object() => { lock = attach_environment(&lock, v)?; }
         Some(_) => return Err(err("NF-ENV-001", "run-lock-build 的 environment 必须是 nf-environment-fingerprint/1 对象")),
+    }
+    match req.get("runtime_variables") {
+        None | Some(Value::Null) => {}
+        Some(v) if v.is_object() => { lock = attach_runtime_variables(&lock, v)?; }
+        Some(_) => return Err(err("NF-VAR-001", "run-lock-build 的 runtime_variables 必须是 nf-runtime-variables/1 对象")),
     }
     Ok((0, lock))
 }

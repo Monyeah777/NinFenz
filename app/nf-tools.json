@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 461,
-  "documented_count": 357,
+  "count": 469,
+  "documented_count": 365,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 304,
-    "fs_write": 157,
+    "none": 310,
+    "fs_write": 159,
     "unknown": 0
   },
   "ops": [
@@ -2607,6 +2607,7 @@
         "run_dir",
         "run_id",
         "run_index",
+        "runtime_variables",
         "temp_dir",
         "timezone"
       ],
@@ -7071,6 +7072,7 @@
         "run_dir",
         "run_id",
         "run_index",
+        "runtime_variables",
         "temp_dir",
         "timezone"
       ],
@@ -8093,6 +8095,7 @@
         "order",
         "plan",
         "recipe",
+        "runtime_variables",
         "used"
       ],
       "request": "`order?`: object（nf-production-order/1）, `recipe?`: object, `plan?`: object, `catalog?`: object, `used?`: array, `at?`: str, `input_lock?`: object, `datasets?`: array, `environment?`: object",
@@ -8863,6 +8866,162 @@
       ]
     },
     {
+      "name": "var-audit",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "lock",
+        "manifest",
+        "path",
+        "root",
+        "run_dir"
+      ],
+      "request": "同 var-usage（manifest 来源 + `root?` + `run_dir?`）",
+      "result": "`nf-variable-audit/1`（schema,id,variables_digest,run_dir,artifacts[{artifact,exists,bytes}],matches[{variable,artifact,occurrences,declared}],issues[{code:NF-VAR-020",
+      "exit": "021",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-diff",
+      "documented": true,
+      "request_fields": [
+        "new",
+        "old"
+      ],
+      "request": "`old`: object, `new`: object",
+      "result": "`nf-runtime-variables-diff/1`（schema,id(vd_+16hex),old_id,new_id,old_digest,new_digest,equal,variables[{name,state:equal",
+      "exit": "diff,changed_fields[]}],added[],removed[],changed[],summary{total,equal,diff,state:same",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-freeze",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "variables"
+      ],
+      "request": "`root`, `variables?`: array, `at?`, `confirm`: bool, `reason`: str, `by?`",
+      "result": "`nf-runtime-variables-operation/1`（schema,action:freeze",
+      "exit": "refresh,ok=true,already,changed,id,variables_digest,captured_at,revision,previous_id,previous_digest,active_path,snapshot_path,declaration_path,at,by,reason,confirm=true,manifest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-runtime-variables-list/1`（root,active_id,active_digest,active_valid,count,snapshots[{id,variables_digest,captured_at,revision,variable_count,names[],frozen_all,valid,issues_count,path}],runs_count,runs[{run_id,run_dir,order_id,has_runtime_variables,variables_id,variables_digest,names[],valid}],invalid[{path,code,message}]）",
+      "exit": "只读；扫 `<root>/runtime-variables/*.json` 快照 + active.json + runs/*/*/lock.json.runtime_variables；坏/被改/非法文件名不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-refresh",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "variables"
+      ],
+      "request": "`root`, `variables?`: array, `at?`, `confirm`: bool, `reason`: str, `by?`",
+      "result": "同 `nf-runtime-variables-operation/1`（action=refresh）",
+      "exit": "写 op（fs_write + edit + consent）：显式重算当前值——date/time 按新 at（缺省系统时钟）、random draw+1（seed 确定，不自动随机）、env/machine 重采；仅当值真的变化→新 rv id/新 variables_digest/新快照并切 active（旧快照保留）；同值→changed=false 不伪造；缺 confirm/reason→NF-VAR-005/006",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-resolve",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "root",
+        "variables"
+      ],
+      "request": "`variables?`: array, `root?`, `at?`",
+      "result": "`nf-runtime-variables/1`（schema,id(rv_+16hex),captured_at,revision,variables[{name,kind:date",
+      "exit": "time",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "lock",
+        "manifest",
+        "path",
+        "root",
+        "run_dir"
+      ],
+      "request": "`manifest?`, `lock?`, `root?`+`id?`, `path?`, `run_dir?`",
+      "result": "同 `nf-runtime-variables/1`（复算后返回）",
+      "exit": "只读；manifest 对象 / lock 对象 / root+id（rv_… 或 active）/ path / root+run_dir 的 lock.json.runtime_variables；schema+variables_digest/id+值 canonical+used_by 定位符复算不符→NF-VAR-002；不存在→NF-VAR-003；bad JSON→NF-VAR-012",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "var-usage",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "lock",
+        "manifest",
+        "path",
+        "root",
+        "run_dir"
+      ],
+      "request": "`manifest?`/`lock?`/`root`+`id?`/`path?`/`run_dir?`, `root?`, `run_dir?`",
+      "result": "`nf-variable-usage/1`（schema,id,variables_digest,artifact_checked,variables[{name,kind,value,frozen,source,used_by[{slot,path,artifact,anchor,resolved,reason}]}],locations[{variable,value,slot,path,artifact,anchor,resolved,reason,artifact_path}],summary{variables,locations,resolved,unresolved,unverified,locations_without_artifact}）",
+      "exit": "只读；展平每变量的 used_by（哪里用了「今天」：slot/path/artifact/anchor）；给 run 目录（目标或 --run）时核验 artifact 是否存在→resolved=true/false（reason=artifact_not_found/unsafe_artifact_path），否则 resolved=null 未核验；不写 root",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "variant-build",
       "documented": true,
       "request_fields": [
@@ -8933,7 +9092,7 @@
       ]
     }
   ],
-  "registry_digest": "765412befd1a3c545c9525119d24b0d8318c539088e17f3bbb1f76d3fb5b4836",
+  "registry_digest": "9f5d4e892f86dc6ab592118260d628007ca1f39450d282cbcf4dd3f988e8acb9",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "89ef6f2b8467645b95c97af54ef60d18ce613b6ae7992c56a484704b920005d1"
+  "digest": "a7f3ea78e08e45061ae9d2c7fe2a480f64001fdc82a43bb5887b3aa933829a8c"
 }

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-runtime-variables-list.schema.json",
+  "title": "NF 运行时变量快照与运行清单（nf-runtime-variables-list/1）",
+  "description": "V6-44：列 <root>/runtime-variables/<rv_id>.json 快照 + active.json 摘要 + runs/*/*/lock.json.runtime_variables；坏文件/被改不静默跳过。只读。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "active_id",
+    "active_digest",
+    "active_valid",
+    "count",
+    "snapshots",
+    "runs_count",
+    "runs",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-runtime-variables-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "active_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active_valid": {
+      "type": "boolean"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "snapshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "variables_digest",
+          "captured_at",
+          "revision",
+          "variable_count",
+          "names",
+          "frozen_all",
+          "valid",
+          "issues_count",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "variables_digest": {
+            "type": "string"
+          },
+          "captured_at": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "variable_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "frozen_all": {
+            "type": "boolean"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "runs_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "run_dir",
+          "order_id",
+          "has_runtime_variables",
+          "variables_id",
+          "variables_digest",
+          "names",
+          "valid"
+        ],
+        "properties": {
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "run_dir": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "has_runtime_variables": {
+            "type": "boolean"
+          },
+          "variables_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "variables_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

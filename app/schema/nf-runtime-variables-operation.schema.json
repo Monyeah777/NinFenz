@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-runtime-variables-operation.schema.json",
+  "title": "NF 运行时变量冻结/刷新回执（nf-runtime-variables-operation/1）",
+  "description": "V6-44：var-freeze/var-refresh 写 op 回执：action=freeze|refresh；显式 confirm=true + 非空 reason；已有冻结值同配置 freeze 幂等 already=true；refresh 显式重算（random draw+1）→ 新值/新 digest 才 changed=true；不自动随机。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "id",
+    "variables_digest",
+    "captured_at",
+    "revision",
+    "previous_id",
+    "previous_digest",
+    "active_path",
+    "snapshot_path",
+    "declaration_path",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "manifest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-runtime-variables-operation/1"
+    },
+    "action": {
+      "enum": [
+        "freeze",
+        "refresh"
+      ]
+    },
+    "ok": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rv_[0-9a-f]{16}$"
+    },
+    "variables_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "previous_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snapshot_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "declaration_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    },
+    "manifest": {
+      "type": "object"
+    }
+  }
+}

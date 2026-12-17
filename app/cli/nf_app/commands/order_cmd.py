@@ -930,11 +930,23 @@ def cmd_run(args) -> Outcome:
         env_fp = core.call_ok("environment-capture", {"at": _at(args)})
         if not isinstance(env_fp, dict) or env_fp.get("schema") != "nf-environment-fingerprint/1":
             raise AppError("NF-ENV-002", message="environment-capture 未返回 nf-environment-fingerprint/1", fix="升级/重建 nf-app-core")
+        # V6-44 运行时变量（最小接线）：root 下存在已冻结的 runtime-variables/active.json → 作为本次 run 的可选 runtime_variables
+        # （进 run-lock.runtime_variables → lock_digest；run.json 记 runtime_variables_digest/id）。无 active → 旧语义不变。
+        rv_manifest = None
+        rv_active_path = root / "runtime-variables" / "active.json"
+        if rv_active_path.is_file():
+            rv_manifest = core.call_ok("var-show", {"path": str(rv_active_path)})
+            if not isinstance(rv_manifest, dict) or rv_manifest.get("schema") != "nf-runtime-variables/1":
+                raise AppError("NF-VAR-002", message="var-show 未返回 nf-runtime-variables/1", fix="升级/重建 nf-app-core")
+            if any(not bool(v.get("frozen")) for v in (rv_manifest.get("variables") or [])):
+                raise AppError("NF-VAR-011", message="runtime-variables/active.json 含未冻结变量，拒绝作为确定性 run 的变量清单",
+                               fix="先 nf var freeze --root D --confirm --reason <原因> 冻结当前值", path="$.variables")
         lock_doc = lock_cmd.build_lock_for_run(
             root, doc, check, plan, _at(args),
             used_extra=(["assemble"] if spec_doc is not None else []),
             input_lock=input_lock_doc,
             environment=env_fp,
+            runtime_variables=rv_manifest,
         )
         run_dir = _next_run_dir(root, args.order_id, rev)
         # V6-39 重建源快照（最小接线）：把 run 前 order、--spec/--inputs 原样存进 run 目录，

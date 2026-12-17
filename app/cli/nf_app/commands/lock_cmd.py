@@ -185,7 +185,7 @@ def _pre_run_order(order: dict) -> dict | None:
     return pre
 
 
-def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, used_extra: list[str] | None = None, input_lock: dict | None = None, environment: dict | None = None) -> dict:
+def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, used_extra: list[str] | None = None, input_lock: dict | None = None, environment: dict | None = None, runtime_variables: dict | None = None) -> dict:
     """order run 的锁准备：已有针对当前 order 摘要的显式换锁 head → 原样使用并校验；否则从当前声明构建新锁。
     缺旧件/同版本异内容/篡改 fail-closed（在写任何 run 文件之前；不自动换锁、不 fallback latest）。"""
     order_id = str(doc.get("id"))
@@ -210,6 +210,13 @@ def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, 
                            message="显式换锁 head 的运行锁与当前输入指纹锁不一致（缺 input_lock_digest 或 digest 不同）",
                            fix="用同一 input_lock 经 run-lock-build 重新生成目标锁后显式换锁；旧锁不静默换输入指纹",
                            path="$.input_lock_digest")
+        if runtime_variables is not None:
+            hr = lock.get("runtime_variables") if isinstance(lock.get("runtime_variables"), dict) else None
+            if hr is None or hr.get("variables_digest") != runtime_variables.get("variables_digest"):
+                raise AppError("NF-VAR-010",
+                               message="显式换锁 head 的运行锁与当前冻结的运行时变量清单不一致（缺 runtime_variables 或 variables_digest 不同）",
+                               fix="用同一运行时变量清单经 run-lock-build 重新生成目标锁后显式换锁；旧锁不静默换运行时变量",
+                               path="$.runtime_variables")
         return lock
     recipe = _recipe_for(root, doc)
     used = ["run-lock-build", "assemble-run"] + list(used_extra or [])
@@ -222,6 +229,8 @@ def build_lock_for_run(root: Path, doc: dict, check: dict, plan: dict, at: str, 
         req["input_lock"] = input_lock
     if environment is not None:
         req["environment"] = environment  # V6-41：环境指纹（进 lock.environment → lock_digest）
+    if runtime_variables is not None:
+        req["runtime_variables"] = runtime_variables  # V6-44：已冻结运行时变量清单（进 lock.runtime_variables → lock_digest）
     lock = _call("run-lock-build", req)
     if not isinstance(lock, dict):
         raise AppError("NF-LOCK-001", message="run-lock-build 未返回对象锁", fix="升级/重建 nf-app-core")

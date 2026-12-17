@@ -27,6 +27,7 @@ from .commands import (
     rebuild_cmd,
     impact_cmd,
     environment_cmd,
+    var_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -1890,6 +1891,56 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", help="保存原因（非空；空 → NF-RB-022）")
     p.add_argument("--by", default="user")
     p.add_argument("--at", help="ISO8601（report.created_at，不进 report_digest）")
+
+    # ---------------------------------------------------------------- var (V6-44)
+    vp = sub.add_parser("var", help="V6-44 可变项声明（确定性开关）：resolve/show/list/usage/audit/diff/freeze/refresh（nf-runtime-variables/1；date/time/random/machine/env 显式值/时区/seed/frozen/source + used_by 使用位置；freeze/refresh 显式写入需 --confirm --reason；同输入同设置→同 digest；重建 old/new 变量不同→variable_drift）")
+    _add_json_flag(vp)
+    vp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    vps = vp.add_subparsers(dest="var_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(vps, "resolve", "只读：按变量声明解析当前值（--vars 文件或 --root 的 runtime-variables/declaration.json；--at 作为显式时钟）→ nf-runtime-variables/1（variables_digest 可复算；date/time canonical RFC3339；random 由 seed+draw 确定；不隐式随机）", var_cmd.cmd_resolve)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--vars", help="变量声明 JSON（数组或 {variables:[...]}）；缺省读 <root>/runtime-variables/declaration.json")
+    p.add_argument("--at", help="RFC3339 时钟（显式，用于 date/time 解析；缺省系统时钟 UTC）")
+
+    p = leaf(vps, "show", "只读：显示运行时变量清单（rv_id / active / 清单 JSON / run 目录 / lock.json / - / --run）并复算 variables_digest/id；被改→NF-VAR-002；逐变量显示值、frozen、timezone/seed 与 used_by（哪里用了「今天」）", var_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rv_id|active|manifest.json|run_dir|-")
+    p.add_argument("--run", help="读该 run 目录 lock.json.runtime_variables")
+
+    p = leaf(vps, "list", "只读：列 <root>/runtime-variables/ 快照 + active 摘要 + runs/*/*/lock.json.runtime_variables；坏文件/被改不静默跳过", var_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(vps, "usage", "只读：每个变量用于哪些 slot/path/artifact/anchor；给 --run 或 run 目录目标时核验 artifact 是否存在（resolved=true/false）；用户可见「哪里用了今天」", var_cmd.cmd_usage)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rv_id|active|manifest.json|run_dir|-")
+    p.add_argument("--run", help="用该 run 目录核验 used_by.artifact 是否存在")
+
+    p = leaf(vps, "audit", "只读：读 run 内容产物（result.md/result.meta.json/result.html/provenance.json + used_by artifact），按变量值实际出现位置对照 used_by：未声明→NF-VAR-020；声明 artifact 缺失→NF-VAR-021；声明了但未出现→NF-VAR-022；verdict=pass|warn|not_checked", var_cmd.cmd_audit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rv_id|active|manifest.json|run_dir|-")
+    p.add_argument("--run", help="要审计的 run 目录（缺省为目录目标；都没有→not_checked）")
+
+    p = leaf(vps, "diff", "只读：两份清单变量级 diff（old/new）：equal/changed fields/added/removed + diff_digest；同变量→equal=true", var_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("old", metavar="rv_id|old.json|run_dir")
+    p.add_argument("new", metavar="rv_id|new.json|run_dir")
+
+    p = leaf(vps, "freeze", "写 op：冻结当前值为 active（需 --confirm --reason；fs_write+edit+consent）：同配置重复 freeze 幂等同值同 digest；写 <root>/runtime-variables/{active,declaration,<rv_id>}.json；之后 order run 自动把冻结清单挂进 run-lock/run.json", var_cmd.cmd_freeze)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--vars", help="变量声明 JSON（缺省读 <root>/runtime-variables/declaration.json）")
+    p.add_argument("--at", help="RFC3339 显式时钟（captured_at 与 date/time 值；不进 digest）")
+    p.add_argument("--confirm", action="store_true", help="显式确认冻结（缺省 NF-VAR-005 exit 3 零写）")
+    p.add_argument("--reason", help="冻结原因（非空；空 → NF-VAR-006）")
+    p.add_argument("--by", default="user")
+
+    p = leaf(vps, "refresh", "写 op：显式刷新（需 --confirm --reason）：date/time 按 --at 重算、random draw+1（seed 确定，非自动随机）、env/machine 重采；值变化→新 rv id/新 variables_digest 快照并切 active；值相同→changed=false 不伪造；旧快照保留", var_cmd.cmd_refresh)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--vars", help="变量声明 JSON（缺省读 <root>/runtime-variables/declaration.json）")
+    p.add_argument("--at", help="RFC3339 显式时钟（如次日 2026-12-19T09:00:00+08:00）")
+    p.add_argument("--confirm", action="store_true", help="显式确认刷新（缺省 NF-VAR-005 exit 3 零写）")
+    p.add_argument("--reason", help="刷新原因（非空；空 → NF-VAR-006）")
+    p.add_argument("--by", default="user")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

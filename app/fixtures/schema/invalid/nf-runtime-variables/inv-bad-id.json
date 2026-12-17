@@ -1,0 +1,43 @@
+{
+  "captured_at": "2026-12-18T00:30:00+08:00",
+  "id": "rv_NOTVALID",
+  "revision": 1,
+  "schema": "nf-runtime-variables/1",
+  "variables": [
+    {
+      "frozen": true,
+      "kind": "date",
+      "name": "today",
+      "source": "system",
+      "timezone": "Asia/Shanghai",
+      "used_by": [
+        {
+          "artifact": "result.md",
+          "path": "sections[0].slots[0]",
+          "slot": "SLT-01"
+        }
+      ],
+      "value": "2026-12-18"
+    },
+    {
+      "frozen": true,
+      "kind": "time",
+      "name": "stamp",
+      "source": "system",
+      "timezone": "UTC",
+      "used_by": [],
+      "value": "2026-12-17T16:30:00Z"
+    },
+    {
+      "draw": 0,
+      "frozen": true,
+      "kind": "random",
+      "name": "sample_id",
+      "seed": "v6-44-fixture-seed",
+      "source": "seed",
+      "used_by": [],
+      "value": "74195f8960ea35f6"
+    }
+  ],
+  "variables_digest": "c42c50028af2f50997c5b748de0a81bfb803958429f68f4dc8ac8599226d5b2f"
+}

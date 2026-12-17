@@ -153,6 +153,8 @@
     "impact-report-save": "edit",
     "impact-apply": "edit",
     "environment-save": "edit",
+    "var-freeze": "edit",
+    "var-refresh": "edit",
     "regression-suite-save": "edit",
     "regression-report-save": "edit",
     "diff-save": "edit",

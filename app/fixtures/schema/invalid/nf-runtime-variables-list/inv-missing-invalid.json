@@ -1,0 +1,59 @@
+{
+  "active_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc",
+  "active_id": "rv_a9b095167400b358",
+  "active_valid": true,
+  "count": 2,
+  "root": "app/fixtures/runtime-variables/root",
+  "runs": [
+    {
+      "has_runtime_variables": true,
+      "names": [
+        "today",
+        "stamp",
+        "sample_id"
+      ],
+      "order_id": "po_rv-demo",
+      "run_dir": "runs/po_rv-demo/r1",
+      "run_id": "rvdemo0000000001",
+      "valid": true,
+      "variables_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc",
+      "variables_id": "rv_a9b095167400b358"
+    }
+  ],
+  "runs_count": 1,
+  "schema": "nf-runtime-variables-list/1",
+  "snapshots": [
+    {
+      "captured_at": "2026-12-19T09:00:00+08:00",
+      "frozen_all": true,
+      "id": "rv_a9b095167400b358",
+      "issues_count": 0,
+      "names": [
+        "today",
+        "stamp",
+        "sample_id"
+      ],
+      "path": "runtime-variables/rv_a9b095167400b358.json",
+      "revision": 2,
+      "valid": true,
+      "variable_count": 3,
+      "variables_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc"
+    },
+    {
+      "captured_at": "2026-12-18T00:30:00+08:00",
+      "frozen_all": true,
+      "id": "rv_c42c50028af2f509",
+      "issues_count": 0,
+      "names": [
+        "today",
+        "stamp",
+        "sample_id"
+      ],
+      "path": "runtime-variables/rv_c42c50028af2f509.json",
+      "revision": 1,
+      "valid": true,
+      "variable_count": 3,
+      "variables_digest": "c42c50028af2f50997c5b748de0a81bfb803958429f68f4dc8ac8599226d5b2f"
+    }
+  ]
+}

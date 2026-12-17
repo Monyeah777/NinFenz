@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-variable-usage.schema.json",
+  "title": "NF 运行时变量使用位置（nf-variable-usage/1）",
+  "description": "V6-44：每个变量用于哪些 slot/path/artifact/anchor；locations 展平可定位；给 root+run_dir 时核验 artifact 是否存在（resolved=true/false），否则 resolved=null（未核验）。只读：不写数据根。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "variables_digest",
+    "artifact_checked",
+    "variables",
+    "locations",
+    "summary"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-variable-usage/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rv_[0-9a-f]{16}$"
+    },
+    "variables_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifact_checked": {
+      "type": "boolean"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "value",
+          "frozen",
+          "source",
+          "used_by"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "date",
+              "time",
+              "random",
+              "machine",
+              "env"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frozen": {
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "system",
+              "seed",
+              "config",
+              "env"
+            ]
+          },
+          "used_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "resolved"
+              ],
+              "properties": {
+                "slot": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "artifact": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "anchor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "resolved": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variable",
+          "value",
+          "resolved"
+        ],
+        "properties": {
+          "variable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slot": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artifact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "anchor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resolved": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artifact_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variables",
+        "locations",
+        "resolved",
+        "unresolved",
+        "unverified",
+        "locations_without_artifact"
+      ],
+      "properties": {
+        "variables": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unverified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locations_without_artifact": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

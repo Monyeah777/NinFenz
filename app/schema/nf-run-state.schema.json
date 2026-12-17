@@ -123,6 +123,16 @@
       "type": "string",
       "pattern": "^fp_[0-9a-f]{16}$",
       "description": "V6-38 可选：本 run 的输入指纹锁 id。"
+    },
+    "runtime_variables_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "V6-44 可选：本 run 的 nf-runtime-variables/1 variables_digest（lock.json.runtime_variables 必须存在且复算一致）；旧 run 无此字段不冒充。"
+    },
+    "runtime_variables_id": {
+      "type": "string",
+      "pattern": "^rv_[0-9a-f]{16}$",
+      "description": "V6-44 可选：本 run 的运行时变量清单 id（rv_<16hex>）。"
     }
   },
   "$defs": {

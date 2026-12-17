@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-runtime-variables.schema.json",
+  "title": "NF 运行时变量清单（nf-runtime-variables/1）",
+  "description": "V6-44 可变项声明（确定性开关）：每次运行/装配显式列出用到/声明的可变项（date/time/random/machine/env）的 name/kind/value/timezone/frozen/source/seed/draw/env/used_by。variables_digest=sha256(canonical(variables[]))；id=rv_<variables_digest[:16]>；captured_at/revision 不进摘要（同变量值+同设置→同摘要）。date 值 RFC3339 full-date（YYYY-MM-DD），time 值 RFC3339 date-time（含 offset）；random 值为由 seed+draw 确定的 16 位小写十六进制；machine 值 m_<16hex>（主机名哈希）；env 值来自显式声明的环境变量名。值/时间 canonical（含时区）与 used_by 至少一个定位符由 core 完整性校验（NF-VAR-002/004）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "captured_at",
+    "variables",
+    "variables_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-runtime-variables/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rv_[0-9a-f]{16}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "RFC3339 采集时间（不进 variables_digest）"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "可选：refresh 次数版本（不进 variables_digest）"
+    },
+    "variables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/variable"
+      }
+    },
+    "variables_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "value",
+        "frozen",
+        "source",
+        "used_by"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "kind": {
+          "enum": [
+            "date",
+            "time",
+            "random",
+            "machine",
+            "env"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_+\\-./: ]+$"
+        },
+        "frozen": {
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "system",
+            "seed",
+            "config",
+            "env"
+          ]
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "draw": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "env": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
+        },
+        "used_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/usage"
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "V6-44：变量使用位置（至少给 slot/path/artifact 之一；anchor 可定位段/块）。由声明给出，var-usage/var-audit 核验 artifact。",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "artifact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "anchor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

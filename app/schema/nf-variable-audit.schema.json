@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-variable-audit.schema.json",
+  "title": "NF 运行时变量使用审计（nf-variable-audit/1）",
+  "description": "V6-44：读取 run 目录的主内容产物（result.md / result.html；另加 used_by 声明的 artifact），按变量 value 查找出现位置：出现但无 used_by 指向该 artifact → unreported_usage（NF-VAR-020）；used_by 指向的 artifact 不存在 → unresolved_usage（NF-VAR-021）；used_by 声明用在该 artifact 但未找到 value → declared_not_found（NF-VAR-022）。只读；verdict=pass|warn|not_checked。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "variables_digest",
+    "run_dir",
+    "artifacts",
+    "matches",
+    "issues",
+    "summary",
+    "verdict"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-variable-audit/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rv_[0-9a-f]{16}$"
+    },
+    "variables_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "run_dir": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact",
+          "exists",
+          "bytes"
+        ],
+        "properties": {
+          "artifact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variable",
+          "artifact",
+          "occurrences",
+          "declared"
+        ],
+        "properties": {
+          "variable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "occurrences": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "declared": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "variable",
+          "artifact",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "NF-VAR-020",
+              "NF-VAR-021",
+              "NF-VAR-022"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "warn",
+              "error"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variables",
+        "artifacts",
+        "occurrences",
+        "reported",
+        "unreported",
+        "unresolved",
+        "declared_missing"
+      ],
+      "properties": {
+        "variables": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reported": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unreported": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "declared_missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "warn",
+        "not_checked"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"variables":[{"kind":"date","name":"today","timezone":"Asia/Shanghai","used_by":[{"artifact":"result.md","path":"sections[0].slots[0]","slot":"SLT-01"}]},{"kind":"time","name":"stamp","timezone":"UTC","used_by":[]},{"kind":"random","name":"sample_id","seed":"v6-44-fixture-seed","used_by":[]}]}

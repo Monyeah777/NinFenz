@@ -34158,6 +34158,180 @@
           "side": "to"
         }
       }
+    ],
+    "var-freeze": [
+      {
+        "name": "var-freeze-real",
+        "input": {
+          "root": "app/fixtures/runtime-variables/root",
+          "variables": [
+            {
+              "name": "today",
+              "kind": "date",
+              "timezone": "Asia/Shanghai",
+              "used_by": [
+                {
+                  "slot": "SLT-01",
+                  "path": "sections[0].slots[0]",
+                  "artifact": "result.md"
+                }
+              ]
+            },
+            {
+              "name": "stamp",
+              "kind": "time",
+              "timezone": "UTC"
+            },
+            {
+              "name": "sample_id",
+              "kind": "random",
+              "seed": "v6-44-fixture-seed"
+            }
+          ],
+          "at": "2026-12-18T00:30:00+08:00",
+          "confirm": true,
+          "reason": "V6-44 fixture: freeze today/stamp/sample_id",
+          "by": "v6-44-golden"
+        },
+        "output": {
+          "action": "freeze",
+          "active_path": "runtime-variables/active.json",
+          "already": false,
+          "at": "2026-12-18T00:30:00+08:00",
+          "by": "v6-44-golden",
+          "captured_at": "2026-12-18T00:30:00+08:00",
+          "changed": true,
+          "confirm": true,
+          "declaration_path": "runtime-variables/declaration.json",
+          "id": "rv_c42c50028af2f509",
+          "manifest": {
+            "captured_at": "2026-12-18T00:30:00+08:00",
+            "id": "rv_c42c50028af2f509",
+            "revision": 1,
+            "schema": "nf-runtime-variables/1",
+            "variables": [
+              {
+                "frozen": true,
+                "kind": "date",
+                "name": "today",
+                "source": "system",
+                "timezone": "Asia/Shanghai",
+                "used_by": [
+                  {
+                    "artifact": "result.md",
+                    "path": "sections[0].slots[0]",
+                    "slot": "SLT-01"
+                  }
+                ],
+                "value": "2026-12-18"
+              },
+              {
+                "frozen": true,
+                "kind": "time",
+                "name": "stamp",
+                "source": "system",
+                "timezone": "UTC",
+                "used_by": [],
+                "value": "2026-12-17T16:30:00Z"
+              },
+              {
+                "draw": 0,
+                "frozen": true,
+                "kind": "random",
+                "name": "sample_id",
+                "seed": "v6-44-fixture-seed",
+                "source": "seed",
+                "used_by": [],
+                "value": "74195f8960ea35f6"
+              }
+            ],
+            "variables_digest": "c42c50028af2f50997c5b748de0a81bfb803958429f68f4dc8ac8599226d5b2f"
+          },
+          "ok": true,
+          "previous_digest": null,
+          "previous_id": null,
+          "reason": "V6-44 fixture: freeze today/stamp/sample_id",
+          "revision": 1,
+          "schema": "nf-runtime-variables-operation/1",
+          "snapshot_path": "runtime-variables/rv_c42c50028af2f509.json",
+          "variables_digest": "c42c50028af2f50997c5b748de0a81bfb803958429f68f4dc8ac8599226d5b2f"
+        }
+      }
+    ],
+    "var-refresh": [
+      {
+        "name": "var-refresh-real",
+        "input": {
+          "root": "app/fixtures/runtime-variables/root",
+          "at": "2026-12-19T09:00:00+08:00",
+          "confirm": true,
+          "reason": "V6-44 fixture: refresh next day",
+          "by": "v6-44-golden"
+        },
+        "output": {
+          "action": "refresh",
+          "active_path": "runtime-variables/active.json",
+          "already": false,
+          "at": "2026-12-19T09:00:00+08:00",
+          "by": "v6-44-golden",
+          "captured_at": "2026-12-19T09:00:00+08:00",
+          "changed": true,
+          "confirm": true,
+          "declaration_path": "runtime-variables/declaration.json",
+          "id": "rv_a9b095167400b358",
+          "manifest": {
+            "captured_at": "2026-12-19T09:00:00+08:00",
+            "id": "rv_a9b095167400b358",
+            "revision": 2,
+            "schema": "nf-runtime-variables/1",
+            "variables": [
+              {
+                "frozen": true,
+                "kind": "date",
+                "name": "today",
+                "source": "system",
+                "timezone": "Asia/Shanghai",
+                "used_by": [
+                  {
+                    "artifact": "result.md",
+                    "path": "sections[0].slots[0]",
+                    "slot": "SLT-01"
+                  }
+                ],
+                "value": "2026-12-19"
+              },
+              {
+                "frozen": true,
+                "kind": "time",
+                "name": "stamp",
+                "source": "system",
+                "timezone": "UTC",
+                "used_by": [],
+                "value": "2026-12-19T01:00:00Z"
+              },
+              {
+                "draw": 1,
+                "frozen": true,
+                "kind": "random",
+                "name": "sample_id",
+                "seed": "v6-44-fixture-seed",
+                "source": "seed",
+                "used_by": [],
+                "value": "8ebd385c58ed4900"
+              }
+            ],
+            "variables_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc"
+          },
+          "ok": true,
+          "previous_digest": "c42c50028af2f50997c5b748de0a81bfb803958429f68f4dc8ac8599226d5b2f",
+          "previous_id": "rv_c42c50028af2f509",
+          "reason": "V6-44 fixture: refresh next day",
+          "revision": 2,
+          "schema": "nf-runtime-variables-operation/1",
+          "snapshot_path": "runtime-variables/rv_a9b095167400b358.json",
+          "variables_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

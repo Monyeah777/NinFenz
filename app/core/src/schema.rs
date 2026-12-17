@@ -230,6 +230,12 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-environment-diff",
     "nf-environment-list",
     "nf-environment-save",
+    "nf-runtime-variables",
+    "nf-runtime-variables-diff",
+    "nf-variable-usage",
+    "nf-variable-audit",
+    "nf-runtime-variables-list",
+    "nf-runtime-variables-operation",
     "nf-regression-suite",
     "nf-regression-report",
     "nf-regression-suite-validate",
@@ -483,6 +489,12 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-environment-diff" => "../../schema/nf-environment-diff.schema.json",
             "nf-environment-list" => "../../schema/nf-environment-list.schema.json",
             "nf-environment-save" => "../../schema/nf-environment-save.schema.json",
+            "nf-runtime-variables" => "../../schema/nf-runtime-variables.schema.json",
+            "nf-runtime-variables-diff" => "../../schema/nf-runtime-variables-diff.schema.json",
+            "nf-variable-usage" => "../../schema/nf-variable-usage.schema.json",
+            "nf-variable-audit" => "../../schema/nf-variable-audit.schema.json",
+            "nf-runtime-variables-list" => "../../schema/nf-runtime-variables-list.schema.json",
+            "nf-runtime-variables-operation" => "../../schema/nf-runtime-variables-operation.schema.json",
             "nf-regression-suite" => "../../schema/nf-regression-suite.schema.json",
             "nf-regression-report" => "../../schema/nf-regression-report.schema.json",
             "nf-regression-suite-validate" => "../../schema/nf-regression-suite-validate.schema.json",
@@ -1389,6 +1401,30 @@ macro_rules! lazy_schema {
         "nf-environment-save" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-environment-save.schema.json")).expect(concat!("schema ", "nf-environment-save", " 非法 JSON"))))
+        },
+        "nf-runtime-variables" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-runtime-variables.schema.json")).expect(concat!("schema ", "nf-runtime-variables", " 非法 JSON"))))
+        },
+        "nf-runtime-variables-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-runtime-variables-diff.schema.json")).expect(concat!("schema ", "nf-runtime-variables-diff", " 非法 JSON"))))
+        },
+        "nf-variable-usage" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-variable-usage.schema.json")).expect(concat!("schema ", "nf-variable-usage", " 非法 JSON"))))
+        },
+        "nf-variable-audit" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-variable-audit.schema.json")).expect(concat!("schema ", "nf-variable-audit", " 非法 JSON"))))
+        },
+        "nf-runtime-variables-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-runtime-variables-list.schema.json")).expect(concat!("schema ", "nf-runtime-variables-list", " 非法 JSON"))))
+        },
+        "nf-runtime-variables-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-runtime-variables-operation.schema.json")).expect(concat!("schema ", "nf-runtime-variables-operation", " 非法 JSON"))))
         },
         "nf-regression-suite" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
