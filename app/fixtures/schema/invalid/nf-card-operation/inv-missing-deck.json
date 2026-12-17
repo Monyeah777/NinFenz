@@ -1,0 +1,222 @@
+{
+  "action": "tweak",
+  "added": [],
+  "already": false,
+  "at": "2026-12-17T15:00:00+08:00",
+  "by": "tester",
+  "changed": [
+    {
+      "after": {
+        "base_digest": "a1549305ebacc70424648cb00f9bd0da715994357eca79465ef69def38083113",
+        "body": "关键发现：**返工率从 8% 降到 2%。**",
+        "id": "card_pt_f6a2693160cde74e",
+        "ordinal": 2,
+        "rationale": {
+          "basis": "point.statement",
+          "path": "point-units/pt_f6a2693160cde74e/v1.json",
+          "rule": "one_point_one_card",
+          "rule_id": "one_point_cards",
+          "why": "point pt_f6a2693160cde74e 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_1（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+        },
+        "render_digest": "14b8229f1d581625fe8c2b8306cdfb20288f96768c9fd400f88c759a04e55081",
+        "role": "point",
+        "source_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+        "source_refs": [
+          {
+            "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+            "kind": "point_unit",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "point_id": "pt_f6a2693160cde74e",
+            "ref": "pt_f6a2693160cde74e",
+            "source_id": "src_1",
+            "title": "质量提升",
+            "version": 1
+          }
+        ],
+        "title": "质量提升",
+        "tweak": {
+          "emphasis": "strong",
+          "prefix": "关键发现："
+        },
+        "tweak_digest": "fab4eb8f89bba82c97f931bfeae26a10fddd03119eb2fdab62ecc25bd8503c93"
+      },
+      "after_digest": "14b8229f1d581625fe8c2b8306cdfb20288f96768c9fd400f88c759a04e55081",
+      "before": {
+        "base_digest": "a1549305ebacc70424648cb00f9bd0da715994357eca79465ef69def38083113",
+        "body": "返工率从 8% 降到 2%。",
+        "id": "card_pt_f6a2693160cde74e",
+        "ordinal": 2,
+        "rationale": {
+          "basis": "point.statement",
+          "path": "point-units/pt_f6a2693160cde74e/v1.json",
+          "rule": "one_point_one_card",
+          "rule_id": "one_point_cards",
+          "why": "point pt_f6a2693160cde74e 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_1（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+        },
+        "render_digest": "b7b4538466d141e0935a1343a1f9e59ebcd56abb466067ad7fb81118b5f9304e",
+        "role": "point",
+        "source_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+        "source_refs": [
+          {
+            "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+            "kind": "point_unit",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "point_id": "pt_f6a2693160cde74e",
+            "ref": "pt_f6a2693160cde74e",
+            "source_id": "src_1",
+            "title": "质量提升",
+            "version": 1
+          }
+        ],
+        "title": "质量提升",
+        "tweak": null,
+        "tweak_digest": null
+      },
+      "before_digest": "b7b4538466d141e0935a1343a1f9e59ebcd56abb466067ad7fb81118b5f9304e",
+      "card_id": "card_pt_f6a2693160cde74e",
+      "path": "cards/card_pt_f6a2693160cde74e",
+      "role": "point",
+      "source_refs": [
+        {
+          "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+          "kind": "point_unit",
+          "path": "point-units/pt_f6a2693160cde74e/v1.json",
+          "point_id": "pt_f6a2693160cde74e",
+          "ref": "pt_f6a2693160cde74e",
+          "source_id": "src_1",
+          "title": "质量提升",
+          "version": 1
+        }
+      ],
+      "tweaked": true
+    }
+  ],
+  "deck_digest": "6612f45eaad5c801cfcdc30da0c49d220681462eb5456ff4e337eb476a06b690",
+  "deck_id": "deck_9d4112c9eb768f41",
+  "diff": {
+    "added": [],
+    "changed": [
+      {
+        "after": {
+          "base_digest": "a1549305ebacc70424648cb00f9bd0da715994357eca79465ef69def38083113",
+          "body": "关键发现：**返工率从 8% 降到 2%。**",
+          "id": "card_pt_f6a2693160cde74e",
+          "ordinal": 2,
+          "rationale": {
+            "basis": "point.statement",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "rule": "one_point_one_card",
+            "rule_id": "one_point_cards",
+            "why": "point pt_f6a2693160cde74e 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_1（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+          },
+          "render_digest": "14b8229f1d581625fe8c2b8306cdfb20288f96768c9fd400f88c759a04e55081",
+          "role": "point",
+          "source_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+          "source_refs": [
+            {
+              "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+              "kind": "point_unit",
+              "path": "point-units/pt_f6a2693160cde74e/v1.json",
+              "point_id": "pt_f6a2693160cde74e",
+              "ref": "pt_f6a2693160cde74e",
+              "source_id": "src_1",
+              "title": "质量提升",
+              "version": 1
+            }
+          ],
+          "title": "质量提升",
+          "tweak": {
+            "emphasis": "strong",
+            "prefix": "关键发现："
+          },
+          "tweak_digest": "fab4eb8f89bba82c97f931bfeae26a10fddd03119eb2fdab62ecc25bd8503c93"
+        },
+        "after_digest": "14b8229f1d581625fe8c2b8306cdfb20288f96768c9fd400f88c759a04e55081",
+        "before": {
+          "base_digest": "a1549305ebacc70424648cb00f9bd0da715994357eca79465ef69def38083113",
+          "body": "返工率从 8% 降到 2%。",
+          "id": "card_pt_f6a2693160cde74e",
+          "ordinal": 2,
+          "rationale": {
+            "basis": "point.statement",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "rule": "one_point_one_card",
+            "rule_id": "one_point_cards",
+            "why": "point pt_f6a2693160cde74e 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_1（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+          },
+          "render_digest": "b7b4538466d141e0935a1343a1f9e59ebcd56abb466067ad7fb81118b5f9304e",
+          "role": "point",
+          "source_digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+          "source_refs": [
+            {
+              "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+              "kind": "point_unit",
+              "path": "point-units/pt_f6a2693160cde74e/v1.json",
+              "point_id": "pt_f6a2693160cde74e",
+              "ref": "pt_f6a2693160cde74e",
+              "source_id": "src_1",
+              "title": "质量提升",
+              "version": 1
+            }
+          ],
+          "title": "质量提升",
+          "tweak": null,
+          "tweak_digest": null
+        },
+        "before_digest": "b7b4538466d141e0935a1343a1f9e59ebcd56abb466067ad7fb81118b5f9304e",
+        "card_id": "card_pt_f6a2693160cde74e",
+        "path": "cards/card_pt_f6a2693160cde74e",
+        "role": "point",
+        "source_refs": [
+          {
+            "digest": "5dd2e306313ff33c32ba6bb9ed6f34659f92056b599e3b4257accda86813b427",
+            "kind": "point_unit",
+            "path": "point-units/pt_f6a2693160cde74e/v1.json",
+            "point_id": "pt_f6a2693160cde74e",
+            "ref": "pt_f6a2693160cde74e",
+            "source_id": "src_1",
+            "title": "质量提升",
+            "version": 1
+          }
+        ]
+      }
+    ],
+    "diff_digest": "b87296c9fd30500d6ff0437b117ac9803d697fc285fb87eaddfaa9b0d60c7771",
+    "from": {
+      "deck_digest": "055d6bd659c38ddb5bccd22b3d52985231fbc4912555b6b82cb41e2dfb2f57e7",
+      "deck_id": "deck_9d4112c9eb768f41"
+    },
+    "removed": [],
+    "schema": "nf-card-diff/1",
+    "summary": {
+      "added": 0,
+      "changed": 1,
+      "removed": 0,
+      "total_from": 5,
+      "total_to": 5,
+      "unchanged": 4
+    },
+    "to": {
+      "deck_digest": "6612f45eaad5c801cfcdc30da0c49d220681462eb5456ff4e337eb476a06b690",
+      "deck_id": "deck_9d4112c9eb768f41"
+    },
+    "unchanged": [
+      "card_cover",
+      "card_pt_ff2afea3fcee516e",
+      "card_pt_d9affaddb311be08",
+      "card_sources"
+    ],
+    "unchanged_count": 4
+  },
+  "history": {
+    "digest": "055d6bd659c38ddb5bccd22b3d52985231fbc4912555b6b82cb41e2dfb2f57e7",
+    "path": "card-deck-history/deck_9d4112c9eb768f41/055d6bd659c38ddb5bccd22b3d52985231fbc4912555b6b82cb41e2dfb2f57e7.json"
+  },
+  "ok": true,
+  "path": "card-decks/deck_9d4112c9eb768f41.json",
+  "previous_deck_digest": "055d6bd659c38ddb5bccd22b3d52985231fbc4912555b6b82cb41e2dfb2f57e7",
+  "removed": [],
+  "schema": "nf-card-operation/1",
+  "unchanged_count": 4,
+  "untouched": 4
+}

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-card-operation.schema.json",
+  "title": "nf-card-operation/1",
+  "description": "V6-31 card-rule-save / card-project / card-reproject / card-tweak / card-reset 写操作结果：changed/added/removed 只列实际变化；previous_deck_digest 指向 card-deck-history 旧快照；deck_digest 为新版本摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "deck_id",
+    "deck_digest",
+    "previous_deck_digest",
+    "changed",
+    "added",
+    "removed",
+    "untouched",
+    "unchanged_count",
+    "deck",
+    "path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-card-operation/1"
+    },
+    "action": {
+      "enum": [
+        "rule-save",
+        "project",
+        "reproject",
+        "tweak",
+        "reset"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "deck_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^deck_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deck_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "previous_deck_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "untouched": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unchanged_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "deck": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "object"
+    },
+    "diff": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string"
+    },
+    "rule_changed": {
+      "type": "boolean"
+    },
+    "rule_id": {
+      "type": "string"
+    },
+    "rule_digest": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "object"
+    }
+  }
+}

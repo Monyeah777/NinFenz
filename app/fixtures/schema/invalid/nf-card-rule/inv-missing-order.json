@@ -1,0 +1,21 @@
+{
+  "schema": "nf-card-rule/1",
+  "id": "one_point_cards",
+  "title": "一卡一点（含封面与来源脚注）",
+  "version": "1.0.0",
+  "target_form": "cards",
+  "cover": {
+    "enabled": true,
+    "from": "source.title"
+  },
+  "body": {
+    "one_point_one_card": true,
+    "source_kind": "point_unit",
+    "max_cards": 30
+  },
+  "source_footnote": {
+    "enabled": true,
+    "position": "end"
+  },
+  "rule_digest": "a0b719e784ae73ee36b2397464313b6aeb648e91ba99190e22926b5c0294fdbb"
+}

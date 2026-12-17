@@ -37,6 +37,7 @@ public static class AppServices
     public static MappingService? Mappings { get; private set; }
     public static DeliveryFormService? DeliveryForms { get; private set; }
     public static ProjectionService? Projections { get; private set; }
+    public static CardService? Cards { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
     public static LengthService? Length { get; private set; }
@@ -133,6 +134,7 @@ public static class AppServices
             var mappings = new MappingService(client, home);
             var deliveryForms = new DeliveryFormService(client, home);
         var projections = new ProjectionService(client, home);
+        var cards = new CardService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
             var length = new LengthService(client, home);
@@ -156,6 +158,7 @@ public static class AppServices
             Mappings = mappings;
             DeliveryForms = deliveryForms;
         Projections = projections;
+        Cards = cards;
             Stale = stale;
             Points = points;
             Length = length;

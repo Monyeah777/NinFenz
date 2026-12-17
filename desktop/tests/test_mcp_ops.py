@@ -1262,3 +1262,110 @@ class TestProjectionGraphMcp(unittest.TestCase):
                 self.assertIsNone(qac['tweak'])
                 self.assertEqual(qac['source_id'], 'src_cost')
                 self.assertEqual(qac['source_digest'], card['source_digest'])
+
+
+class TestCardDeckMcp(unittest.TestCase):
+    """V6-31 长文→图文卡片：card-* 经 MCP 与 core/CLI 同 digest；读免 consent；写需 grant edit + consent + confirm；tweak/reset 保源链。"""
+
+    def test_card_mcp_same_digest_consent_gate_tweak_reproject_diff_reset(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        with tempfile.TemporaryDirectory(prefix='v631-mcp-') as td:
+            tdp = Path(td)
+            import shutil
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'; root.mkdir()
+            (root / 'src.md').write_text('证据摘录。\n', encoding='utf-8')
+            digest = hashlib.sha256((root / 'src.md').read_bytes()).hexdigest()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test', 'actor': {'kind': 'human', 'id': 'tester'}, 'granted': ['edit'], 'denied': []}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                pts = []
+                for title, st in (('成本下降', '采用批处理后，单件处理成本下降 32%。'), ('质量提升', '返工率从 8% 降到 2%。')):
+                    r = _call(rt, 'point-create', {'root': str(root), 'title': title, 'statement': st, 'source': {'input_refs': [{'kind': 'file', 'id': 'src.md', 'digest': digest, 'locator': 'src.md'}]}, 'confirm': True, 'at': '2026-12-17T15:00:00+08:00', 'by': 'tester'}, meta={'consent': True})
+                    self.assertIn('result', r, r)
+                    pts.append(r['result']['structuredContent']['point']['id'])
+                draft = {'title': 'MCP 卡组', 'delivery_form_ids': ['longform', 'cards'],
+                         'sources': [{'id': 'src_0', 'kind': 'point_unit', 'ref': pts[0]}, {'id': 'src_1', 'kind': 'point_unit', 'ref': pts[1]}],
+                         'placements': [{'id': 'pl_0', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[0]', 'source_id': 'src_0'},
+                                        {'id': 'pl_1', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[1]', 'source_id': 'src_1'}]}
+                made_g = _call(rt, 'projection-create', {'root': str(root), 'graph': draft, 'confirm': True, 'at': '2026-12-17T15:01:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', made_g, made_g)
+                gid = made_g['result']['structuredContent']['graph_id']
+                # 无 consent → 拒绝；有 consent 无 grant → 拒绝；都有 + confirm → 成功
+                project_args = {'root': str(root), 'graph_id': gid, 'confirm': True, 'at': '2026-12-17T15:02:00+08:00'}
+                denied = _call(rt, 'card-project', project_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'card-project', project_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                made = _call(rt, 'card-project', project_args, meta={'consent': True})
+                self.assertIn('result', made, made)
+                op = made['result']['structuredContent']
+                did = op['deck_id']; ddigest = op['deck_digest']
+                self.assertTrue(op['deck']['ready'])
+                self.assertEqual([c['role'] for c in op['deck']['cards']], ['cover', 'point', 'point', 'sources'])
+                # 只读 op 免 consent；MCP == CLI 同 deck_digest
+                listed = _call(rt, 'card-list', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual(listed['decks'][0]['deck_digest'], ddigest)
+                mcp_show = _call(rt, 'card-show', {'root': str(root), 'id': did})['result']['structuredContent']
+                cli_show = run_cli('card', 'show', did, '--root', str(root), '--json').envelope()
+                self.assertTrue(cli_show['ok'], cli_show)
+                self.assertEqual(mcp_show['deck_digest'], cli_show['result']['deck_digest'])
+                self.assertEqual(mcp_show['deck_digest'], ddigest)
+                pid = [c for c in mcp_show['deck']['cards'] if c['role'] == 'point'][1]
+                # confirm=false（即使 consent+grant）→ 核心 NF-CDR-009 零写入
+                tw_args = {'root': str(root), 'id': did, 'card_id': pid['id'], 'tweak': {'prefix': '关键：', 'emphasis': 'strong'}, 'confirm': True, 'at': '2026-12-17T15:03:00+08:00'}
+                noc = _call(rt, 'card-tweak', {**tw_args, 'confirm': False}, meta={'consent': True})
+                self.assertIn('NF-CDR-009', json.dumps(noc['error'], ensure_ascii=False))
+                tw = _call(rt, 'card-tweak', tw_args, meta={'consent': True})
+                self.assertIn('result', tw, tw)
+                t = tw['result']['structuredContent']
+                self.assertEqual((len(t['changed']), t['untouched']), (1, 3))
+                after = t['changed'][0]['after']
+                self.assertEqual(after['source_digest'], pid['source_digest'])
+                self.assertEqual(after['source_refs'], pid['source_refs'])
+                self.assertEqual(after['rationale'], pid['rationale'])
+                self.assertEqual(after['body'], '关键：**返工率从 8% 降到 2%。**')
+                # 改 point → show outdated → reproject 只 changed（point-2 + sources）→ diff before/after
+                ed = _call(rt, 'point-edit', {'root': str(root), 'id': pid['source_refs'][0]['ref'], 'if_match_digest': pid['source_digest'], 'statement': '返工率从 8% 降到 1%。', 'confirm': True, 'at': '2026-12-17T15:04:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', ed, ed)
+                od = _call(rt, 'card-show', {'root': str(root), 'id': did})['result']['structuredContent']
+                self.assertEqual(od['state'], 'outdated')
+                self.assertEqual(od['pending_summary']['changed'], 2)
+                old_digest = t['deck_digest']
+                rp = _call(rt, 'card-reproject', {'root': str(root), 'id': did, 'confirm': True, 'at': '2026-12-17T15:05:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rp, rp)
+                r = rp['result']['structuredContent']
+                self.assertEqual([c['card_id'] for c in r['changed']], [pid['id'], 'card_sources'])
+                self.assertEqual((r['untouched'], r['previous_deck_digest']), (2, old_digest))
+                self.assertEqual(r['deck']['cards'][2]['tweak'], {'prefix': '关键：', 'emphasis': 'strong'})
+                self.assertEqual(r['deck']['cards'][2]['body'], '关键：**返工率从 8% 降到 1%。**')
+                refs_after = [c for c in r['deck']['cards'] if c['id'] == pid['id']][0]
+                mcp_diff = _call(rt, 'card-diff', {'root': str(root), 'from_id': did, 'from_digest': old_digest, 'to_id': did})['result']['structuredContent']
+                cli_diff = run_cli('card', 'diff', did + '@' + old_digest, did, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(mcp_diff, cli_diff)
+                self.assertEqual(mcp_diff['summary']['changed'], 2)
+                self.assertEqual(mcp_diff['summary']['unchanged'], 2)
+                # reset via MCP：tweak→null，source_refs/source_digest 不变，回到新源 canonical
+                rs = _call(rt, 'card-reset', {'root': str(root), 'id': did, 'card_id': pid['id'], 'confirm': True, 'at': '2026-12-17T15:06:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rs, rs)
+                rcard = [c for c in rs['result']['structuredContent']['deck']['cards'] if c['id'] == pid['id']][0]
+                self.assertIsNone(rcard['tweak'])
+                self.assertEqual(rcard['body'], '返工率从 8% 降到 1%。')
+                self.assertEqual(rcard['source_refs'], refs_after['source_refs'])
+                self.assertEqual(rcard['source_digest'], refs_after['source_digest'])
+                self.assertEqual(rcard['rationale'], refs_after['rationale'])

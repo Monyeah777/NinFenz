@@ -913,6 +913,18 @@ pub fn point_show_op(req: &Value) -> OpOutcome {
     })))
 }
 
+/// V6-31 卡片投影只读轻量视图：只返回当前版本 title/statement/version/point_digest/source（不含 versions/usage，不改任何状态）。
+pub fn point_head_raw(root: &Path, id: &str) -> Result<Value, CoreError> {
+    let Some((head_ver, head)) = find_head(root, id)? else { return Err(err("NF-PT-004", format!("point 不存在：{id}"))); };
+    Ok(json!({"id": id, "version": head_ver, "title": head["title"], "statement": head["statement"], "point_digest": head["point_digest"], "source": head["source"]}))
+}
+
+/// V6-31 卡片投影只读来源校验：对某 point 的 source 做与 point-show 相同的 validate_source，返回 (valid, issues)。
+pub fn point_source_check(root: &Path, source: &Value) -> (bool, Vec<Value>) {
+    let (issues, _checks) = validate_source(root, source);
+    (issues.is_empty(), issues)
+}
+
 pub fn point_list_op(req: &Value) -> OpOutcome {
     let root = req_root(req)?;
     let query = opt_str_pt(req, "query")?.map(|s| s.to_lowercase());

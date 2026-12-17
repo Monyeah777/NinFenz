@@ -197,6 +197,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-projection-graph",
     "nf-projection-impact",
     "nf-projection-operation",
+    "nf-card-rule",
+    "nf-card-deck",
+    "nf-card-diff",
+    "nf-card-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -401,6 +405,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-projection-graph" => "../../schema/nf-projection-graph.schema.json",
     "nf-projection-impact" => "../../schema/nf-projection-impact.schema.json",
     "nf-projection-operation" => "../../schema/nf-projection-operation.schema.json",
+    "nf-card-rule" => "../../schema/nf-card-rule.schema.json",
+    "nf-card-deck" => "../../schema/nf-card-deck.schema.json",
+    "nf-card-diff" => "../../schema/nf-card-diff.schema.json",
+    "nf-card-operation" => "../../schema/nf-card-operation.schema.json",
         )
     })
 }
@@ -1159,6 +1167,22 @@ macro_rules! lazy_schema {
         "nf-projection-operation" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-operation.schema.json")).expect(concat!("schema ", "nf-projection-operation", " 非法 JSON"))))
+        },
+        "nf-card-rule" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-card-rule.schema.json")).expect(concat!("schema ", "nf-card-rule", " 非法 JSON"))))
+        },
+        "nf-card-deck" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-card-deck.schema.json")).expect(concat!("schema ", "nf-card-deck", " 非法 JSON"))))
+        },
+        "nf-card-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-card-diff.schema.json")).expect(concat!("schema ", "nf-card-diff", " 非法 JSON"))))
+        },
+        "nf-card-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-card-operation.schema.json")).expect(concat!("schema ", "nf-card-operation", " 非法 JSON"))))
         },
             _ => None,
         }

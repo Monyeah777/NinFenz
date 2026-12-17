@@ -1,0 +1,40 @@
+{
+  "by": "tester",
+  "created_at": "2026-12-17T15:00:00+08:00",
+  "deck_digest": "6612f45eaad5c801cfcdc30da0c49d220681462eb5456ff4e337eb476a06b690",
+  "form_check": {
+    "check_digest": "7fec212b9d33601a97a4908714d4149a9c1a95f2b1edbde5d5d8445131a59c34",
+    "checked": [
+      "required_units",
+      "ordered_units",
+      "target_formats_supported"
+    ],
+    "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+    "form_id": "cards",
+    "form_version": "1.0.0",
+    "issues": [],
+    "passed": true,
+    "requested_formats": [
+      "md",
+      "html"
+    ],
+    "schema": "nf-delivery-form-check/1",
+    "target_formats": [
+      "md",
+      "html"
+    ]
+  },
+  "id": "deck_9d4112c9eb768f41",
+  "ready": true,
+  "rule_digest": "a0b719e784ae73ee36b2397464313b6aeb648e91ba99190e22926b5c0294fdbb",
+  "rule_id": "one_point_cards",
+  "rule_version": "1.0.0",
+  "schema": "nf-card-deck/1",
+  "source_graph": {
+    "digest": "22951eb15467f6dacfaf291143ba806bb6b8f14a57be34d0f0b18a21bca6b092",
+    "id": "proj_c1b34f47d21543ca"
+  },
+  "source_version_digest": "3dc84fddef9e8cd1b7920799a725100e839f550ac00e7d2d0541913fde1a657c",
+  "title": "成本结论卡组",
+  "updated_at": "2026-12-17T15:00:00+08:00"
+}

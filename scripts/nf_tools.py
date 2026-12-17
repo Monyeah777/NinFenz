@@ -91,6 +91,8 @@ READ_OPS = frozenset({
     "form-list", "form-show", "form-validate", "form-check",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
+    # V6-31 长文→图文卡片（nf-card-rule/1 · nf-card-deck/1 · nf-card-diff/1）：只读 rule-list/rule-show/rule-validate/validate/show/list/history/diff；写面见 WRITE_OPS
+    "card-rule-list", "card-rule-show", "card-rule-validate", "card-validate", "card-show", "card-list", "card-history", "card-diff",
     "recording-show", "recording-check", "recording-replay",
     "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
     "induction-start", "induction-decide", "induction-check", "induction-show",
@@ -155,6 +157,8 @@ WRITE_OPS = frozenset({
     "recording-recompile", "recording-save",
     # V6-30 同源多形投影：显式 confirm 的 create/reproject/tweak/reset（fs_write + capability edit + consent；旧 projection 快照保留）
     "projection-create", "projection-reproject", "projection-tweak", "projection-reset",
+    # V6-31 长文→图文卡片：显式 confirm 的 rule-save/project/reproject/tweak/reset（fs_write + capability edit + consent；旧 deck 快照保留）
+    "card-rule-save", "card-project", "card-reproject", "card-tweak", "card-reset",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

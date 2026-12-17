@@ -37,6 +37,7 @@ from .commands import (
     mapping_cmd,
     form_cmd,
     projection_cmd,
+    card_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -1610,6 +1611,83 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("id", metavar="proj_id")
 
     # ---------------------------------------------------------------- number (V6-23)
+    # ---------------------------------------------------------------- card (V6-31)
+    cd = sub.add_parser("card", help="V6-31 长文→图文卡片：rule-list/rule-show/rule-validate/rule-save/project/show/list/history/diff/validate/reproject/tweak/reset（nf-card-rule/1 · nf-card-deck/1 · nf-card-diff/1；封面/一卡一点/来源脚注，逐卡 tweak 保源，改源后 reproject + diff）")
+    _add_json_flag(cd)
+    cd.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；card-rules/card-decks/card-deck-history 与 V6-30 projections 在此 root 下）")
+    cdsub = cd.add_subparsers(dest="card_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(cdsub, "rule-list", "只读：列出内置 one_point_cards 与 root/card-rules 自定义规则（order/max_cards/rule_digest）", card_cmd.cmd_rule_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(cdsub, "rule-show", "只读：看一条 nf-card-rule/1（cover/body/source_footnote/order/digest）", card_cmd.cmd_rule_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="rule_id")
+
+    p = leaf(cdsub, "rule-validate", "只读：校验 nf-card-rule/1 草稿（schema + order + cards form 可用 + rule_digest 复算）→ issues", card_cmd.cmd_rule_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="rule.json", help="nf-card-rule/1；- 表示 stdin")
+
+    p = leaf(cdsub, "rule-save", "写 op（--confirm）：保存自定义 nf-card-rule/1 到 root/card-rules/<id>.json（内置不可覆盖；同 digest 幂等）", card_cmd.cmd_rule_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="rule.json", help="nf-card-rule/1 草稿（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-CDR-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+
+    p = leaf(cdsub, "project", "写 op（--confirm）：从 V6-30 来源图的 point_unit sources 按 rule 生成 deck（封面→一卡一点→来源脚注；每卡 source_refs/rationale；cards form-check 通过才 ready）", card_cmd.cmd_project)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--graph-id", dest="graph_id", required=True, metavar="proj_id", help="V6-30 nf-projection-graph id（proj_...）")
+    p.add_argument("--rule-id", dest="rule_id", default=None, help="rule id（缺省 one_point_cards；自定义见 root/card-rules/<id>.json）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-CDR-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+
+    p = leaf(cdsub, "show", "只读：看 deck 卡片序列（state fresh/outdated/invalid、每卡 source_refs/rationale/tweak、pending diff、history；--digest 读旧快照）", card_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--digest", help="可选：读 card-deck-history 里的旧快照（64hex）")
+    p.add_argument("id", metavar="deck_id")
+
+    p = leaf(cdsub, "list", "只读：列出 root/card-decks/*.json 及 fresh/outdated/pending 摘要", card_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(cdsub, "history", "只读：列出该 deck 的旧版本快照（card-deck-history/<id>/<digest>.json）", card_cmd.cmd_history)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="deck_id")
+
+    p = leaf(cdsub, "diff", "只读：按 card id 对齐两个 deck（可带 @digest 读历史快照）→ nf-card-diff/1（changed before/after + source path、added、removed、unchanged）", card_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("from_ref", metavar="from_deck[@digest]", help="旧 deck：deck_id 或 deck_id@<64hex>（旧快照）")
+    p.add_argument("to_ref", metavar="to_deck[@digest]", help="新 deck：deck_id 或 deck_id@<64hex>；缺省取当前 head")
+
+    p = leaf(cdsub, "validate", "只读：校验 nf-card-deck/1（schema + 一卡一点/顺序/来源链/rationale + 摘要复算 + V6-29 cards form-check 重算）→ issues", card_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="deck.json", help="nf-card-deck/1；- 表示 stdin")
+
+    p = leaf(cdsub, "reproject", "写 op（--confirm）：source/rule 变后重算 deck（保留 tweak；只更新 changed/added/removed；fresh 字节不变；旧 deck 进 history；坏 source → NF-CDR-011 零写入）", card_cmd.cmd_reproject)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--rule-id", dest="rule_id", default=None, help="可选：换用另一条 rule（改 rule → 新 rule_digest/deck_digest；tweak 保留）")
+    p.add_argument("--expect-deck-digest", dest="expect_deck_digest", help="可选：乐观并发，当前 deck_digest 必须等于它（否则 NF-CDR-009）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-CDR-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="deck_id")
+
+    p = leaf(cdsub, "tweak", "写 op（--confirm）：只改一张卡（title/body/prefix/suffix/emphasis），保留 source_refs/source_digest/rule；其他卡不动；旧 deck 进 history", card_cmd.cmd_tweak)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--card", required=True, metavar="card_id", help="card id（card_cover / card_<point_id> / card_sources）")
+    p.add_argument("--title"); p.add_argument("--body"); p.add_argument("--prefix"); p.add_argument("--suffix")
+    p.add_argument("--emphasis", choices=["strong", "em"])
+    p.add_argument("--tweak", help="可选：tweak JSON 文件（{title?,body?,prefix?,suffix?,emphasis?}）；与单项参数互斥")
+    p.add_argument("--expect-deck-digest", dest="expect_deck_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-CDR-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="deck_id")
+
+    p = leaf(cdsub, "reset", "写 op（--confirm）：清除该卡 tweak，按所钉 source_digest 的 canonical 文本还原（source_refs/rule 不变；其他卡不动；旧 tweak 在 history）", card_cmd.cmd_reset)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--card", required=True, metavar="card_id", help="card id")
+    p.add_argument("--expect-deck-digest", dest="expect_deck_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-CDR-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="deck_id")
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")
     _add_json_flag(num)
     num.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")

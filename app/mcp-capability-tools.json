@@ -1,7 +1,7 @@
 {
-  "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+  "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
   "registry_schema": "nf-capability-registry/1",
-  "registry_version": "cap-reg-2026-12-17.6",
+  "registry_version": "cap-reg-2026-12-17.7",
   "schema": "nf-mcp-capability-tools/1",
   "tools": [
     {
@@ -48,7 +48,7 @@
         "description": "`nf-address-alias-table/1` {count, aliases}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "address-alias-add"
     },
     {
@@ -78,7 +78,7 @@
         "description": "`nf-address-index/1` {count, digest, addresses[]}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "address-index"
     },
     {
@@ -108,7 +108,7 @@
         "description": "`nf-object-address/1`（uri canonical / kind / id / pin / subpath）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "address-parse"
     },
     {
@@ -142,7 +142,7 @@
         "description": "`nf-address-result/1`（state=resolved",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "address-resolve"
     },
     {
@@ -172,7 +172,7 @@
         "description": "`nf-agent-plan-check/1`（verdict + summary{steps,risky,irreversible,scopes} + issues；step 重复/工具空白/预算不足/scope 重复/R3 不可逆 都记为 issue）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "agent-plan-check"
     },
     {
@@ -212,7 +212,7 @@
         "description": "`nf-agent-execute/1`（只执行白名单只读工具 + R0/R1 步骤，产出 `nf-agent-trace/1` 轨迹并用 `agent-trace-check` 自检；非白名单 → blocked + `NF-EXEC-001`，超预算 → skipped + `NF-EXEC-002`，高风险 → blocked + `NF-EXEC-003`，重复 step → blocked + `NF-EXEC-004`，执行失败 → failed + `NF-EXEC-005` 且继续后续步骤；步数硬上限 50）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "agent-plan-execute"
     },
     {
@@ -249,7 +249,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "agent-policy-resolve"
     },
     {
@@ -306,7 +306,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "agent-report-v2"
     },
     {
@@ -341,7 +341,7 @@
         "description": "`nf-agent-trace-check/1`（verdict + summary + issues；step 缺失/重复/乱序/未知 step 都记为 issue；v2 只以 `tool_result` 计步骤覆盖，`step_start` 不算完成）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "agent-trace-check"
     },
     {
@@ -390,7 +390,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "ai-plan"
     },
     {
@@ -421,7 +421,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "ai-run-verify"
     },
     {
@@ -499,7 +499,7 @@
         "description": "`{markdown: str, meta: nf-assemble-result/1, spans?, provenance?: nf-provenance/1}`（`out_dir` + with_provenance 时写 `result.md` + `result.meta.json` + `provenance.json`）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble"
     },
     {
@@ -534,7 +534,7 @@
         "description": "`nf-dry-run/1`（slots/steps/gates/blocking/warnings/summary/dry_run_digest；不写盘、不拿锁）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-dry-run"
     },
     {
@@ -584,7 +584,7 @@
         "description": "有 `fragment_id` → `nf-source-card/1`；无 → `nf-explain-coverage/1`（fragments + unexplained[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-explain"
     },
     {
@@ -630,7 +630,7 @@
         "description": "`nf-explain-check/1` {ok, verdict, issues[], coverage, provenance_digest}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-explain-check"
     },
     {
@@ -665,7 +665,7 @@
         "description": "`nf-state-explanation/1`（blocked_step/gate/produced_steps/not_produced_steps）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-explain-state"
     },
     {
@@ -694,7 +694,7 @@
         "description": "`nf-run-inspect/1`（只读摘要）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-inspect"
     },
     {
@@ -732,7 +732,7 @@
         "description": "`nf-run/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-resume"
     },
     {
@@ -767,7 +767,7 @@
         "description": "`nf-run/1`（回滚后状态）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-rollback"
     },
     {
@@ -823,7 +823,7 @@
         "description": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "assemble-run"
     },
     {
@@ -873,7 +873,7 @@
         "description": "`nf-audit/1` / `nf-audit-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "audit-append"
     },
     {
@@ -923,7 +923,7 @@
         "description": "`nf-audit/1` / `nf-audit-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "audit-verify"
     },
     {
@@ -959,7 +959,7 @@
         "description": "`nf-block-plan/1` + recompute/reuse/stale",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "block-incremental"
     },
     {
@@ -988,7 +988,7 @@
         "description": "`nf-block-plan/1`（块 hash + 渲染摘要 + output）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "block-plan"
     },
     {
@@ -1021,7 +1021,7 @@
         "description": "`nf-budget/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "budget-check"
     },
     {
@@ -1057,7 +1057,7 @@
         "description": "`nf-incremental-plan/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "build-incremental"
     },
     {
@@ -1101,7 +1101,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "build-journal"
     },
     {
@@ -1149,7 +1149,7 @@
         "description": "`nf-build-graph/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "build-plan"
     },
     {
@@ -1191,7 +1191,7 @@
         "description": "`nf-build-result/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "build-run"
     },
     {
@@ -1226,7 +1226,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "build-why"
     },
     {
@@ -1268,7 +1268,7 @@
         ],
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "canonical"
     },
     {
@@ -1302,7 +1302,7 @@
         "description": "`nf-cap-check/1`（allowed/reason/session/actor）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "cap-check"
     },
     {
@@ -1331,7 +1331,7 @@
         "description": "`nf-capability-card/1` {name, entry, registry_version, registry_digest}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "capability-get"
     },
     {
@@ -1354,7 +1354,7 @@
         "description": "`nf-capabilities/1`（version/digest/capabilities/ops）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "capability-list"
     },
     {
@@ -1377,8 +1377,585 @@
         "description": "`nf-capability-registry/1`（entries 完整契约 + registry_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "capability-registry"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-diff（`root`, `from_id`, `to_id`, `from_digest?`, `to_digest?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "from_digest": {
+            "type": "string"
+          },
+          "from_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "to_digest": {
+            "type": "string"
+          },
+          "to_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "from_id",
+          "to_id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-diff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-diff/1`（from/to、changed[{card_id,role,before,after,before_digest,after_digest,source_refs,path}]、added[]、removed[]、unchanged[]、unchanged_count、summary、diff_digest）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-diff"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-history（`root`, `id`: deck id）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-history/1`（history[{digest,updated_at,path}], count）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-history"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-list（`root`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-list/1`（decks[{id,title,state,ready,card_count,deck_digest,pending}], invalid[]）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "card-project（`root`, `graph_id`: V6-30 proj id, `rule_id?`, `confirm`: bool, `at?`, `by?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "graph_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "graph_id",
+          "confirm"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-project",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-operation/1`（action=project；deck/added/untouched/deck_digest）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-project"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "card-reproject（`root`, `id`, `confirm`: bool, `rule_id?`（换 rule）, `expect_deck_digest?`, `at?`, `by?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "expect_deck_digest": {
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "confirm"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-reproject",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-operation/1`（action=reproject；changed/added/removed/untouched/unchanged_count/deck/previous_deck_digest/history/diff/rule_changed）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-reproject"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "card-reset（`root`, `id`, `card_id`, `confirm`, `expect_deck_digest?`, `at?`, `by?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "card_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "expect_deck_digest": {
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "card_id",
+          "confirm"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-reset",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-operation/1`（action=reset；tweak→null；title/body 由所钉 source_digest 的 canonical 文本重算；source_refs/rule 不变）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-reset"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-rule-list（`root?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-rule-list",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-rule-list/1`（rules[{id,title,version,rule_digest,builtin,target_form,max_cards,cover,source_footnote,order}], invalid[]）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-rule-list"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "card-rule-save（`root`, `rule`: nf-card-rule/1, `confirm`: bool, `at?`, `by?`） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "root",
+          "rule",
+          "confirm"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-rule-save",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-operation/1`（action=rule-save；path=card-rules/<id>.json）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-rule-save"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-rule-show（`id`: rule id, `root?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-rule-show",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-rule-show/1`（rule/rule_digest/builtin/source/valid/issues）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-rule-show"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-rule-validate（`rule`: nf-card-rule/1 草稿, `root?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-rule-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-rule-validate/1`（valid/issues[{code,path,message,fix}]/error_count/rule_id/rule_digest）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-rule-validate"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-show（`root`, `id`: deck id, `digest?`（旧快照））",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "digest": {
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "id"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-show",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-show/1`（state fresh/outdated/invalid、cards[{...card,state}]、pending diff、issues、history、deck_digest、rule_changed）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-show"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "card-tweak（`root`, `id`, `card_id`, `tweak`{title?,body?,prefix?,suffix?,emphasis?:strong\\） [写能力：需 params._meta.consent=true + 会话 capability 授权]",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "card_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          },
+          "emphasis": {
+            "enum": [
+              "strong",
+              "em"
+            ]
+          },
+          "expect_deck_digest": {
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "suffix": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "tweak": {
+            "description": "tweak 对象：title?(≤160)/body?(≤4000)/prefix?/suffix?(≤200)/emphasis?(strong|em)；非空；不允许其他字段（NF-CDR-010）",
+            "type": "object"
+          }
+        },
+        "required": [
+          "root",
+          "id",
+          "card_id",
+          "tweak",
+          "confirm"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-tweak",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "em}（或顶层 title/body/prefix/suffix/emphasis）, `confirm`, `expect_deck_digest?`, `at?`, `by?`",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-tweak"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "card-validate（`deck`: nf-card-deck/1, `root?`）",
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CLI.md 简写按 core handler 补正（斜杠备选/对象类型）",
+        "properties": {
+          "deck": {
+            "type": "object"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "deck"
+        ],
+        "type": "object",
+        "x-schema-source": "cli-doc+core-handler"
+      },
+      "name": "card-validate",
+      "outputSchema": {
+        "additionalProperties": true,
+        "description": "`nf-card-validate/1`（valid/issues/error_count/deck_id/deck_digest）",
+        "type": "object"
+      },
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
+      "title": "card-validate"
     },
     {
       "annotations": {
@@ -1430,7 +2007,7 @@
         "description": "`ccos-task/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "ccos-build-task"
     },
     {
@@ -1463,7 +2040,7 @@
         "description": "`{status, review:{state}, issues}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "ccos-import-result"
     },
     {
@@ -1507,7 +2084,7 @@
         "description": "`nf-claim-ledger/1` / `nf-claim-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "claim-add"
     },
     {
@@ -1543,7 +2120,7 @@
         "description": "`nf-claim-ledger/1` / `nf-claim-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "claim-verify"
     },
     {
@@ -1578,7 +2155,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-catalog"
     },
     {
@@ -1620,7 +2197,7 @@
         "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-compat"
     },
     {
@@ -1676,7 +2253,7 @@
         "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-compat-ack"
     },
     {
@@ -1708,7 +2285,7 @@
         "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-compat-list"
     },
     {
@@ -1760,7 +2337,7 @@
         "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-compat-save"
     },
     {
@@ -1798,7 +2375,7 @@
         "description": "`nf-combo-compat/1` / `nf-combo-compat-list/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-compat-show"
     },
     {
@@ -1863,7 +2440,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-create-order"
     },
     {
@@ -1892,7 +2469,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-list"
     },
     {
@@ -1954,7 +2531,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-materialize"
     },
     {
@@ -2002,7 +2579,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-materialize-preview"
     },
     {
@@ -2088,7 +2665,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-save"
     },
     {
@@ -2130,7 +2707,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-show"
     },
     {
@@ -2195,7 +2772,7 @@
         "description": "`nf-combo-workbench/1` / `nf-combo-workbench-solve/1` / `nf-combo-workbench-list/1` / `nf-combo-workbench-catalog/1`（或 materialize/order 结果）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "combo-workbench-solve"
     },
     {
@@ -2232,7 +2809,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "compose-render"
     },
     {
@@ -2268,7 +2845,7 @@
         "description": "`nf-compose-result/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "compose-run"
     },
     {
@@ -2302,7 +2879,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "compose-validate"
     },
     {
@@ -2336,7 +2913,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "contract-compile"
     },
     {
@@ -2383,7 +2960,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "contract-explain"
     },
     {
@@ -2417,7 +2994,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "contract-solve"
     },
     {
@@ -2452,7 +3029,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-binding-list"
     },
     {
@@ -2498,7 +3075,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-binding-save"
     },
     {
@@ -2535,7 +3112,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-binding-show"
     },
     {
@@ -2574,7 +3151,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-binding-validate"
     },
     {
@@ -2606,7 +3183,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-contract-list"
     },
     {
@@ -2652,7 +3229,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-contract-register"
     },
     {
@@ -2692,7 +3269,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-contract-show"
     },
     {
@@ -2723,7 +3300,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-contract-validate"
     },
     {
@@ -2791,7 +3368,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-import"
     },
     {
@@ -2829,7 +3406,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-list"
     },
     {
@@ -2861,7 +3438,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-manifest"
     },
     {
@@ -2897,7 +3474,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-order-view"
     },
     {
@@ -2956,7 +3533,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-output-save"
     },
     {
@@ -2993,7 +3570,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-output-show"
     },
     {
@@ -3042,7 +3619,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-reassemble"
     },
     {
@@ -3079,7 +3656,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-show"
     },
     {
@@ -3111,7 +3688,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-slot-list"
     },
     {
@@ -3175,7 +3752,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-slot-save"
     },
     {
@@ -3212,7 +3789,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-slot-show"
     },
     {
@@ -3264,7 +3841,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-swap"
     },
     {
@@ -3306,7 +3883,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-swap-preview"
     },
     {
@@ -3373,7 +3950,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-validate"
     },
     {
@@ -3413,7 +3990,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dataset-verify"
     },
     {
@@ -3450,7 +4027,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-check"
     },
     {
@@ -3512,7 +4089,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-copy"
     },
     {
@@ -3562,7 +4139,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-edit"
     },
     {
@@ -3607,7 +4184,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-install"
     },
     {
@@ -3636,7 +4213,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-list"
     },
     {
@@ -3676,7 +4253,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-new"
     },
     {
@@ -3711,7 +4288,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-show"
     },
     {
@@ -3736,7 +4313,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-templates"
     },
     {
@@ -3777,7 +4354,7 @@
         "description": "`nf-domain-pack-template/1` / `nf-domain-pack-draft/1` / `nf-domain-pack-list/1`（§13）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "domain-pack-validate"
     },
     {
@@ -3829,7 +4406,7 @@
         "description": "`nf-draft/1`（新 digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "draft-block-op"
     },
     {
@@ -3871,7 +4448,7 @@
         "description": "`nf-draft/1`（正文投影；结构仍由 spec 承载）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "draft-create"
     },
     {
@@ -3911,7 +4488,7 @@
         "description": "`{schema:nf-draft-diff/1, from, to, changes[]}`（added/removed/changed/moved）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "draft-diff"
     },
     {
@@ -3958,7 +4535,7 @@
         "description": "`{schema:nf-draft-merge/1, draft:nf-draft/1, conflicts[], stats}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "draft-merge"
     },
     {
@@ -3994,7 +4571,7 @@
         "description": "`nf-md-spec/1`（按标题分节、按块建槽；不复制正文）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "draft-to-spec"
     },
     {
@@ -4029,7 +4606,7 @@
         "description": "`nf-dry-run-compare/1` {match, divergences[], dry_run_digest, run_plan_digest, steps_compared, gates_compared, artifacts_compared, pending_steps}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "dry-run-compare"
     },
     {
@@ -4067,7 +4644,7 @@
         "description": "`nf-edit-log/1`（count/op_digest/log）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "edit-append"
     },
     {
@@ -4105,7 +4682,7 @@
         "description": "`nf-edit-replay/1`（doc/doc_digest/applied/log_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "edit-replay"
     },
     {
@@ -4156,7 +4733,7 @@
         "description": "`nf-evidence/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-create"
     },
     {
@@ -4195,7 +4772,7 @@
         "description": "`nf-trust-store/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-freeze"
     },
     {
@@ -4226,7 +4803,7 @@
         "description": "`nf-evidence-key/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-keygen"
     },
     {
@@ -4266,7 +4843,7 @@
         "description": "`nf-evidence-package/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-pack"
     },
     {
@@ -4298,7 +4875,7 @@
         "description": "`nf-evidence-verify/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-verify"
     },
     {
@@ -4330,7 +4907,7 @@
         "description": "`nf-evidence-verify/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "evidence-verify-package"
     },
     {
@@ -4423,7 +5000,7 @@
         "description": "`nf-export-manifest/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "export"
     },
     {
@@ -4462,7 +5039,7 @@
         "description": "`nf-build-result/1` + `accessibility`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "export-accessible"
     },
     {
@@ -4505,7 +5082,7 @@
         "description": "`{schema:nf-export-preset/1, preset, files[](format/status/files/sha256), platform[], manifest}`（核心产 md/docx/json/zip；epub/html/pdf 记 platform；每个成功格式带逐文件 sha256）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "export-preset"
     },
     {
@@ -4551,7 +5128,7 @@
         "description": "`nf-build-result/1` + `profile`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "export-profile"
     },
     {
@@ -4588,7 +5165,7 @@
         "description": "`nf-extension-list/1` / report",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "extension-apply"
     },
     {
@@ -4625,7 +5202,7 @@
         "description": "`nf-extension-list/1` / report",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "extension-list"
     },
     {
@@ -4662,7 +5239,7 @@
         "description": "`nf-extension-list/1` / report",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "extension-verify"
     },
     {
@@ -4714,7 +5291,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "form-check"
     },
     {
@@ -4744,7 +5321,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "form-list"
     },
     {
@@ -4783,7 +5360,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "form-show"
     },
     {
@@ -4814,7 +5391,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "form-validate"
     },
     {
@@ -4845,7 +5422,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "fragment-validate"
     },
     {
@@ -4884,7 +5461,7 @@
         "description": "`nf-search/1`（AND 语义；中文按二元组；title 权重 2；snippet 首命中前后各 30 字）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "fulltext-search"
     },
     {
@@ -4926,7 +5503,7 @@
         "description": "`nf-assembly-plan/1` 或 /2（/2 带 executor/effects/provenance/granularity）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "graph-compile"
     },
     {
@@ -4955,7 +5532,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "graph-typecheck"
     },
     {
@@ -4985,7 +5562,7 @@
         "description": "`nf-validate-report/1`（L0+L1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "graph-validate"
     },
     {
@@ -5035,7 +5612,7 @@
         "description": "`{annotation}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-annotate"
     },
     {
@@ -5071,7 +5648,7 @@
         "description": "`{annotations}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-annotations"
     },
     {
@@ -5120,7 +5697,7 @@
         "description": "`{manifest, path}`（nf-iade-asset/1，本机 Ed25519）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-asset-create"
     },
     {
@@ -5156,7 +5733,7 @@
         "description": "`{verified, id}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-asset-verify"
     },
     {
@@ -5192,7 +5769,7 @@
         "description": "`{archive, tree, files, bytes}`（manifest=nf-backup/1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-backup"
     },
     {
@@ -5228,7 +5805,7 @@
         "description": "`{path, assets, skipped, bytes}`（nf-iade-catalog/1；逐个校验签名）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-catalog-export"
     },
     {
@@ -5264,7 +5841,7 @@
         "description": "`{verified, assets}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-catalog-verify"
     },
     {
@@ -5301,7 +5878,7 @@
         "description": "`{imported, candidates, conflicts}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-ccos-import-result"
     },
     {
@@ -5347,7 +5924,7 @@
         "description": "`{task, path, cache}`（nf-iade-ccos-task/1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-ccos-task"
     },
     {
@@ -5404,7 +5981,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-claim-create"
     },
     {
@@ -5438,7 +6015,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-claim-list"
     },
     {
@@ -5499,7 +6076,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-claim-update"
     },
     {
@@ -5535,7 +6112,7 @@
         "description": "`{deleted}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-delete-annotation"
     },
     {
@@ -5571,7 +6148,7 @@
         "description": "`{deleted, annotations}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-delete-document"
     },
     {
@@ -5610,7 +6187,7 @@
         "description": "`{path, annotations, bytes}`（CSV，含 review_status）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-export-annotations"
     },
     {
@@ -5649,7 +6226,7 @@
         "description": "同 `iade-import-text`；支持 md/txt/json/yaml/csv/html/docx/epub/pdf（文本抽取；无文本且配置 `NF_APP_OCR_CMD` 时交外部 OCR）与 png/jpg/jpeg（必须 `NF_APP_OCR_CMD`：可执行文件路径直 exec，或 shell 命令行，路径作为最后参数）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-import-file"
     },
     {
@@ -5688,7 +6265,7 @@
         "description": "`{imported, skipped, errors}`（默认仅顶层，递归需显式）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-import-folder"
     },
     {
@@ -5731,7 +6308,7 @@
         "description": "`{document, blocks, source}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-import-text"
     },
     {
@@ -5763,7 +6340,7 @@
         "description": "`{sources, documents, annotations}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-list"
     },
     {
@@ -5799,7 +6376,7 @@
         "description": "`{document, source, blocks, annotations}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-open"
     },
     {
@@ -5845,7 +6422,7 @@
         "description": "`{receipt, path}`（nf-iade-receipt/1，本机 Ed25519）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-receipt-create"
     },
     {
@@ -5881,7 +6458,7 @@
         "description": "`{verified, id}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-receipt-verify"
     },
     {
@@ -5923,7 +6500,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-rename-document"
     },
     {
@@ -5955,7 +6532,7 @@
         "description": "`{documents, rebuilt_blocks, missing_objects, orphan_annotations}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-repair"
     },
     {
@@ -5998,7 +6575,7 @@
         "description": "`{restored, tree, files}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-restore"
     },
     {
@@ -6043,7 +6620,7 @@
         "description": "`{annotation}`（带 review_status）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-review-annotation"
     },
     {
@@ -6104,7 +6681,7 @@
         "description": "`{query, hits, total, limit, offset}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-search"
     },
     {
@@ -6136,7 +6713,7 @@
         "description": "`{documents, blocks, annotations, candidates, accepted, rejected, assets, receipts}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-stats"
     },
     {
@@ -6172,7 +6749,7 @@
         "description": "`{path, documents, bytes, digest}`（nf-iade-sync/1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-sync-export"
     },
     {
@@ -6216,7 +6793,7 @@
         "description": "`{imported, skipped, overwritten, conflicts}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-sync-import"
     },
     {
@@ -6259,7 +6836,7 @@
         "description": "`{annotation}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-update-annotation"
     },
     {
@@ -6303,7 +6880,7 @@
         "description": "`{document_id, blocks}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-update-block"
     },
     {
@@ -6340,7 +6917,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "iade-workbench-graph"
     },
     {
@@ -6373,7 +6950,7 @@
         "description": "`nf-import/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "import"
     },
     {
@@ -6411,7 +6988,7 @@
         "description": "`{format, confidence, candidates:[{format,confidence}]}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "import-sniff"
     },
     {
@@ -6460,7 +7037,7 @@
         "description": "`{applied, already_applied, induction_id, induction_digest, shape_check, recipe/spec/graph/template{id,version,digest,path}, paths[], induction_path, applied_path, draft}`（新 id 不覆盖旧对象；冲突拒绝；幂等）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "induction-apply"
     },
     {
@@ -6500,7 +7077,7 @@
         "description": "`{report: nf-recipe-induction-check/1, draft: nf-recipe-induction/1}`（复算 digest/ast_digest、候选语义、空/占位输入渲染→AST→shape_digest 同形；same_shape 与 same_text 分开；verified 才 ok=true）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "induction-check"
     },
     {
@@ -6547,7 +7124,7 @@
         "description": "`nf-recipe-induction/1`（候选状态/提案变化、原提案+diff 保留；draft/shape_check 复位并重算 induction_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "induction-decide"
     },
     {
@@ -6582,7 +7159,7 @@
         "description": "`nf-recipe-induction/1`（读 <root>/inductions/<id>.json）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "induction-show"
     },
     {
@@ -6619,7 +7196,7 @@
         "description": "`nf-recipe-induction/1`（draft：samples 归一 AST + structure/slot/constraint/term 候选全 proposed；无证据不生成；单份不冒充共识）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "induction-start"
     },
     {
@@ -6662,7 +7239,7 @@
         "description": "`nf-sdir/1`（page/bbox/fidelity）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "layout-import"
     },
     {
@@ -6706,7 +7283,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "length-budget-build"
     },
     {
@@ -6766,7 +7343,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "length-budget-save"
     },
     {
@@ -6816,7 +7393,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "length-check"
     },
     {
@@ -6870,7 +7447,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "length-spec-budget-set"
     },
     {
@@ -6925,7 +7502,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "length-verify"
     },
     {
@@ -6960,7 +7537,7 @@
         "description": "`nf-license-verify/1`（`valid`/`edition`/`major`/`order`/`reason`）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "license-verify"
     },
     {
@@ -6991,7 +7568,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "macro-plan"
     },
     {
@@ -7022,7 +7599,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "macro-validate"
     },
     {
@@ -7056,7 +7633,7 @@
         "description": "`nf-import/1`（`suggested` 已填）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "map-suggest"
     },
     {
@@ -7128,7 +7705,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-apply"
     },
     {
@@ -7191,7 +7768,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-archive"
     },
     {
@@ -7226,7 +7803,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-list"
     },
     {
@@ -7262,7 +7839,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-order-view"
     },
     {
@@ -7325,7 +7902,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-preview"
     },
     {
@@ -7377,7 +7954,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-save"
     },
     {
@@ -7417,7 +7994,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-show"
     },
     {
@@ -7460,7 +8037,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "mapping-validate"
     },
     {
@@ -7507,7 +8084,7 @@
         "description": "`nf-migration/1` / `nf-migration-result/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "migrate-apply"
     },
     {
@@ -7554,7 +8131,7 @@
         "description": "`nf-migration/1` / `nf-migration-result/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "migrate-plan"
     },
     {
@@ -7609,7 +8186,7 @@
         "description": "`nf-module-recall/1`（candidates[] 带 score/signals/reason + rejected[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "module-recall"
     },
     {
@@ -7671,7 +8248,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-eval"
     },
     {
@@ -7706,7 +8283,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-list"
     },
     {
@@ -7770,7 +8347,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-render"
     },
     {
@@ -7842,7 +8419,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-save"
     },
     {
@@ -7879,7 +8456,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-show"
     },
     {
@@ -7922,7 +8499,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-trace"
     },
     {
@@ -7978,7 +8555,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "number-validate"
     },
     {
@@ -8015,7 +8592,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-export-verify"
     },
     {
@@ -8065,7 +8642,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-delete"
     },
     {
@@ -8117,7 +8694,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-export"
     },
     {
@@ -8152,7 +8729,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-list"
     },
     {
@@ -8187,7 +8764,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-revalidate"
     },
     {
@@ -8256,7 +8833,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-save"
     },
     {
@@ -8304,7 +8881,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-search"
     },
     {
@@ -8341,7 +8918,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-show"
     },
     {
@@ -8402,7 +8979,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-instance-validate"
     },
     {
@@ -8434,7 +9011,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-type-list"
     },
     {
@@ -8480,7 +9057,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-type-register"
     },
     {
@@ -8520,7 +9097,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-type-show"
     },
     {
@@ -8551,7 +9128,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "object-type-validate"
     },
     {
@@ -8590,7 +9167,7 @@
         "description": "同上（state=archived）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-archive"
     },
     {
@@ -8654,7 +9231,7 @@
         "description": "`nf-can-build/1`（verdict=can_build/cannot_build/unknown；requirements/blockers/fix_options/witness/unsat_core/search/can_build_digest；不写盘、不拿锁）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-can-build"
     },
     {
@@ -8683,7 +9260,7 @@
         "description": "`{valid, state?, next_action?, latest_run?, canonical_digest?, frozen_digest?, summary?, issues?}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-check"
     },
     {
@@ -8726,7 +9303,7 @@
         "description": "同上（state=closed）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-close"
     },
     {
@@ -8769,7 +9346,7 @@
         "description": "同上（新 order/view/digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-edit"
     },
     {
@@ -8832,7 +9409,7 @@
         "description": "`nf-order-proposal/1`（proposal_digest/source/goal/target/requirements/slots/inputs_needed/candidate_paths/gaps/assumptions；只读，不写 store）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-from-goal"
     },
     {
@@ -8894,7 +9471,7 @@
         "description": "`{order, view, canonical_digest, frozen_digest, proposal_digest}` → nf-production-order/1 draft（不 release、不 run）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-from-proposal"
     },
     {
@@ -8923,7 +9500,7 @@
         "description": "`{total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-list"
     },
     {
@@ -8984,7 +9561,7 @@
         "description": "`{order, view, canonical_digest, frozen_digest}`（nf-production-order/1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-new"
     },
     {
@@ -9014,7 +9591,7 @@
         "description": "`nf-order-proposal-check/1` {ok, issues[], digest_ok, status, buildable, build_blockers[]}",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-proposal-check"
     },
     {
@@ -9050,7 +9627,7 @@
         "description": "新的 `nf-order-proposal/1`（proposal_digest 重算）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-proposal-edit"
     },
     {
@@ -9094,7 +9671,7 @@
         "description": "同上（runs 追加；view.latest_run 指最后一项）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-record-run"
     },
     {
@@ -9133,7 +9710,7 @@
         "description": "同上（state=released，release_digest 已写）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-release"
     },
     {
@@ -9172,7 +9749,7 @@
         "description": "同上（revision+1，state=draft，parent_revision=旧）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "order-revise"
     },
     {
@@ -9215,7 +9792,7 @@
         "description": "`nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "outline-apply"
     },
     {
@@ -9252,7 +9829,7 @@
         "description": "`{schema:nf-outline-suggest/1, source:rules, outline[], coverage:{blocks,covered,percent}}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "outline-suggest"
     },
     {
@@ -9289,7 +9866,7 @@
         "description": "`{tree: sha256, base: ref}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "overlay-apply"
     },
     {
@@ -9328,7 +9905,7 @@
         "description": "`nf-pack-update/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-diff"
     },
     {
@@ -9358,7 +9935,7 @@
         "description": "`{items: [{path,kind,sha256,size}], hashes:{tree,count}}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-hash"
     },
     {
@@ -9395,7 +9972,7 @@
         "description": "`nf-pack-lock-verify/1`（ok/checked/set_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-lock-verify"
     },
     {
@@ -9442,7 +10019,7 @@
         "description": "`{applied: bool, conflicts:[...], result_tree: sha256}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-merge"
     },
     {
@@ -9486,7 +10063,7 @@
         "description": "`nf-pack-release/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-release-create"
     },
     {
@@ -9525,7 +10102,7 @@
         "description": "`nf-trust-store/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-release-freeze"
     },
     {
@@ -9560,7 +10137,7 @@
         "description": "`nf-pack-release-verify/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-release-verify"
     },
     {
@@ -9597,7 +10174,7 @@
         "description": "`nf-pack-set-lock/1`（root/packs/set_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-resolve"
     },
     {
@@ -9656,7 +10233,7 @@
         "description": "同 `pack-merge`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-update"
     },
     {
@@ -9686,7 +10263,7 @@
         "description": "`nf-validate-report/1`（target=manifest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "pack-verify"
     },
     {
@@ -9718,7 +10295,7 @@
         "description": "`nf-package-audit-list/1`（count/events[]=nf-package-audit/1{event_digest,action,at,by,package,source,signature,install_id,before,after,dependents}）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-audit-list"
     },
     {
@@ -9782,7 +10359,7 @@
         "description": "`nf-package-operation/1`（action=install/ok/already/record/audit/warnings/dependents/local_repo/lock_advisory）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-install"
     },
     {
@@ -9823,7 +10400,7 @@
         "description": "`nf-package-installed-list/1`（installed[{install_id,id,kind,version,release_version,digest,tree_digest,state,installed_at,by,path,source,signature,requires,origin,managed,install_digest,upgrade_available}]/upgrades[{id,from_version,from_digest,to_version,to_digest,release_version,installable,signature_status,source_path}]/invalid[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-installed-list"
     },
     {
@@ -9869,7 +10446,7 @@
         "description": "`nf-package-detail/1`（context=installed、record 为 nf-package-install/1）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-installed-show"
     },
     {
@@ -9910,7 +10487,7 @@
         "description": "`nf-package-source/1`（source{kind,location,digest,trust_root_digest}/packages[{id,kind,version,digest,tree_digest,source_path,release_version,title,license,requires,valid,installable,issues,signature,origin,install_id,installed_versions,upgrade_available}]/invalid[]/generated_at/source_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-source-list"
     },
     {
@@ -9959,7 +10536,7 @@
         "description": "`nf-package-detail/1`（found/context/package{id,kind,version,digest,tree_digest,release_version,title,license,created_at,requires}/source/source_path/manifest/files/signature/valid/installable/issues/installed_versions/upgrade_available/record）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-source-show"
     },
     {
@@ -10015,7 +10592,7 @@
         "description": "`nf-package-operation/1`（action=uninstall、removed{install_id,path,record_path,files}、previous_record=被删记录快照、dependents、lock_advisory.changed=false）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-uninstall"
     },
     {
@@ -10079,7 +10656,7 @@
         "description": "`nf-package-operation/1`（action=upgrade、record=新版本、previous_record=旧记录 state=upgraded、lock_advisory.changed=false）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-upgrade"
     },
     {
@@ -10129,7 +10706,7 @@
         "description": "`nf-package-verify/1`（ok/verdict verified",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "package-verify"
     },
     {
@@ -10174,7 +10751,7 @@
         "description": "`nf-param-diff/1`（same, changes[], counts, left/right_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "param-diff"
     },
     {
@@ -10204,7 +10781,7 @@
         "description": "`nf-param-table/1`（recipe_ref, has_schema, schema_digest, rows[], issues[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "param-table"
     },
     {
@@ -10239,7 +10816,7 @@
         "description": "`nf-param-check/1`（ok, issues[], explicit, effective, defaulted[], overridden[], parameters_digest, schema_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "param-validate"
     },
     {
@@ -10267,7 +10844,7 @@
         "description": "`nf-plan-explain/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "plan-explain"
     },
     {
@@ -10316,7 +10893,7 @@
         "description": "`nf-plan-replace/1`（合并计划 + adopted/kept/added/removed）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "plan-replace"
     },
     {
@@ -10366,7 +10943,7 @@
         "description": "`nf-plan-result/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "plan-solve"
     },
     {
@@ -10432,7 +11009,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-create"
     },
     {
@@ -10508,7 +11085,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-edit"
     },
     {
@@ -10546,7 +11123,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-list"
     },
     {
@@ -10615,7 +11192,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-render"
     },
     {
@@ -10656,7 +11233,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-show"
     },
     {
@@ -10697,7 +11274,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-usage"
     },
     {
@@ -10763,7 +11340,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-view-create"
     },
     {
@@ -10815,7 +11392,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "point-view-show"
     },
     {
@@ -10881,7 +11458,7 @@
         "description": "`nf-portable/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "portable-exit"
     },
     {
@@ -10947,7 +11524,7 @@
         "description": "`nf-portable/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "portable-export"
     },
     {
@@ -10991,7 +11568,7 @@
         "description": "`nf-portable/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "portable-import"
     },
     {
@@ -11031,7 +11608,7 @@
         "description": "`nf-preset-list/1` / apply",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "preset-apply"
     },
     {
@@ -11070,7 +11647,7 @@
         "description": "`nf-preset-list/1` / apply",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "preset-list"
     },
     {
@@ -11099,7 +11676,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "project-validate"
     },
     {
@@ -11144,7 +11721,7 @@
         "description": "`nf-projection-operation/1`（action=create；graph/placements/digests/changed/untouched/path）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-create"
     },
     {
@@ -11177,7 +11754,7 @@
         "description": "`nf-projection-history/1`（history[{digest,updated_at,path}], count）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-history"
     },
     {
@@ -11210,7 +11787,7 @@
         "description": "`nf-projection-impact/1`（changed_sources[{id,kind,ref,old_digest,new_digest,affected_count}], affected[{placement_id,form,unit_id,path,source_id,state=affected,tweaked,old_digest,new_digest,old_render_digest,new_render_digest,expected_rendered}], fresh, issues, complete, summary{total,affected,fresh,tweaked_affected,tweaked_fresh,tweaked_still,invalid,source_errors}, impact_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-impact"
     },
     {
@@ -11239,7 +11816,7 @@
         "description": "`nf-projection-list/1`（projections[{id,title,state,affected,fresh,projection_digest,updated_at,placement_count}], invalid[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-list"
     },
     {
@@ -11286,7 +11863,7 @@
         "description": "`nf-projection-operation/1`（action=reproject；changed[{placement_id,form,unit_id,path,before,after}], untouched, projection_digest, previous_projection_digest, history）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-reproject"
     },
     {
@@ -11336,7 +11913,7 @@
         "description": "`nf-projection-operation/1`（action=reset；tweak=null；rendered 由该 placement 所钉 source_digest 的 canonical 文本重算；来源链不变）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-reset"
     },
     {
@@ -11374,7 +11951,7 @@
         "description": "`nf-projection-show/1`（graph/placements[{state:fresh\\",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-show"
     },
     {
@@ -11449,7 +12026,7 @@
         "description": "em}（或顶层 prefix/suffix/label/emphasis）, `confirm`, `expect_projection_digest?`, `at?`, `by?`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-tweak"
     },
     {
@@ -11482,7 +12059,7 @@
         "description": "`nf-projection-validate/1`（valid/issues[{code,path,message,fix}]/error_count/graph_id/projection_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "projection-validate"
     },
     {
@@ -11528,7 +12105,7 @@
         "description": "`nf-prompt-pack/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "prompt-compile"
     },
     {
@@ -11562,7 +12139,7 @@
         "description": "`{clauses:[{id, text}], warnings:[...]}`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "protocol-render"
     },
     {
@@ -11592,7 +12169,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "protocol-validate"
     },
     {
@@ -11626,7 +12203,7 @@
         "description": "`nf-quality-lite/1`（可读性/重复/术语/结构；blocking 恒 false）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quality-lite"
     },
     {
@@ -11663,7 +12240,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-date"
     },
     {
@@ -11694,7 +12271,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-locales"
     },
     {
@@ -11750,7 +12327,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-parse"
     },
     {
@@ -11832,7 +12409,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-render"
     },
     {
@@ -11863,7 +12440,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-units"
     },
     {
@@ -11935,7 +12512,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quantity-validate"
     },
     {
@@ -11975,7 +12552,7 @@
         "description": "`{markdown, meta, spec, plan}`（draft→spec→plan→assemble；复用既有引擎）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "quick-assemble"
     },
     {
@@ -12005,7 +12582,7 @@
         "description": "`nf-reader/1`（目录+块+统计；只读）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reader-render"
     },
     {
@@ -12069,7 +12646,7 @@
         "description": "`nf-recipe-card/1`（只读派生：source_digest/card_digest、inputs/outputs/constraints/gates、example.last_result、signals、gaps、status）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-card"
     },
     {
@@ -12108,7 +12685,7 @@
         "description": "`nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-compile"
     },
     {
@@ -12143,7 +12720,7 @@
         "description": "`nf-recipe-diff/1`（from/to recipe_ref、same、same_version_diff_digest、changes[{path,kind,old,new,breaking,reason?}]、severity{breaking,compatible,reasons}、diff_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-diff"
     },
     {
@@ -12177,7 +12754,7 @@
         "description": "`nf-recipe-migration-list/1`（total/items[]/invalid[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-list"
     },
     {
@@ -12248,7 +12825,7 @@
         "description": "`nf-recipe-migration/1`（state=applied；applied.new_order_ref{order_id,revision=R+1,canonical_digest,release_digest}、applied.verification 迁移后参数/can_build/dry-run 复核、decision、derived_from、migration_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-migrate"
     },
     {
@@ -12305,7 +12882,7 @@
         "description": "`nf-recipe-migration/1`（state=preview；preview{impact,param_issues,blockers,can_build,can_build_digest,would_plan_digest,dry_run_digest,dry_run_verdict,old/new_schema_digest,old/new_parameters_digest,parameters_source,parameters,effective_parameters,defaulted,old_lock_digest}、diff、diff_digest、migration_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-preview"
     },
     {
@@ -12365,7 +12942,7 @@
         "description": "`nf-recipe-migration/1`（reverse 记录 M2：state=applied、rollback_of=M1.id、decision.kind=rollback、applied.new_order_ref=新 revision R+2 恢复旧基线）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-rollback"
     },
     {
@@ -12401,7 +12978,7 @@
         "description": "`nf-recipe-migration/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-show"
     },
     {
@@ -12472,7 +13049,7 @@
         "description": "`nf-recipe-migration/1`（state=rejected；decision.kind=stay；applied=null）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-stay"
     },
     {
@@ -12508,7 +13085,7 @@
         "description": "`nf-recipe-migration-verify/1`（ok/verdict∈verified",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-migration-verify"
     },
     {
@@ -12542,7 +13119,7 @@
         "description": "`nf-recipe-upgrades/1`（items[{recipe_id,from,to,semver_relation,newer,same_version_diff_digest,old_recipe_present,diff_digest,breaking,reasons,affected_count,affected[{order_id,revision,state,is_current,ref_digest_match,canonical_digest}]}]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-upgrades"
     },
     {
@@ -12579,7 +13156,7 @@
         "description": "`nf-validate-report/1`（target=recipe）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recipe-validate"
     },
     {
@@ -12614,7 +13191,7 @@
         "description": "`nf-recipe-recording/1`（→rejected；保留审计不参与回放/保存）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-cancel"
     },
     {
@@ -12649,7 +13226,7 @@
         "description": "`nf-recipe-recording-check/1`（digest 复算、seq/prev/entry_digest 链、白名单/敏感脱敏、删除后依赖；issues 带 seq）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-check"
     },
     {
@@ -12711,7 +13288,7 @@
         "description": "`nf-recipe-recording/1`（edited 保留 original+diff；removed 保留记录不参与回放；重链 seq/prev/entry_digest 并清 replay→stopped）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-decide"
     },
     {
@@ -12746,7 +13323,7 @@
         "description": "`nf-recipe-recording/1`（按当前 kept 步骤从 base_snapshot 真实重跑，重算 before/after digest 与链；state=compiled；清旧 replay）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-recompile"
     },
     {
@@ -12781,7 +13358,7 @@
         "description": "`{report: nf-recipe-recording-replay/1, draft: nf-recipe-recording/1}`（只从 source.base_snapshot 干净副本逐步重放 kept 步骤，expected vs actual；最终 digest 一致才 ok=true；state→replay_ok/replay_failed/stale）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-replay"
     },
     {
@@ -12824,7 +13401,7 @@
         "description": "`{applied, already_saved, recording_id, recording_digest, recipe/spec/graph{id,version,digest,path}, derived_from, paths[], draft}`（replay_ok 才写；新 id/version；旧对象不变；幂等）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-save"
     },
     {
@@ -12859,7 +13436,7 @@
         "description": "`nf-recipe-recording/1`（读 <root>/recordings/<id>.json）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-show"
     },
     {
@@ -12921,7 +13498,7 @@
         "description": "`nf-recipe-recording/1`（state=recording；写 <root>/recordings/<rec_id>.json + active.json；基准快照 source.base_snapshot / base_state_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-start"
     },
     {
@@ -12974,7 +13551,7 @@
         "description": "`nf-recipe-recording/1`（追加一步：seq/prev/entry_digest 链、before/after state digest、target、preview；写回草案）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-step"
     },
     {
@@ -13012,7 +13589,7 @@
         "description": "`nf-recipe-recording/1`（recording→stopped，冻结步骤、清 active）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "recording-stop"
     },
     {
@@ -13053,7 +13630,7 @@
         "description": "`nf-reference-impact/1`（target/index/summary/affected[{kind,id,revision,address,locator,state,is_current,source_digest,locations[],evidence_digest}]/coverage/unresolved/report_digest；只读不写盘）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reference-impact"
     },
     {
@@ -13090,7 +13667,7 @@
         "description": "`nf-reference-location/1`（ok/locator/source_kind/source_id/source_revision/file/json_pointer/value/value_digest/address/address_kind/jump/issues）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reference-impact-locate"
     },
     {
@@ -13138,7 +13715,7 @@
         "description": "`nf-reference-impact-saved/1`（report_id/report_digest/saved{path,sha256,bytes,saved_at}/already_saved）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reference-impact-save"
     },
     {
@@ -13176,7 +13753,7 @@
         "description": "`nf-reference-impact-verify/1`（ok/verdict verified\\",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reference-impact-verify"
     },
     {
@@ -13248,7 +13825,7 @@
         "description": "`{applied, already_applied, reflow_id, reflow_digest, replay, recipe/spec/graph/template{id,version,digest,path}, assets[], rules[], paths[], reflow}`（新 id 不覆盖旧对象；冲突拒绝；幂等）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-apply"
     },
     {
@@ -13308,7 +13885,7 @@
         "description": "`{report: nf-recipe-reflow-check/1, reflow: nf-recipe-reflow/1}`（覆盖/角色/槽位/资产/规则/provenance + 样例回放比 digest；verified 才 ok=true）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-check"
     },
     {
@@ -13352,7 +13929,7 @@
         "description": "`nf-recipe-reflow/1`（draft：规范化决定、自动派生 fixed sha/fixed 原文摘要、asset id/digest/size、slot id；重算 target/replay/digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-decide"
     },
     {
@@ -13400,7 +13977,7 @@
         "description": "`nf-reflow-selection/1`（block_id/hash、selector、offset_encoding=utf-16、start/end、text、text_digest、reanchored）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-select"
     },
     {
@@ -13435,7 +14012,7 @@
         "description": "`nf-recipe-reflow/1`（读 <root>/reflows/<id>.json）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-show"
     },
     {
@@ -13498,7 +14075,7 @@
         "description": "`nf-recipe-reflow/1`（draft：source 门 + 块快照 + 空 decisions；无源/摘要壳拒绝）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reflow-start"
     },
     {
@@ -13527,7 +14104,7 @@
         "description": "`nf-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "report-a11y"
     },
     {
@@ -13556,7 +14133,7 @@
         "description": "`nf-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "report-fidelity"
     },
     {
@@ -13623,7 +14200,7 @@
         "description": "`nf-repro-bundle/1`（data/nf-repro.json + BagIt + RO-Crate；导出结果为该对象 + `bundle_dir`/`ok`/`written`）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "repro-export"
     },
     {
@@ -13658,7 +14235,7 @@
         "description": "`nf-repro-import/1`（order/recipe/spec/run/bundle_store/files）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "repro-import"
     },
     {
@@ -13696,7 +14273,7 @@
         "description": "`nf-repro-rebuild/1`（ok/verdict/state, outputs[matched",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "repro-rebuild"
     },
     {
@@ -13727,7 +14304,7 @@
         "description": "`nf-repro-verify/1`（ok/verdict, bag_valid, crate_valid, bundle_valid, bundle_id, repro_digest, state, missing[], outputs[], divergences[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "repro-verify"
     },
     {
@@ -13766,7 +14343,7 @@
         "description": "`nf-reuse-impact/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reuse-impact"
     },
     {
@@ -13798,7 +14375,7 @@
         "description": "`nf-reuse-index/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "reuse-index"
     },
     {
@@ -13846,7 +14423,7 @@
         "description": "`nf-run-lock-apply/1` {lock, lock_digest}（只读计算新锁，不写旧锁；同版本异内容拒绝自动应用）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "run-lock-apply-upgrades"
     },
     {
@@ -13899,7 +14476,7 @@
         "description": "`nf-run-lock/1`（packages[pack\\",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "run-lock-build"
     },
     {
@@ -13962,7 +14539,7 @@
         "description": "`nf-run-lock-change/1`（order_ref, change_revision, old_lock_digest, new_lock_digest, at/by/reason, confirm=true, diff{added,removed,changed,capabilities_changed,tool_changed}, lock_path, change_path, previous_lock_path）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "run-lock-change"
     },
     {
@@ -13997,7 +14574,7 @@
         "description": "`nf-run-lock-upgrades/1`（advisory=true、changes_lock=false、available_upgrades[{kind,id,locked_version,current_version,current_digest,semver_relation,incompatible,change}]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "run-lock-upgrades"
     },
     {
@@ -14039,7 +14616,7 @@
         "description": "`nf-run-lock-verify/1`（ok/verdict/lock_digest/computed_digest/digest_match/normalized/registry_match/catalog_checked/content_checked/packages_checked/issues[]/missing[]）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "run-lock-verify"
     },
     {
@@ -14080,7 +14657,7 @@
         "description": "`nf-md-spec/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "schema-induce"
     },
     {
@@ -14119,7 +14696,7 @@
         "description": "`nf-sdir-diff/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-diff"
     },
     {
@@ -14148,7 +14725,7 @@
         "description": "`nf-sdir/1` JSON",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-export"
     },
     {
@@ -14180,7 +14757,7 @@
         "description": "`nf-sdir-fusion/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-fuse"
     },
     {
@@ -14254,7 +14831,7 @@
         "description": "`nf-sdir/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-import"
     },
     {
@@ -14283,7 +14860,7 @@
         "description": "`nf-sdir/1` JSON",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-load"
     },
     {
@@ -14329,7 +14906,7 @@
         "description": "`nf-sdir-merge/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-merge"
     },
     {
@@ -14358,7 +14935,7 @@
         "description": "`nf-sdir-repair/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-repair"
     },
     {
@@ -14387,7 +14964,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sdir-validate"
     },
     {
@@ -14429,7 +15006,7 @@
         "description": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "series-plan"
     },
     {
@@ -14478,7 +15055,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "source-add"
     },
     {
@@ -14512,7 +15089,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "source-chain-build"
     },
     {
@@ -14543,7 +15120,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "source-chain-verify"
     },
     {
@@ -14574,7 +15151,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "source-verify"
     },
     {
@@ -14604,7 +15181,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "spec-validate"
     },
     {
@@ -14643,7 +15220,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "stale-check"
     },
     {
@@ -14697,7 +15274,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "stale-ignore"
     },
     {
@@ -14736,7 +15313,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "stale-preflight"
     },
     {
@@ -14788,7 +15365,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "stale-recompute"
     },
     {
@@ -14823,7 +15400,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "stale-show"
     },
     {
@@ -14858,7 +15435,7 @@
         "description": "`nf-draft/1`（新 digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "suggestion-apply"
     },
     {
@@ -14913,7 +15490,7 @@
         "description": "`nf-sync-apply/1`（objects + 未解决 conflicts + applied）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sync-apply"
     },
     {
@@ -14970,7 +15547,7 @@
         "description": "`nf-sync-bundle/1`（按 state 过滤；bundle_id/manifest_sha256 确定性）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sync-export"
     },
     {
@@ -15018,7 +15595,7 @@
         "description": "`nf-sync-merge/1`（objects + conflicts；草稿块级合并）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sync-merge"
     },
     {
@@ -15055,7 +15632,7 @@
         "description": "`nf-sync-status/1`（added/changed/removed + counts）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "sync-status"
     },
     {
@@ -15090,7 +15667,7 @@
         "description": "`nf-template-induction/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "template-induce"
     },
     {
@@ -15123,7 +15700,7 @@
         "description": "`nf-template-migration/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "template-migrate"
     },
     {
@@ -15157,7 +15734,7 @@
         "description": "`nf-trust-root/1` / `nf-trust-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "trust-root-add"
     },
     {
@@ -15198,7 +15775,7 @@
         "description": "`nf-trust-root/1` / `nf-trust-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "trust-root-revoke"
     },
     {
@@ -15240,7 +15817,7 @@
         "description": "`nf-trust-root/1` / `nf-trust-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "trust-root-rotate"
     },
     {
@@ -15295,7 +15872,7 @@
         "description": "`nf-trust-root/1` / `nf-trust-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "trust-root-verify"
     },
     {
@@ -15342,7 +15919,7 @@
         "description": "`nf-validate-report/1`",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "validate"
     },
     {
@@ -15387,7 +15964,7 @@
         "description": "`nf-variant/1`（每个变体独立 digest；共享 base_digest）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "variant-build"
     },
     {
@@ -15432,7 +16009,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "workbench-assemble-v2"
     },
     {
@@ -15469,7 +16046,7 @@
         "description": "输出以核心信封 result 为准",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "workbench-graph"
     },
     {
@@ -15501,7 +16078,7 @@
         "description": "`{title, sections, mappings, exceptions, coverage}`（0–100 整数）",
         "type": "object"
       },
-      "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
+      "registry_digest": "2f457492fd3603a0eef574eb59bbaf229f447e65a6281b23fa10d6bfd392facb",
       "title": "zero-slice"
     }
   ]

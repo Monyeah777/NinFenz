@@ -4390,6 +4390,118 @@
       "exit": 3,
       "message": "operation/impact 报告自检失败",
       "fix": "按 schema 修返回字段（内部错误）；报告必须过 nf-projection-impact/1 或 nf-projection-operation/1 自检"
+    },
+    {
+      "code": "NF-CDR-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "卡片投影请求/字段缺失或类型非法",
+      "fix": "按 CLI.md §3.2 / card 子命令请求字段补齐：root/graph_id/rule/deck/id/card_id/confirm 等；用 nf card ... --help 看样例"
+    },
+    {
+      "code": "NF-CDR-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "card rule/deck schema 或语义校验失败（issues 带 path/fix）",
+      "fix": "按 issues 的 path 修 rule/deck：每个 body 卡恰 1 个 point source_ref、cover→body→sources 顺序、rationale/source_refs 必填；用 card-rule-validate/card-validate 预检"
+    },
+    {
+      "code": "NF-CDR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "卡片来源不可解析/坏 source/点状态无效（不伪造卡片）",
+      "fix": "先修来源本体：nf point show <id> 看 state/issues，point-edit 修正或恢复被删源；再 card-reproject 重投影（坏 source 时零写入）"
+    },
+    {
+      "code": "NF-CDR-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "card rule 与 V6-29 cards 交付形态不符（未注册/冲突/顺序/必含 cover+sources）",
+      "fix": "rule.order 必须 [cover,body,sources]，cover/source_footnote enabled=true，target_form=cards；用 nf form list 确认 cards 注册表无冲突；deck 必须过 form-check 才 ready"
+    },
+    {
+      "code": "NF-CDR-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "card deck 不存在或 deck id 非法",
+      "fix": "用 nf card list 查看已有 deck；id 应为 deck_<16 位小写字母数字>；先 nf card project --graph-id <proj_id> --confirm"
+    },
+    {
+      "code": "NF-CDR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "无可用 point 源（空长文/空 points/只有数值源）",
+      "fix": "在 V6-30 source graph 里加入至少 1 个 kind=point_unit 的 source（对应 V6-26 point）；cards 正文不从字数硬切或空源生成"
+    },
+    {
+      "code": "NF-CDR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "point 源数量超过 rule.body.max_cards 上限",
+      "fix": "拆小 source graph，或 card-rule-save 另存更大 max_cards（≤1000）的自定义 rule 再 card project --rule-id"
+    },
+    {
+      "code": "NF-CDR-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "重复 point 或重复 card id（一卡一点不允许同一 point 出多卡）",
+      "fix": "source graph 中每个 point 只保留 1 个 source_id；不同 point 用不同 point id；重新 card project"
+    },
+    {
+      "code": "NF-CDR-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "写盘失败/并发写锁/缺 confirm/同 id 内容冲突/expect_deck_digest 不符",
+      "fix": "写操作加 --confirm（MCP params._meta.consent=true）；用 nf card show 读当前 deck_digest 后重试；同 id 不同内容换 rule/source graph 或对已有 deck tweak/reproject"
+    },
+    {
+      "code": "NF-CDR-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "card tweak 非法（字段白名单/类型/超长/空/对 cover 改 body）",
+      "fix": "tweak 只允许 title(≤160)/body(≤4000)/prefix/suffix(≤200)/emphasis(strong|em)，至少一项；cover 只能改 title；清除微调用 card-reset"
+    },
+    {
+      "code": "NF-CDR-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "card reproject 因坏 source/rule 不可重算失败（零写入）",
+      "fix": "按 error.path 修坏 source/rule 后重试 card-reproject；旧 deck 与 history 未改，仍可 card show/card diff 查看"
+    },
+    {
+      "code": "NF-CDR-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "card 不存在（card_id 不属于该 deck）",
+      "fix": "用 nf card show <deck_id> 查看 cards[].id（card_cover / card_<point_id> / card_sources）后重试"
+    },
+    {
+      "code": "NF-CDR-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "card rule 不存在/损坏/内置不可覆盖/与 deck 不兼容",
+      "fix": "内置 one_point_cards 不可覆盖；自定义 rule 用 card-rule-save 存到 root/card-rules/<id>.json；用 nf card rule-list 看可用 rule"
+    },
+    {
+      "code": "NF-CDR-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "card deck 历史快照不存在或 digest 非法",
+      "fix": "用 nf card history <deck_id> 查看可用历史 digest（64hex），或 card show 看当前版本"
+    },
+    {
+      "code": "NF-CDR-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "card rule/deck/render/base/tweak/form_check/diff 摘要复算不符（被改/损坏）",
+      "fix": "不要手改 card-decks/card-rules 文件；用 card show/card validate 定位 issues，从 card-deck-history 快照恢复或重新 card project"
+    },
+    {
+      "code": "NF-CDR-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "card operation/diff 报告自检失败",
+      "fix": "按 schema 修返回字段（内部错误）；报告必须过 nf-card-diff/1 或 nf-card-operation/1 自检"
     }
   ]
 }

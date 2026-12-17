@@ -430,6 +430,9 @@ fn load_graph(root: &Path, id: &str) -> Result<Value, CoreError> {
     Ok(g)
 }
 
+/// V6-31 卡片投影只读入口：复用 load_graph 的 schema/id/projection_digest 校验，不做 evaluate/来源解析（卡片侧逐步解析 point）。
+pub fn load_graph_for_projection(root: &Path, id: &str) -> Result<Value, CoreError> { load_graph(root, id) }
+
 fn list_history(root: &Path, id: &str) -> Vec<Value> {
     let mut out: Vec<(String, Value)> = Vec::new();
     if let Ok(rd) = fs::read_dir(history_dir(root, id)) {

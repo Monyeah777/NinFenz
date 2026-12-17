@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-card-diff.schema.json",
+  "title": "nf-card-diff/1",
+  "description": "V6-31 卡片组差异：按 card id 对齐 before/after 完整 card。changed 给出 before/after 卡、before_digest/after_digest(render_digest)、source_refs(含 source path)；added/removed 各带完整 card；unchanged 列 card id；diff_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "from",
+    "to",
+    "changed",
+    "added",
+    "removed",
+    "unchanged",
+    "unchanged_count",
+    "summary",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-card-diff/1"
+    },
+    "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deck_id",
+        "deck_digest"
+      ],
+      "properties": {
+        "deck_id": {
+          "type": "string",
+          "pattern": "^deck_[0-9a-f]{16}$"
+        },
+        "deck_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deck_id",
+        "deck_digest"
+      ],
+      "properties": {
+        "deck_id": {
+          "type": "string",
+          "pattern": "^deck_[0-9a-f]{16}$"
+        },
+        "deck_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "role",
+          "before",
+          "after",
+          "before_digest",
+          "after_digest",
+          "source_refs",
+          "path"
+        ],
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "cover",
+              "point",
+              "sources"
+            ]
+          },
+          "before": {
+            "type": "object"
+          },
+          "after": {
+            "type": "object"
+          },
+          "before_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "role",
+          "ordinal",
+          "card"
+        ],
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "card": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "removed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "role",
+          "ordinal",
+          "card"
+        ],
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "type": "string"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "card": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "unchanged_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "unchanged",
+        "total_from",
+        "total_to"
+      ],
+      "properties": {
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unchanged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_from": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_to": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "diff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
