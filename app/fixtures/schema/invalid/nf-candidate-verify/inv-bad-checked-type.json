@@ -1,0 +1,42 @@
+{
+  "batches": [
+    {
+      "batch_digest_match": true,
+      "batch_id": "cb_ae1b84457911f29e",
+      "issues": [],
+      "items": [
+        {
+          "acceptance_id": "ca_1594a93a301178e8",
+          "acceptance_ok": true,
+          "candidate_id": "cd_0292281bd640ef2d",
+          "issues": [],
+          "item_digest_match": true,
+          "revision": 1,
+          "status": "accepted",
+          "target_matches_applied": true,
+          "target_matches_baseline": false,
+          "valid": true
+        },
+        {
+          "acceptance_id": null,
+          "acceptance_ok": null,
+          "candidate_id": "cd_7252906c9d5f09ce",
+          "issues": [],
+          "item_digest_match": true,
+          "revision": 1,
+          "status": "pending",
+          "target_matches_applied": null,
+          "target_matches_baseline": false,
+          "valid": true
+        }
+      ],
+      "path": "candidates/batches/cb_ae1b84457911f29e.json",
+      "valid": true
+    }
+  ],
+  "checked": "many",
+  "issues": [],
+  "ok": true,
+  "schema": "nf-candidate-verify/1",
+  "verify_digest": "1a804ff7f02154f0e2dcd54f46a2b8ac6ee07be595bf3685eb75a40f32f7d7de"
+}

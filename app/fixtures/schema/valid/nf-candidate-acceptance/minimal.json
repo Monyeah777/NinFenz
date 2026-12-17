@@ -1,0 +1,27 @@
+{
+  "acceptance_digest": "1594a93a301178e8b9b5859cb33e2eaffaf9ae476f30379f5907b2fe0c021261",
+  "acceptance_id": "ca_1594a93a301178e8",
+  "accepted_at": "2026-12-18T02:01:00+08:00",
+  "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+  "batch_id": "cb_ae1b84457911f29e",
+  "by": "pytest",
+  "candidate_id": "cd_0292281bd640ef2d",
+  "model": {
+    "id": null,
+    "name": "m1",
+    "note": null,
+    "provider": "acme"
+  },
+  "origin_digest": "fa90067782a7aeb0a90b38ea325d6106c440c2b426293f0a556be44bc25a6ee8",
+  "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+  "reason": "fixture accept",
+  "revision": 1,
+  "schema": "nf-candidate-acceptance/1",
+  "target": {
+    "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+    "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+    "path": "drafts/article.md"
+  },
+  "task_digest": null,
+  "task_id": null
+}

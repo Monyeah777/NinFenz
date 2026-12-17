@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-candidate-operation.schema.json",
+  "title": "NF 候选写操作回执（nf-candidate-operation/1）",
+  "description": "V6-46：candidate submit/accept/reject/revise/discard 的写回执（receipt_digest=sha256(canonical(回执去掉 receipt_digest))）。accept 无效输出时 ok=false、applied=false、status=rejected、issues 带 code/path/fix（exit 1）；stale/tamper/缺 confirm/空 reason 在写前拒绝（exit 3）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-candidate-operation/1"
+    },
+    "action": {
+      "enum": [
+        "submit",
+        "accept",
+        "reject",
+        "revise",
+        "discard"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "batch_digest": {
+      "type": "string"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_id": {
+      "type": "string"
+    },
+    "candidate_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidate": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "batch": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "revision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "acceptance_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "applied_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "diff": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/diff"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "validation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "discarded_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "kept_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "accepted_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ]
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "myers"
+        },
+        "exact": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hunk"
+          }
+        },
+        "stats": {
+          "$ref": "#/$defs/diff_stats"
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "algorithm",
+        "exact",
+        "context",
+        "hunks",
+        "stats",
+        "before_digest",
+        "after_digest",
+        "changed"
+      ]
+    },
+    "hunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "a_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "text"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  " ",
+                  "+",
+                  "-"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "a_start",
+        "a_count",
+        "b_start",
+        "b_count",
+        "lines"
+      ]
+    },
+    "diff_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "equal"
+      ]
+    }
+  }
+}

@@ -2975,3 +2975,156 @@ class TestSlotTaskMcp(unittest.TestCase):
                 self.assertIn("NF-STASK-012", json.dumps(mv2.get("error"), ensure_ascii=False))
                 mch2 = _call(rt, "slot-task-chain", {"root": str(root), "task_id": tid})
                 self.assertIn("NF-STASK-009", json.dumps(mch2.get("error"), ensure_ascii=False))
+
+
+
+class TestCandidateMcp(unittest.TestCase):
+    """V6-46 候选区与真源隔离：只读 candidate-list/show/diff/verify 免 consent 且与 CLI 同摘要；
+    candidate-submit/accept/reject/revise/discard 写闸：无 consent 拒、无 edit grant 拒、缺 confirm/空 reason→NF-CAND-030/031 零写；
+    submit 只写候选区（target 原字节不变）；accept 有效才写接受记录并应用 target；无效→rejected 零改 target；stale→NF-CAND-020；被改→NF-CAND-007。"""
+
+    def test_candidate_mcp_same_digest_consent_gate_isolation(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T02:00:00+08:00"
+        at2 = "2026-12-18T02:05:00+08:00"
+        ctx = {"goal": "mcp candidate"}
+        def dg(o):
+            return hashlib.sha256(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+        origin = {"actor": "agent:mcp", "model": {"provider": "acme", "name": "mcp-model"}, "context_digest": dg(ctx), "context": ctx,
+                  "input_refs": [{"kind": "source", "id": "src_1", "digest": "a" * 64}]}
+        old_text = "# T\n\nold body\n"
+        with tempfile.TemporaryDirectory(prefix="v646-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            roots = []
+            for name in ("root", "root2"):
+                root = tdp / name
+                (root / "drafts").mkdir(parents=True)
+                (root / "drafts" / "article.md").write_bytes(old_text.encode("utf-8"))
+                roots.append(root)
+            root, root2 = roots
+            out1f = tdp / "out1.json"; out1f.write_text(json.dumps({"text": "# T\n\nMCP new body\n"}, ensure_ascii=False), encoding="utf-8")
+            out2f = tdp / "out2.json"; out2f.write_text(json.dumps({"text": "# T\n\nMCP alt body\n"}, ensure_ascii=False), encoding="utf-8")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 list：MCP 免 consent 且与 CLI 同 list_digest
+                ml = _call(rt, "candidate-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("--json", "candidate", "list", "--root", str(root)).envelope()["result"]
+                self.assertEqual(ml["list_digest"], cl["list_digest"])
+                self.assertEqual(ml["count"], 0)
+                # submit 写闸：无 consent 拒
+                sub_args = {"root": str(root), "target": "drafts/article.md",
+                            "outputs": [{"text": "# T\n\nMCP new body\n"}, {"text": "# T\n\nMCP alt body\n"}],
+                            "labels": ["p", "a"], "origin": origin, "at": at, "by": "tester"}
+                denied = _call(rt, "candidate-submit", sub_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "candidate-submit", sub_args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                self.assertFalse((root / "candidates").exists(), "被拒的 submit 零写")
+                # consent+grant → 写候选区；target 原字节不变；无 acceptances
+                created = _call(rt, "candidate-submit", sub_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(created["action"], "submit")
+                self.assertFalse(created["already"])
+                bid = created["batch_id"]
+                c1, c2 = created["candidate_ids"]
+                self.assertEqual((root / "drafts" / "article.md").read_bytes(), old_text.encode("utf-8"), "submit 不得改 target")
+                self.assertFalse((root / "candidates" / "acceptances").exists())
+                self.assertEqual(created["batch"]["origin"]["model"]["name"], "mcp-model")
+                self.assertEqual(created["batch"]["target"]["baseline_digest"], hashlib.sha256(old_text.encode("utf-8")).hexdigest())
+                # CLI 在 root2 上同请求 → 同 batch_id/candidate_ids/batch_digest/receipt_digest
+                cli_sub = run_cli("--json", "candidate", "submit", "drafts/article.md", str(out1f), str(out2f), "--root", str(root2),
+                                  "--actor", "agent:mcp", "--model-provider", "acme", "--model-name", "mcp-model",
+                                  "--context-digest", dg(ctx), "--context-json", json.dumps(ctx, ensure_ascii=False),
+                                  "--input-ref", "source:src_1:" + "a" * 64, "--label", "p", "--label", "a", "--at", at, "--by", "tester").envelope()["result"]
+                self.assertEqual(cli_sub["batch_id"], created["batch_id"])
+                self.assertEqual(cli_sub["candidate_ids"], created["candidate_ids"])
+                self.assertEqual(cli_sub["batch_digest"], created["batch_digest"])
+                self.assertEqual(cli_sub["receipt_digest"], created["receipt_digest"])
+                # 只读 diff：MCP 与 CLI 同 diff_digest
+                md = _call(rt, "candidate-diff", {"root": str(root), "candidate_id": c1})["result"]["structuredContent"]
+                cd = run_cli("--json", "candidate", "diff", c1, "--root", str(root)).envelope()["result"]
+                self.assertEqual(md["diff_digest"], cd["diff_digest"])
+                self.assertTrue(md["diff"]["hunks"])
+                # accept 写闸：无 consent 拒；无 grant 拒；confirm=false/空 reason → 030/031 零写
+                acc_args = {"root": str(root), "candidate_id": c1, "confirm": True, "reason": "MCP accept", "by": "tester", "at": at2}
+                denied_a = _call(rt, "candidate-accept", acc_args)
+                self.assertEqual(denied_a["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied_a["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "candidate-accept", acc_args, meta={"consent": True})
+                    self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                noconf = _call(rt, "candidate-accept", {**acc_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-CAND-030", json.dumps(noconf.get("error"), ensure_ascii=False))
+                norsn = _call(rt, "candidate-accept", {**acc_args, "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-CAND-031", json.dumps(norsn.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "candidates" / "acceptances").exists(), "被拒的 accept 零写（无接受记录）")
+                self.assertEqual((root / "drafts" / "article.md").read_bytes(), old_text.encode("utf-8"), "被拒的 accept 不改 target")
+                # 有效 accept → 接受记录 + target 应用；CLI 在 root2 上同 accept → 同 acceptance_digest/id/receipt_digest
+                acc = _call(rt, "candidate-accept", acc_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(acc["ok"])
+                self.assertTrue(acc["applied"])
+                self.assertEqual(acc["status"], "accepted")
+                self.assertEqual(acc["acceptance_id"], "ca_" + acc["acceptance_digest"][:16])
+                self.assertEqual((root / "drafts" / "article.md").read_text(encoding="utf-8"), "# T\n\nMCP new body\n")
+                self.assertTrue((root / "candidates" / "acceptances" / (c1 + ".json")).is_file())
+                cli_acc = run_cli("--json", "candidate", "accept", c1, "--root", str(root2), "--confirm", "--reason", "MCP accept",
+                                  "--by", "tester", "--at", at2).envelope()["result"]
+                self.assertEqual(cli_acc["acceptance_id"], acc["acceptance_id"])
+                self.assertEqual(cli_acc["acceptance_digest"], acc["acceptance_digest"])
+                self.assertEqual(cli_acc["applied_digest"], acc["applied_digest"])
+                self.assertEqual(cli_acc["receipt_digest"], acc["receipt_digest"])
+                # 第二候选：target 已变 → stale NF-CAND-020（不改 target）
+                st = _call(rt, "candidate-accept", {**acc_args, "candidate_id": c2}, meta={"consent": True})
+                self.assertIn("NF-CAND-020", json.dumps(st.get("error"), ensure_ascii=False))
+                self.assertEqual((root / "drafts" / "article.md").read_text(encoding="utf-8"), "# T\n\nMCP new body\n")
+                # reject → 不改 target；revise 带新输出 → revision 2 + history；discard 整批
+                rej = _call(rt, "candidate-reject", {"root": str(root), "candidate_id": c2, "reason": "no", "by": "tester", "at": at2}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rej["status"], "rejected")
+                self.assertTrue(rej["changed"])
+                rev = _call(rt, "candidate-revise", {"root": str(root), "candidate_id": c2, "output": {"text": "# T\n\nrevised\n"},
+                                                    "reason": "rewrite", "by": "tester", "at": at2}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rev["status"], "pending")
+                self.assertEqual(rev["revision"], 2)
+                self.assertEqual(rev["history_count"], 1)
+                disc = _call(rt, "candidate-discard", {"root": str(root), "batch_id": bid, "reason": "drop", "by": "tester", "at": at2}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(disc["discarded_ids"], [c2])
+                self.assertEqual(disc["accepted_ids"], [c1])
+                self.assertEqual((root / "drafts" / "article.md").read_text(encoding="utf-8"), "# T\n\nMCP new body\n")
+                # verify：MCP 与 CLI 同 verify_digest，ok=true
+                mv = _call(rt, "candidate-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertTrue(mv["ok"])
+                cv = run_cli("--json", "candidate", "verify", "--root", str(root)).envelope()["result"]
+                self.assertEqual(mv["verify_digest"], cv["verify_digest"])
+                # 被改候选批次：show 拒 NF-CAND-007；verify 报 007；list 进 invalid
+                bp = root / "candidates" / "batches" / (bid + ".json")
+                raw = json.loads(bp.read_text(encoding="utf-8"))
+                raw["items"][0]["label"] = "tampered"
+                bp.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+                ms2 = _call(rt, "candidate-show", {"root": str(root), "candidate_id": c1})
+                self.assertIn("NF-CAND-007", json.dumps(ms2.get("error"), ensure_ascii=False))
+                mv2 = _call(rt, "candidate-verify", {"root": str(root)})
+                self.assertIn("NF-CAND-007", json.dumps(mv2.get("error"), ensure_ascii=False))
+                ml2 = _call(rt, "candidate-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml2["count"], 0)
+                self.assertEqual(ml2["invalid"][0]["code"], "NF-CAND-007")
+
+

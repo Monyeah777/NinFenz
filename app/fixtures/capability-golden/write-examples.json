@@ -2341,6 +2341,876 @@
         }
       }
     ],
+    "candidate-accept": [
+      {
+        "input": {
+          "at": "2026-12-18T02:03:00+08:00",
+          "by": "v6-46-golden",
+          "candidate_id": "cd_5132739490783a5f",
+          "confirm": true,
+          "reason": "V6-46 fixture: primary candidate accepted",
+          "root": "$TMP/root"
+        },
+        "name": "candidate-accept-real",
+        "output": {
+          "acceptance_digest": "320a2bd8f8a5698d7ae83831a4d81b49908ef87d4c4ae71b20bc0f516ab41401",
+          "acceptance_id": "ca_320a2bd8f8a5698d",
+          "acceptance_path": "candidates/acceptances/cd_5132739490783a5f.json",
+          "action": "accept",
+          "already": false,
+          "applied": true,
+          "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+          "at": "2026-12-18T02:03:00+08:00",
+          "batch_digest": "e3e19bf6e80c62c9f545f23335727833b40912e1b991bc32f2fc9446942dac4a",
+          "batch_id": "cb_41e88e16a24638ee",
+          "by": "v6-46-golden",
+          "candidate": {
+            "acceptance_digest": "320a2bd8f8a5698d7ae83831a4d81b49908ef87d4c4ae71b20bc0f516ab41401",
+            "acceptance_id": "ca_320a2bd8f8a5698d",
+            "accepted_at": "2026-12-18T02:03:00+08:00",
+            "accepted_by": "v6-46-golden",
+            "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+            "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+            "batch_id": "cb_41e88e16a24638ee",
+            "candidate_id": "cd_5132739490783a5f",
+            "created_at": "2026-12-18T02:00:00+08:00",
+            "created_by": "v6-46-golden",
+            "decision": {
+              "action": "accepted",
+              "at": "2026-12-18T02:03:00+08:00",
+              "by": "v6-46-golden",
+              "reason": "V6-46 fixture: primary candidate accepted"
+            },
+            "diff": {
+              "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+              "algorithm": "myers",
+              "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+              "changed": true,
+              "context": 3,
+              "exact": true,
+              "hunks": [
+                {
+                  "a_count": 3,
+                  "a_start": 1,
+                  "b_count": 3,
+                  "b_start": 1,
+                  "lines": [
+                    {
+                      "op": " ",
+                      "text": "# Title"
+                    },
+                    {
+                      "op": " ",
+                      "text": ""
+                    },
+                    {
+                      "op": "-",
+                      "text": "Old body line."
+                    },
+                    {
+                      "op": "+",
+                      "text": "New body line."
+                    }
+                  ]
+                }
+              ],
+              "stats": {
+                "added": 1,
+                "equal": 2,
+                "removed": 1
+              }
+            },
+            "history": [],
+            "index": 0,
+            "item_digest": "4dd54f16072422b1552bd4119cab975c487b6b65f2d68cc59a17565a79c84ba5",
+            "label": "primary",
+            "output": {
+              "text": "# Title\n\nNew body line.\n"
+            },
+            "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+            "revision": 1,
+            "schema": "nf-candidate-item/1",
+            "status": "accepted",
+            "updated_at": "2026-12-18T02:03:00+08:00",
+            "validation": {
+              "checks": [],
+              "issues": [],
+              "task_checked": false,
+              "task_digest": null,
+              "task_id": null,
+              "valid": true
+            }
+          },
+          "candidate_id": "cd_5132739490783a5f",
+          "changed": true,
+          "diff": {
+            "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+            "algorithm": "myers",
+            "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+            "changed": true,
+            "context": 3,
+            "exact": true,
+            "hunks": [
+              {
+                "a_count": 3,
+                "a_start": 1,
+                "b_count": 3,
+                "b_start": 1,
+                "lines": [
+                  {
+                    "op": " ",
+                    "text": "# Title"
+                  },
+                  {
+                    "op": " ",
+                    "text": ""
+                  },
+                  {
+                    "op": "-",
+                    "text": "Old body line."
+                  },
+                  {
+                    "op": "+",
+                    "text": "New body line."
+                  }
+                ]
+              }
+            ],
+            "stats": {
+              "added": 1,
+              "equal": 2,
+              "removed": 1
+            }
+          },
+          "ok": true,
+          "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+          "reason": "V6-46 fixture: primary candidate accepted",
+          "receipt_digest": "4a6107ce60cb154c0f3c36ead619859993ddbc84143d2eda907b5c98eebeeab2",
+          "schema": "nf-candidate-operation/1",
+          "status": "accepted",
+          "target": {
+            "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+            "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+            "path": "drafts/article.md"
+          },
+          "validation": {
+            "checks": [],
+            "issues": [],
+            "task_checked": false,
+            "task_digest": null,
+            "task_id": null,
+            "valid": true
+          }
+        }
+      }
+    ],
+    "candidate-discard": [
+      {
+        "input": {
+          "at": "2026-12-18T02:05:00+08:00",
+          "batch_id": "cb_d4fb900dd0589700",
+          "by": "v6-46-golden",
+          "reason": "V6-46 fixture: discard whole batch",
+          "root": "$TMP/root"
+        },
+        "name": "candidate-discard-real",
+        "output": {
+          "accepted_ids": [],
+          "action": "discard",
+          "already": false,
+          "applied": false,
+          "at": "2026-12-18T02:05:00+08:00",
+          "batch": {
+            "batch_digest": "36c57cdc1eb0a25d8b6d689d564c57b538ad9ba3f5c1f60cd002eeb6a3d388c3",
+            "batch_id": "cb_d4fb900dd0589700",
+            "created_at": "2026-12-18T02:00:00+08:00",
+            "created_by": "local",
+            "items": [
+              {
+                "acceptance_digest": null,
+                "acceptance_id": null,
+                "accepted_at": null,
+                "accepted_by": null,
+                "after_digest": "17cbbec0b19b84e7729ef8bba7e45944bfa331f56fa873b4e796d1730b8f953f",
+                "applied_digest": null,
+                "batch_id": "cb_d4fb900dd0589700",
+                "candidate_id": "cd_cd5be63e37489d53",
+                "created_at": "2026-12-18T02:00:00+08:00",
+                "created_by": "local",
+                "decision": {
+                  "action": "discard",
+                  "at": "2026-12-18T02:05:00+08:00",
+                  "by": "v6-46-golden",
+                  "reason": "V6-46 fixture: discard whole batch"
+                },
+                "diff": {
+                  "after_digest": "17cbbec0b19b84e7729ef8bba7e45944bfa331f56fa873b4e796d1730b8f953f",
+                  "algorithm": "myers",
+                  "before_digest": "98ab4d3aeab1e120560e942e2df6a0db1147bf94bafcf1590000ffb3c2b6fc80",
+                  "changed": true,
+                  "context": 3,
+                  "exact": true,
+                  "hunks": [
+                    {
+                      "a_count": 2,
+                      "a_start": 1,
+                      "b_count": 2,
+                      "b_start": 1,
+                      "lines": [
+                        {
+                          "op": " ",
+                          "text": "alpha"
+                        },
+                        {
+                          "op": "-",
+                          "text": "beta"
+                        },
+                        {
+                          "op": "+",
+                          "text": "gamma"
+                        }
+                      ]
+                    }
+                  ],
+                  "stats": {
+                    "added": 1,
+                    "equal": 1,
+                    "removed": 1
+                  }
+                },
+                "history": [
+                  {
+                    "after_digest": null,
+                    "archived_at": "2026-12-18T02:04:00+08:00",
+                    "archived_by": "v6-46-golden",
+                    "diff": null,
+                    "output": {
+                      "note": "draft without text"
+                    },
+                    "output_digest": "1a46d92a8d7c7a9e5e10c5d2a5985bd8fe90a70b0bc6c3e61e569463c479e1c3",
+                    "reason": "V6-46 fixture: rewrite text",
+                    "revision": 1,
+                    "status": "pending",
+                    "validation": {
+                      "checks": [],
+                      "issues": [
+                        {
+                          "code": "NF-CAND-021",
+                          "fix": "在 output 里加 text 字段（非空字符串）",
+                          "message": "output 缺 text 字段（候选要替换目标正文的文本必须是字符串）",
+                          "path": "$.text",
+                          "severity": "error"
+                        }
+                      ],
+                      "task_checked": false,
+                      "task_digest": null,
+                      "task_id": null,
+                      "valid": false
+                    }
+                  }
+                ],
+                "index": 0,
+                "item_digest": "cc0b7b02bffa4e4d56d9a66d855d02686b9f1db587176be447ce0ec68d80a07b",
+                "label": null,
+                "output": {
+                  "text": "alpha\ngamma\n"
+                },
+                "output_digest": "b26cd41e7bb5358c37998ab11f7132484c512f31c01e844123c9c1de21e3b6e4",
+                "revision": 2,
+                "schema": "nf-candidate-item/1",
+                "status": "discarded",
+                "updated_at": "2026-12-18T02:05:00+08:00",
+                "validation": {
+                  "checks": [],
+                  "issues": [],
+                  "task_checked": false,
+                  "task_digest": null,
+                  "task_id": null,
+                  "valid": true
+                }
+              }
+            ],
+            "origin": {
+              "actor": "agent:v646-golden",
+              "context": {
+                "draft_rev": 3,
+                "goal": "smoke: polish draft"
+              },
+              "context_digest": "34e51819632235a250445f732b583afaaf2d766f44ec677827fa4f4ba8aa4743",
+              "input_refs": [
+                {
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "id": "src_1",
+                  "kind": "source"
+                }
+              ],
+              "model": {
+                "id": null,
+                "name": "m1",
+                "note": null,
+                "provider": "acme"
+              },
+              "provider": "acme",
+              "session": null
+            },
+            "schema": "nf-candidate-batch/1",
+            "status": "closed",
+            "target": {
+              "baseline_bytes": 13,
+              "baseline_digest": "98ab4d3aeab1e120560e942e2df6a0db1147bf94bafcf1590000ffb3c2b6fc80",
+              "baseline_text": "alpha\r\nbeta\r\n",
+              "path": "drafts/rev.md"
+            },
+            "task_digest": null,
+            "task_id": null,
+            "updated_at": "2026-12-18T02:05:00+08:00"
+          },
+          "batch_digest": "36c57cdc1eb0a25d8b6d689d564c57b538ad9ba3f5c1f60cd002eeb6a3d388c3",
+          "batch_id": "cb_d4fb900dd0589700",
+          "by": "v6-46-golden",
+          "changed": true,
+          "discarded_ids": [
+            "cd_cd5be63e37489d53"
+          ],
+          "kept_ids": [],
+          "ok": true,
+          "reason": "V6-46 fixture: discard whole batch",
+          "receipt_digest": "045d7737e36dfd303c5d702b87121a8b47fb4af71b53aea96337d5a5a261f7d4",
+          "schema": "nf-candidate-operation/1"
+        }
+      }
+    ],
+    "candidate-reject": [
+      {
+        "input": {
+          "at": "2026-12-18T02:02:00+08:00",
+          "by": "v6-46-golden",
+          "candidate_id": "cd_09c2a73ef4720cc7",
+          "reason": "V6-46 fixture: alt candidate rejected",
+          "root": "$TMP/root"
+        },
+        "name": "candidate-reject-real",
+        "output": {
+          "action": "reject",
+          "already": false,
+          "applied": false,
+          "at": "2026-12-18T02:02:00+08:00",
+          "batch_digest": "6675442c41150f16452489a6706049e094538ec15ed909b631ec758c64956cc1",
+          "batch_id": "cb_41e88e16a24638ee",
+          "by": "v6-46-golden",
+          "candidate": {
+            "acceptance_digest": null,
+            "acceptance_id": null,
+            "accepted_at": null,
+            "accepted_by": null,
+            "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+            "applied_digest": null,
+            "batch_id": "cb_41e88e16a24638ee",
+            "candidate_id": "cd_09c2a73ef4720cc7",
+            "created_at": "2026-12-18T02:00:00+08:00",
+            "created_by": "v6-46-golden",
+            "decision": {
+              "action": "rejected",
+              "at": "2026-12-18T02:02:00+08:00",
+              "by": "v6-46-golden",
+              "reason": "V6-46 fixture: alt candidate rejected"
+            },
+            "diff": {
+              "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+              "algorithm": "myers",
+              "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+              "changed": true,
+              "context": 3,
+              "exact": true,
+              "hunks": [
+                {
+                  "a_count": 3,
+                  "a_start": 1,
+                  "b_count": 3,
+                  "b_start": 1,
+                  "lines": [
+                    {
+                      "op": " ",
+                      "text": "# Title"
+                    },
+                    {
+                      "op": " ",
+                      "text": ""
+                    },
+                    {
+                      "op": "-",
+                      "text": "Old body line."
+                    },
+                    {
+                      "op": "+",
+                      "text": "Alt body line."
+                    }
+                  ]
+                }
+              ],
+              "stats": {
+                "added": 1,
+                "equal": 2,
+                "removed": 1
+              }
+            },
+            "history": [],
+            "index": 1,
+            "item_digest": "51f4a70278f68526c2fc1331873ea4dda6379f3239e7e1dc83d671b7b1fe23e5",
+            "label": "alt",
+            "output": {
+              "text": "# Title\n\nAlt body line.\n"
+            },
+            "output_digest": "448f98331dadb6a6a90cc2723623e43b8e6852d1dab1cd8cde513f20ec6544e6",
+            "revision": 1,
+            "schema": "nf-candidate-item/1",
+            "status": "rejected",
+            "updated_at": "2026-12-18T02:02:00+08:00",
+            "validation": {
+              "checks": [],
+              "issues": [],
+              "task_checked": false,
+              "task_digest": null,
+              "task_id": null,
+              "valid": true
+            }
+          },
+          "candidate_id": "cd_09c2a73ef4720cc7",
+          "changed": true,
+          "ok": true,
+          "output_digest": "448f98331dadb6a6a90cc2723623e43b8e6852d1dab1cd8cde513f20ec6544e6",
+          "reason": "V6-46 fixture: alt candidate rejected",
+          "receipt_digest": "19d8a806b16c206488c56bcfc114bfced7500095364df6682ea82f2ec4408dec",
+          "schema": "nf-candidate-operation/1",
+          "status": "rejected"
+        }
+      }
+    ],
+    "candidate-revise": [
+      {
+        "input": {
+          "at": "2026-12-18T02:04:00+08:00",
+          "by": "v6-46-golden",
+          "candidate_id": "cd_cd5be63e37489d53",
+          "output": {
+            "text": "alpha\ngamma\n"
+          },
+          "reason": "V6-46 fixture: rewrite text",
+          "root": "$TMP/root"
+        },
+        "name": "candidate-revise-real",
+        "output": {
+          "action": "revise",
+          "already": false,
+          "at": "2026-12-18T02:04:00+08:00",
+          "batch_digest": "5a57170117b830cf7f120cc722970f3603166ebed5ec50c45cb8d7e1d9e77776",
+          "batch_id": "cb_d4fb900dd0589700",
+          "by": "v6-46-golden",
+          "candidate": {
+            "acceptance_digest": null,
+            "acceptance_id": null,
+            "accepted_at": null,
+            "accepted_by": null,
+            "after_digest": "17cbbec0b19b84e7729ef8bba7e45944bfa331f56fa873b4e796d1730b8f953f",
+            "applied_digest": null,
+            "batch_id": "cb_d4fb900dd0589700",
+            "candidate_id": "cd_cd5be63e37489d53",
+            "created_at": "2026-12-18T02:00:00+08:00",
+            "created_by": "local",
+            "decision": {
+              "action": "revised",
+              "at": "2026-12-18T02:04:00+08:00",
+              "by": "v6-46-golden",
+              "reason": "V6-46 fixture: rewrite text"
+            },
+            "diff": {
+              "after_digest": "17cbbec0b19b84e7729ef8bba7e45944bfa331f56fa873b4e796d1730b8f953f",
+              "algorithm": "myers",
+              "before_digest": "98ab4d3aeab1e120560e942e2df6a0db1147bf94bafcf1590000ffb3c2b6fc80",
+              "changed": true,
+              "context": 3,
+              "exact": true,
+              "hunks": [
+                {
+                  "a_count": 2,
+                  "a_start": 1,
+                  "b_count": 2,
+                  "b_start": 1,
+                  "lines": [
+                    {
+                      "op": " ",
+                      "text": "alpha"
+                    },
+                    {
+                      "op": "-",
+                      "text": "beta"
+                    },
+                    {
+                      "op": "+",
+                      "text": "gamma"
+                    }
+                  ]
+                }
+              ],
+              "stats": {
+                "added": 1,
+                "equal": 1,
+                "removed": 1
+              }
+            },
+            "history": [
+              {
+                "after_digest": null,
+                "archived_at": "2026-12-18T02:04:00+08:00",
+                "archived_by": "v6-46-golden",
+                "diff": null,
+                "output": {
+                  "note": "draft without text"
+                },
+                "output_digest": "1a46d92a8d7c7a9e5e10c5d2a5985bd8fe90a70b0bc6c3e61e569463c479e1c3",
+                "reason": "V6-46 fixture: rewrite text",
+                "revision": 1,
+                "status": "pending",
+                "validation": {
+                  "checks": [],
+                  "issues": [
+                    {
+                      "code": "NF-CAND-021",
+                      "fix": "在 output 里加 text 字段（非空字符串）",
+                      "message": "output 缺 text 字段（候选要替换目标正文的文本必须是字符串）",
+                      "path": "$.text",
+                      "severity": "error"
+                    }
+                  ],
+                  "task_checked": false,
+                  "task_digest": null,
+                  "task_id": null,
+                  "valid": false
+                }
+              }
+            ],
+            "index": 0,
+            "item_digest": "d9b66175ca87c4d566dbe286be6729ea6811affb6983161001aac3b7407584bd",
+            "label": null,
+            "output": {
+              "text": "alpha\ngamma\n"
+            },
+            "output_digest": "b26cd41e7bb5358c37998ab11f7132484c512f31c01e844123c9c1de21e3b6e4",
+            "revision": 2,
+            "schema": "nf-candidate-item/1",
+            "status": "pending",
+            "updated_at": "2026-12-18T02:04:00+08:00",
+            "validation": {
+              "checks": [],
+              "issues": [],
+              "task_checked": false,
+              "task_digest": null,
+              "task_id": null,
+              "valid": true
+            }
+          },
+          "candidate_id": "cd_cd5be63e37489d53",
+          "changed": true,
+          "diff": {
+            "after_digest": "17cbbec0b19b84e7729ef8bba7e45944bfa331f56fa873b4e796d1730b8f953f",
+            "algorithm": "myers",
+            "before_digest": "98ab4d3aeab1e120560e942e2df6a0db1147bf94bafcf1590000ffb3c2b6fc80",
+            "changed": true,
+            "context": 3,
+            "exact": true,
+            "hunks": [
+              {
+                "a_count": 2,
+                "a_start": 1,
+                "b_count": 2,
+                "b_start": 1,
+                "lines": [
+                  {
+                    "op": " ",
+                    "text": "alpha"
+                  },
+                  {
+                    "op": "-",
+                    "text": "beta"
+                  },
+                  {
+                    "op": "+",
+                    "text": "gamma"
+                  }
+                ]
+              }
+            ],
+            "stats": {
+              "added": 1,
+              "equal": 1,
+              "removed": 1
+            }
+          },
+          "history_count": 1,
+          "ok": true,
+          "reason": "V6-46 fixture: rewrite text",
+          "receipt_digest": "b13704791b254ab6ee2a48348f37959d1ab8a95d861b58bc96b275b0becdab24",
+          "revision": 2,
+          "schema": "nf-candidate-operation/1",
+          "status": "pending"
+        }
+      }
+    ],
+    "candidate-submit": [
+      {
+        "input": {
+          "at": "2026-12-18T02:00:00+08:00",
+          "by": "v6-46-golden",
+          "labels": [
+            "primary",
+            "alt"
+          ],
+          "origin": {
+            "actor": "agent:v646-golden",
+            "context": {
+              "draft_rev": 3,
+              "goal": "smoke: polish draft"
+            },
+            "context_digest": "34e51819632235a250445f732b583afaaf2d766f44ec677827fa4f4ba8aa4743",
+            "input_refs": [
+              {
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "id": "src_1",
+                "kind": "source"
+              }
+            ],
+            "model": {
+              "name": "m1",
+              "provider": "acme"
+            }
+          },
+          "outputs": [
+            {
+              "text": "# Title\n\nNew body line.\n"
+            },
+            {
+              "text": "# Title\n\nAlt body line.\n"
+            }
+          ],
+          "root": "$TMP/root",
+          "target": "drafts/article.md"
+        },
+        "name": "candidate-submit-real",
+        "output": {
+          "action": "submit",
+          "already": false,
+          "at": "2026-12-18T02:00:00+08:00",
+          "batch": {
+            "batch_digest": "bf3bf174e1fbc14519e6928558128dd4ed94cb70c90700222647f8fb3e63214b",
+            "batch_id": "cb_41e88e16a24638ee",
+            "created_at": "2026-12-18T02:00:00+08:00",
+            "created_by": "v6-46-golden",
+            "items": [
+              {
+                "acceptance_digest": null,
+                "acceptance_id": null,
+                "accepted_at": null,
+                "accepted_by": null,
+                "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+                "applied_digest": null,
+                "batch_id": "cb_41e88e16a24638ee",
+                "candidate_id": "cd_5132739490783a5f",
+                "created_at": "2026-12-18T02:00:00+08:00",
+                "created_by": "v6-46-golden",
+                "decision": {
+                  "action": "submitted",
+                  "at": "2026-12-18T02:00:00+08:00",
+                  "by": "v6-46-golden",
+                  "reason": null
+                },
+                "diff": {
+                  "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+                  "algorithm": "myers",
+                  "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+                  "changed": true,
+                  "context": 3,
+                  "exact": true,
+                  "hunks": [
+                    {
+                      "a_count": 3,
+                      "a_start": 1,
+                      "b_count": 3,
+                      "b_start": 1,
+                      "lines": [
+                        {
+                          "op": " ",
+                          "text": "# Title"
+                        },
+                        {
+                          "op": " ",
+                          "text": ""
+                        },
+                        {
+                          "op": "-",
+                          "text": "Old body line."
+                        },
+                        {
+                          "op": "+",
+                          "text": "New body line."
+                        }
+                      ]
+                    }
+                  ],
+                  "stats": {
+                    "added": 1,
+                    "equal": 2,
+                    "removed": 1
+                  }
+                },
+                "history": [],
+                "index": 0,
+                "item_digest": "7b0af4c6568560944450d4dd3e7be90b8494cdbbb0347c15740239e060face10",
+                "label": "primary",
+                "output": {
+                  "text": "# Title\n\nNew body line.\n"
+                },
+                "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+                "revision": 1,
+                "schema": "nf-candidate-item/1",
+                "status": "pending",
+                "updated_at": "2026-12-18T02:00:00+08:00",
+                "validation": {
+                  "checks": [],
+                  "issues": [],
+                  "task_checked": false,
+                  "task_digest": null,
+                  "task_id": null,
+                  "valid": true
+                }
+              },
+              {
+                "acceptance_digest": null,
+                "acceptance_id": null,
+                "accepted_at": null,
+                "accepted_by": null,
+                "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+                "applied_digest": null,
+                "batch_id": "cb_41e88e16a24638ee",
+                "candidate_id": "cd_09c2a73ef4720cc7",
+                "created_at": "2026-12-18T02:00:00+08:00",
+                "created_by": "v6-46-golden",
+                "decision": {
+                  "action": "submitted",
+                  "at": "2026-12-18T02:00:00+08:00",
+                  "by": "v6-46-golden",
+                  "reason": null
+                },
+                "diff": {
+                  "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+                  "algorithm": "myers",
+                  "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+                  "changed": true,
+                  "context": 3,
+                  "exact": true,
+                  "hunks": [
+                    {
+                      "a_count": 3,
+                      "a_start": 1,
+                      "b_count": 3,
+                      "b_start": 1,
+                      "lines": [
+                        {
+                          "op": " ",
+                          "text": "# Title"
+                        },
+                        {
+                          "op": " ",
+                          "text": ""
+                        },
+                        {
+                          "op": "-",
+                          "text": "Old body line."
+                        },
+                        {
+                          "op": "+",
+                          "text": "Alt body line."
+                        }
+                      ]
+                    }
+                  ],
+                  "stats": {
+                    "added": 1,
+                    "equal": 2,
+                    "removed": 1
+                  }
+                },
+                "history": [],
+                "index": 1,
+                "item_digest": "5bcf7d02afa79426a78294f522574541c480df16fec71fce98906bd039e8c1aa",
+                "label": "alt",
+                "output": {
+                  "text": "# Title\n\nAlt body line.\n"
+                },
+                "output_digest": "448f98331dadb6a6a90cc2723623e43b8e6852d1dab1cd8cde513f20ec6544e6",
+                "revision": 1,
+                "schema": "nf-candidate-item/1",
+                "status": "pending",
+                "updated_at": "2026-12-18T02:00:00+08:00",
+                "validation": {
+                  "checks": [],
+                  "issues": [],
+                  "task_checked": false,
+                  "task_digest": null,
+                  "task_id": null,
+                  "valid": true
+                }
+              }
+            ],
+            "origin": {
+              "actor": "agent:v646-golden",
+              "context": {
+                "draft_rev": 3,
+                "goal": "smoke: polish draft"
+              },
+              "context_digest": "34e51819632235a250445f732b583afaaf2d766f44ec677827fa4f4ba8aa4743",
+              "input_refs": [
+                {
+                  "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "id": "src_1",
+                  "kind": "source"
+                }
+              ],
+              "model": {
+                "id": null,
+                "name": "m1",
+                "note": null,
+                "provider": "acme"
+              },
+              "provider": "acme",
+              "session": null
+            },
+            "schema": "nf-candidate-batch/1",
+            "status": "open",
+            "target": {
+              "baseline_bytes": 27,
+              "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+              "baseline_text": "# Title\r\n\r\nOld body line.\r\n",
+              "path": "drafts/article.md"
+            },
+            "task_digest": null,
+            "task_id": null,
+            "updated_at": "2026-12-18T02:00:00+08:00"
+          },
+          "batch_digest": "bf3bf174e1fbc14519e6928558128dd4ed94cb70c90700222647f8fb3e63214b",
+          "batch_id": "cb_41e88e16a24638ee",
+          "by": "v6-46-golden",
+          "candidate_ids": [
+            "cd_5132739490783a5f",
+            "cd_09c2a73ef4720cc7"
+          ],
+          "changed": true,
+          "ok": true,
+          "reason": "submit",
+          "receipt_digest": "fc6f7fa71bb7b337c6215d299300964f10a2420741f4661b4907ede50188ef21",
+          "schema": "nf-candidate-operation/1"
+        }
+      }
+    ],
     "card-project": [
       {
         "input": {

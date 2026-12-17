@@ -185,7 +185,7 @@ fn myers_ops(a: &[String], b: &[String]) -> (Vec<Op>, bool) {
 }
 
 /// 行级 diff → {algorithm,exact,context,hunks[{a_start,a_count,b_start,b_count,lines[{op,text}]}],stats}
-fn line_diff_value(a_text: &str, b_text: &str, context: usize) -> Value {
+pub(crate) fn line_diff_value(a_text: &str, b_text: &str, context: usize) -> Value {
     let a = split_lines(a_text);
     let b = split_lines(b_text);
     let (ops, exact) = myers_ops(&a, &b);

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-candidate-acceptance.schema.json",
+  "title": "NF 候选接受记录（nf-candidate-acceptance/1）",
+  "description": "V6-46：唯一入稿/应用到 target 的凭证。只由 candidate-accept 在 confirm+reason、target baseline 仍匹配、输出校验通过后写出 <root>/candidates/acceptances/<candidate_id>.json；accepted_at/by/reason 不进 acceptance_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "acceptance_id",
+    "acceptance_digest",
+    "candidate_id",
+    "batch_id",
+    "revision",
+    "output_digest",
+    "applied_digest",
+    "target",
+    "task_id",
+    "task_digest",
+    "origin_digest",
+    "model",
+    "accepted_at",
+    "by",
+    "reason"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-candidate-acceptance/1"
+    },
+    "acceptance_id": {
+      "type": "string",
+      "pattern": "^ca_[0-9a-f]{16}$"
+    },
+    "acceptance_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^cd_[0-9a-f]{16}$"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^cb_[0-9a-f]{16}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "output_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "applied_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "applied_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "baseline_digest",
+        "applied_digest"
+      ]
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "task_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "origin_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "model": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "accepted_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

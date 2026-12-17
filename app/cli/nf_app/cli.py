@@ -29,6 +29,7 @@ from .commands import (
     environment_cmd,
     var_cmd,
     slot_task_cmd,
+    candidate_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2005,6 +2006,78 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(stps, "chain", "只读追溯：task → slot → submission → acceptance 链；submission 逐条重算 status，acceptance 重算通过才 accepted=true；坏/被改记录进 issues（exit 1）", slot_task_cmd.cmd_chain)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("task_id", metavar="st_<16hex>")
+
+    # ---------------------------------------------------------------- candidate (V6-46)
+    cdp = sub.add_parser("candidate", help="V6-46 候选区与真源隔离（nf-candidate-batch/1）：submit/list/show/diff/verify/accept/reject/revise/discard。Agent 输出先落候选区 candidates/batches（不改目标、不写 source），候选保留 target+baseline_digest、task_id、来源 actor/model/provider/context_digest/input_refs 与相对目标的 Myers 行级 diff；accept 需 --confirm --reason 且 target baseline 仍匹配 + 输出校验通过，才写 candidates/acceptances 并把 output.text 应用到 target；reject 不进源；revise 留历史（revision+1）；discard 整批 pending/needs_revision 一次丢弃，accepted 保留；stale/tamper 拒绝")
+    _add_json_flag(cdp)
+    cdp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    cdps = cdp.add_subparsers(dest="candidate_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(cdps, "submit", "写候选区（不改 target）：把 1..16 个 Agent 输出 JSON（{\"text\": \"...\"}，可带额外字段）写入 <root>/candidates/batches/<batch_id>.json；保留 target+baseline_digest+快照、task_id?、origin{actor,model/provider,context_digest,context?,input_refs}、diff（before/after/stats/hunks）、pending 状态与摘要；缺 --actor/上下文摘要/坏 target→拒；同请求幂等 already=true；只写 candidates/", candidate_cmd.cmd_submit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", help="root 内相对文本目标路径（如 drafts/article.md；必须已存在；不得位于 candidates/）")
+    p.add_argument("outputs", nargs="+", metavar="output.json", help="候选输出 JSON（对象，output.text 为替换目标正文的文本；至少 1 个，最多 16 个）")
+    p.add_argument("--task-id", dest="task_id", help="可选：V6-45 已存槽位任务 st_<16hex>（用它复核 output_schema/constraints/acceptance）")
+    p.add_argument("--label", dest="labels", action="append", help="候选标签（与输出顺序对应；可重复）")
+    p.add_argument("--actor", required=True, help="来源 actor（如 agent:v646 / human:alice）")
+    p.add_argument("--model-provider", dest="model_provider", help="来源模型供应方（origin.model.provider）")
+    p.add_argument("--model-name", dest="model_name", help="来源模型名（origin.model.name）")
+    p.add_argument("--model-id", dest="model_id", help="来源模型 id/版本")
+    p.add_argument("--model-note", dest="model_note", help="模型备注")
+    p.add_argument("--context-digest", dest="context_digest", help="上下文摘要（64hex；=sha256(canonical(context))）")
+    p.add_argument("--context-file", dest="context_file", help="模型上下文快照 JSON 文件（给了则自动算 context_digest；须与 --context-digest 一致）")
+    p.add_argument("--context-json", dest="context_json", help="模型上下文快照 JSON 字符串")
+    p.add_argument("--input-ref", dest="input_ref", action="append", help="输入引用 kind:id:digest[:note]（可重复）")
+    p.add_argument("--by", default="user", help="提交人（provenance）")
+    p.add_argument("--at", help="ISO8601 提交时间（provenance，不进 batch_id）")
+
+    p = leaf(cdps, "list", "只读：扫 <root>/candidates/batches/*.json 列候选/批次（状态计数、目标、模型、actor）；坏/被改文件进 invalid 不静默跳过", candidate_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(cdps, "show", "只读：显示候选 cd_<16hex>（状态/revision/validation/diff/history/接受记录/当前 target 摘要）或整批 cb_<16hex>；被改→NF-CAND-007", candidate_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="candidate_id|batch_id", help="cd_<16hex> 或 cb_<16hex>")
+
+    p = leaf(cdps, "diff", "只读：候选 output.text 对 target baseline 快照的对照 diff（before/after 全文 + Myers 行级 hunks/stats + baseline/after/current 摘要 + stale）；不写盘", candidate_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("candidate_id", metavar="cd_<16hex>")
+
+    p = leaf(cdps, "verify", "只读复核：全部批次或指定 candidate_id/batch_id —— batch_digest/item_digest/派生 id/diff 复算、接受记录摘要与绑定、accepted 目标是否等于 applied_digest；ok=false→exit 1 + issues", candidate_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="candidate_id|batch_id", help="省略=全部批次")
+
+    p = leaf(cdps, "accept", "写门（入稿）：需 --confirm --reason；重读 target 确认 baseline 仍匹配（改过→NF-CAND-020 stale 零写）；重算输出校验（无效→rejected 只写候选区，exit 1 零改 target）；通过才写 candidates/acceptances/<candidate_id>.json 并把 output.text 原子应用到 target；同候选重放幂等 already=true", candidate_cmd.cmd_accept)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("candidate_id", metavar="cd_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="显式确认接受入稿（缺省 NF-CAND-030 exit 3 零写）")
+    p.add_argument("--reason", help="接受原因（非空；空→NF-CAND-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+    p.add_argument("--batch-id", dest="batch_id", help="可选：批次 id（加速定位/校验候选属于该批）")
+
+    p = leaf(cdps, "reject", "显式拒绝：候选→rejected（不进源、不改 target）；需 --reason；已 rejected 幂等 already=true；accepted/discarded 不能再 reject（NF-CAND-009）", candidate_cmd.cmd_reject)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("candidate_id", metavar="cd_<16hex>")
+    p.add_argument("--reason", help="拒绝原因（非空；空→NF-CAND-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+    p.add_argument("--batch-id", dest="batch_id", help=argparse.SUPPRESS)
+
+    p = leaf(cdps, "revise", "再改/要求修改：给 output JSON → revision+1，旧 revision（output/diff/validation）归档进 history，status→pending；不给 output → status=needs_revision（须再 revise 出新 output 才能 accept）；accepted/discarded 终态不可 revise；需 --reason", candidate_cmd.cmd_revise)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("candidate_id", metavar="cd_<16hex>")
+    p.add_argument("output_file", nargs="?", metavar="output.json|-", help="修订后的输出 JSON（省略=仅标记 needs_revision）")
+    p.add_argument("--reason", help="再改/要求修改原因（非空；空→NF-CAND-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+    p.add_argument("--batch-id", dest="batch_id", help=argparse.SUPPRESS)
+
+    p = leaf(cdps, "discard", "整批丢弃：把该批所有 pending/needs_revision 候选一次置 discarded（不改 target；accepted 保留；rejected 保留）；需 --reason；无可丢→already=true 幂等", candidate_cmd.cmd_discard)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("batch_id", metavar="cb_<16hex>")
+    p.add_argument("--reason", help="丢弃原因（非空；空→NF-CAND-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

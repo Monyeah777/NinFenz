@@ -4738,6 +4738,188 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-candidate-batch/inv-bad-batch-id.json": {
+      "schema": "nf-candidate-batch",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "batch_id 必须 ^cb_[0-9a-f]{16}$"
+    },
+    "invalid/nf-candidate-batch/inv-bad-status.json": {
+      "schema": "nf-candidate-batch",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "status 只认 open|closed（未知状态 fail-closed）"
+    },
+    "invalid/nf-candidate-batch/inv-extra-field.json": {
+      "schema": "nf-candidate-batch",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "顶层 additionalProperties=false（未知字段拒绝）"
+    },
+    "invalid/nf-candidate-batch/inv-missing-items.json": {
+      "schema": "nf-candidate-batch",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "顶层 required 缺 items（候选批次至少 1 个候选）"
+    },
+    "invalid/nf-candidate-item/inv-bad-status.json": {
+      "schema": "nf-candidate-item",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "status enum pending|accepted|rejected|needs_revision|discarded"
+    },
+    "invalid/nf-candidate-item/inv-bad-candidate-id.json": {
+      "schema": "nf-candidate-item",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "candidate_id 必须 ^cd_[0-9a-f]{16}$"
+    },
+    "invalid/nf-candidate-item/inv-missing-item-digest.json": {
+      "schema": "nf-candidate-item",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "候选项 required 缺 item_digest（完整性摘要）"
+    },
+    "invalid/nf-candidate-item/inv-missing-output.json": {
+      "schema": "nf-candidate-item",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "候选项 required 缺 output（候选输出）"
+    },
+    "invalid/nf-candidate-acceptance/inv-bad-acceptance-id.json": {
+      "schema": "nf-candidate-acceptance",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "acceptance_id 必须 ^ca_[0-9a-f]{16}$"
+    },
+    "invalid/nf-candidate-acceptance/inv-missing-applied-digest.json": {
+      "schema": "nf-candidate-acceptance",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "接受记录 required 缺 applied_digest（应用后目标字节摘要）"
+    },
+    "invalid/nf-candidate-acceptance/inv-empty-reason.json": {
+      "schema": "nf-candidate-acceptance",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "接受记录 reason minLength 1（显式原因）"
+    },
+    "invalid/nf-candidate-operation/inv-missing-action.json": {
+      "schema": "nf-candidate-operation",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "写回执 required 缺 action"
+    },
+    "invalid/nf-candidate-operation/inv-bad-action.json": {
+      "schema": "nf-candidate-operation",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "action enum submit|accept|reject|revise|discard（未知动作 fail-closed）"
+    },
+    "invalid/nf-candidate-operation/inv-missing-ok.json": {
+      "schema": "nf-candidate-operation",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "写回执 required 缺 ok（无效 accept 为 false）"
+    },
+    "invalid/nf-candidate-show/inv-bad-kind.json": {
+      "schema": "nf-candidate-show",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "kind enum candidate|batch"
+    },
+    "invalid/nf-candidate-show/inv-missing-show-digest.json": {
+      "schema": "nf-candidate-show",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "只读视图 required 缺 show_digest"
+    },
+    "invalid/nf-candidate-show/inv-bad-issues-type.json": {
+      "schema": "nf-candidate-show",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "issues 必须是数组（issue 列表）"
+    },
+    "invalid/nf-candidate-list/inv-missing-count.json": {
+      "schema": "nf-candidate-list",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "候选清单 required 缺 count"
+    },
+    "invalid/nf-candidate-list/inv-bad-count-type.json": {
+      "schema": "nf-candidate-list",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-candidate-list/inv-bad-invalid-item.json": {
+      "schema": "nf-candidate-list",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "invalid[] required code/message（坏批次不静默跳过）"
+    },
+    "invalid/nf-candidate-diff/inv-missing-before.json": {
+      "schema": "nf-candidate-diff",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "对照 diff required 缺 before（baseline 全文）"
+    },
+    "invalid/nf-candidate-diff/inv-bad-stale-type.json": {
+      "schema": "nf-candidate-diff",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "stale 必须是 boolean"
+    },
+    "invalid/nf-candidate-diff/inv-bad-diff-digest.json": {
+      "schema": "nf-candidate-diff",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "diff_digest 必须 64hex"
+    },
+    "invalid/nf-candidate-verify/inv-missing-ok.json": {
+      "schema": "nf-candidate-verify",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "核验报告 required 缺 ok"
+    },
+    "invalid/nf-candidate-verify/inv-bad-checked-type.json": {
+      "schema": "nf-candidate-verify",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "checked 必须是 integer"
+    },
+    "invalid/nf-candidate-verify/inv-bad-batch-report.json": {
+      "schema": "nf-candidate-verify",
+      "codes": [
+        "NF-CAND-004"
+      ],
+      "violated": "batches[] required 缺 items（逐候选复核结果）"
     }
   }
 }

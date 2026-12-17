@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 478,
-  "documented_count": 374,
+  "count": 487,
+  "documented_count": 383,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 317,
-    "fs_write": 161,
+    "none": 321,
+    "fs_write": 166,
     "unknown": 0
   },
   "ops": [
@@ -665,6 +665,185 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-accept",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "batch_id",
+        "by",
+        "candidate_id",
+        "confirm",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `candidate_id`, `confirm`: bool, `reason`: str, `by?`: str, `at?`: str, `batch_id?`: str",
+      "result": "成功→`nf-candidate-operation/1`（action=accept,ok=true,applied=true,already,changed,status=accepted,acceptance_id(ca_+16hex),acceptance_digest,acceptance_path,applied_digest,output_digest,target{path,baseline_digest,applied_digest},diff,candidate,validation,receipt_digest）；无效→exit 1 + ok=false/applied=false/status=rejected + issues(code NF-CAND-021/022 + task issues) 且只写候选区",
+      "exit": "写门（入稿）：缺 confirm→NF-CAND-030 (3)，空 reason→NF-CAND-031 (3) 零写；pending 才可 accept（rejected/discarded/needs_revision→NF-CAND-009；已 accepted 重放幂等 already=true 校验接受记录）；重读 target：不存在/字节变→NF-CAND-020 stale (3) 零写；重算输出校验（output.text 非空 + 有 task_id 则 V6-45 slot-task-submit 全过；无效→status=rejected 零写 target）；通过才写 `<root>/candidates/acceptances/<candidate_id>.json`（acceptance_digest=sha256(canonical(记录去掉 acceptance_id/acceptance_digest/accepted_at/by/reason))）并把 output.text 原子应用到 target（失败→NF-CAND-033 回滚接受记录）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-diff",
+      "documented": true,
+      "request_fields": [
+        "batch_id",
+        "candidate_id",
+        "root"
+      ],
+      "request": "`root`, `candidate_id`",
+      "result": "`nf-candidate-diff/1`（schema,candidate_id,batch_id,batch_digest,target_path,status,revision,baseline_digest,after_digest,current_target_digest,stale,changed,before,after,diff{algorithm:myers,exact,context,hunks[{a_start,a_count,b_start,b_count,lines[{op,text}]}],stats{added,removed,equal},before_digest,after_digest,changed},issues,diff_digest）",
+      "exit": "只读零写；候选 output.text 对 target baseline 快照的 before/after 全文 + Myers 行级 diff；stale = 当前 target 字节摘要 ≠ baseline_digest；diff_digest=sha256(canonical(报告去掉 diff_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-discard",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "batch_id",
+        "by",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `batch_id`, `reason`: str, `by?`: str, `at?`: str",
+      "result": "`nf-candidate-operation/1`（action=discard,ok=true,already,changed,discarded_ids,kept_ids,accepted_ids,batch{batch_digest 已重算},receipt_digest）",
+      "exit": "写 op（候选区）：**整批** 把所有 pending/needs_revision 一次置 discarded；accepted 保留（accepted_ids）、rejected/discarded 保留（kept_ids）；**永不改 target**；无可丢→already=true 幂等；空 reason→NF-CAND-031 (3) 零写",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-candidate-list/1`（schema,root,count,candidates[{candidate_id,batch_id,status,revision,label,target_path,task_id,actor,model_name,provider,output_digest,accepted,acceptance_id,path}],batches[{batch_id,batch_digest,valid,target_path,task_id,status,counts{pending,accepted,rejected,needs_revision,discarded},candidate_ids,created_at,path}],invalid[{path,code,message}],list_digest）",
+      "exit": "只读零写；扫 `<root>/candidates/batches/*.json` 逐个复核 schema/batch_digest/item_digest/派生 id/diff/status；坏/被改/文件名非法文件进 invalid（不静默跳过）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-reject",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "batch_id",
+        "by",
+        "candidate_id",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `candidate_id`, `reason`: str, `by?`: str, `at?`: str, `batch_id?`: str",
+      "result": "`nf-candidate-operation/1`（action=reject,ok=true,already,changed,applied=false,status=rejected,candidate,receipt_digest）",
+      "exit": "写 op（候选区）：pending/needs_revision→rejected，**不改 target/不进源**；已 rejected 幂等 already=true；accepted/discarded→NF-CAND-009；空 reason→NF-CAND-031 (3) 零写",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-revise",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "batch_id",
+        "by",
+        "candidate_id",
+        "output",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `candidate_id`, `output?`: object, `reason`: str, `by?`: str, `at?`: str, `batch_id?`: str",
+      "result": "`nf-candidate-operation/1`（action=revise,ok=true,already,changed,status:pending\\",
+      "exit": "needs_revision,revision,history_count,candidate{history[]},diff,receipt_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-show",
+      "documented": true,
+      "request_fields": [
+        "batch_id",
+        "candidate_id",
+        "root"
+      ],
+      "request": "`root`, `candidate_id?` / `batch_id?`",
+      "result": "`nf-candidate-show/1`（schema,kind:candidate\\",
+      "exit": "batch,valid,issues,batch_id,batch_digest,candidate?,diff?,history?,acceptance?,acceptance_valid?,batch?,target?,current_target_digest?,status?,show_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-submit",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "labels",
+        "origin",
+        "output",
+        "outputs",
+        "root",
+        "target",
+        "task_id"
+      ],
+      "request": "`root`, `target`: str, `outputs?`: array, `output?`: object, `origin`: object, `task_id?`: str, `labels?`: array, `at?`: str, `by?`: str",
+      "result": "`nf-candidate-operation/1`（action=submit,ok=true,already,changed,batch_id,batch_digest,candidate_ids,batch{nf-candidate-batch/1},receipt_digest）",
+      "exit": "写 op（fs_write + capability edit + consent）：只写 `<root>/candidates/batches/<batch_id>.json`，**不改 target/不写 source**；batch 绑定 target{path,baseline_digest(原始字节 sha256),baseline_bytes,baseline_text 快照}+task_id?+task_digest?+origin{actor,provider,model{provider,name,id,note},context_digest,context?,input_refs[],session}；items 1..16 个（output 对象，output.text 非空为替换正文；diff=V6-43 同形态 Myers hunks/stats+before_digest/after_digest/changed；validation 按 V6-45 slot-task-submit 只读复核，不写 slot-task 记录）；同 target/baseline/task/origin/初始 outputs/labels 重放幂等 already=true；同 batch_id 异内容→NF-CAND-010；坏 target→NF-CAND-002/003；缺 origin/上下文→NF-CAND-001；写盘/自检→NF-CAND-032",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "candidate-verify",
+      "documented": true,
+      "request_fields": [
+        "batch_id",
+        "candidate_id",
+        "root"
+      ],
+      "request": "`root`, `candidate_id?` / `batch_id?`",
+      "result": "`nf-candidate-verify/1`（schema,ok,checked,batches[{batch_id,path,valid,batch_digest_match,issues,items[{candidate_id,status,revision,valid,item_digest_match,target_matches_baseline,target_matches_applied,acceptance_ok,acceptance_id,issues}]}],issues,verify_digest）",
+      "exit": "只读；复核 batch_digest/item_digest/派生 id/diff 重算、accepted 项接受记录存在且摘要与绑定（candidate/batch/revision/output_digest/applied_digest/target/task/origin）相符、非 accepted 项无接受记录；ok=false→exit 1 + issues；省略 target=全部批次",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9262,7 +9441,7 @@
       ]
     }
   ],
-  "registry_digest": "352cc8297a334d78254debb2651a1ed0ffbddcb3c76ba59cf8ee544789a16f25",
+  "registry_digest": "53da0a2c0fe8897d8077ec905c21873f4e7048046f0f99b5600cdb03efed33f2",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "dfb69fdce40372158692d954eb17453b091bc1c634a207a496c3bce8234489ee"
+  "digest": "0839176692665f41d3a2241f0da5aee86fd9c385d1e7eacb76ee00458529a10f"
 }

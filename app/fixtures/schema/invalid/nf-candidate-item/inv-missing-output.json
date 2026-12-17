@@ -1,0 +1,74 @@
+{
+  "acceptance_digest": null,
+  "acceptance_id": null,
+  "accepted_at": null,
+  "accepted_by": null,
+  "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+  "applied_digest": null,
+  "batch_id": "cb_ae1b84457911f29e",
+  "candidate_id": "cd_7252906c9d5f09ce",
+  "created_at": "2026-12-18T02:00:00+08:00",
+  "created_by": "pytest",
+  "decision": {
+    "action": "submitted",
+    "at": "2026-12-18T02:00:00+08:00",
+    "by": "pytest",
+    "reason": null
+  },
+  "diff": {
+    "after_digest": "7383d4fc9ae09c35ff9afe187d784f9338c7ee9098f6d7be7f2504a94ce51d52",
+    "algorithm": "myers",
+    "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+    "changed": true,
+    "context": 3,
+    "exact": true,
+    "hunks": [
+      {
+        "a_count": 3,
+        "a_start": 1,
+        "b_count": 3,
+        "b_start": 1,
+        "lines": [
+          {
+            "op": " ",
+            "text": "# Title"
+          },
+          {
+            "op": " ",
+            "text": ""
+          },
+          {
+            "op": "-",
+            "text": "Old body line."
+          },
+          {
+            "op": "+",
+            "text": "Alt body line."
+          }
+        ]
+      }
+    ],
+    "stats": {
+      "added": 1,
+      "equal": 2,
+      "removed": 1
+    }
+  },
+  "history": [],
+  "index": 1,
+  "item_digest": "3c5ddaafbf7ee65705f617aaa7bf49aad5214aa6389cbc3b64202fe21ce3a429",
+  "label": "alt",
+  "output_digest": "448f98331dadb6a6a90cc2723623e43b8e6852d1dab1cd8cde513f20ec6544e6",
+  "revision": 1,
+  "schema": "nf-candidate-item/1",
+  "status": "pending",
+  "updated_at": "2026-12-18T02:00:00+08:00",
+  "validation": {
+    "checks": [],
+    "issues": [],
+    "task_checked": false,
+    "task_digest": null,
+    "task_id": null,
+    "valid": true
+  }
+}

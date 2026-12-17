@@ -1,0 +1,39 @@
+{
+  "batch_digest": "50968ae23228bdd5dba55eb0e023754c0e3ef34ddd53066e3752d0761ed556a8",
+  "batch_id": "cb_ae1b84457911f29e",
+  "created_at": "2026-12-18T02:00:00+08:00",
+  "created_by": "pytest",
+  "origin": {
+    "actor": "agent:v646",
+    "context": {
+      "goal": "fixture: polish draft"
+    },
+    "context_digest": "d4d863bf5c4f1f814584e99ccad0255d597814c921c9de34574eb1fcba1ed062",
+    "input_refs": [
+      {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "src_1",
+        "kind": "source"
+      }
+    ],
+    "model": {
+      "id": null,
+      "name": "m1",
+      "note": null,
+      "provider": "acme"
+    },
+    "provider": "acme",
+    "session": null
+  },
+  "schema": "nf-candidate-batch/1",
+  "status": "open",
+  "target": {
+    "baseline_bytes": 27,
+    "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+    "baseline_text": "# Title\r\n\r\nOld body line.\r\n",
+    "path": "drafts/article.md"
+  },
+  "task_digest": null,
+  "task_id": null,
+  "updated_at": "2026-12-18T02:01:00+08:00"
+}

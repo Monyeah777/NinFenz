@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.CandidatesPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="候选区与真源隔离（V6-46 · nf-candidate-batch/1）：Agent/AI 的输出先写入独立候选区 candidates/（不改目标、不写 source）；候选保留 target+baseline_digest、task_id、来源 actor/model/provider/context_digest/input_refs 与相对目标的 Myers 行级对照 diff；只有显式 接受（勾选确认+非空原因，target baseline 仍匹配且输出校验通过）才写接受记录并把 output.text 应用到目标；拒绝不进源；再改留历史（revision+1）；整批丢弃一次丢弃 pending/needs_revision，已接受保留；过期/被改拒绝" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="候选区与真源隔离标题：V6-46：候选 独立存储 不改目标 保留 来源 模型 上下文 对照 diff 显式接受 确认 原因 基线 匹配 否则 过期 拒绝 不进源 再改 留历史 整批 丢弃 已接受 保留 被改 拒绝 摘要 一致" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：list show diff verify 只读不写；submit 只写候选区 batches 文件；accept 写 acceptances 并把已接受文本应用到目标；reject revise discard 只改候选区；全部不经过接受进不了正文" />
+
+            <TextBlock Text="1) 提交候选到候选区（只写 candidates/batches；target 原字节不变）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Name="TargetBox" PlaceholderText="目标相对路径（root 内已存在的 UTF-8 文本文件，如 drafts/article.md）" TabIndex="1" AutomationProperties.Name="目标路径输入框：数据根内相对路径 已存在 普通文本文件 候选 只对照 与 替换 这个目标 不能 指向 候选区" />
+            <TextBox x:Name="OutputsBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="候选输出 JSON（单个对象 {&quot;text&quot;:&quot;…&quot;}，或多个候选的 JSON 数组）" TabIndex="2" AutomationProperties.Name="候选输出输入框：单个 输出对象 或 多个 候选 数组；output.text 为 替换目标正文 的 文本；可带 task 字段；不合 任务校验 的 候选 可 提交 但 接受时 标 已拒绝 不能 入稿" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ActorBox" Width="150" PlaceholderText="actor（如 agent:me）" TabIndex="3" AutomationProperties.Name="来源 actor 输入框：候选 保留 来源 谁 提交" />
+                <TextBox x:Name="ModelProviderBox" Width="130" PlaceholderText="model provider" TabIndex="4" AutomationProperties.Name="模型供应方输入框：候选 保留 模型 供应方" />
+                <TextBox x:Name="ModelNameBox" Width="150" PlaceholderText="model name" TabIndex="5" AutomationProperties.Name="模型名称输入框：候选 保留 模型 名称" />
+                <TextBox x:Name="ContextDigestBox" Width="300" PlaceholderText="context_digest（64hex）" TabIndex="6" AutomationProperties.Name="上下文摘要输入框：候选 保留 模型 上下文 摘要 64 位 十六进制" />
+                <TextBox x:Name="TaskIdBox" Width="190" PlaceholderText="task_id（可选 st_…）" TabIndex="7" AutomationProperties.Name="槽位任务编号输入框：可选 给了 就 按 V6-45 任务 输出模式 约束 验收 复核 候选 输出；不写 任务 记录" />
+                <Button x:Name="SubmitButton" Content="提交到候选区（不改目标）" Click="OnSubmit" AccessKey="S" TabIndex="8" AutomationProperties.Name="提交候选：调用 candidate-submit 只写 候选区 批次 文件；不写目标 不写 正文；保留 来源 模型 上下文 摘要 与 对照 diff；同请求 幂等 同一个 批次 编号" />
+            </StackPanel>
+
+            <TextBlock Text="2) 只读查看：候选清单 / 候选视图 / 对照 diff / 完整性核验" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="CandidateIdBox" Width="250" PlaceholderText="cd_&lt;16hex&gt; 或 cb_&lt;16hex&gt;" TabIndex="9" KeyDown="OnCandidateIdKeyDown" AutomationProperties.Name="候选或批次编号输入框：cd 开头 候选 编号 或 cb 开头 批次 编号；用于 显示 对照 拒绝 再改 整批 丢弃 接受" />
+                <Button x:Name="ListButton" Content="列出候选区（只读）" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出候选区：调用 candidate-list 显示 全部 候选 状态 修订 来源 模型 批次；有 被改 或 损坏 文件 标记 无效 不 静默 跳过" />
+                <Button x:Name="ShowButton" Content="显示候选（只读）" Click="OnShow" AccessKey="V" TabIndex="11" AutomationProperties.Name="显示候选：调用 candidate-show 显示 候选 状态 修订 校验 历史 接受记录 来源 模型 上下文；或 显示整批" />
+                <Button x:Name="DiffButton" Content="对照目标 diff（只读）" Click="OnDiff" AccessKey="D" TabIndex="12" AutomationProperties.Name="对照目标差异：调用 candidate-diff 显示 目标 基线 全文 与 候选 文本 全文 及 行级 加减 差异 统计 是否 过期" />
+                <Button x:Name="VerifyButton" Content="核验候选摘要（只读）" Click="OnVerify" AccessKey="R" TabIndex="13" AutomationProperties.Name="核验候选完整性：调用 candidate-verify 复核 批次 摘要 候选 摘要 接受记录 绑定 目标 已应用 摘要；被改 或 接受记录 不符 报 错 不给 通过" />
+            </StackPanel>
+            <TextBlock x:Name="ListText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="候选清单或视图：逐行 显示 候选 编号 批次 状态 修订 目标 来源 模型 历史 与 无效 文件" />
+            <TextBlock x:Name="CandidateCardText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="候选卡片：显示 候选 编号 批次 目标 状态 修订 输出摘要 应用摘要 来源 actor 模型 供应方 上下文摘要 输入引用 校验 是否 有效 接受记录 编号 与 摘要" />
+            <TextBlock x:Name="ProvenanceText" TextWrapping="Wrap" AutomationProperties.Name="来源行：显示 来源 actor 模型 供应方 上下文 摘要 输入 引用 目标 基线 摘要 保留 在 候选 里" />
+            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="对照差异行：显示 基线 摘要 候选 摘要 当前 目标 摘要 是否 过期 以及 行级 差异 上下文 增 减 相同 行" />
+            <TextBlock x:Name="HistoryText" TextWrapping="Wrap" AutomationProperties.Name="历史行：显示 修订 历史 每个 旧版本 的 修订号 状态 输出摘要 归档 时间 与 原因；再改 不 覆盖 旧版本" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要行：显示 批次摘要 候选 摘要 输出摘要 接受记录 摘要 与 回执 摘要；与 命令行 和 MCP 相同" />
+
+            <TextBlock Text="3) 显式决策：接受 / 拒绝 / 再改 / 整批丢弃" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="决策原因输入框：非空；空原因 接受 拒绝 再改 丢弃 全部 拒绝 错误码 NF-CAND-031 零写" />
+                <CheckBox x:Name="ConfirmCheckBox" Content="我确认接受（显式勾选）" TabIndex="15" AutomationProperties.Name="显式确认接受复选框：只有 勾选 且 原因 非空 且 目标 基线 仍匹配 且 输出 校验 通过 才 能 接受 入稿；未勾选 错误码 NF-CAND-030 零写" />
+                <Button x:Name="AcceptButton" Content="接受并应用到目标" Click="OnAccept" AccessKey="A" TabIndex="16" AutomationProperties.Name="接受候选：调用 candidate-accept 写门；需要 勾选 确认 与 非空 原因；目标 已变 过期 拒绝 错误码 NF-CAND-020 零写；输出 无效 标 已拒绝 不改 目标；通过 才 写 接受记录 并 应用 正文" />
+                <Button x:Name="RejectButton" Content="拒绝（不进源）" Click="OnReject" AccessKey="J" TabIndex="17" AutomationProperties.Name="拒绝候选：调用 candidate-reject 把 候选 标 已拒绝；不写目标 不进正文；需要 非空 原因" />
+                <Button x:Name="DiscardButton" Content="整批丢弃（保留已接受）" Click="OnDiscard" AccessKey="X" TabIndex="18" AutomationProperties.Name="整批丢弃：调用 candidate-discard 一次 丢弃 整批 所有 待定 与 需再改 候选；已接受 保留；不改目标；需要 非空 原因" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReviseOutputBox" Width="360" Height="70" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="再改后的输出 JSON（留空 = 仅标记 needs_revision）" TabIndex="19" AutomationProperties.Name="再改输出输入框：给 新输出 则 修订号 加一 旧版本 归档 历史 状态 回 待定；留空 只 标记 需再改 不能 直接 接受" />
+                <Button x:Name="ReviseButton" Content="再改 / 要求修改" Click="OnRevise" AccessKey="W" TabIndex="20" AutomationProperties.Name="再改候选：调用 candidate-revise 带 新输出 则 修订号 加一 并 保留 历史；不带 则 标记 需再改；需要 非空 原因；已接受 或 已丢弃 终态 不能 再改" />
+            </StackPanel>
+
+            <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="结果行：显示 提交 候选 已写入 候选区 目标 未改动 接受 已应用 目标 已更新 已接受 保留 拒绝 再改 丢弃 结果 与 错误 原因" />
+            <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="21" AutomationProperties.Name="问题清单：逐条 显示 错误码 位置 消息 与 修复 建议；校验 不通过 或 被改 或 过期 的 问题" />
+            <TextBlock x:Name="ErrorText" Foreground="DarkRed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心 错误码 消息 与 修复 指引；缺少 目标 或 目标 被改 或 缺少 确认 或 原因 为空 或 候选 被改" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

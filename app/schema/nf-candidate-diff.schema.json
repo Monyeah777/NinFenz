@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-candidate-diff.schema.json",
+  "title": "NF 候选对照 diff（nf-candidate-diff/1）",
+  "description": "V6-46：候选 output.text 对 target baseline 快照的行级 Myers diff（与 V6-43 同形态 hunks/stats + before_digest/after_digest/changed）；before/after 全文回显；current_target_digest/stale 判断当前 target 是否仍等于 baseline；diff_digest=sha256(canonical(报告去掉 diff_digest))。只读零写。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "candidate_id",
+    "batch_id",
+    "batch_digest",
+    "target_path",
+    "status",
+    "revision",
+    "baseline_digest",
+    "after_digest",
+    "current_target_digest",
+    "stale",
+    "changed",
+    "before",
+    "after",
+    "diff",
+    "issues",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-candidate-diff/1"
+    },
+    "candidate_id": {
+      "type": "string"
+    },
+    "batch_id": {
+      "type": "string"
+    },
+    "batch_digest": {
+      "type": "string"
+    },
+    "target_path": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer"
+    },
+    "baseline_digest": {
+      "type": "string"
+    },
+    "after_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "current_target_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "before": {
+      "type": "string"
+    },
+    "after": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "diff": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/diff"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "diff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "fix": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ]
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "const": "myers"
+        },
+        "exact": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hunk"
+          }
+        },
+        "stats": {
+          "$ref": "#/$defs/diff_stats"
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "algorithm",
+        "exact",
+        "context",
+        "hunks",
+        "stats",
+        "before_digest",
+        "after_digest",
+        "changed"
+      ]
+    },
+    "hunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "a_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "text"
+            ],
+            "properties": {
+              "op": {
+                "type": "string",
+                "enum": [
+                  " ",
+                  "+",
+                  "-"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "a_start",
+        "a_count",
+        "b_start",
+        "b_count",
+        "lines"
+      ]
+    },
+    "diff_stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "added",
+        "removed",
+        "equal"
+      ]
+    }
+  }
+}

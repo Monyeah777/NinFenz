@@ -49,6 +49,7 @@ public static class AppServices
     public static EnvironmentService? Environment { get; private set; }
     public static VariablesService? Variables { get; private set; }
     public static SlotTasksService? SlotTasks { get; private set; }
+    public static CandidatesService? Candidates { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -160,6 +161,7 @@ public static class AppServices
         var environment = new EnvironmentService(client, home);
         var variables = new VariablesService(client, home);
         var slotTasks = new SlotTasksService(client, home);
+        var candidates = new CandidatesService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -198,6 +200,7 @@ public static class AppServices
         Environment = environment;
         Variables = variables;
         SlotTasks = slotTasks;
+        Candidates = candidates;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

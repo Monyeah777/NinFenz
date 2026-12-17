@@ -261,6 +261,14 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-slot-task-verify",
     "nf-slot-task-chain",
     "nf-slot-task-operation",
+    "nf-candidate-batch",
+    "nf-candidate-item",
+    "nf-candidate-acceptance",
+    "nf-candidate-operation",
+    "nf-candidate-show",
+    "nf-candidate-list",
+    "nf-candidate-diff",
+    "nf-candidate-verify",
 ];
 
 macro_rules! embed_schemas {
@@ -529,6 +537,14 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-slot-task-verify" => "../../schema/nf-slot-task-verify.schema.json",
             "nf-slot-task-chain" => "../../schema/nf-slot-task-chain.schema.json",
             "nf-slot-task-operation" => "../../schema/nf-slot-task-operation.schema.json",
+            "nf-candidate-batch" => "../../schema/nf-candidate-batch.schema.json",
+            "nf-candidate-item" => "../../schema/nf-candidate-item.schema.json",
+            "nf-candidate-acceptance" => "../../schema/nf-candidate-acceptance.schema.json",
+            "nf-candidate-operation" => "../../schema/nf-candidate-operation.schema.json",
+            "nf-candidate-show" => "../../schema/nf-candidate-show.schema.json",
+            "nf-candidate-list" => "../../schema/nf-candidate-list.schema.json",
+            "nf-candidate-diff" => "../../schema/nf-candidate-diff.schema.json",
+            "nf-candidate-verify" => "../../schema/nf-candidate-verify.schema.json",
         )
     })
 }
@@ -1543,6 +1559,38 @@ macro_rules! lazy_schema {
         "nf-slot-task-operation" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-operation.schema.json")).expect(concat!("schema ", "nf-slot-task-operation", " 非法 JSON"))))
+        },
+        "nf-candidate-batch" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-batch.schema.json")).expect(concat!("schema ", "nf-candidate-batch", " 非法 JSON"))))
+        },
+        "nf-candidate-item" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-item.schema.json")).expect(concat!("schema ", "nf-candidate-item", " 非法 JSON"))))
+        },
+        "nf-candidate-acceptance" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-acceptance.schema.json")).expect(concat!("schema ", "nf-candidate-acceptance", " 非法 JSON"))))
+        },
+        "nf-candidate-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-operation.schema.json")).expect(concat!("schema ", "nf-candidate-operation", " 非法 JSON"))))
+        },
+        "nf-candidate-show" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-show.schema.json")).expect(concat!("schema ", "nf-candidate-show", " 非法 JSON"))))
+        },
+        "nf-candidate-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-list.schema.json")).expect(concat!("schema ", "nf-candidate-list", " 非法 JSON"))))
+        },
+        "nf-candidate-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-diff.schema.json")).expect(concat!("schema ", "nf-candidate-diff", " 非法 JSON"))))
+        },
+        "nf-candidate-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-candidate-verify.schema.json")).expect(concat!("schema ", "nf-candidate-verify", " 非法 JSON"))))
         },
             _ => None,
         }

@@ -84,6 +84,7 @@ pub mod run_lock;
 pub mod runtime_variables;
 pub mod schema;
 pub mod slot_task;
+pub mod candidate;
 pub mod sdir;
 pub mod sdir_io;
 pub mod skillpack;

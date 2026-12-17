@@ -1,0 +1,162 @@
+{
+  "acceptance": {
+    "acceptance_digest": "1594a93a301178e8b9b5859cb33e2eaffaf9ae476f30379f5907b2fe0c021261",
+    "acceptance_id": "ca_1594a93a301178e8",
+    "accepted_at": "2026-12-18T02:01:00+08:00",
+    "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+    "batch_id": "cb_ae1b84457911f29e",
+    "by": "pytest",
+    "candidate_id": "cd_0292281bd640ef2d",
+    "model": {
+      "id": null,
+      "name": "m1",
+      "note": null,
+      "provider": "acme"
+    },
+    "origin_digest": "fa90067782a7aeb0a90b38ea325d6106c440c2b426293f0a556be44bc25a6ee8",
+    "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+    "reason": "fixture accept",
+    "revision": 1,
+    "schema": "nf-candidate-acceptance/1",
+    "target": {
+      "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+      "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+      "path": "drafts/article.md"
+    },
+    "task_digest": null,
+    "task_id": null
+  },
+  "acceptance_valid": true,
+  "batch_digest": "50968ae23228bdd5dba55eb0e023754c0e3ef34ddd53066e3752d0761ed556a8",
+  "batch_id": "cb_ae1b84457911f29e",
+  "candidate": {
+    "acceptance_digest": "1594a93a301178e8b9b5859cb33e2eaffaf9ae476f30379f5907b2fe0c021261",
+    "acceptance_id": "ca_1594a93a301178e8",
+    "accepted_at": "2026-12-18T02:01:00+08:00",
+    "accepted_by": "pytest",
+    "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+    "applied_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+    "batch_id": "cb_ae1b84457911f29e",
+    "candidate_id": "cd_0292281bd640ef2d",
+    "created_at": "2026-12-18T02:00:00+08:00",
+    "created_by": "pytest",
+    "decision": {
+      "action": "accepted",
+      "at": "2026-12-18T02:01:00+08:00",
+      "by": "pytest",
+      "reason": "fixture accept"
+    },
+    "diff": {
+      "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+      "algorithm": "myers",
+      "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+      "changed": true,
+      "context": 3,
+      "exact": true,
+      "hunks": [
+        {
+          "a_count": 3,
+          "a_start": 1,
+          "b_count": 3,
+          "b_start": 1,
+          "lines": [
+            {
+              "op": " ",
+              "text": "# Title"
+            },
+            {
+              "op": " ",
+              "text": ""
+            },
+            {
+              "op": "-",
+              "text": "Old body line."
+            },
+            {
+              "op": "+",
+              "text": "New body line."
+            }
+          ]
+        }
+      ],
+      "stats": {
+        "added": 1,
+        "equal": 2,
+        "removed": 1
+      }
+    },
+    "history": [],
+    "index": 0,
+    "item_digest": "9643d8eed9615275e13dbc613dead399ce63e319aa3c60d304089ae5fcd49e98",
+    "label": "primary",
+    "output": {
+      "text": "# Title\n\nNew body line.\n"
+    },
+    "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+    "revision": 1,
+    "schema": "nf-candidate-item/1",
+    "status": "accepted",
+    "updated_at": "2026-12-18T02:01:00+08:00",
+    "validation": {
+      "checks": [],
+      "issues": [],
+      "task_checked": false,
+      "task_digest": null,
+      "task_id": null,
+      "valid": true
+    }
+  },
+  "current_target_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+  "diff": {
+    "after_digest": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+    "algorithm": "myers",
+    "before_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+    "changed": true,
+    "context": 3,
+    "exact": true,
+    "hunks": [
+      {
+        "a_count": 3,
+        "a_start": 1,
+        "b_count": 3,
+        "b_start": 1,
+        "lines": [
+          {
+            "op": " ",
+            "text": "# Title"
+          },
+          {
+            "op": " ",
+            "text": ""
+          },
+          {
+            "op": "-",
+            "text": "Old body line."
+          },
+          {
+            "op": "+",
+            "text": "New body line."
+          }
+        ]
+      }
+    ],
+    "stats": {
+      "added": 1,
+      "equal": 2,
+      "removed": 1
+    }
+  },
+  "history": [],
+  "issues": [],
+  "kind": "item",
+  "schema": "nf-candidate-show/1",
+  "show_digest": "432f278cb6677467a60526dbead1467c00d91e9626ff153b041017092765de1f",
+  "status": "accepted",
+  "target": {
+    "baseline_bytes": 27,
+    "baseline_digest": "948db626de97eb7d40d23e62bbcacc7c75ecdc2f2e0bc8f499971b5076c3ad85",
+    "baseline_text": "# Title\r\n\r\nOld body line.\r\n",
+    "path": "drafts/article.md"
+  },
+  "valid": true
+}

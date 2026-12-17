@@ -1,0 +1,64 @@
+{
+  "batches": [
+    {
+      "batch_digest": "5424f8fde08e5764d42c3516fc43934573a57e22ac27106cfe4a785328e11cb9",
+      "batch_id": "cb_ae1b84457911f29e",
+      "candidate_ids": [
+        "cd_0292281bd640ef2d",
+        "cd_7252906c9d5f09ce"
+      ],
+      "counts": {
+        "accepted": 0,
+        "discarded": 0,
+        "needs_revision": 0,
+        "pending": 2,
+        "rejected": 0
+      },
+      "created_at": "2026-12-18T02:00:00+08:00",
+      "path": "candidates/batches/cb_ae1b84457911f29e.json",
+      "status": "open",
+      "target_path": "drafts/article.md",
+      "task_id": null,
+      "valid": true
+    }
+  ],
+  "candidates": [
+    {
+      "acceptance_id": null,
+      "accepted": false,
+      "actor": "agent:v646",
+      "batch_id": "cb_ae1b84457911f29e",
+      "candidate_id": "cd_0292281bd640ef2d",
+      "label": "primary",
+      "model_name": "m1",
+      "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+      "path": "candidates/batches/cb_ae1b84457911f29e.json",
+      "provider": "acme",
+      "revision": 1,
+      "status": "pending",
+      "target_path": "drafts/article.md",
+      "task_id": null
+    },
+    {
+      "acceptance_id": null,
+      "accepted": false,
+      "actor": "agent:v646",
+      "batch_id": "cb_ae1b84457911f29e",
+      "candidate_id": "cd_7252906c9d5f09ce",
+      "label": "alt",
+      "model_name": "m1",
+      "output_digest": "448f98331dadb6a6a90cc2723623e43b8e6852d1dab1cd8cde513f20ec6544e6",
+      "path": "candidates/batches/cb_ae1b84457911f29e.json",
+      "provider": "acme",
+      "revision": 1,
+      "status": "pending",
+      "target_path": "drafts/article.md",
+      "task_id": null
+    }
+  ],
+  "count": "2",
+  "invalid": [],
+  "list_digest": "b5b8ba6419e3364384fb45149bd5356bf22749ad3de003679ca5c8afb6396536",
+  "root": "$TMP/root",
+  "schema": "nf-candidate-list/1"
+}
