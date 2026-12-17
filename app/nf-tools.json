@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 350,
-  "documented_count": 246,
+  "count": 359,
+  "documented_count": 255,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 227,
-    "fs_write": 123,
+    "none": 232,
+    "fs_write": 127,
     "unknown": 0
   },
   "ops": [
@@ -5017,6 +5017,181 @@
       ]
     },
     {
+      "name": "projection-create",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "graph",
+        "root"
+      ],
+      "request": "`root`, `graph`: 草稿{title?,id?,delivery_form_ids[],sources[{id,kind,ref}],placements[{id,form,unit_id,path,source_id,tweak?}]}, `confirm`: bool, `at?`, `by?`",
+      "result": "`nf-projection-operation/1`（action=create；graph/placements/digests/changed/untouched/path）",
+      "exit": "写 op（fs_write + edit + consent）；缺 confirm → NF-PRJ-006 (3)；source 只引用 V6-26/V6-23/V6-27 本体不复制；同 graph/source/tweak 重复 create → already=true 同 projection_digest",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-history",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-projection-history/1`（history[{digest,updated_at,path}], count）",
+      "exit": "只读；旧 projection 快照在 `projection-history/<id>/<digest>.json`",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-impact",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-projection-impact/1`（changed_sources[{id,kind,ref,old_digest,new_digest,affected_count}], affected[{placement_id,form,unit_id,path,source_id,state=affected,tweaked,old_digest,new_digest,old_render_digest,new_render_digest,expected_rendered}], fresh, issues, complete, summary{total,affected,fresh,tweaked_affected,tweaked_fresh,tweaked_still,invalid,source_errors}, impact_digest）",
+      "exit": "只读；比较 placement recorded source_digest 与 current；fresh 不列 affected；summary.affected == len(affected)；坏 source 列 issues + complete=false",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-projection-list/1`（projections[{id,title,state,affected,fresh,projection_digest,updated_at,placement_count}], invalid[]）",
+      "exit": "只读",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-reproject",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expect_projection_digest",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`, `confirm`: bool, `expect_projection_digest?`, `at?`, `by?`",
+      "result": "`nf-projection-operation/1`（action=reproject；changed[{placement_id,form,unit_id,path,before,after}], untouched, projection_digest, previous_projection_digest, history）",
+      "exit": "写 op；只更新 affected；fresh 字节不变；旧图先快照；坏 source/无效 placement → NF-PRJ-011 零写入；无 affected → already=true 不写盘",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-reset",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expect_projection_digest",
+        "id",
+        "placement_id",
+        "root"
+      ],
+      "request": "`root`, `id`, `placement_id`, `confirm`, `expect_projection_digest?`, `at?`, `by?`",
+      "result": "`nf-projection-operation/1`（action=reset；tweak=null；rendered 由该 placement 所钉 source_digest 的 canonical 文本重算；来源链不变）",
+      "exit": "写 op；已是 canonical → already=true 不写盘；旧 tweak 快照留在 history",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-show",
+      "documented": true,
+      "request_fields": [
+        "digest",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`, `digest?`（旧快照 64hex）",
+      "result": "`nf-projection-show/1`（graph/placements[{state:fresh\\",
+      "exit": "affected\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-tweak",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "emphasis",
+        "expect_projection_digest",
+        "id",
+        "label",
+        "placement_id",
+        "prefix",
+        "root",
+        "suffix",
+        "tweak"
+      ],
+      "request": "`root`, `id`, `placement_id`, `tweak`{prefix?,suffix?,label?,emphasis?:strong\\",
+      "result": "em}（或顶层 prefix/suffix/label/emphasis）, `confirm`, `expect_projection_digest?`, `at?`, `by?`",
+      "exit": "`nf-projection-operation/1`（action=tweak；changed 仅该 placement；source_id/source_digest/tweak_digest 保留；新 projection_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-validate",
+      "documented": true,
+      "request_fields": [
+        "graph",
+        "root"
+      ],
+      "request": "`graph`: nf-projection-graph/1, `root?`",
+      "result": "`nf-projection-validate/1`（valid/issues[{code,path,message,fix}]/error_count/graph_id/projection_digest）",
+      "exit": "只读；schema + source ref 解析 + 已注册 form/unit + 唯一/孤儿 + projection_digest 复算；根不给时跳过 source 存在性",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "prompt-compile",
       "documented": true,
       "request_fields": [
@@ -6768,7 +6943,7 @@
       ]
     }
   ],
-  "registry_digest": "0ed98e993a436a58e2b598d31b75fbf1395edb0e6b49e4d38fa7cb8a6603445b",
+  "registry_digest": "50a00cb91459132a663422214b26367cb0873d1b768b3e29e41bdafb9d73b634",
   "registry_version": "cap-reg-2026-12-17.6",
-  "digest": "e889c7e1a8b477515a80fd607f07da9f149e8095d030fa1f65f5660d255b7de5"
+  "digest": "cb3b7414296b7333b054434f4465c57b184f96c8ff9fcb7785ee6161897388a8"
 }

@@ -11,6 +11,7 @@ pub mod can_build;
 pub mod canonical;
 pub mod data_stale;
 pub mod delivery_form;
+pub mod projection_graph;
 pub mod point_unit;
 pub mod quantity;
 pub mod dataset;

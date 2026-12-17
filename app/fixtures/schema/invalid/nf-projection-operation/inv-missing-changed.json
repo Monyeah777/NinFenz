@@ -1,0 +1,24 @@
+{
+  "schema": "nf-projection-operation/1",
+  "action": "reproject",
+  "ok": true,
+  "already": false,
+  "graph_id": "proj_demo01",
+  "projection_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "previous_projection_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "untouched": 2,
+  "source_count": 2,
+  "placement_count": 3,
+  "graph": {
+    "schema": "nf-projection-graph/1",
+    "id": "proj_demo01",
+    "projection_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "sources": [],
+    "placements": []
+  },
+  "history": {
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "path": "projection-history/proj_demo01/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json"
+  },
+  "path": "projections/proj_demo01.json"
+}

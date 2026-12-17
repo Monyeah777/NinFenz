@@ -89,6 +89,8 @@ READ_OPS = frozenset({
     # V6-28 数据输入映射表：只读 validate/list/show/preview/order-view；写面 save/apply/archive 见 WRITE_OPS
     "mapping-validate", "mapping-list", "mapping-show", "mapping-preview", "mapping-order-view",
     "form-list", "form-show", "form-validate", "form-check",
+    # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
+    "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     "recording-show", "recording-check", "recording-replay",
     "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
     "induction-start", "induction-decide", "induction-check", "induction-show",
@@ -151,6 +153,8 @@ WRITE_OPS = frozenset({
     # show/check/replay 是 above READ_OPS 的纯只读 op。
     "recording-start", "recording-step", "recording-stop", "recording-cancel", "recording-decide",
     "recording-recompile", "recording-save",
+    # V6-30 同源多形投影：显式 confirm 的 create/reproject/tweak/reset（fs_write + capability edit + consent；旧 projection 快照保留）
+    "projection-create", "projection-reproject", "projection-tweak", "projection-reset",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

@@ -1,0 +1,73 @@
+{
+  "schema": "nf-projection-graph/1",
+  "id": "proj_demo01",
+  "title": "成本结论三形态",
+  "delivery_form_ids": [
+    "longform",
+    "cards",
+    "qa"
+  ],
+  "sources": [
+    {
+      "id": "src_cost",
+      "kind": "spreadsheet",
+      "ref": "pt_demo",
+      "version": 2,
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "src_save",
+      "kind": "computed_number",
+      "ref": "num_demo",
+      "version": 3,
+      "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "placements": [
+    {
+      "id": "pl_long_body",
+      "form": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[1]",
+      "source_id": "src_cost",
+      "source_version": 2,
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tweak": null,
+      "tweak_digest": null,
+      "rendered": "采用批处理后，单件处理成本下降 32%。",
+      "render_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "pl_card_line",
+      "form": "cards",
+      "unit_id": "cards",
+      "path": "cards[1].line",
+      "source_id": "src_cost",
+      "source_version": 2,
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tweak": {
+        "prefix": "核心结论："
+      },
+      "tweak_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+      "render_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "id": "pl_qa_ans",
+      "form": "qa",
+      "unit_id": "answers",
+      "path": "qa[0].answer",
+      "source_id": "src_cost",
+      "source_version": 2,
+      "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tweak": null,
+      "tweak_digest": null,
+      "rendered": "采用批处理后，单件处理成本下降 32%。",
+      "render_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "created_at": "2026-12-17T13:00:00+08:00",
+  "updated_at": "2026-12-17T13:00:00+08:00",
+  "by": "tester",
+  "projection_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

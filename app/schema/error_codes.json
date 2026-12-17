@@ -4285,6 +4285,111 @@
       "exit": 3,
       "message": "交付形态操作/报告内部自检失败",
       "fix": "检查 form/delivery 输入；报告必须过对应 schema 自检"
+    },
+    {
+      "code": "NF-PRJ-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "来源图结构/引用/唯一性校验失败（重复 id、孤儿 placement、定位不唯一等）",
+      "fix": "按 issues 的 path 修 sources/placements：source_id 必须存在、id 唯一、form/unit/path 定位唯一；用 projection-validate 预检"
+    },
+    {
+      "code": "NF-PRJ-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "source 不存在/来源无效/摘要不符（坏 source）",
+      "fix": "先修 source 本体：nf point show / nf number show 看 issues；必要时 point-edit 修正来源，再 projection-reproject"
+    },
+    {
+      "code": "NF-PRJ-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "form 未注册/处于冲突/unit_id 不属于该 form/不在 delivery_form_ids",
+      "fix": "用 nf form list 查看已注册形态及 units；改 placements.form/unit_id 或先把合法 form 放入 graph.delivery_form_ids"
+    },
+    {
+      "code": "NF-PRJ-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection graph 不存在或 id 非法",
+      "fix": "用 nf projection list 查看已有图；id 应为 proj_<6–32 位小写字母数字>"
+    },
+    {
+      "code": "NF-PRJ-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作未显式确认（缺 confirm）",
+      "fix": "CLI 加 --confirm；MCP 置 params._meta.consent=true 且会话 grant 含 edit；无确认零写入"
+    },
+    {
+      "code": "NF-PRJ-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "并发冲突/同 id 已存在不同内容/expect_projection_digest 不符",
+      "fix": "用 nf projection show 重新读取当前 projection_digest 后重试；同 id 不同内容请换 id 或对已有图 tweak/reproject"
+    },
+    {
+      "code": "NF-PRJ-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "placement 不存在",
+      "fix": "用 nf projection show <id> 查看 placements[].id 后重试"
+    },
+    {
+      "code": "NF-PRJ-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "落盘/IO 失败",
+      "fix": "检查 root 是否存在/可写、磁盘空间与并发写；重试前先 projection show 确认当前状态"
+    },
+    {
+      "code": "NF-PRJ-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "tweak 非法（未知字段/空对象/超长/emphasis 非 strong|em）",
+      "fix": "tweak 只允许 prefix(≤200)/suffix(≤200)/label(≤80)/emphasis(strong|em)；清除微调用 projection-reset"
+    },
+    {
+      "code": "NF-PRJ-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "reproject 失败：存在坏 source 或无效 placement（零写入）",
+      "fix": "按 issues 的 path 修坏 source/placement 后重试；旧 projection 未改，仍可 projection show/impact 查看"
+    },
+    {
+      "code": "NF-PRJ-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "source kind 不支持",
+      "fix": "kind 只允许 point_unit / computed_number / quantity（typed ref 到 V6-26/V6-23/V6-27 本体）"
+    },
+    {
+      "code": "NF-PRJ-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "tweak/reset 前置状态不满足",
+      "fix": "对已有 tweak 用 projection-reset；对无 tweak 且已是 canonical 的 placement reset 为幂等 already"
+    },
+    {
+      "code": "NF-PRJ-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection 历史快照不存在/digest 非法",
+      "fix": "用 nf projection history <id> 查看可用历史 digest（64hex）；或 projection show 看当前版本"
+    },
+    {
+      "code": "NF-PRJ-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "projection/tweak/render 摘要复算不符（graph 或渲染被改/损坏）",
+      "fix": "不要手改 graph 文件；用 projection show 定位 issues，从 projection-history 快照或重新 projection-create 恢复"
+    },
+    {
+      "code": "NF-PRJ-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "operation/impact 报告自检失败",
+      "fix": "按 schema 修返回字段（内部错误）；报告必须过 nf-projection-impact/1 或 nf-projection-operation/1 自检"
     }
   ]
 }

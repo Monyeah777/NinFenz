@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-projection-impact.schema.json",
+  "title": "nf-projection-impact/1",
+  "description": "V6-30 投影影响面：比较每个 placement 记录的 source_digest 与当前 source digest；affected 精确定位 form/unit_id/path 与 old→new digest，fresh 不计入 affected；summary 与列表一致；impact_digest 可复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "graph_id",
+    "graph_projection_digest",
+    "changed_sources",
+    "affected",
+    "fresh",
+    "issues",
+    "complete",
+    "summary",
+    "impact_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-projection-impact/1"
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^proj_[a-z0-9]{6,32}$"
+    },
+    "graph_projection_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changed_sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "ref",
+          "old_digest",
+          "new_digest",
+          "affected_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "point_unit",
+              "computed_number",
+              "quantity"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "old_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "old_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "new_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "affected_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "placement_id",
+          "form",
+          "unit_id",
+          "path",
+          "source_id",
+          "state",
+          "tweaked",
+          "old_digest",
+          "new_digest",
+          "affected_by",
+          "old_render_digest",
+          "new_render_digest",
+          "expected_rendered",
+          "old_rendered",
+          "old_tweak_digest"
+        ],
+        "properties": {
+          "placement_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "const": "affected"
+          },
+          "tweaked": {
+            "type": "boolean"
+          },
+          "old_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "affected_by": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "old_render_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "new_render_digest": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected_rendered": {
+            "type": "string"
+          },
+          "old_rendered": {
+            "type": "string"
+          },
+          "tweak": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "old_tweak_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "fresh": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "affected",
+        "fresh",
+        "tweaked_affected",
+        "tweaked_fresh",
+        "tweaked_still",
+        "invalid",
+        "source_errors"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tweaked_affected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tweaked_fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tweaked_still": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_errors": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "impact_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

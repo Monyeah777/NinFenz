@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 360
+    "pro": 395
   },
   "daily": [
     {
@@ -2307,6 +2307,70 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "form-check",
+      "ops": [
+        "form-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-list",
+      "ops": [
+        "form-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-show",
+      "ops": [
+        "form-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-validate",
+      "ops": [
+        "form-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-validate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "fragment-validate",
       "ops": [
         "fragment-validate"
@@ -3251,6 +3315,134 @@
         "library"
       ],
       "title": "映射建议"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "mapping-apply",
+      "ops": [
+        "mapping-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-apply"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "mapping-archive",
+      "ops": [
+        "mapping-archive"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-archive"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "mapping-list",
+      "ops": [
+        "mapping-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "mapping-order-view",
+      "ops": [
+        "mapping-order-view"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-order-view"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "mapping-preview",
+      "ops": [
+        "mapping-preview"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-preview"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "mapping-save",
+      "ops": [
+        "mapping-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "mapping-show",
+      "ops": [
+        "mapping-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "mapping-validate",
+      "ops": [
+        "mapping-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "mapping-validate"
     },
     {
       "default": "ask",
@@ -4332,6 +4524,134 @@
       "title": "系列计划"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "point-create",
+      "ops": [
+        "point-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-create"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "point-edit",
+      "ops": [
+        "point-edit"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-edit"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "point-list",
+      "ops": [
+        "point-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "point-render",
+      "ops": [
+        "point-render"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-render"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "point-show",
+      "ops": [
+        "point-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "point-usage",
+      "ops": [
+        "point-usage"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-usage"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "point-view-create",
+      "ops": [
+        "point-view-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-view-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "point-view-show",
+      "ops": [
+        "point-view-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "point-view-show"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "portable-exit",
@@ -4428,6 +4748,150 @@
       "title": "project-validate"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "projection-create",
+      "ops": [
+        "projection-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "projection-history",
+      "ops": [
+        "projection-history"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-history"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "projection-impact",
+      "ops": [
+        "projection-impact"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-impact"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "projection-list",
+      "ops": [
+        "projection-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "projection-reproject",
+      "ops": [
+        "projection-reproject"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-reproject"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "projection-reset",
+      "ops": [
+        "projection-reset"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-reset"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "projection-show",
+      "ops": [
+        "projection-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "projection-tweak",
+      "ops": [
+        "projection-tweak"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-tweak"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "projection-validate",
+      "ops": [
+        "projection-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "projection-validate"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "prompt-compile",
@@ -4504,6 +4968,102 @@
         "draft"
       ],
       "title": "质量建议"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "quantity-date",
+      "ops": [
+        "quantity-date"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-date"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "quantity-locales",
+      "ops": [
+        "quantity-locales"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-locales"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "quantity-parse",
+      "ops": [
+        "quantity-parse"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-parse"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "quantity-render",
+      "ops": [
+        "quantity-render"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-render"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "quantity-units",
+      "ops": [
+        "quantity-units"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-units"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "quantity-validate",
+      "ops": [
+        "quantity-validate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "quantity-validate"
     },
     {
       "default": "allow",

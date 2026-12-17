@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-projection-operation.schema.json",
+  "title": "nf-projection-operation/1",
+  "description": "V6-30 projection-create/reproject/tweak/reset 写操作结果：changed 只列实际改动的 placement（before/after），untouched 为未动 placement 数，previous_projection_digest 指向历史快照；projection_digest 为新版本摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "graph_id",
+    "projection_digest",
+    "previous_projection_digest",
+    "changed",
+    "untouched",
+    "source_count",
+    "placement_count",
+    "graph",
+    "path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-projection-operation/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "reproject",
+        "tweak",
+        "reset"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^proj_[a-z0-9]{6,32}$"
+    },
+    "projection_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "previous_projection_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "placement_id",
+          "form",
+          "unit_id",
+          "path",
+          "source_id",
+          "tweaked"
+        ],
+        "properties": {
+          "placement_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tweaked": {
+            "type": "boolean"
+          },
+          "before": {
+            "type": "object"
+          },
+          "after": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "untouched": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "placement_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "graph": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "projection_digest",
+        "sources",
+        "placements"
+      ]
+    },
+    "history": {
+      "type": "object"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}

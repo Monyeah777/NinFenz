@@ -1,0 +1,44 @@
+{
+  "schema": "nf-projection-operation/1",
+  "action": "reproject",
+  "ok": true,
+  "already": false,
+  "graph_id": "proj_demo01",
+  "projection_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "previous_projection_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "changed": [
+    {
+      "placement_id": "pl_long_body",
+      "form": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[1]",
+      "source_id": "src_cost",
+      "tweaked": false,
+      "before": {
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "rendered": "旧文本",
+        "render_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "after": {
+        "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "rendered": "新文本",
+        "render_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    }
+  ],
+  "untouched": 2,
+  "source_count": 2,
+  "placement_count": 3,
+  "graph": {
+    "schema": "nf-projection-graph/1",
+    "id": "proj_demo01",
+    "projection_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "sources": [],
+    "placements": []
+  },
+  "history": {
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "path": "projection-history/proj_demo01/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.json"
+  },
+  "path": "projections/proj_demo01.json"
+}

@@ -1165,3 +1165,100 @@ class TestDeliveryFormRegistryMcp(unittest.TestCase):
                                              "at": "2026-12-17T12:00:00+08:00"})
             self.assertIn("error", denied)
             self.assertIn("NF-DF-007", json.dumps(denied["error"], ensure_ascii=False))
+
+
+class TestProjectionGraphMcp(unittest.TestCase):
+    """V6-30 同源多形投影：projection-* 经 MCP 与 core/CLI 同 digest；读免 consent；写需 grant edit + consent + confirm；tweak/reset 保留来源链。"""
+
+    def test_projection_mcp_same_digest_consent_gate_and_tweak_reset(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        with tempfile.TemporaryDirectory(prefix='v630-mcp-') as td:
+            tdp = Path(td)
+            import shutil
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'; root.mkdir()
+            (root / 'src.md').write_text('证据摘录。\n', encoding='utf-8')
+            digest = hashlib.sha256((root / 'src.md').read_bytes()).hexdigest()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema':'nf-capability-grant/1','session':'mcp-test','actor':{'kind':'human','id':'tester'},'granted':['edit'],'denied':[]}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                pt = _call(rt, 'point-create', {'root': str(root), 'title': '成本结论', 'statement': '采用批处理后，单件处理成本下降 32%。', 'source': {'input_refs': [{'kind': 'file', 'id': 'src.md', 'digest': digest, 'locator': 'src.md'}]}, 'confirm': True, 'at': '2026-12-17T14:00:00+08:00', 'by': 'tester'}, meta={'consent': True})
+                self.assertIn('result', pt, pt)
+                pt_id = pt['result']['structuredContent']['point']['id']
+                draft = {'title': 'MCP 三形态', 'delivery_form_ids': ['longform', 'cards', 'qa'],
+                         'sources': [{'id': 'src_cost', 'kind': 'point_unit', 'ref': pt_id}],
+                         'placements': [
+                             {'id': 'pl_long_body', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[1]', 'source_id': 'src_cost'},
+                             {'id': 'pl_card_line', 'form': 'cards', 'unit_id': 'cards', 'path': 'cards[1].line', 'source_id': 'src_cost'},
+                             {'id': 'pl_qa_ans', 'form': 'qa', 'unit_id': 'answers', 'path': 'qa[0].answer', 'source_id': 'src_cost'}]}
+                create_args = {'root': str(root), 'graph': draft, 'confirm': True, 'at': '2026-12-17T14:01:00+08:00'}
+                denied = _call(rt, 'projection-create', create_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'projection-create', create_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                made = _call(rt, 'projection-create', create_args, meta={'consent': True})
+                self.assertIn('result', made, made)
+                op = made['result']['structuredContent']
+                gid = op['graph_id']; gdigest = op['projection_digest']
+                # 只读 op 免 consent，与 CLI 同 projection_digest / impact_digest
+                listed = _call(rt, 'projection-list', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual(listed['projections'][0]['projection_digest'], gdigest)
+                imp = _call(rt, 'projection-impact', {'root': str(root), 'id': gid})['result']['structuredContent']
+                self.assertEqual((imp['summary']['affected'], imp['summary']['fresh']), (0, 3))
+                cli_show = run_cli('projection', 'show', gid, '--root', str(root), '--json').envelope()
+                self.assertTrue(cli_show['ok'], cli_show)
+                self.assertEqual(cli_show['result']['projection_digest'], gdigest)
+                mcp_show = _call(rt, 'projection-show', {'root': str(root), 'id': gid})['result']['structuredContent']
+                self.assertEqual(mcp_show['projection_digest'], gdigest)
+                self.assertEqual(mcp_show['projection_digest'], cli_show['result']['projection_digest'])
+                # tweak：confirm=false（即使 consent+grant）→ 核心 NF-PRJ-006 零写入；confirm=true → 只改一个 placement
+                tw_args = {'root': str(root), 'id': gid, 'placement_id': 'pl_card_line', 'tweak': {'prefix': '核心：'}, 'confirm': True, 'at': '2026-12-17T14:02:00+08:00'}
+                noc = _call(rt, 'projection-tweak', {**tw_args, 'confirm': False}, meta={'consent': True})
+                self.assertIn('NF-PRJ-006', json.dumps(noc['error'], ensure_ascii=False))
+                tw = _call(rt, 'projection-tweak', tw_args, meta={'consent': True})
+                self.assertIn('result', tw, tw)
+                t = tw['result']['structuredContent']
+                self.assertEqual((len(t['changed']), t['untouched']), (1, 2))
+                self.assertEqual(t['changed'][0]['after']['source_id'], 'src_cost')
+                # 改 point（MCP 写）→ impact 三形 affected + tweaked → reproject 只 affected
+                shown = _call(rt, 'projection-show', {'root': str(root), 'id': gid})['result']['structuredContent']
+                src_digest = [s for s in shown['sources'] if s['id'] == 'src_cost'][0]['recorded_digest']
+                ed = _call(rt, 'point-edit', {'root': str(root), 'id': pt_id, 'if_match_digest': src_digest, 'statement': '采用批处理后，单件处理成本下降 41%。', 'confirm': True, 'at': '2026-12-17T14:03:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', ed, ed)
+                imp2 = _call(rt, 'projection-impact', {'root': str(root), 'id': gid})['result']['structuredContent']
+                self.assertEqual(imp2['summary']['affected'], 3)
+                self.assertEqual(imp2['summary']['tweaked_affected'], 1)
+                rp = _call(rt, 'projection-reproject', {'root': str(root), 'id': gid, 'confirm': True, 'at': '2026-12-17T14:04:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rp, rp)
+                r = rp['result']['structuredContent']
+                self.assertEqual((len(r['changed']), r['untouched']), (3, 0))
+                self.assertEqual(r['previous_projection_digest'], t['projection_digest'])
+                shown2 = _call(rt, 'projection-show', {'root': str(root), 'id': gid})['result']['structuredContent']
+                self.assertEqual(shown2['projection_digest'], r['projection_digest'])
+                self.assertEqual(shown2['state'], 'fresh')
+                card = [p for p in shown2['placements'] if p['id'] == 'pl_card_line'][0]
+                self.assertEqual(card['tweak'], {'prefix': '核心：'})
+                self.assertTrue(card['rendered'].startswith('核心：') and '41%' in card['rendered'])
+                # reset via MCP：tweak→null，来源链 source_id/source_digest 不变
+                rs = _call(rt, 'projection-reset', {'root': str(root), 'id': gid, 'placement_id': 'pl_card_line', 'confirm': True, 'at': '2026-12-17T14:05:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rs, rs)
+                gp = rs['result']['structuredContent']['graph']['placements']
+                qac = [p for p in gp if p['id'] == 'pl_card_line'][0]
+                self.assertIsNone(qac['tweak'])
+                self.assertEqual(qac['source_id'], 'src_cost')
+                self.assertEqual(qac['source_digest'], card['source_digest'])

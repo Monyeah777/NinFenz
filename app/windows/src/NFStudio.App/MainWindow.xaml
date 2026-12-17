@@ -48,6 +48,7 @@
             <Button x:Name="DatasetNav" Content="数据槽位" HorizontalAlignment="Stretch" Click="OnDataset" AutomationProperties.Name="打开数据槽位工作台：数据集导入 列契约 绑定 校验 换数据 重装配 清单 digest（V6-22）" />
             <Button x:Name="MappingNav" Content="输入映射表" HorizontalAlignment="Stretch" Click="OnMapping" AutomationProperties.Name="打开数据输入映射表：选预设 源列到字段映射 错列提示 默认映射 订单档案 digest（V6-28）" />
             <Button x:Name="DeliveryFormNav" Content="交付形态" HorizontalAlignment="Stretch" Click="OnDeliveryForm" AutomationProperties.Name="打开发付形态注册表（V6-29）：形态列表来自注册表 内置三形态与域包数据新形态 订单必选 delivery_form 缺/错单元校验 issues 带 path unit fix" />
+            <Button x:Name="ProjectionNav" Content="同源投影" HorizontalAlignment="Stretch" Click="OnProjection" AutomationProperties.Name="打开同源多形投影（V6-30）：来源图 sources point_unit computed_number quantity 到 longform cards qa placements 改 source 后看影响面 只重投影 affected 本地微调保留来源链" />
                 <Button x:Name="NumberNav" Content="可复算数字" HorizontalAlignment="Stretch" Click="OnNumber" AutomationProperties.Name="打开可复算数字：受限公式 AST 求值 recomputable 标记 回溯 三格式一致（V6-23）" />
             <Button x:Name="StaleNav" Content="数据陈旧标记" HorizontalAlignment="Stretch" Click="OnStale" AutomationProperties.Name="打开数据陈旧标记：旧稿可看但标 stale 预检阻断 一键只重算受影响项（V6-24）" />
 <Button x:Name="PointNav" Content="要点单元" HorizontalAlignment="Stretch" Click="OnPoint" AutomationProperties.Name="打开要点单元：一个要点一份真相 三形态只引用同一点 改一次同步 来源可追 被谁引用可看（V6-26）" />

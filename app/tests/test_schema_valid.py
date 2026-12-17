@@ -38,7 +38,7 @@ def test_valid_fixture_passes_schema(stem: str, path: Path) -> None:
 
 def test_every_schema_has_valid_fixture() -> None:
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 210, stems  # + V6-25 length budget/check/verify/operation (4) + V6-24 data stale (3) + V6-23 computed number (6) + V6-22 dataset slot (12) + V6-21 object type modeler (12) + V6-20 offline package source (9) + V6-19 reference impact (4) + V6-18 recipe upgrade (3): nf-recipe-diff/upgrades/migration  # + V6-16 run lock (5): nf-run-lock/verify/upgrades/change/catalog  # + V6-11 reflow (2) + V6-12 induction (2) + V6-13 recording (3) + V6-14 combo workbench (4) + V6-15 combo compat (2) + nf-module/nf-run-state/nf-edit/nf-pack-set-lock/nf-capability-grant + v1 生产线 9 个 + IADE sync + nf-production-order
+    assert len(stems) == 213, stems  # + V6-25 length budget/check/verify/operation (4) + V6-24 data stale (3) + V6-23 computed number (6) + V6-22 dataset slot (12) + V6-21 object type modeler (12) + V6-20 offline package source (9) + V6-19 reference impact (4) + V6-18 recipe upgrade (3): nf-recipe-diff/upgrades/migration  # + V6-16 run lock (5): nf-run-lock/verify/upgrades/change/catalog  # + V6-11 reflow (2) + V6-12 induction (2) + V6-13 recording (3) + V6-14 combo workbench (4) + V6-15 combo compat (2) + nf-module/nf-run-state/nf-edit/nf-pack-set-lock/nf-capability-grant + v1 生产线 9 个 + IADE sync + nf-production-order
     for stem in stems:
         docs = list((VALID_DIR / stem).glob("*.json"))
         assert docs, f"{stem} 缺正样例"

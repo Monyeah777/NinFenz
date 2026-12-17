@@ -10249,6 +10249,432 @@
         }
       }
     ],
+    "mapping-apply": [
+      {
+        "name": "mapping-apply-golden",
+        "input": {
+          "root": "$TMP/root",
+          "text": "订单编号,地区,金额(元)\nA001,华东,120\nA002,华南,80\n",
+          "source_name": "sales.csv",
+          "slot": "sales",
+          "mapping_id": "map_sales_zh",
+          "confirm": true,
+          "at": "2026-12-17T04:05:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "apply",
+          "already": false,
+          "archive": {
+            "applied_at": "2026-12-17T04:05:00+08:00",
+            "applied_by": "tester",
+            "archived_at": "2026-12-17T04:05:00+08:00",
+            "archived_by": "tester",
+            "columns": [
+              {
+                "source": "订单编号",
+                "target": "order_id"
+              },
+              {
+                "source": "地区",
+                "target": "region"
+              },
+              {
+                "source": "金额(元)",
+                "target": "amount"
+              }
+            ],
+            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+            "contract_id": "sales_contract",
+            "contract_version": "1.0.0",
+            "dataset_digest": null,
+            "dataset_id": null,
+            "default_mapping": null,
+            "extra_columns": "error",
+            "format": "csv",
+            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+            "mapping_id": "map_sales_zh",
+            "mapping_overridden": false,
+            "mapping_source": "explicit",
+            "mapping_version": 1,
+            "name": "销售中文表头预设",
+            "slot": "sales",
+            "snapshot": {
+              "columns": [
+                {
+                  "source": "订单编号",
+                  "target": "order_id"
+                },
+                {
+                  "source": "地区",
+                  "target": "region"
+                },
+                {
+                  "source": "金额(元)",
+                  "target": "amount"
+                }
+              ],
+              "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+              "contract_id": "sales_contract",
+              "contract_version": "1.0.0",
+              "created_at": "2026-12-17T04:00:00+08:00",
+              "extra_columns": "error",
+              "format": "csv",
+              "id": "map_sales_zh",
+              "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+              "name": "销售中文表头预设",
+              "schema": "nf-input-mapping/1",
+              "updated_at": "2026-12-17T04:00:00+08:00",
+              "version": 1
+            },
+            "source_header": [
+              "订单编号",
+              "地区",
+              "金额(元)"
+            ],
+            "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
+          },
+          "at": "2026-12-17T04:05:00+08:00",
+          "binding_digest": null,
+          "by": "tester",
+          "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+          "contract_id": "sales_contract",
+          "contract_version": "1.0.0",
+          "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
+          "default_mapping": null,
+          "extra_columns": "error",
+          "extras_ignored": [],
+          "format": "csv",
+          "id": "ds_18a67aca8bc93ff6",
+          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+          "mapping_id": "map_sales_zh",
+          "mapping_name": "销售中文表头预设",
+          "mapping_overridden": false,
+          "mapping_source": "explicit",
+          "mapping_version": 1,
+          "ok": true,
+          "out": null,
+          "output_digest": null,
+          "path": "datasets/ds_18a67aca8bc93ff6.json",
+          "row_count": 2,
+          "rows_digest": "e898b861a7a88ab82b87eb768e03956a2e8530b11b8fa1a8cb3af3e53c18a8bb",
+          "schema": "nf-input-mapping-operation/1",
+          "schema_digest": "71b911a2bee04bc4120e26523ffe037850a80e084bf053b381937dc0412eef1e",
+          "slot": "sales",
+          "source_digest": "7433cdbae9951943bccdd068f42fa0b71bdbf85420f08cac51efd3592311dcc8",
+          "source_header": [
+            "订单编号",
+            "地区",
+            "金额(元)"
+          ],
+          "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf",
+          "source_name": "sales.csv",
+          "valid": true,
+          "version": "1.0.0",
+          "warnings": []
+        }
+      }
+    ],
+    "mapping-archive": [
+      {
+        "name": "mapping-archive-golden",
+        "input": {
+          "root": "$TMP/root",
+          "order": {
+            "created_at": "2026-12-17T04:06:00+08:00",
+            "gates": [],
+            "history": [
+              {
+                "action": "created",
+                "actor": "user",
+                "at": "2026-12-17T04:06:00+08:00",
+                "detail": "",
+                "revision": 1
+              }
+            ],
+            "id": "po_v628-golden",
+            "inputs": [],
+            "parameters": {},
+            "recipe": null,
+            "release_digest": null,
+            "revision": 1,
+            "runs": [],
+            "schema": "nf-production-order/1",
+            "state": "draft",
+            "tags": [],
+            "targets": [],
+            "title": "V6-28 映射留档",
+            "updated_at": "2026-12-17T04:06:00+08:00"
+          },
+          "mapping_id": "map_sales_zh",
+          "mapping_version": 1,
+          "slot": "sales",
+          "dataset_id": "ds_18a67aca8bc93ff6",
+          "confirm": true,
+          "at": "2026-12-17T04:07:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "archive",
+          "already": false,
+          "archive": {
+            "applied_at": "2026-12-17T04:07:00+08:00",
+            "applied_by": "tester",
+            "archived_at": "2026-12-17T04:07:00+08:00",
+            "archived_by": "tester",
+            "columns": [
+              {
+                "source": "订单编号",
+                "target": "order_id"
+              },
+              {
+                "source": "地区",
+                "target": "region"
+              },
+              {
+                "source": "金额(元)",
+                "target": "amount"
+              }
+            ],
+            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+            "contract_id": "sales_contract",
+            "contract_version": "1.0.0",
+            "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
+            "dataset_id": "ds_18a67aca8bc93ff6",
+            "default_mapping": null,
+            "extra_columns": "error",
+            "format": "csv",
+            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+            "mapping_id": "map_sales_zh",
+            "mapping_overridden": false,
+            "mapping_source": "explicit",
+            "mapping_version": 1,
+            "name": "销售中文表头预设",
+            "slot": "sales",
+            "snapshot": {
+              "columns": [
+                {
+                  "source": "订单编号",
+                  "target": "order_id"
+                },
+                {
+                  "source": "地区",
+                  "target": "region"
+                },
+                {
+                  "source": "金额(元)",
+                  "target": "amount"
+                }
+              ],
+              "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+              "contract_id": "sales_contract",
+              "contract_version": "1.0.0",
+              "created_at": "2026-12-17T04:00:00+08:00",
+              "extra_columns": "error",
+              "format": "csv",
+              "id": "map_sales_zh",
+              "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+              "name": "销售中文表头预设",
+              "schema": "nf-input-mapping/1",
+              "updated_at": "2026-12-17T04:00:00+08:00",
+              "version": 1
+            },
+            "source_header": [
+              "订单编号",
+              "地区",
+              "金额(元)"
+            ],
+            "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
+          },
+          "at": "2026-12-17T04:07:00+08:00",
+          "by": "tester",
+          "issues": [],
+          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+          "mapping_id": "map_sales_zh",
+          "mapping_version": 1,
+          "ok": true,
+          "order": {
+            "created_at": "2026-12-17T04:06:00+08:00",
+            "gates": [],
+            "history": [
+              {
+                "action": "created",
+                "actor": "user",
+                "at": "2026-12-17T04:06:00+08:00",
+                "detail": "",
+                "revision": 1
+              }
+            ],
+            "id": "po_v628-golden",
+            "input_mappings": [
+              {
+                "applied_at": "2026-12-17T04:07:00+08:00",
+                "applied_by": "tester",
+                "archived_at": "2026-12-17T04:07:00+08:00",
+                "archived_by": "tester",
+                "columns": [
+                  {
+                    "source": "订单编号",
+                    "target": "order_id"
+                  },
+                  {
+                    "source": "地区",
+                    "target": "region"
+                  },
+                  {
+                    "source": "金额(元)",
+                    "target": "amount"
+                  }
+                ],
+                "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+                "contract_id": "sales_contract",
+                "contract_version": "1.0.0",
+                "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
+                "dataset_id": "ds_18a67aca8bc93ff6",
+                "default_mapping": null,
+                "extra_columns": "error",
+                "format": "csv",
+                "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+                "mapping_id": "map_sales_zh",
+                "mapping_overridden": false,
+                "mapping_source": "explicit",
+                "mapping_version": 1,
+                "name": "销售中文表头预设",
+                "slot": "sales",
+                "snapshot": {
+                  "columns": [
+                    {
+                      "source": "订单编号",
+                      "target": "order_id"
+                    },
+                    {
+                      "source": "地区",
+                      "target": "region"
+                    },
+                    {
+                      "source": "金额(元)",
+                      "target": "amount"
+                    }
+                  ],
+                  "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+                  "contract_id": "sales_contract",
+                  "contract_version": "1.0.0",
+                  "created_at": "2026-12-17T04:00:00+08:00",
+                  "extra_columns": "error",
+                  "format": "csv",
+                  "id": "map_sales_zh",
+                  "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+                  "name": "销售中文表头预设",
+                  "schema": "nf-input-mapping/1",
+                  "updated_at": "2026-12-17T04:00:00+08:00",
+                  "version": 1
+                },
+                "source_header": [
+                  "订单编号",
+                  "地区",
+                  "金额(元)"
+                ],
+                "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
+              }
+            ],
+            "inputs": [],
+            "parameters": {},
+            "recipe": null,
+            "release_digest": null,
+            "revision": 1,
+            "runs": [],
+            "schema": "nf-production-order/1",
+            "state": "draft",
+            "tags": [],
+            "targets": [],
+            "title": "V6-28 映射留档",
+            "updated_at": "2026-12-17T04:07:00+08:00"
+          },
+          "schema": "nf-input-mapping-operation/1",
+          "slot": "sales"
+        }
+      }
+    ],
+    "mapping-save": [
+      {
+        "name": "mapping-save-golden",
+        "input": {
+          "root": "$TMP/root",
+          "mapping": {
+            "schema": "nf-input-mapping/1",
+            "id": "map_sales_zh",
+            "name": "销售中文表头预设",
+            "version": 1,
+            "contract_id": "sales_contract",
+            "contract_version": "1.0.0",
+            "format": "csv",
+            "columns": [
+              {
+                "source": "订单编号",
+                "target": "order_id"
+              },
+              {
+                "source": "地区",
+                "target": "region"
+              },
+              {
+                "source": "金额(元)",
+                "target": "amount"
+              }
+            ],
+            "extra_columns": "error"
+          },
+          "confirm": true,
+          "at": "2026-12-17T04:00:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "save",
+          "already": false,
+          "at": "2026-12-17T04:00:00+08:00",
+          "by": "tester",
+          "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+          "contract_id": "sales_contract",
+          "contract_version": "1.0.0",
+          "issues": [],
+          "latest_path": "input-mappings/map_sales_zh.json",
+          "mapping": {
+            "columns": [
+              {
+                "source": "订单编号",
+                "target": "order_id"
+              },
+              {
+                "source": "地区",
+                "target": "region"
+              },
+              {
+                "source": "金额(元)",
+                "target": "amount"
+              }
+            ],
+            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
+            "contract_id": "sales_contract",
+            "contract_version": "1.0.0",
+            "created_at": "2026-12-17T04:00:00+08:00",
+            "extra_columns": "error",
+            "format": "csv",
+            "id": "map_sales_zh",
+            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+            "name": "销售中文表头预设",
+            "schema": "nf-input-mapping/1",
+            "updated_at": "2026-12-17T04:00:00+08:00",
+            "version": 1
+          },
+          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
+          "mapping_id": "map_sales_zh",
+          "mapping_version": 1,
+          "ok": true,
+          "path": "input-mappings/map_sales_zh@1.json",
+          "schema": "nf-input-mapping-operation/1"
+        }
+      }
+    ],
     "migrate-apply": [
       {
         "input": {
@@ -11924,6 +12350,530 @@
           },
           "reversible": true,
           "schema": "nf-preset-apply/1"
+        }
+      }
+    ],
+    "projection-create": [
+      {
+        "name": "projection-create-golden",
+        "input": {
+          "root": "$TMP/root",
+          "graph": {
+            "title": "成本结论两形态",
+            "delivery_form_ids": [
+              "longform",
+              "cards"
+            ],
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_78d18a4c65e4ec3f"
+              }
+            ],
+            "placements": [
+              {
+                "id": "pl_long_body",
+                "form": "longform",
+                "unit_id": "body",
+                "path": "body.paragraph[1]",
+                "source_id": "src_cost"
+              },
+              {
+                "id": "pl_card_line",
+                "form": "cards",
+                "unit_id": "cards",
+                "path": "cards[1].line",
+                "source_id": "src_cost",
+                "tweak": {
+                  "prefix": "核心结论："
+                }
+              }
+            ]
+          },
+          "confirm": true,
+          "at": "2026-12-17T14:00:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "create",
+          "already": false,
+          "at": "2026-12-17T14:00:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "render_digest": "26c4cbc3cb21dd47799226bf1780811d70e524817d64b39f3d1f42515635b01a",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "form": "longform",
+              "path": "body.paragraph[1]",
+              "placement_id": "pl_long_body",
+              "source_id": "src_cost",
+              "tweaked": false,
+              "unit_id": "body"
+            },
+            {
+              "after": {
+                "render_digest": "0ffaa80a422555b6287c82fc961cabaea26c98c62d467bd1c35a0310f55fa192",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1"
+              },
+              "form": "cards",
+              "path": "cards[1].line",
+              "placement_id": "pl_card_line",
+              "source_id": "src_cost",
+              "tweaked": true,
+              "unit_id": "cards"
+            }
+          ],
+          "graph": {
+            "by": "tester",
+            "created_at": "2026-12-17T14:00:00+08:00",
+            "delivery_form_ids": [
+              "longform",
+              "cards"
+            ],
+            "id": "proj_03aa7c9d3446b6be",
+            "placements": [
+              {
+                "form": "longform",
+                "id": "pl_long_body",
+                "path": "body.paragraph[1]",
+                "render_digest": "26c4cbc3cb21dd47799226bf1780811d70e524817d64b39f3d1f42515635b01a",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "tweak": null,
+                "tweak_digest": null,
+                "unit_id": "body"
+              },
+              {
+                "form": "cards",
+                "id": "pl_card_line",
+                "path": "cards[1].line",
+                "render_digest": "0ffaa80a422555b6287c82fc961cabaea26c98c62d467bd1c35a0310f55fa192",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1",
+                "unit_id": "cards"
+              }
+            ],
+            "projection_digest": "1228d806b0d61dff6b7986ae0cdfc476c3decf4f56f4ba0412df8de1ad65745e",
+            "schema": "nf-projection-graph/1",
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_78d18a4c65e4ec3f",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "version": 1
+              }
+            ],
+            "title": "成本结论两形态",
+            "updated_at": "2026-12-17T14:00:00+08:00"
+          },
+          "graph_id": "proj_03aa7c9d3446b6be",
+          "ok": true,
+          "path": "projections/proj_03aa7c9d3446b6be.json",
+          "placement_count": 2,
+          "previous_projection_digest": null,
+          "projection_digest": "1228d806b0d61dff6b7986ae0cdfc476c3decf4f56f4ba0412df8de1ad65745e",
+          "schema": "nf-projection-operation/1",
+          "source_count": 1,
+          "untouched": 0
+        }
+      }
+    ],
+    "projection-reproject": [
+      {
+        "name": "projection-reproject-golden",
+        "input": {
+          "root": "$TMP/root",
+          "id": "proj_03aa7c9d3446b6be",
+          "confirm": true,
+          "at": "2026-12-17T14:05:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "reproject",
+          "already": false,
+          "at": "2026-12-17T14:05:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "render_digest": "de008e6b974ae1ba572d845c10a567abdbbe8269c567256abdd3c9bc8e1bf375",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 41%。**",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_version": 2,
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86"
+              },
+              "before": {
+                "render_digest": "593cc28d9a2991fcda358c58d93dba2bbd0dbe348fda5d2cb2cd310af4cd936e",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 32%。**",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_version": 1,
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86"
+              },
+              "form": "longform",
+              "path": "body.paragraph[1]",
+              "placement_id": "pl_long_body",
+              "source_id": "src_cost",
+              "tweaked": true,
+              "unit_id": "body"
+            },
+            {
+              "after": {
+                "render_digest": "79ed20b9f9a2f02601abbb7fa194cabfe51fb377bc12df86e61158f415e16da1",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 41%。",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_version": 2,
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1"
+              },
+              "before": {
+                "render_digest": "0ffaa80a422555b6287c82fc961cabaea26c98c62d467bd1c35a0310f55fa192",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_version": 1,
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1"
+              },
+              "form": "cards",
+              "path": "cards[1].line",
+              "placement_id": "pl_card_line",
+              "source_id": "src_cost",
+              "tweaked": true,
+              "unit_id": "cards"
+            }
+          ],
+          "graph": {
+            "by": "tester",
+            "created_at": "2026-12-17T14:00:00+08:00",
+            "delivery_form_ids": [
+              "longform",
+              "cards"
+            ],
+            "id": "proj_03aa7c9d3446b6be",
+            "placements": [
+              {
+                "form": "longform",
+                "id": "pl_long_body",
+                "path": "body.paragraph[1]",
+                "render_digest": "de008e6b974ae1ba572d845c10a567abdbbe8269c567256abdd3c9bc8e1bf375",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 41%。**",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "source_version": 2,
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86",
+                "unit_id": "body"
+              },
+              {
+                "form": "cards",
+                "id": "pl_card_line",
+                "path": "cards[1].line",
+                "render_digest": "79ed20b9f9a2f02601abbb7fa194cabfe51fb377bc12df86e61158f415e16da1",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 41%。",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "source_version": 2,
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1",
+                "unit_id": "cards"
+              }
+            ],
+            "projection_digest": "24fec82f4279fa7651ebdd8c3dcaa63be0d923722b5e561b3a176e4bb1b013de",
+            "schema": "nf-projection-graph/1",
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_78d18a4c65e4ec3f",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "version": 2
+              }
+            ],
+            "title": "成本结论两形态",
+            "updated_at": "2026-12-17T14:05:00+08:00"
+          },
+          "graph_id": "proj_03aa7c9d3446b6be",
+          "history": {
+            "digest": "41ac12587dc08782a5c4ff5c77190885b99feb7c043de2096a6f0b5f8c281c7d",
+            "path": "projection-history/proj_03aa7c9d3446b6be/41ac12587dc08782a5c4ff5c77190885b99feb7c043de2096a6f0b5f8c281c7d.json"
+          },
+          "ok": true,
+          "path": "projections/proj_03aa7c9d3446b6be.json",
+          "placement_count": 2,
+          "previous_projection_digest": "41ac12587dc08782a5c4ff5c77190885b99feb7c043de2096a6f0b5f8c281c7d",
+          "projection_digest": "24fec82f4279fa7651ebdd8c3dcaa63be0d923722b5e561b3a176e4bb1b013de",
+          "schema": "nf-projection-operation/1",
+          "source_count": 1,
+          "untouched": 0
+        }
+      }
+    ],
+    "projection-reset": [
+      {
+        "name": "projection-reset-golden",
+        "input": {
+          "root": "$TMP/root",
+          "id": "proj_03aa7c9d3446b6be",
+          "placement_id": "pl_card_line",
+          "confirm": true,
+          "at": "2026-12-17T14:06:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "reset",
+          "already": false,
+          "at": "2026-12-17T14:06:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "render_digest": "cd9aa67aba76c510fdb04b5de1074d21b300a9b4686c7cefea4861ed7f11d7ca",
+                "rendered": "采用批处理后，单件处理成本下降 41%。",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "before": {
+                "render_digest": "79ed20b9f9a2f02601abbb7fa194cabfe51fb377bc12df86e61158f415e16da1",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 41%。",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1"
+              },
+              "form": "cards",
+              "path": "cards[1].line",
+              "placement_id": "pl_card_line",
+              "source_id": "src_cost",
+              "tweaked": false,
+              "unit_id": "cards"
+            }
+          ],
+          "graph": {
+            "by": "tester",
+            "created_at": "2026-12-17T14:00:00+08:00",
+            "delivery_form_ids": [
+              "longform",
+              "cards"
+            ],
+            "id": "proj_03aa7c9d3446b6be",
+            "placements": [
+              {
+                "form": "longform",
+                "id": "pl_long_body",
+                "path": "body.paragraph[1]",
+                "render_digest": "de008e6b974ae1ba572d845c10a567abdbbe8269c567256abdd3c9bc8e1bf375",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 41%。**",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "source_version": 2,
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86",
+                "unit_id": "body"
+              },
+              {
+                "form": "cards",
+                "id": "pl_card_line",
+                "path": "cards[1].line",
+                "render_digest": "cd9aa67aba76c510fdb04b5de1074d21b300a9b4686c7cefea4861ed7f11d7ca",
+                "rendered": "采用批处理后，单件处理成本下降 41%。",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "source_id": "src_cost",
+                "source_version": 2,
+                "tweak": null,
+                "tweak_digest": null,
+                "unit_id": "cards"
+              }
+            ],
+            "projection_digest": "4a83c5bad6e628251b32cddca9f99e1be871fafe37f537dc1071a32f841d52d1",
+            "schema": "nf-projection-graph/1",
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_78d18a4c65e4ec3f",
+                "source_digest": "3c8e99ea36d675276df61217c821353219ff6b6d90b06d5de5249b9d486040fc",
+                "version": 2
+              }
+            ],
+            "title": "成本结论两形态",
+            "updated_at": "2026-12-17T14:06:00+08:00"
+          },
+          "graph_id": "proj_03aa7c9d3446b6be",
+          "history": {
+            "digest": "24fec82f4279fa7651ebdd8c3dcaa63be0d923722b5e561b3a176e4bb1b013de",
+            "path": "projection-history/proj_03aa7c9d3446b6be/24fec82f4279fa7651ebdd8c3dcaa63be0d923722b5e561b3a176e4bb1b013de.json"
+          },
+          "ok": true,
+          "path": "projections/proj_03aa7c9d3446b6be.json",
+          "placement_count": 2,
+          "previous_projection_digest": "24fec82f4279fa7651ebdd8c3dcaa63be0d923722b5e561b3a176e4bb1b013de",
+          "projection_digest": "4a83c5bad6e628251b32cddca9f99e1be871fafe37f537dc1071a32f841d52d1",
+          "schema": "nf-projection-operation/1",
+          "source_count": 1,
+          "untouched": 1
+        }
+      }
+    ],
+    "projection-tweak": [
+      {
+        "name": "projection-tweak-golden",
+        "input": {
+          "root": "$TMP/root",
+          "id": "proj_03aa7c9d3446b6be",
+          "placement_id": "pl_long_body",
+          "tweak": {
+            "label": "要点",
+            "emphasis": "strong"
+          },
+          "confirm": true,
+          "at": "2026-12-17T14:02:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "tweak",
+          "already": false,
+          "at": "2026-12-17T14:02:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "render_digest": "593cc28d9a2991fcda358c58d93dba2bbd0dbe348fda5d2cb2cd310af4cd936e",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 32%。**",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86"
+              },
+              "before": {
+                "render_digest": "26c4cbc3cb21dd47799226bf1780811d70e524817d64b39f3d1f42515635b01a",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "form": "longform",
+              "path": "body.paragraph[1]",
+              "placement_id": "pl_long_body",
+              "source_id": "src_cost",
+              "tweaked": true,
+              "unit_id": "body"
+            }
+          ],
+          "graph": {
+            "by": "tester",
+            "created_at": "2026-12-17T14:00:00+08:00",
+            "delivery_form_ids": [
+              "longform",
+              "cards"
+            ],
+            "id": "proj_03aa7c9d3446b6be",
+            "placements": [
+              {
+                "form": "longform",
+                "id": "pl_long_body",
+                "path": "body.paragraph[1]",
+                "render_digest": "593cc28d9a2991fcda358c58d93dba2bbd0dbe348fda5d2cb2cd310af4cd936e",
+                "rendered": "要点：**采用批处理后，单件处理成本下降 32%。**",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "tweak": {
+                  "emphasis": "strong",
+                  "label": "要点"
+                },
+                "tweak_digest": "29a2f7c7c6a546383feb81c1019ea0518b121bf921f521a5713770c790886f86",
+                "unit_id": "body"
+              },
+              {
+                "form": "cards",
+                "id": "pl_card_line",
+                "path": "cards[1].line",
+                "render_digest": "0ffaa80a422555b6287c82fc961cabaea26c98c62d467bd1c35a0310f55fa192",
+                "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "tweak": {
+                  "prefix": "核心结论："
+                },
+                "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1",
+                "unit_id": "cards"
+              }
+            ],
+            "projection_digest": "41ac12587dc08782a5c4ff5c77190885b99feb7c043de2096a6f0b5f8c281c7d",
+            "schema": "nf-projection-graph/1",
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_78d18a4c65e4ec3f",
+                "source_digest": "2c0c19304f11aa47c6439e69781607e0d17a661b90bbc8c47d071527f76abf0e",
+                "version": 1
+              }
+            ],
+            "title": "成本结论两形态",
+            "updated_at": "2026-12-17T14:02:00+08:00"
+          },
+          "graph_id": "proj_03aa7c9d3446b6be",
+          "history": {
+            "digest": "1228d806b0d61dff6b7986ae0cdfc476c3decf4f56f4ba0412df8de1ad65745e",
+            "path": "projection-history/proj_03aa7c9d3446b6be/1228d806b0d61dff6b7986ae0cdfc476c3decf4f56f4ba0412df8de1ad65745e.json"
+          },
+          "ok": true,
+          "path": "projections/proj_03aa7c9d3446b6be.json",
+          "placement_count": 2,
+          "previous_projection_digest": "1228d806b0d61dff6b7986ae0cdfc476c3decf4f56f4ba0412df8de1ad65745e",
+          "projection_digest": "41ac12587dc08782a5c4ff5c77190885b99feb7c043de2096a6f0b5f8c281c7d",
+          "schema": "nf-projection-operation/1",
+          "source_count": 1,
+          "untouched": 1
         }
       }
     ],
@@ -22696,432 +23646,6 @@
             "title": "Golden Draft",
             "version": "1.0.0"
           }
-        }
-      }
-    ],
-    "mapping-save": [
-      {
-        "name": "mapping-save-golden",
-        "input": {
-          "root": "$TMP/root",
-          "mapping": {
-            "schema": "nf-input-mapping/1",
-            "id": "map_sales_zh",
-            "name": "销售中文表头预设",
-            "version": 1,
-            "contract_id": "sales_contract",
-            "contract_version": "1.0.0",
-            "format": "csv",
-            "columns": [
-              {
-                "source": "订单编号",
-                "target": "order_id"
-              },
-              {
-                "source": "地区",
-                "target": "region"
-              },
-              {
-                "source": "金额(元)",
-                "target": "amount"
-              }
-            ],
-            "extra_columns": "error"
-          },
-          "confirm": true,
-          "at": "2026-12-17T04:00:00+08:00",
-          "by": "tester"
-        },
-        "output": {
-          "action": "save",
-          "already": false,
-          "at": "2026-12-17T04:00:00+08:00",
-          "by": "tester",
-          "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-          "contract_id": "sales_contract",
-          "contract_version": "1.0.0",
-          "issues": [],
-          "latest_path": "input-mappings/map_sales_zh.json",
-          "mapping": {
-            "columns": [
-              {
-                "source": "订单编号",
-                "target": "order_id"
-              },
-              {
-                "source": "地区",
-                "target": "region"
-              },
-              {
-                "source": "金额(元)",
-                "target": "amount"
-              }
-            ],
-            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-            "contract_id": "sales_contract",
-            "contract_version": "1.0.0",
-            "created_at": "2026-12-17T04:00:00+08:00",
-            "extra_columns": "error",
-            "format": "csv",
-            "id": "map_sales_zh",
-            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-            "name": "销售中文表头预设",
-            "schema": "nf-input-mapping/1",
-            "updated_at": "2026-12-17T04:00:00+08:00",
-            "version": 1
-          },
-          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-          "mapping_id": "map_sales_zh",
-          "mapping_version": 1,
-          "ok": true,
-          "path": "input-mappings/map_sales_zh@1.json",
-          "schema": "nf-input-mapping-operation/1"
-        }
-      }
-    ],
-    "mapping-apply": [
-      {
-        "name": "mapping-apply-golden",
-        "input": {
-          "root": "$TMP/root",
-          "text": "订单编号,地区,金额(元)\nA001,华东,120\nA002,华南,80\n",
-          "source_name": "sales.csv",
-          "slot": "sales",
-          "mapping_id": "map_sales_zh",
-          "confirm": true,
-          "at": "2026-12-17T04:05:00+08:00",
-          "by": "tester"
-        },
-        "output": {
-          "action": "apply",
-          "already": false,
-          "archive": {
-            "applied_at": "2026-12-17T04:05:00+08:00",
-            "applied_by": "tester",
-            "archived_at": "2026-12-17T04:05:00+08:00",
-            "archived_by": "tester",
-            "columns": [
-              {
-                "source": "订单编号",
-                "target": "order_id"
-              },
-              {
-                "source": "地区",
-                "target": "region"
-              },
-              {
-                "source": "金额(元)",
-                "target": "amount"
-              }
-            ],
-            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-            "contract_id": "sales_contract",
-            "contract_version": "1.0.0",
-            "dataset_digest": null,
-            "dataset_id": null,
-            "default_mapping": null,
-            "extra_columns": "error",
-            "format": "csv",
-            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-            "mapping_id": "map_sales_zh",
-            "mapping_overridden": false,
-            "mapping_source": "explicit",
-            "mapping_version": 1,
-            "name": "销售中文表头预设",
-            "slot": "sales",
-            "snapshot": {
-              "columns": [
-                {
-                  "source": "订单编号",
-                  "target": "order_id"
-                },
-                {
-                  "source": "地区",
-                  "target": "region"
-                },
-                {
-                  "source": "金额(元)",
-                  "target": "amount"
-                }
-              ],
-              "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-              "contract_id": "sales_contract",
-              "contract_version": "1.0.0",
-              "created_at": "2026-12-17T04:00:00+08:00",
-              "extra_columns": "error",
-              "format": "csv",
-              "id": "map_sales_zh",
-              "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-              "name": "销售中文表头预设",
-              "schema": "nf-input-mapping/1",
-              "updated_at": "2026-12-17T04:00:00+08:00",
-              "version": 1
-            },
-            "source_header": [
-              "订单编号",
-              "地区",
-              "金额(元)"
-            ],
-            "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
-          },
-          "at": "2026-12-17T04:05:00+08:00",
-          "binding_digest": null,
-          "by": "tester",
-          "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-          "contract_id": "sales_contract",
-          "contract_version": "1.0.0",
-          "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
-          "default_mapping": null,
-          "extra_columns": "error",
-          "extras_ignored": [],
-          "format": "csv",
-          "id": "ds_18a67aca8bc93ff6",
-          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-          "mapping_id": "map_sales_zh",
-          "mapping_name": "销售中文表头预设",
-          "mapping_overridden": false,
-          "mapping_source": "explicit",
-          "mapping_version": 1,
-          "ok": true,
-          "out": null,
-          "output_digest": null,
-          "path": "datasets/ds_18a67aca8bc93ff6.json",
-          "row_count": 2,
-          "rows_digest": "e898b861a7a88ab82b87eb768e03956a2e8530b11b8fa1a8cb3af3e53c18a8bb",
-          "schema": "nf-input-mapping-operation/1",
-          "schema_digest": "71b911a2bee04bc4120e26523ffe037850a80e084bf053b381937dc0412eef1e",
-          "slot": "sales",
-          "source_digest": "7433cdbae9951943bccdd068f42fa0b71bdbf85420f08cac51efd3592311dcc8",
-          "source_header": [
-            "订单编号",
-            "地区",
-            "金额(元)"
-          ],
-          "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf",
-          "source_name": "sales.csv",
-          "valid": true,
-          "version": "1.0.0",
-          "warnings": []
-        }
-      }
-    ],
-    "mapping-archive": [
-      {
-        "name": "mapping-archive-golden",
-        "input": {
-          "root": "$TMP/root",
-          "order": {
-            "created_at": "2026-12-17T04:06:00+08:00",
-            "gates": [],
-            "history": [
-              {
-                "action": "created",
-                "actor": "user",
-                "at": "2026-12-17T04:06:00+08:00",
-                "detail": "",
-                "revision": 1
-              }
-            ],
-            "id": "po_v628-golden",
-            "inputs": [],
-            "parameters": {},
-            "recipe": null,
-            "release_digest": null,
-            "revision": 1,
-            "runs": [],
-            "schema": "nf-production-order/1",
-            "state": "draft",
-            "tags": [],
-            "targets": [],
-            "title": "V6-28 映射留档",
-            "updated_at": "2026-12-17T04:06:00+08:00"
-          },
-          "mapping_id": "map_sales_zh",
-          "mapping_version": 1,
-          "slot": "sales",
-          "dataset_id": "ds_18a67aca8bc93ff6",
-          "confirm": true,
-          "at": "2026-12-17T04:07:00+08:00",
-          "by": "tester"
-        },
-        "output": {
-          "action": "archive",
-          "already": false,
-          "archive": {
-            "applied_at": "2026-12-17T04:07:00+08:00",
-            "applied_by": "tester",
-            "archived_at": "2026-12-17T04:07:00+08:00",
-            "archived_by": "tester",
-            "columns": [
-              {
-                "source": "订单编号",
-                "target": "order_id"
-              },
-              {
-                "source": "地区",
-                "target": "region"
-              },
-              {
-                "source": "金额(元)",
-                "target": "amount"
-              }
-            ],
-            "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-            "contract_id": "sales_contract",
-            "contract_version": "1.0.0",
-            "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
-            "dataset_id": "ds_18a67aca8bc93ff6",
-            "default_mapping": null,
-            "extra_columns": "error",
-            "format": "csv",
-            "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-            "mapping_id": "map_sales_zh",
-            "mapping_overridden": false,
-            "mapping_source": "explicit",
-            "mapping_version": 1,
-            "name": "销售中文表头预设",
-            "slot": "sales",
-            "snapshot": {
-              "columns": [
-                {
-                  "source": "订单编号",
-                  "target": "order_id"
-                },
-                {
-                  "source": "地区",
-                  "target": "region"
-                },
-                {
-                  "source": "金额(元)",
-                  "target": "amount"
-                }
-              ],
-              "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-              "contract_id": "sales_contract",
-              "contract_version": "1.0.0",
-              "created_at": "2026-12-17T04:00:00+08:00",
-              "extra_columns": "error",
-              "format": "csv",
-              "id": "map_sales_zh",
-              "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-              "name": "销售中文表头预设",
-              "schema": "nf-input-mapping/1",
-              "updated_at": "2026-12-17T04:00:00+08:00",
-              "version": 1
-            },
-            "source_header": [
-              "订单编号",
-              "地区",
-              "金额(元)"
-            ],
-            "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
-          },
-          "at": "2026-12-17T04:07:00+08:00",
-          "by": "tester",
-          "issues": [],
-          "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-          "mapping_id": "map_sales_zh",
-          "mapping_version": 1,
-          "ok": true,
-          "order": {
-            "created_at": "2026-12-17T04:06:00+08:00",
-            "gates": [],
-            "history": [
-              {
-                "action": "created",
-                "actor": "user",
-                "at": "2026-12-17T04:06:00+08:00",
-                "detail": "",
-                "revision": 1
-              }
-            ],
-            "id": "po_v628-golden",
-            "input_mappings": [
-              {
-                "applied_at": "2026-12-17T04:07:00+08:00",
-                "applied_by": "tester",
-                "archived_at": "2026-12-17T04:07:00+08:00",
-                "archived_by": "tester",
-                "columns": [
-                  {
-                    "source": "订单编号",
-                    "target": "order_id"
-                  },
-                  {
-                    "source": "地区",
-                    "target": "region"
-                  },
-                  {
-                    "source": "金额(元)",
-                    "target": "amount"
-                  }
-                ],
-                "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-                "contract_id": "sales_contract",
-                "contract_version": "1.0.0",
-                "dataset_digest": "161aaeb1a0ed33b1f9eb1804512dae104f2019522fcd91b104c06ed88babae51",
-                "dataset_id": "ds_18a67aca8bc93ff6",
-                "default_mapping": null,
-                "extra_columns": "error",
-                "format": "csv",
-                "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-                "mapping_id": "map_sales_zh",
-                "mapping_overridden": false,
-                "mapping_source": "explicit",
-                "mapping_version": 1,
-                "name": "销售中文表头预设",
-                "slot": "sales",
-                "snapshot": {
-                  "columns": [
-                    {
-                      "source": "订单编号",
-                      "target": "order_id"
-                    },
-                    {
-                      "source": "地区",
-                      "target": "region"
-                    },
-                    {
-                      "source": "金额(元)",
-                      "target": "amount"
-                    }
-                  ],
-                  "contract_digest": "4fa2453c0677939afff3f30a35fef2b85dc659fb44fc156a134ace5404a9131d",
-                  "contract_id": "sales_contract",
-                  "contract_version": "1.0.0",
-                  "created_at": "2026-12-17T04:00:00+08:00",
-                  "extra_columns": "error",
-                  "format": "csv",
-                  "id": "map_sales_zh",
-                  "mapping_digest": "461cf8e5e8f6f8f1297103e8f7ee50539b8075280e716dcf6436024c7e9eb809",
-                  "name": "销售中文表头预设",
-                  "schema": "nf-input-mapping/1",
-                  "updated_at": "2026-12-17T04:00:00+08:00",
-                  "version": 1
-                },
-                "source_header": [
-                  "订单编号",
-                  "地区",
-                  "金额(元)"
-                ],
-                "source_header_digest": "2e872ebc2461542e6e106b32bf32b30c6fbc92c35affe4ca972363fae8650fcf"
-              }
-            ],
-            "inputs": [],
-            "parameters": {},
-            "recipe": null,
-            "release_digest": null,
-            "revision": 1,
-            "runs": [],
-            "schema": "nf-production-order/1",
-            "state": "draft",
-            "tags": [],
-            "targets": [],
-            "title": "V6-28 映射留档",
-            "updated_at": "2026-12-17T04:07:00+08:00"
-          },
-          "schema": "nf-input-mapping-operation/1",
-          "slot": "sales"
         }
       }
     ]

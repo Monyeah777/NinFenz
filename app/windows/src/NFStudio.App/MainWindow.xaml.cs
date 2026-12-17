@@ -232,6 +232,7 @@ public sealed partial class MainWindow : Window
     private void OnNumber(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(NumberPage));
     private void OnMapping(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(MappingPage));
     private void OnDeliveryForm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(DeliveryFormPage));
+    private void OnProjection(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionPage));
     private void OnStale(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StalePage));
     private void OnPoint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PointPage));
     private void OnLength(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LengthPage));

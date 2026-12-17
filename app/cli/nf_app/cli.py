@@ -36,6 +36,7 @@ from .commands import (
     dataset_cmd,
     mapping_cmd,
     form_cmd,
+    projection_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -1547,6 +1548,66 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--delivery", help="交付清单 JSON：{units:[id|{id,kind?}], formats:[...]}")
     p.add_argument("--units", help="units JSON 数组（或 {units:[...]}）")
     p.add_argument("--formats", help="逗号分隔目标格式，如 md,html")
+
+    # ---------------------------------------------------------------- projection (V6-30)
+    pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
+    _add_json_flag(pj)
+    pj.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；sources 在 point-units/computed-numbers 下）")
+    pjsub = pj.add_subparsers(dest="projection_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(pjsub, "validate", "只读：校验来源图（schema + source ref + 已注册 form/unit + 唯一性 + projection_digest 复算）→ issues(code/path/message/fix)", projection_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="graph.json", help="nf-projection-graph/1（或草稿）；- 表示 stdin")
+
+    p = leaf(pjsub, "create", "写 op（--confirm）：从 sources+placements 草稿生成来源图并投影三形态（source 本体不复制；rendered/render_digest/projection_digest 可复算；同 graph/source/tweak 幂等）", projection_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--graph", required=True, help="草稿 JSON：{title?, delivery_form_ids, sources:[{id,kind,ref}], placements:[{id,form,unit_id,path,source_id,tweak?}]}（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-PRJ-006）")
+    p.add_argument("--at")
+    p.add_argument("--by", default="local")
+
+    p = leaf(pjsub, "show", "只读：看投影图/三形态 placements（fresh/affected/invalid/source_error 状态、来源链、history 旧快照；--digest 读旧快照）", projection_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--digest", help="可选：读 projection-history 里的旧快照（64hex）")
+    p.add_argument("id", metavar="proj_id")
+
+    p = leaf(pjsub, "list", "只读：列出 root/projections/*.json 及 fresh/affected 摘要", projection_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(pjsub, "history", "只读：列出该 projection 的旧版本快照（projection-history/<id>/<digest>.json）", projection_cmd.cmd_history)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="proj_id")
+
+    p = leaf(pjsub, "impact", "只读：改 source 后的影响面 → nf-projection-impact/1（changed_sources/affected 逐条 form/unit_id/path old→new digest/summary=列表/impact_digest）", projection_cmd.cmd_impact)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="proj_id")
+
+    p = leaf(pjsub, "reproject", "写 op（--confirm）：只重投影 affected（fresh 字节不变）；新 projection_digest；旧快照保留；坏 source/无效 placement → 失败零写入", projection_cmd.cmd_reproject)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--expect-projection-digest", dest="expect_projection_digest", help="可选：乐观并发，当前 projection_digest 必须等于它（否则 NF-PRJ-007）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-PRJ-006）")
+    p.add_argument("--at")
+    p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="proj_id")
+
+    p = leaf(pjsub, "tweak", "写 op（--confirm）：只给一个 placement 加本地展示修饰（prefix/suffix/label/emphasis），保留 source_id/source_digest/tweak_digest；其他 placement 不动", projection_cmd.cmd_tweak)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--placement", required=True, metavar="pl_id", help="placement id")
+    p.add_argument("--prefix"); p.add_argument("--suffix"); p.add_argument("--label")
+    p.add_argument("--emphasis", choices=["strong", "em"])
+    p.add_argument("--tweak", help="可选：tweak JSON 文件（{prefix?,suffix?,label?,emphasis?}）；与单项参数互斥")
+    p.add_argument("--expect-projection-digest", dest="expect_projection_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-PRJ-006）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="proj_id")
+
+    p = leaf(pjsub, "reset", "写 op（--confirm）：清除该 placement 的 tweak，按所钉 source_digest 的 canonical 文本还原（source_id/digest 来源链不变；其他 placement 不动）", projection_cmd.cmd_reset)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--placement", required=True, metavar="pl_id", help="placement id")
+    p.add_argument("--expect-projection-digest", dest="expect_projection_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-PRJ-006）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("id", metavar="proj_id")
 
     # ---------------------------------------------------------------- number (V6-23)
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")

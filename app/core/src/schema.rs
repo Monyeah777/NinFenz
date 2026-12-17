@@ -194,6 +194,9 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-input-mapping-operation",
     "nf-delivery-form",
     "nf-delivery-form-check",
+    "nf-projection-graph",
+    "nf-projection-impact",
+    "nf-projection-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -395,6 +398,9 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-point-usage" => "../../schema/nf-point-usage.schema.json",
     "nf-delivery-form" => "../../schema/nf-delivery-form.schema.json",
     "nf-delivery-form-check" => "../../schema/nf-delivery-form-check.schema.json",
+    "nf-projection-graph" => "../../schema/nf-projection-graph.schema.json",
+    "nf-projection-impact" => "../../schema/nf-projection-impact.schema.json",
+    "nf-projection-operation" => "../../schema/nf-projection-operation.schema.json",
         )
     })
 }
@@ -1141,6 +1147,18 @@ macro_rules! lazy_schema {
         "nf-delivery-form-check" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-delivery-form-check.schema.json")).expect(concat!("schema ", "nf-delivery-form-check", " 非法 JSON"))))
+        },
+        "nf-projection-graph" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-graph.schema.json")).expect(concat!("schema ", "nf-projection-graph", " 非法 JSON"))))
+        },
+        "nf-projection-impact" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-impact.schema.json")).expect(concat!("schema ", "nf-projection-impact", " 非法 JSON"))))
+        },
+        "nf-projection-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-operation.schema.json")).expect(concat!("schema ", "nf-projection-operation", " 非法 JSON"))))
         },
             _ => None,
         }

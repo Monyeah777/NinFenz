@@ -289,6 +289,16 @@ EXTRA_REQUEST_SPECS = {
     "form-show": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}}},
     "form-validate": {"required": ["form"], "properties": {"form": {"type": "object"}}},
     "form-check": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}, "form": {"type": "object"}, "id": {"type": "string", "minLength": 1}, "version": {"type": "string"}, "delivery": {"type": "object"}, "units": {"type": "array"}, "formats": {"type": "array", "items": {"type": "string"}}}},
+    # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：字段按 core projection_graph.rs handler 实读。
+    "projection-validate": {"required": ["graph"], "properties": {"graph": {"type": "object"}, "root": {"type": "string", "minLength": 1}}},
+    "projection-create": {"required": ["root", "graph", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "graph": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "projection-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "digest": {"type": "string"}}},
+    "projection-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "projection-history": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "projection-impact": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "projection-reproject": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "expect_projection_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "projection-tweak": {"required": ["root", "id", "placement_id", "tweak", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "placement_id": {"type": "string", "minLength": 1}, "tweak": {"type": "object"}, "prefix": {"type": "string"}, "suffix": {"type": "string"}, "label": {"type": "string"}, "emphasis": {"type": "string"}, "confirm": {"type": "boolean"}, "expect_projection_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "projection-reset": {"required": ["root", "id", "placement_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "placement_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "expect_projection_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "dataset-slot-save": {"required": ["root", "slot", "contract_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "contract_id": {"type": "string", "minLength": 1}, "contract_version": {"type": "string"}, "dataset_id": {"type": "string"}, "title": {"type": "string"}, "required": {"type": "boolean"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "dataset-binding-save": {"required": ["root", "binding", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "binding": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "dataset-swap": {"required": ["root", "slot", "dataset_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "slot": {"type": "string", "minLength": 1}, "dataset_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
@@ -367,6 +377,19 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
             "spec": {"type": "object"},
             "root": {"type": "string", "minLength": 1},
             "delivery_form": {"type": ["string", "object"], "description": "V6-29：已注册 form 选择（归档 id/version/form_digest/snapshot）；缺省=旧调用方显式 legacy"},
+        },
+    },
+    # V6-30 同源多形投影：projection-tweak 的 tweak 是对象（CLI.md 行内 {..} 说明会被文档解析误当 string）→ 按 core handler 补正。
+    "projection-tweak": {
+        "required": ["root", "id", "placement_id", "tweak", "confirm"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1},
+            "placement_id": {"type": "string", "minLength": 1},
+            "tweak": {"type": "object", "description": "tweak 对象：prefix?/suffix?/label?/emphasis?(strong|em)；非空；不允许其他字段（NF-PRJ-010）"},
+            "prefix": {"type": "string"}, "suffix": {"type": "string"}, "label": {"type": "string"},
+            "emphasis": {"enum": ["strong", "em"]},
+            "confirm": {"type": "boolean"}, "expect_projection_digest": {"type": "string"},
+            "at": {"type": "string"}, "by": {"type": "string"},
         },
     },
     "run-lock-build": {

@@ -1,0 +1,54 @@
+{
+  "schema": "nf-projection-impact/1",
+  "graph_id": "proj_demo01",
+  "graph_projection_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "changed_sources": [
+    {
+      "id": "src_cost",
+      "kind": "point_unit",
+      "ref": "pt_demo",
+      "old_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "new_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "old_version": 2,
+      "new_version": 3,
+      "affected_count": 3,
+      "stale": false
+    }
+  ],
+  "affected": [
+    {
+      "placement_id": "pl_long_body",
+      "form": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[1]",
+      "source_id": "src_cost",
+      "state": "affected",
+      "tweaked": false,
+      "old_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "new_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "affected_by": [
+        "src_cost"
+      ],
+      "old_render_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "new_render_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expected_rendered": "新文本",
+      "old_rendered": "旧文本",
+      "tweak": null,
+      "old_tweak_digest": null
+    }
+  ],
+  "fresh": 1,
+  "issues": [],
+  "complete": true,
+  "summary": {
+    "total": 2,
+    "affected": 1,
+    "fresh": 1,
+    "tweaked_affected": 0,
+    "tweaked_fresh": 0,
+    "tweaked_still": 0,
+    "invalid": 0,
+    "source_errors": 0
+  },
+  "impact_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+}
