@@ -1,0 +1,10 @@
+{
+  "issues": [],
+  "ok": true,
+  "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+  "reading_set_id": "rd_8536ef0bc4888a19",
+  "recomputed_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+  "schema": "nf-reading-set-verify/1",
+  "source": "inline",
+  "verify_digest": "ab07b7fa5e11fe1f3b8465a318b19991f29efe296c65ca4dc65cb5cff95f047f"
+}

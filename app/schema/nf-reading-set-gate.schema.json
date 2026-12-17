@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-gate.schema.json",
+  "title": "NF 读集门禁（nf-reading-set-gate/1）",
+  "description": "V6-54：任务/读集放行门禁。必须至少 1 个 required item；逐项检查存在/可读/digest 匹配/路径安全。缺/坏/stale/无挂接读集/读集无效 → allowed=false、status=blocked、reason、missing[]、issues[]、fix；全过 → allowed=true。读 only 零写。gate_digest=sha256(canonical(report 去掉 gate_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "allowed",
+    "status",
+    "reason",
+    "source",
+    "task_id",
+    "task_digest",
+    "reading_set_id",
+    "reading_set_digest",
+    "missing",
+    "items",
+    "optional",
+    "issues",
+    "counts",
+    "fix",
+    "gate_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-gate/1"
+    },
+    "allowed": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "allowed",
+        "blocked"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "source": {
+      "enum": [
+        "inline",
+        "stored",
+        "task",
+        "none"
+      ]
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "reading_set_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "reading_set_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "missing": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/blocker"
+      }
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/checkedItem"
+      }
+    },
+    "optional": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/checkedItem"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "required_ok",
+        "required_bad",
+        "optional",
+        "optional_ok",
+        "optional_bad"
+      ],
+      "properties": {
+        "required": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "required_bad": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional_ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional_bad": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "fix": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "gate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "reason",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "expected_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "actual_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "checkedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "role",
+        "required",
+        "status",
+        "recorded_digest",
+        "actual_digest",
+        "tokens"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "missing",
+            "stale",
+            "unreadable",
+            "invalid"
+          ]
+        },
+        "recorded_digest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "actual_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

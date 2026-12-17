@@ -15,6 +15,9 @@
 //!   context_digest/context_chars/output/output_digest/validation{valid,issues,checks}/status=accepted/usage/
 //!   network{policy:local_only,transport,core_outbound:none}/at/by/reason/run_id/run_digest/duration_ms；
 //!   run_digest=sha256(canonical(记录去掉 run_id/run_digest/duration_ms))；run_id=lr_<run_digest[:16]>。
+//! - V6-54 最小接线：run 若显式给 reading_set_id 或任务已有 reading-set-attachments 指针，则 provider 调用前必须过
+//!   reading-set-gate（allowed=true 且 task_id/task_digest 一致），否则 NF-LMP-047 零写、不调用 provider；通过时 run 记录带
+//!   reading_set_id/reading_set_digest。没有显式/挂接读集的旧任务保持旧行为（如实偏差）。
 //! - 写 op（local-provider-save / local-model-run）需 confirm=true + 非空 reason（capability edit + consent）；
 //!   只读 op（local-provider-show/list、local-model-check/show/list/verify）零写 root。
 //! - 诚实边界：command 子进程本身能做什麼不是 OS 级网络隔离；核心自身不发起外部网络请求，command 模式核心
@@ -962,6 +965,31 @@ pub fn local_model_run_op(req: &Value) -> OpOutcome {
     if context_digest.len() != 64 {
         return Err(err_at("NF-LMP-034", "$.call_id", "上下文清单缺合法 context_digest；拒绝运行"));
     }
+    // 2b) V6-54 minimal wiring: request reading_set_id or task attachment -> gate must allow
+    let explicit_rs_id = req.get("reading_set_id").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
+    let attached_rs = crate::reading_set::reading_set_attachment_get(&root, &task_id).map_err(|e| {
+        err("NF-LMP-047", format!("V6-54 读集挂接记录无效（reason=reading_set_attachment_invalid）：{}；零写、未调用 provider", e.message)).with_fix(e.fix).at("$.reading_set_id")
+    })?;
+    let mut reading_set_fields: Option<(String, String)> = None;
+    if explicit_rs_id.is_some() || attached_rs.is_some() {
+        let gate_req = if let Some(rid) = &explicit_rs_id {
+            json!({"root": root_str, "reading_set_id": rid})
+        } else {
+            json!({"root": root_str, "task_id": task_id})
+        };
+        let gate_res = crate::reading_set::reading_set_gate_op(&gate_req)
+            .map_err(|e| err("NF-LMP-047", format!("V6-54 读集 gate 执行失败（{}）：{}；零写、未调用 provider", e.code, e.message)).with_fix(e.fix).at("$.reading_set_id"))?;
+        let report = gate_res.1;
+        let allowed = report.get("allowed").and_then(Value::as_bool).unwrap_or(false);
+        let belongs = sv(&report, "task_id") == task_id && sv(&report, "task_digest") == task_digest;
+        if !allowed || !belongs {
+            let first = report.get("missing").and_then(Value::as_array).and_then(|a| a.first()).cloned().unwrap_or(Value::Null);
+            let detail = if allowed { format!("读集属于另一任务（gate task_id={}, task_digest={}；当前 task_id={task_id}, task_digest={task_digest}）", sv(&report, "task_id"), sv(&report, "task_digest")) } else { format!("gate={}，{}", sv(&report, "reason"), sv(&first, "message")) };
+            let fix = if allowed { "对当前任务重新 reading-set build/save/attach 后再运行".to_string() } else if !sv(&first, "fix").is_empty() { sv(&first, "fix").to_string() } else { "先 nf reading-set gate … 看 missing/fix：补回缺失文件、重新 build+save+attach 读集后再运行".to_string() };
+            return Err(err_at("NF-LMP-047", "$.reading_set_id", format!("V6-54 读集未通过 gate（allowed=false，reason={}）：{detail}；零写、未调用本地 provider", sv(&report, "reason"))).with_fix(format!("{fix}；门禁不允许缺/坏/stale 读集仍放行")));
+        }
+        reading_set_fields = Some((sv(&report, "reading_set_id").to_string(), sv(&report, "reading_set_digest").to_string()));
+    }
     // 3) provider request（精确 context_text / context_digest）
     let provider_request = json!({
         "schema": "nf-local-provider-request/1",
@@ -1084,6 +1112,7 @@ pub fn local_model_run_op(req: &Value) -> OpOutcome {
     core.insert("context_call_id".into(), json!(call_id));
     core.insert("context_digest".into(), json!(context_digest));
     core.insert("context_chars".into(), json!(context_text.chars().count()));
+    if let Some((rid, rdg)) = &reading_set_fields { core.insert("reading_set_id".into(), json!(rid)); core.insert("reading_set_digest".into(), json!(rdg)); }
     core.insert("output".into(), output.clone());
     core.insert("output_digest".into(), json!(output_digest));
     core.insert("validation".into(), json!({"valid": true, "issues": [], "checks": checks}));

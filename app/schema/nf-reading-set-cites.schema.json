@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-cites.schema.json",
+  "title": "NF 读集引用校验（nf-reading-set-cites/1）",
+  "description": "V6-54：校验 output.citations（或显式 citations）只可引用本次读集 items/optional 的 item id。unknown（不在读集）→ NF-RDS-045；not_included（是被 skipped 排除的来源）→ NF-RDS-046。报告 cited（去重按首次出现）/unused/by_item/counts；空引用合法。cites_digest=sha256(canonical(report 去掉 cites_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "reading_set_id",
+    "reading_set_digest",
+    "output_digest",
+    "citations",
+    "cited",
+    "unused",
+    "by_item",
+    "issues",
+    "counts",
+    "cites_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-cites/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "reading_set_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reading_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "citations": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "status",
+          "path",
+          "kind",
+          "required"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "status": {
+            "enum": [
+              "valid",
+              "unknown",
+              "not_included"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "required": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "cited": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 512,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      }
+    },
+    "unused": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 512,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240
+      }
+    },
+    "by_item": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "kind",
+          "path",
+          "required",
+          "listed",
+          "cited",
+          "count"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "listed": {
+            "enum": [
+              "items",
+              "optional"
+            ]
+          },
+          "cited": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "citations",
+        "distinct_cited",
+        "valid",
+        "invalid",
+        "unknown",
+        "not_included",
+        "items",
+        "optional",
+        "unused"
+      ],
+      "properties": {
+        "citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distinct_cited": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_included": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unused": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "cites_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

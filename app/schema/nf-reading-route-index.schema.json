@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-route-index.schema.json",
+  "title": "NF 读集路由索引（nf-reading-route-index/1）",
+  "description": "V6-54：声明式读集路由索引（可放 <root>/reading-index.json，或内联 index/index_path）。routes[].when 按 task_kind/form_id/unit_id/template_id/capabilities_any 匹配 V6-45 任务/槽位 needs；items[] 声明必读/可选文档与资产（root 内相对路径）。空 when 无条件命中被拒绝（防止全仓塞入）。不执行代码/eval。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "routes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-route-index/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "routes": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "$ref": "#/$defs/route"
+      }
+    }
+  },
+  "$defs": {
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "when",
+        "items"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "when": {
+          "$ref": "#/$defs/when"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/routeItem"
+          }
+        }
+      }
+    },
+    "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,39}$"
+        },
+        "form_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capabilities_any": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          }
+        }
+      }
+    },
+    "routeItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "role",
+        "required"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "kind": {
+          "enum": [
+            "document",
+            "asset",
+            "constraint",
+            "evidence"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^/\\\\:][^\\\\:]*$"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-verify.schema.json",
+  "title": "NF 读集复核报告（nf-reading-set-verify/1）",
+  "description": "V6-54：复核 nf-reading-set/1 的结构、digest/id 复算、重复 id、required 标志、路径安全、token_estimate 求和；ok=false 仍 exit 0（issues 带 code/path/message/fix）。verify_digest=sha256(canonical(report 去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "reading_set_id",
+    "reading_set_digest",
+    "recomputed_digest",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "inline",
+        "stored"
+      ]
+    },
+    "reading_set_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "reading_set_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "recomputed_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

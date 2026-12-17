@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-operation.schema.json",
+  "title": "NF 读集写操作回执（nf-reading-set-operation/1）",
+  "description": "V6-54：reading-set-save / reading-set-attach 回执。action=save|attach；ok=true；already/changed；confirm=true；by/reason/at；reading_set_id/digest；path；attach 另有 task_id/task_digest/attachment_path/attachment_digest/previous_reading_set_id。receipt_digest=sha256(canonical(receipt 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "confirm",
+    "by",
+    "reason",
+    "at",
+    "reading_set_id",
+    "reading_set_digest",
+    "path",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-operation/1"
+    },
+    "action": {
+      "enum": [
+        "save",
+        "attach"
+      ]
+    },
+    "ok": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "const": true
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reading_set_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reading_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attachment_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attachment_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "previous_reading_set_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

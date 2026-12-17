@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set.schema.json",
+  "title": "NF 最小读集（nf-reading-set/1）",
+  "description": "V6-54：按 V6-45 槽位任务 file refs/挂接约束包/声明路由索引 + needs 生成的最小必备文档与资产集（不是全仓）。每项 id/kind/path/digest/why/required/role/source/tokens；items 为必备（required=true），optional 为可选（required=false）；why 写明哪条需求→哪项；reading_set_digest=sha256(canonical({schema,task_id,task_digest,slot,needs,route_index,matched_routes,items,optional,skipped,token_estimate}))，id=rd_<digest[:16]>；at/by 不进摘要。digest 为 root 内文件字节 sha256（约束包另有 source_digest=pack_digest）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "task_digest",
+    "slot",
+    "needs",
+    "route_index",
+    "matched_routes",
+    "items",
+    "optional",
+    "skipped",
+    "token_estimate",
+    "reading_set_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rd_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id"
+      ],
+      "properties": {
+        "form_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "needs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_kind",
+        "capabilities",
+        "route_ids",
+        "include_optional"
+      ],
+      "properties": {
+        "task_kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,39}$"
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,47}$"
+          }
+        },
+        "route_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,63}$"
+          }
+        },
+        "include_optional": {
+          "type": "boolean"
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    },
+    "route_index": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "matched_routes": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 128,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,63}$"
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "optional": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/skipped"
+      }
+    },
+    "token_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "version",
+        "required",
+        "optional",
+        "total"
+      ],
+      "properties": {
+        "method": {
+          "const": "nf-char-ceil-div4"
+        },
+        "version": {
+          "const": "1"
+        },
+        "required": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "optional": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        }
+      }
+    },
+    "reading_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "digest",
+        "why",
+        "required",
+        "role",
+        "source",
+        "tokens"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "kind": {
+          "enum": [
+            "document",
+            "asset",
+            "constraint",
+            "evidence"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[^/\\\\:][^\\\\:]*$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000000
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "reason": {
+          "enum": [
+            "non_file_ref_kind",
+            "optional_not_requested",
+            "optional_missing"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

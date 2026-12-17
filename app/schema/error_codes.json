@@ -7575,6 +7575,265 @@
       "exit": 3,
       "message": "导出输入包含嵌套 zip 容器的数据（inputs 必须是原始文件字节；零写）（V6-53）",
       "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-RDS-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "读集请求/字段/参数非法（root/task_id|task/needs/index/请求字段）",
+      "fix": "按 nf reading-set --help 与 app/schema/nf-reading-route-index.schema.json 修请求；task_id 与 task 必须二选一"
+    },
+    {
+      "code": "NF-RDS-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "V6-45 槽位任务缺失/不合法/无法复核，拒绝生成读集",
+      "fix": "先 nf slot-task show/validate 修任务；任务不合法不生成读集"
+    },
+    {
+      "code": "NF-RDS-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集不存在或 reading_set_id 非法（rd_<16hex>）",
+      "fix": "先 nf reading-set build 并 save；用 nf reading-set list 查已存 id"
+    },
+    {
+      "code": "NF-RDS-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集/挂接记录写盘失败",
+      "fix": "检查 root 写权限与磁盘后重试；旧文件不被覆盖"
+    },
+    {
+      "code": "NF-RDS-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集写 op 缺少显式 confirm=true（零写）",
+      "fix": "显式同意后加 --confirm（MCP 另需 params._meta.consent=true + edit grant）并给 --reason"
+    },
+    {
+      "code": "NF-RDS-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集写 op 的 reason 为空（零写）",
+      "fix": "给非空 --reason 说明为什么保存/挂接读集"
+    },
+    {
+      "code": "NF-RDS-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集项 id 冲突（同一 id 被不同 kind/path/digest/role/required 复用）",
+      "fix": "让读集项 id 唯一；同一 id 只能指向同一文件与角色"
+    },
+    {
+      "code": "NF-RDS-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集项 path 重复（同一文件被不同 item id 指向）",
+      "fix": "同一文件只保留一个 item id；让路由复用已有 id"
+    },
+    {
+      "code": "NF-RDS-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集路径不安全（绝对路径/盘符/.. /反斜杠/超长）",
+      "fix": "改成 root 内安全相对路径（如 guides/agent_start.md 或 inputs/brief.md）"
+    },
+    {
+      "code": "NF-RDS-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "路由索引不合法（schema/重复 route id/空 when/项 id 冲突）",
+      "fix": "按 app/schema/nf-reading-route-index.schema.json 修索引；when 至少一个明确条件"
+    },
+    {
+      "code": "NF-RDS-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "needs.route_ids 指定了不存在的路由或当前无路由索引",
+      "fix": "用 reading-index.json 实际声明的 route id；或删 route_ids 让 when 自动匹配"
+    },
+    {
+      "code": "NF-RDS-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "必读文件缺失/不可读（required item 不能缺席）",
+      "fix": "把文件放回 root 内该相对路径，或修 task ref/路由路径；或改成 optional"
+    },
+    {
+      "code": "NF-RDS-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "任务 file ref digest 与当前文件不符，或挂接约束包陈旧/被改（build 拒绝陈旧读集）",
+      "fix": "恢复文件内容或刷新 task ref/约束包 digest 并重建任务后再 build 读集"
+    },
+    {
+      "code": "NF-RDS-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集源文件/路由索引过大（超 8MiB 上限）",
+      "fix": "拆成较小的读集文档或在路由中设为 optional；拒绝把大文件塞进读集"
+    },
+    {
+      "code": "NF-RDS-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "未选出任何 required 读集项（拒绝生成空读集）",
+      "fix": "给任务加 file refs/约束包，或在 reading-index.json 声明匹配 needs 的 required 路由项"
+    },
+    {
+      "code": "NF-RDS-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "显式 index_path 读不到路由索引文件",
+      "fix": "把声明的路由索引放到 root 内该路径，或省略 index_path 使用 reading-index.json"
+    },
+    {
+      "code": "NF-RDS-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 schema 不合法（verify issue）",
+      "fix": "按 app/schema/nf-reading-set.schema.json 修；不要手改 reading-sets/*.json；用 reading-set build/save 重新生成"
+    },
+    {
+      "code": "NF-RDS-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 reading_set_digest 或 id 复算不符（被改/改名）",
+      "fix": "不要手改 reading-sets/*.json；重新 reading-set build/save"
+    },
+    {
+      "code": "NF-RDS-032",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集结构不一致（重复 item id/required 标志错/path 不安全）",
+      "fix": "用 reading-set build 生成；items 必须 required=true，optional 必须 required=false，id 全局唯一"
+    },
+    {
+      "code": "NF-RDS-033",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 token_estimate 与逐项 tokens 求和不一致",
+      "fix": "用 reading-set build 重算 token_estimate；不要手改"
+    },
+    {
+      "code": "NF-RDS-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存读集缺失/损坏/被改/改名或复核不过（拒绝使用）",
+      "fix": "不要手改 reading-sets/*.json；重新 reading-set build/save 生成原读集"
+    },
+    {
+      "code": "NF-RDS-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集挂接记录被改/损坏/改名（attachment_digest 不符）",
+      "fix": "不要手改 reading-set-attachments/*.json；重新 reading-set attach"
+    },
+    {
+      "code": "NF-RDS-042",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集属于另一任务/旧任务版本，或待保存读集不合法（拒绝挂接/保存）",
+      "fix": "对当前任务重新 reading-set build 得到新 id 并 save，再 attach 新 id；旧读集保持不可变"
+    },
+    {
+      "code": "NF-RDS-043",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存在同 id 读集但内容/摘要不同或被改（不可变，拒绝覆盖）",
+      "fix": "不要覆盖旧读集：文件/需求变就重新 build 得到新 id 再 save；或恢复旧文件"
+    },
+    {
+      "code": "NF-RDS-044",
+      "severity": "error",
+      "exit": 2,
+      "message": "cites 请求非法（缺 output/citations、citations 非数组、citation 项缺 item_id）",
+      "fix": "给 --output-file 输出 JSON（含 citations[]）或 --citations/--citations-file；citation 用 item id 字符串或 {\"item_id\":\"…\"}"
+    },
+    {
+      "code": "NF-RDS-045",
+      "severity": "warn",
+      "exit": 0,
+      "message": "引用校验 issue：citation 指向未知/未纳入本次读集的 item id（不阻断校验报告 ok=false，但该引用无效）",
+      "fix": "用 reading-set show 查读集 id；改为引用读集 items/optional 的 item id，或把来源纳入任务/路由后重新 build+gate"
+    },
+    {
+      "code": "NF-RDS-046",
+      "severity": "warn",
+      "exit": 0,
+      "message": "引用校验 issue：citation 指向被 skipped 排除的来源（not_included，不能声称已读）",
+      "fix": "改为引用读集 items/optional 的 item id；或让路由/任务把该来源纳入读集后重新 build"
+    },
+    {
+      "code": "NF-RDS-050",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：required item 文件缺失（blocked，不放行）",
+      "fix": "把文件放回 root 内该相对路径后重跑 gate；或重新 reading-set build 反映当前需求"
+    },
+    {
+      "code": "NF-RDS-051",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：required item digest 不符（stale，blocked，不放行）",
+      "fix": "重新 reading-set build 生成新读集并 save+attach；旧读集标 stale 不得放行"
+    },
+    {
+      "code": "NF-RDS-052",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：required item 文件不可读（blocked，不放行）",
+      "fix": "修复 root 内该文件的读取权限/类型（须为普通文件）后重跑 gate"
+    },
+    {
+      "code": "NF-RDS-053",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：required item 路径不安全（blocked，不放行）",
+      "fix": "读集 item path 必须为 root 内安全相对路径；重建读集"
+    },
+    {
+      "code": "NF-RDS-054",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：读集没有任何 required 项（blocked，不放行）",
+      "fix": "给任务加 file refs/约束包或声明带 required 项的路由；重新 build"
+    },
+    {
+      "code": "NF-RDS-055",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：任务未挂接读集或挂接的读集不存在（blocked，不放行）",
+      "fix": "先 build+save 读集，再 reading-set attach 到当前 task；或传已存 --set-id"
+    },
+    {
+      "code": "NF-RDS-056",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：读集/挂接记录无效或被改（blocked，不放行）",
+      "fix": "重新 reading-set build/save 并 attach（不要手改 reading-sets 或 reading-set-attachments）"
+    },
+    {
+      "code": "NF-RDS-057",
+      "severity": "error",
+      "exit": 1,
+      "message": "读集 gate：挂接记录/读集与当前任务不一致或任务已变更（blocked，不放行）",
+      "fix": "对当前任务重新 build+save+attach；旧任务版本的读集不自动跟随"
+    },
+    {
+      "code": "NF-RDS-060",
+      "severity": "error",
+      "exit": 3,
+      "message": "读集内部自检失败（schema 不符）或内部错误",
+      "fix": "检查 nf-reading-set/1 schema 与实现；重试 reading-set build/save"
+    },
+    {
+      "code": "NF-LMP-047",
+      "severity": "error",
+      "exit": 3,
+      "message": "V6-54 已挂接/指定的 reading set 未通过 gate（缺/坏/stale/无读集）：本地模型运行被拒绝，零写、不调用 provider（V6-54）",
+      "fix": "先 nf reading-set build+save+attach 并确保 nf reading-set gate --task-id … allowed=true；或修好缺失/被改文件后重建读集；不带读集挂接的旧任务保持旧行为"
     }
   ]
 }

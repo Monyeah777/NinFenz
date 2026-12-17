@@ -1,0 +1,101 @@
+{
+  "by_item": [
+    {
+      "cited": false,
+      "count": 0,
+      "item_id": "rd_input_0",
+      "kind": "document",
+      "listed": "items",
+      "path": "inputs/metrics.md",
+      "required": true
+    },
+    {
+      "cited": true,
+      "count": 1,
+      "item_id": "rd_context_0",
+      "kind": "document",
+      "listed": "items",
+      "path": "inputs/brief.md",
+      "required": true
+    },
+    {
+      "cited": true,
+      "count": 1,
+      "item_id": "rd_agent_start",
+      "kind": "document",
+      "listed": "items",
+      "path": "docs/agent/AGENT_START.md",
+      "required": true
+    },
+    {
+      "cited": false,
+      "count": 0,
+      "item_id": "rd_routes",
+      "kind": "document",
+      "listed": "items",
+      "path": "docs/agent/ROUTES.md",
+      "required": true
+    },
+    {
+      "cited": false,
+      "count": 0,
+      "item_id": "rd_slot_guide",
+      "kind": "document",
+      "listed": "items",
+      "path": "guides/slot_task.md",
+      "required": true
+    },
+    {
+      "cited": false,
+      "count": 0,
+      "item_id": "rd_brief_template",
+      "kind": "asset",
+      "listed": "optional",
+      "path": "assets/brief_template.md",
+      "required": false
+    }
+  ],
+  "citations": [
+    {
+      "item_id": "rd_agent_start",
+      "kind": "document",
+      "path": "docs/agent/AGENT_START.md",
+      "required": true,
+      "status": "valid"
+    },
+    {
+      "item_id": "rd_context_0",
+      "kind": "document",
+      "path": "inputs/brief.md",
+      "required": true,
+      "status": "valid"
+    }
+  ],
+  "cited": [
+    "rd_agent_start",
+    "rd_context_0"
+  ],
+  "counts": {
+    "citations": 2,
+    "distinct_cited": 2,
+    "invalid": 0,
+    "items": 5,
+    "not_included": 0,
+    "optional": 1,
+    "unknown": 0,
+    "unused": 4,
+    "valid": 2
+  },
+  "issues": [],
+  "ok": true,
+  "output_digest": "88b5677a720583c7ac0eb716ff77f84f22d2d98484061a1b906b73e4d1c72aa8",
+  "reading_set_digest": "9d9c28ef5e7ffdd62ff90f0ea5618105148c4fb64cfa6ed46067ae51620164b8",
+  "reading_set_id": "rd_9d9c28ef5e7ffdd6",
+  "schema": "nf-reading-set-cites/1",
+  "unused": [
+    "rd_input_0",
+    "rd_routes",
+    "rd_slot_guide",
+    "rd_brief_template"
+  ]
+}

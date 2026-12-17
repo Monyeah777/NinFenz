@@ -124,6 +124,8 @@ READ_OPS = frozenset({
     "ai-ledger-history", "ai-ledger-trace", "ai-ledger-verify",
     # V6-53 CCOS 离线任务包：只读 7（task-package-inspect/verify/list、task-package-run-result、task-package-result-show/verify/list 零写 root）；写 3（task-package-export 写 zip；task-package-import-result 存 task-results/<id>.json；task-package-confirm 写 task-confirmations/<id>.json + 结果 confirmed）见 WRITE_OPS。
     "task-package-inspect", "task-package-verify", "task-package-list", "task-package-run-result", "task-package-result-show", "task-package-result-verify", "task-package-result-list",
+    # V6-54 最小读集路由（nf-reading-set/1）：只读 6（build/show/verify/list/gate/cites 零写 root）；写面 save/attach 见 WRITE_OPS。
+    "reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list", "reading-set-gate", "reading-set-cites",
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
@@ -245,6 +247,8 @@ WRITE_OPS = frozenset({
     "ai-ledger-append", "ai-ledger-export",
     # V6-53 CCOS 离线任务包写面：task-package-export 原子写确定性 zip（默认 <root>/task-packages/<id>.zip；同 sha 幂等/异 sha 拒覆盖）；task-package-import-result 校验全过后写 <root>/task-results/<id>.json（status=pending_confirmation，不自动确认）；task-package-confirm 独立显式人工确认（写 task-confirmations/<id>.json + 结果 confirmed，需人 by）；均 fs_write + capability edit + consent + confirm + reason
     "task-package-export", "task-package-import-result", "task-package-confirm",
+    # V6-54 最小读集路由写面：reading-set-save 保存 <root>/reading-sets/<id>.json（不可变，同摘要幂等）；reading-set-attach 写 <root>/reading-set-attachments/<task_id>.json（任务→读集指针，换读集需再次 confirm+reason）；均 fs_write + capability edit + consent + confirm + reason
+    "reading-set-save", "reading-set-attach",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
     # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针

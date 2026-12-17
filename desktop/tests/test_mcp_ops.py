@@ -3990,3 +3990,102 @@ class TestOfflineTaskPackageMcp(unittest.TestCase):
                 badzip = tdp / "garbage.zip"; badzip.write_bytes(b"not a zip")
                 vb = _call(rt, "task-package-verify", {"zip": str(badzip)})["result"]["structuredContent"]
                 self.assertFalse(vb["ok"]); self.assertTrue(vb["issues"])
+
+
+class TestReadingSetMcp(unittest.TestCase):
+    """V6-54 最小读集路由 MCP：只读 reading-set-build/show/verify/list/gate/cites 免 consent 且与核心一致；
+    写 reading-set-save / reading-set-attach 需 params._meta.consent=true + 会话 edit grant + confirm=true + reason（缺一零写）；
+    gate 缺挂接读集→blocked，保存+挂接+全过后 allowed=true；cites 只允许引用读集 item id。"""
+
+    def test_reading_set_mcp_consent_grant_gate_and_citations(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        fix = repo / "app" / "fixtures" / "reading-set"
+        task_id = "st_2f5378da73d459a1"
+        AT = "2026-12-18T05:45:00+08:00"; AT2 = "2026-12-18T05:46:00+08:00"
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list",
+                   "reading-set-gate", "reading-set-cites", "reading-set-save", "reading-set-attach"):
+            self.assertIn(op, tools_now)
+        with tempfile.TemporaryDirectory(prefix="v654-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"; shutil.copytree(fix / "root", root)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                # read ops free, no grant/consent required
+                b = _call(rt, "reading-set-build", {"root": str(root), "task_id": task_id, "at": AT})["result"]["structuredContent"]
+                self.assertEqual(b["schema"], "nf-reading-set/1")
+                self.assertTrue(b["id"].startswith("rd_"))
+                self.assertTrue(any(i["id"] == "rd_agent_start" for i in b["items"]))
+                self.assertEqual([i["id"] for i in b["optional"]], ["rd_brief_template"])
+                saved = b
+                gate0 = _call(rt, "reading-set-gate", {"root": str(root), "task_id": task_id})["result"]["structuredContent"]
+                self.assertFalse(gate0["allowed"]); self.assertEqual(gate0["reason"], "no_reading_set")
+                # save without consent denied before core → zero write
+                save_args = {"root": str(root), "reading_set": saved, "confirm": True, "reason": "mcp save", "by": "mcp", "at": AT}
+                denied = _call(rt, "reading-set-save", save_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "reading-sets").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # consent but no grant → NF-AUTH-001 zero write
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "reading-set-save", save_args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "reading-sets").exists())
+                noc = _call(rt, "reading-set-save", {**save_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-RDS-012", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "reading-set-save", {**save_args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-RDS-013", json.dumps(nor.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "reading-sets").exists())
+                sr = _call(rt, "reading-set-save", save_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(sr["schema"], "nf-reading-set-operation/1")
+                self.assertEqual(sr["action"], "save"); self.assertFalse(sr["already"])
+                self.assertTrue((root / "reading-sets" / f"{saved['id']}.json").is_file())
+                sr2 = _call(rt, "reading-set-save", {**save_args, "at": AT2}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(sr2["already"]); self.assertFalse(sr2["changed"])
+                # attach gates
+                att_args = {"root": str(root), "task_id": task_id, "reading_set_id": saved["id"], "confirm": True,
+                            "reason": "mcp attach", "by": "mcp", "at": AT2}
+                na = _call(rt, "reading-set-attach", att_args)
+                self.assertEqual(na["error"]["code"], INVALID_PARAMS)
+                self.assertFalse((root / "reading-set-attachments").exists())
+                an = _call(rt, "reading-set-attach", {**att_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-RDS-012", json.dumps(an.get("error"), ensure_ascii=False))
+                ar = _call(rt, "reading-set-attach", att_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ar["schema"], "nf-reading-set-operation/1"); self.assertEqual(ar["action"], "attach")
+                self.assertTrue((root / "reading-set-attachments" / f"{task_id}.json").is_file())
+            # read ops still free: gate task-id allowed, verify/show/list/cites same as core
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                gate = _call(rt, "reading-set-gate", {"root": str(root), "task_id": task_id})["result"]["structuredContent"]
+                self.assertTrue(gate["allowed"]); self.assertEqual(gate["status"], "allowed")
+                sh = _call(rt, "reading-set-show", {"root": str(root), "reading_set_id": saved["id"]})["result"]["structuredContent"]
+                self.assertEqual(sh["reading_set_digest"], saved["reading_set_digest"])
+                ve = _call(rt, "reading-set-verify", {"reading_set": saved})["result"]["structuredContent"]
+                self.assertTrue(ve["ok"])
+                li = _call(rt, "reading-set-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 1)
+                ci = _call(rt, "reading-set-cites", {"root": str(root), "reading_set_id": saved["id"],
+                                                     "output": {"citations": ["rd_agent_start", "rd_unknown"]}})["result"]["structuredContent"]
+                self.assertFalse(ci["ok"]); self.assertEqual(ci["cited"], ["rd_agent_start"])
+                self.assertTrue(any(i["code"] == "NF-RDS-045" for i in ci["issues"]))
+                ci_ok = _call(rt, "reading-set-cites", {"root": str(root), "reading_set_id": saved["id"],
+                                                        "citations": ["rd_agent_start", "rd_brief_template"]})["result"]["structuredContent"]
+                self.assertTrue(ci_ok["ok"]); self.assertEqual(ci_ok["cited"], ["rd_agent_start", "rd_brief_template"])
+                # tamper a read file -> gate blocked stale, zero writes
+                gpath = root / "guides" / "slot_task.md"
+                orig = gpath.read_text(encoding="utf-8")
+                gpath.write_text(orig + "\ntampered\n", encoding="utf-8")
+                gs = _call(rt, "reading-set-gate", {"root": str(root), "task_id": task_id})["result"]["structuredContent"]
+                self.assertFalse(gs["allowed"]); self.assertEqual(gs["reason"], "digest_mismatch")
+                self.assertTrue(any(i["code"] == "NF-RDS-051" for i in gs["issues"]))
+                gpath.write_text(orig, encoding="utf-8")

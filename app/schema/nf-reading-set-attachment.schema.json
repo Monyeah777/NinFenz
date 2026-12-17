@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-attachment.schema.json",
+  "title": "NF 任务读集挂接记录（nf-reading-set-attachment/1）",
+  "description": "V6-54：任务→读集的挂接指针，存 <root>/reading-set-attachments/<task_id>.json。attachment_digest=sha256(canonical(record 去掉 attachment_digest))（覆盖 task/read set/at/by/reason/previous）；换读集需再次显式 confirm+reason 并保留 previous_reading_set_id。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "task_digest",
+    "reading_set_id",
+    "reading_set_digest",
+    "at",
+    "by",
+    "reason",
+    "attachment_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-attachment/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reading_set_id": {
+      "type": "string",
+      "pattern": "^rd_[0-9a-f]{16}$"
+    },
+    "reading_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "previous_reading_set_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "attachment_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-reading-set-list.schema.json",
+  "title": "NF 已存读集列表（nf-reading-set-list/1）",
+  "description": "V6-54：扫 <root>/reading-sets/*.json 列摘要；坏/被改/改名进 invalid 不静默跳过；list_digest=sha256(canonical({sets,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "sets",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-reading-set-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sets": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task_id",
+          "task_digest",
+          "reading_set_digest",
+          "item_count",
+          "optional_count",
+          "required_tokens",
+          "optional_tokens",
+          "total_tokens",
+          "at",
+          "by",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "task_digest": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "reading_set_digest": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "item_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "optional_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "optional_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "id",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

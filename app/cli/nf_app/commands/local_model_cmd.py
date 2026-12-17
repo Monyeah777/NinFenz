@@ -103,6 +103,8 @@ def cmd_run(args) -> Outcome:
         "root": str(root), "provider_id": args.provider, "task_id": args.task_id, "call_id": args.call_id,
         "confirm": bool(args.confirm), "reason": args.reason, "by": args.by,
     }
+    if getattr(args, "reading_set_id", None):
+        req["reading_set_id"] = args.reading_set_id
     if args.at:
         req["at"] = args.at
     res = _call("local-model-run", req)
@@ -116,6 +118,8 @@ def cmd_run(args) -> Outcome:
         f"  network={json.dumps(res.get('network') or {}, ensure_ascii=False, sort_keys=True)}",
         f"  output={json.dumps(res.get('output'), ensure_ascii=False, sort_keys=True)}",
     ]
+    if res.get("reading_set_id"):
+        lines.insert(3, f"  reading_set_id={res.get('reading_set_id')} · reading_set_digest={res.get('reading_set_digest')}（V6-54 gate 已放行）")
     return Outcome(result=res, human="\n".join(lines))
 
 

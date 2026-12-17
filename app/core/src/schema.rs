@@ -319,6 +319,14 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-offline-task-package-verify",
     "nf-offline-task-package-export",
     "nf-offline-task-package-list",
+    "nf-reading-set",
+    "nf-reading-route-index",
+    "nf-reading-set-verify",
+    "nf-reading-set-gate",
+    "nf-reading-set-cites",
+    "nf-reading-set-list",
+    "nf-reading-set-operation",
+    "nf-reading-set-attachment",
 ];
 
 macro_rules! embed_schemas {
@@ -645,6 +653,14 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-offline-task-package-verify" => "../../schema/nf-offline-task-package-verify.schema.json",
             "nf-offline-task-package-export" => "../../schema/nf-offline-task-package-export.schema.json",
             "nf-offline-task-package-list" => "../../schema/nf-offline-task-package-list.schema.json",
+            "nf-reading-set" => "../../schema/nf-reading-set.schema.json",
+            "nf-reading-route-index" => "../../schema/nf-reading-route-index.schema.json",
+            "nf-reading-set-verify" => "../../schema/nf-reading-set-verify.schema.json",
+            "nf-reading-set-gate" => "../../schema/nf-reading-set-gate.schema.json",
+            "nf-reading-set-cites" => "../../schema/nf-reading-set-cites.schema.json",
+            "nf-reading-set-list" => "../../schema/nf-reading-set-list.schema.json",
+            "nf-reading-set-operation" => "../../schema/nf-reading-set-operation.schema.json",
+            "nf-reading-set-attachment" => "../../schema/nf-reading-set-attachment.schema.json",
         )
     })
 }
@@ -1891,6 +1907,38 @@ macro_rules! lazy_schema {
         "nf-offline-task-package-list" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-list.schema.json")).expect(concat!("schema ", "nf-offline-task-package-list", " 非法 JSON"))))
+        },
+        "nf-reading-set" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set.schema.json")).expect(concat!("schema ", "nf-reading-set", " 非法 JSON"))))
+        },
+        "nf-reading-route-index" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-route-index.schema.json")).expect(concat!("schema ", "nf-reading-route-index", " 非法 JSON"))))
+        },
+        "nf-reading-set-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-verify.schema.json")).expect(concat!("schema ", "nf-reading-set-verify", " 非法 JSON"))))
+        },
+        "nf-reading-set-gate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-gate.schema.json")).expect(concat!("schema ", "nf-reading-set-gate", " 非法 JSON"))))
+        },
+        "nf-reading-set-cites" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-cites.schema.json")).expect(concat!("schema ", "nf-reading-set-cites", " 非法 JSON"))))
+        },
+        "nf-reading-set-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-list.schema.json")).expect(concat!("schema ", "nf-reading-set-list", " 非法 JSON"))))
+        },
+        "nf-reading-set-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-operation.schema.json")).expect(concat!("schema ", "nf-reading-set-operation", " 非法 JSON"))))
+        },
+        "nf-reading-set-attachment" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reading-set-attachment.schema.json")).expect(concat!("schema ", "nf-reading-set-attachment", " 非法 JSON"))))
         },
             _ => None,
         }

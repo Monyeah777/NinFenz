@@ -1,0 +1,124 @@
+{
+  "at": "2026-12-18T05:00:00+08:00",
+  "by": "v6-54",
+  "id": "rd_9d9c28ef5e7ffdd6",
+  "items": [
+    {
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "id": "rd_input_0",
+      "kind": "document",
+      "path": "inputs/metrics.md",
+      "required": true,
+      "role": "input",
+      "source": "task.input_refs[0]",
+      "source_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "tokens": 10,
+      "why": "need:task.input_refs[0] → file inputs/metrics.md（role=input）"
+    },
+    {
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "id": "rd_context_0",
+      "kind": "document",
+      "path": "inputs/brief.md",
+      "required": true,
+      "role": "context",
+      "source": "task.context_refs[0]",
+      "source_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "tokens": 11,
+      "why": "need:task.context_refs[0] → file inputs/brief.md（role=context）"
+    },
+    {
+      "digest": "ca2a686382cb32882abded79eeb07277f34cd589f98460ae8fcbb788565ee5fa",
+      "id": "rd_agent_start",
+      "kind": "document",
+      "path": "docs/agent/AGENT_START.md",
+      "required": true,
+      "role": "guide",
+      "source": "reading-index:default:route:slot_cards_base",
+      "tokens": 653,
+      "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/AGENT_START.md：cards 槽位装配前必读入口与路由说明"
+    },
+    {
+      "digest": "74f250be761c350fec38d77d053f297bc45a119c9afb0088f5a300378331bd68",
+      "id": "rd_routes",
+      "kind": "document",
+      "path": "docs/agent/ROUTES.md",
+      "required": true,
+      "role": "route",
+      "source": "reading-index:default:route:slot_cards_base",
+      "tokens": 1359,
+      "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/ROUTES.md：cards 槽位装配前必读入口与路由说明"
+    },
+    {
+      "digest": "7e3ac553b50d06aa5a22404ed91f16c39bd0547994d87f7ee876126af4012ebb",
+      "id": "rd_slot_guide",
+      "kind": "document",
+      "path": "guides/slot_task.md",
+      "required": true,
+      "role": "guide",
+      "source": "reading-index:default:route:slot_cards_base",
+      "tokens": 22,
+      "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → guides/slot_task.md：cards 槽位装配前必读入口与路由说明"
+    }
+  ],
+  "matched_routes": [
+    "slot_cards_base"
+  ],
+  "needs": {
+    "capabilities": [],
+    "include_optional": true,
+    "route_ids": [],
+    "task_kind": "slot_task"
+  },
+  "optional": [
+    {
+      "digest": "a969188c84cc91fe7420311d9c835a73404d02080cd46a133785a2cfd565ff86",
+      "id": "rd_brief_template",
+      "kind": "asset",
+      "path": "assets/brief_template.md",
+      "required": false,
+      "role": "template",
+      "source": "reading-index:default:route:slot_cards_base",
+      "tokens": 11,
+      "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → assets/brief_template.md：cards 槽位装配前必读入口与路由说明"
+    }
+  ],
+  "reading_set_digest": "9d9c28ef5e7ffdd62ff90f0ea5618105148c4fb64cfa6ed46067ae51620164b8",
+  "route_index": {
+    "digest": "64d11656f4129e232d982d37110a6253aca7e496e1261f61eabb109d9f87b440",
+    "id": "default"
+  },
+  "schema": "nf-reading-set/1",
+  "skipped": [
+    {
+      "field": "input_refs[1]",
+      "id": "tmpl_cards_start",
+      "kind": "template",
+      "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
+      "reason": "non_file_ref_kind"
+    },
+    {
+      "field": "context_refs[1]",
+      "id": "cards",
+      "kind": "form",
+      "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
+      "reason": "non_file_ref_kind"
+    }
+  ],
+  "slot": {
+    "form_id": "cards",
+    "path": "units.cards",
+    "template_id": "tmpl_cards_start",
+    "unit_id": "cards"
+  },
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "task_id": "st_2f5378da73d459a1",
+  "token_estimate": {
+    "method": "nf-char-ceil-div4",
+    "optional": 11,
+    "required": 2055,
+    "total": 2066,
+    "version": "1"
+  },
+  "extra_field": 1
+}

@@ -1,0 +1,93 @@
+{
+  "allowed": true,
+  "counts": {
+    "optional": 1,
+    "optional_bad": 0,
+    "optional_ok": 1,
+    "required": 5,
+    "required_bad": 0,
+    "required_ok": 5
+  },
+  "fix": "",
+  "gate_digest": "50c0ec1ab2ec8ce8d5371e1b0ac93f04b9229927aae2b065c19877787055c7a6",
+  "issues": [],
+  "items": [
+    {
+      "actual_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "id": "rd_input_0",
+      "kind": "document",
+      "path": "inputs/metrics.md",
+      "recorded_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "required": true,
+      "role": "input",
+      "status": "ok",
+      "tokens": 10
+    },
+    {
+      "actual_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "id": "rd_context_0",
+      "kind": "document",
+      "path": "inputs/brief.md",
+      "recorded_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "required": true,
+      "role": "context",
+      "status": "ok",
+      "tokens": 11
+    },
+    {
+      "actual_digest": "ca2a686382cb32882abded79eeb07277f34cd589f98460ae8fcbb788565ee5fa",
+      "id": "rd_agent_start",
+      "kind": "document",
+      "path": "docs/agent/AGENT_START.md",
+      "recorded_digest": "ca2a686382cb32882abded79eeb07277f34cd589f98460ae8fcbb788565ee5fa",
+      "required": true,
+      "role": "guide",
+      "status": "ok",
+      "tokens": 653
+    },
+    {
+      "actual_digest": "74f250be761c350fec38d77d053f297bc45a119c9afb0088f5a300378331bd68",
+      "id": "rd_routes",
+      "kind": "document",
+      "path": "docs/agent/ROUTES.md",
+      "recorded_digest": "74f250be761c350fec38d77d053f297bc45a119c9afb0088f5a300378331bd68",
+      "required": true,
+      "role": "route",
+      "status": "ok",
+      "tokens": 1359
+    },
+    {
+      "actual_digest": "7e3ac553b50d06aa5a22404ed91f16c39bd0547994d87f7ee876126af4012ebb",
+      "id": "rd_slot_guide",
+      "kind": "document",
+      "path": "guides/slot_task.md",
+      "recorded_digest": "7e3ac553b50d06aa5a22404ed91f16c39bd0547994d87f7ee876126af4012ebb",
+      "required": true,
+      "role": "guide",
+      "status": "ok",
+      "tokens": 22
+    }
+  ],
+  "missing": [],
+  "optional": [
+    {
+      "actual_digest": "a969188c84cc91fe7420311d9c835a73404d02080cd46a133785a2cfd565ff86",
+      "id": "rd_brief_template",
+      "kind": "asset",
+      "path": "assets/brief_template.md",
+      "recorded_digest": "a969188c84cc91fe7420311d9c835a73404d02080cd46a133785a2cfd565ff86",
+      "required": false,
+      "role": "template",
+      "status": "ok",
+      "tokens": 11
+    }
+  ],
+  "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+  "reading_set_id": "rd_8536ef0bc4888a19",
+  "reason": "allowed",
+  "schema": "nf-reading-set-gate/1",
+  "source": "task",
+  "status": "allowed",
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "task_id": "st_2f5378da73d459a1"
+}

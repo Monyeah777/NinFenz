@@ -1,0 +1,84 @@
+{
+  "acceptance": [
+    {
+      "fields": [
+        "text"
+      ],
+      "id": "has_text",
+      "kind": "schema_required",
+      "path": "$"
+    },
+    {
+      "id": "needs_phrase",
+      "kind": "contains",
+      "path": "$.text",
+      "text": "验收通过"
+    }
+  ],
+  "by": "v6-51",
+  "constraints": [
+    {
+      "id": "len_text",
+      "kind": "length_max",
+      "path": "$.text",
+      "value": 80
+    },
+    {
+      "id": "cite_src",
+      "kind": "must_cite",
+      "path": "$.text",
+      "refs": [
+        "inputs/brief.md"
+      ]
+    }
+  ],
+  "context_refs": [
+    {
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "id": "inputs/brief.md",
+      "kind": "file"
+    },
+    {
+      "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+      "id": "cards",
+      "kind": "form"
+    }
+  ],
+  "created_at": "2026-12-18T04:00:00+08:00",
+  "id": "st_2f5378da73d459a1",
+  "input_refs": [
+    {
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "id": "inputs/metrics.md",
+      "kind": "file"
+    },
+    {
+      "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+      "id": "tmpl_cards_start",
+      "kind": "template"
+    }
+  ],
+  "output_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "text": {
+        "maxLength": 200,
+        "minLength": 8,
+        "type": "string"
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "type": "object"
+  },
+  "schema": "nf-slot-task/1",
+  "slot": {
+    "form_id": "cards",
+    "path": "units.cards",
+    "template_id": "tmpl_cards_start",
+    "unit_id": "cards"
+  },
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "title": "V6-51 本地模型槽位任务（离线 stub 验收）"
+}

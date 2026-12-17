@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 578
+    "pro": 586
   },
   "daily": [
     {
@@ -7215,6 +7215,134 @@
         "export"
       ],
       "title": "reader-render"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "reading-set-attach",
+      "ops": [
+        "reading-set-attach"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-attach"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-build",
+      "ops": [
+        "reading-set-build"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-build"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-cites",
+      "ops": [
+        "reading-set-cites"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-cites"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-gate",
+      "ops": [
+        "reading-set-gate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-gate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-list",
+      "ops": [
+        "reading-set-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "reading-set-save",
+      "ops": [
+        "reading-set-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-show",
+      "ops": [
+        "reading-set-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "reading-set-verify",
+      "ops": [
+        "reading-set-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "reading-set-verify"
     },
     {
       "default": "allow",

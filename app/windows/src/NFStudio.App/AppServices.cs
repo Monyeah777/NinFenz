@@ -57,6 +57,7 @@ public static class AppServices
     public static LocalModelService? LocalModels { get; private set; }
     public static AiLedgerService? AiLedger { get; private set; }
     public static OfflineTaskPackageService? OfflineTaskPackage { get; private set; }
+    public static ReadingSetService? ReadingSet { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -176,6 +177,7 @@ public static class AppServices
         var localModels = new LocalModelService(client, home);
         var aiLedger = new AiLedgerService(client, home);
         var offlineTaskPackage = new OfflineTaskPackageService(client, home);
+        var readingSet = new ReadingSetService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -222,6 +224,7 @@ public static class AppServices
         LocalModels = localModels;
         AiLedger = aiLedger;
         OfflineTaskPackage = offlineTaskPackage;
+        ReadingSet = readingSet;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

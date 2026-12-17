@@ -1202,7 +1202,7 @@ def test_q14_regressions_old_semantics_and_untouched(tmp_path, core):
     assert root_before == root_after, "diff 只读命令不得修改 fixture root"
     # schema 总数与写能力计数（生成物一致性的硬计数在各自测试里另有断言）
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 335
+    assert len(stems) == 343
     for s in FIX_SCHEMAS:
         assert s in stems
 

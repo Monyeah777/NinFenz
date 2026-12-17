@@ -1,0 +1,87 @@
+{
+  "schema": "nf-reading-route-index/1",
+  "id": "default",
+  "description": "V6-54 fixture 路由索引：按 slot form/unit + needs.capabilities 选最小必备文档与资产；不匹配 longform 不读。",
+  "routes": [
+    {
+      "id": "slot_cards_base",
+      "why": "cards 槽位装配前必读入口与路由说明",
+      "when": {
+        "task_kind": "slot_task",
+        "form_id": "cards",
+        "unit_id": "cards"
+      },
+      "items": [
+        {
+          "id": "rd_agent_start",
+          "kind": "document",
+          "role": "guide",
+          "required": true,
+          "why": "AI 装配师入口：先分流再取件"
+        },
+        {
+          "id": "rd_routes",
+          "kind": "document",
+          "path": "docs/agent/ROUTES.md",
+          "role": "route",
+          "required": true,
+          "why": "取件/路由表（人读入口仅供路由索引声明不是全仓读）"
+        },
+        {
+          "id": "rd_slot_guide",
+          "kind": "document",
+          "path": "guides/slot_task.md",
+          "role": "guide",
+          "required": true,
+          "why": "槽位任务读集规则"
+        },
+        {
+          "id": "rd_brief_template",
+          "kind": "asset",
+          "path": "assets/brief_template.md",
+          "role": "template",
+          "required": false,
+          "why": "可选简报模板（不阻断）"
+        }
+      ]
+    },
+    {
+      "id": "slot_cards_citations",
+      "why": "needs.capabilities 含 citations 时附加引用规则",
+      "when": {
+        "task_kind": "slot_task",
+        "capabilities_any": [
+          "citations"
+        ]
+      },
+      "items": [
+        {
+          "id": "rd_cite_rule",
+          "kind": "document",
+          "path": "guides/citations.md",
+          "role": "rule",
+          "required": true,
+          "why": "输出 citations 只可引用读集项"
+        }
+      ]
+    },
+    {
+      "id": "longform_route",
+      "why": "非 cards 槽位路由（不应命中 cards 任务）",
+      "when": {
+        "task_kind": "slot_task",
+        "form_id": "longform"
+      },
+      "items": [
+        {
+          "id": "rd_longform_guide",
+          "kind": "document",
+          "path": "guides/not_present_for_cards.md",
+          "role": "guide",
+          "required": true,
+          "why": "longform 专用"
+        }
+      ]
+    }
+  ]
+}

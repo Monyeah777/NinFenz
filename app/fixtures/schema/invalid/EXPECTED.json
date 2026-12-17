@@ -5921,6 +5921,146 @@
       "codes": [
         "NF-OTP-020"
       ]
+    },
+    "invalid/nf-reading-set/inv-missing-digest.json": {
+      "schema": "nf-reading-set",
+      "violated": "required 缺 reading_set_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set/inv-extra-field.json": {
+      "schema": "nf-reading-set",
+      "violated": "additionalProperties=false 不接受 extra_field",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set/inv-bad-kind.json": {
+      "schema": "nf-reading-set",
+      "violated": "items[].kind 必须为 document|asset|constraint|evidence",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set/inv-abs-path.json": {
+      "schema": "nf-reading-set",
+      "violated": "items[].path pattern 拒绝绝对路径/反斜杠/冒号",
+      "codes": [
+        "NF-RDS-016"
+      ]
+    },
+    "invalid/nf-reading-route-index/inv-missing-path.json": {
+      "schema": "nf-reading-route-index",
+      "violated": "routes[].items[] required 缺 path",
+      "codes": [
+        "NF-RDS-017"
+      ]
+    },
+    "invalid/nf-reading-route-index/inv-when-extra.json": {
+      "schema": "nf-reading-route-index",
+      "violated": "when additionalProperties=false 不接受 bogus",
+      "codes": [
+        "NF-RDS-017"
+      ]
+    },
+    "invalid/nf-reading-set-verify/inv-missing-verify-digest.json": {
+      "schema": "nf-reading-set-verify",
+      "violated": "required 缺 verify_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-verify/inv-bad-source.json": {
+      "schema": "nf-reading-set-verify",
+      "violated": "source 必须为 inline|stored",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-gate/inv-missing-gate-digest.json": {
+      "schema": "nf-reading-set-gate",
+      "violated": "required 缺 gate_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-gate/inv-allowed-string.json": {
+      "schema": "nf-reading-set-gate",
+      "violated": "allowed 必须为 boolean",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-gate/inv-bad-status.json": {
+      "schema": "nf-reading-set-gate",
+      "violated": "status 必须为 allowed|blocked",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-cites/inv-missing-cites-digest.json": {
+      "schema": "nf-reading-set-cites",
+      "violated": "required 缺 cites_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-cites/inv-bad-citation-status.json": {
+      "schema": "nf-reading-set-cites",
+      "violated": "citations[].status 必须为 valid|unknown|not_included",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-list/inv-missing-list-digest.json": {
+      "schema": "nf-reading-set-list",
+      "violated": "required 缺 list_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-list/inv-negative-count.json": {
+      "schema": "nf-reading-set-list",
+      "violated": "count minimum 0",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-operation/inv-missing-receipt-digest.json": {
+      "schema": "nf-reading-set-operation",
+      "violated": "required 缺 receipt_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-operation/inv-bad-action.json": {
+      "schema": "nf-reading-set-operation",
+      "violated": "action 必须为 save|attach",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-operation/inv-confirm-false.json": {
+      "schema": "nf-reading-set-operation",
+      "violated": "confirm 必须为 const true",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-attachment/inv-missing-attachment-digest.json": {
+      "schema": "nf-reading-set-attachment",
+      "violated": "required 缺 attachment_digest",
+      "codes": [
+        "NF-RDS-030"
+      ]
+    },
+    "invalid/nf-reading-set-attachment/inv-bad-task-id.json": {
+      "schema": "nf-reading-set-attachment",
+      "violated": "task_id 必须匹配 ^st_[0-9a-f]{16}$",
+      "codes": [
+        "NF-RDS-030"
+      ]
     }
   }
 }

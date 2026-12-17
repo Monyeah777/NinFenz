@@ -1,0 +1,17 @@
+{
+  "action": "save",
+  "already": false,
+  "at": "2026-12-18T05:01:00+08:00",
+  "by": "v6-54",
+  "changed": true,
+  "confirm": true,
+  "ok": true,
+  "path": "reading-sets/rd_8536ef0bc4888a19.json",
+  "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+  "reading_set_id": "rd_8536ef0bc4888a19",
+  "reason": "V6-54 fixture save",
+  "receipt_digest": "9423a7cc293b018a0c254a61a8e545c59598ec7fb62f496b5244306bf34eef23",
+  "schema": "nf-reading-set-operation/1",
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "task_id": "st_2f5378da73d459a1"
+}

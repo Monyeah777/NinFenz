@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-18T05:01:00+08:00",
+  "attachment_digest": "5cb37bbf562dca727fd7af5fbd1f35e4f5fbc0587d58865d48c1af3a7b9a6387",
+  "by": "v6-54",
+  "reading_set_digest": "9d9c28ef5e7ffdd62ff90f0ea5618105148c4fb64cfa6ed46067ae51620164b8",
+  "reading_set_id": "rd_9d9c28ef5e7ffdd6",
+  "reason": "V6-54 fixture attach",
+  "schema": "nf-reading-set-attachment/1",
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "task_id": "not-an-id"
+}

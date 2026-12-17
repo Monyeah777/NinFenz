@@ -37,6 +37,7 @@ from .commands import (
     local_model_cmd,
     ai_ledger_cmd,
     task_package_cmd,
+    reading_set_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2342,6 +2343,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--provider", required=True, help="已存本地 provider id（local-provider-save 的 id）")
     p.add_argument("--task-id", dest="task_id", required=True, help="V6-45 已存槽位任务 st_<16hex>")
     p.add_argument("--call-id", dest="call_id", required=True, help="V6-48 已存 context manifest 的 call_id（须属于同一 task）")
+    p.add_argument("--reading-set-id", dest="reading_set_id", help="V6-54 可选：指定读集 rd_<16hex>；给了则运行前必须过 reading-set-gate（allowed=true 且属于本任务），否则 NF-LMP-047 零写不调用 provider；任务已有 attach 读集时自动 gate（无需重复传）")
     p.add_argument("--confirm", action="store_true", help="显式确认运行并允许写 run 记录（缺省 NF-LMP-031 exit 3 零写）")
     p.add_argument("--reason", default="", help="运行原因（必填非空；空→NF-LMP-033）")
     p.add_argument("--by", default="user", help="运行人（默认 user）")
@@ -2478,6 +2480,67 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(tps, "result-list", "只读：扫 <root>/task-results/*.json 列出结果摘要与确认状态（status/human_confirmed/confirmed_by/confirmed_at）；坏/被改/摘要不符/确认不一致进 invalid 不静默跳过；list_digest 可复算", task_package_cmd.cmd_result_list)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
+
+    # ---------------------------------------------------------------- reading-set (V6-54)
+    rs = sub.add_parser("reading-set", help="V6-54 最小读集路由（nf-reading-set/1 · nf-reading-route-index/1 · gate/cites/verify/list/operation/attachment）：build/show/verify/list/gate/cites/save/attach。按任务/槽位 needs 与声明路由索引选最小必备文档与资产读集（非全仓）：每项 id/kind/path/digest/why/required/role/source，逐项 why 写明哪条需求→哪项；同输入同策略同 digest；gate 校验 required 存在/可读/digest 匹配/路径安全，缺/坏/stale/无挂接读集→allowed=false blocked+missing+fix 不放行；cites 只允许引用读集 item id 并报告 cited/unused；save/attach 需 confirm+reason（fs_write+edit+consent）")
+    _add_json_flag(rs)
+    rs.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（slot-tasks/ inputs/ guides/ reading-index.json；输出 reading-sets/ reading-set-attachments/）")
+    rss = rs.add_subparsers(dest="reading_set_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(rss, "build", "只读零写：按 V6-45 任务（--task-id 或 --task-file）的 file refs/pinned 约束包 + 声明路由索引（<root>/reading-index.json 或 --index/--index-file/--index-path）与 needs（task_kind/capabilities/route_ids/include_optional/max_tokens）生成 nf-reading-set/1：items（required）+ optional，每项 id/kind/path/digest/why/required/role/source/tokens；why 逐项对应 task.input_refs[i]/context_refs[i]/constraint_packs[i]/route rid；同输入同索引同 needs→同 reading_set_digest/id；缺 required 文件/digest 不符/重复 id/重复 path/越界路径/空读集→fail-closed 带 fix；非 file refs 进 skipped（不假装文本）", reading_set_cmd.cmd_build)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--task-id", dest="task_id", help="V6-45 已存槽位任务 st_<16hex>（与 --task-file 二选一）")
+    p.add_argument("--task-file", dest="task_file", help="内联 nf-slot-task/1 JSON 文件（- 为 stdin）")
+    p.add_argument("--needs", help="needs JSON 字符串（或 --needs-file）；键：task_kind/capabilities/route_ids/include_optional/max_tokens")
+    p.add_argument("--needs-file", dest="needs_file", help="needs JSON 文件（- 为 stdin）")
+    p.add_argument("--index", help="内联 nf-reading-route-index/1 JSON 字符串（或 --index-file）")
+    p.add_argument("--index-file", dest="index_file", help="nf-reading-route-index/1 JSON 文件（- 为 stdin）")
+    p.add_argument("--index-path", dest="index_path", help="root 相对的路由索引路径（省略则尝试 <root>/reading-index.json；没有索引时仅用 task refs/约束包）")
+    p.add_argument("--at", help="ISO8601 生成时间（不进 reading_set_digest）")
+    p.add_argument("--by", default="local", help="生成人（不进 reading_set_digest）")
+
+    p = leaf(rss, "show", "只读：按 --set-id 取回已存 nf-reading-set/1 并复核 schema/digest/id；缺→NF-RDS-004；被改/改名→NF-RDS-040；返回完整 items/optional/skipped/why/token_estimate", reading_set_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--set-id", "--reading-set-id", dest="set_id", required=True, help="已存读集 id rd_<16hex>")
+
+    p = leaf(rss, "verify", "只读：复核内联（--set-file）或已存（--root+--set-id）读集 → nf-reading-set-verify/1（ok/reading_set_id/reading_set_digest/recomputed_digest/issues[code,path,message,fix]/verify_digest）；ok=false 仍 exit 0 + issues；schema/id 不符/重复 item id/required 标志错/path 不安全/token 求和不符均列 issue", reading_set_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--set-id", "--reading-set-id", dest="set_id", help="已存读集 id")
+    p.add_argument("--set-file", dest="set_file", help="内联 nf-reading-set/1 JSON 文件（- 为 stdin）")
+
+    p = leaf(rss, "list", "只读：扫 <root>/reading-sets/*.json 列摘要（id/task_id/digest/items/optional/tokens）；坏/被改/改名进 invalid 不静默跳过；list_digest 可复算", reading_set_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rss, "gate", "只读门禁（放行判定）：--task-id（按任务挂接指针；未挂接/缺读集→blocked）/--set-id/--set-file 三选一 → nf-reading-set-gate/1（allowed,status,reason,source,counts,items[status ok|missing|stale|unreadable|invalid,recorded/actual digest],optional,missing[blocker→fix],issues,gate_digest）；required 项必须存在/可读/sha256 digest 匹配/路径安全且至少 1 required 项；缺/坏/stale/无读集/无效→allowed=false+blocked+missing+fix 且 CLI exit 1；全过→allowed=true exit 0", reading_set_cmd.cmd_gate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--task-id", dest="task_id", help="按任务放行：要求已 reading-set attach；无挂接→blocked no_reading_set")
+    p.add_argument("--set-id", "--reading-set-id", dest="set_id", help="按已存读集放行")
+    p.add_argument("--set-file", dest="set_file", help="按内联读集放行（- 为 stdin）")
+
+    p = leaf(rss, "cites", "只读：校验输出引用只可来自读集 item id（--output-file 取 output.citations[]；或 --citations/--citations-file 显式数组；元素为 item id 字符串或 {item_id} 对象）→ nf-reading-set-cites/1（ok,citations[item_id,status valid|unknown|not_included],cited 去重,unused,by_item,issues,counts,cites_digest）；unknown→NF-RDS-045 与 not_included→NF-RDS-046 为 issue（ok=false CLI exit 1）；空引用合法并标 unused；output_digest 绑定被校验输出", reading_set_cmd.cmd_cites)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--set-id", "--reading-set-id", dest="set_id", help="已存读集 id（配 --root）")
+    p.add_argument("--set-file", dest="set_file", help="内联读集 JSON 文件（- 为 stdin）")
+    p.add_argument("--output-file", dest="output_file", help="AI 输出 JSON 文件（- 为 stdin；校验其中 citations[]）")
+    p.add_argument("--citations", help="显式 citations JSON 数组字符串")
+    p.add_argument("--citations-file", dest="citations_file", help="显式 citations JSON 数组文件（- 为 stdin）")
+
+    p = leaf(rss, "save", "写 op（fs_write+capability edit+consent；需 --confirm --reason）：复核 nf-reading-set/1 后保存 <root>/reading-sets/<id>.json（canonical，不可变；同 id 同摘要幂等 already=true，异内容/被改 NF-RDS-043 拒绝覆盖）；返回 nf-reading-set-operation/1 + receipt_digest", reading_set_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--set-file", dest="set_file", required=True, help="nf-reading-set/1 JSON 文件（build 的输出；- 为 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-RDS-012 exit 3 零写）")
+    p.add_argument("--reason", default="", help="保存原因（必填非空；空→NF-RDS-013 零写）")
+    p.add_argument("--by", default="local", help="操作人")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(rss, "attach", "写 op（fs_write+capability edit+consent；需 --confirm --reason）：复核 V6-45 任务与已存读集（task_id/task_digest 必须一致，否则 NF-RDS-042）后写 <root>/reading-set-attachments/<task_id>.json（任务→读集指针；attachment_digest 可复算；同读集幂等 already=true；换读集需再次显式 confirm+reason 并记录 previous_reading_set_id）；返回 nf-reading-set-operation/1 + receipt_digest", reading_set_cmd.cmd_attach)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--task-id", dest="task_id", required=True, help="V6-45 已存槽位任务 st_<16hex>")
+    p.add_argument("--set-id", "--reading-set-id", dest="set_id", required=True, help="已存读集 id rd_<16hex>（须属于该任务/当前 task_digest）")
+    p.add_argument("--confirm", action="store_true", help="显式确认挂接/换读集（缺省 NF-RDS-012 exit 3 零写）")
+    p.add_argument("--reason", default="", help="挂接原因（必填非空；空→NF-RDS-013 零写）")
+    p.add_argument("--by", default="local", help="操作人")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
 
     _add_json_flag(pj)
     pj.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；sources 在 point-units/computed-numbers 下）")

@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "97dd331c0bb814d3bbda20bf2cece7b89dabf4dcab2203246fbce31c3583c9b9",
+  "source_sha256": "9213d559fe4c83cee34e6c4b5eb05ca5247026c73dcb367900da52c05ae08314",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1529,6 +1529,14 @@
     "quantity-render",
     "quantity-units",
     "quantity-validate",
+    "reading-set-attach",
+    "reading-set-build",
+    "reading-set-cites",
+    "reading-set-gate",
+    "reading-set-list",
+    "reading-set-save",
+    "reading-set-show",
+    "reading-set-verify",
     "rebuild-report-list",
     "rebuild-report-save",
     "rebuild-report-show",
@@ -1871,9 +1879,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 542,
+    "total_ops": 550,
     "app_facing": 67,
-    "engine_only": 475,
+    "engine_only": 483,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

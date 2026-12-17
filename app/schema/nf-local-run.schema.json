@@ -199,6 +199,16 @@
     "run_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "reading_set_id": {
+      "type": "string",
+      "pattern": "^rd_[0-9a-f]{16}$",
+      "description": "V6-54：本次运行经 gate 放行的读集 id（仅当显式/挂接读集时存在；旧运行记录无此字段）"
+    },
+    "reading_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "V6-54：gate 复核的读集摘要（进 run_digest，仅当存在时）"
     }
   }
 }

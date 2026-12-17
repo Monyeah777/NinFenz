@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 542,
-  "documented_count": 438,
+  "count": 550,
+  "documented_count": 446,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 357,
-    "fs_write": 185,
+    "none": 363,
+    "fs_write": 187,
     "unknown": 0
   },
   "ops": [
@@ -5128,6 +5128,7 @@
         "call_id",
         "confirm",
         "provider_id",
+        "reading_set_id",
         "reason",
         "root",
         "task_id"
@@ -7942,6 +7943,163 @@
       ]
     },
     {
+      "name": "reading-set-attach",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reading_set_id",
+        "reason",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `task_id`, `reading_set_id`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-reading-set-operation/1`（action:attach，另有 task_id,task_digest,attachment_path,attachment_digest,previous_reading_set_id）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-RDS-012、空 reason→NF-RDS-013 零写）：复核 V6-45 任务与已存读集，要求 set.task_id/task_digest 与当前任务一致（否则 NF-RDS-042）；写 <root>/reading-set-attachments/<task_id>.json = nf-reading-set-attachment/1{schema,task_id,task_digest,reading_set_id,reading_set_digest,previous_reading_set_id?,at,by,reason,attachment_digest}；attachment_digest=sha256(canonical(record 去掉 attachment_digest))（覆盖 task/read set/at/by/reason/previous）；同读集幂等 already=true；换读集需再次显式 confirm+reason 并保留 previous_reading_set_id；旧挂接被改→NF-RDS-041 拒绝覆盖",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-build",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "index",
+        "index_path",
+        "needs",
+        "root",
+        "task",
+        "task_id"
+      ],
+      "request": "`root`, `task_id?` / `task?`, `needs?`: object, `index?`: object, `index_path?`, `at?`, `by?`",
+      "result": "`nf-reading-set/1`（schema,id=rd_<reading_set_digest[:16]>,task_id,task_digest,slot,needs{task_kind,capabilities,route_ids,include_optional,max_tokens?},route_index{id,digest}\\",
+      "exit": "null,matched_routes,items[{id,kind:document\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-cites",
+      "documented": true,
+      "request_fields": [
+        "citations",
+        "output",
+        "reading_set",
+        "reading_set_id",
+        "root"
+      ],
+      "request": "`root`, `reading_set?` / `reading_set_id?`, `output?`: any, `citations?`: array",
+      "result": "`nf-reading-set-cites/1`（schema,ok,reading_set_id,reading_set_digest,output_digest, citations[{item_id,status:valid\\",
+      "exit": "unknown\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-gate",
+      "documented": true,
+      "request_fields": [
+        "reading_set",
+        "reading_set_id",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `reading_set?` / `reading_set_id?` / `task_id?`",
+      "result": "`nf-reading-set-gate/1`（schema,allowed,status:allowed\\",
+      "exit": "blocked,reason,source:inline\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-reading-set-list/1`（schema,root,count,sets[{id,task_id,task_digest,reading_set_digest,item_count,optional_count,required_tokens,optional_tokens,total_tokens,at,by,path}],invalid[{path,id,code,message,fix}],list_digest）",
+      "exit": "只读：扫 <root>/reading-sets/*.json 逐份复核；坏/被改/改名进 invalid 不静默跳过；list_digest=sha256(canonical({sets,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reading_set",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `reading_set`: object, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-reading-set-operation/1`（schema,action:save,ok:true,already,changed,confirm:true,by,reason,at,reading_set_id,reading_set_digest,task_id,task_digest,path,receipt_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-RDS-012、空 reason→NF-RDS-013 零写）：先复核读集（非法→NF-RDS-042）；写 <root>/reading-sets/<id>.json（canonical，不可变）；同 id 同摘要已存=already=true 不重写；已存在不同内容/被改→NF-RDS-043 拒绝覆盖；receipt_digest=sha256(canonical(receipt 去掉 receipt_digest))",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "reading_set_id",
+        "root"
+      ],
+      "request": "`root`, `reading_set_id`",
+      "result": "`nf-reading-set/1` 全量（items/optional/skipped/why/token_estimate/digest）",
+      "exit": "只读：读 <root>/reading-sets/<id>.json 并复核 schema/digest/id/文件名；缺→NF-RDS-004；被改/损坏/改名→NF-RDS-040",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "reading-set-verify",
+      "documented": true,
+      "request_fields": [
+        "reading_set",
+        "reading_set_id",
+        "root"
+      ],
+      "request": "`root?`, `reading_set?` / `reading_set_id?`",
+      "result": "`nf-reading-set-verify/1`（schema,ok,source:inline\\",
+      "exit": "stored,reading_set_id,reading_set_digest,recomputed_digest,issues[code,path,message,fix],verify_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "rebuild-report-list",
       "documented": true,
       "request_fields": [
@@ -10506,7 +10664,7 @@
       ]
     }
   ],
-  "registry_digest": "dde7dacc3f17059684265df4a5749b14d425bc202be3f4ddc5f47f2e14327533",
+  "registry_digest": "d36df3be9e0614c6b4aae3c9444e5f269a9f8fced0762d0c393f433a31af136c",
   "registry_version": "cap-reg-2026-12-18.5",
-  "digest": "e761dd7877d45c76f8c6c8e3d60cbecf7c7faae3577f8dcbb618b1266a338ccb"
+  "digest": "7b46ec4a774209834936cb7872b740a9a9883a40000365b66c4320e4c592aec7"
 }
