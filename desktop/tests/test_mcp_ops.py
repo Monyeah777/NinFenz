@@ -1766,3 +1766,82 @@ class TestFormTemplatesMcp(unittest.TestCase):
                 badf = _call(rt, 'form-sample-export', {'root': str(root), 'id': 'sample_cards_cost_cards', 'format': 'pdf',
                                                          'confirm': True}, meta={'consent': True})
                 self.assertIn('NF-FT-011', json.dumps(badf.get('error'), ensure_ascii=False))
+
+class TestProjectionSpecMcp(unittest.TestCase):
+    """V6-35 形态投影声明：projection-spec-* 经 MCP 与 core/CLI 同 digest；读免 consent；写需 grant edit + consent + confirm。"""
+
+    def test_projection_spec_mcp_same_digest_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        with tempfile.TemporaryDirectory(prefix="v635-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"; root.mkdir()
+            (root / "src.md").write_text("证据摘录。\n", encoding="utf-8")
+            digest = hashlib.sha256((root / "src.md").read_bytes()).hexdigest()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test", "actor": {"kind": "human", "id": "tester"}, "granted": ["edit"], "denied": []}), encoding="utf-8")
+            at = "2026-12-17T19:00:00+08:00"
+            spec = json.loads((repo / "app" / "fixtures" / "projection-specs" / "spec_core_three.json").read_text(encoding="utf-8"))
+            spec_file = tdp / "spec.json"; spec_file.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                pt = _call(rt, "point-create", {"root": str(root), "title": "成本结论", "statement": "采用批处理后，单件处理成本下降 32%。", "source": {"input_refs": [{"kind": "file", "id": "src.md", "digest": digest, "locator": "src.md"}]}, "confirm": True, "at": at, "by": "tester"}, meta={"consent": True})
+                self.assertIn("result", pt, pt)
+                pt_id = pt["result"]["structuredContent"]["point"]["id"]
+                sources = [{"id": "src_cost", "kind": "point_unit", "ref": pt_id}]
+                src_file = tdp / "sources.json"; src_file.write_text(json.dumps(sources, ensure_ascii=False), encoding="utf-8")
+                # 只读 validate/preview 免 consent，与 CLI 同 spec_digest/graph_digest/preview_digest
+                mv = _call(rt, "projection-spec-validate", {"root": str(root), "spec": spec})["result"]["structuredContent"]
+                self.assertTrue(mv["valid"], mv["issues"])
+                cli_v = run_cli("projection-spec", "validate", str(spec_file), "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(mv["spec_digest"], cli_v["spec_digest"])
+                mp = _call(rt, "projection-spec-preview", {"root": str(root), "spec": spec, "sources": sources})["result"]["structuredContent"]
+                self.assertTrue(mp["valid"], mp["issues"])
+                cli_p = run_cli("projection-spec", "preview", str(spec_file), "--root", str(root), "--sources", str(src_file), "--json").envelope()["result"]
+                self.assertEqual(mp["graph_digest"], cli_p["graph_digest"])
+                self.assertEqual(mp["preview_digest"], cli_p["preview_digest"])
+                self.assertEqual(mp["placements"], cli_p["placements"])
+                # 写闸：consent 缺失 → 拒；有 consent 无 grant → NF-AUTH-001；都齐才写
+                args = {"root": str(root), "spec": spec, "sources": sources, "confirm": True, "at": at, "by": "tester"}
+                denied = _call(rt, "projection-spec-apply", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "projection-spec-apply", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                made = _call(rt, "projection-spec-apply", args, meta={"consent": True})
+                self.assertIn("result", made, made)
+                ap = made["result"]["structuredContent"]
+                self.assertEqual(ap["projection_digest"], mp["graph_digest"])
+                self.assertEqual(ap["spec_digest"], mv["spec_digest"])
+                gid = ap["graph_id"]
+                # 同图经既有 V6-30 MCP op 可读：fresh；与 CLI projection show 同 digest
+                sh = _call(rt, "projection-show", {"root": str(root), "id": gid})["result"]["structuredContent"]
+                self.assertEqual(sh["state"], "fresh")
+                cli_s = run_cli("projection", "show", gid, "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(sh["projection_digest"], cli_s["projection_digest"])
+                self.assertEqual(sh["projection_digest"], ap["projection_digest"])
+                # 声明 show 在 MCP/CLI 同 spec_digest（builtin）
+                ms = _call(rt, "projection-spec-show", {"root": str(root), "id": "spec_core_three"})["result"]["structuredContent"]
+                cli_ss = run_cli("projection-spec", "show", "--id", "spec_core_three", "--json").envelope()["result"]
+                self.assertEqual(ms["spec_digest"], cli_ss["spec_digest"])
+                # 改 point → preview 新 digest（同 spec_digest），旧 graph impact affected 3
+                ed = _call(rt, "point-edit", {"root": str(root), "id": pt_id, "if_match_digest": sh["sources"][0]["current_digest"], "statement": "采用批处理后，单件处理成本下降 41%。", "confirm": True, "at": at}, meta={"consent": True})
+                self.assertIn("result", ed, ed)
+                mp2 = _call(rt, "projection-spec-preview", {"root": str(root), "spec": spec, "sources": sources})["result"]["structuredContent"]
+                self.assertEqual(mp2["spec_digest"], mp["spec_digest"])
+                self.assertNotEqual(mp2["graph_digest"], mp["graph_digest"])
+                imp = _call(rt, "projection-impact", {"root": str(root), "id": gid})["result"]["structuredContent"]
+                self.assertEqual(imp["summary"]["affected"], 3)

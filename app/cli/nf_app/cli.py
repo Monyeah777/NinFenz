@@ -38,6 +38,7 @@ from .commands import (
     form_cmd,
     form_template_cmd,
     projection_cmd,
+    projection_spec_cmd,
     card_cmd,
     qa_cmd,
     consistency_cmd,
@@ -1675,6 +1676,42 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺省 NF-PRJ-006）")
     p.add_argument("--at"); p.add_argument("--by", default="local")
     p.add_argument("id", metavar="proj_id")
+
+    # ---------------------------------------------------------------- projection-spec (V6-35)
+    ps = sub.add_parser("projection-spec", help="V6-35 形态投影声明（无代码）：validate/show/list/preview/apply（nf-projection-spec/1 纯数据声明；只改声明换投影；预览零写盘；apply 走 V6-30 projection-create 生成 graph）")
+    _add_json_flag(ps)
+    ps.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（root/projection-specs 与 sources/forms 所在）")
+    pssub = ps.add_subparsers(dest="projection_spec_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(pssub, "validate", "只读：校验 nf-projection-spec/1（schema + spec_digest 复算 + form 注册表 + unit 归属 + path 含 {index} + 占位符白名单/禁 eval + 重复/冲突）→ issues(code/path/message/fix)", projection_spec_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("spec_file", metavar="spec.json", help="nf-projection-spec/1；- 表示 stdin")
+
+    p = leaf(pssub, "show", "只读：看一个投影声明（--id 读 builtin/root projection-specs；或给 spec.json 校验并返回 digest/rules）", projection_spec_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", help="声明 id（builtin spec_core_three/spec_longform_compact 或 root/projection-specs/<id>.json）")
+    p.add_argument("spec_file", nargs="?", metavar="spec.json", help="nf-projection-spec/1 文件；与 --id 二选一")
+
+    p = leaf(pssub, "list", "只读：列 builtin + root/projection-specs 声明（valid/spec_digest/rules/source）；坏文件显式列 invalid", projection_spec_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(pssub, "preview", "只读零写盘：按声明 + sources（或 --source-graph）算 would-be placements/rendered/render_digest/graph_digest/preview_digest（同输入同 digest）", projection_spec_cmd.cmd_preview)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--sources", help="sources JSON 文件（[{id?,kind,ref,title?,order?}] 或 {sources:[...]} 或 {source_graph:id}）；- 表示 stdin")
+    p.add_argument("--source-graph", dest="source_graph", help="可选：取已存 projection graph 的 sources（不改该图）")
+    p.add_argument("--title", help="可选：覆盖 graph title（apply 缺省用 spec.title/spec.id）")
+    p.add_argument("--graph-id", dest="graph_id", help="可选：显式 graph id（缺省按 spec_digest 派生 proj_<16hex>）")
+    p.add_argument("spec_file", metavar="spec.json", help="nf-projection-spec/1；- 表示 stdin")
+
+    p = leaf(pssub, "apply", "写 op（--confirm）：校验通过后经 V6-30 projection-create 真实生成 nf-projection-graph/1（新 spec_digest → 新派生 graph id，旧 graph 不重写；模板仅白名单占位符）", projection_spec_cmd.cmd_apply)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--sources", help="sources JSON 文件（同 preview）；- 表示 stdin")
+    p.add_argument("--source-graph", dest="source_graph", help="可选：取已存 projection graph 的 sources（不改该图）")
+    p.add_argument("--graph-id", dest="graph_id", help="可选：显式 graph id（已存在且内容不同 → NF-PSPEC-018，不覆盖）")
+    p.add_argument("--title", help="可选：覆盖 graph title")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-PSPEC-011，零写入）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("spec_file", metavar="spec.json", help="nf-projection-spec/1；- 表示 stdin")
 
     # ---------------------------------------------------------------- number (V6-23)
     # ---------------------------------------------------------------- card (V6-31)

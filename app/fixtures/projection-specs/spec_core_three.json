@@ -1,0 +1,56 @@
+{
+  "schema": "nf-projection-spec/1",
+  "id": "spec_core_three",
+  "title": "核心三形态投影声明",
+  "description": "point→longform/cards/qa；computed_number→cards；quantity→longform（全部数据声明，无 per-form 代码）",
+  "version": "1.0.0",
+  "source": "builtin/projection-specs/spec_core_three.json",
+  "index_base": 1,
+  "rules": [
+    {
+      "id": "r_long",
+      "source_kind": "point_unit",
+      "form_id": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[{index}]",
+      "template": "{statement}",
+      "order": "source_order"
+    },
+    {
+      "id": "r_card",
+      "source_kind": "point_unit",
+      "form_id": "cards",
+      "unit_id": "cards",
+      "path": "cards[{index}].line",
+      "template": "{title}：{statement}",
+      "order": "source_order"
+    },
+    {
+      "id": "r_qa",
+      "source_kind": "point_unit",
+      "form_id": "qa",
+      "unit_id": "answers",
+      "path": "qa[{index}].answer",
+      "template": "{statement}",
+      "order": "source_order"
+    },
+    {
+      "id": "r_num",
+      "source_kind": "computed_number",
+      "form_id": "cards",
+      "unit_id": "cards",
+      "path": "cards[{index}].line",
+      "template": "{display}",
+      "order": "source_order"
+    },
+    {
+      "id": "r_qty",
+      "source_kind": "quantity",
+      "form_id": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[{index}]",
+      "template": "{display}（{unit}）",
+      "order": "source_order"
+    }
+  ]
+}

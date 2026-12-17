@@ -2828,6 +2828,34 @@
       "schema": "nf-projection-operation",
       "violated": "action 必须在 create|reproject|tweak|reset enum"
     },
+    "invalid/nf-projection-spec/inv-empty-rules.json": {
+      "codes": [
+        "NF-PSPEC-001"
+      ],
+      "schema": "nf-projection-spec",
+      "violated": "rules minItems 1"
+    },
+    "invalid/nf-projection-spec/inv-extra-eval.json": {
+      "codes": [
+        "NF-PSPEC-001"
+      ],
+      "schema": "nf-projection-spec",
+      "violated": "additionalProperties=false：顶层 eval 脚本字段不允许"
+    },
+    "invalid/nf-projection-spec/inv-missing-template.json": {
+      "codes": [
+        "NF-PSPEC-001"
+      ],
+      "schema": "nf-projection-spec",
+      "violated": "rules[].template required"
+    },
+    "invalid/nf-projection-spec/inv-unknown-source-kind.json": {
+      "codes": [
+        "NF-PSPEC-001"
+      ],
+      "schema": "nf-projection-spec",
+      "violated": "rules[].source_kind enum point_unit|computed_number|quantity"
+    },
     "invalid/nf-prompt-pack/inv-digest.json": {
       "codes": [
         "NF-AI-003"

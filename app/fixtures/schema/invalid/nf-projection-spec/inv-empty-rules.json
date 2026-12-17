@@ -1,0 +1,6 @@
+{
+  "schema": "nf-projection-spec/1",
+  "id": "spec_bad",
+  "version": "1.0.0",
+  "rules": []
+}

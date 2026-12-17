@@ -30,6 +30,7 @@
     "projection-reproject": "edit",
     "projection-reset": "edit",
     "projection-tweak": "edit",
+    "projection-spec-apply": "edit",
     "card-project": "edit",
     "card-reproject": "edit",
     "card-reset": "edit",

@@ -67,6 +67,17 @@
     "projection_digest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "projection_spec": {
+      "description": "V6-35：由 nf-projection-spec/1 apply 写入的来源链（声明 id/version/spec_digest）。旧 V6-30 图无此字段，语义不变。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "spec_digest"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_-]{1,47}$"},
+        "version": {"type": "string", "minLength": 1, "maxLength": 32},
+        "spec_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
     }
   },
   "$defs": {
@@ -216,6 +227,17 @@
         "render_digest": {
           "type": "string",
           "pattern": "^[0-9a-f]{64}$"
+        },
+        "template": {
+          "description": "V6-35：可选受限模板（仅白名单 {placeholder}，无 eval）；缺省=旧 V6-30 canonical 文本语义。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "rule_id": {
+          "description": "V6-35：可选投影声明规则 id（来源链）。",
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_-]{0,31}$"
         }
       }
     }

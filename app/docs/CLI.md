@@ -340,6 +340,16 @@ nf-app-core <op> --in <req.json|->   # → stdout: 单行 JSON（响应信封）
 
 > `template_digest=sha256(canonical(template 去掉 source/template_digest))`；`sample_digest=sha256(canonical(sample 去掉 source/sample_digest))`。错误码前缀 `NF-FT-001..020`。模板/样例只读：`start` 只生成独立新订单（`form_origin.kind=form_template_start`），`open` 只原样复制样例订单，均不改模板/样例字节；后续模板升级不静默改旧单（旧单保留 template_version/template_digest）。
 
+### 3.6 V6-35 形态投影声明（nf-projection-spec/1）
+
+| op | 请求（`--in` JSON） | 结果 | 说明 |
+|---|---|---|---|
+| `projection-spec-validate` | `spec`: nf-projection-spec/1, `root?` | `nf-projection-spec-validate/1`（valid/issues[{code,path,message,fix}]/error_count/spec_id/spec_version/spec_digest/declared_spec_digest/digest_ok/rules_count/index_base/allowed_placeholders/source） | 只读；schema + spec_digest 复算 + V6-29 注册表 form/unit + path 含且仅含一个 `{index}` + 占位符白名单 + 禁脚本/eval/表达式 + 重复/冲突；root 不给时只验 builtin form；错误码 NF-PSPEC-001..020 |
+| `projection-spec-show` | `root?`, `id?` 或 `spec?` | `nf-projection-spec-show/1`（spec/spec_digest/declared_spec_digest/valid/issues/source{kind,path}/rules_count/allowed_placeholders） | 只读；id 查 builtin `spec_core_three`/`spec_longform_compact` 与 `<root>/projection-specs/<id>.json`；坏 JSON/id 不一致 → NF-PSPEC-019，未找到 → NF-PSPEC-020 |
+| `projection-spec-list` | `root?` | `nf-projection-spec-list/1`（specs[{id,version,title,spec_digest,valid,issues_count,rules_count,source}], count, invalid[], invalid_count, allowed_placeholders） | 只读；坏 JSON/id 不一致/与 builtin 冲突显式列 invalid（不静默跳过）；域包新 form 经 V6-29 registry 进入校验 |
+| `projection-spec-preview` | `root`, `spec`, `sources?`: [{id?,kind,ref,title?,order?}] 或 `source_graph?`: proj_id, `title?`, `graph_id?` | `nf-projection-spec-preview/1`（valid/issues/warnings/spec_digest/graph_id/graph_digest/preview_digest/delivery_form_ids/sources/placements[{id,form,unit_id,path,source_id,source_version,source_digest,rendered,render_digest,template,rule_id}]/rendered[]/digests/would_graph/writes=0） | 只读零写盘；同 spec+sources → 同 digest；缺 sources / 未命中规则 / 未注册 form/unit / 坏 placeholder / 不安全模板 → issues+valid=false；未命中单条规则仅在 warnings |
+| `projection-spec-apply` | `root`, `spec`, `sources?` 或 `source_graph?`, `confirm`: bool, `graph_id?`, `title?`, `at?`, `by?` | `nf-projection-spec-apply/1`（action=apply, already, spec_id/version/digest, graph_id, projection_digest, graph_digest, preview_digest, placement_count, source_count, graph, path, operation） | 写 op（fs_write + edit + consent/--confirm）；校验不过零写入；经 V6-30 projection-create 真实生成 graph（placements 可选 template/rule_id、graph 可选 projection_spec 溯源）；缺省 graph_id 按 spec_digest 派生 → 改 spec 新 id、旧 graph 不重写；同 spec 幂等 already=true |
+
 ## 4. 退出码
 
 0 成功；1 校验失败（报告仍输出）；2 用法/IO；3 拒绝（安全/未知/超限/版本）；4 环境缺失。见 `CONTRACT.md` §4。
@@ -867,3 +877,18 @@ void        nf_app_core_free(char* ptr);            // 释放 call 返回值
 - 错误码 `NF-FT-001..020` 见 `app/schema/error_codes.json`；schema `app/schema/nf-form-template.schema.json` / `nf-form-sample.schema.json`；`nf-production-order/1` 增可选 `form_origin`（旧单/普通 order new 无此字段不补默认；不改 V6-29 delivery_form 语义）；夹具 `app/fixtures/schema/{valid,invalid}/nf-form-{template,sample}`；测试 `app/tests/test_v6_34_e2e.py`（S1–S5、14 道、域包带模板、性能、只读/权限/consent、复制隔离）+ `desktop/tests/test_mcp_ops.py::TestFormTemplatesMcp`。
 - 权限/三面：10 op 经 `scripts/nf_capabilities.py --write` 进 capability-registry / MCP capability tools / TUI / CLI help / nf-tools（只读 7 个 readOnlyHint=true consent_required=false；写 3 个 capability=edit consent_required=true，有实跑捕获 golden）。MCP 经通用 capability 工具转发同 op（写需 params._meta.consent=true + 会话 grant 含 edit + confirm=true）；CLI/MCP 同模板/样例 digest/verify 报告。不执行模板/样例中的任何脚本/eval；只做数据声明解析。
 - Studio（静态面）：`FormTemplateService.cs` 调同一 core op（form-template-list/show/start、form-sample-list/show/verify/open/export）；`FormTemplatePage.xaml(.cs)` 形态模板/样例库（按形分组卡片、模板 units/starter 预览、样例 expected/实际 build/export 状态）、「以此形态开一单」按钮（调 form-template-start 需确认，显示新订单 id/path 可跳 order show）、「打开样例」「验证样例（真实 build+export）」「导出样例（需确认）」、缺模板/坏样例/错误 fix 文字化、键盘 AccessKey/Tab/Enter 与读屏 AutomationProperties.Name+LiveSetting；本机 WinUI 构建/UI smoke 未跑，见方案 §10。
+
+## 31. `nf projection-spec` 子命令（V6-35 形态投影声明：nf-projection-spec/1）
+
+> 核心 op：只读 4：`projection-spec-validate`/`projection-spec-show`/`projection-spec-list`/`projection-spec-preview`（side_effect=none、免 consent、零写盘）；写 1：`projection-spec-apply`（fs_write + capability edit + consent；CLI --confirm / MCP params._meta.consent=true）。
+
+- 声明（纯数据）：`nf-projection-spec/1` = `{schema,id,title?,description?,version,source?,index_base?,rules[{id,source_kind,form_id,unit_id,path,template,order?,limit?}],spec_digest?}`；`source_kind ∈ point_unit|computed_number|quantity`；`form_id/unit_id` 必须命中 V6-29 注册表（builtin longform/cards/qa + 已装域包 forms）；`path` 必须含且仅含一个 `{index}`（如 `body.paragraph[{index}]`、`cards[{index}].line`、`qa[{index}].answer`）；`order ∈ source_order|declared`（declared 按 sources[].order 升序、无则保持输入序）；`limit` 正整数；`index_base ∈ {0,1}`（缺省 1）；同一 `(form_id,unit_id,path 模式)` 的规则共享 `{index}` 计数。
+- 模板只允许纯文本 + 白名单占位符：point_unit `{id}{title}{label}{statement}{version}`；computed_number `{id}{value}{display}{unit}`；quantity `{value}{display}{unit}{locale}`。花括号不成对/未知占位符/`{{`/`${`/`<%%`/`eval(`/`exec(`/`__import__`/`javascript:`/反引号等脚本或表达式构造 → 拒绝（NF-PSPEC-007/008/009）；**不 eval、不执行脚本**。
+- `spec_digest` = sha256(canonical(spec 去掉 `spec_digest`))；声明可省略（核心复算返回），给错 → NF-PSPEC-012。validate 返回 `allowed_placeholders`、`rules_count`、`index_base`。
+- `nf projection-spec validate <spec.json> [--root D]`：只读校验 → issues（每条 code/path/message/fix）。
+- `nf projection-spec show (--id <id> | <spec.json>) [--root D]`、`nf projection-spec list [--root D]`：看 builtin（`spec_core_three`/`spec_longform_compact`）与 `<root>/projection-specs/*.json`；坏声明显式列 invalid。
+- `nf projection-spec preview <spec.json> --root D (--sources srcs.json | --source-graph proj_id)`：只读零写盘，返回 would-be `placements[]`（rendered/render_digest/path/unit/rule_id/template）、`rendered[]`、`digests{spec_digest,graph_digest,preview_digest}`、`would_graph`；相同输入 → 相同 digest；`graph_digest` 等于 apply 后图的 `projection_digest`。
+- `nf projection-spec apply <spec.json> --root D (--sources srcs.json | --source-graph proj_id) --confirm [--graph-id proj_x --title T --at --by]`：校验通过才经 V6-30 `projection-create` 真正生成 `nf-projection-graph/1`（缺 confirm → NF-PSPEC-011 零写入）；缺省 graph id 由 spec_digest 派生 `proj_<16hex>` → 仅改声明（template/path/unit/order/limit）即得新 spec_digest/新 graph，旧 graph 逐字节保留；显式 graph_id 且已存在不同内容 → NF-PSPEC-018。apply 后既有 `projection-show/impact/reproject/tweak/reset/list` 均可用于该图（模板图按 template 重算 expected/rendered；旧 V6-30 图无 template 字段语义不变）。
+- 图扩展（V6-30 兼容、可选）：placement 可带 `template`（白名单占位符）与 `rule_id`；graph 顶层可带 `projection_spec{id,version,spec_digest}` 溯源。旧图无这些字段，行为/摘要不变。
+- 错误码 `NF-PSPEC-001..020`（见 `app/schema/error_codes.json`）；schema `app/schema/nf-projection-spec.schema.json`；夹具 `app/fixtures/projection-specs/*.json` + `app/fixtures/schema/{valid,invalid}/nf-projection-spec`；测试 `app/tests/test_v6_35_e2e.py`。
+- Studio（静态面）：`ProjectionSpecService.cs` 调同一 core op（validate/show/list/preview/apply）；`ProjectionSpecPage.xaml(.cs)` 声明编辑/校验/预览/应用（需确认）+ 错误 fix 文字化 + 读屏/键盘；本机 WinUI 构建/UI smoke 未跑（如实登记，见方案 §10）。

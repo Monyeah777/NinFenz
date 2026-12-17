@@ -127,6 +127,10 @@ fn valid_source_ref(id: &str) -> bool {
     !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
 }
 
+fn valid_rule_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 32 && { let mut cs = id.chars(); matches!(cs.next(), Some(c) if c.is_ascii_alphabetic() || c == '_') && cs.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') }
+}
+
 // ============================================================ rendering
 
 fn apply_tweak(base: &str, tweak: &Value) -> String {
@@ -149,7 +153,7 @@ fn tweak_digest_of(tweak: &Value) -> Result<Value, CoreError> {
     Ok(json!(d))
 }
 
-fn render_digest_of(source_id: &str, source_digest: &str, tweak: &Value, rendered: &str) -> Result<String, CoreError> {
+pub(crate) fn render_digest_of(source_id: &str, source_digest: &str, tweak: &Value, rendered: &str) -> Result<String, CoreError> {
     Ok(sha256_hex(&canonical_bytes(&json!({"schema": "nf-projection-render/1", "source_id": source_id, "source_digest": source_digest, "tweak": tweak, "rendered": rendered}))?))
 }
 
@@ -187,7 +191,7 @@ fn validate_tweak(tweak: &Value) -> Result<Value, CoreError> {
 
 // ============================================================ digests
 
-fn projection_digest_of(graph: &Value) -> Result<String, CoreError> {
+pub(crate) fn projection_digest_of(graph: &Value) -> Result<String, CoreError> {
     let mut c = graph.clone();
     if let Some(o) = c.as_object_mut() {
         for k in ["projection_digest", "created_at", "updated_at", "by"] { o.remove(k); }
@@ -197,7 +201,7 @@ fn projection_digest_of(graph: &Value) -> Result<String, CoreError> {
 
 // ============================================================ source resolution
 
-struct Resolved { kind: String, ref_id: String, version: i64, digest: String, text: String, link: Value, stale: bool }
+pub(crate) struct Resolved { pub(crate) kind: String, pub(crate) ref_id: String, pub(crate) version: i64, pub(crate) digest: String, pub(crate) text: String, pub(crate) link: Value, pub(crate) stale: bool, pub(crate) fields: BTreeMap<String, String> }
 
 fn resolve_point(root: &Path, ref_id: &str, want: Option<&str>, path: &str) -> Result<Resolved, CoreError> {
     if !valid_source_ref(ref_id) { return Err(err_at("NF-PRJ-003", path, format!("point_unit ref 非法：{ref_id:?}"))); }
@@ -237,10 +241,16 @@ fn resolve_point(root: &Path, ref_id: &str, want: Option<&str>, path: &str) -> R
     }
     let text = point["statement"].as_str().unwrap_or("").to_string();
     if text.is_empty() { return Err(err_at("NF-PRJ-003", path, format!("point 源 {ref_id} 的 statement 为空"))); }
+    let mut fields: BTreeMap<String, String> = BTreeMap::new();
+    fields.insert("id".to_string(), ref_id.to_string());
+    fields.insert("title".to_string(), point["title"].as_str().unwrap_or("").to_string());
+    fields.insert("label".to_string(), point["labels"].as_array().and_then(|a| a.first()).and_then(Value::as_str).unwrap_or("").to_string());
+    fields.insert("statement".to_string(), text.clone());
+    fields.insert("version".to_string(), ver.max(1).to_string());
     let link = json!({"kind": "point_unit", "schema": point["schema"], "id": ref_id, "version": ver, "digest": digest,
         "path": format!("point-units/{ref_id}/v{ver}.json"), "state": state,
         "derived_from": point["derived_from"], "source": point["source"]});
-    Ok(Resolved { kind: "point_unit".to_string(), ref_id: ref_id.to_string(), version: ver.max(1), digest, text, link, stale: false })
+    Ok(Resolved { kind: "point_unit".to_string(), ref_id: ref_id.to_string(), version: ver.max(1), digest, text, link, stale: false, fields })
 }
 
 fn num_show(root: &Path, ref_id: &str, path: &str) -> Result<Value, CoreError> {
@@ -283,11 +293,17 @@ fn resolve_computed(root: &Path, ref_id: &str, want: Option<&str>, path: &str) -
     }
     if text.is_empty() { return Err(err_at("NF-PRJ-003", path, format!("数字源 {ref_id} 的 display 为空"))); }
     let stale = out["stale"].as_bool().unwrap_or(false);
+    let mut fields: BTreeMap<String, String> = BTreeMap::new();
+    fields.insert("id".to_string(), ref_id.to_string());
+    let value_s = match &node["result"]["value"] { Value::String(s) => s.clone(), Value::Null => String::new(), other => other.to_string() };
+    fields.insert("value".to_string(), value_s);
+    fields.insert("display".to_string(), text.clone());
+    fields.insert("unit".to_string(), node["result"]["unit"].as_str().unwrap_or("").to_string());
     let link = json!({"kind": "computed_number", "schema": node["schema"], "id": ref_id, "version": version, "digest": digest,
         "path": format!("computed-numbers/{ref_id}.json"), "value": node["result"]["value"], "display": text,
         "formula_text": node["formula_text"], "value_digest": node["value_digest"], "computed_digest": node["computed_digest"],
         "dataset_id": node["dataset_id"], "dataset_digest": node["dataset_digest"], "stale": stale, "historical": historical});
-    Ok(Resolved { kind: "computed_number".to_string(), ref_id: ref_id.to_string(), version: version.max(1), digest, text, link, stale })
+    Ok(Resolved { kind: "computed_number".to_string(), ref_id: ref_id.to_string(), version: version.max(1), digest, text, link, stale, fields })
 }
 
 fn resolve_quantity(root: &Path, ref_id: &str, want: Option<&str>, path: &str) -> Result<Resolved, CoreError> {
@@ -326,13 +342,18 @@ fn resolve_quantity(root: &Path, ref_id: &str, want: Option<&str>, path: &str) -
         }
     }
     if text.is_empty() { return Err(err_at("NF-PRJ-003", path, format!("quantity 源 {ref_id} 的 display 为空"))); }
+    let mut fields: BTreeMap<String, String> = BTreeMap::new();
+    fields.insert("value".to_string(), q["value"].as_str().unwrap_or("").to_string());
+    fields.insert("display".to_string(), text.clone());
+    fields.insert("unit".to_string(), q["unit"].as_str().unwrap_or("").to_string());
+    fields.insert("locale".to_string(), q["locale"].as_str().unwrap_or("").to_string());
     let link = json!({"kind": "quantity", "id": ref_id, "version": version, "digest": digest, "path": format!("computed-numbers/{ref_id}.json#quantity"),
         "display": text, "value_digest": q["value_digest"], "display_digest": q["display_digest"], "quantity_id": q["id"],
         "dimension": q["dimension"], "stale": out["stale"], "historical": historical});
-    Ok(Resolved { kind: "quantity".to_string(), ref_id: ref_id.to_string(), version: version.max(1), digest, text, link, stale: out["stale"].as_bool().unwrap_or(false) })
+    Ok(Resolved { kind: "quantity".to_string(), ref_id: ref_id.to_string(), version: version.max(1), digest, text, link, stale: out["stale"].as_bool().unwrap_or(false), fields })
 }
 
-fn resolve_source(root: &Path, src: &Value, want: Option<&str>, path: &str) -> Result<Resolved, CoreError> {
+pub(crate) fn resolve_source(root: &Path, src: &Value, want: Option<&str>, path: &str) -> Result<Resolved, CoreError> {
     let kind = src["kind"].as_str().unwrap_or("");
     let ref_id = src["ref"].as_str().unwrap_or("");
     match kind {
@@ -365,12 +386,14 @@ fn graph_validate_semantic(root: Option<&Path>, graph: &Value) -> Vec<Value> {
         }
     }
     let mut sids: BTreeMap<String, ()> = BTreeMap::new();
+    let mut source_kinds: BTreeMap<String, String> = BTreeMap::new();
     for (i, s) in sources.iter().enumerate() {
         let sid = s["id"].as_str().unwrap_or("");
         if !valid_ident(sid) { issues.push(issue("NF-PRJ-002", &format!("$.sources[{i}].id"), &format!("source id 非法：{sid:?}（字母/下划线开头，≤64，字母数字_-）"))); }
         if sids.insert(sid.to_string(), ()).is_some() { issues.push(issue("NF-PRJ-002", &format!("$.sources[{i}].id"), &format!("source id 重复：{sid}"))); }
         let kind = s["kind"].as_str().unwrap_or("");
         if !SOURCE_KINDS.contains(&kind) { issues.push(issue("NF-PRJ-012", &format!("$.sources[{i}].kind"), &format!("不支持的 source kind：{kind:?}"))); }
+        source_kinds.insert(sid.to_string(), kind.to_string());
         if let Some(root) = root {
             if SOURCE_KINDS.contains(&kind) {
                 if let Err(e) = resolve_source(root, s, None, &format!("$.sources[{i}].ref")) {
@@ -404,6 +427,13 @@ fn graph_validate_semantic(root: Option<&Path>, graph: &Value) -> Vec<Value> {
         if locs.insert(loc, ()).is_some() { issues.push(issue("NF-PRJ-002", &format!("$.placements[{i}].path"), &format!("placement {pid} 的 form/unit_id/path 定位不唯一（{form}/{unit}/{path}）"))); }
         let tweak = p.get("tweak").cloned().unwrap_or(Value::Null);
         if let Err(e) = validate_tweak(&tweak) { issues.push(issue(&e.code, e.path.as_deref().unwrap_or("$.tweak"), &e.message)); }
+        if let Some(t) = p.get("template").and_then(Value::as_str) {
+            if let Some(kind) = source_kinds.get(sid) {
+                for (code, msg) in crate::projection_spec::template_problems(kind, t) {
+                    issues.push(issue(code, &format!("$.placements[{i}].template"), &msg));
+                }
+            }
+        }
     }
     if let Some(d) = graph["projection_digest"].as_str() {
         if let Ok(calc) = projection_digest_of(graph) { if calc != d { issues.push(issue("NF-PRJ-015", "$.projection_digest", &format!("projection_digest 复算不符（声明 {d}，复算 {calc}）"))); } }
@@ -538,8 +568,12 @@ fn evaluate(root: &Path, graph: &Value) -> Result<Eval, CoreError> {
             issues.push(issue("NF-PRJ-003", &format!("$.placements[{i}].source_id"), &format!("placement {pid} 的 source {sid} 当前不可解析（坏 source），不能判 fresh/affected")));
             continue;
         };
+        let base_text = match p.get("template").and_then(Value::as_str) {
+            Some(tt) => crate::projection_spec::render_template(&cur.kind, tt, &cur.fields)?,
+            None => cur.text.clone(),
+        };
         if cur.digest != recorded {
-            let new_rendered = apply_tweak(&cur.text, &tweak);
+            let new_rendered = apply_tweak(&base_text, &tweak);
             let new_rd = render_digest_of(&sid, &cur.digest, &tweak, &new_rendered)?;
             expected.insert(pid.clone(), (new_rendered.clone(), new_rd.clone()));
             let mut it = json!({"placement_id": pid, "form": p["form"], "unit_id": p["unit_id"], "path": p["path"],
@@ -551,7 +585,7 @@ fn evaluate(root: &Path, graph: &Value) -> Result<Eval, CoreError> {
             affected.push(it);
             if tweaked { affected_tweaked += 1; }
         } else {
-            let want_rendered = apply_tweak(&cur.text, &tweak);
+            let want_rendered = apply_tweak(&base_text, &tweak);
             let want_rd = render_digest_of(&sid, &cur.digest, &tweak, &want_rendered)?;
             if want_rendered != rec_rendered || want_rd != rec_render_digest {
                 invalid += 1;
@@ -642,6 +676,7 @@ pub fn projection_show_op(req: &Value) -> OpOutcome {
         placements_out.push(json!({"id": pid, "placement_id": pid, "form": p["form"], "unit_id": p["unit_id"], "path": p["path"],
             "source_id": sid, "source_version": p["source_version"], "source_digest": recorded, "tweak": p["tweak"], "tweak_digest": p["tweak_digest"],
             "rendered": p["rendered"], "render_digest": p["render_digest"], "state": state,
+            "template": p.get("template").cloned().unwrap_or(Value::Null), "rule_id": p.get("rule_id").cloned().unwrap_or(Value::Null),
             "current_source_digest": cur_opt.map(|c| c.digest.clone()), "tweaked": p["tweak"].is_object()}));
     }
     let affected_n = ev.impact["summary"]["affected"].as_i64().unwrap_or(0);
@@ -794,20 +829,41 @@ pub fn projection_create_op(req: &Value) -> OpOutcome {
             return Err(err_at("NF-PRJ-002", &format!("$.placements[{i}].source_id"), format!("孤儿 placement {pid}：source_id {sid:?} 不存在于 sources")));
         };
         let r = &resolved[si];
+        let template_opt: Option<String> = match p.get("template") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(tt)) => {
+                let probs = crate::projection_spec::template_problems(&r.kind, tt);
+                if let Some((code, msg)) = probs.first() { return Err(err_at(*code, &format!("$.placements[{i}].template"), format!("placement {pid} 的 template 非法：{msg}"))); }
+                Some(tt.clone())
+            }
+            Some(_) => return Err(err_at("NF-PRJ-002", &format!("$.placements[{i}].template"), "template 必须是 string 或省略")),
+        };
+        let rule_id_opt: Option<String> = match p.get("rule_id") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(x)) => {
+                if !valid_rule_id(x) { return Err(err_at("NF-PRJ-002", &format!("$.placements[{i}].rule_id"), format!("rule_id 非法：{x:?}（字母/下划线开头，≤32，字母数字_-）"))); }
+                Some(x.clone())
+            }
+            Some(_) => return Err(err_at("NF-PRJ-002", &format!("$.placements[{i}].rule_id"), "rule_id 必须是 string")),
+        };
         let tweak = validate_tweak(&p.get("tweak").cloned().unwrap_or(Value::Null))?;
-        let rendered = apply_tweak(&r.text, &tweak);
+        let base_text = match &template_opt { Some(tt) => crate::projection_spec::render_template(&r.kind, tt, &r.fields)?, None => r.text.clone() };
+        let rendered = apply_tweak(&base_text, &tweak);
         let tweak_digest = tweak_digest_of(&tweak)?;
         let render_digest = render_digest_of(&sid, &r.digest, &tweak, &rendered)?;
-        out_pl.push(json!({"id": pid, "form": form, "unit_id": unit, "path": path, "source_id": sid,
+        let mut plo = json!({"id": pid, "form": form, "unit_id": unit, "path": path, "source_id": sid,
             "source_version": r.version, "source_digest": r.digest, "tweak": tweak, "tweak_digest": tweak_digest,
-            "rendered": rendered, "render_digest": render_digest}));
+            "rendered": rendered, "render_digest": render_digest});
+        if let Some(tt) = &template_opt { plo["template"] = json!(tt); }
+        if let Some(rid) = &rule_id_opt { plo["rule_id"] = json!(rid); }
+        out_pl.push(plo);
     }
     let id = match draft.get("id").and_then(Value::as_str) {
         Some(x) if !x.is_empty() => { if !valid_projection_id(x) { return Err(err_at("NF-PRJ-001", "$.id", format!("projection graph id 非法：{x:?}（应为 proj_<小写字母数字，6–32 位>）"))); } x.to_string() }
         _ => {
             let seed = json!({"schema": "nf-projection-graph-id/1", "title": title, "delivery_form_ids": df_ids,
                 "sources": sources.iter().map(|s| json!({"id": s["id"], "kind": s["kind"], "ref": s["ref"]})).collect::<Vec<_>>(),
-                "placements": out_pl.iter().map(|p| json!({"id": p["id"], "form": p["form"], "unit_id": p["unit_id"], "path": p["path"], "source_id": p["source_id"], "tweak": p["tweak"]})).collect::<Vec<_>>()});
+                "placements": out_pl.iter().map(|p| { let mut m = json!({"id": p["id"], "form": p["form"], "unit_id": p["unit_id"], "path": p["path"], "source_id": p["source_id"], "tweak": p["tweak"]}); if let Some(tt) = p.get("template") { m["template"] = tt.clone(); } m }).collect::<Vec<_>>()});
             let h = sha256_hex(&canonical_bytes(&seed)?);
             format!("proj_{}", &h[..16])
         }
@@ -815,6 +871,7 @@ pub fn projection_create_op(req: &Value) -> OpOutcome {
     let at = at_of(req);
     let by = by_of(req);
     let mut graph = json!({"schema": GRAPH_VALUE, "id": id, "title": title, "delivery_form_ids": df_ids, "sources": sources, "placements": out_pl, "created_at": at, "updated_at": at, "by": by});
+    if let Some(ps) = draft.get("projection_spec") { if !ps.is_null() { graph["projection_spec"] = ps.clone(); } }
     let d = projection_digest_of(&graph)?;
     graph["projection_digest"] = json!(d);
     let si = validate(GRAPH_SCHEMA, &graph);
@@ -950,8 +1007,10 @@ pub fn projection_tweak_op(req: &Value) -> OpOutcome {
     let ref_id = ref_for_source(&new_graph, &sid);
     let rec_digest = new_graph["placements"][idx]["source_digest"].as_str().unwrap_or("").to_string();
     let rec_version = new_graph["placements"][idx]["source_version"].as_i64().unwrap_or(0);
+    let template_opt = new_graph["placements"][idx].get("template").and_then(Value::as_str).map(str::to_string);
     let base = resolve_source(&root, &json!({"id": sid, "kind": kind, "ref": ref_id}), Some(&rec_digest), "$.placements[].source_id")?;
-    let rendered = apply_tweak(&base.text, &tweak);
+    let base_text = match template_opt.as_deref() { Some(tt) => crate::projection_spec::render_template(&base.kind, tt, &base.fields)?, None => base.text.clone() };
+    let rendered = apply_tweak(&base_text, &tweak);
     let td = tweak_digest_of(&tweak)?;
     let rd = render_digest_of(&sid, &rec_digest, &tweak, &rendered)?;
     let (form, unit, path, before, after) = {
@@ -1010,8 +1069,9 @@ pub fn projection_reset_op(req: &Value) -> OpOutcome {
     let ref_id = ref_for_source(&new_graph, &sid);
     let rec_digest = new_graph["placements"][idx]["source_digest"].as_str().unwrap_or("").to_string();
     let rec_version = new_graph["placements"][idx]["source_version"].as_i64().unwrap_or(0);
+    let template_opt = new_graph["placements"][idx].get("template").and_then(Value::as_str).map(str::to_string);
     let base = resolve_source(&root, &json!({"id": sid, "kind": kind, "ref": ref_id}), Some(&rec_digest), "$.placements[].source_id")?;
-    let canonical = base.text.clone();
+    let canonical = match template_opt.as_deref() { Some(tt) => crate::projection_spec::render_template(&base.kind, tt, &base.fields)?, None => base.text.clone() };
     let canonical_rd = render_digest_of(&sid, &rec_digest, &Value::Null, &canonical)?;
     let had_tweak = new_graph["placements"][idx]["tweak"].is_object();
     if !had_tweak && new_graph["placements"][idx]["rendered"].as_str() == Some(canonical.as_str()) && new_graph["placements"][idx]["render_digest"].as_str() == Some(canonical_rd.as_str()) {

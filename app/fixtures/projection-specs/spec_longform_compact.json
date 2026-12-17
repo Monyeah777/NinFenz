@@ -1,0 +1,21 @@
+{
+  "schema": "nf-projection-spec/1",
+  "id": "spec_longform_compact",
+  "title": "长文紧凑投影声明",
+  "description": "仅 point_unit→longform：title/statement/id/version 模板；order=declared + limit=2；示范只改声明即换投影",
+  "version": "1.0.0",
+  "source": "builtin/projection-specs/spec_longform_compact.json",
+  "index_base": 1,
+  "rules": [
+    {
+      "id": "r_compact",
+      "source_kind": "point_unit",
+      "form_id": "longform",
+      "unit_id": "body",
+      "path": "body.section[{index}].text",
+      "template": "【{title}】{statement}（{id}·v{version}）",
+      "order": "declared",
+      "limit": 2
+    }
+  ]
+}

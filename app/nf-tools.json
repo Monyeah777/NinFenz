@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 405,
-  "documented_count": 301,
+  "count": 410,
+  "documented_count": 306,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 262,
-    "fs_write": 143,
+    "none": 266,
+    "fs_write": 144,
     "unknown": 0
   },
   "ops": [
@@ -5741,6 +5741,102 @@
       ]
     },
     {
+      "name": "projection-spec-apply",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "graph_id",
+        "root",
+        "source_graph",
+        "sources",
+        "spec",
+        "title"
+      ],
+      "request": "`root`, `spec`, `sources?` 或 `source_graph?`, `confirm`: bool, `graph_id?`, `title?`, `at?`, `by?`",
+      "result": "`nf-projection-spec-apply/1`（action=apply, already, spec_id/version/digest, graph_id, projection_digest, graph_digest, preview_digest, placement_count, source_count, graph, path, operation）",
+      "exit": "写 op（fs_write + edit + consent/--confirm）；校验不过零写入；经 V6-30 projection-create 真实生成 graph（placements 可选 template/rule_id、graph 可选 projection_spec 溯源）；缺省 graph_id 按 spec_digest 派生 → 改 spec 新 id、旧 graph 不重写；同 spec 幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-spec-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root?`",
+      "result": "`nf-projection-spec-list/1`（specs[{id,version,title,spec_digest,valid,issues_count,rules_count,source}], count, invalid[], invalid_count, allowed_placeholders）",
+      "exit": "只读；坏 JSON/id 不一致/与 builtin 冲突显式列 invalid（不静默跳过）；域包新 form 经 V6-29 registry 进入校验",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-spec-preview",
+      "documented": true,
+      "request_fields": [
+        "graph_id",
+        "root",
+        "source_graph",
+        "sources",
+        "spec",
+        "title"
+      ],
+      "request": "`root`, `spec`, `sources?`: [{id?,kind,ref,title?,order?}] 或 `source_graph?`: proj_id, `title?`, `graph_id?`",
+      "result": "`nf-projection-spec-preview/1`（valid/issues/warnings/spec_digest/graph_id/graph_digest/preview_digest/delivery_form_ids/sources/placements[{id,form,unit_id,path,source_id,source_version,source_digest,rendered,render_digest,template,rule_id}]/rendered[]/digests/would_graph/writes=0）",
+      "exit": "只读零写盘；同 spec+sources → 同 digest；缺 sources / 未命中规则 / 未注册 form/unit / 坏 placeholder / 不安全模板 → issues+valid=false；未命中单条规则仅在 warnings",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-spec-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root",
+        "spec"
+      ],
+      "request": "`root?`, `id?` 或 `spec?`",
+      "result": "`nf-projection-spec-show/1`（spec/spec_digest/declared_spec_digest/valid/issues/source{kind,path}/rules_count/allowed_placeholders）",
+      "exit": "只读；id 查 builtin `spec_core_three`/`spec_longform_compact` 与 `<root>/projection-specs/<id>.json`；坏 JSON/id 不一致 → NF-PSPEC-019，未找到 → NF-PSPEC-020",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "projection-spec-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "spec"
+      ],
+      "request": "`spec`: nf-projection-spec/1, `root?`",
+      "result": "`nf-projection-spec-validate/1`（valid/issues[{code,path,message,fix}]/error_count/spec_id/spec_version/spec_digest/declared_spec_digest/digest_ok/rules_count/index_base/allowed_placeholders/source）",
+      "exit": "只读；schema + spec_digest 复算 + V6-29 注册表 form/unit + path 含且仅含一个 `{index}` + 占位符白名单 + 禁脚本/eval/表达式 + 重复/冲突；root 不给时只验 builtin form；错误码 NF-PSPEC-001..020",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "projection-tweak",
       "documented": true,
       "request_fields": [
@@ -7806,7 +7902,7 @@
       ]
     }
   ],
-  "registry_digest": "761b46adcddb366e1549af839ccaa3ab4e50ff463dd75d497219430de3d2a3a2",
+  "registry_digest": "dfb4307fd27d9ecfcb28621b952874f5fe1fb747202a7a5786b4b6934b5a0aba",
   "registry_version": "cap-reg-2026-12-17.10",
-  "digest": "206d0a4aeeec73d8dfa8e7283ae1294d915a6d22093e776e6b35d70a34e80eb4"
+  "digest": "93b892b6c251a901b3e5c074a848cd116b01b0cd7e4f62e234918f4cc28381fc"
 }

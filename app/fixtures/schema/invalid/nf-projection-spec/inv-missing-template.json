@@ -1,0 +1,14 @@
+{
+  "schema": "nf-projection-spec/1",
+  "id": "spec_bad",
+  "version": "1.0.0",
+  "rules": [
+    {
+      "id": "r_point",
+      "source_kind": "point_unit",
+      "form_id": "longform",
+      "unit_id": "body",
+      "path": "body.paragraph[{index}]"
+    }
+  ]
+}

@@ -195,6 +195,7 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-delivery-form",
     "nf-delivery-form-check",
     "nf-projection-graph",
+    "nf-projection-spec",
     "nf-projection-impact",
     "nf-projection-operation",
     "nf-card-rule",
@@ -411,6 +412,7 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-delivery-form" => "../../schema/nf-delivery-form.schema.json",
     "nf-delivery-form-check" => "../../schema/nf-delivery-form-check.schema.json",
     "nf-projection-graph" => "../../schema/nf-projection-graph.schema.json",
+    "nf-projection-spec" => "../../schema/nf-projection-spec.schema.json",
     "nf-projection-impact" => "../../schema/nf-projection-impact.schema.json",
     "nf-projection-operation" => "../../schema/nf-projection-operation.schema.json",
     "nf-qa-rule" => "../../schema/nf-qa-rule.schema.json",
@@ -1175,6 +1177,10 @@ macro_rules! lazy_schema {
         "nf-projection-graph" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-graph.schema.json")).expect(concat!("schema ", "nf-projection-graph", " 非法 JSON"))))
+        },
+        "nf-projection-spec" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-projection-spec.schema.json")).expect(concat!("schema ", "nf-projection-spec", " 非法 JSON"))))
         },
         "nf-projection-impact" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();

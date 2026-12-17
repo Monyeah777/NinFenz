@@ -16510,6 +16510,360 @@
         }
       }
     ],
+    "projection-spec-apply": [
+      {
+        "name": "projection-spec-apply-golden",
+        "input": {
+          "root": "$TMP/root",
+          "spec": {
+            "schema": "nf-projection-spec/1",
+            "id": "spec_core_three",
+            "title": "核心三形态投影声明",
+            "description": "point→longform/cards/qa；computed_number→cards；quantity→longform（全部数据声明，无 per-form 代码）",
+            "version": "1.0.0",
+            "source": "builtin/projection-specs/spec_core_three.json",
+            "index_base": 1,
+            "rules": [
+              {
+                "id": "r_long",
+                "source_kind": "point_unit",
+                "form_id": "longform",
+                "unit_id": "body",
+                "path": "body.paragraph[{index}]",
+                "template": "{statement}",
+                "order": "source_order"
+              },
+              {
+                "id": "r_card",
+                "source_kind": "point_unit",
+                "form_id": "cards",
+                "unit_id": "cards",
+                "path": "cards[{index}].line",
+                "template": "{title}：{statement}",
+                "order": "source_order"
+              },
+              {
+                "id": "r_qa",
+                "source_kind": "point_unit",
+                "form_id": "qa",
+                "unit_id": "answers",
+                "path": "qa[{index}].answer",
+                "template": "{statement}",
+                "order": "source_order"
+              },
+              {
+                "id": "r_num",
+                "source_kind": "computed_number",
+                "form_id": "cards",
+                "unit_id": "cards",
+                "path": "cards[{index}].line",
+                "template": "{display}",
+                "order": "source_order"
+              },
+              {
+                "id": "r_qty",
+                "source_kind": "quantity",
+                "form_id": "longform",
+                "unit_id": "body",
+                "path": "body.paragraph[{index}]",
+                "template": "{display}（{unit}）",
+                "order": "source_order"
+              }
+            ]
+          },
+          "sources": [
+            {
+              "id": "src_cost",
+              "kind": "point_unit",
+              "ref": "pt_46807273d6862aff"
+            }
+          ],
+          "confirm": true,
+          "at": "2026-12-17T19:00:00+08:00",
+          "by": "tester"
+        },
+        "output": {
+          "action": "apply",
+          "already": false,
+          "at": "2026-12-17T19:00:00+08:00",
+          "by": "tester",
+          "changed": [
+            {
+              "after": {
+                "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "form": "longform",
+              "path": "body.paragraph[1]",
+              "placement_id": "pl_r_long_1",
+              "source_id": "src_cost",
+              "tweaked": false,
+              "unit_id": "body"
+            },
+            {
+              "after": {
+                "render_digest": "c3e96f14f8454e6f9f70eff8de41d896b131472a3a407e067e0927d7270ef012",
+                "rendered": "成本结论：采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "form": "cards",
+              "path": "cards[1].line",
+              "placement_id": "pl_r_card_1",
+              "source_id": "src_cost",
+              "tweaked": false,
+              "unit_id": "cards"
+            },
+            {
+              "after": {
+                "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "tweak": null,
+                "tweak_digest": null
+              },
+              "form": "qa",
+              "path": "qa[1].answer",
+              "placement_id": "pl_r_qa_1",
+              "source_id": "src_cost",
+              "tweaked": false,
+              "unit_id": "answers"
+            }
+          ],
+          "declared_spec_digest": null,
+          "graph": {
+            "by": "tester",
+            "created_at": "2026-12-17T19:00:00+08:00",
+            "delivery_form_ids": [
+              "longform",
+              "cards",
+              "qa"
+            ],
+            "id": "proj_de72ffd8bcdc34b5",
+            "placements": [
+              {
+                "form": "longform",
+                "id": "pl_r_long_1",
+                "path": "body.paragraph[1]",
+                "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "rule_id": "r_long",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "template": "{statement}",
+                "tweak": null,
+                "tweak_digest": null,
+                "unit_id": "body"
+              },
+              {
+                "form": "cards",
+                "id": "pl_r_card_1",
+                "path": "cards[1].line",
+                "render_digest": "c3e96f14f8454e6f9f70eff8de41d896b131472a3a407e067e0927d7270ef012",
+                "rendered": "成本结论：采用批处理后，单件处理成本下降 32%。",
+                "rule_id": "r_card",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "template": "{title}：{statement}",
+                "tweak": null,
+                "tweak_digest": null,
+                "unit_id": "cards"
+              },
+              {
+                "form": "qa",
+                "id": "pl_r_qa_1",
+                "path": "qa[1].answer",
+                "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                "rendered": "采用批处理后，单件处理成本下降 32%。",
+                "rule_id": "r_qa",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "source_id": "src_cost",
+                "source_version": 1,
+                "template": "{statement}",
+                "tweak": null,
+                "tweak_digest": null,
+                "unit_id": "answers"
+              }
+            ],
+            "projection_digest": "5372d5f1c793c6e11bf6b9bb2e9ab01cbfa56ec65e1df2a1b4089b7114a867b4",
+            "projection_spec": {
+              "id": "spec_core_three",
+              "spec_digest": "2bd5a643b89b0b48e41c563e2ec6063b079e4991d4aead7fa3845c9fd93da81c",
+              "version": "1.0.0"
+            },
+            "schema": "nf-projection-graph/1",
+            "sources": [
+              {
+                "id": "src_cost",
+                "kind": "point_unit",
+                "ref": "pt_46807273d6862aff",
+                "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                "version": 1
+              }
+            ],
+            "title": "核心三形态投影声明",
+            "updated_at": "2026-12-17T19:00:00+08:00"
+          },
+          "graph_digest": "5372d5f1c793c6e11bf6b9bb2e9ab01cbfa56ec65e1df2a1b4089b7114a867b4",
+          "graph_id": "proj_de72ffd8bcdc34b5",
+          "ok": true,
+          "operation": {
+            "action": "create",
+            "already": false,
+            "at": "2026-12-17T19:00:00+08:00",
+            "by": "tester",
+            "changed": [
+              {
+                "after": {
+                  "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                  "rendered": "采用批处理后，单件处理成本下降 32%。",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "tweak": null,
+                  "tweak_digest": null
+                },
+                "form": "longform",
+                "path": "body.paragraph[1]",
+                "placement_id": "pl_r_long_1",
+                "source_id": "src_cost",
+                "tweaked": false,
+                "unit_id": "body"
+              },
+              {
+                "after": {
+                  "render_digest": "c3e96f14f8454e6f9f70eff8de41d896b131472a3a407e067e0927d7270ef012",
+                  "rendered": "成本结论：采用批处理后，单件处理成本下降 32%。",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "tweak": null,
+                  "tweak_digest": null
+                },
+                "form": "cards",
+                "path": "cards[1].line",
+                "placement_id": "pl_r_card_1",
+                "source_id": "src_cost",
+                "tweaked": false,
+                "unit_id": "cards"
+              },
+              {
+                "after": {
+                  "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                  "rendered": "采用批处理后，单件处理成本下降 32%。",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "tweak": null,
+                  "tweak_digest": null
+                },
+                "form": "qa",
+                "path": "qa[1].answer",
+                "placement_id": "pl_r_qa_1",
+                "source_id": "src_cost",
+                "tweaked": false,
+                "unit_id": "answers"
+              }
+            ],
+            "graph": {
+              "by": "tester",
+              "created_at": "2026-12-17T19:00:00+08:00",
+              "delivery_form_ids": [
+                "longform",
+                "cards",
+                "qa"
+              ],
+              "id": "proj_de72ffd8bcdc34b5",
+              "placements": [
+                {
+                  "form": "longform",
+                  "id": "pl_r_long_1",
+                  "path": "body.paragraph[1]",
+                  "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                  "rendered": "采用批处理后，单件处理成本下降 32%。",
+                  "rule_id": "r_long",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "source_id": "src_cost",
+                  "source_version": 1,
+                  "template": "{statement}",
+                  "tweak": null,
+                  "tweak_digest": null,
+                  "unit_id": "body"
+                },
+                {
+                  "form": "cards",
+                  "id": "pl_r_card_1",
+                  "path": "cards[1].line",
+                  "render_digest": "c3e96f14f8454e6f9f70eff8de41d896b131472a3a407e067e0927d7270ef012",
+                  "rendered": "成本结论：采用批处理后，单件处理成本下降 32%。",
+                  "rule_id": "r_card",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "source_id": "src_cost",
+                  "source_version": 1,
+                  "template": "{title}：{statement}",
+                  "tweak": null,
+                  "tweak_digest": null,
+                  "unit_id": "cards"
+                },
+                {
+                  "form": "qa",
+                  "id": "pl_r_qa_1",
+                  "path": "qa[1].answer",
+                  "render_digest": "cb6bf1728d2971eff441c11e5ef2cb40ea97ac1ee9ce75e6a3afc89e3955ff0d",
+                  "rendered": "采用批处理后，单件处理成本下降 32%。",
+                  "rule_id": "r_qa",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "source_id": "src_cost",
+                  "source_version": 1,
+                  "template": "{statement}",
+                  "tweak": null,
+                  "tweak_digest": null,
+                  "unit_id": "answers"
+                }
+              ],
+              "projection_digest": "5372d5f1c793c6e11bf6b9bb2e9ab01cbfa56ec65e1df2a1b4089b7114a867b4",
+              "projection_spec": {
+                "id": "spec_core_three",
+                "spec_digest": "2bd5a643b89b0b48e41c563e2ec6063b079e4991d4aead7fa3845c9fd93da81c",
+                "version": "1.0.0"
+              },
+              "schema": "nf-projection-graph/1",
+              "sources": [
+                {
+                  "id": "src_cost",
+                  "kind": "point_unit",
+                  "ref": "pt_46807273d6862aff",
+                  "source_digest": "174deb7aa0348ae70badb4ddf40db07a2166869786a18a9a1a005f79680375f8",
+                  "version": 1
+                }
+              ],
+              "title": "核心三形态投影声明",
+              "updated_at": "2026-12-17T19:00:00+08:00"
+            },
+            "graph_id": "proj_de72ffd8bcdc34b5",
+            "ok": true,
+            "path": "projections/proj_de72ffd8bcdc34b5.json",
+            "placement_count": 3,
+            "previous_projection_digest": null,
+            "projection_digest": "5372d5f1c793c6e11bf6b9bb2e9ab01cbfa56ec65e1df2a1b4089b7114a867b4",
+            "schema": "nf-projection-operation/1",
+            "source_count": 1,
+            "untouched": 0
+          },
+          "path": "projections/proj_de72ffd8bcdc34b5.json",
+          "placement_count": 3,
+          "preview_digest": "9ef42e88a328fd3e23c05a1e0409749c5415a30ad1ed2047ed7c273885737a80",
+          "previous_projection_digest": null,
+          "projection_digest": "5372d5f1c793c6e11bf6b9bb2e9ab01cbfa56ec65e1df2a1b4089b7114a867b4",
+          "schema": "nf-projection-spec-apply/1",
+          "source_count": 1,
+          "spec_digest": "2bd5a643b89b0b48e41c563e2ec6063b079e4991d4aead7fa3845c9fd93da81c",
+          "spec_id": "spec_core_three",
+          "spec_version": "1.0.0",
+          "untouched": 0
+        }
+      }
+    ],
     "projection-tweak": [
       {
         "input": {

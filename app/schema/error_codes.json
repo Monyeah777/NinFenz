@@ -4671,6 +4671,26 @@
     {"code": "NF-FT-017", "severity": "error", "exit": 3, "message": "capability/授权拒绝（缺 edit grant 或 consent）", "fix": "给会话 grant 含 edit：NF_CAPABILITY_GRANT 指向 nf-capability-grant/1；MCP params._meta.consent=true；CLI --confirm"},
     {"code": "NF-FT-018", "severity": "error", "exit": 3, "message": "form sample verify 的导出校验无法执行（临时目录/核心导出失败）", "fix": "检查系统临时目录可写与核心二进制；verify 需要真实 export 一次"},
     {"code": "NF-FT-019", "severity": "error", "exit": 3, "message": "form sample verify 未找到模板或模板已变化（样例过期 stale）", "fix": "用当前模板重新生成样例并更新 template_digest/expected outputs；旧样例不冒充当前"},
-    {"code": "NF-FT-020", "severity": "error", "exit": 3, "message": "form template/sample 注册表读取/写入 IO 失败", "fix": "检查数据根权限与磁盘；坏 JSON 会被列入 invalid 而非静默跳过"}
+    {"code": "NF-FT-020", "severity": "error", "exit": 3, "message": "form template/sample 注册表读取/写入 IO 失败", "fix": "检查数据根权限与磁盘；坏 JSON 会被列入 invalid 而非静默跳过"},
+    {"code":"NF-PSPEC-001","severity":"error","exit":3,"message":"投影声明未过 nf-projection-spec/1 schema（结构/字段/枚举/上限不合法）","fix":"按 issues[].path 修声明：只允许 schema/id/version/rules 等白名单字段；rule 必填 id/source_kind/form_id/unit_id/path/template"},
+    {"code":"NF-PSPEC-002","severity":"error","exit":3,"message":"projection-spec 请求字段缺失或类型非法（root/spec/sources/graph_id 等）","fix":"按 CLI --help / CONTRACT 提供 root、spec（对象）与 sources 或 source_graph"},
+    {"code":"NF-PSPEC-003","severity":"error","exit":3,"message":"投影规则 id 重复（rule id 必须唯一）","fix":"给每条 rule 换唯一 id"},
+    {"code":"NF-PSPEC-004","severity":"error","exit":3,"message":"投影目标 form 未在 V6-29 交付形态注册表登记或处于冲突状态","fix":"用 nf form list 看可用 form；先注册交付形态或改 form_id（含已装域包 forms）"},
+    {"code":"NF-PSPEC-005","severity":"error","exit":3,"message":"rule 的 unit_id 不属于目标 form 的 units","fix":"用 nf form show <form_id> 看 units，改 unit_id 为该 form 的 unit"},
+    {"code":"NF-PSPEC-006","severity":"error","exit":3,"message":"rule.path 非法：必须含且仅含一个 {index}，只允许 path 语法（a.b[{index}].c），非空 ≤200 不含空白","fix":"把 path 写成如 body.paragraph[{index}] / cards[{index}].line；{index} 由声明式计数生成"},
+    {"code":"NF-PSPEC-007","severity":"error","exit":3,"message":"模板占位符不在该 source_kind 的白名单内","fix":"只用白名单：point_unit{id,title,label,statement,version} / computed_number{id,value,display,unit} / quantity{value,display,unit,locale}"},
+    {"code":"NF-PSPEC-008","severity":"error","exit":3,"message":"模板语法非法（花括号不成对/空占位符/占位符名非法；仅支持 {name} 简单占位）","fix":"模板用纯文本 + {name} 占位符；不支持 {{ }}、嵌套花括号、表达式"},
+    {"code":"NF-PSPEC-009","severity":"error","exit":3,"message":"模板含禁用构造（脚本/eval/任意表达式标记）；v1 只允许纯文本与白名单占位符，不 eval","fix":"删除 eval/exec/import/模板表达式/脚本标记，只保留纯文本 + 白名单 {placeholder}"},
+    {"code":"NF-PSPEC-010","severity":"error","exit":3,"message":"规则冲突：同一 source_kind 对同一 form/unit/path 模式重复声明（或其它静态冲突）","fix":"合并/删除重复规则，或为不同 source_kind 使用不同 path"},
+    {"code":"NF-PSPEC-011","severity":"error","exit":3,"message":"projection-spec apply 需要显式确认（confirm=true / CLI --confirm / MCP consent）","fix":"CLI 加 --confirm；MCP params._meta.consent=true + capability edit"},
+    {"code":"NF-PSPEC-012","severity":"error","exit":3,"message":"spec_digest 与声明内容复算不符（声明被改/损坏）","fix":"删掉 spec_digest 让核心重算，或用 validate 返回的 spec_digest 重签"},
+    {"code":"NF-PSPEC-013","severity":"error","exit":3,"message":"投影来源非法/不存在/来源无效，无法解析为 typed source","fix":"先修 source 本体（nf point show / nf number show 的 issues）并确保 ref 存在；见 issues[].path"},
+    {"code":"NF-PSPEC-014","severity":"error","exit":3,"message":"没有任何规则匹配来源，投影为空（至少需要 1 条 rule 命中 ≥1 个来源）","fix":"检查 rules[].source_kind 与 sources[].kind 是否一致，或提供匹配的来源"},
+    {"code":"NF-PSPEC-015","severity":"error","exit":3,"message":"模板占位符在来源上无值（missing value）；该 source_kind 的字段缺失","fix":"改用来源实际提供的占位符（nf projection-spec validate 看白名单），或修来源字段"},
+    {"code":"NF-PSPEC-016","severity":"error","exit":3,"message":"渲染结果超过 8000 字符（nf-projection-graph/1 的 rendered 上限）","fix":"缩短 template 或给 rule 加 limit 减少放置"},
+    {"code":"NF-PSPEC-017","severity":"error","exit":3,"message":"两个 placement 生成相同 form/unit/path 定位（不唯一）","fix":"调整 rule.path 模式或 unit/form；同一路径模式的规则共享 {index} 计数，不要用固定数字绕过"},
+    {"code":"NF-PSPEC-018","severity":"error","exit":3,"message":"projection-spec apply 目标 graph id 已存在且内容不同（旧 graph 不被改写）","fix":"省略 graph_id 让核心按 spec_digest 派生新 id（改 spec 即新 id），或换 graph_id"},
+    {"code":"NF-PSPEC-019","severity":"error","exit":3,"message":"root/projection-specs 下的声明文件非法（坏 JSON/schema/与内置 id 冲突）","fix":"修 root/projection-specs/<id>.json，或删除冲突 id；用 nf projection-spec validate <file> 预检"},
+    {"code":"NF-PSPEC-020","severity":"error","exit":3,"message":"未找到该 id 的投影声明（builtin 与 root/projection-specs 都没有）","fix":"用 nf projection-spec list 看可用 id；或把声明放到 <root>/projection-specs/<id>.json"}
   ]
 }
