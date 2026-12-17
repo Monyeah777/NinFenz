@@ -1,0 +1,176 @@
+{
+  "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "generated_by": "scripts/nf_surface_matrix.py --write",
+  "ops": [
+    {
+      "capability": null,
+      "deprecated": true,
+      "kind": "read",
+      "op": "demo-old-op",
+      "replaced_by": "demo-read-op",
+      "side_effect": "none",
+      "surfaces": {
+        "android": {
+          "reason": {
+            "code": "op_deprecated_replaced",
+            "message": "demo-old-op: registry status=deprecated, replaced_by=demo-read-op；该面不接线旧 op（以替代 op 为准）"
+          },
+          "status": "not_applicable"
+        },
+        "cli": {
+          "reason": {
+            "code": "op_deprecated_replaced",
+            "message": "demo-old-op: registry status=deprecated, replaced_by=demo-read-op；该面不接线旧 op（以替代 op 为准）"
+          },
+          "status": "not_applicable"
+        },
+        "mcp": {
+          "evidence": {
+            "mode": "executable",
+            "ref": "tools[name=demo-old-op]",
+            "source": "app/mcp-capability-tools.json"
+          },
+          "status": "present"
+        },
+        "studio": {
+          "reason": {
+            "code": "op_deprecated_replaced",
+            "message": "demo-old-op: registry status=deprecated, replaced_by=demo-read-op；该面不接线旧 op（以替代 op 为准）"
+          },
+          "status": "not_applicable"
+        },
+        "tui": {
+          "reason": {
+            "code": "op_deprecated_replaced",
+            "message": "demo-old-op: registry status=deprecated, replaced_by=demo-read-op；该面不接线旧 op（以替代 op 为准）"
+          },
+          "status": "not_applicable"
+        }
+      },
+      "title": "Demo deprecated op"
+    },
+    {
+      "capability": null,
+      "deprecated": false,
+      "kind": "read",
+      "op": "demo-read-op",
+      "replaced_by": null,
+      "side_effect": "none",
+      "surfaces": {
+        "android": {
+          "reason": {
+            "code": "android_not_in_daily_registry",
+            "message": "app/android/.../AgentToolRegistry.kt TOOLS（Daily 30）无工具的 ops 映射到 demo-read-op；移动端只开放 Daily 工具面（Pro 597 仅桌面/CLI）"
+          },
+          "status": "missing"
+        },
+        "cli": {
+          "evidence": {
+            "mode": "executable",
+            "ref": "pro[name=demo-read-op].ops",
+            "source": "app/agent-tools.json"
+          },
+          "status": "present"
+        },
+        "mcp": {
+          "reason": {
+            "code": "mcp_tool_not_exported",
+            "message": "app/mcp-capability-tools.json tools 中无 demo-read-op（或 registry_digest 不一致未被 mcp_ops._capability_tools 采纳）"
+          },
+          "status": "missing"
+        },
+        "studio": {
+          "evidence": {
+            "mode": "executable",
+            "ref": "pro[name=demo-read-op].ops",
+            "source": "app/windows/src/Demo.cs"
+          },
+          "status": "present"
+        },
+        "tui": {
+          "evidence": {
+            "mode": "executable",
+            "ref": "pro[name=demo-read-op].ops",
+            "source": "tui/_capability_catalog.py"
+          },
+          "status": "present"
+        }
+      },
+      "title": "Demo read op"
+    }
+  ],
+  "registry_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "registry_version": "demo-1",
+  "schema": "nf-surface-consistency-matrix/1",
+  "summary": {
+    "by_surface": {
+      "android": {
+        "missing": 1,
+        "not_applicable": 1,
+        "present": 0
+      },
+      "cli": {
+        "missing": 0,
+        "not_applicable": 1,
+        "present": 1
+      },
+      "mcp": {
+        "missing": 1,
+        "not_applicable": 0,
+        "present": 1
+      },
+      "studio": {
+        "missing": 0,
+        "not_applicable": 1,
+        "present": 1
+      },
+      "tui": {
+        "missing": 0,
+        "not_applicable": 1,
+        "present": 1
+      }
+    },
+    "cells_total": 10,
+    "ops_total": 2,
+    "reason_codes": {
+      "android_not_in_daily_registry": 1,
+      "mcp_tool_not_exported": 1,
+      "op_deprecated_replaced": 4
+    },
+    "rows_with_missing": 1,
+    "rows_with_not_applicable": 1,
+    "status_totals": {
+      "missing": 2,
+      "not_applicable": 4,
+      "present": 4
+    },
+    "surfaces_total": 5
+  },
+  "surfaces": [
+    {
+      "id": "studio",
+      "name": "NF Studio（WinUI）",
+      "semantics": "可执行接线：app/windows/src 下 *.cs（排除 obj/bin）存在 CoreClient.Call(\"<op>\") 字面调用；CommandPalettePage 经 CapabilityCatalog 只读展示全量注册表，不算执行接线。"
+    },
+    {
+      "id": "cli",
+      "name": "CLI（nf-app）",
+      "semantics": "可执行分派：nf dev run --op <op> 经 agent_policy.evaluate(pro) 放行（当前 561 op 读直接 ALLOW、写需 --approve；无 DENY）；依据 app/agent-tools.json pro 中同名工具的 ops 含该 op。CLI.md §3 登记只作附加 evidence。"
+    },
+    {
+      "id": "mcp",
+      "name": "MCP（nf serve --ops）",
+      "semantics": "app/mcp-capability-tools.json 在 registry_digest 一致时导出为该 op 的 MCP 工具；运行时由 desktop/src/core/mcp_ops.py#_capability_tools 读取。"
+    },
+    {
+      "id": "tui",
+      "name": "TUI（nf-tui --capabilities）",
+      "semantics": "只读目录可见性（inspect）：tui/_capability_catalog.py CAPABILITIES 含该 op 且 registry_digest 一致；不表示 TUI 可执行该 op。"
+    },
+    {
+      "id": "android",
+      "name": "Android（AgentToolRegistry）",
+      "semantics": "可执行接线：app/android AgentToolRegistry.kt TOOLS（Daily 30）某工具的 ops 含该 op；移动端不开放 Pro 面。"
+    }
+  ]
+}

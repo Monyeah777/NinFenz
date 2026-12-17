@@ -1413,3 +1413,19 @@ void        nf_app_core_free(char* ptr);            // 释放 call 返回值
 - 三面/权限/无障碍（S4）：7 op 经 `scripts/nf_tools.py`（READ_OPS 4 + WRITE_OPS 3）与 `scripts/nf_capabilities.py --write` 生成 capability-registry / MCP capability tools / TUI / CLI help / nf-tools；读 side_effect=none、capability=null、consent_required=false；写 fs_write + capability `edit` + consent_required=true，MCP 另需 `params._meta.consent=true` + edit grant + confirm + reason；`protocol/capabilities.json` 的 human-confirm/human-confirm-batch/human-gate-apply: edit。Studio 静态面 `HumanConfirmationService.cs` + `Pages/HumanConfirmPage.xaml(.cs)`：单条确认/批量逐项 digest 列表/缺项错误/已确认人类徽标/无确认阻断状态/只读 gate 结果；键盘（AccessKey/Tab/Enter/Escape）与读屏 AutomationProperties。**WinUI 构建 / UI smoke / 屏幕读屏器未实机跑**，只做静态结构与测试断言。
 - 测试：`app/tests/test_v6_56_e2e.py`（14 道：schema/fixtures/registry/docs/errors/Studio 静态；无身份/机器身份/空 reason/无 digest 拒；合法单条确认；重复/覆盖/篡改；恒真门无确认 blocked（accepted=true 不能绕过）；确认后 allow；非 AI 正确放行；批量缺项/计数一键拒+部分状态清楚；批量全列逐项确认+幂等；可追到人 show/list/verify；tamper fail；gate-apply 阻断零写/放行回执/幂等；CLI 全流程+MCP/consent/权限矩阵+性能+回归 V6-46/53）；`desktop/tests/test_mcp_ops.py::TestHumanConfirmMcp`。schema 7 新增（总数 347→354）+ valid/invalid 夹具 + EXPECTED.json。
 - 如实偏差/未做：① 旧导出/交付 op 未逐一接入新门（新增 human-gate / human-gate-apply 统一门；旧语义保持）；② 身份是声明身份（严格 string+kind=human+name），不是账号/SSO/签名系统；③ sha256 不加签，能重算摘要并同步改 id 的恶意者不在防护内；④ 批量门要求全列（缺项整批拒绝），部分确认需拆成单条或分多次批量；⑤ WinUI 构建/UI smoke/读屏器未跑；未跑全量 check12。
+
+## 53. `nf surface-matrix` 子命令（V6-57 能力×五面一致性矩阵：nf-surface-consistency-matrix/1）
+
+只读查看由 `scripts/nf_surface_matrix.py --write` 从真源生成的 `app/capability-consistency-matrix.json`（当前 561 op × 5 面 = 2805 cells）。命令不写盘。
+
+| 命令 | 作用 |
+|---|---|
+| `nf surface-matrix show [--op <op>] [--file <path>] [--json]` | 显示矩阵（summary/ops/surfaces/digest）或单 op 五面行 |
+| `nf surface-matrix verify [--file <path>] [--json]` | 校验 schema / summary / digest，并与真源重算逐字节比对；篡改或过期→exit 1（NF-E-005） |
+| `nf surface-matrix coverage [--json]` | 各面 present/missing/not_applicable、适用面覆盖率、reason_codes |
+
+五面语义（详见矩阵 `surfaces[].semantics`）：Studio=CoreClient.Call 接线；CLI=`nf dev run --op` 经 pro 策略分派；MCP=app/mcp-capability-tools.json 导出工具；TUI=`nf-tui --capabilities` 只读目录（inspect，不代表可执行）；Android=AgentToolRegistry Daily 30 的 ops 映射。
+
+当前覆盖：CLI 561/561、MCP 561/561、TUI 561/561（inspect）、Studio 62/560 适用、Android 16/560 适用；缺位 1042 格全部带 reason（studio_not_wired 498、android_not_in_daily_registry 544），deprecated `iade-workbench-graph` 的 Studio/Android 2 格 not_applicable（op_deprecated_replaced）。
+
+生成器：`python scripts/nf_surface_matrix.py --write | --check | --show`；验证：`app/tests/test_v6_57_e2e.py` + `app/fixtures/surface-matrix/{schema.json,valid,invalid}`。schema 定义在生成器 `schema_document()` 并同步到夹具，不新增 `app/schema/*.schema.json`（保持 354 计数不变）。

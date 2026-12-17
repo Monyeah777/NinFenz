@@ -43,6 +43,7 @@ from .commands import (
     regression_cmd,
     diff_cmd,
     cap_cmd,
+    surface_matrix_cmd,
     agent_cmd,
     address_cmd,
     ccos_cmd,
@@ -518,6 +519,19 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(cap_sub, "check", "判定一个会话能否使用某能力（未授权 exit 1）", cap_cmd.cmd_check)
     p.add_argument("--grant", required=True, help="nf-capability-grant/1 文件")
     p.add_argument("--capability", required=True, help="能力名（cap list 里列出的）")
+
+    # ---------------------------------------------------------------- surface-matrix (V6-57)
+    sm = sub.add_parser("surface-matrix", help="V6-57 能力×五面一致性矩阵（只读：show/verify/coverage）",
+                        description="能力×Studio/CLI/MCP/TUI/Android 五面矩阵（nf-surface-consistency-matrix/1，只读）")
+    _add_json_flag(sm)
+    sm_sub = sm.add_subparsers(dest="surface_matrix_cmd", required=True, parser_class=NfParser)
+    p = leaf(sm_sub, "show", "显示矩阵或单 op 行（present 有 evidence；缺位有 reason）", surface_matrix_cmd.cmd_show)
+    p.add_argument("--op", help="只显示该 op 的行")
+    p.add_argument("--file", help="矩阵文件路径（缺省 app/capability-consistency-matrix.json）")
+    p = leaf(sm_sub, "verify", "校验 schema/summary/digest 并与真源重算比对（篡改/过期→exit 1）", surface_matrix_cmd.cmd_verify)
+    p.add_argument("--file", help="矩阵文件路径（缺省 app/capability-consistency-matrix.json）")
+    p = leaf(sm_sub, "coverage", "各面 present/missing/not_applicable 与覆盖率、reason_codes", surface_matrix_cmd.cmd_coverage)
+    p.add_argument("--file", help="矩阵文件路径（缺省 app/capability-consistency-matrix.json）")
 
     # ---------------------------------------------------------------- edit
     edit = sub.add_parser("edit", help="块级编辑：追加日志 / 重放（nf-edit/1，链与 basis 由核心校验）")

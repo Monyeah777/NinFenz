@@ -1,0 +1,838 @@
+{
+  "$id": "nf-surface-consistency-matrix/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "generated_by": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "ops": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "op": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "replaced_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side_effect": {
+            "type": "string"
+          },
+          "surfaces": {
+            "additionalProperties": false,
+            "properties": {
+              "android": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "present"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "not_applicable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "evidence"
+                        ]
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                ],
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": true,
+                    "minProperties": 1,
+                    "properties": {
+                      "ref": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "source": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "present",
+                      "missing",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              "cli": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "present"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "not_applicable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "evidence"
+                        ]
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                ],
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": true,
+                    "minProperties": 1,
+                    "properties": {
+                      "ref": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "source": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "present",
+                      "missing",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              "mcp": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "present"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "not_applicable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "evidence"
+                        ]
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                ],
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": true,
+                    "minProperties": 1,
+                    "properties": {
+                      "ref": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "source": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "present",
+                      "missing",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              "studio": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "present"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "not_applicable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "evidence"
+                        ]
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                ],
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": true,
+                    "minProperties": 1,
+                    "properties": {
+                      "ref": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "source": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "present",
+                      "missing",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              "tui": {
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "const": "present"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "reason"
+                        ]
+                      },
+                      "required": [
+                        "evidence"
+                      ]
+                    }
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "missing",
+                            "not_applicable"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "evidence"
+                        ]
+                      },
+                      "required": [
+                        "reason"
+                      ]
+                    }
+                  }
+                ],
+                "properties": {
+                  "evidence": {
+                    "additionalProperties": true,
+                    "minProperties": 1,
+                    "properties": {
+                      "ref": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "source": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "ref"
+                    ],
+                    "type": "object"
+                  },
+                  "reason": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "code": {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "message": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "enum": [
+                      "present",
+                      "missing",
+                      "not_applicable"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "studio",
+              "cli",
+              "mcp",
+              "tui",
+              "android"
+            ],
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "op",
+          "title",
+          "kind",
+          "capability",
+          "side_effect",
+          "deprecated",
+          "replaced_by",
+          "surfaces"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "registry_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "registry_version": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schema": {
+      "const": "nf-surface-consistency-matrix/1"
+    },
+    "summary": {
+      "additionalProperties": false,
+      "properties": {
+        "by_surface": {
+          "additionalProperties": false,
+          "properties": {
+            "android": {
+              "additionalProperties": false,
+              "properties": {
+                "missing": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "not_applicable": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "present": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "present",
+                "missing",
+                "not_applicable"
+              ],
+              "type": "object"
+            },
+            "cli": {
+              "additionalProperties": false,
+              "properties": {
+                "missing": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "not_applicable": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "present": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "present",
+                "missing",
+                "not_applicable"
+              ],
+              "type": "object"
+            },
+            "mcp": {
+              "additionalProperties": false,
+              "properties": {
+                "missing": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "not_applicable": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "present": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "present",
+                "missing",
+                "not_applicable"
+              ],
+              "type": "object"
+            },
+            "studio": {
+              "additionalProperties": false,
+              "properties": {
+                "missing": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "not_applicable": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "present": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "present",
+                "missing",
+                "not_applicable"
+              ],
+              "type": "object"
+            },
+            "tui": {
+              "additionalProperties": false,
+              "properties": {
+                "missing": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "not_applicable": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "present": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "present",
+                "missing",
+                "not_applicable"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "studio",
+            "cli",
+            "mcp",
+            "tui",
+            "android"
+          ],
+          "type": "object"
+        },
+        "cells_total": {
+          "minimum": 5,
+          "type": "integer"
+        },
+        "ops_total": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reason_codes": {
+          "additionalProperties": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "rows_with_missing": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rows_with_not_applicable": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "status_totals": {
+          "additionalProperties": false,
+          "properties": {
+            "missing": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "not_applicable": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "present": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "present",
+            "missing",
+            "not_applicable"
+          ],
+          "type": "object"
+        },
+        "surfaces_total": {
+          "const": 5
+        }
+      },
+      "required": [
+        "ops_total",
+        "surfaces_total",
+        "cells_total",
+        "status_totals",
+        "by_surface",
+        "rows_with_missing",
+        "rows_with_not_applicable",
+        "reason_codes"
+      ],
+      "type": "object"
+    },
+    "surfaces": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "enum": [
+              "studio",
+              "cli",
+              "mcp",
+              "tui",
+              "android"
+            ]
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "semantics": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "semantics"
+        ],
+        "type": "object"
+      },
+      "maxItems": 5,
+      "minItems": 5,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema",
+    "generated_by",
+    "registry_version",
+    "registry_digest",
+    "surfaces",
+    "ops",
+    "summary",
+    "digest"
+  ],
+  "title": "NF surface consistency matrix (V6-57)",
+  "type": "object"
+}
