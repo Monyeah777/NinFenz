@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-report-verify.schema.json",
+  "title": "NF 样例回归报告复核（nf-regression-report-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "valid",
+    "report_id",
+    "report_digest",
+    "recomputed_digest",
+    "computed_id",
+    "current",
+    "stale",
+    "suite_found",
+    "suite_digest_matches",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-report-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string"
+    },
+    "recomputed_digest": {
+      "type": "string"
+    },
+    "computed_id": {
+      "type": "string"
+    },
+    "current": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "stale": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "suite_found": {
+      "type": "boolean"
+    },
+    "suite_digest_matches": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

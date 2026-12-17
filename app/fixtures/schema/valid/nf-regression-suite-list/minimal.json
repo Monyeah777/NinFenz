@@ -1,0 +1,22 @@
+{
+  "count": 1,
+  "invalid": [],
+  "root": "C:/Users/mon_7/AppData/Local/Temp/v642-gen-yeg_azu3/root",
+  "schema": "nf-regression-suite-list/1",
+  "suites": [
+    {
+      "case_count": 1,
+      "computed_suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+      "id": "rs_fixture_minimal",
+      "issues_count": 0,
+      "pack_id": "nf-forms-golden",
+      "pack_version": "1.0.0",
+      "path": "regression-suites/rs_fixture_minimal.json",
+      "recipe_id": null,
+      "recipe_version": null,
+      "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+      "valid": true,
+      "version": "1.0.0"
+    }
+  ]
+}

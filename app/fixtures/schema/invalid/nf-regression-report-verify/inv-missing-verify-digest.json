@@ -1,0 +1,14 @@
+{
+  "computed_id": "rr_83299cdc0cfe44c0",
+  "current": true,
+  "issues": [],
+  "ok": true,
+  "recomputed_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+  "report_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+  "report_id": "rr_83299cdc0cfe44c0",
+  "schema": "nf-regression-report-verify/1",
+  "stale": false,
+  "suite_digest_matches": true,
+  "suite_found": true,
+  "valid": true
+}

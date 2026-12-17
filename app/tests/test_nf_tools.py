@@ -40,7 +40,9 @@ READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-
                                   "address-parse", "address-resolve", "address-index", "address-alias-add",
                                   # V6-16 run-lock-build/verify/upgrades/apply-upgrades 是只读计算/校验（不改锁、不写盘）；
                                   # 真正写锁的只有 run-lock-change（fs_write）。
-                                  "run-lock-build", "run-lock-verify", "run-lock-upgrades", "run-lock-apply-upgrades"})
+                                  "run-lock-build", "run-lock-verify", "run-lock-upgrades", "run-lock-apply-upgrades",
+                                  # V6-42：regression-run 是只读执行（不写 root；仅系统临时目录导出并清理；写 root 只走显式 regression-*-save）
+                                  "regression-run"})
 # address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 

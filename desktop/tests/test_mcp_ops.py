@@ -2404,3 +2404,133 @@ class TestEnvironmentMcp(unittest.TestCase):
                 ml2 = _call(rt, "environment-list", {"root": str(root)})["result"]["structuredContent"]
                 self.assertFalse(ml2["snapshots"][0]["valid"])
                 self.assertGreaterEqual(ml2["snapshots"][0]["issues_count"], 1)
+
+class TestRegressionMcp(unittest.TestCase):
+    """V6-42 样例回归集：只读 validate/run 免 consent 且 MCP 与 CLI 同 report_digest；suite/report save 写闸
+    （无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-REG-005/006/008/009 零写；consent+grant 才写）；
+    同内容幂等 already=true；被改报告 verify 检出；deliverable 门 before/after suite。"""
+
+    def test_regression_mcp_same_digest_and_consent_gate(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T00:30:00+08:00"
+        fx = repo / "app" / "fixtures" / "regression" / "suites"
+        suite = json.loads((fx / "rs_forms_golden.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(prefix="v642-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            shutil.copytree(fx / "inputs", root / "inputs")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 validate：MCP 免 consent；valid=true
+                mv = _call(rt, "regression-suite-validate", {"suite": suite})
+                self.assertIn("result", mv, mv)
+                val = mv["result"]["structuredContent"]
+                self.assertTrue(val["valid"], val.get("issues"))
+                self.assertEqual(val["suite_digest"], suite["suite_digest"])
+                self.assertEqual(val["case_count"], 4)
+                # 只读 run：同一 suite_path + base_dir + at → MCP 与 CLI 同 report_digest
+                sp = tdp / "rs_forms_golden.json"
+                sp.write_text(json.dumps(suite, ensure_ascii=False), encoding="utf-8")
+                env_cli = run_cli("--json", "regression", "run", str(sp), "--root", str(root), "--base-dir", str(fx), "--at", at)
+                cenv = env_cli.envelope()
+                self.assertEqual(cenv["exit"], 0, cenv)
+                creport = cenv["result"]["report"] if "report" in cenv["result"] else cenv["result"]
+                mr = _call(rt, "regression-run", {"root": str(root), "suite_path": str(sp), "base_dir": str(fx), "at": at})
+                self.assertIn("result", mr, mr)
+                mreport = mr["result"]["structuredContent"]
+                self.assertEqual(mreport["schema"], "nf-regression-report/1")
+                self.assertEqual(mreport["report_digest"], creport["report_digest"])
+                self.assertEqual(mreport["id"], creport["id"])
+                self.assertEqual(mreport["summary"]["verdict"], "passed")
+                self.assertEqual(mreport["summary"]["passed"], 4)
+                self.assertEqual(creport["summary"]["passed"], 4)
+                # changed via MCP：只跑 1 例，其余 skipped
+                mc = _call(rt, "regression-run", {"root": str(root), "suite_path": str(sp), "base_dir": str(fx), "changed": ["asset:cost_summary"], "at": at})["result"]["structuredContent"]
+                self.assertEqual(mc["selection"]["affected"], ["case_cards_verify"])
+                self.assertEqual(mc["summary"]["passed"], 1)
+                self.assertEqual(mc["summary"]["skipped"], 3)
+                # deliverable 门：未保存 suite → no_suite false
+                before = _call(rt, "regression-deliverable", {"root": str(root), "pack_id": "nf-forms-golden", "pack_version": "1.0.0"})["result"]["structuredContent"]
+                self.assertFalse(before["deliverable"])
+                self.assertEqual(before["reason"], "no_suite")
+                # suite save 写闸
+                args = {"root": str(root), "suite": suite, "confirm": True, "reason": "MCP 保存样例回归 suite", "at": at, "by": "tester"}
+                denied = _call(rt, "regression-suite-save", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "regression-suite-save", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "regression-suite-save", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-REG-005", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "regression-suite-save", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-REG-006", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "regression-suites").exists())
+                saved = _call(rt, "regression-suite-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and saved["confirm"] and not saved["already"])
+                self.assertEqual(saved["suite_digest"], suite["suite_digest"])
+                self.assertTrue((root / saved["path"]).is_file())
+                again = _call(rt, "regression-suite-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(again["already"])
+                after = _call(rt, "regression-deliverable", {"root": str(root), "pack_id": "nf-forms-golden", "pack_version": "1.0.0"})["result"]["structuredContent"]
+                self.assertTrue(after["deliverable"], after.get("reasons"))
+                self.assertEqual(after["cases_total"], 4)
+                self.assertEqual(after["cases_executable"], 4)
+                # report save 写闸
+                rargs = {"root": str(root), "report": mreport, "confirm": True, "reason": "MCP 保存样例回归报告", "at": at, "by": "tester"}
+                rdenied = _call(rt, "regression-report-save", rargs)
+                self.assertEqual(rdenied["error"]["code"], INVALID_PARAMS)
+                rnoc = _call(rt, "regression-report-save", {**rargs, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-REG-008", json.dumps(rnoc.get("error"), ensure_ascii=False))
+                rnoreason = _call(rt, "regression-report-save", {**rargs, "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-REG-009", json.dumps(rnoreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "regression-reports").exists())
+                rsaved = _call(rt, "regression-report-save", rargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(rsaved["saved"] and not rsaved["already"])
+                self.assertEqual(rsaved["report_digest"], mreport["report_digest"])
+                self.assertTrue((root / rsaved["path"]).is_file())
+                rsaved2 = _call(rt, "regression-report-save", rargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(rsaved2["already"])
+                # MCP / CLI show/list/verify 同 digest
+                ms = _call(rt, "regression-report-show", {"root": str(root), "id": mreport["id"]})["result"]["structuredContent"]
+                cs = run_cli("--json", "regression", "report", "show", mreport["id"], "--root", str(root)).envelope()["result"]
+                self.assertEqual(ms["report_digest"], cs["report_digest"])
+                self.assertEqual(ms["report_digest"], mreport["report_digest"])
+                mv2 = _call(rt, "regression-report-verify", {"root": str(root), "report": mreport})["result"]["structuredContent"]
+                self.assertTrue(mv2["valid"])
+                self.assertTrue(mv2["current"])
+                self.assertFalse(mv2["stale"])
+                ml = _call(rt, "regression-report-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml["count"], 1)
+                self.assertTrue(ml["reports"][0]["valid"])
+                # 被改报告：verify valid=false，show → NF-REG-011；list valid=false
+                rp = root / rsaved["path"]
+                tampered = json.loads(rp.read_text(encoding="utf-8"))
+                tampered["summary"]["passed"] = 99
+                rp.write_text(json.dumps(tampered, ensure_ascii=False), encoding="utf-8")
+                badv = _call(rt, "regression-report-verify", {"root": str(root), "id": mreport["id"]})["result"]["structuredContent"]
+                self.assertFalse(badv["valid"])
+                self.assertTrue(any(i["code"] in ("report_digest_mismatch", "summary_mismatch") for i in badv["issues"]))
+                badshow = _call(rt, "regression-report-show", {"root": str(root), "id": mreport["id"]})
+                self.assertIn("NF-REG-011", json.dumps(badshow.get("error"), ensure_ascii=False))
+                badlist = _call(rt, "regression-report-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(badlist["reports"][0]["valid"])
+                self.assertGreaterEqual(badlist["reports"][0]["issues_count"], 1)
+

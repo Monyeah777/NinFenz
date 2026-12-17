@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-suite.schema.json",
+  "title": "NF 样例回归套件（nf-regression-suite/1）",
+  "description": "包/做法绑定的样例回归套件：id/version + pack_id/pack_version 或 recipe_id/recipe_version + cases[输入 op/args/files(digest)+input_digest+expected{exit,digest,digest_path?,value?,assertions}+covers] + suite_digest=sha256(canonical(去掉 suite_digest))。至少 1 个 case；expected 必须含 digest 或非空 assertions（不允许空期望假通过）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "cases",
+    "suite_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-suite/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rs_[a-z0-9][a-z0-9_-]{2,63}$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "pack_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pack_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipe_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipe_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    },
+    "suite_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "input_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "path",
+        "digest",
+        "kind"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "json",
+            "markdown",
+            "text",
+            "binary",
+            "sample",
+            "template",
+            "data"
+          ]
+        }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "op"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^\\$"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "contains",
+            "exists",
+            "not_exists",
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "in"
+          ]
+        },
+        "value": {},
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit"
+      ],
+      "properties": {
+        "exit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 125
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "digest_path": {
+          "type": "string",
+          "minLength": 2,
+          "pattern": "^\\$"
+        },
+        "value": {},
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "args"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "form-sample-verify",
+            "form-sample-export",
+            "form-sample-show",
+            "form-sample-list",
+            "form-sample-validate",
+            "form-template-show",
+            "form-template-list",
+            "form-template-validate",
+            "rebuild-verify",
+            "rebuild-report-show",
+            "rebuild-report-verify",
+            "order-can-build",
+            "impact-analyze",
+            "canonical"
+          ]
+        },
+        "args": {
+          "type": "object"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/input_file"
+          }
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "input",
+        "input_digest",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$"
+        },
+        "kind": {
+          "enum": [
+            "form-sample",
+            "form-sample-export",
+            "rebuild",
+            "can-build",
+            "contract",
+            "op"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/input"
+        },
+        "input_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        }
+      }
+    }
+  }
+}

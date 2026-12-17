@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-report-list.schema.json",
+  "title": "NF 样例回归报告清单（nf-regression-report-list/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "reports",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-report-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "valid",
+          "issues_count",
+          "suite_id",
+          "suite_digest",
+          "verdict",
+          "passed",
+          "failed",
+          "skipped",
+          "total",
+          "report_digest",
+          "created_at"
+        ]
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "code",
+          "message"
+        ]
+      }
+    }
+  }
+}

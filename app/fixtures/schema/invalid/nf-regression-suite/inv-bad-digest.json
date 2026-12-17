@@ -1,0 +1,72 @@
+{
+  "schema": "nf-regression-suite/1",
+  "id": "rs_fixture_minimal",
+  "version": "1.0.0",
+  "title": "fixture minimal",
+  "pack_id": "nf-forms-golden",
+  "pack_version": "1.0.0",
+  "cases": [
+    {
+      "id": "case_cards_verify",
+      "kind": "form-sample",
+      "title": "sample_cards_cost_cards 真实 form-sample-verify（can-build + 临时导出逐字节比对）",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_cards_cost_cards"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_cards_cost_cards.json",
+            "digest": "b69db1f596f35d6c5306fe1b2aa9cc7e91ca161936c823bf82c8458e1fdfa35c",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "69c94327f669aa9a66de5e31317504c17d0252bd14ebc42b1424d5552d045c44",
+      "covers": [
+        "form:cards",
+        "sample:sample_cards_cost_cards",
+        "asset:cost_summary"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.open.valid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.form_check.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.can_build.verdict",
+            "op": "eq",
+            "value": "can_build"
+          },
+          {
+            "path": "$.export.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.stale.is_current",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    }
+  ],
+  "suite_digest": "not-a-sha"
+}

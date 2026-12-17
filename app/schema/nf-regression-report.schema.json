@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-report.schema.json",
+  "title": "NF 样例回归报告（nf-regression-report/1）",
+  "description": "真实执行 suite 的逐例报告：cases[{case_id,status,expected,actual,assertions,issues,diff,first_diff}]；summary 由 cases 复算；selection 明示 changed 下 affected/unaffected/unknown；report_digest=sha256(canonical(去掉 report_digest/id/created_at/metrics))；id=rr_+digest[:16]。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "suite_id",
+    "suite_version",
+    "suite_digest",
+    "created_at",
+    "selection",
+    "cases",
+    "summary",
+    "warnings",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-report/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rr_[0-9a-f]{16}$"
+    },
+    "suite_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suite_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "suite_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "suite_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "inline",
+            "file",
+            "root"
+          ]
+        }
+      }
+    },
+    "pack_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pack_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipe_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipe_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeout_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "mode",
+        "changed",
+        "policy",
+        "affected",
+        "unaffected",
+        "unknown",
+        "matched_changed",
+        "case_ids_filter",
+        "cases"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "all",
+            "changed"
+          ]
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "policy": {
+          "enum": [
+            "uncovered_cases_rerun"
+          ]
+        },
+        "affected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unaffected": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "matched_changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "case_ids_filter": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "case_id",
+              "selected",
+              "reason",
+              "matched"
+            ],
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "selected": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "matched": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "kind",
+          "status",
+          "selection",
+          "expected",
+          "actual",
+          "assertions",
+          "issues",
+          "diff",
+          "first_diff"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "skipped",
+              "error"
+            ]
+          },
+          "skip_reason": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "object"
+          },
+          "expected": {
+            "type": "object"
+          },
+          "actual": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "assertions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "path",
+                "op",
+                "expected",
+                "actual",
+                "state"
+              ],
+              "additionalProperties": true,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "exit",
+                    "digest",
+                    "assertion",
+                    "timeout"
+                  ]
+                },
+                "path": {
+                  "type": "string"
+                },
+                "op": {
+                  "type": "string"
+                },
+                "expected": {},
+                "actual": {},
+                "state": {
+                  "enum": [
+                    "pass",
+                    "fail"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                },
+                "digest_path": {
+                  "type": "string"
+                },
+                "present": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "diff": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "first_diff": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "selected",
+        "executed",
+        "passed",
+        "failed",
+        "skipped",
+        "errors",
+        "assertions_total",
+        "assertions_failed",
+        "verdict"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "selected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assertions_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "assertions_failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict": {
+          "enum": [
+            "passed",
+            "failed",
+            "empty_selection"
+          ]
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

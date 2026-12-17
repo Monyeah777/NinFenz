@@ -27,6 +27,7 @@ from .commands import (
     rebuild_cmd,
     impact_cmd,
     environment_cmd,
+    regression_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -2461,6 +2462,80 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("report", metavar="check.json", help="已保存的 nf-length-check/1（或 CLI --json 信封文件）")
     _add_length_source(p)
     _add_length_contents(p)
+
+    # ---------------------------------------------------------------- regression (V6-42)
+    rg = sub.add_parser("regression", help="V6-42 样例回归集：suite validate/save/list/show · run · report show/verify/list/save · deliverable（nf-regression-suite/1 · nf-regression-report/1；每 case 真实执行既有 op，逐例 pass/fail + expected/actual/path/first_diff；--changed 只重跑受影响样例；无 suite / 0 case / 不可执行 → deliverable=false）")
+    _add_json_flag(rg)
+    rg.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    rgsub = rg.add_subparsers(dest="regression_cmd", required=True, parser_class=NfParser)
+
+    rgs = rgsub.add_parser("suite", help="样例回归 suite：validate / save / list / show（nf-regression-suite/1；绑定 pack/recipe 版本 + cases 输入 digest + expected digest/断言 + covers）")
+    _add_json_flag(rgs)
+    rgs.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    rgssub = rgs.add_subparsers(dest="regression_suite_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(rgssub, "validate", "只读：校验 nf-regression-suite/1 草稿（schema + 绑定 + input_digest/input.files digest + expected digest/value/assertions path/op + covers + suite_digest 复算）→ valid/issues(path,code,message,fix,expected,actual)", regression_cmd.cmd_suite_validate)
+    p.add_argument("file", metavar="suite.json", help="nf-regression-suite/1 草稿（- 表示 stdin）")
+
+    p = leaf(rgssub, "save", "写 op（--confirm --reason）：校验通过后存 <root>/regression-suites/<suite_id>.json（canonical 原子写）；同 id 同内容 already=true；同 id 异内容 NF-REG-007 不覆盖旧 suite", regression_cmd.cmd_suite_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="suite.json", help="nf-regression-suite/1（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-REG-005 exit 3，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-REG-006）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(rgssub, "list", "只读：列出 <root>/regression-suites/*.json（valid/issues_count/case_count/version/pack/recipe/suite_digest/path；坏文件列 invalid 不静默跳过）", regression_cmd.cmd_suite_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rgssub, "show", "只读：显示 suite（suite_id 从 root 读；或给 suite.json / -）；复算校验不过 → NF-REG-003", regression_cmd.cmd_suite_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="suite_id|suite.json|-", help="suite_id（rs_...）/ suite 文件 / -（stdin）")
+
+    p = leaf(rgsub, "run", "只读执行（不写 root；写仅发生在系统临时目录并清理）：按 suite 逐 case 真实调用既有 op（form-sample-verify/export、rebuild-verify、order-can-build、impact-analyze 等白名单），产出 nf-regression-report/1；失败 exit 1 但 result 仍带完整报告；--changed 只重跑 covers/输入文件匹配的 case，未选显式 skipped；无 covers 标 unknown 并 fail-safe 重跑；verdict=failed → NF-REG-015 exit 1", regression_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("suite", metavar="suite_id|suite.json|-", help="suite_id（root/regression-suites/）/ suite 文件 / -（stdin）")
+    p.add_argument("--base-dir", dest="base_dir", help="输入文件 base_dir（缺省：suite 文件所在目录；suite_id → root）；input.files 路径必须落在 base_dir 内")
+    p.add_argument("--changed", action="append", default=[], metavar="ASSET_OR_PATH", help="受影响资产/模块/路径（可多次，如 asset:KEY / module:m / app/core/src/form_templates.rs）；只重跑 covers 或 input.files[].path 匹配的 case")
+    p.add_argument("--case", action="append", default=[], metavar="CASE_ID", help="只跑指定 case id（可多次；与 --changed 交集）；未选 case 显式 skipped")
+    p.add_argument("--timeout-ms", dest="timeout_ms", type=int, help="每 case 墙钟上限（毫秒；超时 → fail + case_timeout issue，事后判定不抢占）")
+    p.add_argument("--at", help="ISO8601 created_at（不进 report_digest）")
+    p.add_argument("--save", action="store_true", help="另把报告存入 <root>/regression-reports/<id>.json（写 op：需 --confirm 与 --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-REG-008 exit 3 零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-REG-009）")
+    p.add_argument("--by", default="user")
+
+    rgr = rgsub.add_parser("report", help="样例回归报告：show / verify / list / save（nf-regression-report/1；被改/不自洽不得冒充有效；给 --root 时核对当前 suite 是否仍同 digest → stale）")
+    _add_json_flag(rgr)
+    rgr.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    rgrsub = rgr.add_subparsers(dest="regression_report_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(rgrsub, "show", "只读：显示已保存/给定 nf-regression-report/1（复算 report_digest/id/summary 自洽；被改/不自洽 → NF-REG-011；不存在 → NF-REG-012）", regression_cmd.cmd_report_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report_id|report.json|-", help="report_id（rr_...）/ 报告文件 / -（stdin）")
+
+    p = leaf(rgrsub, "verify", "只读：复核报告（schema/report_digest/id/summary 复算自洽）；给 --root 时核对当前 suite 是否仍在且 digest 相同 → current/stale（旧报告不冒充当前）→ nf-regression-report-verify/1", regression_cmd.cmd_report_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report_id|report.json|-", help="report_id / 报告文件 / -（stdin）")
+
+    p = leaf(rgrsub, "list", "只读：列出 <root>/regression-reports/*.json（valid/issues_count/verdict/passed/failed/skipped/report_digest/created_at/path；坏文件列 invalid 不静默跳过）", regression_cmd.cmd_report_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rgrsub, "save", "写 op（--confirm --reason）：保存前复核报告完整性（被改/不自洽 → NF-REG-011 零写）后存 <root>/regression-reports/<id>.json；同 id 同内容 already=true；同 id 异内容 NF-REG-010 不覆盖", regression_cmd.cmd_report_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="report.json|-", help="nf-regression-report/1（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-REG-008 exit 3，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-REG-009）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(rgsub, "deliverable", "只读交付门：给 pack/recipe（版本取自请求或 root 的 domain_packs/catalog.json / packages/installed / recipes）或 suite_id → nf-regression-deliverable/1：无 suite / 0 case / 不可执行（缺输入、摘要不符、无期望）/ 版本不符 → deliverable=false + reason/fix（新包不配样例不算可交付）", regression_cmd.cmd_deliverable)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--pack-id", dest="pack_id", help="pack id（V6-17 域包 / V6-20 离线包）")
+    p.add_argument("--pack-version", "--version", dest="pack_version", help="pack 版本（缺省从 root 的安装登记解析）")
+    p.add_argument("--recipe-id", dest="recipe_id", help="recipe id（root/recipes/<id>.json）")
+    p.add_argument("--recipe-version", dest="recipe_version", help="recipe 版本（缺省从 root/recipes/<id>.json 读取）")
+    p.add_argument("--suite-id", dest="suite_id", help="直接以某 suite 为目标（从 suite 的绑定解析 pack/recipe 版本）")
 
     return parser
 

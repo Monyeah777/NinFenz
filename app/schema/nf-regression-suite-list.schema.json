@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-suite-list.schema.json",
+  "title": "NF 样例回归套件清单（nf-regression-suite-list/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "suites",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-suite-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "suites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "path",
+          "valid",
+          "issues_count",
+          "case_count",
+          "version",
+          "pack_id",
+          "pack_version",
+          "recipe_id",
+          "recipe_version",
+          "suite_digest",
+          "computed_suite_digest"
+        ]
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "code",
+          "message"
+        ]
+      }
+    }
+  }
+}

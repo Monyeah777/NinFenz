@@ -104,6 +104,9 @@ READ_OPS = frozenset({
     "impact-analyze", "impact-report-show", "impact-report-verify", "impact-report-list",
     # V6-41 环境指纹（nf-environment-fingerprint/1）：只读 capture/diff/show/list/rebuild（rebuild 基于 V6-39 隔离重建，只在系统临时目录，结束清理，不写 root）；写面 save 见 WRITE_OPS。
     "environment-capture", "environment-diff", "environment-show", "environment-list", "environment-rebuild",
+    # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
+    "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
+    "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -199,6 +202,8 @@ WRITE_OPS = frozenset({
     "impact-report-save", "impact-apply",
     # V6-41 环境指纹保存：显式 confirm+reason 存 root/environment-snapshots/<env_id>.json（fs_write + capability edit + consent；同摘要幂等，不覆盖异内容）
     "environment-save",
+    # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
+    "regression-suite-save", "regression-report-save",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

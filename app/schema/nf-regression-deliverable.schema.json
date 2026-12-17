@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-deliverable.schema.json",
+  "title": "NF 样例回归交付门（nf-regression-deliverable/1）",
+  "description": "包/做法没有 suite、0 case、不可执行或 suite 绑定版本与目标版本不符 → deliverable=false + reason/fix；至少 1 个可执行 case 且版本绑定匹配才为 true。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "deliverable",
+    "target_type",
+    "target_id",
+    "target_version",
+    "version_source",
+    "suite_id",
+    "suite_version",
+    "suite_digest",
+    "suite_bound_version",
+    "cases_total",
+    "cases_executable",
+    "reasons",
+    "reason",
+    "fix",
+    "checked_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-deliverable/1"
+    },
+    "deliverable": {
+      "type": "boolean"
+    },
+    "target_type": {
+      "enum": [
+        "pack",
+        "recipe",
+        "suite"
+      ]
+    },
+    "target_id": {
+      "type": "string"
+    },
+    "target_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version_source": {
+      "enum": [
+        "request",
+        "catalog",
+        "installed",
+        "recipe",
+        "suite_binding",
+        "none"
+      ]
+    },
+    "suite_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suite_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suite_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suite_bound_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cases_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cases_executable": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ]
+      }
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "fix": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checked_at": {
+      "type": "string"
+    }
+  }
+}

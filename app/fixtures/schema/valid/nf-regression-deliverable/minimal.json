@@ -1,0 +1,18 @@
+{
+  "cases_executable": 4,
+  "cases_total": 4,
+  "checked_at": "2026-12-17T15:56:02Z",
+  "deliverable": true,
+  "fix": null,
+  "reason": null,
+  "reasons": [],
+  "schema": "nf-regression-deliverable/1",
+  "suite_bound_version": "1.0.0",
+  "suite_digest": "7995b9cbbd551116fcdc8b8ad39494189dbf221d8a885038cc117278604ca736",
+  "suite_id": "rs_forms_golden",
+  "suite_version": "1.0.0",
+  "target_id": "nf-forms-golden",
+  "target_type": "pack",
+  "target_version": "1.0.0",
+  "version_source": "request"
+}

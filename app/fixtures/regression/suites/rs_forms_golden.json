@@ -1,0 +1,403 @@
+{
+  "schema": "nf-regression-suite/1",
+  "id": "rs_forms_golden",
+  "version": "1.0.0",
+  "title": "三形态样例回归（长文/卡片/问答）+ 真实 md 导出",
+  "pack_id": "nf-forms-golden",
+  "pack_version": "1.0.0",
+  "cases": [
+    {
+      "id": "case_longform_verify",
+      "kind": "form-sample",
+      "title": "sample_longform_cost_brief 真实 form-sample-verify（can-build + 临时导出逐字节比对）",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_longform_cost_brief"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_longform_cost_brief.json",
+            "digest": "2a93700bcfe30a409e3db108009733c2a18144b62c090ba019e6cc8ee7204eeb",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "66c2e148066270de815bfe24b24bf4e0c9ea02a6cfff83b5bc2f02a0453e707d",
+      "covers": [
+        "form:longform",
+        "sample:sample_longform_cost_brief",
+        "asset:cost_table",
+        "core:form_templates.rs"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "7dad5611cc1c8e9d45546b2439fc937f4e6cd965d7651f751d79669440c3c8e6",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.open.valid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.form_check.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.can_build.verdict",
+            "op": "eq",
+            "value": "can_build"
+          },
+          {
+            "path": "$.export.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.stale.is_current",
+            "op": "eq",
+            "value": true
+          }
+        ],
+        "value": {
+          "can_build": {
+            "blocker_count": 0,
+            "can_build_digest": "02db3d2a551e241fcd41ce860792588a368d0778db114ec118598c37de54a9ce",
+            "delivery_form": null,
+            "passed": true,
+            "summary": {
+              "blockers": 0,
+              "blockers_with_fix": 0,
+              "met": 8,
+              "requirements_total": 8,
+              "unknown": 0,
+              "unmet": 0
+            },
+            "verdict": "can_build",
+            "witness_present": true
+          },
+          "export": {
+            "formats": [
+              {
+                "actual_bytes": 1390,
+                "actual_sha256": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+                "expected_matches": true,
+                "format": "md",
+                "manifest_sha256": "9fe504a59e185ebe3045b0f4beeb55c3de03bba6ae7d7629cf5baf2b421103e2",
+                "manifest_source": {
+                  "markdown_digest": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+                  "plan_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+                  "spec_digest": "bf01dfc84954903e7218043a7d51d204f9707a3469069cceb9e9188a1430cf2c"
+                },
+                "ok": true,
+                "outputs": [
+                  {
+                    "bytes": 1390,
+                    "manifest_sha_matches": true,
+                    "name": "result.md",
+                    "sha256": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0"
+                  }
+                ]
+              },
+              {
+                "actual_bytes": 1968,
+                "actual_sha256": "d1c7987be0a94d491fc6a569c12227fda46a20bd44f39e318c0bbcc0813af200",
+                "expected_matches": true,
+                "format": "html",
+                "manifest_sha256": "154ccde8ef44c4f90f1f6d0ed690fc920f6123e7231766b5cbe4fbf6969b2653",
+                "manifest_source": {
+                  "markdown_digest": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+                  "plan_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+                  "spec_digest": "bf01dfc84954903e7218043a7d51d204f9707a3469069cceb9e9188a1430cf2c"
+                },
+                "ok": true,
+                "outputs": [
+                  {
+                    "bytes": 1968,
+                    "manifest_sha_matches": true,
+                    "name": "result.html",
+                    "sha256": "d1c7987be0a94d491fc6a569c12227fda46a20bd44f39e318c0bbcc0813af200"
+                  }
+                ]
+              },
+              {
+                "actual_bytes": 3707,
+                "actual_sha256": "f8d9b0da7960db05160b74496ba1c01931cb0d5f5116e03f6cb34212218f2fe6",
+                "expected_matches": true,
+                "format": "docx",
+                "manifest_sha256": "5d10926ecbda26f981e0351316048bb3fb55f44ee3e313ba1b3fd434dd185479",
+                "manifest_source": {
+                  "markdown_digest": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+                  "plan_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+                  "spec_digest": "bf01dfc84954903e7218043a7d51d204f9707a3469069cceb9e9188a1430cf2c"
+                },
+                "ok": true,
+                "outputs": [
+                  {
+                    "bytes": 3707,
+                    "manifest_sha_matches": true,
+                    "name": "result.docx",
+                    "sha256": "f8d9b0da7960db05160b74496ba1c01931cb0d5f5116e03f6cb34212218f2fe6"
+                  }
+                ]
+              }
+            ],
+            "passed": true
+          },
+          "form_check": {
+            "check_digest": "ad5904c2c909008837f8c646c3b990fe97824527ed9ab261c0b164fde718b741",
+            "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+            "issues": [],
+            "passed": true
+          },
+          "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+          "form_id": "longform",
+          "form_version": "1.0.0",
+          "issues": [],
+          "open": {
+            "delivery_form": {
+              "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+              "id": "longform",
+              "version": "1.0.0"
+            },
+            "form_origin": {
+              "at": "2026-12-17T16:00:00+08:00",
+              "by": "v6-34-builtin",
+              "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+              "form_id": "longform",
+              "form_version": "1.0.0",
+              "kind": "form_template_start",
+              "source": {
+                "kind": "builtin",
+                "path": "form-templates/tmpl_longform_start.json"
+              },
+              "template_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+              "template_id": "tmpl_longform_start",
+              "template_version": "1.0.0"
+            },
+            "input_count": 1,
+            "issues": [],
+            "order_id": "po_sample-longform-cost",
+            "state": "draft",
+            "title": "长文样例：批处理成本结论",
+            "valid": true
+          },
+          "order_id": "po_sample-longform-cost",
+          "passed": true,
+          "sample_digest": "bf01dfc84954903e7218043a7d51d204f9707a3469069cceb9e9188a1430cf2c",
+          "sample_id": "sample_longform_cost_brief",
+          "schema": "nf-form-sample-verify/1",
+          "source": {
+            "kind": "builtin",
+            "pack_id": "builtin",
+            "path": "form-samples/sample_longform_cost_brief.json"
+          },
+          "stale": {
+            "is_current": true,
+            "sample_digest_matches": true,
+            "template_digest_matches": true,
+            "template_found": true
+          },
+          "template_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+          "template_id": "tmpl_longform_start",
+          "template_version": "1.0.0",
+          "verify_digest": "4838ebee35bb0a92313d20ba59c4496a5c502dd0d81bdeb101ea0e58cdf6cfa2"
+        }
+      }
+    },
+    {
+      "id": "case_cards_verify",
+      "kind": "form-sample",
+      "title": "sample_cards_cost_cards 真实 form-sample-verify（can-build + 临时导出逐字节比对）",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_cards_cost_cards"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_cards_cost_cards.json",
+            "digest": "b69db1f596f35d6c5306fe1b2aa9cc7e91ca161936c823bf82c8458e1fdfa35c",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "69c94327f669aa9a66de5e31317504c17d0252bd14ebc42b1424d5552d045c44",
+      "covers": [
+        "form:cards",
+        "sample:sample_cards_cost_cards",
+        "asset:cost_summary"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.open.valid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.form_check.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.can_build.verdict",
+            "op": "eq",
+            "value": "can_build"
+          },
+          {
+            "path": "$.export.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.stale.is_current",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "case_qa_verify",
+      "kind": "form-sample",
+      "title": "sample_qa_cost_faq 真实 form-sample-verify（can-build + 临时导出逐字节比对）",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_qa_cost_faq"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_qa_cost_faq.json",
+            "digest": "80887c304c4d5772fc7146ac040611062397db24950237266476f338d52567e0",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "2832e62109994a1032a57dc6a94654fa8367a8b71226fe256a37fbd5270ac3ce",
+      "covers": [
+        "form:qa",
+        "sample:sample_qa_cost_faq",
+        "asset:cost_faq"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "adc4ae647fd3c05fad660720eb369194b4c4c66db7a9e94b1f3e78f33092f0f7",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.open.valid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.form_check.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.can_build.verdict",
+            "op": "eq",
+            "value": "can_build"
+          },
+          {
+            "path": "$.export.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.stale.is_current",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "case_longform_export_md",
+      "kind": "form-sample-export",
+      "title": "真实 form-sample-export md 到临时目录：钉输出字节 sha256 + chain.output_sha256",
+      "input": {
+        "op": "form-sample-export",
+        "args": {
+          "id": "sample_longform_cost_brief",
+          "format": "md",
+          "confirm": true,
+          "out_dir": "{{TMP}}/out"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_longform_cost_brief.json",
+            "digest": "2a93700bcfe30a409e3db108009733c2a18144b62c090ba019e6cc8ee7204eeb",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "1b7671745683a1841cc8fff87d5d9385bdb8b832f6813331e515e1987b2af5e3",
+      "covers": [
+        "form:longform",
+        "export:md"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "7d4eee81dbc1a277ed7cd953390b4cfa5747ab9156005353fa2631bad16d82cc",
+        "digest_path": "$.chain.output_sha256",
+        "value": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+        "assertions": [
+          {
+            "path": "$.ok",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.format",
+            "op": "eq",
+            "value": "md"
+          },
+          {
+            "path": "$.expected_matches",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.files[0].bytes",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "$.chain.output_sha256",
+            "op": "contains",
+            "value": "2d8f6821"
+          },
+          {
+            "path": "$.missing_field",
+            "op": "not_exists"
+          }
+        ]
+      }
+    }
+  ],
+  "suite_digest": "7995b9cbbd551116fcdc8b8ad39494189dbf221d8a885038cc117278604ca736"
+}

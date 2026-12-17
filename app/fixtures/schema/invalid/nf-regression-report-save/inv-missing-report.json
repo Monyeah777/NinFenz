@@ -1,0 +1,17 @@
+{
+  "already": false,
+  "at": "2026-12-18T00:00:00+08:00",
+  "by": "fixture",
+  "confirm": true,
+  "failed": 0,
+  "passed": 1,
+  "path": "regression-reports/rr_83299cdc0cfe44c0.json",
+  "reason": "fixture golden capture",
+  "report_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+  "report_id": "rr_83299cdc0cfe44c0",
+  "saved": true,
+  "schema": "nf-regression-report-save/1",
+  "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+  "suite_id": "rs_fixture_minimal",
+  "verdict": "passed"
+}

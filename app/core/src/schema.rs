@@ -230,6 +230,15 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-environment-diff",
     "nf-environment-list",
     "nf-environment-save",
+    "nf-regression-suite",
+    "nf-regression-report",
+    "nf-regression-suite-validate",
+    "nf-regression-suite-save",
+    "nf-regression-suite-list",
+    "nf-regression-report-save",
+    "nf-regression-report-verify",
+    "nf-regression-report-list",
+    "nf-regression-deliverable",
 ];
 
 macro_rules! embed_schemas {
@@ -467,6 +476,15 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-environment-diff" => "../../schema/nf-environment-diff.schema.json",
             "nf-environment-list" => "../../schema/nf-environment-list.schema.json",
             "nf-environment-save" => "../../schema/nf-environment-save.schema.json",
+            "nf-regression-suite" => "../../schema/nf-regression-suite.schema.json",
+            "nf-regression-report" => "../../schema/nf-regression-report.schema.json",
+            "nf-regression-suite-validate" => "../../schema/nf-regression-suite-validate.schema.json",
+            "nf-regression-suite-save" => "../../schema/nf-regression-suite-save.schema.json",
+            "nf-regression-suite-list" => "../../schema/nf-regression-suite-list.schema.json",
+            "nf-regression-report-save" => "../../schema/nf-regression-report-save.schema.json",
+            "nf-regression-report-verify" => "../../schema/nf-regression-report-verify.schema.json",
+            "nf-regression-report-list" => "../../schema/nf-regression-report-list.schema.json",
+            "nf-regression-deliverable" => "../../schema/nf-regression-deliverable.schema.json",
         )
     })
 }
@@ -1357,6 +1375,42 @@ macro_rules! lazy_schema {
         "nf-environment-save" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-environment-save.schema.json")).expect(concat!("schema ", "nf-environment-save", " 非法 JSON"))))
+        },
+        "nf-regression-suite" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-suite.schema.json")).expect(concat!("schema ", "nf-regression-suite", " 非法 JSON"))))
+        },
+        "nf-regression-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-report.schema.json")).expect(concat!("schema ", "nf-regression-report", " 非法 JSON"))))
+        },
+        "nf-regression-suite-validate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-suite-validate.schema.json")).expect(concat!("schema ", "nf-regression-suite-validate", " 非法 JSON"))))
+        },
+        "nf-regression-suite-save" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-suite-save.schema.json")).expect(concat!("schema ", "nf-regression-suite-save", " 非法 JSON"))))
+        },
+        "nf-regression-suite-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-suite-list.schema.json")).expect(concat!("schema ", "nf-regression-suite-list", " 非法 JSON"))))
+        },
+        "nf-regression-report-save" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-report-save.schema.json")).expect(concat!("schema ", "nf-regression-report-save", " 非法 JSON"))))
+        },
+        "nf-regression-report-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-report-verify.schema.json")).expect(concat!("schema ", "nf-regression-report-verify", " 非法 JSON"))))
+        },
+        "nf-regression-report-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-report-list.schema.json")).expect(concat!("schema ", "nf-regression-report-list", " 非法 JSON"))))
+        },
+        "nf-regression-deliverable" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-deliverable.schema.json")).expect(concat!("schema ", "nf-regression-deliverable", " 非法 JSON"))))
         },
             _ => None,
         }

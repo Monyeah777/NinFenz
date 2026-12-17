@@ -1,0 +1,13 @@
+{
+  "case_count": 1,
+  "issues": [],
+  "pack_id": "nf-forms-golden",
+  "pack_version": "1.0.0",
+  "recipe_id": null,
+  "recipe_version": null,
+  "schema": "nf-regression-suite-validate/9",
+  "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+  "suite_id": "rs_fixture_minimal",
+  "valid": true,
+  "version": "1.0.0"
+}

@@ -33,6 +33,7 @@ pub mod computed_number;
 pub mod contract;
 pub mod docx;
 pub mod environment;
+pub mod regression;
 pub mod dry_run;
 pub mod edit;
 pub mod error;

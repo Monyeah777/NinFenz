@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.14"
+VERSION = "cap-reg-2026-12-17.15"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -487,6 +487,18 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "environment-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     "environment-save": {"required": ["root", "fingerprint", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "fingerprint": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "environment-rebuild": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run_index": {"type": "integer", "minimum": 0}, "max_preview_bytes": {"type": "integer", "minimum": 16, "maximum": 4096}, "temp_dir": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "locale": {"type": "string", "minLength": 1}, "timezone": {"type": "string", "minLength": 1}, "align_baseline": {"type": "boolean"}}},
+    # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：字段按 core regression.rs handler 实读；read 8 + write 2。
+    "regression-suite-validate": {"required": ["suite"], "properties": {"suite": {"type": "object"}}},
+    "regression-suite-show": {"required": [], "anyOf": [{"required": ["suite"]}, {"required": ["id"]}, {"required": ["path"]}], "properties": {"root": {"type": "string", "minLength": 1}, "suite": {"type": "object"}, "id": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}}},
+    "regression-suite-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "regression-suite-save": {"required": ["root", "suite", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "suite": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "regression-run": {"required": ["root"], "anyOf": [{"required": ["suite"]}, {"required": ["suite_id"]}, {"required": ["suite_path"]}], "properties": {"root": {"type": "string", "minLength": 1}, "suite": {"type": "object"}, "suite_id": {"type": "string", "minLength": 1}, "suite_path": {"type": "string", "minLength": 1}, "base_dir": {"type": "string", "minLength": 1}, "changed": {"type": "array", "items": {"type": "string", "minLength": 1}}, "case_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}, "timeout_ms": {"type": "integer", "minimum": 1}, "at": {"type": "string", "minLength": 1}}},
+    "regression-report-show": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "regression-report-verify": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "regression-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "regression-report-save": {"required": ["root", "report", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "regression-deliverable": {"required": ["root"], "anyOf": [{"required": ["pack_id"]}, {"required": ["recipe_id"]}, {"required": ["suite_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "pack_id": {"type": "string", "minLength": 1}, "pack_version": {"type": "string", "minLength": 1}, "recipe_id": {"type": "string", "minLength": 1}, "recipe_version": {"type": "string", "minLength": 1}, "suite_id": {"type": "string", "minLength": 1}}},
+
     "run-lock-build": {
         "required": [],
         "properties": {

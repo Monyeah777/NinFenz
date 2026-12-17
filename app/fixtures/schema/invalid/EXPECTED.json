@@ -4213,6 +4213,132 @@
       ],
       "schema": "nf-environment-save",
       "violated": "required path"
+    },
+    "invalid/nf-regression-suite/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite",
+      "violated": "schema const nf-regression-suite/1"
+    },
+    "invalid/nf-regression-suite/inv-bad-digest.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite",
+      "violated": "suite_digest pattern 64hex"
+    },
+    "invalid/nf-regression-report/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report",
+      "violated": "schema const nf-regression-report/1"
+    },
+    "invalid/nf-regression-report/inv-bad-summary.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report",
+      "violated": "summary.verdict enum passed|failed|empty_selection"
+    },
+    "invalid/nf-regression-suite-validate/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-validate",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-suite-validate/inv-missing-valid.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-validate",
+      "violated": "required valid"
+    },
+    "invalid/nf-regression-suite-save/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-save",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-suite-save/inv-missing-path.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-save",
+      "violated": "required path"
+    },
+    "invalid/nf-regression-suite-list/inv-bad-count.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-regression-suite-list/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-list",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-save/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-save",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-save/inv-missing-report.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-save",
+      "violated": "required report"
+    },
+    "invalid/nf-regression-report-verify/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-verify",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-verify",
+      "violated": "required verify_digest"
+    },
+    "invalid/nf-regression-report-list/inv-bad-count.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-regression-report-list/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-list",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-deliverable/inv-bad-deliverable.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-deliverable",
+      "violated": "deliverable type boolean"
+    },
+    "invalid/nf-regression-deliverable/inv-missing-reasons.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-deliverable",
+      "violated": "required reasons"
     }
   }
 }

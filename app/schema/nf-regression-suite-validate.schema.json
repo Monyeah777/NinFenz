@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-suite-validate.schema.json",
+  "title": "NF 样例回归套件校验（nf-regression-suite-validate/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "valid",
+    "issues",
+    "suite_id",
+    "version",
+    "case_count",
+    "suite_digest",
+    "pack_id",
+    "pack_version",
+    "recipe_id",
+    "recipe_version"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-suite-validate/1"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "suite_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "suite_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pack_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pack_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipe_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recipe_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

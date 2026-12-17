@@ -1,0 +1,215 @@
+{
+  "already": false,
+  "at": "2026-12-18T00:00:00+08:00",
+  "by": "fixture",
+  "confirm": true,
+  "failed": 0,
+  "passed": 1,
+  "path": "regression-reports/rr_83299cdc0cfe44c0.json",
+  "reason": "fixture golden capture",
+  "report": {
+    "cases": [
+      {
+        "actual": {
+          "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+          "digest_path": "$",
+          "error": null,
+          "executed": true,
+          "exit": 0,
+          "value_present": true
+        },
+        "assertions": [
+          {
+            "actual": 0,
+            "expected": 0,
+            "kind": "exit",
+            "op": "eq",
+            "path": "$.expected.exit",
+            "state": "pass"
+          },
+          {
+            "actual": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+            "digest_path": "$",
+            "expected": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+            "kind": "digest",
+            "op": "eq",
+            "path": "$.expected.digest",
+            "state": "pass"
+          },
+          {
+            "actual": true,
+            "expected": true,
+            "index": 0,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.passed",
+            "present": true,
+            "state": "pass"
+          },
+          {
+            "actual": true,
+            "expected": true,
+            "index": 1,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.open.valid",
+            "present": true,
+            "state": "pass"
+          },
+          {
+            "actual": true,
+            "expected": true,
+            "index": 2,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.form_check.passed",
+            "present": true,
+            "state": "pass"
+          },
+          {
+            "actual": "can_build",
+            "expected": "can_build",
+            "index": 3,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.can_build.verdict",
+            "present": true,
+            "state": "pass"
+          },
+          {
+            "actual": true,
+            "expected": true,
+            "index": 4,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.export.passed",
+            "present": true,
+            "state": "pass"
+          },
+          {
+            "actual": true,
+            "expected": true,
+            "index": 5,
+            "kind": "assertion",
+            "op": "eq",
+            "path": "$.stale.is_current",
+            "present": true,
+            "state": "pass"
+          }
+        ],
+        "case_id": "case_cards_verify",
+        "diff": null,
+        "expected": {
+          "assertions": [
+            {
+              "op": "eq",
+              "path": "$.passed",
+              "value": true
+            },
+            {
+              "op": "eq",
+              "path": "$.open.valid",
+              "value": true
+            },
+            {
+              "op": "eq",
+              "path": "$.form_check.passed",
+              "value": true
+            },
+            {
+              "op": "eq",
+              "path": "$.can_build.verdict",
+              "value": "can_build"
+            },
+            {
+              "op": "eq",
+              "path": "$.export.passed",
+              "value": true
+            },
+            {
+              "op": "eq",
+              "path": "$.stale.is_current",
+              "value": true
+            }
+          ],
+          "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+          "exit": 0
+        },
+        "first_diff": null,
+        "issues": [],
+        "kind": "form-sample",
+        "selection": {
+          "case_id": "case_cards_verify",
+          "matched": [],
+          "reason": "all",
+          "selected": true
+        },
+        "status": "pass"
+      }
+    ],
+    "created_at": "2026-12-18T00:00:00+08:00",
+    "id": "rr_83299cdc0cfe44c0",
+    "metrics": {
+      "cases": [
+        {
+          "case_id": "case_cards_verify",
+          "elapsed_ms": 13
+        }
+      ],
+      "elapsed_ms": 15
+    },
+    "pack_id": "nf-forms-golden",
+    "pack_version": "1.0.0",
+    "recipe_id": null,
+    "recipe_version": null,
+    "report_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+    "schema": "nf-regression-report/1",
+    "selection": {
+      "affected": [
+        "case_cards_verify"
+      ],
+      "case_ids_filter": [],
+      "cases": [
+        {
+          "case_id": "case_cards_verify",
+          "matched": [],
+          "reason": "all",
+          "selected": true
+        }
+      ],
+      "changed": [],
+      "matched_changed": [],
+      "mode": "all",
+      "policy": "uncovered_cases_rerun",
+      "unaffected": [],
+      "unknown": []
+    },
+    "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+    "suite_id": "rs_fixture_minimal",
+    "suite_source": {
+      "kind": "inline"
+    },
+    "suite_version": "1.0.0",
+    "summary": {
+      "assertions_failed": 0,
+      "assertions_total": 8,
+      "errors": 0,
+      "executed": 1,
+      "failed": 0,
+      "passed": 1,
+      "selected": 1,
+      "skipped": 0,
+      "total": 1,
+      "verdict": "passed"
+    },
+    "timeout_ms": null,
+    "warnings": []
+  },
+  "report_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+  "report_id": "rr_83299cdc0cfe44c0",
+  "saved": true,
+  "schema": "nf-regression-report-save/9",
+  "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+  "suite_id": "rs_fixture_minimal",
+  "verdict": "passed"
+}

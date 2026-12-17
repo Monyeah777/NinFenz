@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-suite-save.schema.json",
+  "title": "NF 样例回归套件保存回执（nf-regression-suite-save/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "saved",
+    "already",
+    "suite_id",
+    "version",
+    "suite_digest",
+    "case_count",
+    "path",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "suite"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-suite-save/1"
+    },
+    "saved": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "suite_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suite_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "case_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "path": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "confirm": {
+      "const": true
+    },
+    "suite": {
+      "type": "object"
+    }
+  }
+}

@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 442,
-  "documented_count": 338,
+  "count": 452,
+  "documented_count": 348,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 289,
-    "fs_write": 153,
+    "none": 297,
+    "fs_write": 155,
     "unknown": 0
   },
   "ops": [
@@ -7550,6 +7550,200 @@
       ]
     },
     {
+      "name": "regression-deliverable",
+      "documented": true,
+      "request_fields": [
+        "pack_id",
+        "pack_version",
+        "recipe_id",
+        "recipe_version",
+        "root",
+        "suite_id"
+      ],
+      "request": "`root`, `pack_id?`+`pack_version?` / `pack_id?`, `recipe_id?`+`recipe_version?`, `suite_id?`",
+      "result": "`nf-regression-deliverable/1`（schema,deliverable,target_type:pack",
+      "exit": "recipe",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-report-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-regression-report-list/1`（root,count,reports[{id,path,valid,issues_count,suite_id,suite_digest,verdict,passed,failed,skipped,total,report_digest,created_at}],invalid[{path,code,message}]）",
+      "exit": "只读；扫 `<root>/regression-reports/*.json`；坏/被改/非法文件名不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-report-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "report",
+        "root"
+      ],
+      "request": "`root`, `report`: object, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-regression-report-save/1`（saved=true,already,report_id,report_digest,suite_id,suite_digest,verdict,passed,failed,path,at,by,reason,confirm=true,report）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-REG-008 (3)，空 reason→NF-REG-009 (3)；保存前复核报告（被改/不自洽→NF-REG-011 零写）；存 `<root>/regression-reports/<rr_id>.json`（canonical 原子写）；同 id 同内容 already=true，同 id 异内容/损坏→NF-REG-010 不覆盖；写盘失败→NF-REG-013",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-report-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?`, `report_path?`, `path?`, `root?`+`id?`",
+      "result": "同 `nf-regression-report/1`（复核后返回）",
+      "exit": "只读；复算 report_digest/id/summary 自洽；被改/不自洽→NF-REG-011，不存在→NF-REG-012",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-report-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?` / `report_path?` / `path?` / `root`+`id?`, `root?`",
+      "result": "`nf-regression-report-verify/1`（schema,ok,valid,report_id,report_digest,recomputed_digest,computed_id,current,stale,suite_found,suite_digest_matches,issues[],verify_digest）",
+      "exit": "只读；复核 schema/report_digest/id/summary；给 root 时核对当前 suite 是否仍在且 digest 相同→current/stale（旧报告不冒充当前）；verify_digest=sha256(canonical(去掉 verify_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-run",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "base_dir",
+        "case_ids",
+        "changed",
+        "root",
+        "suite",
+        "suite_id",
+        "suite_path",
+        "timeout_ms"
+      ],
+      "request": "`root`, `suite?` / `suite_id?` / `suite_path?`, `base_dir?`, `changed?`: [str], `case_ids?`: [str], `timeout_ms?`: int, `at?`",
+      "result": "`nf-regression-report/1`（schema,id(rr_+16hex),suite_id,suite_version,suite_digest,suite_source{kind},pack_id,pack_version,recipe_id,recipe_version,created_at,timeout_ms,selection{mode,changed,policy,affected,unaffected,unknown,matched_changed,case_ids_filter,cases[]},cases[{case_id,kind,status,skip_reason?,selection,expected,actual{exit,digest,digest_path,value_present,error,executed},assertions[{kind,path,op,expected,actual,state,index?,digest_path?,present?}],issues[],diff,first_diff}],summary{total,selected,executed,passed,failed,skipped,errors,assertions_total,assertions_failed,verdict},warnings[],metrics{elapsed_ms,cases[]},report_digest）",
+      "exit": "只读执行（不写 root；只在系统临时目录导出并清理）：逐 case 真实调既有 op 白名单（form-sample-verify/export、rebuild-verify、order-can-build、impact-analyze 等）；输入文件按 base_dir（缺省 suite 文件目录 / root）解析且必须留在 base_dir 内，缺失/不可读/逃逸/digest 不符→status=fail + issues path；退出码/摘要/断言/超时任一失败→status=fail 且 `diff`=首个失败 check（kind/path/expected/actual/first_diff/message），断言列表含全部 state；`--changed` 只选 covers 或 input.files[].path 匹配的 case（token 去 kind 前缀/路径后缀匹配），未选显式 `status=skipped` + skip_reason；无 covers 且无文件依赖→`reason=no_covers_rerun` 进 `selection.unknown` + warning `uncovered_case_rerun` 并 fail-safe 重跑；无匹配 warning `no_affected_cases`；`timeout_ms` 事后墙钟判定→`case_timeout` fail；`report_digest=sha256(canonical(去掉 report_digest/id/created_at/metrics))`；`id=rr_+digest[:16]`；verdict=failed 时 CLI exit 1（NF-REG-015，result 仍为完整报告）；verdict=empty_selection 时 exit 0 明示未选",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-suite-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-regression-suite-list/1`（root,count,suites[{id,path,valid,issues_count,case_count,version,pack_id,pack_version,recipe_id,recipe_version,suite_digest,computed_suite_digest}],invalid[{path,code,message}]）",
+      "exit": "只读；扫 `<root>/regression-suites/*.json`；坏/被改/非法文件名不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-suite-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "suite"
+      ],
+      "request": "`root`, `suite`: object, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-regression-suite-save/1`（saved=true,already,suite_id,version,suite_digest,case_count,path,at,by,reason,confirm=true,suite）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-REG-005 (3)，空 reason→NF-REG-006 (3)；保存前校验（suite 非法→NF-REG-003、0 case→NF-REG-004 零写）；存 `<root>/regression-suites/<suite_id>.json`（canonical 原子写）；同 id 同内容 already=true，同 id 异内容/损坏→NF-REG-007 不覆盖；写盘失败→NF-REG-013",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-suite-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "root",
+        "suite"
+      ],
+      "request": "`suite?`, `root?`, `id?`, `path?`",
+      "result": "同 `nf-regression-suite/1`（复算校验通过后返回）",
+      "exit": "只读；suite 对象 / root+id（`<root>/regression-suites/<id>.json`）/ path；不存在→NF-REG-002，校验不过→NF-REG-003",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "regression-suite-validate",
+      "documented": true,
+      "request_fields": [
+        "suite"
+      ],
+      "request": "`suite`: object",
+      "result": "`nf-regression-suite-validate/1`（valid,issues[{code,path,message,fix,expected?,actual?}],suite_id,version,case_count,suite_digest,pack_id,pack_version,recipe_id,recipe_version）",
+      "exit": "只读；校验 nf-regression-suite/1：schema、pack/recipe 绑定完整、input_digest=sha256(canonical(input))、input.files[].digest 64hex、expected 非空（digest 或 assertions）、expected.value 与 digest 一致、断言 path/op 白名单、covers 去重、suite_digest 复算；valid=false exit 0 供作者修",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "report-a11y",
       "documented": true,
       "request_fields": [
@@ -8564,7 +8758,7 @@
       ]
     }
   ],
-  "registry_digest": "7f312c33a13eea2877ba8586790da118e3993c98c223f486571ecf818fc5ac39",
-  "registry_version": "cap-reg-2026-12-17.14",
-  "digest": "522988cb94b3d18942cd1a828eed939f5f233c5d6669695abce4fd959d459406"
+  "registry_digest": "847294ef5c74e138917ba6a77a7c6688f7beee731fa949d2028234d05305f158",
+  "registry_version": "cap-reg-2026-12-17.15",
+  "digest": "bba02e0186452e3d0eebb4a46836233dca4dbf145cd0651030be93f703544272"
 }

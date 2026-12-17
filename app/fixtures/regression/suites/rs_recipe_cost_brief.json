@@ -1,0 +1,94 @@
+{
+  "schema": "nf-regression-suite/1",
+  "id": "rs_recipe_cost_brief",
+  "version": "1.0.0",
+  "title": "做法 rcp-cost-brief 样例回归（含一个无 covers 的显式 unknown case）",
+  "recipe_id": "rcp-cost-brief",
+  "recipe_version": "1.0.0",
+  "cases": [
+    {
+      "id": "case_recipe_cards_verify",
+      "kind": "form-sample",
+      "title": "sample_cards_cost_cards 真实 form-sample-verify（can-build + 临时导出逐字节比对）",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_cards_cost_cards"
+        },
+        "files": [
+          {
+            "slot": "sample",
+            "path": "inputs/sample_cards_cost_cards.json",
+            "digest": "b69db1f596f35d6c5306fe1b2aa9cc7e91ca161936c823bf82c8458e1fdfa35c",
+            "kind": "sample"
+          }
+        ]
+      },
+      "input_digest": "69c94327f669aa9a66de5e31317504c17d0252bd14ebc42b1424d5552d045c44",
+      "covers": [
+        "recipe:rcp-cost-brief",
+        "form:cards"
+      ],
+      "expected": {
+        "exit": 0,
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.open.valid",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.form_check.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.can_build.verdict",
+            "op": "eq",
+            "value": "can_build"
+          },
+          {
+            "path": "$.export.passed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "$.stale.is_current",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "case_recipe_uncovered",
+      "kind": "form-sample",
+      "title": "无 covers 且无输入文件依赖：--changed 下显式 unknown 并 fail-safe 重跑",
+      "input": {
+        "op": "form-sample-verify",
+        "args": {
+          "id": "sample_qa_cost_faq"
+        }
+      },
+      "input_digest": "6beffa72c00bd260d2cc372994f1acdd344d519443ee25f0843b17ff5d9587b9",
+      "expected": {
+        "exit": 0,
+        "digest": "adc4ae647fd3c05fad660720eb369194b4c4c66db7a9e94b1f3e78f33092f0f7",
+        "assertions": [
+          {
+            "path": "$.passed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    }
+  ],
+  "suite_digest": "fc2b9193ae2d5da6e8738e8a330f1817c775ad95e2f47f7e43fc2b575945a7b7"
+}

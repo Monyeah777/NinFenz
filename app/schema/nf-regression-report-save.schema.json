@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-regression-report-save.schema.json",
+  "title": "NF 样例回归报告保存回执（nf-regression-report-save/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "saved",
+    "already",
+    "report_id",
+    "report_digest",
+    "suite_id",
+    "suite_digest",
+    "verdict",
+    "passed",
+    "failed",
+    "path",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "report"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-regression-report-save/1"
+    },
+    "saved": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "suite_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "suite_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verdict": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "passed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "failed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "path": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "confirm": {
+      "const": true
+    },
+    "report": {
+      "type": "object"
+    }
+  }
+}

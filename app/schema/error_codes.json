@@ -6028,6 +6028,118 @@
       "exit": 1,
       "message": "run-lock 已带不同 environment：拒绝静默替换（同环境摘要可重封同 digest）",
       "fix": "用同一环境指纹重新 run-lock-build；旧锁不静默换环境指纹"
+    },
+    {
+      "code": "NF-REG-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "回归请求不合法（缺 root/suite/target、字段类型或值非法、base_dir 不可用）",
+      "fix": "按 nf regression --help 给合法字段；suite 用 nf regression suite validate 检查"
+    },
+    {
+      "code": "NF-REG-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "回归 suite 不存在/不可读/JSON 非法",
+      "fix": "核对 suite_id/path 与 <root>/regression-suites/；用 nf regression suite list 查看"
+    },
+    {
+      "code": "NF-REG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归 suite 校验失败（schema/摘要/绑定/引用/期望不自洽）或自检失败",
+      "fix": "用 nf regression suite validate <suite.json> 看全部 issues（path/fix）；重算 suite_digest/input_digest"
+    },
+    {
+      "code": "NF-REG-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归 suite 无 case（0 case 不可执行、不算可交付）",
+      "fix": "至少加入 1 个带输入 digest 与 expected digest/断言的 case"
+    },
+    {
+      "code": "NF-REG-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存回归 suite 被拒绝：缺显式 confirm=true",
+      "fix": "带 --confirm（MCP 还须 params._meta.consent=true + edit grant）"
+    },
+    {
+      "code": "NF-REG-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存回归 suite 被拒绝：--reason 为空",
+      "fix": "填写非空 --reason"
+    },
+    {
+      "code": "NF-REG-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归 suite 同 id 冲突/损坏：旧 suite 不可变，不覆盖",
+      "fix": "换 suite id 或提升 version 后另存；不要覆盖旧 suite"
+    },
+    {
+      "code": "NF-REG-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存回归报告被拒绝：缺显式 confirm=true",
+      "fix": "带 --confirm（MCP 还须 params._meta.consent=true + edit grant）"
+    },
+    {
+      "code": "NF-REG-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存回归报告被拒绝：--reason 为空",
+      "fix": "填写非空 --reason"
+    },
+    {
+      "code": "NF-REG-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归报告同 id 冲突/损坏：旧报告不可变，不覆盖",
+      "fix": "不要覆盖旧报告；重跑得到新摘要报告即可并存"
+    },
+    {
+      "code": "NF-REG-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归报告校验失败/摘要不自洽（被改或手改）",
+      "fix": "不得手改报告；用 regression-report-verify 复核，或重跑 regression run 取得真实报告"
+    },
+    {
+      "code": "NF-REG-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "回归报告不存在/不可读/JSON 非法",
+      "fix": "核对 report id / report_path；用 nf regression report list 查看"
+    },
+    {
+      "code": "NF-REG-013",
+      "severity": "error",
+      "exit": 2,
+      "message": "回归 suite/报告写盘失败（目录/临时文件/落盘）",
+      "fix": "检查 <root> 可写性与磁盘空间后重试"
+    },
+    {
+      "code": "NF-REG-014",
+      "severity": "error",
+      "exit": 2,
+      "message": "交付门目标无法解析/未安装且未给版本",
+      "fix": "先安装该包 / 保存 recipe，或显式给 --pack-version / --recipe-version"
+    },
+    {
+      "code": "NF-REG-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归有失败样例（verdict=failed）：CI/交付门应阻断",
+      "fix": "看 result.report 的 cases[].diff/issues/first_diff 定位样例与 path expected/actual 后修复；不得跳过或假通过"
+    },
+    {
+      "code": "NF-REG-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "回归运行没有选中任何样例（--changed 未匹配或 case_ids 过滤后为空）",
+      "fix": "检查 --changed 是否与 case.covers/输入文件路径一致；或省略 --changed 运行全部"
     }
   ]
 }
