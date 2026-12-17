@@ -14,6 +14,7 @@ pub mod delivery_form;
 pub mod projection_graph;
 pub mod card_deck;
 pub mod qa_set;
+pub mod consistency;
 pub mod point_unit;
 pub mod quantity;
 pub mod dataset;

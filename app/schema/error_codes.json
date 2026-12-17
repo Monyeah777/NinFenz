@@ -4628,6 +4628,29 @@
       "exit": 3,
       "message": "qa-confirm 被拒：无来源/坏来源/来源 outdated/已删除，或 set 状态与 history/来源不一致",
       "fix": "确保 source_refs 非空且来源有效（当前版本）；先 qa-reproject 再重新审阅；无来源 A 只能 candidate"
-    }
+    },
+    {"code": "NF-CONS-001", "severity": "error", "exit": 3, "message": "consistency 请求字段缺失/类型非法（root/policy/policy_id/report/id 等）", "fix": "按 path 补字段：root 非空 string；policy 传对象；check 需 policy_id"},
+    {"code": "NF-CONS-002", "severity": "error", "exit": 3, "message": "consistency policy 校验不过（schema/语义；issues 带 path/fix）", "fix": "按 issues[].path/fix 修 policy；用 nf consistency policy validate 复验；不合法不参与 check"},
+    {"code": "NF-CONS-003", "severity": "error", "exit": 3, "message": "consistency policy 不存在", "fix": "用 nf consistency policy list 查看已保存 policy；先 nf consistency policy save <file> --root D --confirm"},
+    {"code": "NF-CONS-004", "severity": "error", "exit": 3, "message": "source graph 不存在/不可读/非法（V6-30 projections/<proj_id>.json）", "fix": "确认 policy.source_graph.id 指向真实来源图；用 nf projection show <proj_id> --root D 复核"},
+    {"code": "NF-CONS-005", "severity": "error", "exit": 3, "message": "参与复核的 artifact（graph/deck/qa set）digest 或 schema 校验失败（内容被改/损坏）", "fix": "恢复该 artifact 的已保存版本或用 V6-30/31/32 既有 reproject/reset 重新生成；不要手改已落盘 JSON"},
+    {"code": "NF-CONS-006", "severity": "error", "exit": 3, "message": "artifact 绑定非法（id 形态/类型不对，或 deck/qa set 的 source_graph.id 与 policy 的来源图不一致）", "fix": "检查 policy.artifacts / check 的 artifacts 映射；cards 用 deck_*，qa 用 qaset_*，且须由同一来源图投影"},
+    {"code": "NF-CONS-007", "severity": "error", "exit": 3, "message": "consistency report 非法（schema 不通过/report_digest 不可复算/id 或 summary 与 items 不一致）", "fix": "用 nf consistency check 重新生成报告；不要手改报告正文；verify 复核"},
+    {"code": "NF-CONS-008", "severity": "error", "exit": 3, "message": "consistency report 不存在", "fix": "用 nf consistency list 查看已保存报告 id（cr_<16hex>）"},
+    {"code": "NF-CONS-009", "severity": "error", "exit": 3, "message": "写操作需显式确认（policy save / report save）；无确认零副作用", "fix": "CLI 加 --confirm；MCP 需 params._meta.consent=true + 含 edit 的 capability grant"},
+    {"code": "NF-CONS-010", "severity": "error", "exit": 3, "message": "policy 保存冲突：同 id 已有不同内容（不静默覆盖）", "fix": "提高 version 或显式 --replace --confirm 重新保存；旧 report 仍保留可按 report_digest 追"},
+    {"code": "NF-CONS-011", "severity": "error", "exit": 3, "message": "report 保存冲突：同 id 已存在不同字节（报告不可变，不覆盖旧报告）", "fix": "重新 nf consistency check 生成新 report；旧报告保持在 consistency-reports/<id>.json"},
+    {"code": "NF-CONS-012", "severity": "error", "exit": 3, "message": "policy/report id 非法（防止路径穿越；只允许约定字符集）", "fix": "policy id 用 [a-z][a-z0-9_]{0,63}；report id 用 cr_<16hex>"},
+    {"code": "NF-CONS-020", "severity": "error", "exit": 3, "message": "policy schema 校验失败（units/kind/forms/field/policy_digest 等字段不合 schema）", "fix": "按 issues[].path/fix 修 policy；nf consistency policy validate 复验"},
+    {"code": "NF-CONS-021", "severity": "error", "exit": 3, "message": "policy 语义校验失败（空 units/重复 unit id/重复 form/未知 kind/form/field/match/normalize/source_id 不在来源图/field 与 source kind 不匹配）", "fix": "按 issues[].path/fix 修 policy；source_id 用来源图 sources[].id；point_unit 用 title/statement，computed_number/quantity 用 display"},
+    {"code": "NF-CONS-022", "severity": "error", "exit": 3, "message": "policy_digest 不可复算（文件被改或摘要未重算）", "fix": "policy_digest=sha256(canonical(policy 去掉 policy_digest/created_at/updated_at/by))；重算后保存"},
+    {"code": "NF-CONS-030", "severity": "error", "exit": 3, "message": "canonical expected 不可解析：unit.source_id 的当前源缺失/无效/坏 digest/字段为空", "fix": "修源或恢复来源后重跑 check；坏来源不判 passed；不伪造 expected"},
+    {"code": "NF-CONS-031", "severity": "error", "exit": 3, "message": "kind=number 但 canonical expected 文本没有数值 token（无法得到 expected 数字）", "fix": "确认来源字段含可比较数字（如 32%），或把 unit 改声明为 conclusion/name 并改用精确/包含比较"},
+    {"code": "NF-CONS-032", "severity": "error", "exit": 3, "message": "所需形态的 artifact 缺失（无 cards deck / qa set / 选择歧义）", "fix": "先由 V6-31 card-project / V6-32 qa-generate 从同一来源图生成，再 check；或在 policy.artifacts 指定 artifact id；缺失不判 passed"},
+    {"code": "NF-CONS-033", "severity": "error", "exit": 3, "message": "某形态缺该 source 的 occurrence（例如 deck 被 max_cards 截断无对应卡、QA 无该源条目/被删除）", "fix": "由既有 card-project/card-reproject、qa-generate/qa-reproject 补出该源形态（需 --confirm）；missing 不判 passed"},
+    {"code": "NF-CONS-034", "severity": "error", "exit": 3, "message": "同一来源图存在多个候选 artifact，无法自动选择形态输入（歧义）", "fix": "在 policy.artifacts.<form>.id 或 check 请求 artifacts.<form> 显式指定 deck/qaset id"},
+    {"code": "NF-CONS-035", "severity": "warn", "exit": 0, "message": "policy 声明的 source_graph.digest 或 artifact 钉住 digest 与当前不同（按当前输入复核，报告 inputs 记当前 digest）", "fix": "如需固定到新版本，用 policy save --replace --confirm 更新声明；旧 report 可按 inputs digest 追"},
+    {"code": "NF-CONS-036", "severity": "warn", "exit": 0, "message": "旧 report 相对当前 policy/inputs 已过期（verify 的 current=false；报告自身摘要仍有效）", "fix": "重新 nf consistency check 生成当前报告；不要用旧报告冒充当前；重投影修复后重检"},
+    {"code": "NF-CONS-037", "severity": "error", "exit": 3, "message": "观察文本里没有数值 token（kind=number 无法判定该形态 found）", "fix": "检查该形态文本是否被改没了数字，或把该 unit 改为 conclusion/name 比较；unknown 不判 passed"}
   ]
 }

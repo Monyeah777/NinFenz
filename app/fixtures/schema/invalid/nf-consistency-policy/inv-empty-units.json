@@ -1,0 +1,24 @@
+{
+  "artifacts": {
+    "cards": {
+      "id": "deck_0123456789abcdef"
+    },
+    "longform": {
+      "id": "proj_a1b2c3d4e5f60718"
+    },
+    "qa": {
+      "id": "qaset_0123456789abcdef"
+    }
+  },
+  "description": "数字/名称/结论三个共享单元，canonical 由来源图 source 当前值决定；本文件不含 expected 副本。",
+  "id": "shared_core",
+  "policy_digest": "7537346acdc225b2b9a054b53bfb2c31fb2dafda4fe50977c11b926dbebdb118",
+  "schema": "nf-consistency-policy/1",
+  "source_graph": {
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "id": "proj_a1b2c3d4e5f60718"
+  },
+  "title": "成本结论共享单元",
+  "units": [],
+  "version": "1.0.0"
+}

@@ -931,6 +931,83 @@
       "schema": "nf-conflict",
       "violated": "local_digest required"
     },
+    "invalid/nf-consistency-policy/inv-bad-match.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "units[].match enum number|contains|exact"
+    },
+    "invalid/nf-consistency-policy/inv-bad-policy-digest.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "policy_digest pattern 64hex"
+    },
+    "invalid/nf-consistency-policy/inv-empty-units.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "units 非空（minItems:1）"
+    },
+    "invalid/nf-consistency-policy/inv-missing-source-graph.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "required source_graph（id+digest）"
+    },
+    "invalid/nf-consistency-policy/inv-unknown-form.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "units[].forms[] enum longform|cards|qa"
+    },
+    "invalid/nf-consistency-policy/inv-unknown-kind.json": {
+      "codes": [
+        "NF-CONS-020"
+      ],
+      "schema": "nf-consistency-policy",
+      "violated": "units[].kind enum number|name|conclusion"
+    },
+    "invalid/nf-consistency-report/inv-bad-report-digest.json": {
+      "codes": [
+        "NF-CONS-007"
+      ],
+      "schema": "nf-consistency-report",
+      "violated": "report_digest pattern 64hex"
+    },
+    "invalid/nf-consistency-report/inv-bad-state.json": {
+      "codes": [
+        "NF-CONS-007"
+      ],
+      "schema": "nf-consistency-report",
+      "violated": "units[].state enum consistent|mismatch|missing|unknown"
+    },
+    "invalid/nf-consistency-report/inv-mismatch-missing-found.json": {
+      "codes": [
+        "NF-CONS-007"
+      ],
+      "schema": "nf-consistency-report",
+      "violated": "mismatches[] required unit_id/kind/form/path/expected/found 等"
+    },
+    "invalid/nf-consistency-report/inv-missing-summary.json": {
+      "codes": [
+        "NF-CONS-007"
+      ],
+      "schema": "nf-consistency-report",
+      "violated": "required summary（units/consistent/mismatch/missing/unknown/.../passed）"
+    },
+    "invalid/nf-consistency-report/inv-summary-passed-type.json": {
+      "codes": [
+        "NF-CONS-007"
+      ],
+      "schema": "nf-consistency-report",
+      "violated": "summary.passed boolean"
+    },
     "invalid/nf-contract-ir/inv-type.json": {
       "codes": [
         "NF-CON-001"

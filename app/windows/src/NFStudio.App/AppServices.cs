@@ -39,6 +39,7 @@ public static class AppServices
     public static ProjectionService? Projections { get; private set; }
     public static CardService? Cards { get; private set; }
     public static QaService? Qa { get; private set; }
+    public static ConsistencyService? Consistency { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
     public static LengthService? Length { get; private set; }
@@ -137,6 +138,7 @@ public static class AppServices
         var projections = new ProjectionService(client, home);
         var cards = new CardService(client, home);
         var qa = new QaService(client, home);
+        var consistency = new ConsistencyService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
             var length = new LengthService(client, home);
@@ -162,6 +164,7 @@ public static class AppServices
         Projections = projections;
         Cards = cards;
         Qa = qa;
+        Consistency = consistency;
             Stale = stale;
             Points = points;
             Length = length;

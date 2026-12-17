@@ -39,6 +39,7 @@ from .commands import (
     projection_cmd,
     card_cmd,
     qa_cmd,
+    consistency_cmd,
     number_cmd,
     quantity_cmd,
     stale_cmd,
@@ -1781,6 +1782,56 @@ def build_parser() -> argparse.ArgumentParser:
     num = sub.add_parser("number", help="V6-23 可复算数字：validate/eval/show/list/trace/save/render（nf-computed-number/1，受限公式 AST，不执行脚本）")
     _add_json_flag(num)
     num.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root）")
+    # ---------------------------------------------------------------- consistency (V6-33)
+    cd = sub.add_parser("consistency", help="V6-33 形态间一致性检查：policy list/show/validate/save · check · list/show/verify（nf-consistency-policy/1 · nf-consistency-report/1）")
+    _add_json_flag(cd)
+    cd.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（consistency-policies/consistency-reports 与 V6-30/31/32 产物在此 root 下）")
+    cdsub = cd.add_subparsers(dest="consistency_cmd", required=True, parser_class=NfParser)
+
+    pol = cdsub.add_parser("policy", help="一致性策略：list/show/validate/save（显式声明共享单元；canonical 不落第二份）")
+    _add_json_flag(pol)
+    pol.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    polsub = pol.add_subparsers(dest="consistency_policy_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(polsub, "list", "只读：列出 root/consistency-policies/*.json（valid/units_count/policy_digest/source_graph）", consistency_cmd.cmd_policy_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(polsub, "show", "只读：看一条 nf-consistency-policy/1（units/forms/field/match/normalize/source_graph/policy_digest + issues）", consistency_cmd.cmd_policy_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="policy_id")
+
+    p = leaf(polsub, "validate", "只读：校验 nf-consistency-policy/1 草稿（schema + 非空/唯一 id/kind/form/field/source 存在/field 与 source kind 匹配 + policy_digest 复算）→ issues path/fix", consistency_cmd.cmd_policy_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="policy.json", help="nf-consistency-policy/1；- 表示 stdin")
+
+    p = leaf(polsub, "save", "写 op（--confirm）：保存 nf-consistency-policy/1 到 root/consistency-policies/<id>.json（校验不过拒写；同 digest 幂等；同 id 异内容需 --replace --confirm，不静默覆盖）", consistency_cmd.cmd_policy_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="policy.json", help="nf-consistency-policy/1（- 表示 stdin）")
+    p.add_argument("--replace", action="store_true", help="显式覆盖同 id 但内容不同的旧 policy（旧 report 仍保留）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落盘（缺省 NF-CONS-009）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+
+    p = leaf(cdsub, "check", "只读：按 policy 从 V6-30 graph(longform)、V6-31 deck(cards)、V6-32 qa set(qa) 收集观察并与当前 source canonical 比较 → nf-consistency-report/1；不改任何内容；--save 需再给 --confirm（另存报告，不覆盖旧报告）", consistency_cmd.cmd_check)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--deck", default=None, metavar="deck_id", help="可选：显式指定 cards 形态的 deck（缺省用 policy.artifacts.cards 或自动发现唯一 deck）")
+    p.add_argument("--qa-set", dest="qa_set", default=None, metavar="qaset_id", help="可选：显式指定 qa 形态的 qa set（缺省用 policy.artifacts.qa 或自动发现唯一 set）")
+    p.add_argument("--save", action="store_true", help="除只读 check 外，另把报告存入 root/consistency-reports/<id>.json（需 --confirm；输出 {report, save}）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-CONS-009，零写入）")
+    p.add_argument("--at"); p.add_argument("--by", default="local")
+    p.add_argument("policy_id", metavar="policy_id", help="已保存的 nf-consistency-policy/1 id")
+
+    p = leaf(cdsub, "list", "只读：列出 root/consistency-reports/*.json（valid/passed/mismatch/missing/unknown/policy/report_digest/created_at）", consistency_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(cdsub, "show", "只读：看一份已保存的 nf-consistency-report/1（逐 unit/形态/路径 found/expected、mismatches、repairs、issues、valid、current/stale）", consistency_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("id", metavar="report_id", help="cr_<16hex>")
+
+    p = leaf(cdsub, "verify", "只读：复算 report_digest/id/summary/mismatches 一致性；带 --root 时再对当前 policy/inputs 复核 current/stale（旧报告仍可验完整性但不冒充当前）", consistency_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", default=None, metavar="report.json", help="校验一份未保存的 report JSON（- 表示 stdin）")
+    p.add_argument("id", metavar="report_id", nargs="?", default=None)
+
     nsub = num.add_subparsers(dest="number_cmd", required=True, parser_class=NfParser)
 
     p = leaf(nsub, "validate", "校验公式/节点（只读）：schema + op 白名单 + 列/类型/where/期间；给 --root+--slot 可求值预览", number_cmd.cmd_validate)

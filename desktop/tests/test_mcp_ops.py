@@ -1487,3 +1487,159 @@ class TestQaSetMcp(unittest.TestCase):
                 self.assertIn('result', cf2, cf2)
                 self.assertEqual(cf2['result']['structuredContent']['item']['status'], 'confirmed')
                 self.assertNotEqual(old_set_digest, cf2['result']['structuredContent']['set_digest'])
+
+
+class TestConsistencyMcp(unittest.TestCase):
+    """V6-33 形态间一致性检查：consistency-* 经 MCP 与 core/CLI 同 report_digest/mismatches/repairs；
+    读免 consent；写（policy-save/report-save）需 grant edit + consent + confirm；改卡 32%→22% 检出 cards mismatch 并定位，
+    修复走既有 card-reset 后重检 passed；旧报告仍可读可 verify（current=false/stale=true）。"""
+
+    def test_consistency_mcp_same_digest_consent_gate_mismatch_repair_and_report_history(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        with tempfile.TemporaryDirectory(prefix='v633-mcp-') as td:
+            tdp = Path(td)
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'; root.mkdir()
+            (root / 'src.md').write_text('证据摘录。\n', encoding='utf-8')
+            digest = hashlib.sha256((root / 'src.md').read_bytes()).hexdigest()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test', 'actor': {'kind': 'human', 'id': 'tester'}, 'granted': ['edit'], 'denied': []}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                pts = []
+                for title, st in (('成本下降', '采用批处理后，单件处理成本下降 32%。'), ('质量提升', '返工率从 8% 降到 2%。')):
+                    r = _call(rt, 'point-create', {'root': str(root), 'title': title, 'statement': st, 'source': {'input_refs': [{'kind': 'file', 'id': 'src.md', 'digest': digest, 'locator': 'src.md'}]}, 'confirm': True, 'at': '2026-12-18T10:00:00+08:00', 'by': 'tester'}, meta={'consent': True})
+                    self.assertIn('result', r, r)
+                    pts.append(r['result']['structuredContent']['point']['id'])
+                draft = {'title': 'MCP 一致性', 'delivery_form_ids': ['longform'],
+                         'sources': [{'id': 'src_0', 'kind': 'point_unit', 'ref': pts[0]}, {'id': 'src_1', 'kind': 'point_unit', 'ref': pts[1]}],
+                         'placements': [{'id': 'pl_0', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[0]', 'source_id': 'src_0'},
+                                        {'id': 'pl_1', 'form': 'longform', 'unit_id': 'body', 'path': 'body.paragraph[1]', 'source_id': 'src_1'}]}
+                made_g = _call(rt, 'projection-create', {'root': str(root), 'graph': draft, 'confirm': True, 'at': '2026-12-18T10:01:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', made_g, made_g)
+                g = made_g['result']['structuredContent']
+                gid = g['graph_id']; gdig = g['graph']['projection_digest']
+                made_d = _call(rt, 'card-project', {'root': str(root), 'graph_id': gid, 'confirm': True, 'at': '2026-12-18T10:02:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', made_d, made_d)
+                deck = made_d['result']['structuredContent']['deck']
+                did = deck['id']
+                made_q = _call(rt, 'qa-generate', {'root': str(root), 'graph_id': gid, 'confirm': True, 'at': '2026-12-18T10:03:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', made_q, made_q)
+                qset = made_q['result']['structuredContent']['set']
+                qid = qset['id']
+                policy = {'schema': 'nf-consistency-policy/1', 'id': 'shared_core', 'title': 'MCP 一致性策略', 'version': '1.0.0',
+                          'source_graph': {'id': gid, 'digest': gdig},
+                          'artifacts': {'longform': {'id': gid}, 'cards': {'id': did}, 'qa': {'id': qid}},
+                          'units': [
+                              {'id': 'u_cost_number', 'kind': 'number', 'source_id': 'src_0', 'forms': ['longform', 'cards', 'qa'], 'field': 'statement'},
+                              {'id': 'u_cost_name', 'kind': 'name', 'source_id': 'src_0', 'forms': ['longform', 'cards', 'qa'], 'field': 'title'},
+                              {'id': 'u_cost_conclusion', 'kind': 'conclusion', 'source_id': 'src_0', 'forms': ['longform', 'cards', 'qa'], 'field': 'statement'},
+                          ]}
+                policy['policy_digest'] = hashlib.sha256(json.dumps(policy, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+                # 写 op：无 consent 拒绝；有 consent 无 grant 拒绝；都有 + confirm 成功
+                p_args = {'root': str(root), 'policy': policy, 'confirm': True, 'at': '2026-12-18T10:04:00+08:00', 'by': 'tester'}
+                denied = _call(rt, 'consistency-policy-save', p_args)
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'consistency-policy-save', p_args, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                made_p = _call(rt, 'consistency-policy-save', p_args, meta={'consent': True})
+                self.assertIn('result', made_p, made_p)
+                self.assertEqual(made_p['result']['structuredContent']['policy_id'], 'shared_core')
+                self.assertFalse(made_p['result']['structuredContent']['already'])
+                # 只读 op 免 consent；MCP == CLI 同 report_digest/mismatches
+                listed = _call(rt, 'consistency-policy-list', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual(listed['policies'][0]['id'], 'shared_core')
+                mcp_rep = _call(rt, 'consistency-check', {'root': str(root), 'policy_id': 'shared_core'})['result']['structuredContent']
+                cli_env = run_cli('consistency', 'check', 'shared_core', '--root', str(root), '--json').envelope()
+                self.assertTrue(cli_env['ok'], cli_env)
+                self.assertEqual(mcp_rep['report_digest'], cli_env['result']['report_digest'])
+                self.assertEqual(mcp_rep['mismatches'], cli_env['result']['mismatches'])
+                self.assertTrue(mcp_rep['summary']['passed'])
+                self.assertEqual([u['state'] for u in mcp_rep['units']], ['consistent', 'consistent', 'consistent'])
+                # save report via MCP：无 consent 拒绝；无 confirm → NF-CONS-009 零写入
+                r_args = {'root': str(root), 'report': mcp_rep, 'confirm': True, 'at': '2026-12-18T10:05:00+08:00', 'by': 'tester'}
+                denied_r = _call(rt, 'consistency-report-save', r_args)
+                self.assertEqual(denied_r['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied_r['error']['message'])
+                self.assertFalse((root / 'consistency-reports').exists())
+                noc = _call(rt, 'consistency-report-save', {'root': str(root), 'report': mcp_rep, 'confirm': False}, meta={'consent': True})
+                self.assertIn('NF-CONS-009', json.dumps(noc['error'], ensure_ascii=False))
+                self.assertFalse((root / 'consistency-reports').exists())
+                saved_ok = _call(rt, 'consistency-report-save', r_args, meta={'consent': True})
+                self.assertIn('result', saved_ok, saved_ok)
+                rid1 = saved_ok['result']['structuredContent']['report_id']
+                self.assertEqual(rid1, mcp_rep['id'])
+                self.assertTrue((root / 'consistency-reports' / (rid1 + '.json')).is_file())
+                # 故意改卡片数字 32%→22% → check 检出 cards mismatch 并定位 form/path/expected/found
+                card0 = next(c for c in deck['cards'] if c.get('role') == 'point' and c['source_refs'][0]['source_id'] == 'src_0')
+                tw = _call(rt, 'card-tweak', {'root': str(root), 'id': did, 'card_id': card0['id'], 'tweak': {'body': '采用批处理后，单件处理成本下降 22%。'}, 'confirm': True, 'at': '2026-12-18T10:06:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', tw, tw)
+                bad = _call(rt, 'consistency-check', {'root': str(root), 'policy_id': 'shared_core'})['result']['structuredContent']
+                self.assertFalse(bad['summary']['passed'])
+                num_m = [m for m in bad['mismatches'] if m['unit_id'] == 'u_cost_number']
+                self.assertEqual(len(num_m), 1, bad['mismatches'])
+                m0 = num_m[0]
+                self.assertEqual(m0['form'], 'cards')
+                self.assertEqual(m0['path'], 'cards[1].body')
+                self.assertEqual(m0['expected'], '32%')
+                self.assertEqual(m0['found'], '22%')
+                self.assertEqual(m0['repair']['action'], 'card-reset')
+                self.assertTrue(m0['repair']['requires_confirm'])
+                self.assertIn('nf card reset ' + did + ' --card-id ' + card0['id'], m0['repair']['command'])
+                self.assertEqual(bad['summary']['mismatch'], 2)  # number + conclusion 两个共享单元都在同一卡失配
+                states = {u['unit_id']: u['state'] for u in bad['units']}
+                self.assertEqual(states, {'u_cost_number': 'mismatch', 'u_cost_name': 'consistent', 'u_cost_conclusion': 'mismatch'})
+                # 坏 report（改 passed）save 被拒 NF-CONS-007；save 新报告（旧报告保留）
+                forged = json.loads(json.dumps(bad)); forged['summary']['passed'] = True; forged['summary']['mismatch'] = 0; forged['summary']['consistent'] = 3
+                rej = _call(rt, 'consistency-report-save', {'root': str(root), 'report': forged, 'confirm': True}, meta={'consent': True})
+                self.assertIn('NF-CONS-007', json.dumps(rej['error'], ensure_ascii=False))
+                saved2 = _call(rt, 'consistency-report-save', {'root': str(root), 'report': bad, 'confirm': True, 'at': '2026-12-18T10:07:00+08:00', 'by': 'tester'}, meta={'consent': True})
+                self.assertIn('result', saved2, saved2)
+                rid2 = saved2['result']['structuredContent']['report_id']
+                self.assertNotEqual(rid1, rid2)
+                self.assertTrue((root / 'consistency-reports' / (rid1 + '.json')).is_file())
+                # 用既有 card-reset 修复（需 consent/grant/confirm）→ 重检 passed
+                rs = _call(rt, 'card-reset', {'root': str(root), 'id': did, 'card_id': card0['id'], 'confirm': True, 'at': '2026-12-18T10:08:00+08:00'}, meta={'consent': True})
+                self.assertIn('result', rs, rs)
+                good = _call(rt, 'consistency-check', {'root': str(root), 'policy_id': 'shared_core'})['result']['structuredContent']
+                self.assertTrue(good['summary']['passed'])
+                self.assertEqual(good['mismatches'], [])
+                self.assertEqual(good['report_digest'], mcp_rep['report_digest'])
+                # report list/show/verify 只读免 consent；旧报告仍可读、current=false/stale=true（不冒充当前）
+                rl = _call(rt, 'consistency-report-list', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual({r['id'] for r in rl['reports']}, {rid1, rid2})
+                self.assertTrue(all(r['valid'] for r in rl['reports']))
+                sh2 = _call(rt, 'consistency-report-show', {'root': str(root), 'id': rid2})['result']['structuredContent']
+                self.assertTrue(sh2['valid'])
+                self.assertFalse(sh2['current'])
+                self.assertTrue(sh2['stale'])
+                self.assertTrue(sh2['report']['mismatches'])
+                v2 = _call(rt, 'consistency-report-verify', {'root': str(root), 'id': rid2})['result']['structuredContent']
+                self.assertTrue(v2['valid'])
+                self.assertFalse(v2['current'])
+                self.assertTrue(v2['stale'])
+                cli_v = run_cli('consistency', 'verify', rid2, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(v2['valid'], cli_v['valid'])
+                self.assertEqual(v2['current'], cli_v['current'])
+                v1 = _call(rt, 'consistency-report-verify', {'root': str(root), 'id': rid1})['result']['structuredContent']
+                self.assertTrue(v1['valid'])
+                self.assertTrue(v1['current'])  # 修复后回到原 canonical 状态，原 passed 报告再次与当前一致
+                # 改 report 任一字段 → valid=false（digest 不可复算 + summary/passed 重算）
+                tampered = json.loads(json.dumps(mcp_rep)); tampered['summary']['passed'] = False
+                vt = _call(rt, 'consistency-report-verify', {'report': tampered})['result']['structuredContent']
+                self.assertFalse(vt['valid'])
+                self.assertTrue(any(i['code'] == 'NF-CONS-007' for i in vt['issues']))

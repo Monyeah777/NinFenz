@@ -41,6 +41,8 @@
     "qa-edit": "edit",
     "qa-delete": "edit",
     "qa-reproject": "edit",
+    "consistency-policy-save": "edit",
+    "consistency-report-save": "edit",
     "point-edit": "edit",
     "point-render": "edit",
     "point-view-create": "edit",

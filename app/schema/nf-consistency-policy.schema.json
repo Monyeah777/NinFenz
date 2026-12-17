@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-consistency-policy.schema.json",
+  "title": "nf-consistency-policy/1",
+  "description": "V6-33 形态间一致性策略：显式声明跨形态共享单元（number/name/conclusion），每个单元指向 V6-30 来源图里的一个 source_id、适用形态（longform/cards/qa）与取值字段（title/statement/display）；canonical 值不在此重复，check 时从 V6-30/26/23 当前 source 读取。policy_digest=sha256(canonical(policy 去掉 policy_digest/created_at/updated_at/by))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "source_graph",
+    "units",
+    "policy_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consistency-policy/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^proj_[a-z0-9]{1,32}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "longform": {
+          "$ref": "#/$defs/artifact_ref"
+        },
+        "cards": {
+          "$ref": "#/$defs/artifact_ref"
+        },
+        "qa": {
+          "$ref": "#/$defs/artifact_ref"
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 500,
+      "items": {
+        "$ref": "#/$defs/unit"
+      }
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "policy_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "source_id",
+        "forms",
+        "field"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "name",
+            "conclusion"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "forms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "longform",
+              "cards",
+              "qa"
+            ]
+          }
+        },
+        "field": {
+          "enum": [
+            "title",
+            "statement",
+            "display"
+          ]
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "contains",
+            "number"
+          ]
+        },
+        "normalize": {
+          "enum": [
+            "none",
+            "trim"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

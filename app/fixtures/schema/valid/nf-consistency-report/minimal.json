@@ -1,0 +1,319 @@
+{
+  "id": "cr_c693e1446027d153",
+  "inputs": [
+    {
+      "digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+      "form": "longform",
+      "id": "proj_369db461f4ffa261",
+      "kind": "projection_graph",
+      "path": "projections/proj_369db461f4ffa261.json"
+    },
+    {
+      "digest": "4dd0b9096d7056a92715e59015286e154b2c1d2b899b4e1446b7a1636a1b8abd",
+      "form": "cards",
+      "id": "deck_612a89b6a4f29625",
+      "kind": "card_deck",
+      "path": "card-decks/deck_612a89b6a4f29625.json"
+    },
+    {
+      "digest": "8b9ae177a0dd37f7cfd68e1cd611e20bc7a6efa7693021d775f028e155d20d6c",
+      "form": "qa",
+      "id": "qaset_58fb17d957b801e0",
+      "kind": "qa_set",
+      "path": "qa-sets/qaset_58fb17d957b801e0.json"
+    }
+  ],
+  "issues": [],
+  "mismatches": [],
+  "policy_digest": "e21bcd2ddbee13e7444bdcda3d56745ad09f38eb834813ec79db9b2ffdc2c204",
+  "policy_id": "shared_core",
+  "policy_version": "1.0.0",
+  "repairs": [],
+  "report_digest": "c693e1446027d153e48ddc74fbf3b2e8f8de1e6a231155f993f0f0ea9d2d58a6",
+  "schema": "nf-consistency-report/1",
+  "source_graph": {
+    "current_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+    "declared_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+    "id": "proj_369db461f4ffa261"
+  },
+  "summary": {
+    "consistent": 4,
+    "matched": 12,
+    "mismatch": 0,
+    "mismatched": 0,
+    "missing": 0,
+    "missing_observations": 0,
+    "observations": 12,
+    "passed": true,
+    "units": 4,
+    "unknown": 0,
+    "unknown_observations": 0
+  },
+  "units": [
+    {
+      "expected": "32%",
+      "expected_text": "采用批处理后，单件处理成本下降 32%。",
+      "field": "statement",
+      "forms": [
+        "longform",
+        "cards",
+        "qa"
+      ],
+      "kind": "number",
+      "match": "number",
+      "normalize": "none",
+      "observations": [
+        {
+          "artifact_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+          "artifact_id": "proj_369db461f4ffa261",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "32%",
+          "field": "rendered",
+          "form": "longform",
+          "found": "32%",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "1db4d93d2f8c71406280800cace4e5cb7a781ff30ff520a45ce2751c175cdac5",
+          "occurrence_id": "pl_0_longform",
+          "path": "body.paragraph[0]",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "4dd0b9096d7056a92715e59015286e154b2c1d2b899b4e1446b7a1636a1b8abd",
+          "artifact_id": "deck_612a89b6a4f29625",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "32%",
+          "field": "body",
+          "form": "cards",
+          "found": "32%",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "cf40dd8647748fd0130f875255cfe507a61b97da5950cce8eeb5bcf42e38fc4b",
+          "occurrence_id": "card_pt_e110755816cc6cf3",
+          "path": "cards[1].body",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "8b9ae177a0dd37f7cfd68e1cd611e20bc7a6efa7693021d775f028e155d20d6c",
+          "artifact_id": "qaset_58fb17d957b801e0",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "32%",
+          "field": "answer",
+          "form": "qa",
+          "found": "32%",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "4e0d9da44b41a98aec386daa749df2a556691edbf581da7463f42221d8f30dbe",
+          "occurrence_id": "qa_c4b9314e8502b5c2",
+          "path": "qa[0].answer",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        }
+      ],
+      "source_id": "src_0",
+      "state": "consistent",
+      "unit_id": "u_cost_number"
+    },
+    {
+      "expected": "成本下降",
+      "expected_text": "成本下降",
+      "field": "title",
+      "forms": [
+        "longform",
+        "cards",
+        "qa"
+      ],
+      "kind": "name",
+      "match": "contains",
+      "normalize": "none",
+      "observations": [
+        {
+          "artifact_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+          "artifact_id": "proj_369db461f4ffa261",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "成本下降",
+          "field": "rendered",
+          "form": "longform",
+          "found": "采用批处理后，单件处理成本下降 32%。",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "1db4d93d2f8c71406280800cace4e5cb7a781ff30ff520a45ce2751c175cdac5",
+          "occurrence_id": "pl_0_longform",
+          "path": "body.paragraph[0]",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "4dd0b9096d7056a92715e59015286e154b2c1d2b899b4e1446b7a1636a1b8abd",
+          "artifact_id": "deck_612a89b6a4f29625",
+          "digest": "90f3220ad93aac616541f47038abef8dde0624d94546608f989b447c2eabdb44",
+          "expected": "成本下降",
+          "field": "title",
+          "form": "cards",
+          "found": "成本下降",
+          "found_text": "成本下降",
+          "occurrence_digest": "cf40dd8647748fd0130f875255cfe507a61b97da5950cce8eeb5bcf42e38fc4b",
+          "occurrence_id": "card_pt_e110755816cc6cf3",
+          "path": "cards[1].title",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "8b9ae177a0dd37f7cfd68e1cd611e20bc7a6efa7693021d775f028e155d20d6c",
+          "artifact_id": "qaset_58fb17d957b801e0",
+          "digest": "57e0b228dd6f067b9a28e5ecee09d24d506ca533102c36f88cdb0bba55b76d40",
+          "expected": "成本下降",
+          "field": "question",
+          "form": "qa",
+          "found": "关于「成本下降」，要点是什么？",
+          "found_text": "关于「成本下降」，要点是什么？",
+          "occurrence_digest": "4e0d9da44b41a98aec386daa749df2a556691edbf581da7463f42221d8f30dbe",
+          "occurrence_id": "qa_c4b9314e8502b5c2",
+          "path": "qa[0].question",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        }
+      ],
+      "source_id": "src_0",
+      "state": "consistent",
+      "unit_id": "u_cost_name"
+    },
+    {
+      "expected": "采用批处理后，单件处理成本下降 32%。",
+      "expected_text": "采用批处理后，单件处理成本下降 32%。",
+      "field": "statement",
+      "forms": [
+        "longform",
+        "cards",
+        "qa"
+      ],
+      "kind": "conclusion",
+      "match": "exact",
+      "normalize": "none",
+      "observations": [
+        {
+          "artifact_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+          "artifact_id": "proj_369db461f4ffa261",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "采用批处理后，单件处理成本下降 32%。",
+          "field": "rendered",
+          "form": "longform",
+          "found": "采用批处理后，单件处理成本下降 32%。",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "1db4d93d2f8c71406280800cace4e5cb7a781ff30ff520a45ce2751c175cdac5",
+          "occurrence_id": "pl_0_longform",
+          "path": "body.paragraph[0]",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "4dd0b9096d7056a92715e59015286e154b2c1d2b899b4e1446b7a1636a1b8abd",
+          "artifact_id": "deck_612a89b6a4f29625",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "采用批处理后，单件处理成本下降 32%。",
+          "field": "body",
+          "form": "cards",
+          "found": "采用批处理后，单件处理成本下降 32%。",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "cf40dd8647748fd0130f875255cfe507a61b97da5950cce8eeb5bcf42e38fc4b",
+          "occurrence_id": "card_pt_e110755816cc6cf3",
+          "path": "cards[1].body",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "8b9ae177a0dd37f7cfd68e1cd611e20bc7a6efa7693021d775f028e155d20d6c",
+          "artifact_id": "qaset_58fb17d957b801e0",
+          "digest": "4639c53a07be12b994f7be7efc3a2f972cd3070de3fa4c8a61e1baab83dcc642",
+          "expected": "采用批处理后，单件处理成本下降 32%。",
+          "field": "answer",
+          "form": "qa",
+          "found": "采用批处理后，单件处理成本下降 32%。",
+          "found_text": "采用批处理后，单件处理成本下降 32%。",
+          "occurrence_digest": "4e0d9da44b41a98aec386daa749df2a556691edbf581da7463f42221d8f30dbe",
+          "occurrence_id": "qa_c4b9314e8502b5c2",
+          "path": "qa[0].answer",
+          "reason": null,
+          "source_id": "src_0",
+          "state": "match"
+        }
+      ],
+      "source_id": "src_0",
+      "state": "consistent",
+      "unit_id": "u_cost_conclusion"
+    },
+    {
+      "expected": "3",
+      "expected_text": "交付周期缩短到 3 天。",
+      "field": "statement",
+      "forms": [
+        "longform",
+        "cards",
+        "qa"
+      ],
+      "kind": "number",
+      "match": "number",
+      "normalize": "none",
+      "observations": [
+        {
+          "artifact_digest": "e7fcb470535184ce6524f725fa43afa893005e21a1885773a7b06572d6f9dfee",
+          "artifact_id": "proj_369db461f4ffa261",
+          "digest": "a49c3b004cf3038fc2f982a6f7dc7d502bf8a0b506003363b87b61f69aec9723",
+          "expected": "3",
+          "field": "rendered",
+          "form": "longform",
+          "found": "3",
+          "found_text": "交付周期缩短到 3 天。",
+          "occurrence_digest": "6b236a6d47b5f01e8095183d46aabc23ea96cfe5e48eae5272f816266fd9f436",
+          "occurrence_id": "pl_2_longform",
+          "path": "body.paragraph[2]",
+          "reason": null,
+          "source_id": "src_2",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "4dd0b9096d7056a92715e59015286e154b2c1d2b899b4e1446b7a1636a1b8abd",
+          "artifact_id": "deck_612a89b6a4f29625",
+          "digest": "a49c3b004cf3038fc2f982a6f7dc7d502bf8a0b506003363b87b61f69aec9723",
+          "expected": "3",
+          "field": "body",
+          "form": "cards",
+          "found": "3",
+          "found_text": "交付周期缩短到 3 天。",
+          "occurrence_digest": "1158f7d23f6d7c7e84863e81804b56fadd373722bb0715764de59bb74c440210",
+          "occurrence_id": "card_pt_ee323ca5a4175159",
+          "path": "cards[3].body",
+          "reason": null,
+          "source_id": "src_2",
+          "state": "match"
+        },
+        {
+          "artifact_digest": "8b9ae177a0dd37f7cfd68e1cd611e20bc7a6efa7693021d775f028e155d20d6c",
+          "artifact_id": "qaset_58fb17d957b801e0",
+          "digest": "a49c3b004cf3038fc2f982a6f7dc7d502bf8a0b506003363b87b61f69aec9723",
+          "expected": "3",
+          "field": "answer",
+          "form": "qa",
+          "found": "3",
+          "found_text": "交付周期缩短到 3 天。",
+          "occurrence_digest": "1af2b5a952cd2d26b1b2da9dc6f0e3590f29ad46df51192cd46f330b0f2a7a8d",
+          "occurrence_id": "qa_3e8d888a71a88db5",
+          "path": "qa[2].answer",
+          "reason": null,
+          "source_id": "src_2",
+          "state": "match"
+        }
+      ],
+      "source_id": "src_2",
+      "state": "consistent",
+      "unit_id": "u_delivery_number"
+    }
+  ],
+  "warnings": []
+}

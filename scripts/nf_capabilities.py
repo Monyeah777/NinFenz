@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.8"
+VERSION = "cap-reg-2026-12-17.9"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -421,6 +421,16 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "qa-edit": {"required": ["root", "id", "item_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "question": {"type": "string"}, "answer": {"type": "string"}, "note": {"type": "string"}, "expect_set_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "qa-delete": {"required": ["root", "id", "item_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "item_id": {"type": "string", "minLength": 1}, "note": {"type": "string"}, "expect_set_digest": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "qa-reproject": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "rule_id": {"type": "string", "minLength": 1}, "expect_set_digest": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-33 形态间一致性检查（nf-consistency-policy/report）：字段按 core consistency.rs handler 实读。
+    "consistency-policy-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "consistency-policy-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "consistency-policy-validate": {"required": ["policy"], "properties": {"root": {"type": "string", "minLength": 1}, "policy": {"type": "object"}}},
+    "consistency-policy-save": {"required": ["root", "policy", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "policy": {"type": "object"}, "confirm": {"type": "boolean"}, "replace": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "consistency-check": {"required": ["root", "policy_id"], "properties": {"root": {"type": "string", "minLength": 1}, "policy_id": {"type": "string", "minLength": 1}, "artifacts": {"type": "object"}}},
+    "consistency-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "consistency-report-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "consistency-report-verify": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "report": {"type": "object"}}},
+    "consistency-report-save": {"required": ["root", "report", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {

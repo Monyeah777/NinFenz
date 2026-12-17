@@ -235,6 +235,7 @@ public sealed partial class MainWindow : Window
     private void OnProjection(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ProjectionPage));
     private void OnCard(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(CardPage));
     private void OnQa(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(QaPage));
+    private void OnConsistency(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ConsistencyPage));
     private void OnStale(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(StalePage));
     private void OnPoint(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(PointPage));
     private void OnLength(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(LengthPage));

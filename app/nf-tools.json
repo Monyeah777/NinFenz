@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 386,
-  "documented_count": 282,
+  "count": 395,
+  "documented_count": 291,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 248,
-    "fs_write": 138,
+    "none": 255,
+    "fs_write": 140,
     "unknown": 0
   },
   "ops": [
@@ -1399,6 +1399,166 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-check",
+      "documented": true,
+      "request_fields": [
+        "artifacts",
+        "policy_id",
+        "root"
+      ],
+      "request": "`root`, `policy_id`, `artifacts?`: {cards?: deck_id, qa?: qaset_id}",
+      "result": "`nf-consistency-report/1`（id,policy_id/version/digest,source_graph{declared_digest,current_digest},inputs[],units[{unit_id,kind,field,match,normalize,source_id,forms,state,expected,expected_text,observations[]}],mismatches[],repairs[],issues[],warnings[],summary{units,consistent,mismatch,missing,unknown,observations,matched,mismatched,missing_observations,unknown_observations,passed},report_digest）",
+      "exit": "只读（不改 graph/deck/qa/源/卡片/问答）；expected 取自当前 source（V6-26 point.title/statement 或 V6-23 computed_number/quantity display）；longform=graph.placements(form=longform,source_id)；cards=deck.cards(role=point,source_refs.source_id) title/body；qa=items(source_refs/derived_from.source_id 非 deleted) question/answer；number 按数值 token 精确比（expected 32% found 22%）、name 默认 exact substring、conclusion 默认 exact；state=consistent/mismatch/missing/unknown，mismatch/missing/unknown 均 passed=false；缺失 artifact→unknown（NF-CONS-032）；缺 occurrence/deleted→missing（NF-CONS-033）；多候选→NF-CONS-034；坏 source→unknown（NF-CONS-030）；修复建议走既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject（requires_confirm=true）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-policy-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-consistency-policy-list/1`（policies[{id,version,title,policy_digest,source_graph,units_count,valid,issues_count,path}], count, invalid[]）",
+      "exit": "只读；列 root/consistency-policies/*.json；坏 JSON 进 invalid",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-policy-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "policy",
+        "replace",
+        "root"
+      ],
+      "request": "`root`, `policy`: nf-consistency-policy/1, `confirm`: bool, `replace?`: bool, `at?`, `by?`",
+      "result": "`nf-consistency-policy-save/1`（ok,already,replaced,policy_id,policy_digest,path,policy）",
+      "exit": "写 op（fs_write+edit+consent）；校验不过→NF-CONS-002 零写入；同 digest 幂等 already=true；同 id 异内容需 replace=true+confirm 否则 NF-CONS-010；存 root/consistency-policies/<id>.json",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-policy-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`: policy id",
+      "result": "`nf-consistency-policy-show/1`（policy, valid, issues[{code,path,message,fix,unit_id}], policy_digest, path）",
+      "exit": "只读；校验 schema+语义+来源存在；policy 不存在→NF-CONS-003",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-policy-validate",
+      "documented": true,
+      "request_fields": [
+        "policy",
+        "root"
+      ],
+      "request": "`policy`: nf-consistency-policy/1 草稿, `root?`",
+      "result": "`nf-consistency-policy-validate/1`（valid,issues,error_count,policy_id,policy_digest,unit_count）",
+      "exit": "只读；schema + 非空/唯一 id/kind∈number\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-report-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-consistency-report-list/1`（reports[{id,policy_id,policy_version,policy_digest,report_digest,summary,created_at,by,valid,issues_count,path}], count, invalid[]）",
+      "exit": "只读；列 root/consistency-reports/*.json；不覆写任何报告",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-report-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "report",
+        "root"
+      ],
+      "request": "`root`, `report`: nf-consistency-report/1, `confirm`: bool, `at?`, `by?`",
+      "result": "`nf-consistency-report-save/1`（ok,already,report_id,report_digest,path,report,at,by）",
+      "exit": "写 op（fs_write+edit+consent）；先验 report 完整性与摘要，非法→NF-CONS-007 零写入；按内容寻址存 root/consistency-reports/<id>.json；同 id 同 digest 幂等 already=true；同 id 异内容→NF-CONS-011（报告不可变，不覆盖旧报告）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-report-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`: cr_<16hex>",
+      "result": "`nf-consistency-report-show/1`（report,valid,issues,current,stale,stale_reasons,path）",
+      "exit": "只读；复算完整性 + 对当前 policy/inputs 重新复核判断 current/stale（旧报告仍可读，不冒充当前）；不存在→NF-CONS-008",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "consistency-report-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "report",
+        "root"
+      ],
+      "request": "`root?`, `id?`, `report?`",
+      "result": "`nf-consistency-report-verify/1`（valid,error_count,issues,report_id,report_digest,recomputed_digest,current,stale,stale_reasons）",
+      "exit": "只读；校验 schema + report_digest/id 可复算 + summary 与 units/observations 重算一致 + mismatches 与 observations mismatch 一一对应 + passed 仅在无 mismatch/missing/unknown 时为 true；坏 report→valid=false、issues 带 path；带 root 且 valid 时对当前复核 current/stale",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -7464,7 +7624,7 @@
       ]
     }
   ],
-  "registry_digest": "f49e9a0686782bcd568ec3ea4686b125882fc22455dc6cb986a8c5998b38a3fb",
-  "registry_version": "cap-reg-2026-12-17.8",
-  "digest": "0798821aca4843b0e5cda97b2189555c6647dafc3db4360fdd7318e14ddcd87b"
+  "registry_digest": "e3f9c4c378295d49132e798c3ceab176512218e3d7919c323b3f19e76d6e5079",
+  "registry_version": "cap-reg-2026-12-17.9",
+  "digest": "a6c34b51666412e389adc0ebd85cd9665a13eff232de8c8ac2cbaecf4ec3a7e8"
 }

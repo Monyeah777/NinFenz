@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-consistency-report.schema.json",
+  "title": "nf-consistency-report/1",
+  "description": "V6-33 形态间一致性报告：inputs 记录参与复核的 V6-30 来源图 / V6-31 卡组 / V6-32 问答集及 digest；units[] 每单元给出 canonical expected（来自当前 source）与逐 form/path/found 的 observations；mismatch/missing/unknown 分别计数且不混 passed；mismatches[] 精确定位到 unit/form/path/found/expected 并带既有重投影/重置修复建议（requires_confirm）；report_digest=sha256(canonical(report 去掉 report_digest/id/created_at/by))，id=cr_<digest[..16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "policy_id",
+    "policy_version",
+    "policy_digest",
+    "source_graph",
+    "inputs",
+    "units",
+    "mismatches",
+    "repairs",
+    "issues",
+    "warnings",
+    "summary",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consistency-report/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cr_[0-9a-f]{16}$"
+    },
+    "policy_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_graph": {
+      "$ref": "#/$defs/source_graph_ref"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/input"
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/unit_report"
+      }
+    },
+    "mismatches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mismatch"
+      }
+    },
+    "repairs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repair"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "source_graph_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared_digest",
+        "current_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "declared_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "current_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "kind",
+        "id",
+        "digest",
+        "path"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "projection_graph",
+            "card_deck",
+            "qa_set"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "path",
+        "field",
+        "state",
+        "expected",
+        "found",
+        "found_text",
+        "source_id",
+        "artifact_id",
+        "artifact_digest",
+        "occurrence_id",
+        "occurrence_digest",
+        "digest",
+        "reason"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "match",
+            "mismatch",
+            "missing",
+            "unknown"
+          ]
+        },
+        "expected": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "found": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "found_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifact_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurrence_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurrence_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unit_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "kind",
+        "field",
+        "match",
+        "normalize",
+        "source_id",
+        "forms",
+        "state",
+        "expected",
+        "expected_text",
+        "observations"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "name",
+            "conclusion"
+          ]
+        },
+        "field": {
+          "enum": [
+            "title",
+            "statement",
+            "display"
+          ]
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "contains",
+            "number"
+          ]
+        },
+        "normalize": {
+          "enum": [
+            "none",
+            "trim"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "longform",
+              "cards",
+              "qa"
+            ]
+          }
+        },
+        "state": {
+          "enum": [
+            "consistent",
+            "mismatch",
+            "missing",
+            "unknown"
+          ]
+        },
+        "expected": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          }
+        }
+      }
+    },
+    "mismatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "kind",
+        "form",
+        "path",
+        "field",
+        "expected",
+        "found",
+        "found_text",
+        "source_id",
+        "artifact_id",
+        "artifact_digest",
+        "occurrence_id",
+        "occurrence_digest",
+        "digest",
+        "repair"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "name",
+            "conclusion"
+          ]
+        },
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {
+          "type": "string"
+        },
+        "found": {
+          "type": "string"
+        },
+        "found_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifact_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurrence_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurrence_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repair": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/repair"
+            }
+          ]
+        }
+      }
+    },
+    "repair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "op",
+        "artifact_kind",
+        "artifact_id",
+        "occurrence_id",
+        "path",
+        "command",
+        "payload",
+        "requires_confirm",
+        "why"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "card-reset",
+            "card-reproject",
+            "projection-reset",
+            "projection-reproject",
+            "qa-edit",
+            "qa-reproject"
+          ]
+        },
+        "op": {
+          "enum": [
+            "card-reset",
+            "card-reproject",
+            "projection-reset",
+            "projection-reproject",
+            "qa-edit",
+            "qa-reproject"
+          ]
+        },
+        "artifact_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurrence_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "type": "object"
+        },
+        "requires_confirm": {
+          "const": true
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix",
+        "unit_id"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-CONS-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units",
+        "consistent",
+        "mismatch",
+        "missing",
+        "unknown",
+        "observations",
+        "matched",
+        "mismatched",
+        "missing_observations",
+        "unknown_observations",
+        "passed"
+      ],
+      "properties": {
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "consistent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

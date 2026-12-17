@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "b71b83bb87bc9ae132fd8f77e791545b19dac43255926afe807b9a6317991dbb",
+  "source_sha256": "467e646d55e41f3fd49845d00a17ebd12cada6817bc85a64ba44adc2806877d2",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1231,6 +1231,15 @@
     "compose-render",
     "compose-run",
     "compose-validate",
+    "consistency-check",
+    "consistency-policy-list",
+    "consistency-policy-save",
+    "consistency-policy-show",
+    "consistency-policy-validate",
+    "consistency-report-list",
+    "consistency-report-save",
+    "consistency-report-show",
+    "consistency-report-verify",
     "dataset-binding-list",
     "dataset-binding-save",
     "dataset-binding-show",
@@ -1520,6 +1529,15 @@
     "card-tweak",
     "card-validate",
     "ccos-build-task",
+    "consistency-check",
+    "consistency-policy-list",
+    "consistency-policy-save",
+    "consistency-policy-show",
+    "consistency-policy-validate",
+    "consistency-report-list",
+    "consistency-report-save",
+    "consistency-report-show",
+    "consistency-report-verify",
     "dataset-binding-list",
     "dataset-binding-show",
     "dataset-binding-validate",
@@ -1678,11 +1696,11 @@
     "sync-status"
   ],
   "summary": {
-    "total_ops": 386,
+    "total_ops": 395,
     "app_facing": 67,
-    "engine_only": 319,
+    "engine_only": 328,
     "desktop_static": 18,
-    "cli_static": 211,
+    "cli_static": 220,
     "unknown_documented": 104
   }
 }

@@ -95,6 +95,9 @@ READ_OPS = frozenset({
     "card-rule-list", "card-rule-show", "card-rule-validate", "card-validate", "card-show", "card-list", "card-history", "card-diff",
     # V6-32 长文→问答（nf-qa-rule/1 · nf-qa-set/1 · nf-qa-source-map/1）：只读 rule-list/rule-show/rule-validate/validate/show/list/history/source-map；写面见 WRITE_OPS
     "qa-rule-list", "qa-rule-show", "qa-rule-validate", "qa-validate", "qa-show", "qa-list", "qa-history", "qa-source-map",
+    # V6-33 形态间一致性检查（nf-consistency-policy/1 · nf-consistency-report/1）：只读 policy list/show/validate、check、report list/show/verify；写面见 WRITE_OPS
+    "consistency-policy-list", "consistency-policy-show", "consistency-policy-validate", "consistency-check",
+    "consistency-report-list", "consistency-report-show", "consistency-report-verify",
     "recording-show", "recording-check", "recording-replay",
     "reflow-start", "reflow-select", "reflow-decide", "reflow-check", "reflow-show",
     "induction-start", "induction-decide", "induction-check", "induction-show",
@@ -163,6 +166,8 @@ WRITE_OPS = frozenset({
     "card-rule-save", "card-project", "card-reproject", "card-tweak", "card-reset",
     # V6-32 长文→问答：显式 confirm 的 rule-save/generate/confirm/edit/delete/reproject（fs_write + capability edit + consent；旧 set 快照保留）
     "qa-rule-save", "qa-generate", "qa-confirm", "qa-edit", "qa-delete", "qa-reproject",
+    # V6-33 形态间一致性检查：显式 confirm 的 policy-save / report-save（fs_write + capability edit + consent；旧 report 不覆盖）
+    "consistency-policy-save", "consistency-report-save",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），
