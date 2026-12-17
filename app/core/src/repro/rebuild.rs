@@ -483,6 +483,37 @@ pub fn repro_rebuild_op(req: &Value) -> OpOutcome {
         }
     }
 
+    // V6-39 兼容：order run 现在把 rebuild-source/{order,spec,inputs}.json（重建源快照）写进 run_dir。
+    // 这些是输入快照而非 assemble/assemble-run 的产出，重放不会生成；包内已按 outputs/ 逐字节保存的，
+    // 在输出比较前原样还原到重建 run 目录（只还原声明过的，避免产生未声明 extra）。
+    if run_divs.is_empty() {
+        let declared = manifest.get("outputs").and_then(Value::as_array).cloned().unwrap_or_default();
+        for out_entry in &declared {
+            let path = jstr(out_entry, "path").unwrap_or("");
+            let Some(rel) = path.strip_prefix("outputs/rebuild-source/") else { continue; };
+            if !matches!(rel, "order.json" | "spec.json" | "inputs.json") { continue; }
+            let src = payload_path(bundle, path);
+            match fs::read(&src) {
+                Ok(bytes) => {
+                    let exp_sha = jstr(out_entry, "sha256");
+                    let exp_bytes = out_entry.get("bytes").and_then(Value::as_u64);
+                    let got_sha = sha_bytes(&bytes);
+                    if exp_sha != Some(got_sha.as_str()) || exp_bytes != Some(bytes.len() as u64) {
+                        run_divs.push(div("rebuild", "NF-REPRO-002", path, format!("包内 rebuild-source 快照与声明不符：{rel} expected sha256={} bytes={:?} actual sha256={got_sha} bytes={}", exp_sha.unwrap_or(""), exp_bytes, bytes.len()), "重新导出复现包；不要用手工文件冒充快照", None, None));
+                        continue;
+                    }
+                    let target = run_dir.join("rebuild-source").join(rel);
+                    if let Err(e) = fs::create_dir_all(target.parent().unwrap_or(&run_dir)) {
+                        run_divs.push(div("rebuild", "NF-REPRO-008", path, format!("还原 rebuild-source 快照目录失败：{e}"), "换一个全新 --out root 或检查磁盘权限", None, None));
+                    } else if let Err(e) = fs::write(&target, &bytes) {
+                        run_divs.push(div("rebuild", "NF-REPRO-008", path, format!("还原 rebuild-source 快照失败：{e}"), "换一个全新 --out root 或检查磁盘权限", None, None));
+                    }
+                }
+                Err(e) => run_divs.push(div("rebuild", "NF-REPRO-008", path, format!("包内缺重建源快照 payload：{}（{e}）", src.display()), "重新导出复现包；不要用手工文件冒充", None, None)),
+            }
+        }
+    }
+
     // ---- 用真实 order-record-run 入口还原最终 order 快照（与包内 order.json 同 digest） ----
     if run_divs.is_empty() {
         // 原样还原 manifest.run_ref（含 lock_digest 等可选字段），否则最终 order 快照 canonical_digest 对不上。
