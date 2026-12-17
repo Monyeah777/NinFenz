@@ -931,6 +931,14 @@ def cmd_run(args) -> Outcome:
             input_lock=input_lock_doc,
         )
         run_dir = _next_run_dir(root, args.order_id, rev)
+        # V6-39 重建源快照（最小接线）：把 run 前 order、--spec/--inputs 原样存进 run 目录，
+        # 供 rebuild-verify 在隔离临时目录按同一输入真重建（不改既有锁/run 语义；旧 run 无快照由 rebuild-verify 如实 blocked）。
+        rebuild_src = run_dir / "rebuild-source"
+        ensure_dir(rebuild_src)
+        write_json_atomic(rebuild_src / "order.json", doc, canonical=True)
+        if spec_doc is not None:
+            write_json_atomic(rebuild_src / "spec.json", spec_doc, canonical=True)
+            write_json_atomic(rebuild_src / "inputs.json", inputs_doc or {}, canonical=True)
         req = {
             "plan": plan,
             "mode": args.mode,

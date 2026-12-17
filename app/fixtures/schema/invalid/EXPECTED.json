@@ -3954,6 +3954,118 @@
       "codes": [
         "NF-FPR-020"
       ]
+    },
+    "invalid/nf-rebuild-report/inv-bad-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "verdict enum identical|different|blocked"
+    },
+    "invalid/nf-rebuild-report/inv-missing-report-digest.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "required report_digest"
+    },
+    "invalid/nf-rebuild-report/inv-bad-entry-state.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "entry.state enum equal|different|missing|extra"
+    },
+    "invalid/nf-rebuild-report/inv-missing-summary.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "required summary"
+    },
+    "invalid/nf-rebuild-report/inv-bad-kind.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "entry.kind enum slot|file|output"
+    },
+    "invalid/nf-rebuild-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "required ok"
+    },
+    "invalid/nf-rebuild-verify/inv-bad-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "report_verdict enum/null"
+    },
+    "invalid/nf-rebuild-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "required verify_digest"
+    },
+    "invalid/nf-rebuild-save/inv-saved-false.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "saved const true"
+    },
+    "invalid/nf-rebuild-save/inv-missing-path.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "required path"
+    },
+    "invalid/nf-rebuild-save/inv-bad-report-id.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "report_id pattern rb_<16hex>"
+    },
+    "invalid/nf-rebuild-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-rebuild-report-list/inv-count-string.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "count integer"
+    },
+    "invalid/nf-rebuild-report-list/inv-missing-reports.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "required reports"
+    },
+    "invalid/nf-rebuild-report-list/inv-bad-row-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "row.verdict enum/null"
+    },
+    "invalid/nf-rebuild-report-list/inv-bad-invalid-code.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "invalid[].code pattern NF-..."
     }
   }
 }

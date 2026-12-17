@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.RebuildPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="重建验证（V6-39 · nf-rebuild-report/1）：对已交付生产单一键隔离重建；逐 slot / file / output 比较 old→new digest 与 bytes；identical 才通过；different 定位到条目 path 与 first_diff.offset/line/old/new；blocked 显示错误码与 fix（缺锁 / 坏锁 / 输入不符 / 重建失败，绝不假通过）；不写原交付、不覆盖旧报告" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="重建验证标题：一键隔离重建 逐槽位 文件 输出 对比 旧新 摘要 字节；不同 定位 首个差异 偏移 行 旧新文本；阻断 显示 错误码 与 修复；通过 仅当 全部 相等" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：读取 已交付 生产单 与 运行 锁 清单；只在 临时目录 重建 并清理；不写 原交付；保存 报告 才 写 数据根 rebuild-reports" />
+
+            <TextBlock Text="一键重建验证（只读，不写原交付；隔离临时目录按同输入真重建）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；读该单最新已交付 run 的 run.json lock.json input-lock.json 并在隔离临时目录重建" />
+                <Button x:Name="VerifyButton" Content="一键重建验证（只读）" Click="OnVerify" AccessKey="V" TabIndex="2" AutomationProperties.Name="一键重建验证：调用 rebuild-verify 隔离重建 逐项比较 旧新 摘要 与 字节 不同 给出 首个差异 偏移 行 旧新文本" />
+                <Button x:Name="ListButton" Content="列出已保存报告（只读）" Click="OnList" AccessKey="L" TabIndex="3" AutomationProperties.Name="列出已保存重建报告：rebuild-report-list 扫描 数据根 rebuild-reports 目录 坏文件 被改 报告 列 不合法" />
+            </StackPanel>
+
+            <TextBlock x:Name="VerdictText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建验证结论：verdict 只能是 identical 相同 或 different 不同 或 blocked 阻断；summary 总数 相等 不同 缺失 多出；report_digest；isolation 原文未变 临时目录已清理" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要：report id report_digest baseline_manifest_digest rebuild_manifest_digest id 由 report_digest 派生 与 CLI 和 MCP 同摘要" />
+            <TextBlock Text="entries 表（slot / file / output；[EQUAL] [DIFFERENT] [MISSING] [EXTRA] 文字标记，不只颜色；点击一行展开 first_diff 差异定位）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListView x:Name="EntriesList" Height="260" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnEntryClick" TabIndex="4" AutomationProperties.Name="重建验证逐项表：每行以 [EQUAL] [DIFFERENT] [MISSING] [EXTRA] 文字标记开头，显示 kind key slot path 旧摘要 字节 新摘要 字节；选中行展开 first_diff offset line 旧片段 新片段" />
+
+            <TextBlock Text="差异定位（点开条目或查询报告条目；first_diff：offset 首个不同字节、line 行号、old/new 差异行片段；二进制给 offset + hex）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="差异定位详情：显示 选中条目 的 key kind slot path 旧新 digest 字节；差异偏移 offset 行号 line 旧行片段 old 新行片段 new 编码 text 或 binary 是否截断 truncated" />
+
+            <TextBlock x:Name="BlockersText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="阻断原因列表：每行 显示 错误码 例如 NF-RB-030 different 或 NF-RB-006 缺运行锁 NF-RB-007 缺输入锁 NF-RB-008 坏锁 NF-RB-010 输入不符 NF-RB-011 重建源不可恢复 NF-RB-012 重建失败 NF-RB-015 原交付被改 以及 path message fix" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReportIdBox" Width="300" PlaceholderText="rb_...（或已保存报告文件路径）" TabIndex="5" AutomationProperties.Name="报告 id 输入框：rb_ 开头的 16 位十六进制 id；显示 或 复核 已保存报告；或报告文件路径" />
+                <Button x:Name="ShowButton" Content="显示报告（只读）" Click="OnShow" AccessKey="S" TabIndex="6" AutomationProperties.Name="显示已保存重建报告：rebuild-report-show 复算报告摘要 与 summary verdict 自洽 被改 拒绝" />
+                <Button x:Name="VerifyReportButton" Content="复核报告 + 基线证据（只读）" Click="OnVerifyReport" AccessKey="R" TabIndex="7" AutomationProperties.Name="复核重建报告：rebuild-report-verify 复算 摘要 与 自洽 并 核对 当前 数据根 中 基线 文件 的 旧侧 摘要 已变 报 过期" />
+            </StackPanel>
+            <TextBlock x:Name="ReportVerifyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="报告复核结果：ok valid report_verdict digest_match id_match summary_ok verdict_ok entries_checked evidence_checked verify_digest 与 issues 错误码 修复" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox x:Name="SaveConfirmCheck" Content="确认保存到数据根 rebuild-reports（写 op，需确认 + 原因）" TabIndex="8" AutomationProperties.Name="确认保存重建报告：勾选后仍需填写原因，保存到 root/rebuild-reports 报告 id 文件 旧报告 不覆盖" />
+                <TextBox x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="9" AutomationProperties.Name="保存原因输入框：为什么保存这份重建报告，必填，空原因会被拒绝 错误码 NF-RB-022" />
+                <Button x:Name="SaveButton" Content="保存重建报告" Click="OnSave" AccessKey="W" TabIndex="10" AutomationProperties.Name="保存重建报告：rebuild-report-save 需要 勾选确认 且 原因非空 缺一 拒绝 错误码 NF-RB-021 或 NF-RB-022 旧报告 不覆盖" />
+            </StackPanel>
+
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已重建 通过 identical 不同 different 阻断 blocked 已保存 已显示 已复核 未跑" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-RB 错误码 message path fix；缺锁 坏锁 输入不符 重建失败 报告被改 原交付被改 等直接显示 不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 verdict / report_digest / entries / first_diff；只读验证不写原交付（临时目录结束清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

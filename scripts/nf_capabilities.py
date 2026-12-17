@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.12"
+VERSION = "cap-reg-2026-12-17.13"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -466,6 +466,12 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "input-lock-verify": {"required": ["lock"], "properties": {"lock": {"type": "object"}, "root": {"type": "string", "minLength": 1}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "texts": {"type": "object"}}},
     "input-lock-diff": {"required": ["from_lock", "to_lock"], "properties": {"from_lock": {"type": "object"}, "to_lock": {"type": "object"}}},
     "input-lock-save": {"required": ["root", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "lock": {"type": "object"}, "order": {"type": "object"}, "order_id": {"type": "string", "minLength": 1}, "texts": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-39 重建验证（nf-rebuild-report/1 · verify · save · list）：字段按 core rebuild.rs handler 实读；read 4 + write save 1。
+    "rebuild-verify": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "run_dir": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}, "run_index": {"type": "integer", "minimum": 0}, "max_preview_bytes": {"type": "integer", "minimum": 16, "maximum": 4096}, "temp_dir": {"type": "string", "minLength": 1}, "at": {"type": "string"}}},
+    "rebuild-report-show": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "rebuild-report-verify": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "rebuild-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "rebuild-report-save": {"required": ["root", "report", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {

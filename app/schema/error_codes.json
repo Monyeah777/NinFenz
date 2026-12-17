@@ -5524,6 +5524,202 @@
       "exit": 1,
       "message": "保存输入指纹锁写盘失败（mkdir/write/rename）",
       "fix": "检查数据根目录权限/磁盘空间后重试；不得把失败当保存成功"
+    },
+    {
+      "code": "NF-RB-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "重建验证请求不合法（缺 root/order_id/run_dir，或参数类型/范围错）",
+      "fix": "给 root + order_id（或 run_dir）；run_index 从 0 起；max_preview_bytes 在 16..4096"
+    },
+    {
+      "code": "NF-RB-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单不存在、不是合法 JSON 或不满足 nf-production-order/1",
+      "fix": "确认 --root 正确并用订单页列出的 po_... id；不要手改订单 JSON"
+    },
+    {
+      "code": "NF-RB-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "该生产单没有已交付 run（order.runs 为空），无可重建对象",
+      "fix": "先 order release 再 order run 完成一次 run（带 delivery_form 的新单会自动写输入指纹锁），再 rebuild verify"
+    },
+    {
+      "code": "NF-RB-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "run 选择非法：run_id/run_dir/run_index 指向的 run 不存在，或 run_dir 越界/不安全",
+      "fix": "用 order show 查看 order.runs[].run_id/run_dir；--run 给其中之一或 0-based index"
+    },
+    {
+      "code": "NF-RB-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "基线 run 目录缺 run.json、不是合法 JSON 或不是 nf-run/1",
+      "fix": "从备份/复现包恢复该 run 的 run.json；不得手造 run 状态"
+    },
+    {
+      "code": "NF-RB-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "基线 lock.json 缺失或不是合法 JSON（运行锁缺失，旧单不能冒充已锁）",
+      "fix": "恢复该 run 的 lock.json（V6-16）；或用同一原单重新 run 生成完整锁后再验证"
+    },
+    {
+      "code": "NF-RB-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "基线 input-lock.json 缺失或不是合法 JSON（无输入指纹锁）",
+      "fix": "用带 delivery_form 的新单 order run（V6-38 默认写 input-lock.json）重新交付；legacy 无输入锁的旧 run 不得假通过"
+    },
+    {
+      "code": "NF-RB-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "基线锁复算/链接不符：lock_digest/input_lock_digest/registry/input_fingerprints 与 run 记录不一致或被改",
+      "fix": "恢复原 lock.json/input-lock.json；旧锁需原 registry，不能静默替换；不要手改锁或 run.json 的摘要字段"
+    },
+    {
+      "code": "NF-RB-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "run 不是可重建状态：status!=completed、mode!=all、计划含 gate 步，或 rebuild-source 快照缺失",
+      "fix": "v1 只重建 mode=all 且 completed 的无 gate run；含 gate/分步的旧 run 请先重新 order run --mode all 再验证"
+    },
+    {
+      "code": "NF-RB-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "输入内容与基线 input-lock 不符或缺失（slot 不同，阻断重建，不静默改用已变输入）",
+      "fix": "按 entries[].slot/path 与 first_diff 把 root 中的输入恢复为基线 digest 的内容，或重新交付并 run 生成新 lock 后再验证"
+    },
+    {
+      "code": "NF-RB-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "重建源不可恢复：内联 text 缺 rebuild-source/inputs.json、spec 输出缺 rebuild-source/{spec,inputs}.json、dataset 缺或 url 无本地内容",
+      "fix": "用当前 CLI 重新 order run --spec --inputs（会把 rebuild-source/{order,spec,inputs}.json 快照写进 run 目录）后再验证；v1 不支持无快照的旧 spec run 输出重建"
+    },
+    {
+      "code": "NF-RB-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "重建执行失败：assemble-run 或 assemble 返回错误/非零，未产出完整结果",
+      "fix": "按 blockers[].message 的原错误码与 fix 修复后重跑；不要手改原交付或将未完成当通过"
+    },
+    {
+      "code": "NF-RB-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "重建后的 run 状态或锁不合约定：status 不是 completed，或 lock_digest/input_lock_digest 漂移",
+      "fix": "检查 nf-app-core 版本与锁文件；旧单必须按原锁/原输入锁重建，不能换成最新锁"
+    },
+    {
+      "code": "NF-RB-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "临时隔离目录创建或清理失败",
+      "fix": "检查系统临时目录权限与磁盘空间；原交付未被写入，可重试"
+    },
+    {
+      "code": "NF-RB-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "原交付在重建验证期间被改动（前后摘要不一致，无法证明未改原交付）",
+      "fix": "停掉并发写入者在原交付静止时重跑 nf rebuild verify；不要在原交付被写入期间采信报告"
+    },
+    {
+      "code": "NF-RB-016",
+      "severity": "error",
+      "exit": 1,
+      "message": "生成的 nf-rebuild-report/1 未通过 schema 自检（内部错误，不输出假报告）",
+      "fix": "升级/重建 nf-app-core；按自检消息修 schema/实现后重试"
+    },
+    {
+      "code": "NF-RB-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告文件缺失、不可读或不是合法 JSON",
+      "fix": "给存在且未被截断的 rebuild-reports/rb_*.json 或报告文件；从备份恢复"
+    },
+    {
+      "code": "NF-RB-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "report_digest/id 复算不符（报告被改）",
+      "fix": "恢复原报告或重新 rebuild verify 生成新报告；不要手改报告再宣称通过"
+    },
+    {
+      "code": "NF-RB-019",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告不自洽：summary/verdict/entries/blockers 互相矛盾",
+      "fix": "不要手工拼改报告；用真实 rebuild-verify 重生成报告"
+    },
+    {
+      "code": "NF-RB-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告不存在（按 id 或路径找不到）",
+      "fix": "用 nf rebuild list --root 查看已保存报告 id；或重新 nf rebuild verify <order> --save"
+    },
+    {
+      "code": "NF-RB-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存重建报告被拒绝：缺少显式 --confirm / confirm=true",
+      "fix": "先看报告 id/report_digest/verdict，再带 --save --confirm --reason <原因> 重试"
+    },
+    {
+      "code": "NF-RB-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存重建报告被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试（写入回执，不进 report_digest）"
+    },
+    {
+      "code": "NF-RB-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 report id 已存在且内容不同：报告不可变，旧报告不覆盖",
+      "fix": "不要覆盖旧报告；重新 verify 生成新报告（新 id/report_digest）后再保存"
+    },
+    {
+      "code": "NF-RB-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "保存重建报告写盘失败（mkdir/write/rename）",
+      "fix": "检查数据根权限/磁盘空间后重试；失败的保存不产生半份报告"
+    },
+    {
+      "code": "NF-RB-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告所记基线证据与当前 root 不符或缺失（stale：旧侧文件 digest/bytes 或 run.json 已变）",
+      "fix": "重新执行 nf rebuild verify <order> 生成新报告；旧报告保留但不可再作为当前证据通过"
+    },
+    {
+      "code": "NF-RB-026",
+      "severity": "error",
+      "exit": 2,
+      "message": "指定 entry 未找到（--entry 的 key/path/slot 不在 report.entries）",
+      "fix": "用 report.entries[].key（kind:path/slot）或 path/slot 精确匹配；先 nf rebuild show 看 entries"
+    },
+    {
+      "code": "NF-RB-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "重建验证未通过：verdict=different（entries 有不同/缺/多，不是通过）",
+      "fix": "按 entries[].key/path/slot 与 first_diff.offset/line/old/new 定位差异；修因或重新交付后重跑，不要手改原交付冒充一致"
+    },
+    {
+      "code": "NF-RB-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "重建验证被阻断：verdict=blocked（细节见 blockers[].code/path/fix）",
+      "fix": "按 blockers[].fix 逐条修复（缺锁/坏锁/输入不符/重建失败均不假通过）后重跑"
     }
   ]
 }

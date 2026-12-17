@@ -73,6 +73,7 @@ pub mod reference_impact;
 pub mod reflow;
 pub mod repro;
 pub mod report;
+pub mod rebuild;
 pub mod report_ops;
 pub mod reuse;
 pub mod run_lock;

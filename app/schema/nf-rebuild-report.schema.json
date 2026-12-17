@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-rebuild-report.schema.json",
+  "title": "NF 重建验证报告（nf-rebuild-report/1）",
+  "description": "V6-39：对已交付生产单的 completed run 在隔离临时目录按同输入真重建，逐 slot/file/output 比 old/new digest+bytes 与 first_diff。verdict=identical 仅当无 blocker 且全部 entries equal；任何 diff/missing/extra → different；缺锁/坏锁/输入不符/重建失败 → blocked。report_digest=sha256(canonical(report 去掉 report_digest/created_at/id))；id=rb_<report_digest[..16]>；旧报告不被覆盖。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "order_id",
+    "run_ref",
+    "inputs",
+    "baseline_manifest_digest",
+    "rebuild_manifest_digest",
+    "entries",
+    "summary",
+    "verdict",
+    "blockers",
+    "isolation",
+    "created_at",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-rebuild-report/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rb_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_ref": {
+      "$ref": "#/$defs/run_ref"
+    },
+    "inputs": {
+      "$ref": "#/$defs/inputs"
+    },
+    "baseline_manifest_digest": {
+      "$ref": "#/$defs/nullable_digest"
+    },
+    "rebuild_manifest_digest": {
+      "$ref": "#/$defs/nullable_digest"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "verdict": {
+      "enum": [
+        "identical",
+        "different",
+        "blocked"
+      ]
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/blocker"
+      }
+    },
+    "isolation": {
+      "$ref": "#/$defs/isolation"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "run_ref": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "run_id",
+        "revision",
+        "run_dir"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "run_dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lock_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "input_lock_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "input_lock_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_digest",
+        "order_revision",
+        "pre_run_order_digest",
+        "input_lock_digest",
+        "run_lock_digest",
+        "run_json_digest",
+        "plan_digest"
+      ],
+      "properties": {
+        "order_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "order_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pre_run_order_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "input_lock_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "run_lock_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "run_json_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "plan_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        }
+      }
+    },
+    "digest_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "bytes"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "first_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset",
+        "line",
+        "old",
+        "new",
+        "encoding",
+        "truncated"
+      ],
+      "properties": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "line": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "old": {
+          "type": "string"
+        },
+        "new": {
+          "type": "string"
+        },
+        "encoding": {
+          "enum": [
+            "text",
+            "binary"
+          ]
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "key",
+        "slot",
+        "path",
+        "relative_path",
+        "old",
+        "new",
+        "state"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "file",
+            "output"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relative_path": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "old": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest_pair"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest_pair"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "equal",
+            "different",
+            "missing",
+            "extra"
+          ]
+        },
+        "first_diff": {
+          "$ref": "#/$defs/first_diff"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "equal",
+        "different",
+        "missing",
+        "extra"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "different": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "extra": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "slot",
+            "file",
+            "output"
+          ],
+          "properties": {
+            "slot": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "file": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "temp",
+        "temp_root_cleaned",
+        "original_unchanged",
+        "original_digest_before",
+        "original_digest_after"
+      ],
+      "properties": {
+        "temp": {
+          "type": "boolean"
+        },
+        "temp_root_cleaned": {
+          "type": "boolean"
+        },
+        "original_unchanged": {
+          "type": "boolean"
+        },
+        "original_digest_before": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "original_digest_after": {
+          "$ref": "#/$defs/nullable_digest"
+        }
+      }
+    }
+  }
+}

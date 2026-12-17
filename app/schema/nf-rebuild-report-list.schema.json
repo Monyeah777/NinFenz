@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-rebuild-report-list.schema.json",
+  "title": "NF 已保存重建报告列表（nf-rebuild-report-list/1）",
+  "description": "V6-39：只读扫描 <root>/rebuild-reports/<id>.json；坏文件/被改报告不静默跳过，进 invalid 并列出原因。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "reports",
+    "count",
+    "invalid"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-rebuild-report-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/report_row"
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid_row"
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "report_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order_id",
+        "run_id",
+        "verdict",
+        "report_digest",
+        "created_at",
+        "valid",
+        "issues_count",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^rb_[0-9a-f]{16}$"
+        },
+        "order_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verdict": {
+          "oneOf": [
+            {
+              "enum": [
+                "identical",
+                "different",
+                "blocked"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "issues_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "invalid_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

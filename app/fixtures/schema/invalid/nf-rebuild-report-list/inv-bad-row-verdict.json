@@ -1,0 +1,19 @@
+{
+  "schema": "nf-rebuild-report-list/1",
+  "root": "$ROOT",
+  "reports": [
+    {
+      "id": "rb_e42bb8f8c678bf55",
+      "order_id": "po_rb-golden",
+      "run_id": "cfb3813c8dd3f6dc",
+      "verdict": "pass",
+      "report_digest": "e42bb8f8c678bf556fd563ede84657f81898d952f583ac6b73e470025f9910ff",
+      "created_at": "2026-12-17T21:30:00+08:00",
+      "valid": true,
+      "issues_count": 0,
+      "path": "rebuild-reports/rb_e42bb8f8c678bf55.json"
+    }
+  ],
+  "count": 1,
+  "invalid": []
+}

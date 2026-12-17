@@ -1,0 +1,18 @@
+{
+  "schema": "nf-rebuild-verify/1",
+  "ok": true,
+  "valid": true,
+  "report_id": "rb_e42bb8f8c678bf55",
+  "report_verdict": "identical",
+  "report_digest": "e42bb8f8c678bf556fd563ede84657f81898d952f583ac6b73e470025f9910ff",
+  "computed_digest": "e42bb8f8c678bf556fd563ede84657f81898d952f583ac6b73e470025f9910ff",
+  "digest_match": true,
+  "computed_id": "rb_e42bb8f8c678bf55",
+  "id_match": true,
+  "schema_ok": true,
+  "summary_ok": true,
+  "verdict_ok": true,
+  "entries_checked": 14,
+  "evidence_checked": false,
+  "issues": []
+}

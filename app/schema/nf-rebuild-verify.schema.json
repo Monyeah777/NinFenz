@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-rebuild-verify.schema.json",
+  "title": "NF 重建报告复核（nf-rebuild-verify/1）",
+  "description": "V6-39 rebuild-report-verify 的只读复核结果：复算 report schema/report_digest/id、summary 与 verdict 自洽性；给 root 时检查报告所记基线与当前 run 证据（old 侧 digest）是否仍一致（stale → NF-RB-025）。ok 仅当无 issues。verify_digest=sha256(canonical(本对象去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "valid",
+    "report_id",
+    "report_verdict",
+    "report_digest",
+    "computed_digest",
+    "digest_match",
+    "computed_id",
+    "id_match",
+    "schema_ok",
+    "summary_ok",
+    "verdict_ok",
+    "entries_checked",
+    "evidence_checked",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-rebuild-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report_verdict": {
+      "oneOf": [
+        {
+          "enum": [
+            "identical",
+            "different",
+            "blocked"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report_digest": {
+      "$ref": "#/$defs/nullable_digest"
+    },
+    "computed_digest": {
+      "$ref": "#/$defs/nullable_digest"
+    },
+    "digest_match": {
+      "type": "boolean"
+    },
+    "computed_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id_match": {
+      "type": "boolean"
+    },
+    "schema_ok": {
+      "type": "boolean"
+    },
+    "summary_ok": {
+      "type": "boolean"
+    },
+    "verdict_ok": {
+      "type": "boolean"
+    },
+    "entries_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence_checked": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

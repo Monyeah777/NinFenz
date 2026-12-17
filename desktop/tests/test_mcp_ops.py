@@ -2049,3 +2049,125 @@ class TestInputLockMcp(unittest.TestCase):
                 cs = run_cli("input-lock", "show", "po_mcp-lock1", "--root", str(root), "--json").envelope()["result"]
                 self.assertEqual(ms["lock_digest"], cs["lock_digest"])
                 self.assertEqual(ms["lock_digest"], lock["lock_digest"])
+
+class TestRebuildMcp(unittest.TestCase):
+    """V6-39 重建验证：只读 rebuild-verify/show/verify-report/list 免 consent 且与 CLI 同 report_digest；
+    save 写闸：无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-RB-021/022 零写；
+    consent+grant+confirm+reason 才保存；CLI show/list/verify-report 同摘要；旧报告不覆盖；stale 证据 NF-RB-025。"""
+
+    def test_rebuild_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-17T21:20:00+08:00"
+        with tempfile.TemporaryDirectory(prefix="v639-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            brief = "V6-39 重建验证 MCP 实跑：同输入同字节。\n"
+            (root / "brief.txt").write_bytes(brief.encode("utf-8"))
+            digest = hashlib.sha256(brief.encode()).hexdigest()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            plan = {"schema": "nf-assembly-plan/2",
+                    "pipeline": {"id": "demo", "version": "2.0.0", "digest": "4a" * 32},
+                    "steps": [{"id": "S01", "node": "N02", "stage": "N01", "executor": "module", "module": "m",
+                               "weight": 100, "inputs": ["SLT-01"], "outputs": ["SLT-01"], "inputs_digest": "a" * 64}],
+                    "modules": [{"id": "m", "version": "1.0.0"}], "assets": [], "slots": ["SLT-01"],
+                    "output": {"form": "md", "path": "result.md"},
+                    "fallback": {"on_failure": "abort", "max_retries": 0}, "settings": {"seed": 42},
+                    "provenance": {"graph_digest": "a" * 64, "parent_digest": "", "revision": 0, "author": "ai"},
+                    "digest": "3f" * 32}
+            planp = tdp / "plan.json"
+            planp.write_text(json.dumps(plan, ensure_ascii=False), encoding="utf-8")
+            patch = tdp / "patch.json"
+            patch.write_text(json.dumps({"inputs": [{"slot": "SLT-01", "uri": "brief.txt", "digest": digest, "kind": "file"}],
+                                          "recipe": {"id": "rcp-mcp", "version": "1.0.0", "digest": "b" * 64},
+                                          "parameters": {},
+                                          "targets": [{"form": "longform", "format": "md", "profile": "default", "required": True}],
+                                          "gates": []}, ensure_ascii=False), encoding="utf-8")
+            made = run_cli("order", "new", "--form", "longform", "--root", str(root), "--id", "po_mcp-rebuild1",
+                           "--title", "重建验证 MCP", "--from", str(patch), "--at", at, "--json")
+            self.assertTrue(made.envelope()["ok"], made.stderr[:500])
+            rel = run_cli("order", "release", "po_mcp-rebuild1", "--root", str(root), "--at", at, "--json")
+            self.assertTrue(rel.envelope()["ok"], rel.stderr[:500])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                ran = run_cli("order", "run", "po_mcp-rebuild1", "--root", str(root), "--plan", str(planp), "--at", at, "--json")
+                rres = ran.envelope()
+                self.assertTrue(rres["ok"], rres)
+                run_dir = Path(rres["result"]["run_dir"])
+                # 只读：MCP 免 consent；与 CLI 同 report_digest/id/entries；identical
+                m = _call(rt, "rebuild-verify", {"root": str(root), "order_id": "po_mcp-rebuild1", "at": at})
+                self.assertIn("result", m, m)
+                rep = m["result"]["structuredContent"]
+                cli = run_cli("rebuild", "verify", "po_mcp-rebuild1", "--root", str(root), "--at", at, "--json").envelope()["result"]
+                self.assertEqual(rep["report_digest"], cli["report_digest"])
+                self.assertEqual(rep["id"], cli["id"])
+                self.assertEqual(rep["entries"], cli["entries"])
+                self.assertEqual(rep["verdict"], "identical")
+                self.assertEqual(rep["blockers"], [])
+                # 只读复核（无 root → 仅自洽）；cli 同 verify_digest
+                mv = _call(rt, "rebuild-report-verify", {"report": rep})["result"]["structuredContent"]
+                self.assertTrue(mv["ok"] and mv["digest_match"] and mv["id_match"] and not mv["evidence_checked"])
+                vp = tdp / "report.json"
+                vp.write_text(json.dumps(rep, ensure_ascii=False), encoding="utf-8")
+                cv = run_cli("rebuild", "verify-report", str(vp), "--json").envelope()["result"]
+                self.assertFalse(cv["evidence_checked"])
+                self.assertEqual(mv["verify_digest"], cv["verify_digest"])
+                # save：无 consent → 拒；无 grant → NF-AUTH-001；confirm=false/空 reason → NF-RB-021/022 零写
+                args = {"root": str(root), "report": rep, "confirm": True, "reason": "MCP 保存重建报告", "at": at, "by": "tester"}
+                denied = _call(rt, "rebuild-report-save", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "rebuild-report-save", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "rebuild-report-save", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-RB-021", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "rebuild-report-save", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-RB-022", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "rebuild-reports").exists())
+                saved = _call(rt, "rebuild-report-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and saved["confirm"] and not saved["already"])
+                self.assertEqual(saved["report_digest"], rep["report_digest"])
+                self.assertTrue((root / saved["path"]).is_file())
+                again = _call(rt, "rebuild-report-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(again["already"])
+                # MCP/CLI show/list/verify-report 同 digest
+                rid = rep["id"]
+                ms = _call(rt, "rebuild-report-show", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                cs = run_cli("rebuild", "show", rid, "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(ms["report_digest"], cs["report_digest"])
+                self.assertEqual(ms["report_digest"], rep["report_digest"])
+                ml = _call(rt, "rebuild-report-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("rebuild", "list", "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(ml["count"], cl["count"])
+                self.assertEqual(ml["count"], 1)
+                self.assertEqual(ml["reports"][0]["id"], rid)
+                mvr = _call(rt, "rebuild-report-verify", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                cvr = run_cli("rebuild", "verify-report", rid, "--root", str(root), "--json").envelope()["result"]
+                self.assertTrue(mvr["ok"] and mvr["evidence_checked"])
+                self.assertEqual(mvr["verify_digest"], cvr["verify_digest"])
+                # stale：改动基线 run 文件后 verify-report → ok=false + NF-RB-025（不伪装通过）；旧报告仍在
+                art = run_dir / "S01" / "artifact.json"
+                art.write_bytes(art.read_bytes() + b" ")
+                stale = _call(rt, "rebuild-report-verify", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                self.assertFalse(stale["ok"])
+                self.assertTrue(any(i["code"] == "NF-RB-025" for i in stale["issues"]))
+                ms2 = _call(rt, "rebuild-report-show", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                self.assertEqual(ms2["report_digest"], rep["report_digest"])
+

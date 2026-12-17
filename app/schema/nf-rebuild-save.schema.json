@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-rebuild-save.schema.json",
+  "title": "NF 重建报告保存回执（nf-rebuild-save/1）",
+  "description": "V6-39 rebuild-report-save（写 op：fs_write + capability edit + consent）：先复核报告（被改/不自洽 → 拒绝零写），再存 <root>/rebuild-reports/<id>.json；同 id 同内容幂等 already=true，同 id 异内容 → NF-RB-023 不覆盖旧报告。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "saved",
+    "already",
+    "report_id",
+    "report_digest",
+    "path",
+    "report",
+    "at",
+    "by",
+    "reason",
+    "confirm"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-rebuild-save/1"
+    },
+    "saved": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^rb_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^rebuild-reports/rb_[0-9a-f]{16}\\.json$"
+    },
+    "report": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

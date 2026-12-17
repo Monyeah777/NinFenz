@@ -1,0 +1,273 @@
+{
+  "baseline_manifest_digest": "642b1fd00185094cad66e354da5e018f3444a59ea18110705e4a545ee4f7d615",
+  "blockers": [],
+  "created_at": "2026-12-17T21:30:00+08:00",
+  "entries": [
+    {
+      "key": "slot:SLT-01",
+      "kind": "slot",
+      "new": {
+        "bytes": 50,
+        "digest": "c72828e75839c3f0971d61be423123b3f6f805bde0f61d89cbcb6d3f4f0dbb40"
+      },
+      "old": {
+        "bytes": 50,
+        "digest": "c72828e75839c3f0971d61be423123b3f6f805bde0f61d89cbcb6d3f4f0dbb40"
+      },
+      "path": "brief.txt",
+      "relative_path": null,
+      "slot": "SLT-01",
+      "state": "same"
+    },
+    {
+      "key": "slot:SLT-02",
+      "kind": "slot",
+      "new": {
+        "bytes": 52,
+        "digest": "3a82784294ae67c9910cd8fe326597be67b026a04ac3817735327948d667b3bc"
+      },
+      "old": {
+        "bytes": 52,
+        "digest": "3a82784294ae67c9910cd8fe326597be67b026a04ac3817735327948d667b3bc"
+      },
+      "path": "inline:inputs[SLT-02]",
+      "relative_path": null,
+      "slot": "SLT-02",
+      "state": "equal"
+    },
+    {
+      "key": "file:.journal",
+      "kind": "file",
+      "new": {
+        "bytes": 241,
+        "digest": "0d29f7c02cd4d5a9d7543a8a2fe4e9e0b9df6c4e0417e8c2ef0351dd8ff7c6aa"
+      },
+      "old": {
+        "bytes": 241,
+        "digest": "0d29f7c02cd4d5a9d7543a8a2fe4e9e0b9df6c4e0417e8c2ef0351dd8ff7c6aa"
+      },
+      "path": ".journal",
+      "relative_path": "runs/po_rb-golden/r1-01/.journal",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:S01/artifact.json",
+      "kind": "file",
+      "new": {
+        "bytes": 326,
+        "digest": "ec0702171acaecd30e926fd263b8de3f0db1299e987141719b859c94e37c5811"
+      },
+      "old": {
+        "bytes": 326,
+        "digest": "ec0702171acaecd30e926fd263b8de3f0db1299e987141719b859c94e37c5811"
+      },
+      "path": "S01/artifact.json",
+      "relative_path": "runs/po_rb-golden/r1-01/S01/artifact.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:input-lock.json",
+      "kind": "file",
+      "new": {
+        "bytes": 786,
+        "digest": "58e34e188271f15441b3173db11968bbed411b4d35d70017ed5fd6aae925d202"
+      },
+      "old": {
+        "bytes": 786,
+        "digest": "58e34e188271f15441b3173db11968bbed411b4d35d70017ed5fd6aae925d202"
+      },
+      "path": "input-lock.json",
+      "relative_path": "runs/po_rb-golden/r1-01/input-lock.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:lock.json",
+      "kind": "file",
+      "new": {
+        "bytes": 1822,
+        "digest": "aa6a5224598717c790cb61243364789e2ab4389a10fcac78545d0d5a4043f6a9"
+      },
+      "old": {
+        "bytes": 1822,
+        "digest": "aa6a5224598717c790cb61243364789e2ab4389a10fcac78545d0d5a4043f6a9"
+      },
+      "path": "lock.json",
+      "relative_path": "runs/po_rb-golden/r1-01/lock.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:plan.json",
+      "kind": "file",
+      "new": {
+        "bytes": 803,
+        "digest": "cfb3813c8dd3f6dcb6ab8b89870bfc9c67bfc92cfadc5f4601052b3153238e2e"
+      },
+      "old": {
+        "bytes": 803,
+        "digest": "cfb3813c8dd3f6dcb6ab8b89870bfc9c67bfc92cfadc5f4601052b3153238e2e"
+      },
+      "path": "plan.json",
+      "relative_path": "runs/po_rb-golden/r1-01/plan.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:rebuild-source/inputs.json",
+      "kind": "file",
+      "new": {
+        "bytes": 129,
+        "digest": "a1353af54e0cf0d017d95afb1587f2ee86a0c74a42c044cdc228ca43de769bce"
+      },
+      "old": {
+        "bytes": 129,
+        "digest": "a1353af54e0cf0d017d95afb1587f2ee86a0c74a42c044cdc228ca43de769bce"
+      },
+      "path": "rebuild-source/inputs.json",
+      "relative_path": "runs/po_rb-golden/r1-01/rebuild-source/inputs.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:rebuild-source/order.json",
+      "kind": "file",
+      "new": {
+        "bytes": 2424,
+        "digest": "87128ac0e41425527ee6ec9f798256252ca6d9e3beb090553d6dc639d322112a"
+      },
+      "old": {
+        "bytes": 2424,
+        "digest": "87128ac0e41425527ee6ec9f798256252ca6d9e3beb090553d6dc639d322112a"
+      },
+      "path": "rebuild-source/order.json",
+      "relative_path": "runs/po_rb-golden/r1-01/rebuild-source/order.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:rebuild-source/spec.json",
+      "kind": "file",
+      "new": {
+        "bytes": 591,
+        "digest": "7d9204beadc7b97340ff1f6c4fe9ccaf0246f0e920daccedd8613c8fdffa5c14"
+      },
+      "old": {
+        "bytes": 591,
+        "digest": "7d9204beadc7b97340ff1f6c4fe9ccaf0246f0e920daccedd8613c8fdffa5c14"
+      },
+      "path": "rebuild-source/spec.json",
+      "relative_path": "runs/po_rb-golden/r1-01/rebuild-source/spec.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "file:run.json",
+      "kind": "file",
+      "new": {
+        "bytes": 848,
+        "digest": "a0e3158a58a9f2ec0402a4b26eb3457e45ca914ddb08d8fbe977df40760c5667"
+      },
+      "old": {
+        "bytes": 848,
+        "digest": "a0e3158a58a9f2ec0402a4b26eb3457e45ca914ddb08d8fbe977df40760c5667"
+      },
+      "path": "run.json",
+      "relative_path": "runs/po_rb-golden/r1-01/run.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "output:provenance.json",
+      "kind": "output",
+      "new": {
+        "bytes": 3441,
+        "digest": "9682a013d6d97f60a7f0d99d8196013e05ee3c22db0e2fe695d1da3d7224720e"
+      },
+      "old": {
+        "bytes": 3441,
+        "digest": "9682a013d6d97f60a7f0d99d8196013e05ee3c22db0e2fe695d1da3d7224720e"
+      },
+      "path": "provenance.json",
+      "relative_path": "runs/po_rb-golden/r1-01/provenance.json",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "output:result.md",
+      "kind": "output",
+      "new": {
+        "bytes": 116,
+        "digest": "4c6aadb3d7c3bcc52799b2e31dab8df8b34fc208698120e39d0a0cf00ca3830f"
+      },
+      "old": {
+        "bytes": 116,
+        "digest": "4c6aadb3d7c3bcc52799b2e31dab8df8b34fc208698120e39d0a0cf00ca3830f"
+      },
+      "path": "result.md",
+      "relative_path": "runs/po_rb-golden/r1-01/result.md",
+      "slot": null,
+      "state": "equal"
+    },
+    {
+      "key": "output:result.meta.json",
+      "kind": "output",
+      "new": {
+        "bytes": 395,
+        "digest": "dfb7d9d0f4b2463844ebc78f382e6400d4a6fb8e4185e86a1696f607aafd578a"
+      },
+      "old": {
+        "bytes": 395,
+        "digest": "dfb7d9d0f4b2463844ebc78f382e6400d4a6fb8e4185e86a1696f607aafd578a"
+      },
+      "path": "result.meta.json",
+      "relative_path": "runs/po_rb-golden/r1-01/result.meta.json",
+      "slot": null,
+      "state": "equal"
+    }
+  ],
+  "id": "rb_e42bb8f8c678bf55",
+  "inputs": {
+    "input_lock_digest": "d0b585ec5b5a47d76c9c2097962c325c833c894526988452ebea444f730bdbe0",
+    "order_digest": "d9e3b09d7aadec1ef52fa51298b8ac74136eb22dafe2e8ad3448eed52a32ca82",
+    "order_revision": 1,
+    "plan_digest": "cfb3813c8dd3f6dcb6ab8b89870bfc9c67bfc92cfadc5f4601052b3153238e2e",
+    "pre_run_order_digest": "87128ac0e41425527ee6ec9f798256252ca6d9e3beb090553d6dc639d322112a",
+    "run_json_digest": "a0e3158a58a9f2ec0402a4b26eb3457e45ca914ddb08d8fbe977df40760c5667",
+    "run_lock_digest": "45282e15d21ad3a3881999bd64d9557c81e87407a4f9afa7216e86a49f1af7e1"
+  },
+  "isolation": {
+    "original_digest_after": "a1e2b6ef4a11c79188b9c5a5ddb250e886e6867e52676b3900776b9a27988249",
+    "original_digest_before": "a1e2b6ef4a11c79188b9c5a5ddb250e886e6867e52676b3900776b9a27988249",
+    "original_unchanged": true,
+    "temp": true,
+    "temp_root_cleaned": true
+  },
+  "order_id": "po_rb-golden",
+  "rebuild_manifest_digest": "642b1fd00185094cad66e354da5e018f3444a59ea18110705e4a545ee4f7d615",
+  "report_digest": "e42bb8f8c678bf556fd563ede84657f81898d952f583ac6b73e470025f9910ff",
+  "run_ref": {
+    "input_lock_digest": "d0b585ec5b5a47d76c9c2097962c325c833c894526988452ebea444f730bdbe0",
+    "input_lock_id": "fp_d0b585ec5b5a47d7",
+    "lock_digest": "45282e15d21ad3a3881999bd64d9557c81e87407a4f9afa7216e86a49f1af7e1",
+    "revision": 1,
+    "run_dir": "runs/po_rb-golden/r1-01",
+    "run_id": "cfb3813c8dd3f6dc"
+  },
+  "schema": "nf-rebuild-report/1",
+  "summary": {
+    "by_kind": {
+      "file": 9,
+      "output": 3,
+      "slot": 2
+    },
+    "different": 0,
+    "equal": 14,
+    "extra": 0,
+    "missing": 0,
+    "total": 14
+  },
+  "verdict": "identical"
+}

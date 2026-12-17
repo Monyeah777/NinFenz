@@ -772,7 +772,7 @@ pub fn build_lock(req: &Value) -> Result<Value, CoreError> {
 // ---------------------------------------------------------------- verify
 
 /// 现场复算一条 entry 的实际内容（不信任 entry.digest）。返回 (actual_digest, actual_bytes)。
-fn live_actual(entry: &Value, root: Option<&Path>, texts: &BTreeMap<String, String>) -> Result<(String, u64), CoreError> {
+pub(crate) fn live_actual(entry: &Value, root: Option<&Path>, texts: &BTreeMap<String, String>) -> Result<(String, u64), CoreError> {
     let slot = entry.get("slot").and_then(Value::as_str).unwrap_or("");
     let kind = entry.get("kind").and_then(Value::as_str).unwrap_or("");
     let uri = entry.get("uri").and_then(Value::as_str);

@@ -24,6 +24,7 @@ from .commands import (
     bundle_cmd,
     lock_cmd,
     input_lock_cmd,
+    rebuild_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -1741,6 +1742,45 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("from_target", metavar="runA|lockA.json|orderA")
     p.add_argument("to_target", metavar="runB|lockB.json|orderB")
+
+    # ---------------------------------------------------------------- rebuild (V6-39)
+    rb = sub.add_parser("rebuild", help="V6-39 重建验证：verify / show / list / verify-report / save（nf-rebuild-report/1；隔离临时目录同输入真重建，逐 slot/file/output 比 digest/bytes + first_diff；不改原交付；旧报告不覆盖）")
+    _add_json_flag(rb)
+    rb.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    rbs = rb.add_subparsers(dest="rebuild_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(rbs, "verify", "一键重建验证（只读，不写数据根）：读已交付 order/run/lock/input-lock → 隔离临时目录真重建 → 逐 slot/file/output old/new digest/bytes + first_diff；identical 才 exit 0；different→NF-RB-030、blocked→blocker 码且报告仍在 result；--save --confirm --reason 存报告", rebuild_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_id")
+    p.add_argument("--run", help="可选 run 选择：run_id / run_dir / 0-based index；缺省=order.runs 最新 run")
+    p.add_argument("--save", action="store_true", help="把本次报告存到 <root>/rebuild-reports/<id>.json（写 op：需 --confirm 与 --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-RB-021，exit 3，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-RB-022）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（report.created_at，不进 report_digest；亦作保存时间）")
+    p.add_argument("--entry", help="只展开一个 entry：key (kind:path/slot) / path / relative_path / slot 精确匹配；未找到→NF-RB-026")
+    p.add_argument("--max-preview-bytes", dest="max_preview_bytes", type=int, help="first_diff 文本预览上限（16..4096，缺省 240）")
+    p.add_argument("--temp-dir", dest="temp_dir", help="可选：临时隔离目录的父目录（缺省系统临时目录；重建结束清理，不写 root）")
+
+    p = leaf(rbs, "show", "只读：显示已保存/给定的 nf-rebuild-report/1（复算 report_digest/id 与 summary/verdict 自洽；被改/不自洽拒绝）；--entry 展开一项 first_diff", rebuild_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="rb_id|report.json|-")
+    p.add_argument("--entry", help="展开单个 entry（key/path/relative_path/slot 精确匹配）")
+
+    p = leaf(rbs, "verify-report", "只读：复核报告（schema/report_digest/id/summary/verdict 自洽；给 --root 时核对当前基线文件 old 侧 digest/bytes，已变→NF-RB-025 stale）→ nf-rebuild-verify/1", rebuild_cmd.cmd_verify_report)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="rb_id|report.json|-")
+
+    p = leaf(rbs, "list", "只读：列出 <root>/rebuild-reports/ 已保存报告（坏/被改报告列 invalid 不静默跳过）", rebuild_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rbs, "save", "写 op：保存给定/已有 nf-rebuild-report/1 到 <root>/rebuild-reports/<id>.json（需 --confirm --reason；同 id 同内容幂等，异内容 NF-RB-023 不覆盖旧报告）", rebuild_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="rb_id|report.json|-")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-RB-021，exit 3）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-RB-022）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（保存时间，进保存回执不进 report_digest）")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

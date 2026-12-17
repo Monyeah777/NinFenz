@@ -98,6 +98,8 @@ READ_OPS = frozenset({
     "preview-build", "preview-show", "preview-verify", "preview-source",
     # V6-38 输入指纹锁（nf-input-fingerprint-lock/1）：只读 build/show/verify/diff；写面 save 见 WRITE_OPS。
     "input-lock-build", "input-lock-show", "input-lock-verify", "input-lock-diff",
+    # V6-39 重建验证（nf-rebuild-report/1）：只读 verify/show/verify-report/list（隔离临时目录重建结束清理，不写 root）；写面 save 见 WRITE_OPS。
+    "rebuild-verify", "rebuild-report-show", "rebuild-report-verify", "rebuild-report-list",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -187,6 +189,8 @@ WRITE_OPS = frozenset({
     "start-new", "start-choose", "start-back", "start-start",
     # V6-38 输入指纹锁：显式 confirm+reason 保存输入锁到 root/input-locks（fs_write + capability edit + consent）
     "input-lock-save",
+    # V6-39 重建验证：显式 confirm+reason 保存报告到 root/rebuild-reports/<id>.json（fs_write + capability edit + consent；旧报告不覆盖）
+    "rebuild-report-save",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

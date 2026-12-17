@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 425,
-  "documented_count": 321,
+  "count": 430,
+  "documented_count": 326,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 276,
-    "fs_write": 149,
+    "none": 280,
+    "fs_write": 150,
     "unknown": 0
   },
   "ops": [
@@ -6561,6 +6561,106 @@
       ]
     },
     {
+      "name": "rebuild-report-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-rebuild-report-list/1`（root,reports[{id,order_id,run_id,verdict,report_digest,created_at,valid,issues_count,path}],count,invalid[{id,code,message}]）",
+      "exit": "只读；扫 `<root>/rebuild-reports/*.json`；坏文件/被改/非法文件名列 invalid，不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "rebuild-report-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "report",
+        "root"
+      ],
+      "request": "`root`, `report`, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-rebuild-save/1`（saved=true,already,report_id,report_digest,path,report,at,by,reason,confirm=true）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-RB-021 (3)，空 reason→NF-RB-022 (3)；保存前复核报告（被改/不自洽→018/019 零写）；存 `<root>/rebuild-reports/<id>.json`（canonical 原子写）；同 id 同内容 already=true，同 id 异内容/已损坏→NF-RB-023 不覆盖旧报告；写盘失败→NF-RB-024",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "rebuild-report-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`root?`, `report?`, `report_path?`/`path?`, `id?`",
+      "result": "同 `nf-rebuild-report/1`（复算后返回）",
+      "exit": "只读；复算 report_digest/id 与 summary/verdict/entries 自洽；被改→NF-RB-018，不自洽→NF-RB-019，缺失/坏 JSON→NF-RB-020/017",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "rebuild-report-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?` / `report_path?` / `root`+`id?`, `root?`",
+      "result": "`nf-rebuild-verify/1`（schema,ok,valid,report_id,report_verdict,report_digest,computed_digest,digest_match,computed_id,id_match,schema_ok,summary_ok,verdict_ok,entries_checked,evidence_checked,issues[],verify_digest）",
+      "exit": "只读；复算摘要/id/summary/verdict/entries 自洽；给 root 时核对当前基线 file/output 的 old 侧 digest/bytes（已变/缺失→NF-RB-025 stale，ok=false）；verify_digest=sha256(canonical(去掉 verify_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "rebuild-verify",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "max_preview_bytes",
+        "order_id",
+        "root",
+        "run_dir",
+        "run_id",
+        "run_index",
+        "temp_dir"
+      ],
+      "request": "`root`, `order_id?`, `run_dir?`, `run_id?`, `run_index?`, `max_preview_bytes?`, `temp_dir?`, `at?`",
+      "result": "`nf-rebuild-report/1`（schema,id(rb_+16hex),order_id,run_ref{run_id,revision,run_dir,lock_digest?,input_lock_digest?,input_lock_id?},inputs{order_digest,order_revision,pre_run_order_digest,input_lock_digest,run_lock_digest,run_json_digest,plan_digest},baseline_manifest_digest,rebuild_manifest_digest,entries[{kind:slot",
+      "exit": "file",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "recipe-card",
       "documented": true,
       "request_fields": [
@@ -8214,7 +8314,7 @@
       ]
     }
   ],
-  "registry_digest": "6deb7adbda773bd44000b7a33146e8f9fdefe4a58c58f8bf479f4cc6e957781f",
-  "registry_version": "cap-reg-2026-12-17.12",
-  "digest": "8902f7c574733e0fb5571892a97603183fac28a38ac4bb4151fab7da5ec76911"
+  "registry_digest": "08bbb7f1073958fbacc1658f2edb788ddc77811b88d0b9da90985b67366ca295",
+  "registry_version": "cap-reg-2026-12-17.13",
+  "digest": "f88263840a49af573cf7c2f3ce06937f3baeaeed05cf8905fdc403bca6abbd5a"
 }

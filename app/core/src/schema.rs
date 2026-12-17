@@ -217,6 +217,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-input-fingerprint-lock",
     "nf-input-fingerprint-diff",
     "nf-input-fingerprint-verify",
+    "nf-rebuild-report",
+    "nf-rebuild-verify",
+    "nf-rebuild-save",
+    "nf-rebuild-report-list",
 ];
 
 macro_rules! embed_schemas {
@@ -441,6 +445,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-input-fingerprint-lock" => "../../schema/nf-input-fingerprint-lock.schema.json",
     "nf-input-fingerprint-diff" => "../../schema/nf-input-fingerprint-diff.schema.json",
     "nf-input-fingerprint-verify" => "../../schema/nf-input-fingerprint-verify.schema.json",
+    "nf-rebuild-report" => "../../schema/nf-rebuild-report.schema.json",
+    "nf-rebuild-verify" => "../../schema/nf-rebuild-verify.schema.json",
+    "nf-rebuild-save" => "../../schema/nf-rebuild-save.schema.json",
+    "nf-rebuild-report-list" => "../../schema/nf-rebuild-report-list.schema.json",
         )
     })
 }
@@ -1279,6 +1287,22 @@ macro_rules! lazy_schema {
         "nf-input-fingerprint-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-fingerprint-verify.schema.json")).expect(concat!("schema ", "nf-input-fingerprint-verify", " 非法 JSON"))))
+        },
+        "nf-rebuild-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-rebuild-report.schema.json")).expect(concat!("schema ", "nf-rebuild-report", " 非法 JSON"))))
+        },
+        "nf-rebuild-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-rebuild-verify.schema.json")).expect(concat!("schema ", "nf-rebuild-verify", " 非法 JSON"))))
+        },
+        "nf-rebuild-save" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-rebuild-save.schema.json")).expect(concat!("schema ", "nf-rebuild-save", " 非法 JSON"))))
+        },
+        "nf-rebuild-report-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-rebuild-report-list.schema.json")).expect(concat!("schema ", "nf-rebuild-report-list", " 非法 JSON"))))
         },
             _ => None,
         }
