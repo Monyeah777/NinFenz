@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.6"
+VERSION = "cap-reg-2026-12-18.7"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -581,6 +581,14 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "evidence-gap-show": {"required": ["root", "report_id"], "properties": {"root": {"type": "string", "minLength": 1}, "report_id": {"type": "string", "pattern": "^egr_[0-9a-f]{16}$"}}},
     "evidence-gap-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "candidate_id": {"type": "string", "minLength": 1}, "subject_id": {"type": "string", "minLength": 1}, "subject_kind": {"type": "string", "minLength": 1}, "status": {"type": "string", "minLength": 1}}},
     "evidence-gap-link": {"required": ["root", "gap_id", "claim_id", "confirm", "reason"], "anyOf": [{"required": ["candidate_id"]}, {"required": ["submission_id"]}, {"required": ["output"]}, {"required": ["text"]}], "properties": {"root": {"type": "string", "minLength": 1}, "candidate_id": {"type": "string", "minLength": 1}, "submission_id": {"type": "string", "minLength": 1}, "output": {"type": "object"}, "text": {"type": "string"}, "subject_id": {"type": "string", "minLength": 1}, "gap_id": {"type": "string", "minLength": 1}, "claim_id": {"type": "string", "minLength": 1}, "ledger_id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    # V6-56 人工确认点（恒真）（nf-human-confirmation/1 · batch · operation · list · verify · gate · gate-action 7 schema）：字段按 core human_confirmation.rs handler 实读；只读 4 + 写 3。
+    "human-confirm": {"required": ["root", "subject", "principal", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "subject": {"type": "object"}, "principal": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "at": {"type": "string"}}},
+    "human-confirm-batch": {"required": ["root", "subjects", "subject_digests", "principal", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "subjects": {"type": "array"}, "subject_digests": {"type": "array"}, "principal": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "at": {"type": "string"}}},
+    "human-confirm-show": {"required": ["root", "confirmation_id"], "properties": {"root": {"type": "string", "minLength": 1}, "confirmation_id": {"type": "string", "pattern": "^hc_[0-9a-f]{16}$"}}},
+    "human-confirm-verify": {"required": ["root", "confirmation_id"], "properties": {"root": {"type": "string", "minLength": 1}, "confirmation_id": {"type": "string", "pattern": "^hc_[0-9a-f]{16}$"}}},
+    "human-confirm-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "subject_id": {"type": "string", "minLength": 1}, "subject_kind": {"type": "string", "minLength": 1}, "subject_digest": {"type": "string", "minLength": 1}, "principal_id": {"type": "string", "minLength": 1}, "batch_id": {"type": "string", "minLength": 1}, "method": {"type": "string", "minLength": 1}}},
+    "human-gate": {"required": ["root", "action"], "anyOf": [{"required": ["subject"]}, {"required": ["subjects"]}], "properties": {"root": {"type": "string", "minLength": 1}, "action": {"type": "string", "enum": ["export", "deliver", "mark-reviewed"]}, "subject": {"type": "object"}, "subjects": {"type": "array"}}},
+    "human-gate-apply": {"required": ["root", "action", "confirm", "reason"], "anyOf": [{"required": ["subject"]}, {"required": ["subjects"]}], "properties": {"root": {"type": "string", "minLength": 1}, "action": {"type": "string", "enum": ["export", "deliver", "mark-reviewed"]}, "subject": {"type": "object"}, "subjects": {"type": "array"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
     # V6-50 供应商能力卡 / 模型无关路由（nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1 等 8 schema）：字段按 core provider_capability.rs handler 实读；只读 7 + 写 3。
     "provider-card-save": {"required": ["root", "card"], "properties": {"root": {"type": "string", "minLength": 1}, "card": {"type": "object"}}},
     "provider-card-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},

@@ -128,6 +128,8 @@ READ_OPS = frozenset({
     "reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list", "reading-set-gate", "reading-set-cites",
     # V6-55 证据缺口提示（nf-evidence-gap-report/1）：只读 3（audit/show/list 零写 root；audit 确定性报告）；写面 evidence-gap-link 见 WRITE_OPS。
     "evidence-gap-audit", "evidence-gap-show", "evidence-gap-list",
+    # V6-56 人工确认点（恒真）：只读 4（human-gate 恒真门 / show / verify / list 零写 root）；写面 confirm / confirm-batch / gate-apply 见 WRITE_OPS。
+    "human-gate", "human-confirm-show", "human-confirm-list", "human-confirm-verify",
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
@@ -253,6 +255,8 @@ WRITE_OPS = frozenset({
     "reading-set-save", "reading-set-attach",
     # V6-55 证据缺口提示写面：evidence-gap-link 把 gap 显式绑定真实 verified claim（实链校验）后写 <root>/evidence-gap-links/<kind>-<id>-<digest16>.json 并重检；fs_write + capability edit + consent + confirm + reason
     "evidence-gap-link",
+    # V6-56 人工确认点写面：human-confirm 写单条 nf-human-confirmation/1；human-confirm-batch 显式列全每项写确认+批次；human-gate-apply 仅门 allow 写受保护动作回执；均 fs_write + capability edit + consent + confirm + reason
+    "human-confirm", "human-confirm-batch", "human-gate-apply",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
     # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-18T05:58:00+08:00",
+  "batch_digest": "cba492bc7290f4c8424f7ae63199e945bb4636978ab6bc980887fb2dce18bcd6",
+  "batch_id": "hcb_cba492bc7290f4c8",
+  "confirmation_ids": [
+    "hc_f05b5ed77c42fafb",
+    "hc_5587c0136bd4c725"
+  ],
+  "principal": {
+    "id": "human:bob",
+    "kind": "human",
+    "name": "Bob",
+    "role": "approver"
+  },
+  "reason": "",
+  "schema": "nf-human-confirmation-batch/1",
+  "subject_digests": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "subjects": [
+    {
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "id": "cd_v656_a",
+      "kind": "candidate"
+    },
+    {
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "id": "cd_v656_b",
+      "kind": "candidate"
+    }
+  ]
+}

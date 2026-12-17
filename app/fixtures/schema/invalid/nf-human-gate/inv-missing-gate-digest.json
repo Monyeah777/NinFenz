@@ -1,0 +1,48 @@
+{
+  "action": "export",
+  "allowed": false,
+  "blocked": true,
+  "decision": "blocked",
+  "invalid_records": [],
+  "missing": [
+    {
+      "reason": "no_matching_human_confirmation",
+      "subject": {
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "id": "cd_unconfirmed",
+        "kind": "candidate"
+      }
+    }
+  ],
+  "reasons": [
+    "no_matching_human_confirmation"
+  ],
+  "root": "D:\\NinFenz\\app\\tests\\_v656_fix_root",
+  "schema": "nf-human-gate/1",
+  "subjects": [
+    {
+      "ai_origin": true,
+      "confirmation_id": null,
+      "confirmations": [],
+      "legacy": null,
+      "origin_reason": "known_ai_kind",
+      "reason": "no_matching_human_confirmation",
+      "required": true,
+      "state": "missing",
+      "subject": {
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "id": "cd_unconfirmed",
+        "kind": "candidate"
+      }
+    }
+  ],
+  "summary": {
+    "ai_origin": 1,
+    "confirmed": 0,
+    "invalid": 0,
+    "missing": 1,
+    "non_ai": 0,
+    "tampered_records": 0,
+    "total": 1
+  }
+}

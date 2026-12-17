@@ -1,0 +1,104 @@
+{
+  "batches": [
+    {
+      "at": "2026-12-18T05:58:00+08:00",
+      "batch_digest": "cba492bc7290f4c8424f7ae63199e945bb4636978ab6bc980887fb2dce18bcd6",
+      "batch_id": "hcb_cba492bc7290f4c8",
+      "confirmation_ids": [
+        "hc_f05b5ed77c42fafb",
+        "hc_5587c0136bd4c725"
+      ],
+      "path": "human-confirmation-batches/hcb_cba492bc7290f4c8.json",
+      "principal": {
+        "id": "human:bob",
+        "kind": "human",
+        "name": "Bob",
+        "role": "approver"
+      },
+      "reason": "batch reviewed all items explicitly",
+      "subject_digests": [
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ]
+    }
+  ],
+  "confirmations": [
+    {
+      "at": "2026-12-18T05:58:00+08:00",
+      "batch_id": null,
+      "confirmation_digest": "3d66c19884ac51e8999223ab4fe916e56084997bcb7a41fbba1c2818c5c9dd43",
+      "id": "hc_3d66c19884ac51e8",
+      "method": "single",
+      "path": "human-confirmations/hc_3d66c19884ac51e8.json",
+      "principal": {
+        "id": "human:alice",
+        "kind": "human",
+        "name": "Alice",
+        "role": "editor"
+      },
+      "reason": "reviewed candidate against source",
+      "subject": {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "cd_v656",
+        "kind": "candidate",
+        "path": "drafts/article.md"
+      }
+    },
+    {
+      "at": "2026-12-18T05:58:00+08:00",
+      "batch_id": "hcb_cba492bc7290f4c8",
+      "confirmation_digest": "5587c0136bd4c725e9e5fd05b1aaac547660f85dd8ce78140719e285f0be9c02",
+      "id": "hc_5587c0136bd4c725",
+      "method": "batch",
+      "path": "human-confirmations/hc_5587c0136bd4c725.json",
+      "principal": {
+        "id": "human:bob",
+        "kind": "human",
+        "name": "Bob",
+        "role": "approver"
+      },
+      "reason": "batch reviewed all items explicitly",
+      "subject": {
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "id": "cd_v656_b",
+        "kind": "candidate"
+      }
+    },
+    {
+      "at": "2026-12-18T05:58:00+08:00",
+      "batch_id": "hcb_cba492bc7290f4c8",
+      "confirmation_digest": "f05b5ed77c42fafb32470ec21d2ea9f3c360de8e09e6248e30dce1fd3e2a854f",
+      "id": "hc_f05b5ed77c42fafb",
+      "method": "batch",
+      "path": "human-confirmations/hc_f05b5ed77c42fafb.json",
+      "principal": {
+        "id": "human:bob",
+        "kind": "human",
+        "name": "Bob",
+        "role": "approver"
+      },
+      "reason": "batch reviewed all items explicitly",
+      "subject": {
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "id": "cd_v656_a",
+        "kind": "candidate"
+      }
+    }
+  ],
+  "count": 3,
+  "filter": {
+    "batch_id": null,
+    "method": null,
+    "principal_id": null,
+    "subject_digest": null,
+    "subject_id": null,
+    "subject_kind": null
+  },
+  "invalid": [],
+  "invalid_count": 0,
+  "list_digest": "10ed79a7c74fd4b0e408bd51433d101b77f954a1833da9e78d640afe21af6c24",
+  "ok": true,
+  "root": "D:\\NinFenz\\app\\tests\\_v656_fix_root",
+  "schema": "nf-human-confirmation-list/1",
+  "extra": 1
+}

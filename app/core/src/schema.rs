@@ -331,6 +331,13 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-evidence-gap-link",
     "nf-evidence-gap-list",
     "nf-evidence-gap-operation",
+    "nf-human-confirmation",
+    "nf-human-confirmation-batch",
+    "nf-human-confirm-operation",
+    "nf-human-confirmation-list",
+    "nf-human-confirm-verify",
+    "nf-human-gate",
+    "nf-human-gate-action",
 ];
 
 macro_rules! embed_schemas {
@@ -669,6 +676,13 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-evidence-gap-link" => "../../schema/nf-evidence-gap-link.schema.json",
             "nf-evidence-gap-list" => "../../schema/nf-evidence-gap-list.schema.json",
             "nf-evidence-gap-operation" => "../../schema/nf-evidence-gap-operation.schema.json",
+            "nf-human-confirmation" => "../../schema/nf-human-confirmation.schema.json",
+            "nf-human-confirmation-batch" => "../../schema/nf-human-confirmation-batch.schema.json",
+            "nf-human-confirm-operation" => "../../schema/nf-human-confirm-operation.schema.json",
+            "nf-human-confirmation-list" => "../../schema/nf-human-confirmation-list.schema.json",
+            "nf-human-confirm-verify" => "../../schema/nf-human-confirm-verify.schema.json",
+            "nf-human-gate" => "../../schema/nf-human-gate.schema.json",
+            "nf-human-gate-action" => "../../schema/nf-human-gate-action.schema.json",
         )
     })
 }
@@ -1963,6 +1977,34 @@ macro_rules! lazy_schema {
         "nf-evidence-gap-operation" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence-gap-operation.schema.json")).expect(concat!("schema ", "nf-evidence-gap-operation", " 非法 JSON"))))
+        },
+        "nf-human-confirmation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-confirmation.schema.json")).expect(concat!("schema ", "nf-human-confirmation", " 非法 JSON"))))
+        },
+        "nf-human-confirmation-batch" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-confirmation-batch.schema.json")).expect(concat!("schema ", "nf-human-confirmation-batch", " 非法 JSON"))))
+        },
+        "nf-human-confirm-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-confirm-operation.schema.json")).expect(concat!("schema ", "nf-human-confirm-operation", " 非法 JSON"))))
+        },
+        "nf-human-confirmation-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-confirmation-list.schema.json")).expect(concat!("schema ", "nf-human-confirmation-list", " 非法 JSON"))))
+        },
+        "nf-human-confirm-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-confirm-verify.schema.json")).expect(concat!("schema ", "nf-human-confirm-verify", " 非法 JSON"))))
+        },
+        "nf-human-gate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-gate.schema.json")).expect(concat!("schema ", "nf-human-gate", " 非法 JSON"))))
+        },
+        "nf-human-gate-action" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-human-gate-action.schema.json")).expect(concat!("schema ", "nf-human-gate-action", " 非法 JSON"))))
         },
             _ => None,
         }

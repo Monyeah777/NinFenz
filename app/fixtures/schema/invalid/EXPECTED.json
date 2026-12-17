@@ -6152,6 +6152,160 @@
       "codes": [
         "NF-EG-040"
       ]
+    },
+    "invalid/nf-human-confirmation/inv-machine-principal.json": {
+      "schema": "nf-human-confirmation",
+      "violated": "principal.kind 只能 human（模型/机器身份不是人）",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation/inv-empty-reason.json": {
+      "schema": "nf-human-confirmation",
+      "violated": "reason minLength 1（空 reason 不算确认）",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation/inv-missing-digest.json": {
+      "schema": "nf-human-confirmation",
+      "violated": "required 缺 subject.digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation/inv-bad-digest.json": {
+      "schema": "nf-human-confirmation",
+      "violated": "subject.digest 必须 64hex",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-batch/inv-empty-subjects.json": {
+      "schema": "nf-human-confirmation-batch",
+      "violated": "subjects minItems 1（空批量不算确认）",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-batch/inv-missing-batch-digest.json": {
+      "schema": "nf-human-confirmation-batch",
+      "violated": "required 缺 batch_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-batch/inv-empty-reason.json": {
+      "schema": "nf-human-confirmation-batch",
+      "violated": "reason minLength 1",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-operation/inv-confirm-false.json": {
+      "schema": "nf-human-confirm-operation",
+      "violated": "confirm const true（必须显式确认）",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-operation/inv-missing-receipt-digest.json": {
+      "schema": "nf-human-confirm-operation",
+      "violated": "required 缺 receipt_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-operation/inv-empty-confirmation-ids.json": {
+      "schema": "nf-human-confirm-operation",
+      "violated": "confirmation_ids minItems 1",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-list/inv-missing-list-digest.json": {
+      "schema": "nf-human-confirmation-list",
+      "violated": "required 缺 list_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-list/inv-extra-field.json": {
+      "schema": "nf-human-confirmation-list",
+      "violated": "additionalProperties false 不接受未知字段",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirmation-list/inv-bad-ok-type.json": {
+      "schema": "nf-human-confirmation-list",
+      "violated": "ok 必须是 boolean",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-verify/inv-ok-string.json": {
+      "schema": "nf-human-confirm-verify",
+      "violated": "ok 必须是 boolean",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-verify/inv-missing-verify-digest.json": {
+      "schema": "nf-human-confirm-verify",
+      "violated": "required 缺 verify_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-confirm-verify/inv-bad-issue.json": {
+      "schema": "nf-human-confirm-verify",
+      "violated": "issues[] 必须带 code/path/message",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate/inv-bad-decision.json": {
+      "schema": "nf-human-gate",
+      "violated": "decision 只允许 allow|blocked",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate/inv-missing-gate-digest.json": {
+      "schema": "nf-human-gate",
+      "violated": "required 缺 gate_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate/inv-bad-state.json": {
+      "schema": "nf-human-gate",
+      "violated": "subjects[].state 只允许 confirmed|missing|non_ai|invalid_confirmation",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate-action/inv-bad-action.json": {
+      "schema": "nf-human-gate-action",
+      "violated": "action 只允许 export|deliver|mark-reviewed",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate-action/inv-missing-action-digest.json": {
+      "schema": "nf-human-gate-action",
+      "violated": "required 缺 action_digest",
+      "codes": [
+        "NF-HC-060"
+      ]
+    },
+    "invalid/nf-human-gate-action/inv-empty-subjects.json": {
+      "schema": "nf-human-gate-action",
+      "violated": "subjects minItems 1",
+      "codes": [
+        "NF-HC-060"
+      ]
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 586
+    "pro": 597
   },
   "daily": [
     {
@@ -3286,6 +3286,70 @@
     },
     {
       "default": "ask",
+      "effect": "read",
+      "name": "evidence-gap-audit",
+      "ops": [
+        "evidence-gap-audit"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-gap-audit"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "evidence-gap-link",
+      "ops": [
+        "evidence-gap-link"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-gap-link"
+    },
+    {
+      "default": "ask",
+      "effect": "read",
+      "name": "evidence-gap-list",
+      "ops": [
+        "evidence-gap-list"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-gap-list"
+    },
+    {
+      "default": "ask",
+      "effect": "read",
+      "name": "evidence-gap-show",
+      "ops": [
+        "evidence-gap-show"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-gap-show"
+    },
+    {
+      "default": "ask",
       "effect": "write",
       "name": "evidence-keygen",
       "ops": [
@@ -3775,6 +3839,118 @@
         "export"
       ],
       "title": "graph-validate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "human-confirm",
+      "ops": [
+        "human-confirm"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-confirm"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "human-confirm-batch",
+      "ops": [
+        "human-confirm-batch"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-confirm-batch"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "human-confirm-list",
+      "ops": [
+        "human-confirm-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-confirm-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "human-confirm-show",
+      "ops": [
+        "human-confirm-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-confirm-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "human-confirm-verify",
+      "ops": [
+        "human-confirm-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-confirm-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "human-gate",
+      "ops": [
+        "human-gate"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-gate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "human-gate-apply",
+      "ops": [
+        "human-gate-apply"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-gate-apply"
     },
     {
       "default": "ask",

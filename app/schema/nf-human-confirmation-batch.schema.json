@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-human-confirmation-batch.schema.json",
+  "title": "NF 批量人工确认批次（nf-human-confirmation-batch/1）",
+  "description": "V6-56：显式批量确认批次（存 <root>/human-confirmation-batches/<batch_id>.json）。subjects 逐项列全每个 subject{kind,id,digest,path?}，subject_digests 逐项列全每个 digest 且与 subjects 一一对应（缺项/多项/仅计数/默认全选拒绝）；每项各自有一条 nf-human-confirmation/1（method=batch、batch_id=本批）；principal 为具名人类；batch_digest=sha256(canonical(batch 去掉 batch_id/confirmation_ids/batch_digest))，batch_id=hcb_<digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "batch_id",
+    "at",
+    "principal",
+    "reason",
+    "subject_digests",
+    "subjects",
+    "confirmation_ids",
+    "batch_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-human-confirmation-batch/1"
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^hcb_[0-9a-f]{16}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "subject_digests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "pattern": "^[A-Za-z0-9._-]+$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "confirmation_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^hc_[0-9a-f]{16}$"
+      }
+    },
+    "batch_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

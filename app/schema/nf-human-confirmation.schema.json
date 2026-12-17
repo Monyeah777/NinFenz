@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-human-confirmation.schema.json",
+  "title": "NF 人工确认凭证（nf-human-confirmation/1）",
+  "description": "V6-56：具名人类对特定 subject digest 的显式确认凭证（存 <root>/human-confirmations/<id>.json，append-only 不覆盖不删除）。confirmation_digest=sha256(canonical(record 去掉 id/confirmation_digest))，id=hc_<digest[:16]>。principal.kind 必为 human，id/name 必填（机器/模型/自动身份拒绝）；reason 非空；subject.digest 为被确认内容的 sha256；method=single|batch，batch 时 batch_id=hcb_<16hex>；confirmed_by 必须等于 principal.id；subject_digest 必须等于 subject.digest。被改任一字段→确认复核失败（NF-HC-040）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "subject",
+    "principal",
+    "at",
+    "confirmed_by",
+    "reason",
+    "method",
+    "batch_id",
+    "subject_digest",
+    "confirmation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-human-confirmation/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^hc_[0-9a-f]{16}$"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "confirmed_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "method": {
+      "enum": [
+        "single",
+        "batch"
+      ]
+    },
+    "batch_id": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^hcb_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "confirmation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

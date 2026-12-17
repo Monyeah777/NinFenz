@@ -1,0 +1,41 @@
+{
+  "action": "deliver",
+  "action_digest": "03281bbdc005412fdd67daedbc0ed295fd31a7f169a52a93a0b05614a99a5e10",
+  "already": false,
+  "at": "2026-12-18T05:58:00+08:00",
+  "by": "human:alice",
+  "confirmations": [
+    {
+      "confirmation_id": "hc_962ca440285e0324",
+      "confirmations": [
+        {
+          "at": "2026-12-18T05:58:00+08:00",
+          "batch_id": null,
+          "confirmation_digest": "962ca440285e03241bbe2dba954224b4606f84ff76da4084982eed65d0ddc539",
+          "confirmation_id": "hc_962ca440285e0324",
+          "method": "single",
+          "path": "human-confirmations/hc_962ca440285e0324.json",
+          "principal": {
+            "id": "human:alice",
+            "kind": "human",
+            "name": "Alice",
+            "role": "editor"
+          },
+          "reason": "approved deliverable content"
+        }
+      ],
+      "legacy": null,
+      "non_ai": false,
+      "subject": {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "dlv_v656",
+        "kind": "deliverable"
+      }
+    }
+  ],
+  "gate_digest": "466fe497bfe952828e38510feb7963bdce6cf7358c66151456581c2cdff52e27",
+  "id": "hga_03281bbdc005412f",
+  "reason": "deliver confirmed output",
+  "schema": "nf-human-gate-action/1",
+  "subjects": []
+}

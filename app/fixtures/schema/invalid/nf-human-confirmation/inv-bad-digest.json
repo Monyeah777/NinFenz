@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-18T05:58:00+08:00",
+  "batch_id": null,
+  "confirmation_digest": "3d66c19884ac51e8999223ab4fe916e56084997bcb7a41fbba1c2818c5c9dd43",
+  "confirmed_by": "human:alice",
+  "id": "hc_3d66c19884ac51e8",
+  "method": "single",
+  "principal": {
+    "id": "human:alice",
+    "kind": "human",
+    "name": "Alice",
+    "role": "editor"
+  },
+  "reason": "reviewed candidate against source",
+  "schema": "nf-human-confirmation/1",
+  "subject": {
+    "digest": "abc",
+    "id": "cd_v656",
+    "kind": "candidate",
+    "path": "drafts/article.md"
+  },
+  "subject_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

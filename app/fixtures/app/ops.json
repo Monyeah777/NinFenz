@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "9213d559fe4c83cee34e6c4b5eb05ca5247026c73dcb367900da52c05ae08314",
+  "source_sha256": "3ced2506d927846febd5e6c860762f15b3d2e414c89ff26a2231ed4bd855c595",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1327,6 +1327,10 @@
     "environment-save",
     "environment-show",
     "evidence-freeze",
+    "evidence-gap-audit",
+    "evidence-gap-link",
+    "evidence-gap-list",
+    "evidence-gap-show",
     "evidence-keygen",
     "evidence-verify",
     "export-accessible",
@@ -1349,6 +1353,13 @@
     "form-validate",
     "fragment-validate",
     "graph-typecheck",
+    "human-confirm",
+    "human-confirm-batch",
+    "human-confirm-list",
+    "human-confirm-show",
+    "human-confirm-verify",
+    "human-gate",
+    "human-gate-apply",
     "iade-annotate",
     "iade-annotations",
     "iade-asset-create",
@@ -1669,6 +1680,7 @@
     "assemble-explain",
     "assemble-explain-check",
     "assemble-explain-state",
+    "candidate-accept",
     "capability-get",
     "card-diff",
     "card-history",
@@ -1879,11 +1891,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 550,
+    "total_ops": 561,
     "app_facing": 67,
-    "engine_only": 483,
+    "engine_only": 494,
     "desktop_static": 18,
-    "cli_static": 248,
+    "cli_static": 249,
     "unknown_documented": 104
   }
 }

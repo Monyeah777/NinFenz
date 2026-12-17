@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 554,
-  "documented_count": 450,
+  "count": 561,
+  "documented_count": 457,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 366,
-    "fs_write": 188,
+    "none": 370,
+    "fs_write": 191,
     "unknown": 0
   },
   "ops": [
@@ -4045,6 +4045,147 @@
       "result": "`nf-validate-report/1`（L0+L1）",
       "exit": "失败 → 1（/2 结构错 NF-ASM-006/007）",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-confirm",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "confirm",
+        "principal",
+        "reason",
+        "root",
+        "subject"
+      ],
+      "request": "`root`, `subject`: object, `principal`: object, `confirm`: bool, `reason`, `at?`",
+      "result": "`nf-human-confirm-operation/1`（schema,action:confirm,ok:true,already,changed,confirm:true,at,principal,reason,method:single,subject,subjects,subject_digests,confirmation_ids,confirmation_paths,batch_id:null,batch_path:null,batch_digest:null,count,receipt_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-HC-003、空 reason→NF-HC-003、非 human/机器身份→NF-HC-002、无 digest→NF-HC-004 零写）：具名人类 principal{id,kind:human,name,role?} 对 subject{kind,id,digest,path?} 写 <root>/human-confirmations/<hc_…>.json（nf-human-confirmation/1）；confirmation_digest=sha256(canonical(record 去掉 id/confirmation_digest))，id=hc_<digest[:16]>；同内容幂等 already=true；同 id 异内容/被改→NF-HC-051 拒绝覆盖；确认只增不改不删除",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-confirm-batch",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "confirm",
+        "principal",
+        "reason",
+        "root",
+        "subject_digests",
+        "subjects"
+      ],
+      "request": "`root`, `subjects`: array, `subject_digests`: array, `principal`: object, `confirm`: bool, `reason`, `at?`",
+      "result": "`nf-human-confirm-operation/1`（action:batch，subjects/confirmation_ids 逐项对应，batch_id=hcb_<16hex>,batch_path,batch_digest；method=batch,count=项数）",
+      "exit": "写 op（同 consent）：显式列全 subjects 与 subject_digests（一一对应、无缺项/多项/重复；仅计数/一次点击/默认全选字段 count/confirm_all/select_all/default_all 等→NF-HC-021；缺项→NF-HC-020 零写）；每项各自写一条 nf-human-confirmation/1（method=batch、batch_id、同具名 human、同 reason/at）+ <root>/human-confirmation-batches/<hcb_…>.json（nf-human-confirmation-batch/1，batch_digest=sha256(canonical(去掉 batch_id/confirmation_ids/batch_digest))）；同输入幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-confirm-list",
+      "documented": true,
+      "request_fields": [
+        "batch_id",
+        "method",
+        "principal_id",
+        "root",
+        "subject_digest",
+        "subject_id",
+        "subject_kind"
+      ],
+      "request": "`root`, `subject_id?`, `subject_kind?`, `subject_digest?`, `principal_id?`, `batch_id?`, `method?`",
+      "result": "`nf-human-confirmation-list/1`（schema,root,filter,ok,count,confirmations[{id,confirmation_digest,path,subject,principal,at,reason,method,batch_id}],batches[],invalid[{path,code,message}],invalid_count,list_digest）",
+      "exit": "只读：列确认凭证/批次；坏或被改记录进 invalid 不静默跳过（ok=false）；可按 subject/principal/batch/method 过滤；list_digest 可复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-confirm-show",
+      "documented": true,
+      "request_fields": [
+        "confirmation_id",
+        "root"
+      ],
+      "request": "`root`, `confirmation_id`",
+      "result": "`nf-human-confirmation/1` 全量（复核通过）",
+      "exit": "只读：读 <root>/human-confirmations/<id>.json 并复核 schema/人类身份/confirmed_by/subject_digest/confirmation_digest 复算/id 与文件名；缺→NF-HC-005；被改/损坏→NF-HC-040",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-confirm-verify",
+      "documented": true,
+      "request_fields": [
+        "confirmation_id",
+        "root"
+      ],
+      "request": "`root`, `confirmation_id`",
+      "result": "`nf-human-confirm-verify/1`（schema,ok,confirmation_id,confirmation_digest,recomputed_digest,subject,principal,at,reason,method,batch_id,confirmation_path,issues[],verify_digest）",
+      "exit": "只读：复核单条确认；被改/缺→ok=false + issues（NF-HC-040/005），exit 0；verify_digest=sha256(canonical(report 去掉 verify_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-gate",
+      "documented": true,
+      "request_fields": [
+        "action",
+        "root",
+        "subject",
+        "subjects"
+      ],
+      "request": "`root`, `action`, `subject` 或 `subjects`",
+      "result": "`nf-human-gate/1`（schema,action:export\\",
+      "exit": "deliver\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-gate-apply",
+      "documented": true,
+      "request_fields": [
+        "action",
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "subject",
+        "subjects"
+      ],
+      "request": "`root`, `action`, `subject` 或 `subjects`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-human-gate-action/1`（schema,id:hga_<16hex>,action,at,by,reason,subjects[],confirmations[{subject,confirmation_id,confirmations[],legacy,non_ai}],gate_digest,already,action_digest）",
+      "exit": "写 op（fs_write + edit + consent；缺 confirm/空 reason→NF-HC-003 零写）：内部重新执行 human-gate；blocked→NF-HC-030 exit 3 零写（不产生交付/已审回执）；allow→写 <root>/human-gate-actions/<hga_…>.json 并返回（同内容幂等 already=true；action_digest=sha256(canonical(record 去掉 id/already/action_digest))）",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -10750,7 +10891,7 @@
       ]
     }
   ],
-  "registry_digest": "0e8cdf0c31638b09699b8cba7c6f77c792088c0d1c4ff4797e8e7b8d085833af",
-  "registry_version": "cap-reg-2026-12-18.6",
-  "digest": "59bc8eab84de7beaa261200971ab93f8b5dea465f0e2e6dccaa856c78b763334"
+  "registry_digest": "56940077cf1561b188f2492f9c32fbd821ff51dff5351f11804c4dd0642dc86a",
+  "registry_version": "cap-reg-2026-12-18.7",
+  "digest": "025e6600d7f13d2992aed8d666412736f9803fba342795de3e7fcda3ed5cac43"
 }

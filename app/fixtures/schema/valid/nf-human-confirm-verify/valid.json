@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-18T05:58:00+08:00",
+  "batch_id": null,
+  "confirmation_digest": "3d66c19884ac51e8999223ab4fe916e56084997bcb7a41fbba1c2818c5c9dd43",
+  "confirmation_id": "hc_3d66c19884ac51e8",
+  "confirmation_path": "human-confirmations/hc_3d66c19884ac51e8.json",
+  "issues": [],
+  "method": "single",
+  "ok": true,
+  "principal": {
+    "id": "human:alice",
+    "kind": "human",
+    "name": "Alice",
+    "role": "editor"
+  },
+  "reason": "reviewed candidate against source",
+  "recomputed_digest": "3d66c19884ac51e8999223ab4fe916e56084997bcb7a41fbba1c2818c5c9dd43",
+  "schema": "nf-human-confirm-verify/1",
+  "subject": {
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": "cd_v656",
+    "kind": "candidate",
+    "path": "drafts/article.md"
+  },
+  "verify_digest": "7c0e6b5c9ac014b989e54c9bb5b3b4f986c371f5d484e53ffd8361c7c8215f0a"
+}

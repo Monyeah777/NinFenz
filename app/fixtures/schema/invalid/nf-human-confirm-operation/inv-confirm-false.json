@@ -1,0 +1,45 @@
+{
+  "action": "confirm",
+  "already": false,
+  "at": "2026-12-18T05:58:00+08:00",
+  "batch_digest": null,
+  "batch_id": null,
+  "batch_path": null,
+  "changed": true,
+  "confirm": false,
+  "confirmation_ids": [
+    "hc_3d66c19884ac51e8"
+  ],
+  "confirmation_paths": [
+    "human-confirmations/hc_3d66c19884ac51e8.json"
+  ],
+  "count": 1,
+  "method": "single",
+  "ok": true,
+  "principal": {
+    "id": "human:alice",
+    "kind": "human",
+    "name": "Alice",
+    "role": "editor"
+  },
+  "reason": "reviewed candidate against source",
+  "receipt_digest": "0b6794ff2040dbcce0f00fb3a5735067e8ea67bc3f2b9607b39be112b7e73eab",
+  "schema": "nf-human-confirm-operation/1",
+  "subject": {
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": "cd_v656",
+    "kind": "candidate",
+    "path": "drafts/article.md"
+  },
+  "subject_digests": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "subjects": [
+    {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "id": "cd_v656",
+      "kind": "candidate",
+      "path": "drafts/article.md"
+    }
+  ]
+}

@@ -3517,6 +3517,90 @@
       "fix": "让 data 边 from_port=to_port；多入边改用 merge 节点"
     },
     {
+      "code": "NF-HC-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "人工确认请求/字段不合法（root/subject/principal/at/action 缺失或类型错、batch_id 用在 single 等）",
+      "fix": "按 nf human-confirm --help 给齐 root/subject{kind,id,digest,path?}/principal{id,kind:human,name,role?}/reason/confirm=true；action 为 export|deliver|mark-reviewed"
+    },
+    {
+      "code": "NF-HC-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "确认人不是具名人类（principal.kind!=human、缺 id/name、或身份为 machine/model/ai/bot/auto/system/ccos/agent/automation/assistant 等机器身份）",
+      "fix": "由真实具名人类给 principal{id,kind:\"human\",name,role?}；机器/模型/自动流程不能自确认（零写）"
+    },
+    {
+      "code": "NF-HC-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "人工确认/门动作缺显式 confirm=true 或 reason 为空（空原因、默认、点击计数不算确认）",
+      "fix": "由人类显式给 --confirm 且 --reason 写明确认依据；空 reason 不受理（零写）"
+    },
+    {
+      "code": "NF-HC-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "subject 缺 kind/id 或缺合法 sha256 digest（无 digest / 非 64 位小写 hex 不成立）",
+      "fix": "给 subject{kind,id,digest:\"<被确认内容 sha256>\",path?}；task-result 可省略 digest 从已存 result_digest 推导；拒绝无 digest 的确认"
+    },
+    {
+      "code": "NF-HC-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "确认记录不存在（human-confirmations/<confirmation_id>.json 未找到）",
+      "fix": "用 nf human-confirm list 查看已存确认 id；先由具名人类显式 nf human-confirm"
+    },
+    {
+      "code": "NF-HC-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "批量确认缺项/多项/重复/仅计数：subjects 或 subject_digests 未显式列全、与 subjects digest 不一一对应，或 subjects 为空",
+      "fix": "逐项列全 subjects[{kind,id,digest,path?}] 与 subject_digests[全部 digest]（一一对应、不重复）；缺一项整批拒绝零写；部分状态用 nf human-gate 查看 pending"
+    },
+    {
+      "code": "NF-HC-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "批量确认出现仅计数/一次点击/默认全选字段（count/selected_count/confirm_all/select_all/default_all/approve_all/auto_confirm/one_click 等）",
+      "fix": "删除计数/一键全选字段，改为显式列出每个 subject 及其 digest 并逐项确认；不允许默默通过"
+    },
+    {
+      "code": "NF-HC-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "恒真人工确认门拒绝（blocked）：AI-origin 内容没有匹配 subject kind+id+digest 的具名人类确认，或确认记录被改/失效；export/deliver/mark-reviewed 不可",
+      "fix": "先用 nf human-gate --root D --action <action> --subject-kind ... --subject-id ... --subject-digest ... 看 missing；由具名人类 nf human-confirm 或 nf human-confirm-batch 显式确认后重试；accepted=true 不能绕过"
+    },
+    {
+      "code": "NF-HC-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存人工确认记录被改/损坏/复算不符（schema、principal、subject_digest、confirmation_digest、id 不一致）",
+      "fix": "恢复原 human-confirmations/<id>.json；不要手改确认记录；被改记录不会作为有效确认（gate blocked）"
+    },
+    {
+      "code": "NF-HC-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存批次记录或门动作回执被改/内容冲突/损坏（batch_digest/batch_id/action_digest 复算不符或同 id 不同内容）",
+      "fix": "恢复原记录；确认/回执只增不改不覆盖；重新执行 human-confirm-batch / human-gate-apply 生成新记录"
+    },
+    {
+      "code": "NF-HC-051",
+      "severity": "error",
+      "exit": 3,
+      "message": "同 id 确认记录已存在但内容不同或已被改：拒绝覆盖（确认记录 append-only、不可静默覆盖/删除/降级）",
+      "fix": "保留旧确认；需要新确认时用同内容幂等重试（already=true）或生成另一条独立记录；不要改已有 human-confirmations/ 文件"
+    },
+    {
+      "code": "NF-HC-060",
+      "severity": "error",
+      "exit": 3,
+      "message": "人工确认记录/回执自检失败（nf-human-confirm-* 响应不符合自身 schema）",
+      "fix": "这是核心实现错误，请报告并保留输入；不要手改响应/记录"
+    },
+    {
       "code": "NF-IADE-001",
       "severity": "error",
       "exit": 2,

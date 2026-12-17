@@ -39,6 +39,7 @@ from .commands import (
     task_package_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
+    human_confirm_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2129,6 +2130,80 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认补源（缺省 NF-EG-012 exit 3 零写）")
     p.add_argument("--reason", default="", help="补源原因（必填非空；空→NF-EG-013 零写）")
     p.add_argument("--by", default="local", help="操作人")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    # ---------------------------------------------------------------- human-confirm (V6-56)
+    hcp = sub.add_parser("human-confirm", help="V6-56 人工确认点（恒真）：confirm/batch/show/list/verify/gate/gate-apply。具名人类 principal{id,kind:human,name,role?} 对 subject{kind,id,digest,path?} 写 nf-human-confirmation/1（confirmation_digest 可复算）；机器/模型身份、空 reason、无 digest 拒；batch 必须显式列全每个 subject digest（缺项/计数/一键全选拒）；human-gate 恒真门：AI-origin 内容没有匹配 digest 的具名人类确认→blocked（export/deliver/mark-reviewed 不可；accepted=true 不能绕过），非 AI（显式 ai_origin=false）免确认给理由；human-gate-apply 仅 gate=allow 写回执；确认只增不改不覆盖，show/verify/list 可追到人，被改 tamper fail")
+    _add_json_flag(hcp)
+    hcp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（human-confirmations/ human-confirmation-batches/ human-gate-actions/）")
+    hcps = hcp.add_subparsers(dest="human_confirm_cmd", required=True, parser_class=NfParser)
+
+    def _hc_principal(p):
+        p.add_argument("--principal-id", dest="principal_id", help="人类 principal id（如 human:alice / user:alice；机器身份拒）")
+        p.add_argument("--principal-name", dest="principal_name", help="人类姓名（具名；必填）")
+        p.add_argument("--principal-role", dest="principal_role", help="可选：角色（如 editor/approver）")
+        p.add_argument("--principal-json", dest="principal_json", help="可选：principal JSON 文件（- 为 stdin）{id,kind:\"human\",name,role?}")
+
+    def _hc_subject(p, for_gate=False):
+        p.add_argument("--subject-kind", dest="subject_kind", help="subject 类型（candidate|task-result|local-run|ai-action|artifact|deliverable|…）")
+        p.add_argument("--subject-id", dest="subject_id", help="subject id")
+        p.add_argument("--subject-digest", dest="subject_digest", help="被确认内容 sha256（64 位小写 hex；确认必须有 digest；gate 的 task-result 可省略从 result_digest 推导）")
+        p.add_argument("--subject-path", dest="subject_path", help="可选：subject root 相对路径")
+        if for_gate:
+            p.add_argument("--ai-origin", dest="ai_origin", action="store_true", help="显式声明 AI-origin（需人类确认）")
+            p.add_argument("--non-ai", dest="non_ai", action="store_true", help="显式声明非 AI（ai_origin=false；免确认但给理由）")
+            p.add_argument("--subject-json", dest="subject_json", help="subject JSON 文件（对象或数组；- 为 stdin），可含 ai_origin")
+            p.add_argument("--subjects-file", dest="subjects_file", help="多个 subject 的 JSON 数组文件（- 为 stdin）")
+
+    p = leaf(hcps, "confirm", "写 op（fs_write + capability edit + consent；需 --confirm、非空 --reason、具名人类 --principal-id/--principal-name）：对单个 subject 写 <root>/human-confirmations/hc_<16hex>.json（nf-human-confirmation/1）；kind!=human/机器身份→NF-HC-002；空 reason→NF-HC-003；无 digest→NF-HC-004；同内容幂等 already=true；只增不改不覆盖；拒绝 batch_id/method=batch", human_confirm_cmd.cmd_confirm)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _hc_subject(p)
+    _hc_principal(p)
+    p.add_argument("--reason", default="", help="确认原因（必填非空；空→NF-HC-003 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认（缺省 NF-HC-003 零写；不是默认选中/点击计数）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进凭证与 confirmation_digest）")
+
+    p = leaf(hcps, "batch", "写 op（fs_write + capability edit + consent；需 --confirm、非空 --reason、具名人类）：批量显式确认 → 写每项 nf-human-confirmation/1（method=batch、batch_id）+ <root>/human-confirmation-batches/hcb_<16hex>.json；必须显式给 --subjects-file/--subjects-json（每项 kind/id/digest）且 --subject-digest 逐项列全或 --subject-digests-file；缺项/多项/重复/仅计数/一键全选→NF-HC-020/021 零写；同输入幂等 already=true", human_confirm_cmd.cmd_batch)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--subjects-file", dest="subjects_file", help="subjects JSON 数组文件（- 为 stdin）")
+    p.add_argument("--subjects-json", dest="subjects_json", help="subjects JSON 数组字符串")
+    p.add_argument("--subject-digest", dest="subject_digest", action="append", help="显式逐项列出每个 subject 的 digest（可重复；必须与 subjects 的 digest 一一对应）")
+    p.add_argument("--subject-digests-file", dest="subject_digests_file", help="digest JSON 数组文件（- 为 stdin）")
+    p.add_argument("--subject-digests-json", dest="subject_digests_json", help="digest JSON 数组字符串")
+    _hc_principal(p)
+    p.add_argument("--reason", default="", help="批量确认原因（必填非空）")
+    p.add_argument("--confirm", action="store_true", help="显式确认（缺省 NF-HC-003 零写）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(hcps, "show", "只读：按 confirmation_id 取回并复核 <root>/human-confirmations/<id>.json（schema/人类身份/confirmed_by/subject_digest/confirmation_digest/id）；被改→NF-HC-040；含 human id/name/role/at/reason（可追到人）", human_confirm_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirmation-id", "--confirmation", dest="confirmation_id", required=True, help="hc_<16hex>")
+
+    p = leaf(hcps, "verify", "只读：复核单条确认 → nf-human-confirm-verify/1（ok,confirmation_digest,recomputed_digest,subject,principal,issues,verify_digest）；被改/缺→ok=false + issues（NF-HC-040/005），exit 0", human_confirm_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirmation-id", "--confirmation", dest="confirmation_id", required=True, help="hc_<16hex>")
+
+    p = leaf(hcps, "list", "只读：列已存确认凭证/批次（可按 --subject-id/--subject-kind/--subject-digest/--principal-id/--batch-id/--method 过滤）；坏或被改记录进 invalid 不静默跳过（ok=false）；list_digest 可复算", human_confirm_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--subject-id", dest="subject_id", help="按 subject.id 过滤")
+    p.add_argument("--subject-kind", dest="subject_kind", help="按 subject.kind 过滤")
+    p.add_argument("--subject-digest", dest="subject_digest", help="按 subject.digest 过滤")
+    p.add_argument("--principal-id", dest="principal_id", help="按 human principal.id 过滤")
+    p.add_argument("--batch-id", dest="batch_id", help="按 batch_id 过滤")
+    p.add_argument("--method", choices=["single", "batch"], help="按 method 过滤")
+
+    p = leaf(hcps, "gate", "只读零写：恒真人工确认门 → nf-human-gate/1。对 subject(s) 判定 ai_origin（显式 ai_origin、已知 AI kind candidate/task-result/local-run/ai-action/ai-output/ai-proposal、未知默认 fail-closed）；AI-origin 必须有匹配 kind+id+digest 的具名人类确认（或 V6-53 合法 legacy task-confirmation）否则 state=missing→decision=blocked；显式 --non-ai/ai_origin=false 免确认并给理由；accepted=true 旧接受不能绕过；确认记录被改→blocked；gate_digest 可复算", human_confirm_cmd.cmd_gate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--action", required=True, choices=["export", "deliver", "mark-reviewed"], help="被检查的动作")
+    _hc_subject(p, for_gate=True)
+
+    p = leaf(hcps, "gate-apply", "写 op（fs_write + capability edit + consent；需 --confirm、非空 --reason）：执行受恒真门保护的 export/deliver/mark-reviewed。gate=blocked → NF-HC-030 零写（accepted=true 不能绕过）；allow → 写 <root>/human-gate-actions/hga_<16hex>.json（nf-human-gate-action/1，含 subjects/确认人/legacy/non_ai/gate_digest）；同内容幂等 already=true", human_confirm_cmd.cmd_gate_apply)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--action", required=True, choices=["export", "deliver", "mark-reviewed"], help="要放行的动作")
+    _hc_subject(p, for_gate=True)
+    p.add_argument("--reason", default="", help="动作原因（必填非空）")
+    p.add_argument("--confirm", action="store_true", help="显式确认执行（缺省 NF-HC-003 零写）")
+    p.add_argument("--by", help="操作人（默认 local）")
     p.add_argument("--at", help="ISO8601 时间（可选）")
 
     # ---------------------------------------------------------------- projection (V6-30)

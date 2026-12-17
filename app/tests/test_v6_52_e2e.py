@@ -336,7 +336,7 @@ def all_root(tmp_path_factory, core):
 
 def test_01_schema_fixtures_registry_error_codes_docs(core: Path):
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 347, len(stems)
+    assert len(stems) == 354, len(stems)
     vdir = FIX / "schema" / "valid"
     idir = FIX / "schema" / "invalid"
     expected = _load(idir / "EXPECTED.json")
@@ -386,7 +386,7 @@ def test_01_schema_fixtures_registry_error_codes_docs(core: Path):
     # registry / nf-tools / protocol capabilities
     reg = _ok(core, "capability-registry", {})
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 554
+    assert len(reg["entries"]) == 561
     for op in AI_OPS:
         assert op in by, op
     for op in WRITE_OPS:

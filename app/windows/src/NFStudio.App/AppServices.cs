@@ -59,6 +59,7 @@ public static class AppServices
     public static OfflineTaskPackageService? OfflineTaskPackage { get; private set; }
     public static ReadingSetService? ReadingSet { get; private set; }
     public static EvidenceGapService? EvidenceGap { get; private set; }
+    public static HumanConfirmationService? HumanConfirm { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -228,6 +229,8 @@ public static class AppServices
         OfflineTaskPackage = offlineTaskPackage;
         ReadingSet = readingSet;
         EvidenceGap = evidenceGap;
+        var humanConfirm = new HumanConfirmationService(client, home);
+        HumanConfirm = humanConfirm;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

@@ -4169,3 +4169,83 @@ class TestEvidenceGapMcp(unittest.TestCase):
                 self.assertEqual(li["count"], 1)
                 missing = _call(rt, "evidence-gap-show", {"root": str(root), "report_id": rep_id})
                 self.assertIn("NF-EG-004", json.dumps(missing.get("error"), ensure_ascii=False))
+
+
+class TestHumanConfirmMcp(unittest.TestCase):
+    """V6-56 人工确认点 MCP：只读 human-gate/show/list/verify 免 consent；写 human-confirm/confirm-batch/gate-apply
+    需 params._meta.consent=true + 会话 edit grant + confirm=true + reason；机器身份/空 reason 拒零写；
+    无确认 AI-origin gate blocked；具名人类确认后 allow；gate-apply blocked NF-HC-030 零写；确认可 list 追到人。"""
+
+    def test_human_confirm_mcp_consent_grant_gate(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("human-confirm", "human-confirm-batch", "human-confirm-show", "human-confirm-list",
+                   "human-confirm-verify", "human-gate", "human-gate-apply"):
+            self.assertIn(op, tools_now)
+        AT = "2026-12-18T05:58:00+08:00"
+        D = "a" * 64
+        with tempfile.TemporaryDirectory(prefix="v656-mcp-") as td:
+            tdp = Path(td)
+            root = tdp / "root"
+            root.mkdir()
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            subj = {"kind": "candidate", "id": "cd_mcp", "digest": D}
+            args = {"root": str(root), "subject": subj,
+                    "principal": {"id": "human:alice", "kind": "human", "name": "Alice", "role": "editor"},
+                    "reason": "mcp human reviewed", "confirm": True, "at": AT}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                g = _call(rt, "human-gate", {"root": str(root), "action": "export", "subject": subj})["result"]["structuredContent"]
+                self.assertEqual(g["schema"], "nf-human-gate/1")
+                self.assertEqual(g["decision"], "blocked")
+                self.assertEqual(g["subjects"][0]["state"], "missing")
+                denied = _call(rt, "human-confirm", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "human-confirmations").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "human-confirm", args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "human-confirmations").exists())
+                noc = _call(rt, "human-confirm", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-HC-003", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "human-confirm", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-HC-003", json.dumps(nor.get("error"), ensure_ascii=False))
+                machine = _call(rt, "human-confirm", {**args, "principal": {"id": "model:gpt", "kind": "model", "name": "GPT"}}, meta={"consent": True})
+                self.assertIn("NF-HC-002", json.dumps(machine.get("error"), ensure_ascii=False))
+                nodig = _call(rt, "human-confirm", {**args, "subject": {"kind": "candidate", "id": "cd_mcp"}}, meta={"consent": True})
+                self.assertIn("NF-HC-004", json.dumps(nodig.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "human-confirmations").exists())
+                c = _call(rt, "human-confirm", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(c["schema"], "nf-human-confirm-operation/1")
+                self.assertFalse(c["already"])
+                cid = c["confirmation_ids"][0]
+                self.assertTrue(cid.startswith("hc_"))
+                g = _call(rt, "human-gate", {"root": str(root), "action": "deliver", "subject": subj})["result"]["structuredContent"]
+                self.assertEqual(g["decision"], "allow")
+                self.assertEqual(g["subjects"][0]["confirmations"][0]["principal"]["id"], "human:alice")
+                blk = _call(rt, "human-gate-apply", {"root": str(root), "action": "export", "subject": {"kind": "candidate", "id": "cd_other", "digest": "b" * 64}, "reason": "x", "confirm": True}, meta={"consent": True})
+                self.assertIn("NF-HC-030", json.dumps(blk.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "human-gate-actions").exists())
+                na = _call(rt, "human-gate-apply", {"root": str(root), "action": "deliver", "subject": subj, "reason": "mcp deliver", "confirm": True}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(na["schema"], "nf-human-gate-action/1")
+                self.assertTrue((root / "human-gate-actions").is_dir())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                li = _call(rt, "human-confirm-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 1)
+                self.assertTrue(li["ok"])
+                self.assertEqual(li["confirmations"][0]["principal"]["name"], "Alice")
+                sh = _call(rt, "human-confirm-show", {"root": str(root), "confirmation_id": cid})["result"]["structuredContent"]
+                self.assertEqual(sh["principal"]["role"], "editor")
+                vr = _call(rt, "human-confirm-verify", {"root": str(root), "confirmation_id": cid})["result"]["structuredContent"]
+                self.assertTrue(vr["ok"])
