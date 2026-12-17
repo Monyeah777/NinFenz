@@ -884,6 +884,78 @@ def test_s4_mcp_capability_registry_consent_and_same_report(core, tmp_path) -> N
             __import__("os").environ["NF_APP_CORE"] = old_core
 
 
+def test_s5_lite_reader_equivalence_external_direct_writes_and_fallback(core, tmp_path, monkeypatch) -> None:
+    """lite 摘要读取必须与完整 serde_json 解析语义一致；外部直写/篡改/转义键/坏文件都要即时生效（无持久缓存假 fresh）。"""
+    ctx = _full_setup(core, tmp_path)
+    root = ctx["root"]
+    _swap_to_v2(core, ctx)  # mixed：节点 fresh、旧输出 stale
+    monkeypatch.delenv("NF_STALE_LITE", raising=False)
+    lite = _check(core, root)
+    monkeypatch.setenv("NF_STALE_LITE", "0")
+    full = _check(core, root)
+    assert lite["report_digest"] == full["report_digest"]
+    assert lite["items"] == full["items"] and lite["stale_items"] == full["stale_items"]
+    monkeypatch.delenv("NF_STALE_LITE", raising=False)
+
+    # 外部直写：改 fresh 节点文件里的 dataset_digest/dataset_id 为旧数据集（不通过 core 写）→ 立即 stale，不假 fresh
+    nid = ctx["sum"]["id"]
+    p = root / "computed-numbers" / f"{nid}.json"
+    node = json.loads(p.read_text(encoding="utf-8"))
+    node["dataset_digest"] = ctx["imp1"]["dataset_digest"]
+    node["dataset_id"] = ctx["imp1"]["id"]
+    # 外部直写同时用非规范排版（缩进 + 键重排）→ lite/完整解析都必须读到同一语义
+    node = {k: node[k] for k in reversed(list(node.keys()))}
+    p.write_text(json.dumps(node, ensure_ascii=False, indent=1), encoding="utf-8")
+    rep_lite = _check(core, root)
+    monkeypatch.setenv("NF_STALE_LITE", "0")
+    rep_full = _check(core, root)
+    monkeypatch.delenv("NF_STALE_LITE", raising=False)
+    assert rep_lite["report_digest"] == rep_full["report_digest"]
+    it = next(i for i in rep_lite["stale_items"] if i["kind"] == "computed_number" and i["source_kind"] == "node" and i["node_id"] == nid)
+    assert it["recorded_dataset_digest"] == ctx["imp1"]["dataset_digest"]
+    assert it["current_dataset_digest"] == ctx["imp2"]["dataset_digest"]
+    assert it["current_digest"]
+    # 外部篡改 value_digest → 也即时反映（报告按文件当前摘要比较）
+    node["value_digest"] = "9" * 64
+    p.write_text(json.dumps(node, ensure_ascii=False), encoding="utf-8")
+    rep_t = _check(core, root)
+    it2 = next(i for i in rep_t["stale_items"] if i["kind"] == "computed_number" and i["source_kind"] == "node" and i["node_id"] == nid)
+    assert it2["value_digest"] == "9" * 64 and it2["current_digest"] != it2["recorded_digest"]
+    # 重算需完整节点（formula/history）→ 从盘上重读并修复为 fresh
+    op = _core_ok(core, "stale-recompute", {"root": str(root), "confirm": True, "at": AT3, "by": "tester"})
+    assert op["ok"] is True
+    after = _check(core, root)
+    assert after["summary"]["stale"] == 0 and after["state"] == "fresh"
+
+    # 转义键（na\u006de）强制回退完整解析；转义字符串（name/display 含 \u 与引号）在两模式同值
+    name = "east_escaped_\u00a5_\"q\""
+    nid2 = "num_" + _sha({"schema": "nf-computed-number-id/1", "slot": "sales", "name": name, "formula": F_sum(where={"region": "east"})})[:16]
+    base = json.loads((root / "computed-numbers" / f"{ctx['share']['id']}.json").read_text(encoding="utf-8"))
+    base["id"] = nid2
+    base["name"] = name
+    base["dataset_digest"] = ctx["imp1"]["dataset_digest"]
+    base["dataset_id"] = ctx["imp1"]["id"]
+    text = json.dumps(base, ensure_ascii=True)
+    text = text.replace('"name"', '"na\\u006de"', 1)  # 键用 unicode 转义 → lite 回退完整解析
+    (root / "computed-numbers" / f"{nid2}.json").write_text(text, encoding="utf-8")
+    lite2 = _check(core, root)
+    monkeypatch.setenv("NF_STALE_LITE", "0")
+    full2 = _check(core, root)
+    monkeypatch.delenv("NF_STALE_LITE", raising=False)
+    assert lite2["report_digest"] == full2["report_digest"]
+    esc = next(i for i in lite2["items"] if i["kind"] == "computed_number" and i["source_kind"] == "node" and i["id"] == nid2)
+    assert esc["name"] == name and esc["state"] == "stale"
+
+    # 坏/未知文件：两模式同样跳过（不炸、不假 fresh）
+    (root / "computed-numbers" / "num_0000000000000000.json").write_text('{"schema":"nf-computed-number/1","id":', encoding="utf-8")
+    (root / "computed-numbers" / "bad_shape.json").write_text('[1,2,3]', encoding="utf-8")
+    lite3 = _check(core, root)
+    monkeypatch.setenv("NF_STALE_LITE", "0")
+    full3 = _check(core, root)
+    monkeypatch.delenv("NF_STALE_LITE", raising=False)
+    assert lite3["report_digest"] == full3["report_digest"] and lite3["summary"] == full3["summary"]
+
+
 # ------------------------------------------------------------------ S5 unknown / security / performance
 
 

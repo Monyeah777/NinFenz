@@ -1,6 +1,6 @@
 //! CLI 入口（CLI.md §1/§2）：单行 JSON 信封；诊断走 stderr；不写盘（out_dir 例外）。
 
-use crate::canonical::{canonical_bytes, canonical_string_allow_float};
+use crate::canonical::canonical_string_fast_allow_float;
 use crate::error::{CoreError, Envelope};
 use crate::ops;
 use serde_json::{json, Value};
@@ -36,21 +36,14 @@ fn panic_message(panic: &Box<dyn std::any::Any + Send>) -> String {
 }
 
 pub fn envelope_bytes(env: &Envelope) -> Vec<u8> {
-    match canonical_bytes(&env.to_value()) {
-        Ok(mut b) => {
-            b.push(b'\n');
-            b
-        }
-        Err(_) => {
-            // V6-21：允许 number 字段的浮点（默认值/实例/编译 schema）出现在信封里；
-            // 非浮点输入与 canonical 字节完全一致；仍为单行紧凑 JSON。
-            let mut b = canonical_string_allow_float(&env.to_value()).into_bytes();
-            b.push(b'\n');
-            b
-        }
-    }
+    // 信封 canonical 键序：error < exit < ok < result。直接拼装 + 无 path 分配的 canonical 编码，
+    // 避免 to_value() 深拷贝整个 result（stale-check 1000 项报告 ~1MB）。
+    let err_s = env.error.as_ref().map(canonical_string_fast_allow_float).unwrap_or_else(|| "null".to_string());
+    let res_s = env.result.as_ref().map(canonical_string_fast_allow_float).unwrap_or_else(|| "null".to_string());
+    let mut b = format!("{{\"error\":{},\"exit\":{},\"ok\":{},\"result\":{}}}", err_s, env.exit, env.ok, res_s).into_bytes();
+    b.push(b'\n');
+    b
 }
-
 pub fn abi_version() -> Value {
     json!({"abi": crate::ABI_VERSION, "version": crate::CORE_VERSION})
 }

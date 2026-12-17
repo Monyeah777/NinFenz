@@ -88,6 +88,159 @@ fn read_json_file(p: &Path) -> Option<Value> {
     serde_json::from_slice::<Value>(&bytes).ok()
 }
 
+fn skip_ws(b: &[u8], i: &mut usize) {
+    while *i < b.len() && matches!(b[*i], b' ' | b'\t' | b'\r' | b'\n') {
+        *i += 1;
+    }
+}
+
+fn skip_json_string(b: &[u8], i: &mut usize) -> bool {
+    // b[*i] == '"'
+    *i += 1;
+    while *i < b.len() {
+        match b[*i] {
+            b'\\' => *i += 2,
+            b'"' => {
+                *i += 1;
+                return true;
+            }
+            _ => *i += 1,
+        }
+    }
+    false
+}
+
+fn skip_json_value(b: &[u8], i: &mut usize) -> bool {
+    skip_ws(b, i);
+    if *i >= b.len() {
+        return false;
+    }
+    match b[*i] {
+        b'"' => skip_json_string(b, i),
+        b'{' | b'[' => {
+            let mut depth = 0i32;
+            while *i < b.len() {
+                match b[*i] {
+                    b'"' => {
+                        if !skip_json_string(b, i) {
+                            return false;
+                        }
+                        continue;
+                    }
+                    b'{' | b'[' => depth += 1,
+                    b'}' | b']' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            *i += 1;
+                            return true;
+                        }
+                    }
+                    _ => {}
+                }
+                *i += 1;
+            }
+            false
+        }
+        _ => {
+            while *i < b.len() && !matches!(b[*i], b',' | b'}' | b']' | b' ' | b'\t' | b'\r' | b'\n') {
+                *i += 1;
+            }
+            true
+        }
+    }
+}
+
+/// 热点 lite 节点读取：只解码 stale 检测/报告所需的顶层字段（id/schema/slot/dataset_digest/value_digest/
+/// computed_digest/name/result），跳过 formula/dependencies/history 等大块。任何非预期格式（非对象、键含转义、
+/// 缺 schema/id、值不可解析）→ None，由调用方回退到完整 serde_json 解析；语义与完整解析一致。
+/// 完整节点仅在节点 stale 需要重新求值/重算时再从盘上读（见 build_report / stale_recompute_op）。
+fn read_node_lite(p: &Path) -> Option<Value> {
+    // 小文件一次 read 进栈缓冲（避开 fs::read 的 metadata 取大小 + 按 size 分配额外开销）。
+    use std::io::Read;
+    let mut f = fs::File::open(p).ok()?;
+    let mut bytes: Vec<u8> = Vec::with_capacity(2048);
+    let mut tmp = [0u8; 8192];
+    loop {
+        match f.read(&mut tmp) {
+            Ok(0) => break,
+            Ok(n) => {
+                bytes.extend_from_slice(&tmp[..n]);
+                if bytes.len() > 16 * 1024 * 1024 {
+                    return None;
+                }
+            }
+            Err(_) => return None,
+        }
+    }
+    let b = bytes.as_slice();
+    let mut i = 0usize;
+    skip_ws(b, &mut i);
+    if i >= b.len() || b[i] != b'{' {
+        return None;
+    }
+    i += 1;
+    let mut out = serde_json::Map::new();
+    loop {
+        skip_ws(b, &mut i);
+        if i >= b.len() {
+            return None;
+        }
+        if b[i] == b'}' {
+            break;
+        }
+        if b[i] == b',' {
+            i += 1;
+            continue;
+        }
+        if b[i] != b'"' {
+            return None;
+        }
+        let ks = i;
+        if !skip_json_string(b, &mut i) {
+            return None;
+        }
+        let key_bytes = &b[ks + 1..i - 1];
+        if key_bytes.contains(&b'\\') {
+            return None;
+        }
+        let key = std::str::from_utf8(key_bytes).ok()?;
+        skip_ws(b, &mut i);
+        if i >= b.len() || b[i] != b':' {
+            return None;
+        }
+        i += 1;
+        skip_ws(b, &mut i);
+        let needed = matches!(
+            key,
+            "schema" | "id" | "slot" | "dataset_digest" | "value_digest" | "computed_digest" | "name" | "result"
+        );
+        let vs = i;
+        if !skip_json_value(b, &mut i) {
+            return None;
+        }
+        if needed {
+            let v: Value = serde_json::from_slice(&b[vs..i]).ok()?;
+            out.insert(key.to_string(), v);
+        }
+    }
+    if out.get("schema").and_then(Value::as_str) != Some("nf-computed-number/1") {
+        return None;
+    }
+    if !out.get("id").map(|v| v.is_string()).unwrap_or(false) {
+        return None;
+    }
+    Some(Value::Object(out))
+}
+
+fn read_node_for_map(p: &Path, lite: bool) -> Option<Value> {
+    if lite {
+        if let Some(v) = read_node_lite(p) {
+            return Some(v);
+        }
+    }
+    read_json_file(p)
+}
+
 fn write_text_atomic(p: &Path, text: &str, path_label: &str) -> Result<(), CoreError> {
     let parent = p.parent().unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent).map_err(|e| {
@@ -315,6 +468,7 @@ fn node_value_id(d: &Value) -> Option<String> {
 
 /// 读 computed-numbers/*.json；大目录用 scoped 线程并行读+解析（只读、结果仍按 id 排序进 BTreeMap，确定性不变）。
 fn load_nodes_map(root: &Path) -> BTreeMap<String, Value> {
+    let lite = std::env::var_os("NF_STALE_LITE").map(|v| v != "0").unwrap_or(true);
     let files = sorted_json_files(&root.join(NODE_DIR));
     let n = files.len();
     let mut out: BTreeMap<String, Value> = BTreeMap::new();
@@ -324,7 +478,7 @@ fn load_nodes_map(root: &Path) -> BTreeMap<String, Value> {
     let threads = std::thread::available_parallelism().map(|x| x.get()).unwrap_or(4).clamp(1, 16);
     if n < 16 || threads <= 1 {
         for p in &files {
-            if let Some(d) = read_json_file(p) {
+            if let Some(d) = read_node_for_map(p, lite) {
                 if let Some(id) = node_value_id(&d) {
                     out.insert(id, d);
                 }
@@ -340,7 +494,7 @@ fn load_nodes_map(root: &Path) -> BTreeMap<String, Value> {
                 let mut local: Vec<(String, Value)> = Vec::new();
                 let mut idx = t;
                 while idx < n {
-                    if let Some(d) = read_json_file(&files_ref[idx]) {
+                    if let Some(d) = read_node_for_map(&files_ref[idx], lite) {
                         if let Some(id) = node_value_id(&d) {
                             local.push((id, d));
                         }
@@ -407,7 +561,7 @@ fn compute_report_digest(report: &Value) -> String {
         o.remove("report_digest");
         o.remove("acks");
     }
-    digest_value(&body).unwrap_or_default()
+    crate::canonical::sha256_hex(crate::canonical::canonical_string_fast_allow_float(&body).as_bytes())
 }
 
 // ============================================================ build report
@@ -433,8 +587,15 @@ fn build_report(root: &Path, outputs: &[String], generated_at: &str) -> Result<V
         match computed_number::load_ctx(root, dsid) {
             Ok(ctx) => {
                 for nid in nids {
-                    let node = &nodes_by_id[nid];
-                    let r = computed_number::evaluate_node_for_ctx(&ctx, node)
+                    // lite map 只用于摘要/报告；真正 stale 求值需要完整节点（formula/history/precision/...）。
+                    let Some(node) = read_json_file(&root.join(NODE_DIR).join(format!("{nid}.json"))) else {
+                        eval_results.insert(nid.clone(), Err((
+                            "NF-CALC-012".to_string(), "$.id".to_string(),
+                            format!("节点文件不可读：{nid}"), "检查 computed-numbers/<id>.json 是否仍存在且为合法 JSON".to_string(),
+                        )));
+                        continue;
+                    };
+                    let r = computed_number::evaluate_node_for_ctx(&ctx, &node)
                         .map(|(n, _)| (n["value_digest"].as_str().unwrap_or("").to_string(), n["computed_digest"].as_str().unwrap_or("").to_string()))
                         .map_err(|e| (e.code.clone(), e.path.clone().unwrap_or_else(|| "$.formula".to_string()), e.message.clone(), e.fix.clone()));
                     eval_results.insert(nid.clone(), r);
@@ -965,11 +1126,11 @@ fn build_report(root: &Path, outputs: &[String], generated_at: &str) -> Result<V
     }
     let datasets: Vec<Value> = ds_map.into_values().collect();
 
+    // report_digest 覆盖 schema/state/target/datasets/items/stale_items/unknown_items/summary/preflight；
+    // 先对不含 id/generated_at/acks/report_digest 的本体求 digest（避免 clone 整份 1MB 报告），再补字段。
     let mut report = json!({
         "schema": REPORT_VALUE,
-        "id": Value::Null,
         "state": state,
-        "generated_at": generated_at,
         "target": {"kind": "root", "id": "root", "output_digest": Value::Null},
         "datasets": datasets,
         "items": items,
@@ -977,16 +1138,15 @@ fn build_report(root: &Path, outputs: &[String], generated_at: &str) -> Result<V
         "unknown_items": unknown_items,
         "summary": {"stale": stale_n, "fresh": fresh_n, "unknown": unknown_n, "stale_outputs": stale_outputs},
         "preflight": {"counted": true, "blocking": blocking, "can_deliver": !blocking},
-        "acks": [],
-        "report_digest": Value::Null,
     });
-    let rd = compute_report_digest(&report);
+    let rd = crate::canonical::sha256_hex(crate::canonical::canonical_string_fast_allow_float(&report).as_bytes());
     if rd.len() < 16 {
         return Err(stale_err("NF-STALE-002", "$.report_digest", "report_digest 计算失败").with_exit(3));
     }
-    report["report_digest"] = json!(rd);
     report["id"] = json!(format!("dst_{}", &rd[..16]));
-    report["acks"] = json!(acks_for(root, report["report_digest"].as_str().unwrap_or("")));
+    report["generated_at"] = json!(generated_at);
+    report["acks"] = json!(acks_for(root, &rd));
+    report["report_digest"] = json!(rd);
     #[cfg(debug_assertions)]
     { ensure_schema(REPORT_SCHEMA, &report)?; }
     Ok(report)
@@ -1328,14 +1488,22 @@ pub fn stale_recompute_op(req: &Value) -> Result<(i32, Value), CoreError> {
                     e.path.as_deref().unwrap_or("$.dataset_id"), &e.message, &e.fix,
                 ));
             }
-            Ok(ctx) => match computed_number::evaluate_node_for_ctx(ctx, node) {
-                Ok((new_node, trace)) => node_updates.push((nid.clone(), new_node, trace)),
-                Err(e) => {
+            Ok(ctx) => match read_json_file(&root.join(NODE_DIR).join(format!("{nid}.json"))) {
+                None => {
                     failed.push(fail_entry(
-                        "computed_number", nid, &format!("{NODE_DIR}/{nid}.json"), &e.code,
-                        e.path.as_deref().unwrap_or("$.formula"), &e.message, &e.fix,
+                        "computed_number", nid, &format!("{NODE_DIR}/{nid}.json"), "NF-STALE-011", "$.id",
+                        &format!("节点文件缺失或不可读：{nid}"), "先重新保存该节点，再重算",
                     ));
                 }
+                Some(full_node) => match computed_number::evaluate_node_for_ctx(ctx, &full_node) {
+                    Ok((new_node, trace)) => node_updates.push((nid.clone(), new_node, trace)),
+                    Err(e) => {
+                        failed.push(fail_entry(
+                            "computed_number", nid, &format!("{NODE_DIR}/{nid}.json"), &e.code,
+                            e.path.as_deref().unwrap_or("$.formula"), &e.message, &e.fix,
+                        ));
+                    }
+                },
             },
         }
     }

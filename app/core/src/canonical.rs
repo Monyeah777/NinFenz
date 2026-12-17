@@ -57,6 +57,47 @@ pub fn canonical_string_allow_float(v: &Value) -> String {
     s
 }
 
+/// 热路径 canonical（与 canonical_string_allow_float 字节一致）：不构造逐节点 path 字符串、不做深度检查。
+/// 用于已由核心产出的信封/大报告摘要（输入深度已在 parse_request 处受限），避免每一项/每个键的 format! 分配。
+pub fn canonical_string_fast_allow_float(v: &Value) -> String {
+    let mut s = String::new();
+    encode_fast(v, &mut s);
+    s
+}
+
+fn encode_fast(v: &Value, out: &mut String) {
+    match v {
+        Value::Null => out.push_str("null"),
+        Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
+        Value::Number(n) => out.push_str(&n.to_string()),
+        Value::String(s) => encode_string(s, out),
+        Value::Array(arr) => {
+            out.push('[');
+            for (i, item) in arr.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                encode_fast(item, out);
+            }
+            out.push(']');
+        }
+        Value::Object(map) => {
+            out.push('{');
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            for (i, k) in keys.iter().enumerate() {
+                if i > 0 {
+                    out.push(',');
+                }
+                encode_string(k, out);
+                out.push(':');
+                encode_fast(&map[*k], out);
+            }
+            out.push('}');
+        }
+    }
+}
+
 fn delete_path(v: &mut Value, path: &str) {
     let parts: Vec<String> = if let Some(rest) = path.strip_prefix("$.") {
         rest.split('.').map(|s| s.to_string()).collect()

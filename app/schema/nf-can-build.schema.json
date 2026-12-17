@@ -123,10 +123,10 @@
         "blocking": {"type": "boolean"},
         "form_id": {"type": ["string", "null"]},
         "form_version": {"type": ["string", "null"]},
-        "form_digest": {"type": ["string", "null"]},
+        "form_digest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
         "archived": {"type": "boolean"},
         "passed": {"type": ["boolean", "null"]},
-        "check_digest": {"type": ["string", "null"]},
+        "check_digest": {"oneOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
         "issues": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
         "summary": {"type": "object", "additionalProperties": true}
       }
