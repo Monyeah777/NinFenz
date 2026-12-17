@@ -210,6 +210,7 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-consistency-report",
     "nf-form-template",
     "nf-form-sample",
+    "nf-start-state",
 ];
 
 macro_rules! embed_schemas {
@@ -427,6 +428,7 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-consistency-report" => "../../schema/nf-consistency-report.schema.json",
     "nf-form-template" => "../../schema/nf-form-template.schema.json",
     "nf-form-sample" => "../../schema/nf-form-sample.schema.json",
+    "nf-start-state" => "../../schema/nf-start-state.schema.json",
         )
     })
 }
@@ -1237,6 +1239,10 @@ macro_rules! lazy_schema {
         "nf-form-sample" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-form-sample.schema.json")).expect(concat!("schema ", "nf-form-sample", " 非法 JSON"))))
+        },
+        "nf-start-state" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-start-state.schema.json")).expect(concat!("schema ", "nf-start-state", " 非法 JSON"))))
         },
             _ => None,
         }

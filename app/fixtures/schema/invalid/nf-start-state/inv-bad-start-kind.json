@@ -1,0 +1,56 @@
+{
+  "schema": "nf-start-state/1",
+  "id": "start_fixture_0001",
+  "step": 1,
+  "step_count": 1,
+  "status": "open",
+  "options": [
+    {
+      "form_id": "longform",
+      "title": "长文",
+      "version": "1.0.0",
+      "form_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source": {
+        "kind": "builtin",
+        "pack_id": "builtin",
+        "pack_version": "builtin",
+        "pack_digest": null,
+        "path": "forms/longform.json",
+        "file_digest": null
+      },
+      "template_count": 1,
+      "sample_count": 1,
+      "has_template": true,
+      "has_sample": true,
+      "template_ids": [
+        "tmpl_longform_start"
+      ],
+      "sample_ids": [
+        "sample_longform_cost_brief"
+      ]
+    }
+  ],
+  "options_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "registry_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "templates_registry_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "samples_registry_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "chosen_form": null,
+  "choices": null,
+  "start_kind": "bogus",
+  "start_choice": null,
+  "order_id": null,
+  "order_path": null,
+  "order_digest": null,
+  "can_build": null,
+  "created_at": "2026-12-17T19:40:00Z",
+  "updated_at": "2026-12-17T19:40:00Z",
+  "history": [
+    {
+      "at": "2026-12-17T19:40:00Z",
+      "actor": "user",
+      "action": "new",
+      "detail": "首问=形态"
+    }
+  ],
+  "state_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

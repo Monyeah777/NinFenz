@@ -1845,3 +1845,110 @@ class TestProjectionSpecMcp(unittest.TestCase):
                 self.assertNotEqual(mp2["graph_digest"], mp["graph_digest"])
                 imp = _call(rt, "projection-impact", {"root": str(root), "id": gid})["result"]["structuredContent"]
                 self.assertEqual(imp["summary"]["affected"], 3)
+
+
+class TestStartMcp(unittest.TestCase):
+    """V6-36 按形态起步：start-* 经 MCP capability 工具与 core/CLI 同 options_digest/state_digest；
+    读（options/show）免 consent；写（new/choose/back/start）需 consent + edit grant + confirm；
+    三步内真实建单/可装配结论一致，重复 start already 同 order_id。"""
+
+    def test_start_mcp_same_digests_consent_gate_and_real_use(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / 'app' / 'tests')
+        cli_dir = str(repo / 'app' / 'cli')
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest('nf-app-core 未构建')
+        rt = _runtime()
+        at = '2026-12-17T20:00:00+08:00'
+        with tempfile.TemporaryDirectory(prefix='v636-mcp-') as td:
+            tdp = Path(td)
+            core_copy = tdp / 'nf-app-core.exe'
+            shutil.copy2(binary, core_copy)
+            root = tdp / 'root'
+            root.mkdir()
+            grant = tdp / 'grant.json'
+            grant.write_text(json.dumps({'schema': 'nf-capability-grant/1', 'session': 'mcp-test',
+                                         'actor': {'kind': 'human', 'id': 'tester'},
+                                         'granted': ['edit'], 'denied': []}), encoding='utf-8')
+            with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': str(grant), 'NF_APP_CORE': str(core_copy)}):
+                # 读 options：免 consent/grant；MCP 与 CLI 同 options/options_digest
+                opt = _call(rt, 'start-options', {'root': str(root)})['result']['structuredContent']
+                cli_opt = run_cli('start', 'options', '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(opt['options_digest'], cli_opt['options_digest'])
+                self.assertEqual(opt['options'], cli_opt['options'])
+                self.assertEqual([o['form_id'] for o in opt['options']], ['cards', 'longform', 'qa'])
+                self.assertEqual(opt['first_question'], 'form')
+                # new：无 consent 拒绝；无 grant 拒绝；confirm=false → NF-ST-007 零写
+                denied = _call(rt, 'start-new', {'root': str(root), 'confirm': True})
+                self.assertEqual(denied['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied['error']['message'])
+                with mock.patch.dict(os.environ, {'NF_CAPABILITY_GRANT': ''}):
+                    no_grant = _call(rt, 'start-new', {'root': str(root), 'confirm': True}, meta={'consent': True})
+                    self.assertEqual(no_grant['error']['code'], INVALID_PARAMS)
+                    self.assertIn('NF-AUTH-001', no_grant['error']['message'])
+                noc = _call(rt, 'start-new', {'root': str(root), 'confirm': False}, meta={'consent': True})
+                self.assertIn('NF-ST-007', json.dumps(noc.get('error'), ensure_ascii=False))
+                self.assertFalse((root / 'start-states').exists())
+                # new + choose 经 MCP；state_digest 与 CLI resume 一致；选择给 templates/samples/blank
+                made = _call(rt, 'start-new', {'root': str(root), 'confirm': True, 'at': at}, meta={'consent': True})
+                self.assertIn('result', made, made)
+                ns = made['result']['structuredContent']
+                sid = ns['state']['id']
+                d1 = ns['state_digest']
+                self.assertEqual((ns['step'], ns['step_count'], ns['step_total']), (1, 1, 3))
+                cli1 = run_cli('start', 'show', sid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli1['state_digest'], d1)
+                ch = _call(rt, 'start-choose', {'root': str(root), 'id': sid, 'form_id': 'cards', 'confirm': True, 'at': at},
+                           meta={'consent': True})['result']['structuredContent']
+                d2 = ch['state_digest']
+                self.assertEqual((ch['step'], ch['step_count']), (2, 2))
+                self.assertEqual([t['id'] for t in ch['choices']['templates']], ['tmpl_cards_start'])
+                self.assertEqual([s['id'] for s in ch['choices']['samples']], ['sample_cards_cost_cards'])
+                self.assertTrue(ch['choices']['blank']['available'])
+                cli2 = run_cli('start', 'resume', sid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli2['state_digest'], d2)
+                # start sample：无 consent 拒绝；成功 → 真实订单 + 真实 can-build；CLI order show 同 order
+                args = {'root': str(root), 'id': sid, 'kind': 'sample', 'sample_id': 'sample_cards_cost_cards', 'confirm': True, 'at': at}
+                denied_s = _call(rt, 'start-start', args)
+                self.assertEqual(denied_s['error']['code'], INVALID_PARAMS)
+                self.assertIn('consent', denied_s['error']['message'])
+                st = _call(rt, 'start-start', args, meta={'consent': True})['result']['structuredContent']
+                d3 = st['state_digest']
+                oid = st['order_id']
+                self.assertEqual(oid, 'po_sample-cards-cost')
+                self.assertEqual((st['step'], st['step_count'], st['step_total']), (3, 3, 3))
+                self.assertEqual(st['can_build']['verdict'], 'can_build')
+                self.assertTrue(st['can_build']['passed'] and st['can_build']['witness_present'])
+                self.assertTrue((root / 'orders' / (oid + '.json')).is_file())
+                cli_order = run_cli('order', 'show', oid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli_order['order'], st['order'])
+                self.assertEqual(st['order']['delivery_form']['id'], 'cards')
+                cli3 = run_cli('start', 'show', sid, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli3['state_digest'], d3)
+                self.assertEqual(cli3['order_id'], oid)
+                # 重复 start（MCP）→ already=true 同 order_id/state_digest，不重复建单
+                again = _call(rt, 'start-start', args, meta={'consent': True})['result']['structuredContent']
+                self.assertTrue(again['already'])
+                self.assertEqual(again['order_id'], oid)
+                self.assertEqual(again['state_digest'], d3)
+                self.assertEqual(len(list((root / 'orders').glob('*.json'))), 1)
+                # 另一个 state：MCP choose + back（无 consent 拒绝；成功回 step1，CLI show 同 digest）
+                ns2 = _call(rt, 'start-new', {'root': str(root), 'confirm': True, 'at': at}, meta={'consent': True})['result']['structuredContent']
+                sid2 = ns2['state']['id']
+                _call(rt, 'start-choose', {'root': str(root), 'id': sid2, 'form_id': 'longform', 'confirm': True, 'at': at}, meta={'consent': True})
+                denied_b = _call(rt, 'start-back', {'root': str(root), 'id': sid2, 'confirm': True})
+                self.assertEqual(denied_b['error']['code'], INVALID_PARAMS)
+                back = _call(rt, 'start-back', {'root': str(root), 'id': sid2, 'confirm': True, 'at': at}, meta={'consent': True})['result']['structuredContent']
+                self.assertEqual((back['step'], back['step_count']), (1, 1))
+                self.assertIsNone(back['state']['chosen_form'])
+                self.assertEqual(back['state']['history'][-1]['replaced_form']['form_id'], 'longform')
+                cli_b = run_cli('start', 'show', sid2, '--root', str(root), '--json').envelope()['result']
+                self.assertEqual(cli_b['state_digest'], back['state_digest'])
+                # 只读 options 前后 registry/options digest 稳定
+                opt2 = _call(rt, 'start-options', {'root': str(root)})['result']['structuredContent']
+                self.assertEqual(opt2['options_digest'], opt['options_digest'])

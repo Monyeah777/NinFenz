@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 410,
-  "documented_count": 306,
+  "count": 416,
+  "documented_count": 312,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 266,
-    "fs_write": 144,
+    "none": 268,
+    "fs_write": 148,
     "unknown": 0
   },
   "ops": [
@@ -7608,6 +7608,125 @@
       ]
     },
     {
+      "name": "start-back",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "confirm",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`, `confirm`: bool, `at?`, `actor?`",
+      "result": "`nf-start-back/1`（ok, already, state, state_digest, step=1, step_count=1, next[]）",
+      "exit": "写 op；仅 open + step2 可退回 step1 重选，history 记录 replaced_form；已在 step1 幂等 already=true；created 后拒绝（NF-ST-009，不静默改单）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "start-choose",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "confirm",
+        "form_id",
+        "form_version",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`, `form_id`, `confirm`: bool, `form_version?`, `at?`, `actor?`",
+      "result": "`nf-start-choose/1`（state, state_digest, step=2, step_count=2, chosen_form{form_id,version,title,form_digest,source}, choices{templates[],samples[],blank{available:true,requires:[title]},missing[]}, next[]）",
+      "exit": "写 op（需 confirm）；只接受 registry 已注册 form（未知→NF-ST-004，冲突/坏数据/过期→NF-ST-005）；缺模板/样例在 choices.missing 显式列 NF-ST-010/011，blank 仍可用；未创建前可重选（history 记录 replaced_form）；created 后拒绝（NF-ST-009）；同形态重复幂等 already=true",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "start-new",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "confirm",
+        "id",
+        "root"
+      ],
+      "request": "`root`, `confirm`: bool, `id?`, `at?`, `actor?`",
+      "result": "`nf-start-new/1`（state 全文, state_digest, step=1, step_count=1, step_total=3, next[]）",
+      "exit": "写 op（fs_write+edit+consent）；state 存 `<root>/start-states/<id>.json`（canonical+lock+原子写，new 不覆盖已有 state→NF-ST-018）；options 为 registry 快照",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "start-options",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root?`",
+      "result": "`nf-start-options/1`（first_question=form, options[{form_id,title,version,form_digest,source,template_count,sample_count,has_template,has_sample,template_ids,sample_ids}], counts{forms,templates,samples}, options_digest, registry_digest, templates_registry_digest, samples_registry_digest, conflicts/invalid 计数）",
+      "exit": "只读；首问=交付形态，全部来自 V6-29 registry（builtin longform/cards/qa + 已装域包自定义 forms）；每项带 V6-34 templates/samples 计数；不写死三形、无 persona/industry/role 分组",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "start-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-start-show/1`（state, state_digest, status, step, step_count, step_total, chosen_form, choices, order_id, order_path, can_build, next[]）",
+      "exit": "只读；按当前 state 恢复（resume 同入口）；复核 nf-start-state/1 + state_digest 复算，不符→NF-ST-003 零写；坏/被改 state 不静默信任",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "start-start",
+      "documented": true,
+      "request_fields": [
+        "actor",
+        "at",
+        "confirm",
+        "id",
+        "kind",
+        "root",
+        "sample_id",
+        "template_id",
+        "title"
+      ],
+      "request": "`root`, `id`, `kind`: sample",
+      "result": "template",
+      "exit": "blank, `sample_id?`, `template_id?`, `title?`, `confirm`: bool, `at?`, `actor?`",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "suggestion-apply",
       "documented": true,
       "request_fields": [
@@ -7902,7 +8021,7 @@
       ]
     }
   ],
-  "registry_digest": "dfb4307fd27d9ecfcb28621b952874f5fe1fb747202a7a5786b4b6934b5a0aba",
+  "registry_digest": "b4246e0e1bd14fad35ab69abeb9cab0034c2c53a74414371004d077242396ce5",
   "registry_version": "cap-reg-2026-12-17.10",
-  "digest": "93b892b6c251a901b3e5c074a848cd116b01b0cd7e4f62e234918f4cc28381fc"
+  "digest": "7bda6636a4ee58e0ea4ff88f61ff68f6d8e3d4c54248b15832a58af933a51f04"
 }

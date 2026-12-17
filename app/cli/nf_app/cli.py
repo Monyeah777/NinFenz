@@ -37,6 +37,7 @@ from .commands import (
     mapping_cmd,
     form_cmd,
     form_template_cmd,
+    start_cmd,
     projection_cmd,
     projection_spec_cmd,
     card_cmd,
@@ -1616,6 +1617,57 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--at")
     p.add_argument("--by")
     p.add_argument("sample_id", metavar="sample_id")
+
+    # ---------------------------------------------------------------- start (V6-36)
+    st = sub.add_parser("start", help="V6-36 按形态起步：options/new/choose/back/start/show/resume（首问来自 V6-29 registry 的交付形态；选后给该形态 templates/samples/blank；三步内到真实订单；写面 --confirm）")
+    _add_json_flag(st)
+    st.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（state 存 <root>/start-states/，订单写 <root>/orders/；扫描已装域包 forms/templates/samples）")
+    stsub = st.add_subparsers(dest="start_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(stsub, "options", "只读：首问=交付形态，全部来自 V6-29 registry（builtin + 域包 forms）；每项带 source/template_count/sample_count（无 persona/行业分组）", start_cmd.cmd_options)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(stsub, "new", "写 op（--confirm）：创建 start state（step 1/3, step_count=1）；options 快照来自 registry；之后 choose 选形态", start_cmd.cmd_new)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-ST-007）")
+    p.add_argument("--id", dest="id", help="可选 state id（start_...；缺省自动 start_<16hex>）")
+    p.add_argument("--at", help="时间戳（确定性测试用）")
+    p.add_argument("--by", dest="actor", help="操作者（缺省 user）")
+
+    p = leaf(stsub, "choose", "写 op（--confirm）：只能选 registry 已注册形态；记录 chosen_form(version/form_digest)；展示该形态 templates/samples/blank 与显式 missing；未创建前可重选（记录 replaced）", start_cmd.cmd_choose)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--form", required=True, help="已注册交付形态 form id（来自 nf start options）")
+    p.add_argument("--form-version", dest="form_version", help="可选 form version（缺省注册表当前版本）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-ST-007）")
+    p.add_argument("--at")
+    p.add_argument("--by", dest="actor")
+    p.add_argument("state_id", metavar="state_id")
+
+    p = leaf(stsub, "back", "写 op（--confirm）：未创建（step2）可退回 step1 重选形态；原选择 replaced 记入 history；已创建拒绝（不静默改单）", start_cmd.cmd_back)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺省拒，NF-ST-007）")
+    p.add_argument("--at")
+    p.add_argument("--by", dest="actor")
+    p.add_argument("state_id", metavar="state_id")
+
+    p = leaf(stsub, "start", "写 op（--confirm）：第三步到真实 nf-production-order。sample→form-sample-open+真实 can-build；template→form-template-start；blank→order-new+delivery_form（缺 plan 明示 not_evaluated）；已创建同参数重复=already 同 order_id", start_cmd.cmd_start)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--kind", required=True, choices=["sample", "template", "blank"], help="起点：sample 样例 | template 模板 | blank 空白开单")
+    p.add_argument("--sample", dest="sample_id", help="sample 起点必填：该形态 choices.samples[].id（不静默默认）")
+    p.add_argument("--template", dest="template_id", help="template 起点必填：该形态 choices.templates[].id")
+    p.add_argument("--title", help="blank 起点必填（非空）；template 可选覆盖 starter.title")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入/建单（缺省拒，NF-ST-007）")
+    p.add_argument("--at")
+    p.add_argument("--by", dest="actor")
+    p.add_argument("state_id", metavar="state_id")
+
+    p = leaf(stsub, "show", "只读：读当前 state（step/step_count/chosen_form/choices/order_id/can_build/state_digest）与 next[] 继续指引", start_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("state_id", metavar="state_id")
+
+    p = leaf(stsub, "resume", "只读：中断后按当前 state 恢复（= show + next[] 继续指引；不写盘）", start_cmd.cmd_resume)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("state_id", metavar="state_id")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

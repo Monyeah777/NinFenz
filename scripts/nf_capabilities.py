@@ -448,6 +448,13 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "form-sample-verify": {"required": ["id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
     "form-sample-open": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}},
     "form-sample-export": {"required": ["id", "format", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "format": {"type": "string", "minLength": 1}, "out_dir": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "title": {"type": "string"}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    # V6-36 按形态起步（nf-start-state/1）：字段按 core start_state.rs handler 实读；options 只读；new/choose/back/start 写需 confirm。
+    "start-options": {"required": [], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "start-show": {"required": ["root", "id"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "start-new": {"required": ["root", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "id": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "actor": {"type": "string"}}},
+    "start-choose": {"required": ["root", "id", "form_id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "form_id": {"type": "string", "minLength": 1}, "form_version": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
+    "start-back": {"required": ["root", "id", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
+    "start-start": {"required": ["root", "id", "kind", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "kind": {"type": "string", "enum": ["sample", "template", "blank"]}, "sample_id": {"type": "string", "minLength": 1}, "template_id": {"type": "string", "minLength": 1}, "title": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "at": {"type": "string"}, "actor": {"type": "string"}}},
     "run-lock-build": {
         "required": [],
         "properties": {

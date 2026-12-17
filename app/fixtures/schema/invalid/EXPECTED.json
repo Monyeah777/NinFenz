@@ -1568,6 +1568,34 @@
       "schema": "nf-form-sample",
       "violated": "required template_id 缺失"
     },
+    "invalid/nf-start-state/inv-bad-start-kind.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "start_kind 只能是 sample|template|blank|null"
+    },
+    "invalid/nf-start-state/inv-missing-options.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "required options 缺失（首问选项快照必填）"
+    },
+    "invalid/nf-start-state/inv-persona-field.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "additionalProperties=false：schema 不允许 persona/industry/role 等人群分组字段"
+    },
+    "invalid/nf-start-state/inv-step-4.json": {
+      "codes": [
+        "NF-ST-003"
+      ],
+      "schema": "nf-start-state",
+      "violated": "step 1..3、step_count 1..3（三步上限）"
+    },
     "invalid/nf-form-template/inv-bad-template-digest.json": {
       "codes": [
         "NF-FT-002"

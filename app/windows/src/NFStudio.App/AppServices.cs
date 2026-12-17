@@ -41,6 +41,7 @@ public static class AppServices
     public static QaService? Qa { get; private set; }
     public static ConsistencyService? Consistency { get; private set; }
     public static FormTemplateService? FormTemplates { get; private set; }
+    public static StartService? Starts { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
@@ -142,6 +143,7 @@ public static class AppServices
         var qa = new QaService(client, home);
         var consistency = new ConsistencyService(client, home);
         var formTemplates = new FormTemplateService(client, home);
+        var starts = new StartService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
@@ -170,6 +172,7 @@ public static class AppServices
         Qa = qa;
         Consistency = consistency;
         FormTemplates = formTemplates;
+        Starts = starts;
         ProjectionSpecs = projectionSpecs;
             Stale = stale;
             Points = points;

@@ -1,0 +1,567 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-start-state.schema.json",
+  "title": "NF 按形态起步状态（nf-start-state/1）",
+  "description": "V6-36：首问交付形态（来自 V6-29 registry，含已装域包自定义 forms），选后展示该形态 templates/samples/blank。state 存 <root>/start-states/<id>.json；state_digest = 除 state_digest 外全部内容的 canonical sha256。三步：new(step1,1) → choose(step2,2) → start(step3,3) 到真实 nf-production-order。options/state 不含 persona/industry/role 分组字段。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "step",
+    "step_count",
+    "status",
+    "options",
+    "options_digest",
+    "registry_digest",
+    "templates_registry_digest",
+    "samples_registry_digest",
+    "chosen_form",
+    "choices",
+    "start_kind",
+    "start_choice",
+    "order_id",
+    "order_path",
+    "order_digest",
+    "can_build",
+    "created_at",
+    "updated_at",
+    "history",
+    "state_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-start-state/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^start_[a-z0-9][a-z0-9_-]{3,47}$"
+    },
+    "step": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "step_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3,
+      "description": "已走过的真实步数：new=1、choose=2、start(created)=3；back 回到 1，重选/重复 start 不虚增（≤3）。"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "created",
+        "cancelled",
+        "blocked"
+      ]
+    },
+    "options": {
+      "type": "array",
+      "minItems": 1,
+      "description": "首问选项快照，全部来自 V6-29 registry（builtin + 域包 forms）；无 persona/industry/role。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "form_id",
+          "title",
+          "version",
+          "form_digest",
+          "source",
+          "template_count",
+          "sample_count",
+          "has_template",
+          "has_sample",
+          "template_ids",
+          "sample_ids"
+        ],
+        "properties": {
+          "form_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "template_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "has_template": {
+            "type": "boolean"
+          },
+          "has_sample": {
+            "type": "boolean"
+          },
+          "template_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sample_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "options_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "registry_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "templates_registry_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "samples_registry_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "chosen_form": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "form_id",
+            "version",
+            "title",
+            "form_digest",
+            "source"
+          ],
+          "properties": {
+            "form_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "form_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      ]
+    },
+    "choices": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "templates",
+            "samples",
+            "blank",
+            "missing"
+          ],
+          "properties": {
+            "templates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/template_choice"
+              }
+            },
+            "samples": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/sample_choice"
+              }
+            },
+            "blank": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "available",
+                "requires"
+              ],
+              "properties": {
+                "available": {
+                  "const": true
+                },
+                "requires": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "missing": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/missing"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "start_kind": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "enum": [
+            "sample",
+            "template",
+            "blank"
+          ]
+        }
+      ]
+    },
+    "start_choice": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "sample",
+                "template",
+                "blank"
+              ]
+            },
+            "sample_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sample_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "template_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "template_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "order_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        }
+      ]
+    },
+    "order_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "order_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "can_build": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "evaluated",
+            "verdict",
+            "passed",
+            "can_build",
+            "blocker_count",
+            "blockers",
+            "reasons",
+            "fix"
+          ],
+          "properties": {
+            "evaluated": {
+              "type": "boolean"
+            },
+            "verdict": {
+              "type": "string",
+              "minLength": 1
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "can_build": {
+              "type": "boolean"
+            },
+            "can_build_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "witness_present": {
+              "type": "boolean"
+            },
+            "blocker_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "summary": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "fix": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "completed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "at",
+          "actor",
+          "action"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "choose",
+              "back",
+              "start"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "template_choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "title",
+        "template_digest",
+        "source",
+        "unit_count",
+        "target_formats"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "unit_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target_formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "sample_choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "order_id",
+        "sample_digest",
+        "template_id",
+        "export_formats",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "export_formats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "available",
+        "code",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "template",
+            "sample"
+          ]
+        },
+        "available": {
+          "const": false
+        },
+        "code": {
+          "enum": [
+            "NF-ST-010",
+            "NF-ST-011"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

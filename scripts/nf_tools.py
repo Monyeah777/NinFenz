@@ -92,6 +92,8 @@ READ_OPS = frozenset({
     # V6-34 形态模板与样例（nf-form-template/1 · nf-form-sample/1）：只读 template list/show/validate、sample list/show/validate/verify；写面见 WRITE_OPS
     "form-template-list", "form-template-show", "form-template-validate",
     "form-sample-list", "form-sample-show", "form-sample-validate", "form-sample-verify",
+    # V6-36 按形态起步（nf-start-state/1）：只读 options/show/resume(=show)；写面 new/choose/back/start 见 WRITE_OPS
+    "start-options", "start-show",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -177,6 +179,8 @@ WRITE_OPS = frozenset({
     "consistency-policy-save", "consistency-report-save",
     # V6-34 形态模板与样例：显式 confirm 的模板起手/样例打开/样例导出（fs_write + capability edit + consent）
     "form-template-start", "form-sample-open", "form-sample-export",
+    # V6-36 按形态起步：显式 confirm 的 state new/choose/back 与 start 建单/开样例单（fs_write + capability edit + consent）
+    "start-new", "start-choose", "start-back", "start-start",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），
