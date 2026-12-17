@@ -399,8 +399,758 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     })
 }
 
+macro_rules! lazy_schema {
+    ($name:expr) => {
+        match $name {
+        "nf-pack" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-pack.schema.json")).expect(concat!("schema ", "nf-pack", " 非法 JSON"))))
+        },
+        "nf-module" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-module.schema.json")).expect(concat!("schema ", "nf-module", " 非法 JSON"))))
+        },
+        "nf-import" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-import.schema.json")).expect(concat!("schema ", "nf-import", " 非法 JSON"))))
+        },
+        "nf-doc" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-doc.schema.json")).expect(concat!("schema ", "nf-doc", " 非法 JSON"))))
+        },
+        "nf-md-spec" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-md-spec.schema.json")).expect(concat!("schema ", "nf-md-spec", " 非法 JSON"))))
+        },
+        "nf-pipeline-graph" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-pipeline-graph.schema.json")).expect(concat!("schema ", "nf-pipeline-graph", " 非法 JSON"))))
+        },
+        "nf-protocol-pack" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protocol-pack.schema.json")).expect(concat!("schema ", "nf-protocol-pack", " 非法 JSON"))))
+        },
+        "nf-assembly-plan" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-plan.schema.json")).expect(concat!("schema ", "nf-assembly-plan", " 非法 JSON"))))
+        },
+        "nf-validate-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-validate-report.schema.json")).expect(concat!("schema ", "nf-validate-report", " 非法 JSON"))))
+        },
+        "nf-assemble-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assemble-result.schema.json")).expect(concat!("schema ", "nf-assemble-result", " 非法 JSON"))))
+        },
+        "nf-export-manifest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-export-manifest.schema.json")).expect(concat!("schema ", "nf-export-manifest", " 非法 JSON"))))
+        },
+        "nf-backup" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-backup.schema.json")).expect(concat!("schema ", "nf-backup", " 非法 JSON"))))
+        },
+        "nf-template" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-template.schema.json")).expect(concat!("schema ", "nf-template", " 非法 JSON"))))
+        },
+        "nf-pack-update" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-pack-update.schema.json")).expect(concat!("schema ", "nf-pack-update", " 非法 JSON"))))
+        },
+        "nf-overlay" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-overlay.schema.json")).expect(concat!("schema ", "nf-overlay", " 非法 JSON"))))
+        },
+        "nf-project" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-project.schema.json")).expect(concat!("schema ", "nf-project", " 非法 JSON"))))
+        },
+        "nf-draft" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-draft.schema.json")).expect(concat!("schema ", "nf-draft", " 非法 JSON"))))
+        },
+        "nf-recipe" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe.schema.json")).expect(concat!("schema ", "nf-recipe", " 非法 JSON"))))
+        },
+        "nf-recipe-card" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-card.schema.json")).expect(concat!("schema ", "nf-recipe-card", " 非法 JSON"))))
+        },
+        "nf-recipe-reflow" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-reflow.schema.json")).expect(concat!("schema ", "nf-recipe-reflow", " 非法 JSON"))))
+        },
+        "nf-recipe-reflow-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-reflow-check.schema.json")).expect(concat!("schema ", "nf-recipe-reflow-check", " 非法 JSON"))))
+        },
+        "nf-recipe-induction" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-induction.schema.json")).expect(concat!("schema ", "nf-recipe-induction", " 非法 JSON"))))
+        },
+        "nf-recipe-induction-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-induction-check.schema.json")).expect(concat!("schema ", "nf-recipe-induction-check", " 非法 JSON"))))
+        },
+        "nf-recipe-recording" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-recording.schema.json")).expect(concat!("schema ", "nf-recipe-recording", " 非法 JSON"))))
+        },
+        "nf-recipe-recording-replay" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-recording-replay.schema.json")).expect(concat!("schema ", "nf-recipe-recording-replay", " 非法 JSON"))))
+        },
+        "nf-recipe-recording-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-recording-check.schema.json")).expect(concat!("schema ", "nf-recipe-recording-check", " 非法 JSON"))))
+        },
+        "nf-param-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-param-check.schema.json")).expect(concat!("schema ", "nf-param-check", " 非法 JSON"))))
+        },
+        "nf-param-table" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-param-table.schema.json")).expect(concat!("schema ", "nf-param-table", " 非法 JSON"))))
+        },
+        "nf-param-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-param-diff.schema.json")).expect(concat!("schema ", "nf-param-diff", " 非法 JSON"))))
+        },
+        "nf-suggestion" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-suggestion.schema.json")).expect(concat!("schema ", "nf-suggestion", " 非法 JSON"))))
+        },
+        "nf-agent-plan" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-plan.schema.json")).expect(concat!("schema ", "nf-agent-plan", " 非法 JSON"))))
+        },
+        "nf-agent-policy" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-policy.schema.json")).expect(concat!("schema ", "nf-agent-policy", " 非法 JSON"))))
+        },
+        "nf-iade-workspace" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-workspace.schema.json")).expect(concat!("schema ", "nf-iade-workspace", " 非法 JSON"))))
+        },
+        "nf-iade-source" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-source.schema.json")).expect(concat!("schema ", "nf-iade-source", " 非法 JSON"))))
+        },
+        "nf-iade-document" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-document.schema.json")).expect(concat!("schema ", "nf-iade-document", " 非法 JSON"))))
+        },
+        "nf-iade-block" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-block.schema.json")).expect(concat!("schema ", "nf-iade-block", " 非法 JSON"))))
+        },
+        "nf-iade-asset" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-asset.schema.json")).expect(concat!("schema ", "nf-iade-asset", " 非法 JSON"))))
+        },
+        "nf-iade-ccos-task" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-ccos-task.schema.json")).expect(concat!("schema ", "nf-iade-ccos-task", " 非法 JSON"))))
+        },
+        "nf-iade-ccos-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-ccos-result.schema.json")).expect(concat!("schema ", "nf-iade-ccos-result", " 非法 JSON"))))
+        },
+        "nf-iade-catalog" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-catalog.schema.json")).expect(concat!("schema ", "nf-iade-catalog", " 非法 JSON"))))
+        },
+        "nf-iade-annotation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-annotation.schema.json")).expect(concat!("schema ", "nf-iade-annotation", " 非法 JSON"))))
+        },
+        "nf-iade-claim" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-iade-claim.schema.json")).expect(concat!("schema ", "nf-iade-claim", " 非法 JSON"))))
+        },
+        "nf-artifact-graph" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-artifact-graph.schema.json")).expect(concat!("schema ", "nf-artifact-graph", " 非法 JSON"))))
+        },
+        "nf-artifact-task" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-artifact-task.schema.json")).expect(concat!("schema ", "nf-artifact-task", " 非法 JSON"))))
+        },
+        "nf-artifact-patch" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-artifact-patch.schema.json")).expect(concat!("schema ", "nf-artifact-patch", " 非法 JSON"))))
+        },
+        "nf-agent-plan-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-plan-check.schema.json")).expect(concat!("schema ", "nf-agent-plan-check", " 非法 JSON"))))
+        },
+        "nf-tool-spec" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-tool-spec.schema.json")).expect(concat!("schema ", "nf-tool-spec", " 非法 JSON"))))
+        },
+        "nf-block-spec" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-block-spec.schema.json")).expect(concat!("schema ", "nf-block-spec", " 非法 JSON"))))
+        },
+        "nf-transform" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-transform.schema.json")).expect(concat!("schema ", "nf-transform", " 非法 JSON"))))
+        },
+        "nf-policy" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-policy.schema.json")).expect(concat!("schema ", "nf-policy", " 非法 JSON"))))
+        },
+        "nf-layout-spec" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-layout-spec.schema.json")).expect(concat!("schema ", "nf-layout-spec", " 非法 JSON"))))
+        },
+        "nf-eval" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-eval.schema.json")).expect(concat!("schema ", "nf-eval", " 非法 JSON"))))
+        },
+        "nf-device" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-device.schema.json")).expect(concat!("schema ", "nf-device", " 非法 JSON"))))
+        },
+        "nf-sync-state" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-sync-state.schema.json")).expect(concat!("schema ", "nf-sync-state", " 非法 JSON"))))
+        },
+        "nf-sync-bundle" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-sync-bundle.schema.json")).expect(concat!("schema ", "nf-sync-bundle", " 非法 JSON"))))
+        },
+        "nf-conflict" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-conflict.schema.json")).expect(concat!("schema ", "nf-conflict", " 非法 JSON"))))
+        },
+        "ccos-task" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/ccos-task.schema.json")).expect(concat!("schema ", "ccos-task", " 非法 JSON"))))
+        },
+        "ccos-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/ccos-result.schema.json")).expect(concat!("schema ", "ccos-result", " 非法 JSON"))))
+        },
+        "nf-sdir" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-sdir.schema.json")).expect(concat!("schema ", "nf-sdir", " 非法 JSON"))))
+        },
+        "nf-build-graph" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-build-graph.schema.json")).expect(concat!("schema ", "nf-build-graph", " 非法 JSON"))))
+        },
+        "nf-evidence" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-evidence.schema.json")).expect(concat!("schema ", "nf-evidence", " 非法 JSON"))))
+        },
+        "nf-extension" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-extension.schema.json")).expect(concat!("schema ", "nf-extension", " 非法 JSON"))))
+        },
+        "nf-claim-ledger" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-claim-ledger.schema.json")).expect(concat!("schema ", "nf-claim-ledger", " 非法 JSON"))))
+        },
+        "nf-budget" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-budget.schema.json")).expect(concat!("schema ", "nf-budget", " 非法 JSON"))))
+        },
+        "nf-migration" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-migration.schema.json")).expect(concat!("schema ", "nf-migration", " 非法 JSON"))))
+        },
+        "nf-audit" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-audit.schema.json")).expect(concat!("schema ", "nf-audit", " 非法 JSON"))))
+        },
+        "nf-trust-root" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-trust-root.schema.json")).expect(concat!("schema ", "nf-trust-root", " 非法 JSON"))))
+        },
+        "nf-report" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-report.schema.json")).expect(concat!("schema ", "nf-report", " 非法 JSON"))))
+        },
+        "nf-preset" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-preset.schema.json")).expect(concat!("schema ", "nf-preset", " 非法 JSON"))))
+        },
+        "nf-portable" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-portable.schema.json")).expect(concat!("schema ", "nf-portable", " 非法 JSON"))))
+        },
+        "nf-review" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-review.schema.json")).expect(concat!("schema ", "nf-review", " 非法 JSON"))))
+        },
+        "nf-handoff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-handoff.schema.json")).expect(concat!("schema ", "nf-handoff", " 非法 JSON"))))
+        },
+        "nf-library" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-library.schema.json")).expect(concat!("schema ", "nf-library", " 非法 JSON"))))
+        },
+        "nf-activity" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-activity.schema.json")).expect(concat!("schema ", "nf-activity", " 非法 JSON"))))
+        },
+        "nf-contract-ir" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-contract-ir.schema.json")).expect(concat!("schema ", "nf-contract-ir", " 非法 JSON"))))
+        },
+        "nf-contract-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-contract-result.schema.json")).expect(concat!("schema ", "nf-contract-result", " 非法 JSON"))))
+        },
+        "nf-build" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-build.schema.json")).expect(concat!("schema ", "nf-build", " 非法 JSON"))))
+        },
+        "nf-fragment" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-fragment.schema.json")).expect(concat!("schema ", "nf-fragment", " 非法 JSON"))))
+        },
+        "nf-composition" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-composition.schema.json")).expect(concat!("schema ", "nf-composition", " 非法 JSON"))))
+        },
+        "nf-source" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-source.schema.json")).expect(concat!("schema ", "nf-source", " 非法 JSON"))))
+        },
+        "nf-source-chain" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-source-chain.schema.json")).expect(concat!("schema ", "nf-source-chain", " 非法 JSON"))))
+        },
+        "nf-macro" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-macro.schema.json")).expect(concat!("schema ", "nf-macro", " 非法 JSON"))))
+        },
+        "nf-ai-run" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-run.schema.json")).expect(concat!("schema ", "nf-ai-run", " 非法 JSON"))))
+        },
+        "nf-prompt-pack" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-prompt-pack.schema.json")).expect(concat!("schema ", "nf-prompt-pack", " 非法 JSON"))))
+        },
+        "nf-pipeline-graph-v2" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-pipeline-graph-v2.schema.json")).expect(concat!("schema ", "nf-pipeline-graph-v2", " 非法 JSON"))))
+        },
+        "nf-assembly-plan-v2" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-plan-v2.schema.json")).expect(concat!("schema ", "nf-assembly-plan-v2", " 非法 JSON"))))
+        },
+        "nf-run-state" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-state.schema.json")).expect(concat!("schema ", "nf-run-state", " 非法 JSON"))))
+        },
+        "nf-edit" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-edit.schema.json")).expect(concat!("schema ", "nf-edit", " 非法 JSON"))))
+        },
+        "nf-pack-set-lock" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-pack-set-lock.schema.json")).expect(concat!("schema ", "nf-pack-set-lock", " 非法 JSON"))))
+        },
+        "nf-capability-grant" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-capability-grant.schema.json")).expect(concat!("schema ", "nf-capability-grant", " 非法 JSON"))))
+        },
+        "nf-block" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-block.schema.json")).expect(concat!("schema ", "nf-block", " 非法 JSON"))))
+        },
+        "nf-asset" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-asset.schema.json")).expect(concat!("schema ", "nf-asset", " 非法 JSON"))))
+        },
+        "nf-variant" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-variant.schema.json")).expect(concat!("schema ", "nf-variant", " 非法 JSON"))))
+        },
+        "nf-series" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-series.schema.json")).expect(concat!("schema ", "nf-series", " 非法 JSON"))))
+        },
+        "nf-job" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-job.schema.json")).expect(concat!("schema ", "nf-job", " 非法 JSON"))))
+        },
+        "nf-production-order" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-production-order.schema.json")).expect(concat!("schema ", "nf-production-order", " 非法 JSON"))))
+        },
+        "nf-dry-run" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dry-run.schema.json")).expect(concat!("schema ", "nf-dry-run", " 非法 JSON"))))
+        },
+        "nf-can-build" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-can-build.schema.json")).expect(concat!("schema ", "nf-can-build", " 非法 JSON"))))
+        },
+        "nf-can-build-inventory" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-can-build-inventory.schema.json")).expect(concat!("schema ", "nf-can-build-inventory", " 非法 JSON"))))
+        },
+        "nf-order-proposal" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-order-proposal.schema.json")).expect(concat!("schema ", "nf-order-proposal", " 非法 JSON"))))
+        },
+        "nf-object-address" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-address.schema.json")).expect(concat!("schema ", "nf-object-address", " 非法 JSON"))))
+        },
+        "nf-address-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-address-result.schema.json")).expect(concat!("schema ", "nf-address-result", " 非法 JSON"))))
+        },
+        "nf-address-alias" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-address-alias.schema.json")).expect(concat!("schema ", "nf-address-alias", " 非法 JSON"))))
+        },
+        "nf-capability-registry" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-capability-registry.schema.json")).expect(concat!("schema ", "nf-capability-registry", " 非法 JSON"))))
+        },
+        "nf-provenance" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-provenance.schema.json")).expect(concat!("schema ", "nf-provenance", " 非法 JSON"))))
+        },
+        "nf-source-card" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-source-card.schema.json")).expect(concat!("schema ", "nf-source-card", " 非法 JSON"))))
+        },
+        "nf-style" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-style.schema.json")).expect(concat!("schema ", "nf-style", " 非法 JSON"))))
+        },
+        "nf-reader" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reader.schema.json")).expect(concat!("schema ", "nf-reader", " 非法 JSON"))))
+        },
+        "nf-reader-state" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reader-state.schema.json")).expect(concat!("schema ", "nf-reader-state", " 非法 JSON"))))
+        },
+        "nf-quality-lite" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-quality-lite.schema.json")).expect(concat!("schema ", "nf-quality-lite", " 非法 JSON"))))
+        },
+        "nf-search" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-search.schema.json")).expect(concat!("schema ", "nf-search", " 非法 JSON"))))
+        },
+        "nf-agent-trace" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-trace.schema.json")).expect(concat!("schema ", "nf-agent-trace", " 非法 JSON"))))
+        },
+        "nf-agent-trace-v2" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-trace-v2.schema.json")).expect(concat!("schema ", "nf-agent-trace-v2", " 非法 JSON"))))
+        },
+        "nf-agent-trace-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-trace-check.schema.json")).expect(concat!("schema ", "nf-agent-trace-check", " 非法 JSON"))))
+        },
+        "nf-agent-execute" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-agent-execute.schema.json")).expect(concat!("schema ", "nf-agent-execute", " 非法 JSON"))))
+        },
+        "nf-repro-bundle" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-repro-bundle.schema.json")).expect(concat!("schema ", "nf-repro-bundle", " 非法 JSON"))))
+        },
+        "nf-repro-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-repro-verify.schema.json")).expect(concat!("schema ", "nf-repro-verify", " 非法 JSON"))))
+        },
+        "nf-repro-rebuild" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-repro-rebuild.schema.json")).expect(concat!("schema ", "nf-repro-rebuild", " 非法 JSON"))))
+        },
+        "nf-repro-import" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-repro-import.schema.json")).expect(concat!("schema ", "nf-repro-import", " 非法 JSON"))))
+        },
+        "nf-run-lock" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-lock.schema.json")).expect(concat!("schema ", "nf-run-lock", " 非法 JSON"))))
+        },
+        "nf-run-lock-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-lock-verify.schema.json")).expect(concat!("schema ", "nf-run-lock-verify", " 非法 JSON"))))
+        },
+        "nf-run-lock-upgrades" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-lock-upgrades.schema.json")).expect(concat!("schema ", "nf-run-lock-upgrades", " 非法 JSON"))))
+        },
+        "nf-run-lock-change" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-lock-change.schema.json")).expect(concat!("schema ", "nf-run-lock-change", " 非法 JSON"))))
+        },
+        "nf-run-lock-catalog" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-run-lock-catalog.schema.json")).expect(concat!("schema ", "nf-run-lock-catalog", " 非法 JSON"))))
+        },
+        "nf-recipe-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-diff.schema.json")).expect(concat!("schema ", "nf-recipe-diff", " 非法 JSON"))))
+        },
+        "nf-recipe-upgrades" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-upgrades.schema.json")).expect(concat!("schema ", "nf-recipe-upgrades", " 非法 JSON"))))
+        },
+        "nf-recipe-migration" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-recipe-migration.schema.json")).expect(concat!("schema ", "nf-recipe-migration", " 非法 JSON"))))
+        },
+        "nf-reference-impact" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reference-impact.schema.json")).expect(concat!("schema ", "nf-reference-impact", " 非法 JSON"))))
+        },
+        "nf-reference-impact-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reference-impact-verify.schema.json")).expect(concat!("schema ", "nf-reference-impact-verify", " 非法 JSON"))))
+        },
+        "nf-reference-location" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reference-location.schema.json")).expect(concat!("schema ", "nf-reference-location", " 非法 JSON"))))
+        },
+        "nf-reference-impact-saved" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-reference-impact-saved.schema.json")).expect(concat!("schema ", "nf-reference-impact-saved", " 非法 JSON"))))
+        },
+        "nf-package-manifest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-manifest.schema.json")).expect(concat!("schema ", "nf-package-manifest", " 非法 JSON"))))
+        },
+        "nf-package-source" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-source.schema.json")).expect(concat!("schema ", "nf-package-source", " 非法 JSON"))))
+        },
+        "nf-package-install" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-install.schema.json")).expect(concat!("schema ", "nf-package-install", " 非法 JSON"))))
+        },
+        "nf-package-detail" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-detail.schema.json")).expect(concat!("schema ", "nf-package-detail", " 非法 JSON"))))
+        },
+        "nf-package-installed-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-installed-list.schema.json")).expect(concat!("schema ", "nf-package-installed-list", " 非法 JSON"))))
+        },
+        "nf-package-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-verify.schema.json")).expect(concat!("schema ", "nf-package-verify", " 非法 JSON"))))
+        },
+        "nf-package-audit" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-audit.schema.json")).expect(concat!("schema ", "nf-package-audit", " 非法 JSON"))))
+        },
+        "nf-package-audit-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-audit-list.schema.json")).expect(concat!("schema ", "nf-package-audit-list", " 非法 JSON"))))
+        },
+        "nf-package-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-package-operation.schema.json")).expect(concat!("schema ", "nf-package-operation", " 非法 JSON"))))
+        },
+        "nf-object-type" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-type.schema.json")).expect(concat!("schema ", "nf-object-type", " 非法 JSON"))))
+        },
+        "nf-object-instance" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-instance.schema.json")).expect(concat!("schema ", "nf-object-instance", " 非法 JSON"))))
+        },
+        "nf-object-type-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-type-check.schema.json")).expect(concat!("schema ", "nf-object-type-check", " 非法 JSON"))))
+        },
+        "nf-object-type-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-type-list.schema.json")).expect(concat!("schema ", "nf-object-type-list", " 非法 JSON"))))
+        },
+        "nf-object-type-show" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-type-show.schema.json")).expect(concat!("schema ", "nf-object-type-show", " 非法 JSON"))))
+        },
+        "nf-object-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-check.schema.json")).expect(concat!("schema ", "nf-object-check", " 非法 JSON"))))
+        },
+        "nf-object-instance-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-instance-list.schema.json")).expect(concat!("schema ", "nf-object-instance-list", " 非法 JSON"))))
+        },
+        "nf-object-instance-show" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-instance-show.schema.json")).expect(concat!("schema ", "nf-object-instance-show", " 非法 JSON"))))
+        },
+        "nf-object-search" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-search.schema.json")).expect(concat!("schema ", "nf-object-search", " 非法 JSON"))))
+        },
+        "nf-object-revalidate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-revalidate.schema.json")).expect(concat!("schema ", "nf-object-revalidate", " 非法 JSON"))))
+        },
+        "nf-object-export" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-export.schema.json")).expect(concat!("schema ", "nf-object-export", " 非法 JSON"))))
+        },
+        "nf-object-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-object-operation.schema.json")).expect(concat!("schema ", "nf-object-operation", " 非法 JSON"))))
+        },
+        "nf-dataset-contract" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-contract.schema.json")).expect(concat!("schema ", "nf-dataset-contract", " 非法 JSON"))))
+        },
+        "nf-dataset" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset.schema.json")).expect(concat!("schema ", "nf-dataset", " 非法 JSON"))))
+        },
+        "nf-dataset-slot" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-slot.schema.json")).expect(concat!("schema ", "nf-dataset-slot", " 非法 JSON"))))
+        },
+        "nf-dataset-binding" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-binding.schema.json")).expect(concat!("schema ", "nf-dataset-binding", " 非法 JSON"))))
+        },
+        "nf-dataset-contract-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-contract-check.schema.json")).expect(concat!("schema ", "nf-dataset-contract-check", " 非法 JSON"))))
+        },
+        "nf-dataset-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-check.schema.json")).expect(concat!("schema ", "nf-dataset-check", " 非法 JSON"))))
+        },
+        "nf-dataset-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-verify.schema.json")).expect(concat!("schema ", "nf-dataset-verify", " 非法 JSON"))))
+        },
+        "nf-dataset-binding-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-binding-check.schema.json")).expect(concat!("schema ", "nf-dataset-binding-check", " 非法 JSON"))))
+        },
+        "nf-dataset-swap" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-swap.schema.json")).expect(concat!("schema ", "nf-dataset-swap", " 非法 JSON"))))
+        },
+        "nf-dataset-reassemble" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-reassemble.schema.json")).expect(concat!("schema ", "nf-dataset-reassemble", " 非法 JSON"))))
+        },
+        "nf-dataset-manifest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-manifest.schema.json")).expect(concat!("schema ", "nf-dataset-manifest", " 非法 JSON"))))
+        },
+        "nf-dataset-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-dataset-operation.schema.json")).expect(concat!("schema ", "nf-dataset-operation", " 非法 JSON"))))
+        },
+        "nf-computed-number" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number.schema.json")).expect(concat!("schema ", "nf-computed-number", " 非法 JSON"))))
+        },
+        "nf-computed-number-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number-check.schema.json")).expect(concat!("schema ", "nf-computed-number-check", " 非法 JSON"))))
+        },
+        "nf-computed-number-eval" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number-eval.schema.json")).expect(concat!("schema ", "nf-computed-number-eval", " 非法 JSON"))))
+        },
+        "nf-computed-number-trace" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number-trace.schema.json")).expect(concat!("schema ", "nf-computed-number-trace", " 非法 JSON"))))
+        },
+        "nf-computed-number-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number-operation.schema.json")).expect(concat!("schema ", "nf-computed-number-operation", " 非法 JSON"))))
+        },
+        "nf-computed-number-render" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-computed-number-render.schema.json")).expect(concat!("schema ", "nf-computed-number-render", " 非法 JSON"))))
+        },
+        "nf-data-stale" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-data-stale.schema.json")).expect(concat!("schema ", "nf-data-stale", " 非法 JSON"))))
+        },
+        "nf-data-stale-preflight" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-data-stale-preflight.schema.json")).expect(concat!("schema ", "nf-data-stale-preflight", " 非法 JSON"))))
+        },
+        "nf-data-stale-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-data-stale-operation.schema.json")).expect(concat!("schema ", "nf-data-stale-operation", " 非法 JSON"))))
+        },
+        "nf-length-budget" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-length-budget.schema.json")).expect(concat!("schema ", "nf-length-budget", " 非法 JSON"))))
+        },
+        "nf-length-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-length-check.schema.json")).expect(concat!("schema ", "nf-length-check", " 非法 JSON"))))
+        },
+        "nf-length-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-length-verify.schema.json")).expect(concat!("schema ", "nf-length-verify", " 非法 JSON"))))
+        },
+        "nf-length-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-length-operation.schema.json")).expect(concat!("schema ", "nf-length-operation", " 非法 JSON"))))
+        },
+        "nf-quantity" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-quantity.schema.json")).expect(concat!("schema ", "nf-quantity", " 非法 JSON"))))
+        },
+        "nf-input-mapping" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-mapping.schema.json")).expect(concat!("schema ", "nf-input-mapping", " 非法 JSON"))))
+        },
+        "nf-input-mapping-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-input-mapping-operation.schema.json")).expect(concat!("schema ", "nf-input-mapping-operation", " 非法 JSON"))))
+        },
+        "nf-point-unit" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-point-unit.schema.json")).expect(concat!("schema ", "nf-point-unit", " 非法 JSON"))))
+        },
+        "nf-point-view" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-point-view.schema.json")).expect(concat!("schema ", "nf-point-view", " 非法 JSON"))))
+        },
+        "nf-point-usage" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-point-usage.schema.json")).expect(concat!("schema ", "nf-point-usage", " 非法 JSON"))))
+        },
+        "nf-delivery-form" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-delivery-form.schema.json")).expect(concat!("schema ", "nf-delivery-form", " 非法 JSON"))))
+        },
+        "nf-delivery-form-check" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-delivery-form-check.schema.json")).expect(concat!("schema ", "nf-delivery-form-check", " 非法 JSON"))))
+        },
+            _ => None,
+        }
+    };
+}
+
+/// V6-27 性能：按名惰性解析单个内嵌 schema（只 parse 需要的那个），避免首个 schema 校验就解析全部 schema；
+/// 与 `schemas().get(name)` 返回值逐字节等价（schemas() 仍供全量枚举者使用）。
 pub fn schema(name: &str) -> Option<&'static Value> {
-    schemas().get(name)
+    lazy_schema!(name)
 }
 
 mod validate;

@@ -1131,11 +1131,8 @@ fn field_by_name(type_def: &Value, name: &str) -> Option<Value> {
 fn quantity_fields(type_def: &Value, fields: &Value) -> (Map<String, Value>, Vec<Value>) {
     let mut out: Map<String, Value> = Map::new();
     let mut issues: Vec<Value> = Vec::new();
-    let map = fields.as_object().cloned().unwrap_or_default();
+    let Some(map) = fields.as_object() else { return (out, issues); };
     let Some(fields_arr) = type_def.get("fields").and_then(Value::as_array) else { return (out, issues); };
-    if !fields_arr.iter().any(|f| f.get("quantity").is_some()) {
-        return (out, issues);
-    }
     for f in fields_arr {
         let Some(q) = f.get("quantity").and_then(Value::as_object) else { continue; };
         let name = f.get("name").and_then(Value::as_str).unwrap_or("").to_string();
@@ -1252,17 +1249,25 @@ fn validate_fields(
     for si in &schema_issues {
         issues.push(explain_schema_issue(type_def, effective, si));
     }
-    let (quantities, qissues) = quantity_fields(type_def, effective);
-    issues.extend(qissues);
+    // V6-27 fast path：类型未声明任何 quantity 字段时完全不进入 quantity 派生（不克隆 fields、不构造空映射，保持旧路径开销）。
+    let has_quantity = type_def.get("fields").and_then(Value::as_array).map(|a| a.iter().any(|f| f.get("quantity").is_some())).unwrap_or(false);
+    let quantities: Map<String, Value> = if has_quantity {
+        let (q_map, qissues) = quantity_fields(type_def, effective);
+        issues.extend(qissues);
+        q_map
+    } else {
+        Map::new()
+    };
     let mut deferred: Vec<String> = Vec::new();
     let mut store: Option<Value> = None;
-    let map = effective.as_object().cloned().unwrap_or_default();
-    for f in type_def.get("fields").and_then(Value::as_array).cloned().unwrap_or_default() {
-        if field_type(&f) != "ref" {
+    // 只读遍历：不克隆 fields 数组与 effective map（50 字段热路径）。
+    let map = effective.as_object();
+    for f in type_def.get("fields").and_then(Value::as_array).into_iter().flatten() {
+        if field_type(f) != "ref" {
             continue;
         }
         let Some(name) = f.get("name").and_then(Value::as_str) else { continue; };
-        let Some(val) = map.get(name) else { continue; };
+        let Some(val) = map.and_then(|m| m.get(name)) else { continue; };
         let Some(sv) = val.as_str() else { continue; }; // 类型错已由 schema 校验报出
         let p = format!("$.{name}");
         // 若 pattern 已报错（不是 nf:// 开头），不重复报地址错误
@@ -1271,10 +1276,10 @@ fn validate_fields(
         }
         match root {
             Some(r) => {
-                let mut sub = check_ref_value(&f, sv, r, &mut store, &p, name);
+                let mut sub = check_ref_value(f, sv, r, &mut store, &p, name);
                 issues.append(&mut sub);
             }
-            None => match classify_ref(&f, sv, &p, name) {
+            None => match classify_ref(f, sv, &p, name) {
                 Err(i) => issues.push(i),
                 Ok(_) => {
                     if defer_refs {
