@@ -1,0 +1,322 @@
+{
+  "schema": "nf-form-sample/1",
+  "id": "sample_qa_cost_faq",
+  "form_id": "qa",
+  "form_version": "1.0.0",
+  "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+  "template_id": "tmpl_qa_start",
+  "template_digest": "4b851c0ab5efa322e64a672e95cb82083351c148b80305827cc135487566dadf",
+  "title": "问答样例：批处理降本 FAQ",
+  "description": "内置完整样例：真实 nf-production-order/1（带 delivery_form 归档与模板来源链）+ 文档 + 可装配 build 快照 + 可核验导出预期。",
+  "order_id": "po_sample-qa-cost",
+  "order": {
+    "created_at": "2026-12-17T16:00:00+08:00",
+    "delivery_form": {
+      "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+      "id": "qa",
+      "selected_at": "2026-12-17T16:00:00+08:00",
+      "snapshot": {
+        "checks": [
+          "required_units",
+          "ordered_units",
+          "target_formats_supported"
+        ],
+        "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+        "id": "qa",
+        "order": [
+          "title",
+          "questions",
+          "answers",
+          "sources"
+        ],
+        "required_units": [
+          "title",
+          "questions",
+          "answers",
+          "sources"
+        ],
+        "schema": "nf-delivery-form/1",
+        "source": {
+          "file_digest": null,
+          "kind": "builtin",
+          "pack_digest": null,
+          "pack_id": "builtin",
+          "pack_version": "builtin",
+          "path": "builtin/qa.json"
+        },
+        "target_formats": [
+          "md",
+          "html",
+          "json"
+        ],
+        "title": "问答",
+        "units": [
+          {
+            "description": "问答集标题",
+            "id": "title",
+            "kind": "title",
+            "max": 1,
+            "min": 1,
+            "order": 1,
+            "required": true
+          },
+          {
+            "description": "问题列表",
+            "id": "questions",
+            "kind": "question_list",
+            "min": 1,
+            "order": 2,
+            "required": true
+          },
+          {
+            "description": "回答列表",
+            "id": "answers",
+            "kind": "answer_sections",
+            "min": 1,
+            "order": 3,
+            "required": true
+          },
+          {
+            "description": "来源/引用清单",
+            "id": "sources",
+            "kind": "claim_refs",
+            "min": 1,
+            "order": 4,
+            "required": true
+          }
+        ],
+        "version": "1.0.0"
+      },
+      "source": {
+        "file_digest": null,
+        "kind": "builtin",
+        "pack_digest": null,
+        "pack_id": "builtin",
+        "pack_version": "builtin",
+        "path": "builtin/qa.json"
+      },
+      "title": "问答",
+      "version": "1.0.0"
+    },
+    "gates": [
+      {
+        "id": "gate_sources_present",
+        "mode": "block"
+      }
+    ],
+    "history": [
+      {
+        "action": "created",
+        "actor": "user",
+        "at": "2026-12-17T16:00:00+08:00",
+        "detail": "",
+        "revision": 1
+      },
+      {
+        "action": "edited",
+        "actor": "v6-34",
+        "at": "2026-12-17T16:00:00+08:00",
+        "detail": "fields: gates,inputs,intent,recipe,tags,targets",
+        "revision": 1
+      }
+    ],
+    "id": "po_sample-qa-cost",
+    "inputs": [
+      {
+        "digest": "ecc7dfe8d8a40866f6c53cdbbe4caec42e62df3fe279f3577076db05843e0f26",
+        "kind": "file",
+        "slot": "SLT-01",
+        "uri": "sample://qa/sample_qa_cost_faq.md"
+      }
+    ],
+    "intent": "围绕成本数字、降本原因与适用边界，生成三个可从来源复核的问答。",
+    "parameters": {},
+    "recipe": {
+      "digest": "2989afb79dec5ab94863d3ba79bff42b273e953919f565f9bba24b6495fee6a4",
+      "id": "rcp-qa-cost-faq",
+      "version": "1.0.0"
+    },
+    "release_digest": null,
+    "revision": 1,
+    "runs": [],
+    "schema": "nf-production-order/1",
+    "state": "draft",
+    "tags": [
+      "qa",
+      "cost",
+      "starter"
+    ],
+    "targets": [
+      {
+        "form": "qa",
+        "format": "md",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "title": "问答样例：批处理降本 FAQ",
+    "updated_at": "2026-12-17T16:00:00+08:00",
+    "form_origin": {
+      "kind": "form_template_start",
+      "template_id": "tmpl_qa_start",
+      "template_version": "1.0.0",
+      "template_digest": "4b851c0ab5efa322e64a672e95cb82083351c148b80305827cc135487566dadf",
+      "form_id": "qa",
+      "form_version": "1.0.0",
+      "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+      "at": "2026-12-17T16:00:00+08:00",
+      "by": "v6-34-builtin",
+      "source": {
+        "kind": "builtin",
+        "path": "form-templates/tmpl_qa_start.json"
+      }
+    }
+  },
+  "document": {
+    "title": "批处理降本常见问题",
+    "markdown": "# 批处理降本常见问题\n\n## 问 1：批处理让单件成本下降了多少？\n答：单件处理成本从 4.7 元降到 3.2 元，下降 32%。[1]\n\n## 问 2：成本下降主要来自哪里？\n答：主要来自人工录入工时下降（每批 120 分钟降到 43 分钟）和返工率下降（8% 降到 2%）。[1]\n\n## 问 3：哪些任务不适合批处理？\n答：需要逐单人工确认的例外流程不适合强制批处理，应保留逐单入口；超过 120 单的批次未纳入测试。[2]\n\n## 来源\n[1] 生产效率复盘（2026-12 月度）；[2] 批处理试点评估（适用边界）。\n"
+  },
+  "build": {
+    "plan": {
+      "schema": "nf-assembly-plan/2",
+      "pipeline": {
+        "id": "pl-form-sample-qa",
+        "version": "1.0.0",
+        "digest": "7dee4c1c52ecfcb2df0a76cdcac9c884db8f54a5a37a9abc4e0a784ee2533003"
+      },
+      "steps": [
+        {
+          "id": "S01",
+          "node": "N02",
+          "stage": "N01",
+          "executor": "module",
+          "module": "m_form_assembler",
+          "weight": 40,
+          "inputs": [
+            "SLT-01"
+          ],
+          "outputs": [
+            "out"
+          ],
+          "inputs_digest": "439cccca7fc517ce1ed4da7eeba7636d359aac62acddda3de818568e55def3f8"
+        }
+      ],
+      "modules": [
+        {
+          "id": "m_form_assembler",
+          "version": "1.0.0"
+        }
+      ],
+      "assets": [
+        {
+          "key": "asset_form_style"
+        }
+      ],
+      "slots": [
+        "SLT-01"
+      ],
+      "output": {
+        "form": "md",
+        "path": "result.md"
+      },
+      "fallback": {
+        "on_failure": "abort",
+        "max_retries": 0
+      },
+      "settings": {
+        "seed": 42
+      },
+      "provenance": {
+        "graph_digest": "52d9742ce74ea795c00e282785a5de8b56450d94aa95e2952b481c039bf2f160",
+        "parent_digest": "",
+        "revision": 0,
+        "author": "ai"
+      },
+      "digest": "80d33090627665149f261137c724caf20119ddd1862f4170a8b1644e3b7de11b"
+    },
+    "inventory": {
+      "schema": "nf-can-build-inventory/1",
+      "source": "v6-34-builtin-sample",
+      "packs": [],
+      "modules": [
+        {
+          "id": "m_form_assembler",
+          "version": "1.0.0",
+          "provides": [
+            "SLT-01"
+          ],
+          "cost": 1
+        }
+      ],
+      "assets": [
+        {
+          "key": "asset_form_style"
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate_sources_present"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "rcp-qa-cost-faq",
+          "version": "1.0.0",
+          "digest": "2989afb79dec5ab94863d3ba79bff42b273e953919f565f9bba24b6495fee6a4"
+        }
+      ],
+      "budget": 5
+    },
+    "delivery": {
+      "units": [
+        "title",
+        "questions",
+        "answers",
+        "sources"
+      ],
+      "formats": [
+        "md",
+        "html",
+        "json"
+      ]
+    },
+    "recipe_descriptor": {
+      "schema": "nf-recipe-descriptor/1",
+      "id": "rcp-qa-cost-faq",
+      "version": "1.0.0",
+      "title": "成本问答做法",
+      "form": "qa"
+    }
+  },
+  "expected": {
+    "schema": "nf-form-sample-expect/1",
+    "form_check": "passed",
+    "can_build": true,
+    "export_formats": [
+      "md",
+      "html",
+      "json"
+    ],
+    "outputs": [
+      {
+        "format": "md",
+        "name": "result.md",
+        "sha256": "ecc7dfe8d8a40866f6c53cdbbe4caec42e62df3fe279f3577076db05843e0f26",
+        "bytes": 614
+      },
+      {
+        "format": "html",
+        "name": "result.html",
+        "sha256": "31479d605306688c9c1c22a57d5d1d8445e898b290affbb6052cd3cb5ac1981a",
+        "bytes": 1061
+      },
+      {
+        "format": "json",
+        "name": "result.json",
+        "sha256": "230ce32c71427b0af8554c3b7e6c7b985f40b5150bc0c1b1dbdc1fe3becf5a2e",
+        "bytes": 642
+      }
+    ]
+  },
+  "sample_digest": "6ede8cae81f61e35580050e8c26675da106a492b35f68ee89d983a3ffca6f6a8"
+}

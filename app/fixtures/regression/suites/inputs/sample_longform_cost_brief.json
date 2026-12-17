@@ -1,0 +1,324 @@
+{
+  "schema": "nf-form-sample/1",
+  "id": "sample_longform_cost_brief",
+  "form_id": "longform",
+  "form_version": "1.0.0",
+  "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+  "template_id": "tmpl_longform_start",
+  "template_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+  "title": "长文样例：批处理成本结论",
+  "description": "内置完整样例：真实 nf-production-order/1（带 delivery_form 归档与模板来源链）+ 文档 + 可装配 build 快照 + 可核验导出预期。",
+  "order_id": "po_sample-longform-cost",
+  "order": {
+    "created_at": "2026-12-17T16:00:00+08:00",
+    "delivery_form": {
+      "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+      "id": "longform",
+      "selected_at": "2026-12-17T16:00:00+08:00",
+      "snapshot": {
+        "checks": [
+          "required_units",
+          "ordered_units",
+          "target_formats_supported"
+        ],
+        "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+        "id": "longform",
+        "order": [
+          "title",
+          "lead",
+          "body",
+          "sources"
+        ],
+        "required_units": [
+          "title",
+          "lead",
+          "body",
+          "sources"
+        ],
+        "schema": "nf-delivery-form/1",
+        "source": {
+          "file_digest": null,
+          "kind": "builtin",
+          "pack_digest": null,
+          "pack_id": "builtin",
+          "pack_version": "builtin",
+          "path": "builtin/longform.json"
+        },
+        "target_formats": [
+          "md",
+          "html",
+          "docx",
+          "pdf"
+        ],
+        "title": "长文",
+        "units": [
+          {
+            "description": "标题",
+            "id": "title",
+            "kind": "title",
+            "max": 1,
+            "min": 1,
+            "order": 1,
+            "required": true
+          },
+          {
+            "description": "导语/摘要",
+            "id": "lead",
+            "kind": "lead",
+            "max": 1,
+            "min": 1,
+            "order": 2,
+            "required": true
+          },
+          {
+            "description": "正文分节",
+            "id": "body",
+            "kind": "body_sections",
+            "min": 1,
+            "order": 3,
+            "required": true
+          },
+          {
+            "description": "来源/引用清单",
+            "id": "sources",
+            "kind": "claim_refs",
+            "min": 1,
+            "order": 4,
+            "required": true
+          }
+        ],
+        "version": "1.0.0"
+      },
+      "source": {
+        "file_digest": null,
+        "kind": "builtin",
+        "pack_digest": null,
+        "pack_id": "builtin",
+        "pack_version": "builtin",
+        "path": "builtin/longform.json"
+      },
+      "title": "长文",
+      "version": "1.0.0"
+    },
+    "gates": [
+      {
+        "id": "gate_sources_present",
+        "mode": "block"
+      }
+    ],
+    "history": [
+      {
+        "action": "created",
+        "actor": "user",
+        "at": "2026-12-17T16:00:00+08:00",
+        "detail": "",
+        "revision": 1
+      },
+      {
+        "action": "edited",
+        "actor": "v6-34",
+        "at": "2026-12-17T16:00:00+08:00",
+        "detail": "fields: gates,inputs,intent,recipe,tags,targets",
+        "revision": 1
+      }
+    ],
+    "id": "po_sample-longform-cost",
+    "inputs": [
+      {
+        "digest": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+        "kind": "file",
+        "slot": "SLT-01",
+        "uri": "sample://longform/sample_longform_cost_brief.md"
+      }
+    ],
+    "intent": "用长文给出一份有数字、有来源、有适用边界的成本结论。",
+    "parameters": {},
+    "recipe": {
+      "digest": "aff245cdda6a7ce1cade8f65bd1c9b422e4ea5e26dd3e38b55ffb26c6c8a16f8",
+      "id": "rcp-longform-cost-brief",
+      "version": "1.0.0"
+    },
+    "release_digest": null,
+    "revision": 1,
+    "runs": [],
+    "schema": "nf-production-order/1",
+    "state": "draft",
+    "tags": [
+      "longform",
+      "cost",
+      "starter"
+    ],
+    "targets": [
+      {
+        "form": "longform",
+        "format": "md",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "title": "长文样例：批处理成本结论",
+    "updated_at": "2026-12-17T16:00:00+08:00",
+    "form_origin": {
+      "kind": "form_template_start",
+      "template_id": "tmpl_longform_start",
+      "template_version": "1.0.0",
+      "template_digest": "c358aeffc936ce4cf97d8f6a9e30d0194c40470b93227b15c02b378e8cbb918e",
+      "form_id": "longform",
+      "form_version": "1.0.0",
+      "form_digest": "7f287fcd286a9b6fe9e358b43b90c94b2cff0beb6d5613b6386dbc442641a44a",
+      "at": "2026-12-17T16:00:00+08:00",
+      "by": "v6-34-builtin",
+      "source": {
+        "kind": "builtin",
+        "path": "form-templates/tmpl_longform_start.json"
+      }
+    }
+  },
+  "document": {
+    "title": "批处理让单件成本下降 32%：一份可复核的成本结论",
+    "markdown": "# 批处理让单件成本下降 32%：一份可复核的成本结论\n\n> 采用批处理后，单件处理成本从 4.7 元降到 3.2 元（下降 32%），返工率从 8% 降到 2%。本文给出成本口径、变化原因与适用边界。\n\n## 一、成本口径与结论\n\n按 2026 年 11 月财务口径，单件处理成本包含人工、设备折旧与返工损耗三项。批处理上线后，单件处理成本从 4.7 元降到 3.2 元，降幅 32%[1]。\n\n## 二、成本为什么下降\n\n人工环节由逐单录入改为按批校验，单批 50 单的录入工时由 120 分钟降到 43 分钟；返工损耗随首检通过率提升而下降[1]。设备折旧在现有产能内基本持平，因此不构成降本来源[2]。\n\n## 三、质量是否同步改善\n\n返工率从 8% 降到 2%[1]。抽检的 200 个批次中，批处理组的错单率低于逐单组，但差异在样本误差范围内，尚不能断言质量全面提升[2]。\n\n## 四、适用边界\n\n批处理适合字段结构稳定、允许按批回滚的处理任务；对需要逐单人工确认的例外流程，仍应保留逐单入口[2]。超过 120 单的批次未纳入本次测试，不应外推结论。\n\n## 来源\n\n- [1] 《生产效率复盘（2026-12 月度）》：单件成本、工时与返工率原始记录。\n- [2] 《批处理试点评估》：抽检结果、适用边界与例外流程说明。\n"
+  },
+  "build": {
+    "plan": {
+      "schema": "nf-assembly-plan/2",
+      "pipeline": {
+        "id": "pl-form-sample-longform",
+        "version": "1.0.0",
+        "digest": "e3df580b2bd82b9c830ae3497c8dd2a3a33b31d552f5f77afbb9e5c7c6120cf7"
+      },
+      "steps": [
+        {
+          "id": "S01",
+          "node": "N02",
+          "stage": "N01",
+          "executor": "module",
+          "module": "m_form_assembler",
+          "weight": 40,
+          "inputs": [
+            "SLT-01"
+          ],
+          "outputs": [
+            "out"
+          ],
+          "inputs_digest": "a4026e467e4f29bcecacd2d0ee3ea4ca6c4f7ca07b1bced9b9b84c3eeb075cbe"
+        }
+      ],
+      "modules": [
+        {
+          "id": "m_form_assembler",
+          "version": "1.0.0"
+        }
+      ],
+      "assets": [
+        {
+          "key": "asset_form_style"
+        }
+      ],
+      "slots": [
+        "SLT-01"
+      ],
+      "output": {
+        "form": "md",
+        "path": "result.md"
+      },
+      "fallback": {
+        "on_failure": "abort",
+        "max_retries": 0
+      },
+      "settings": {
+        "seed": 42
+      },
+      "provenance": {
+        "graph_digest": "4a1a49142aa22fb1599776dd2309fe492e69d8e926675ed1b206fe4cd0af55d5",
+        "parent_digest": "",
+        "revision": 0,
+        "author": "ai"
+      },
+      "digest": "66a4de0e06efc771200cd2fbbcf73f5f146c8ceef1eebea34956ffecd8e4dde2"
+    },
+    "inventory": {
+      "schema": "nf-can-build-inventory/1",
+      "source": "v6-34-builtin-sample",
+      "packs": [],
+      "modules": [
+        {
+          "id": "m_form_assembler",
+          "version": "1.0.0",
+          "provides": [
+            "SLT-01"
+          ],
+          "cost": 1
+        }
+      ],
+      "assets": [
+        {
+          "key": "asset_form_style"
+        }
+      ],
+      "gates": [
+        {
+          "id": "gate_sources_present"
+        }
+      ],
+      "recipes": [
+        {
+          "id": "rcp-longform-cost-brief",
+          "version": "1.0.0",
+          "digest": "aff245cdda6a7ce1cade8f65bd1c9b422e4ea5e26dd3e38b55ffb26c6c8a16f8"
+        }
+      ],
+      "budget": 5
+    },
+    "delivery": {
+      "units": [
+        "title",
+        "lead",
+        "body",
+        "sources"
+      ],
+      "formats": [
+        "md",
+        "html",
+        "docx"
+      ]
+    },
+    "recipe_descriptor": {
+      "schema": "nf-recipe-descriptor/1",
+      "id": "rcp-longform-cost-brief",
+      "version": "1.0.0",
+      "title": "成本结论长文做法",
+      "form": "longform"
+    }
+  },
+  "expected": {
+    "schema": "nf-form-sample-expect/1",
+    "form_check": "passed",
+    "can_build": true,
+    "export_formats": [
+      "md",
+      "html",
+      "docx"
+    ],
+    "outputs": [
+      {
+        "format": "md",
+        "name": "result.md",
+        "sha256": "2d8f68214e86fd6d6caf54689c0ce917d78b01f015b3fe84a7f8bd5fa7bcbec0",
+        "bytes": 1390
+      },
+      {
+        "format": "html",
+        "name": "result.html",
+        "sha256": "d1c7987be0a94d491fc6a569c12227fda46a20bd44f39e318c0bbcc0813af200",
+        "bytes": 1968
+      },
+      {
+        "format": "docx",
+        "name": "result.docx",
+        "sha256": "f8d9b0da7960db05160b74496ba1c01931cb0d5f5116e03f6cb34212218f2fe6",
+        "bytes": 3707
+      }
+    ]
+  },
+  "sample_digest": "bf01dfc84954903e7218043a7d51d204f9707a3469069cceb9e9188a1430cf2c"
+}
