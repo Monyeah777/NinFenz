@@ -1,0 +1,19 @@
+{
+  "count": 15,
+  "counts": {
+    "graphs": 1,
+    "placements": 4,
+    "template_units": 11
+  },
+  "graphs": [
+    {
+      "id": "proj_45c6269139603eee",
+      "path": "projections/proj_45c6269139603eee.json",
+      "placements": 4,
+      "valid": true
+    }
+  ],
+  "root": "app/fixtures/slot-tasks/root",
+  "schema": "nf-slot-task-slots/1",
+  "slots_digest": "2218c24f3f9387295daf14951dbf78035a612a882d18de02c58357b4f6acacd5"
+}

@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 469,
-  "documented_count": 365,
+  "count": 478,
+  "documented_count": 374,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 310,
-    "fs_write": 159,
+    "none": 317,
+    "fs_write": 161,
     "unknown": 0
   },
   "ops": [
@@ -8344,6 +8344,176 @@
       ]
     },
     {
+      "name": "slot-task-accept",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "model",
+        "output",
+        "reason",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `task_id`, `output`, `confirm`: bool, `reason`: str, `by?`, `at?`, `model?`",
+      "result": "成功→`nf-slot-task-operation/1`（action:accept,...,submission_id,submission_digest,submission_path,submission,acceptance_id,acceptance_digest,acceptance_path,acceptance,slot,task）；无效→exit 1 返回 rejected `nf-slot-task-submission/1`（零写）",
+      "exit": "写门（入稿）：缺 confirm→NF-STASK-032 (3)，空 reason→NF-STASK-033 (3) 零写；重算 task 校验 + output schema/constraints/acceptance；无效→零写 exit 1（不入稿）；全过→写 `<root>/slot-task-submissions/<sub_id>.json` + `<root>/slot-task-acceptances/<acc_id>.json`（唯一入稿凭证；acceptance_digest=sha256(canonical({schema,task_id,task_digest,submission_id,submission_digest,slot,slot_digest,output_digest}))，id=acc_<digest[:16]>）；同 task+output+model 重放幂等 already=true；同 id 异内容/损坏→NF-STASK-011 不覆盖",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-chain",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `task_id`",
+      "result": "`nf-slot-task-chain/1`（schema,task_id,task_digest,task,slot,submissions[{id,submission_digest,status,output_digest,valid,issues_count,path,model,submitted_at}],acceptance,accepted,issues,chain_digest）",
+      "exit": "只读追溯：task→slot→submission→acceptance；slot 重新解析（模板/placement）；逐条 submission 复核 digest+重算 status；acceptance 复核 digest、submission 绑定、slot_digest，且重算验收通过才 accepted=true；坏/被改/链断记录进 issues（exit 1）；chain_digest=sha256(canonical(报告去掉 chain_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-create",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "task"
+      ],
+      "request": "`root`, `task`: object, `confirm`: bool, `reason`: str, `by?`, `at?`",
+      "result": "`nf-slot-task-operation/1`（schema,action:create,ok=true,already,changed,confirm=true,by,reason,at,task_id,task_digest,task_path,task,slot）",
+      "exit": "写 op（fs_write + edit + consent）：缺 confirm→NF-STASK-030 (3)，空 reason→NF-STASK-031 (3) 零写；先 validate（无槽位/未知 slot/坏 output_schema/坏约束验收→exit 1 返回 validate 报告，零写）；存 `<root>/slot-tasks/<task_id>.json`（task_id=st_<task_digest[:16]>，不可变）；同合同重复 create 幂等 already=true（保留原 created_at/by）；同 id 异内容/损坏→NF-STASK-011 不覆盖；写盘失败→NF-STASK-034",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-slot-task-list/1`（root,count,tasks[{id,task_digest,title,slot,valid,issues_count,submissions_count,accepted,acceptance_id,path,created_at}],invalid[{path,code,message}],list_digest）",
+      "exit": "只读；扫 `<root>/slot-tasks/*.json` 逐个复核（slot/refs/digest）+ 汇总该任务 submissions/acceptances 复核结果；坏/被改文件进 invalid，不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `id`/`task_id`",
+      "result": "同 `nf-slot-task-validate/1`（source=stored，path=slot-tasks/<id>.json，task=已存任务，slot=已解析）",
+      "exit": "只读；读 `<root>/slot-tasks/<id>.json` 并复核 schema/id/task_digest/slot/refs；不存在→NF-STASK-010；被改→NF-STASK-012/009；槽位失效→013；refs 陈旧→014",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-slots",
+      "documented": true,
+      "request_fields": [
+        "graph_id",
+        "root"
+      ],
+      "request": "`root?`, `graph_id?`",
+      "result": "`nf-slot-task-slots/1`（schema,root,count,slots[{mode,form_id,unit_id,path,template_id,template_version,template_digest,form_version,form_digest,unit_required,unit_prompt,graph_id,placement_id,slot_digest}],counts{template_units,placements,graphs},graphs[{id,path,placements,valid,error?}],slots_digest）",
+      "exit": "只读；可声明槽位 = V6-34 模板单元（mode=template_unit，path=units.<unit_id>）+ `<root>/projections/*.json` 经 nf-projection-graph schema + projection_digest 校验的真实 placement（mode=placement，form/unit_id/path 逐字匹配）；坏 graph 进 graphs.valid=false 不静默跳过；每项带 template_digest/form_digest/slot_digest；slots_digest=sha256(canonical(报告去掉 slots_digest))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-submit",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "model",
+        "output",
+        "root",
+        "task",
+        "task_id"
+      ],
+      "request": "`output`, `task_id`+`root?` / `task`+`root?`, `model?`, `at?`",
+      "result": "`nf-slot-task-submission/1`（schema,id(sub_<16hex>),task_id,task_digest,output,output_digest,status:accepted",
+      "exit": "rejected,issues,checks[{id,kind,verdict,path,message}],model?,submitted_at?,submission_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-validate",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "task"
+      ],
+      "request": "`task`: object, `root?`",
+      "result": "`nf-slot-task-validate/1`（schema,valid,issues[{code,severity,path,message,fix,stage?,rule_id?}],task_id,task_digest,task,slot,source,path,validate_digest）",
+      "exit": "只读；校验 nf-slot-task/1 草稿（id/task_digest 自动派生并复算）：slot 解析（V6-34 模板/形态 + V6-30 placement）、refs digest（template/form/projection_graph/placement/file/runtime_variables 按真实对象核对）、output_schema 封闭子集、constraints/acceptance 定义、task_digest/id；无槽位→NF-STASK-002；valid=false → exit 1（error=首条 issue，完整 report 在 result）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-task-verify",
+      "documented": true,
+      "request_fields": [
+        "acceptance",
+        "root",
+        "submission",
+        "task",
+        "task_id"
+      ],
+      "request": "`task?` / `submission?` / `acceptance?` / `task_id`+`root`, `root?`",
+      "result": "`nf-slot-task-verify/1`（schema,kind:task",
+      "exit": "submission",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "source-add",
       "documented": false,
       "request_fields": [
@@ -9092,7 +9262,7 @@
       ]
     }
   ],
-  "registry_digest": "f68c7a10afc5e1c7b671b2fff79a5570e079395bfa9155cced42dfda741ce13e",
+  "registry_digest": "352cc8297a334d78254debb2651a1ed0ffbddcb3c76ba59cf8ee544789a16f25",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "a7f3ea78e08e45061ae9d2c7fe2a480f64001fdc82a43bb5887b3aa933829a8c"
+  "digest": "dfb69fdce40372158692d954eb17453b091bc1c634a207a496c3bce8234489ee"
 }

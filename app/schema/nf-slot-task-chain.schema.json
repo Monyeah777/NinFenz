@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-chain.schema.json",
+  "title": "NF 槽位任务追溯链（nf-slot-task-chain/1）",
+  "description": "V6-45：task → slot → submission → acceptance 可追链。task 从 root/slot-tasks 读并复核；slot 重新解析（模板/placement）；每个 submission 复核 digest 并按 task 重算 status；acceptance 复核 digest 与 submission 绑定且重算验收通过才 accepted=true。坏/被改记录进 issues（不静默跳过）。chain_digest=sha256(canonical(报告去掉 chain_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "task_digest",
+    "task",
+    "slot",
+    "submissions",
+    "accepted",
+    "acceptance",
+    "issues",
+    "chain_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-chain/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task": {
+      "type": "object"
+    },
+    "slot": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/slot_resolution"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "submissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "submission_digest",
+          "status",
+          "output_digest",
+          "valid",
+          "issues_count",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submission_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "output_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "model": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submitted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "chain_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "slot_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id",
+        "template_version",
+        "template_digest",
+        "form_version",
+        "form_digest",
+        "unit_required",
+        "unit_prompt",
+        "graph_id",
+        "placement_id",
+        "slot_digest"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "template_unit",
+            "placement"
+          ]
+        },
+        "form_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_required": {
+          "type": "boolean"
+        },
+        "unit_prompt": {
+          "type": "string"
+        },
+        "graph_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placement_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-STASK-[0-9]{3}$"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "schema",
+            "constraint",
+            "acceptance",
+            "task",
+            "submission",
+            "slot",
+            "ref",
+            "chain",
+            "acceptance_record"
+          ]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

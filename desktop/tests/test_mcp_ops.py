@@ -2811,3 +2811,167 @@ class TestVariablesMcp(unittest.TestCase):
                 self.assertIn("NF-VAR-002", json.dumps(ms2.get("error"), ensure_ascii=False))
                 ml2 = _call(rt, "var-list", {"root": str(root)})["result"]["structuredContent"]
                 self.assertFalse(ml2["active_valid"])
+
+
+class TestSlotTaskMcp(unittest.TestCase):
+    """V6-45 槽位任务合同：只读 slot-task-slots/validate/show/list/submit/verify/chain 免 consent 且与 CLI 同摘要；
+    slot-task-create/slot-task-accept 写闸：无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-STASK-030/031/032/033 零写；
+    consent+grant+confirm+reason 才保存/入稿；无效输出 accept → NF-STASK-020 零写不入稿；同 task 换模型 task_digest 不变；被改任务 show → 拒。"""
+
+    def test_slottask_mcp_same_digest_consent_gate_and_model_independence(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T02:00:00+08:00"
+        at2 = "2026-12-18T02:05:00+08:00"
+        T = "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14"
+        F = "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718"
+        draft = {
+            "schema": "nf-slot-task/1", "title": "MCP 槽位任务",
+            "slot": {"form_id": "cards", "unit_id": "cards", "path": "units.cards", "template_id": "tmpl_cards_start"},
+            "input_refs": [{"kind": "template", "id": "tmpl_cards_start", "digest": T}, {"kind": "source", "id": "src_cost", "digest": "a" * 64}],
+            "context_refs": [{"kind": "form", "id": "cards", "digest": F}],
+            "output_schema": {"type": "object", "additionalProperties": False, "required": ["text"],
+                              "properties": {"text": {"type": "string", "minLength": 8, "maxLength": 60}}},
+            "constraints": [{"id": "len_text", "kind": "length_max", "path": "$.text", "value": 60},
+                            {"id": "cite", "kind": "must_cite", "path": "$.text", "refs": ["src_cost"]}],
+            "acceptance": [{"id": "has_text", "kind": "schema_required", "path": "$", "fields": ["text"]},
+                           {"id": "cites_known", "kind": "cites_known_refs", "path": "$.text"}],
+        }
+        good = {"text": "MCP 测试要点：成本下降 32% [src_cost]"}
+        bad = {"text": "太短"}
+        with tempfile.TemporaryDirectory(prefix="v645-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            root2 = tdp / "root2"
+            root2.mkdir()
+            task_file = tdp / "task.json"
+            task_file.write_text(json.dumps(draft, ensure_ascii=False), encoding="utf-8")
+            good_file = tdp / "good.json"
+            good_file.write_text(json.dumps(good, ensure_ascii=False), encoding="utf-8")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 slots：MCP 免 consent 且与 CLI 同 slots_digest
+                ms = _call(rt, "slot-task-slots", {"root": str(root)})["result"]["structuredContent"]
+                cli_s = run_cli("--json", "slot-task", "slots", "--root", str(root)).envelope()["result"]
+                self.assertEqual(ms["slots_digest"], cli_s["slots_digest"])
+                self.assertEqual(ms["counts"]["template_units"], 11)
+                # 只读 validate：MCP 与 CLI 同 task_digest / validate_digest
+                mv = _call(rt, "slot-task-validate", {"task": draft, "root": str(root)})["result"]["structuredContent"]
+                self.assertTrue(mv["valid"], mv.get("issues"))
+                cli_v = run_cli("--json", "slot-task", "validate", str(task_file), "--root", str(root)).envelope()["result"]
+                self.assertEqual(mv["task_digest"], cli_v["task_digest"])
+                self.assertEqual(mv["validate_digest"], cli_v["validate_digest"])
+                self.assertEqual(mv["task_id"], cli_v["task_id"])
+                tid = mv["task_id"]
+                # 写闸 create：无 consent 拒
+                create_args = {"root": str(root), "task": draft, "confirm": True, "reason": "MCP 保存槽位任务", "by": "tester", "at": at}
+                denied = _call(rt, "slot-task-create", create_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "slot-task-create", create_args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "slot-task-create", {**create_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-STASK-030", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "slot-task-create", {**create_args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-STASK-031", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "slot-tasks").exists(), "拒绝的 create 零写")
+                # 真实保存（consent + grant + confirm + reason）
+                created = _call(rt, "slot-task-create", create_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(created["task_id"], tid)
+                self.assertEqual(created["task_digest"], mv["task_digest"])
+                self.assertFalse(created["already"])
+                self.assertTrue((root / "slot-tasks" / (tid + ".json")).is_file())
+                # 只读 submit：MCP 与 CLI 同 submission_digest；模型元数据只进 submission
+                sub_args = {"root": str(root), "task_id": tid, "output": good, "model": {"provider": "acme", "name": "mcp-model"}, "at": at2}
+                msub = _call(rt, "slot-task-submit", sub_args)["result"]["structuredContent"]
+                cli_sub = run_cli("--json", "slot-task", "submit", tid, str(good_file), "--root", str(root),
+                                  "--model-provider", "acme", "--model-name", "mcp-model", "--at", at2).envelope()["result"]
+                self.assertEqual(msub["submission_digest"], cli_sub["submission_digest"])
+                self.assertEqual(msub["status"], "accepted")
+                self.assertEqual(msub["task_digest"], mv["task_digest"])
+                # 换模型：task_digest 不变，submission 各自留痕
+                other = _call(rt, "slot-task-submit", {**sub_args, "model": {"provider": "other", "name": "model-b"}})["result"]["structuredContent"]
+                self.assertEqual(other["task_digest"], msub["task_digest"])
+                self.assertNotEqual(other["submission_digest"], msub["submission_digest"])
+                self.assertEqual(other["model"]["name"], "model-b")
+                self.assertFalse((root / "slot-task-submissions").exists(), "submit 只读零写")
+                # accept 写闸：无 consent 拒；无 grant 拒；confirm=false/空 reason → 032/033 零写；无效输出 → NF-STASK-020 零写
+                acc_args = {"root": str(root), "task_id": tid, "output": good, "confirm": True, "reason": "MCP 入稿", "by": "tester", "at": at2,
+                            "model": {"provider": "acme", "name": "mcp-model"}}
+                denied_a = _call(rt, "slot-task-accept", acc_args)
+                self.assertEqual(denied_a["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied_a["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "slot-task-accept", acc_args, meta={"consent": True})
+                    self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                noconf = _call(rt, "slot-task-accept", {**acc_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-STASK-032", json.dumps(noconf.get("error"), ensure_ascii=False))
+                norsn = _call(rt, "slot-task-accept", {**acc_args, "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-STASK-033", json.dumps(norsn.get("error"), ensure_ascii=False))
+                bad_acc = _call(rt, "slot-task-accept", {**acc_args, "output": bad}, meta={"consent": True})
+                self.assertIn("NF-STASK-020", json.dumps(bad_acc.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "slot-task-acceptances").exists(), "拒绝的入稿零写（没有任何 acceptance）")
+                self.assertFalse((root / "slot-task-submissions").exists(), "拒绝的入稿零写（没有任何 submission）")
+                # 真实入稿成功
+                acc = _call(rt, "slot-task-accept", acc_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(acc["action"], "accept")
+                self.assertTrue(acc["acceptance_id"].startswith("acc_"))
+                self.assertEqual(acc["task_digest"], mv["task_digest"])
+                self.assertEqual(acc["submission_digest"], msub["submission_digest"])
+                self.assertTrue((root / acc["submission_path"]).is_file())
+                self.assertTrue((root / acc["acceptance_path"]).is_file())
+                # 与 CLI 在 root2 上同请求 → 同 task_digest / submission_digest / acceptance_digest
+                cli_c = run_cli("--json", "slot-task", "create", str(task_file), "--root", str(root2), "--confirm", "--reason", "MCP 保存槽位任务",
+                                "--by", "tester", "--at", at).envelope()["result"]
+                self.assertEqual(cli_c["task_digest"], created["task_digest"])
+                cli_a = run_cli("--json", "slot-task", "accept", tid, str(good_file), "--root", str(root2), "--confirm", "--reason", "MCP 入稿",
+                                "--by", "tester", "--at", at2, "--model-provider", "acme", "--model-name", "mcp-model").envelope()["result"]
+                self.assertEqual(cli_a["submission_digest"], acc["submission_digest"])
+                self.assertEqual(cli_a["acceptance_digest"], acc["acceptance_digest"])
+                self.assertEqual(cli_a["acceptance_id"], acc["acceptance_id"])
+                # 链/复核 只读：MCP 与 CLI 同 chain_digest / verify_digest
+                mch = _call(rt, "slot-task-chain", {"root": str(root), "task_id": tid})["result"]["structuredContent"]
+                self.assertTrue(mch["accepted"])
+                self.assertEqual(mch["acceptance"]["id"], acc["acceptance_id"])
+                cli_ch = run_cli("--json", "slot-task", "chain", tid, "--root", str(root)).envelope()["result"]
+                self.assertEqual(mch["chain_digest"], cli_ch["chain_digest"])
+                mvf = _call(rt, "slot-task-verify", {"root": str(root), "task_id": tid})["result"]["structuredContent"]
+                self.assertTrue(mvf["ok"])
+                cli_vf = run_cli("--json", "slot-task", "verify", tid, "--root", str(root)).envelope()["result"]
+                self.assertEqual(mvf["verify_digest"], cli_vf["verify_digest"])
+                ml = _call(rt, "slot-task-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml["count"], 1)
+                self.assertTrue(ml["tasks"][0]["accepted"])
+                mshow = _call(rt, "slot-task-show", {"root": str(root), "id": tid})["result"]["structuredContent"]
+                self.assertTrue(mshow["valid"])
+                self.assertEqual(mshow["task_digest"], created["task_digest"])
+                # 被改任务：show 拒（NF-STASK-009/012），verify 不过
+                tp = root / "slot-tasks" / (tid + ".json")
+                tam = json.loads(tp.read_text(encoding="utf-8"))
+                tam["title"] = "tampered"
+                tp.write_text(json.dumps(tam, ensure_ascii=False), encoding="utf-8")
+                ms2 = _call(rt, "slot-task-show", {"root": str(root), "id": tid})
+                self.assertIn("NF-STASK-009", json.dumps(ms2.get("error"), ensure_ascii=False))
+                mv2 = _call(rt, "slot-task-verify", {"root": str(root), "task_id": tid})
+                self.assertIn("NF-STASK-012", json.dumps(mv2.get("error"), ensure_ascii=False))
+                mch2 = _call(rt, "slot-task-chain", {"root": str(root), "task_id": tid})
+                self.assertIn("NF-STASK-009", json.dumps(mch2.get("error"), ensure_ascii=False))

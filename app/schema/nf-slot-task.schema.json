@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task.schema.json",
+  "title": "NF 槽位任务合同（nf-slot-task/1）",
+  "description": "V6-45：一个 AI/Agent 任务 = 给某个已声明槽位填一份可验收输出。slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元（path=units.<unit_id>）或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集（core 深度校验）；constraints/acceptance 为数据白名单（无 eval/脚本/regex 可执行代码）；task_digest=sha256(canonical(合同字段))；task 不含 model/provider（换模型不改任务）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "slot",
+    "input_refs",
+    "context_refs",
+    "output_schema",
+    "constraints",
+    "acceptance",
+    "task_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$",
+      "description": "st_<task_digest[:16]>；由合同内容派生，同合同同 id。"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "slot": {
+      "$ref": "#/$defs/slot"
+    },
+    "input_refs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/ref"
+      },
+      "description": "输入来源引用（kind/id/digest）；template/form/projection_graph/runtime_variables/file/placement 会按当前真实对象核对 digest。"
+    },
+    "context_refs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/ref"
+      },
+      "description": "上下文/预算/规则引用（同样带 digest）。"
+    },
+    "output_schema": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 64,
+      "description": "JSON Schema 2020-12 封闭子集：根 type=object 且 additionalProperties=false；关键字白名单 type/properties/required/additionalProperties/items/minItems/maxItems/uniqueItems/enum/const/minimum/maximum/minLength/maxLength/pattern/minProperties/maxProperties/description/title；$ref/$defs/oneOf/anyOf/allOf/not/if/then/else/format/patternProperties 均拒绝；每个 object 节点必须 additionalProperties=false。"
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/constraint"
+      }
+    },
+    "acceptance": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/acceptance"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "创建时间（provenance，不进 task_digest）。"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "创建者（provenance，不进 task_digest）。"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical({schema,title?,slot,input_refs,context_refs,output_schema,constraints,acceptance}))；id/created_at/by/task_digest 不进摘要。"
+    }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id"
+      ],
+      "properties": {
+        "form_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "V6-29 交付形态 id（必须等于 slot.template_id 所引用模板的 form_id）。"
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "模板/形态声明的 unit id（必须在 template.units 与 form.units 中存在）。"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\s]+$",
+          "description": "模板单元声明路径 units.<unit_id>，或 <root>/projections 中真实 placement 的 (form,unit_id,path)。"
+        },
+        "template_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "description": "V6-34 形态模板 id（builtin 或已装域包 templates）。"
+        }
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "source",
+            "point_unit",
+            "computed_number",
+            "quantity",
+            "dataset",
+            "order",
+            "run",
+            "file",
+            "text",
+            "template",
+            "form",
+            "placement",
+            "projection_graph",
+            "runtime_variables",
+            "recipe",
+            "asset",
+            "rule",
+            "style",
+            "reference",
+            "input_lock"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "kind": {
+          "enum": [
+            "length_max",
+            "length_min",
+            "forbid_terms",
+            "require_terms",
+            "must_cite"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "简单输出路径：$、$.text、$.cards[*].line（.field、[index]、[*]）；缺省 $。"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "terms": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "case_insensitive": {
+          "type": "boolean"
+        },
+        "all": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$"
+        },
+        "kind": {
+          "enum": [
+            "non_empty",
+            "schema_required",
+            "contains",
+            "equals",
+            "cites_known_refs"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "value": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

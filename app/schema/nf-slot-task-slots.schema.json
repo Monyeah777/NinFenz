@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-slots.schema.json",
+  "title": "NF 可声明槽位清单（nf-slot-task-slots/1）",
+  "description": "V6-45：当前 root 下真实可解析的槽位清单。模板单元槽（mode=template_unit，path=units.<unit_id>）来自 V6-34 template registry（builtin+已装域包）；placement 槽（mode=placement，path=真实 placement path）来自 <root>/projections 下经 schema + projection_digest 校验的 V6-30 projection graph。每项带 template_digest/form_digest/slot_digest；slots_digest=sha256(canonical(报告去掉 slots_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "slots",
+    "counts",
+    "graphs",
+    "slots_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-slots/1"
+    },
+    "root": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot_resolution"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "template_units",
+        "placements",
+        "graphs"
+      ],
+      "properties": {
+        "template_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "placements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graphs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "graphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "placements",
+          "valid"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "placements": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "slots_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "slot_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id",
+        "template_version",
+        "template_digest",
+        "form_version",
+        "form_digest",
+        "unit_required",
+        "unit_prompt",
+        "graph_id",
+        "placement_id",
+        "slot_digest"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "template_unit",
+            "placement"
+          ]
+        },
+        "form_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_required": {
+          "type": "boolean"
+        },
+        "unit_prompt": {
+          "type": "string"
+        },
+        "graph_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placement_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

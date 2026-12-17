@@ -1,0 +1,16 @@
+{
+  "checked": 3,
+  "declared_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+  "digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+  "digest_match": true,
+  "id": "st_07f7576141ef3402",
+  "issues": [],
+  "kind": "magic",
+  "ok": true,
+  "schema": "nf-slot-task-verify/1",
+  "schema_ok": true,
+  "slot_resolves": true,
+  "stale": null,
+  "verdict": "pass",
+  "verify_digest": "71b93d662ee60dfa561edabd4dad43337d961af86c6c9fa085a041e457437574"
+}

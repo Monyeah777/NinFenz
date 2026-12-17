@@ -155,6 +155,8 @@
     "environment-save": "edit",
     "var-freeze": "edit",
     "var-refresh": "edit",
+    "slot-task-create": "edit",
+    "slot-task-accept": "edit",
     "regression-suite-save": "edit",
     "regression-report-save": "edit",
     "diff-save": "edit",

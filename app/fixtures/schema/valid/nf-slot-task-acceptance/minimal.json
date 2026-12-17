@@ -1,0 +1,20 @@
+{
+  "acceptance_digest": "bab1d6e5e4c37dc884013e70cf43936a1200c7fe5681e5fad72af233aa04cebc",
+  "accepted_at": "2026-12-18T01:55:00+08:00",
+  "by": "v6-45-golden",
+  "id": "acc_bab1d6e5e4c37dc8",
+  "output_digest": "0883772c198ef79dd229db181fafc041b6ab48c7ec38a1585215b7621a2339b7",
+  "reason": "V6-45 fixture: accept valid cards output",
+  "schema": "nf-slot-task-acceptance/1",
+  "slot": {
+    "form_id": "cards",
+    "path": "units.cards",
+    "template_id": "tmpl_cards_start",
+    "unit_id": "cards"
+  },
+  "slot_digest": "457db23829412eca0c1b4b2089ec91f62a4428f1a214945d4b5540e40d490699",
+  "submission_digest": "09aec35a88882026435510edaf2f35cbcd303eec979a9bd603f6c1a3f13d54d7",
+  "submission_id": "sub_09aec35a88882026",
+  "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+  "task_id": "st_07f7576141ef3402"
+}

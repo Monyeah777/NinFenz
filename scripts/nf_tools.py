@@ -106,6 +106,8 @@ READ_OPS = frozenset({
     "environment-capture", "environment-diff", "environment-show", "environment-list", "environment-rebuild",
     # V6-44 可变项声明（nf-runtime-variables/1）：只读 resolve/show/list/usage/audit/diff；写面 freeze/refresh 见 WRITE_OPS。
     "var-resolve", "var-show", "var-list", "var-usage", "var-audit", "var-diff",
+    # V6-45 槽位任务合同（nf-slot-task/1）：只读 7（slots/validate/show/list/submit/verify/chain 不写 root）；写面 create/accept 见 WRITE_OPS。
+    "slot-task-slots", "slot-task-validate", "slot-task-show", "slot-task-list", "slot-task-submit", "slot-task-verify", "slot-task-chain",
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
@@ -209,6 +211,8 @@ WRITE_OPS = frozenset({
     "environment-save",
     # V6-44 可变项声明：显式 confirm+reason 冻结/刷新 <root>/runtime-variables/{active,declaration,<rv_id>}.json（fs_write + capability edit + consent）
     "var-freeze", "var-refresh",
+    # V6-45 槽位任务合同写面：create 存 <root>/slot-tasks/<task_id>.json；accept 仅在全过时写 submission+acceptance（fs_write + capability edit + consent）
+    "slot-task-create", "slot-task-accept",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
     # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针

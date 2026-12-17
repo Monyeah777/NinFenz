@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-validate.schema.json",
+  "title": "NF 槽位任务校验报告（nf-slot-task-validate/1）",
+  "description": "V6-45：slot-task-validate（草稿校验，不写盘）与 slot-task-show（读已存任务并复核）的报告。valid=true 仅当 nf-slot-task schema、slot 解析、input/context refs digest、output_schema 封闭子集、constraints 定义、acceptance 定义、task_digest/id 全部通过；issues 每项带 code/path/message/fix。validate_digest=sha256(canonical(报告去掉 validate_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "valid",
+    "issues",
+    "validate_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-validate/1"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "slot": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/slot_resolution"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source": {
+      "enum": [
+        "draft",
+        "stored"
+      ]
+    },
+    "path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "validate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-STASK-[0-9]{3}$"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "schema",
+            "constraint",
+            "acceptance",
+            "task",
+            "submission",
+            "slot",
+            "ref",
+            "chain",
+            "acceptance_record"
+          ]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "slot_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id",
+        "template_version",
+        "template_digest",
+        "form_version",
+        "form_digest",
+        "unit_required",
+        "unit_prompt",
+        "graph_id",
+        "placement_id",
+        "slot_digest"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "template_unit",
+            "placement"
+          ]
+        },
+        "form_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_required": {
+          "type": "boolean"
+        },
+        "unit_prompt": {
+          "type": "string"
+        },
+        "graph_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placement_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

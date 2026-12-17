@@ -280,6 +280,90 @@
       "schema": "nf-assemble-result",
       "violated": "slots[] required section（nf-assemble-result/1）"
     },
+    "invalid/nf-assembly-diff-list/inv-count-string.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-assembly-diff-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-list",
+      "violated": "缺 invalid 必填"
+    },
+    "invalid/nf-assembly-diff-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-AD-007"
+      ],
+      "schema": "nf-assembly-diff-save",
+      "violated": "confirm 必须 const true"
+    },
+    "invalid/nf-assembly-diff-save/inv-missing-report.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-save",
+      "violated": "缺 report 必填"
+    },
+    "invalid/nf-assembly-diff-source/inv-bad-source-state.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-source",
+      "violated": "sources[].state 只允许 fresh/stale/missing"
+    },
+    "invalid/nf-assembly-diff-source/inv-missing-source-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-source",
+      "violated": "缺 source_digest 必填"
+    },
+    "invalid/nf-assembly-diff-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-verify",
+      "violated": "verify_digest 非 64hex"
+    },
+    "invalid/nf-assembly-diff-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-verify",
+      "violated": "缺 ok 必填"
+    },
+    "invalid/nf-assembly-diff/inv-bad-align-strategy.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "align.strategy 只允许 section_block/card_id/qa_id"
+    },
+    "invalid/nf-assembly-diff/inv-bad-report-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "report_digest 非 64hex（63 位）"
+    },
+    "invalid/nf-assembly-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "changes[].state 只允许 changed/added/removed"
+    },
+    "invalid/nf-assembly-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "缺 summary 必填"
+    },
     "invalid/nf-assembly-plan-v2/inv-executor-unknown.json": {
       "codes": [
         "NF-ASM-008"
@@ -601,6 +685,34 @@
       ],
       "schema": "nf-card-rule",
       "violated": "body.one_point_one_card const true（一卡一点不可关）"
+    },
+    "invalid/nf-change-impact/inv-bad-affected-kind.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "affected[].kind 枚举"
+    },
+    "invalid/nf-change-impact/inv-bad-report-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "report_digest 必须 64hex"
+    },
+    "invalid/nf-change-impact/inv-missing-affected.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "affected 必填"
+    },
+    "invalid/nf-change-impact/inv-missing-summary.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "summary 必填"
     },
     "invalid/nf-claim-ledger/bad-hash.json": {
       "codes": [
@@ -1323,6 +1435,34 @@
       "schema": "nf-device",
       "violated": "platform enum android/windows/macos"
     },
+    "invalid/nf-diff-accept/inv-bad-side.json": {
+      "codes": [
+        "NF-AD-011"
+      ],
+      "schema": "nf-diff-accept",
+      "violated": "side 只允许 from/to"
+    },
+    "invalid/nf-diff-accept/inv-missing-accept-digest.json": {
+      "codes": [
+        "NF-AD-014"
+      ],
+      "schema": "nf-diff-accept",
+      "violated": "缺 accept_digest 必填"
+    },
+    "invalid/nf-diff-acceptance-list/inv-count-string.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-diff-acceptance-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-diff-acceptance-list/inv-missing-current.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-diff-acceptance-list",
+      "violated": "缺 current 必填"
+    },
     "invalid/nf-doc/bad-type.json": {
       "codes": [
         "NF-E-002"
@@ -1455,6 +1595,62 @@
       ],
       "schema": "nf-edit",
       "violated": "op_id 必须 ^edit-[0-9]{4,8}$（大写/无序号会让日志无法排链）"
+    },
+    "invalid/nf-environment-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-diff",
+      "violated": "fields[].state enum equal|diff"
+    },
+    "invalid/nf-environment-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-diff",
+      "violated": "required summary"
+    },
+    "invalid/nf-environment-fingerprint/inv-bad-digest.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-fingerprint",
+      "violated": "environment_digest pattern 64hex"
+    },
+    "invalid/nf-environment-fingerprint/inv-missing-os.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-fingerprint",
+      "violated": "required os"
+    },
+    "invalid/nf-environment-list/inv-count-string.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-environment-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-ENV-002"
+      ],
+      "schema": "nf-environment-list",
+      "violated": "required invalid"
+    },
+    "invalid/nf-environment-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-ENV-005"
+      ],
+      "schema": "nf-environment-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-environment-save/inv-missing-path.json": {
+      "codes": [
+        "NF-ENV-008"
+      ],
+      "schema": "nf-environment-save",
+      "violated": "required path"
     },
     "invalid/nf-eval-result/inv-missing-results.json": {
       "codes": [
@@ -1848,6 +2044,69 @@
       "schema": "nf-iade-workspace",
       "violated": "required/schema"
     },
+    "invalid/nf-impact-rebuild-result/inv-bad-applied.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "applied 必须 boolean"
+    },
+    "invalid/nf-impact-rebuild-result/inv-missing-ops.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "ops 必填"
+    },
+    "invalid/nf-impact-rebuild-result/inv-missing-reanalysis.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "reanalysis 必填"
+    },
+    "invalid/nf-impact-report-list/inv-count-string.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-list",
+      "violated": "count 必须 integer"
+    },
+    "invalid/nf-impact-report-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-list",
+      "violated": "invalid 必填"
+    },
+    "invalid/nf-impact-report-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-impact-report-save/inv-missing-report-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-save",
+      "violated": "report_digest 必填"
+    },
+    "invalid/nf-impact-report-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-verify",
+      "violated": "verify_digest 必须 64hex"
+    },
+    "invalid/nf-impact-report-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-verify",
+      "violated": "ok 必填"
+    },
     "invalid/nf-import/inv-detected-format-unknown.json": {
       "codes": [
         "NF-E-002"
@@ -1868,6 +2127,76 @@
       ],
       "schema": "nf-import",
       "violated": "suggested.mappings[] required rationale"
+    },
+    "invalid/nf-input-fingerprint-diff/inv-bad-diff-digest.json": {
+      "codes": [
+        "NF-FPR-021"
+      ],
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "diff_digest 不匹配 64hex"
+    },
+    "invalid/nf-input-fingerprint-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-FPR-021"
+      ],
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "changes[].state 不在 added|removed|changed|equal"
+    },
+    "invalid/nf-input-fingerprint-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-FPR-021"
+      ],
+      "schema": "nf-input-fingerprint-diff",
+      "violated": "缺 required summary"
+    },
+    "invalid/nf-input-fingerprint-lock/inv-bad-digest-pattern.json": {
+      "codes": [
+        "NF-FPR-016"
+      ],
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.digest 不匹配 ^[0-9a-f]{64}$"
+    },
+    "invalid/nf-input-fingerprint-lock/inv-bad-kind.json": {
+      "codes": [
+        "NF-FPR-016"
+      ],
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.kind 不在 file|text|dataset|url"
+    },
+    "invalid/nf-input-fingerprint-lock/inv-missing-bytes.json": {
+      "codes": [
+        "NF-FPR-016"
+      ],
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry 缺 required bytes"
+    },
+    "invalid/nf-input-fingerprint-lock/inv-null-digest.json": {
+      "codes": [
+        "NF-FPR-016"
+      ],
+      "schema": "nf-input-fingerprint-lock",
+      "violated": "entry.digest 为 null（required 且 $ref digest 不允许 null）"
+    },
+    "invalid/nf-input-fingerprint-verify/inv-bad-issue-code.json": {
+      "codes": [
+        "NF-FPR-020"
+      ],
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "issues[].code 不匹配 ^NF-FPR-[0-9]{3}$"
+    },
+    "invalid/nf-input-fingerprint-verify/inv-bad-verdict.json": {
+      "codes": [
+        "NF-FPR-020"
+      ],
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "verdict 不在 pass|fail"
+    },
+    "invalid/nf-input-fingerprint-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-FPR-020"
+      ],
+      "schema": "nf-input-fingerprint-verify",
+      "violated": "缺 required ok"
     },
     "invalid/nf-input-mapping-operation/inv-bad-action.json": {
       "codes": [
@@ -3094,6 +3423,118 @@
       "schema": "nf-reader",
       "violated": "toc.level maximum 6"
     },
+    "invalid/nf-rebuild-report-list/inv-bad-invalid-code.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "invalid[].code pattern NF-..."
+    },
+    "invalid/nf-rebuild-report-list/inv-bad-row-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "row.verdict enum/null"
+    },
+    "invalid/nf-rebuild-report-list/inv-count-string.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "count integer"
+    },
+    "invalid/nf-rebuild-report-list/inv-missing-reports.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report-list",
+      "violated": "required reports"
+    },
+    "invalid/nf-rebuild-report/inv-bad-entry-state.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "entry.state enum equal|different|missing|extra"
+    },
+    "invalid/nf-rebuild-report/inv-bad-kind.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "entry.kind enum slot|file|output"
+    },
+    "invalid/nf-rebuild-report/inv-bad-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "verdict enum identical|different|blocked"
+    },
+    "invalid/nf-rebuild-report/inv-missing-report-digest.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "required report_digest"
+    },
+    "invalid/nf-rebuild-report/inv-missing-summary.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-report",
+      "violated": "required summary"
+    },
+    "invalid/nf-rebuild-save/inv-bad-report-id.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "report_id pattern rb_<16hex>"
+    },
+    "invalid/nf-rebuild-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-rebuild-save/inv-missing-path.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "required path"
+    },
+    "invalid/nf-rebuild-save/inv-saved-false.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-save",
+      "violated": "saved const true"
+    },
+    "invalid/nf-rebuild-verify/inv-bad-verdict.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "report_verdict enum/null"
+    },
+    "invalid/nf-rebuild-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "required ok"
+    },
+    "invalid/nf-rebuild-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-RB-016"
+      ],
+      "schema": "nf-rebuild-verify",
+      "violated": "required verify_digest"
+    },
     "invalid/nf-recipe-card/inv-bad-card-id-and-types.json": {
       "codes": [
         "NF-E-002"
@@ -3388,6 +3829,132 @@
       "schema": "nf-reference-location",
       "violated": "required 缺 jump"
     },
+    "invalid/nf-regression-deliverable/inv-bad-deliverable.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-deliverable",
+      "violated": "deliverable type boolean"
+    },
+    "invalid/nf-regression-deliverable/inv-missing-reasons.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-deliverable",
+      "violated": "required reasons"
+    },
+    "invalid/nf-regression-report-list/inv-bad-count.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-regression-report-list/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-list",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-save/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-save",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-save/inv-missing-report.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-save",
+      "violated": "required report"
+    },
+    "invalid/nf-regression-report-verify/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-verify",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-report-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report-verify",
+      "violated": "required verify_digest"
+    },
+    "invalid/nf-regression-report/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report",
+      "violated": "schema const nf-regression-report/1"
+    },
+    "invalid/nf-regression-report/inv-bad-summary.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-report",
+      "violated": "summary.verdict enum passed|failed|empty_selection"
+    },
+    "invalid/nf-regression-suite-list/inv-bad-count.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-list",
+      "violated": "count type integer"
+    },
+    "invalid/nf-regression-suite-list/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-list",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-suite-save/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-save",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-suite-save/inv-missing-path.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-save",
+      "violated": "required path"
+    },
+    "invalid/nf-regression-suite-validate/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-validate",
+      "violated": "schema const"
+    },
+    "invalid/nf-regression-suite-validate/inv-missing-valid.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite-validate",
+      "violated": "required valid"
+    },
+    "invalid/nf-regression-suite/inv-bad-digest.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite",
+      "violated": "suite_digest pattern 64hex"
+    },
+    "invalid/nf-regression-suite/inv-bad-schema.json": {
+      "codes": [
+        "NF-REG-001"
+      ],
+      "schema": "nf-regression-suite",
+      "violated": "schema const nf-regression-suite/1"
+    },
     "invalid/nf-report/bad-kind.json": {
       "codes": [
         "NF-A11Y-001"
@@ -3577,6 +4144,104 @@
       "schema": "nf-run-state",
       "violated": "status 只认 stopped|awaiting_gate|completed（done 是 step 的状态，不是 run 的状态）"
     },
+    "invalid/nf-runtime-variables-diff/inv-bad-id.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-diff",
+      "violated": "id 必须匹配 ^vd_[0-9a-f]{16}$"
+    },
+    "invalid/nf-runtime-variables-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-diff",
+      "violated": "summary.state 只允许 same|different"
+    },
+    "invalid/nf-runtime-variables-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-diff",
+      "violated": "缺必填字段 summary"
+    },
+    "invalid/nf-runtime-variables-list/inv-active-valid-string.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-list",
+      "violated": "active_valid 必须是 boolean"
+    },
+    "invalid/nf-runtime-variables-list/inv-count-string.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-runtime-variables-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-list",
+      "violated": "缺必填字段 invalid"
+    },
+    "invalid/nf-runtime-variables-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-operation",
+      "violated": "action 只允许 freeze|refresh"
+    },
+    "invalid/nf-runtime-variables-operation/inv-confirm-false.json": {
+      "codes": [
+        "NF-VAR-005"
+      ],
+      "schema": "nf-runtime-variables-operation",
+      "violated": "confirm 必须 const true"
+    },
+    "invalid/nf-runtime-variables-operation/inv-missing-manifest.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables-operation",
+      "violated": "缺必填字段 manifest"
+    },
+    "invalid/nf-runtime-variables/inv-bad-frozen.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables",
+      "violated": "frozen 必须是 boolean"
+    },
+    "invalid/nf-runtime-variables/inv-bad-id.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables",
+      "violated": "id 必须匹配 ^rv_[0-9a-f]{16}$"
+    },
+    "invalid/nf-runtime-variables/inv-bad-kind.json": {
+      "codes": [
+        "NF-VAR-004"
+      ],
+      "schema": "nf-runtime-variables",
+      "violated": "kind 不在 enum date|time|random|machine|env"
+    },
+    "invalid/nf-runtime-variables/inv-bad-usage-field.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables",
+      "violated": "used_by 条目 additionalProperties=false 拒绝未知字段"
+    },
+    "invalid/nf-runtime-variables/inv-missing-variables.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-runtime-variables",
+      "violated": "缺必填字段 variables"
+    },
     "invalid/nf-sdir/bad-block-type.json": {
       "codes": [
         "NF-SDIR-001"
@@ -3632,6 +4297,153 @@
       ],
       "schema": "nf-skill",
       "violated": "prompt required"
+    },
+    "invalid/nf-slot-task-acceptance/inv-bad-acceptance-digest.json": {
+      "codes": [
+        "NF-STASK-025"
+      ],
+      "schema": "nf-slot-task-acceptance",
+      "violated": "acceptance_digest 不匹配 ^[0-9a-f]{64}$"
+    },
+    "invalid/nf-slot-task-acceptance/inv-missing-submission-id.json": {
+      "codes": [
+        "NF-STASK-025"
+      ],
+      "schema": "nf-slot-task-acceptance",
+      "violated": "缺必填字段 submission_id"
+    },
+    "invalid/nf-slot-task-chain/inv-bad-task-id.json": {
+      "codes": [
+        "NF-STASK-009"
+      ],
+      "schema": "nf-slot-task-chain",
+      "violated": "task_id 不匹配 ^st_[0-9a-f]{16}$"
+    },
+    "invalid/nf-slot-task-chain/inv-missing-accepted.json": {
+      "codes": [
+        "NF-STASK-024"
+      ],
+      "schema": "nf-slot-task-chain",
+      "violated": "缺必填字段 accepted"
+    },
+    "invalid/nf-slot-task-list/inv-bad-count.json": {
+      "codes": [
+        "NF-STASK-012"
+      ],
+      "schema": "nf-slot-task-list",
+      "violated": "count < minimum 0"
+    },
+    "invalid/nf-slot-task-list/inv-missing-tasks.json": {
+      "codes": [
+        "NF-STASK-012"
+      ],
+      "schema": "nf-slot-task-list",
+      "violated": "缺必填字段 tasks"
+    },
+    "invalid/nf-slot-task-operation/inv-missing-action.json": {
+      "codes": [
+        "NF-STASK-034"
+      ],
+      "schema": "nf-slot-task-operation",
+      "violated": "缺必填字段 action"
+    },
+    "invalid/nf-slot-task-operation/inv-ok-false.json": {
+      "codes": [
+        "NF-STASK-034"
+      ],
+      "schema": "nf-slot-task-operation",
+      "violated": "ok 必须为 const true"
+    },
+    "invalid/nf-slot-task-slots/inv-bad-mode.json": {
+      "codes": [
+        "NF-STASK-003"
+      ],
+      "schema": "nf-slot-task-slots",
+      "violated": "slots[0].mode 不在 enum template_unit|placement"
+    },
+    "invalid/nf-slot-task-slots/inv-missing-slots.json": {
+      "codes": [
+        "NF-STASK-003"
+      ],
+      "schema": "nf-slot-task-slots",
+      "violated": "缺必填字段 slots"
+    },
+    "invalid/nf-slot-task-submission/inv-bad-model.json": {
+      "codes": [
+        "NF-STASK-001"
+      ],
+      "schema": "nf-slot-task-submission",
+      "violated": "model 项 additionalProperties=false 拒未知字段 vendor"
+    },
+    "invalid/nf-slot-task-submission/inv-bad-status.json": {
+      "codes": [
+        "NF-STASK-024"
+      ],
+      "schema": "nf-slot-task-submission",
+      "violated": "status 不在 enum accepted|rejected"
+    },
+    "invalid/nf-slot-task-submission/inv-missing-status.json": {
+      "codes": [
+        "NF-STASK-024"
+      ],
+      "schema": "nf-slot-task-submission",
+      "violated": "缺必填字段 status"
+    },
+    "invalid/nf-slot-task-validate/inv-bad-issue-code.json": {
+      "codes": [
+        "NF-STASK-002"
+      ],
+      "schema": "nf-slot-task-validate",
+      "violated": "issues[0].code 不匹配 ^NF-STASK-[0-9]{3}$"
+    },
+    "invalid/nf-slot-task-validate/inv-bad-valid-type.json": {
+      "codes": [
+        "NF-STASK-004"
+      ],
+      "schema": "nf-slot-task-validate",
+      "violated": "valid 必须是 boolean"
+    },
+    "invalid/nf-slot-task-validate/inv-missing-valid.json": {
+      "codes": [
+        "NF-STASK-004"
+      ],
+      "schema": "nf-slot-task-validate",
+      "violated": "缺必填字段 valid"
+    },
+    "invalid/nf-slot-task-verify/inv-bad-kind.json": {
+      "codes": [
+        "NF-STASK-024"
+      ],
+      "schema": "nf-slot-task-verify",
+      "violated": "kind 不在 enum task|submission|acceptance|chain"
+    },
+    "invalid/nf-slot-task-verify/inv-missing-verdict.json": {
+      "codes": [
+        "NF-STASK-024"
+      ],
+      "schema": "nf-slot-task-verify",
+      "violated": "缺必填字段 verdict"
+    },
+    "invalid/nf-slot-task/inv-bad-task-digest.json": {
+      "codes": [
+        "NF-STASK-009"
+      ],
+      "schema": "nf-slot-task",
+      "violated": "task_digest 不匹配 ^[0-9a-f]{64}$"
+    },
+    "invalid/nf-slot-task/inv-missing-slot.json": {
+      "codes": [
+        "NF-STASK-002"
+      ],
+      "schema": "nf-slot-task",
+      "violated": "缺必填字段 slot（无槽位任务不存在）"
+    },
+    "invalid/nf-slot-task/inv-model-field.json": {
+      "codes": [
+        "NF-STASK-004"
+      ],
+      "schema": "nf-slot-task",
+      "violated": "任务合同不得含 model 字段（additionalProperties=false）"
     },
     "invalid/nf-source-card/inv-anchor-start-type.json": {
       "codes": [
@@ -3857,6 +4669,48 @@
       "schema": "nf-validation-policy",
       "violated": "block_export 必须是 boolean"
     },
+    "invalid/nf-variable-audit/inv-bad-issue-code.json": {
+      "codes": [
+        "NF-VAR-020"
+      ],
+      "schema": "nf-variable-audit",
+      "violated": "issues[].code 只允许 NF-VAR-020|021|022"
+    },
+    "invalid/nf-variable-audit/inv-bad-verdict.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-variable-audit",
+      "violated": "verdict 只允许 pass|warn|not_checked"
+    },
+    "invalid/nf-variable-audit/inv-missing-summary.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-variable-audit",
+      "violated": "缺必填字段 summary"
+    },
+    "invalid/nf-variable-usage/inv-bad-resolved.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-variable-usage",
+      "violated": "locations[].resolved 必须是 boolean|null"
+    },
+    "invalid/nf-variable-usage/inv-missing-locations.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-variable-usage",
+      "violated": "缺必填字段 locations"
+    },
+    "invalid/nf-variable-usage/inv-missing-summary.json": {
+      "codes": [
+        "NF-VAR-002"
+      ],
+      "schema": "nf-variable-usage",
+      "violated": "缺必填字段 summary"
+    },
     "invalid/nf-variant/inv-bad-base-ref.json": {
       "codes": [
         "NF-E-002"
@@ -3884,713 +4738,6 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
-    },
-    "invalid/nf-input-fingerprint-lock/inv-null-digest.json": {
-      "schema": "nf-input-fingerprint-lock",
-      "violated": "entry.digest 为 null（required 且 $ref digest 不允许 null）",
-      "codes": [
-        "NF-FPR-016"
-      ]
-    },
-    "invalid/nf-input-fingerprint-lock/inv-bad-digest-pattern.json": {
-      "schema": "nf-input-fingerprint-lock",
-      "violated": "entry.digest 不匹配 ^[0-9a-f]{64}$",
-      "codes": [
-        "NF-FPR-016"
-      ]
-    },
-    "invalid/nf-input-fingerprint-lock/inv-bad-kind.json": {
-      "schema": "nf-input-fingerprint-lock",
-      "violated": "entry.kind 不在 file|text|dataset|url",
-      "codes": [
-        "NF-FPR-016"
-      ]
-    },
-    "invalid/nf-input-fingerprint-lock/inv-missing-bytes.json": {
-      "schema": "nf-input-fingerprint-lock",
-      "violated": "entry 缺 required bytes",
-      "codes": [
-        "NF-FPR-016"
-      ]
-    },
-    "invalid/nf-input-fingerprint-diff/inv-bad-state.json": {
-      "schema": "nf-input-fingerprint-diff",
-      "violated": "changes[].state 不在 added|removed|changed|equal",
-      "codes": [
-        "NF-FPR-021"
-      ]
-    },
-    "invalid/nf-input-fingerprint-diff/inv-missing-summary.json": {
-      "schema": "nf-input-fingerprint-diff",
-      "violated": "缺 required summary",
-      "codes": [
-        "NF-FPR-021"
-      ]
-    },
-    "invalid/nf-input-fingerprint-diff/inv-bad-diff-digest.json": {
-      "schema": "nf-input-fingerprint-diff",
-      "violated": "diff_digest 不匹配 64hex",
-      "codes": [
-        "NF-FPR-021"
-      ]
-    },
-    "invalid/nf-input-fingerprint-verify/inv-missing-ok.json": {
-      "schema": "nf-input-fingerprint-verify",
-      "violated": "缺 required ok",
-      "codes": [
-        "NF-FPR-020"
-      ]
-    },
-    "invalid/nf-input-fingerprint-verify/inv-bad-verdict.json": {
-      "schema": "nf-input-fingerprint-verify",
-      "violated": "verdict 不在 pass|fail",
-      "codes": [
-        "NF-FPR-020"
-      ]
-    },
-    "invalid/nf-input-fingerprint-verify/inv-bad-issue-code.json": {
-      "schema": "nf-input-fingerprint-verify",
-      "violated": "issues[].code 不匹配 ^NF-FPR-[0-9]{3}$",
-      "codes": [
-        "NF-FPR-020"
-      ]
-    },
-    "invalid/nf-rebuild-report/inv-bad-verdict.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report",
-      "violated": "verdict enum identical|different|blocked"
-    },
-    "invalid/nf-rebuild-report/inv-missing-report-digest.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report",
-      "violated": "required report_digest"
-    },
-    "invalid/nf-rebuild-report/inv-bad-entry-state.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report",
-      "violated": "entry.state enum equal|different|missing|extra"
-    },
-    "invalid/nf-rebuild-report/inv-missing-summary.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report",
-      "violated": "required summary"
-    },
-    "invalid/nf-rebuild-report/inv-bad-kind.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report",
-      "violated": "entry.kind enum slot|file|output"
-    },
-    "invalid/nf-rebuild-verify/inv-missing-ok.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-verify",
-      "violated": "required ok"
-    },
-    "invalid/nf-rebuild-verify/inv-bad-verdict.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-verify",
-      "violated": "report_verdict enum/null"
-    },
-    "invalid/nf-rebuild-verify/inv-missing-verify-digest.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-verify",
-      "violated": "required verify_digest"
-    },
-    "invalid/nf-rebuild-save/inv-saved-false.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-save",
-      "violated": "saved const true"
-    },
-    "invalid/nf-rebuild-save/inv-missing-path.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-save",
-      "violated": "required path"
-    },
-    "invalid/nf-rebuild-save/inv-bad-report-id.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-save",
-      "violated": "report_id pattern rb_<16hex>"
-    },
-    "invalid/nf-rebuild-save/inv-confirm-false.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-save",
-      "violated": "confirm const true"
-    },
-    "invalid/nf-rebuild-report-list/inv-count-string.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report-list",
-      "violated": "count integer"
-    },
-    "invalid/nf-rebuild-report-list/inv-missing-reports.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report-list",
-      "violated": "required reports"
-    },
-    "invalid/nf-rebuild-report-list/inv-bad-row-verdict.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report-list",
-      "violated": "row.verdict enum/null"
-    },
-    "invalid/nf-rebuild-report-list/inv-bad-invalid-code.json": {
-      "codes": [
-        "NF-RB-016"
-      ],
-      "schema": "nf-rebuild-report-list",
-      "violated": "invalid[].code pattern NF-..."
-    },
-    "invalid/nf-environment-fingerprint/inv-bad-digest.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-fingerprint",
-      "violated": "environment_digest pattern 64hex"
-    },
-    "invalid/nf-environment-fingerprint/inv-missing-os.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-fingerprint",
-      "violated": "required os"
-    },
-    "invalid/nf-environment-diff/inv-bad-state.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-diff",
-      "violated": "fields[].state enum equal|diff"
-    },
-    "invalid/nf-environment-diff/inv-missing-summary.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-diff",
-      "violated": "required summary"
-    },
-    "invalid/nf-environment-list/inv-count-string.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-list",
-      "violated": "count type integer"
-    },
-    "invalid/nf-environment-list/inv-missing-invalid.json": {
-      "codes": [
-        "NF-ENV-002"
-      ],
-      "schema": "nf-environment-list",
-      "violated": "required invalid"
-    },
-    "invalid/nf-environment-save/inv-confirm-false.json": {
-      "codes": [
-        "NF-ENV-005"
-      ],
-      "schema": "nf-environment-save",
-      "violated": "confirm const true"
-    },
-    "invalid/nf-environment-save/inv-missing-path.json": {
-      "codes": [
-        "NF-ENV-008"
-      ],
-      "schema": "nf-environment-save",
-      "violated": "required path"
-    },
-    "invalid/nf-regression-suite/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite",
-      "violated": "schema const nf-regression-suite/1"
-    },
-    "invalid/nf-regression-suite/inv-bad-digest.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite",
-      "violated": "suite_digest pattern 64hex"
-    },
-    "invalid/nf-regression-report/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report",
-      "violated": "schema const nf-regression-report/1"
-    },
-    "invalid/nf-regression-report/inv-bad-summary.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report",
-      "violated": "summary.verdict enum passed|failed|empty_selection"
-    },
-    "invalid/nf-regression-suite-validate/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-validate",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-suite-validate/inv-missing-valid.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-validate",
-      "violated": "required valid"
-    },
-    "invalid/nf-regression-suite-save/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-save",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-suite-save/inv-missing-path.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-save",
-      "violated": "required path"
-    },
-    "invalid/nf-regression-suite-list/inv-bad-count.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-list",
-      "violated": "count type integer"
-    },
-    "invalid/nf-regression-suite-list/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-suite-list",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-report-save/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-save",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-report-save/inv-missing-report.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-save",
-      "violated": "required report"
-    },
-    "invalid/nf-regression-report-verify/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-verify",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-report-verify/inv-missing-verify-digest.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-verify",
-      "violated": "required verify_digest"
-    },
-    "invalid/nf-regression-report-list/inv-bad-count.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-list",
-      "violated": "count type integer"
-    },
-    "invalid/nf-regression-report-list/inv-bad-schema.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-report-list",
-      "violated": "schema const"
-    },
-    "invalid/nf-regression-deliverable/inv-bad-deliverable.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-deliverable",
-      "violated": "deliverable type boolean"
-    },
-    "invalid/nf-regression-deliverable/inv-missing-reasons.json": {
-      "codes": [
-        "NF-REG-001"
-      ],
-      "schema": "nf-regression-deliverable",
-      "violated": "required reasons"
-    },
-    "invalid/nf-assembly-diff/inv-bad-report-digest.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff",
-      "violated": "report_digest 非 64hex（63 位）"
-    },
-    "invalid/nf-assembly-diff/inv-missing-summary.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff",
-      "violated": "缺 summary 必填"
-    },
-    "invalid/nf-assembly-diff/inv-bad-state.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff",
-      "violated": "changes[].state 只允许 changed/added/removed"
-    },
-    "invalid/nf-assembly-diff/inv-bad-align-strategy.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff",
-      "violated": "align.strategy 只允许 section_block/card_id/qa_id"
-    },
-    "invalid/nf-assembly-diff-verify/inv-missing-ok.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-verify",
-      "violated": "缺 ok 必填"
-    },
-    "invalid/nf-assembly-diff-verify/inv-bad-verify-digest.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-verify",
-      "violated": "verify_digest 非 64hex"
-    },
-    "invalid/nf-assembly-diff-save/inv-confirm-false.json": {
-      "codes": [
-        "NF-AD-007"
-      ],
-      "schema": "nf-assembly-diff-save",
-      "violated": "confirm 必须 const true"
-    },
-    "invalid/nf-assembly-diff-save/inv-missing-report.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-save",
-      "violated": "缺 report 必填"
-    },
-    "invalid/nf-assembly-diff-list/inv-count-string.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-list",
-      "violated": "count 必须是 integer"
-    },
-    "invalid/nf-assembly-diff-list/inv-missing-invalid.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-list",
-      "violated": "缺 invalid 必填"
-    },
-    "invalid/nf-assembly-diff-source/inv-bad-source-state.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-source",
-      "violated": "sources[].state 只允许 fresh/stale/missing"
-    },
-    "invalid/nf-assembly-diff-source/inv-missing-source-digest.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-assembly-diff-source",
-      "violated": "缺 source_digest 必填"
-    },
-    "invalid/nf-diff-accept/inv-bad-side.json": {
-      "codes": [
-        "NF-AD-011"
-      ],
-      "schema": "nf-diff-accept",
-      "violated": "side 只允许 from/to"
-    },
-    "invalid/nf-diff-accept/inv-missing-accept-digest.json": {
-      "codes": [
-        "NF-AD-014"
-      ],
-      "schema": "nf-diff-accept",
-      "violated": "缺 accept_digest 必填"
-    },
-    "invalid/nf-diff-acceptance-list/inv-count-string.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-diff-acceptance-list",
-      "violated": "count 必须是 integer"
-    },
-    "invalid/nf-diff-acceptance-list/inv-missing-current.json": {
-      "codes": [
-        "NF-AD-005"
-      ],
-      "schema": "nf-diff-acceptance-list",
-      "violated": "缺 current 必填"
-    },
-    "invalid/nf-runtime-variables/inv-bad-id.json": {
-      "schema": "nf-runtime-variables",
-      "violated": "id 必须匹配 ^rv_[0-9a-f]{16}$",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables/inv-missing-variables.json": {
-      "schema": "nf-runtime-variables",
-      "violated": "缺必填字段 variables",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables/inv-bad-kind.json": {
-      "schema": "nf-runtime-variables",
-      "violated": "kind 不在 enum date|time|random|machine|env",
-      "codes": [
-        "NF-VAR-004"
-      ]
-    },
-    "invalid/nf-runtime-variables/inv-bad-usage-field.json": {
-      "schema": "nf-runtime-variables",
-      "violated": "used_by 条目 additionalProperties=false 拒绝未知字段",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables/inv-bad-frozen.json": {
-      "schema": "nf-runtime-variables",
-      "violated": "frozen 必须是 boolean",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-diff/inv-bad-state.json": {
-      "schema": "nf-runtime-variables-diff",
-      "violated": "summary.state 只允许 same|different",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-diff/inv-missing-summary.json": {
-      "schema": "nf-runtime-variables-diff",
-      "violated": "缺必填字段 summary",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-diff/inv-bad-id.json": {
-      "schema": "nf-runtime-variables-diff",
-      "violated": "id 必须匹配 ^vd_[0-9a-f]{16}$",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-usage/inv-bad-resolved.json": {
-      "schema": "nf-variable-usage",
-      "violated": "locations[].resolved 必须是 boolean|null",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-usage/inv-missing-summary.json": {
-      "schema": "nf-variable-usage",
-      "violated": "缺必填字段 summary",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-usage/inv-missing-locations.json": {
-      "schema": "nf-variable-usage",
-      "violated": "缺必填字段 locations",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-audit/inv-bad-verdict.json": {
-      "schema": "nf-variable-audit",
-      "violated": "verdict 只允许 pass|warn|not_checked",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-audit/inv-missing-summary.json": {
-      "schema": "nf-variable-audit",
-      "violated": "缺必填字段 summary",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-variable-audit/inv-bad-issue-code.json": {
-      "schema": "nf-variable-audit",
-      "violated": "issues[].code 只允许 NF-VAR-020|021|022",
-      "codes": [
-        "NF-VAR-020"
-      ]
-    },
-    "invalid/nf-runtime-variables-list/inv-count-string.json": {
-      "schema": "nf-runtime-variables-list",
-      "violated": "count 必须是 integer",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-list/inv-missing-invalid.json": {
-      "schema": "nf-runtime-variables-list",
-      "violated": "缺必填字段 invalid",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-list/inv-active-valid-string.json": {
-      "schema": "nf-runtime-variables-list",
-      "violated": "active_valid 必须是 boolean",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-operation/inv-bad-action.json": {
-      "schema": "nf-runtime-variables-operation",
-      "violated": "action 只允许 freeze|refresh",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-operation/inv-missing-manifest.json": {
-      "schema": "nf-runtime-variables-operation",
-      "violated": "缺必填字段 manifest",
-      "codes": [
-        "NF-VAR-002"
-      ]
-    },
-    "invalid/nf-runtime-variables-operation/inv-confirm-false.json": {
-      "schema": "nf-runtime-variables-operation",
-      "violated": "confirm 必须 const true",
-      "codes": [
-        "NF-VAR-005"
-      ]
-    },
-    "invalid/nf-change-impact/inv-missing-affected.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "affected 必填"
-    },
-    "invalid/nf-change-impact/inv-bad-report-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "report_digest 必须 64hex"
-    },
-    "invalid/nf-change-impact/inv-bad-affected-kind.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "affected[].kind 枚举"
-    },
-    "invalid/nf-change-impact/inv-missing-summary.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "summary 必填"
-    },
-    "invalid/nf-impact-rebuild-result/inv-missing-ops.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "ops 必填"
-    },
-    "invalid/nf-impact-rebuild-result/inv-bad-applied.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "applied 必须 boolean"
-    },
-    "invalid/nf-impact-rebuild-result/inv-missing-reanalysis.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "reanalysis 必填"
-    },
-    "invalid/nf-impact-report-save/inv-confirm-false.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-save",
-      "violated": "confirm const true"
-    },
-    "invalid/nf-impact-report-save/inv-missing-report-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-save",
-      "violated": "report_digest 必填"
-    },
-    "invalid/nf-impact-report-verify/inv-missing-ok.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-verify",
-      "violated": "ok 必填"
-    },
-    "invalid/nf-impact-report-verify/inv-bad-verify-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-verify",
-      "violated": "verify_digest 必须 64hex"
-    },
-    "invalid/nf-impact-report-list/inv-missing-invalid.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-list",
-      "violated": "invalid 必填"
-    },
-    "invalid/nf-impact-report-list/inv-count-string.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-list",
-      "violated": "count 必须 integer"
     }
   }
 }

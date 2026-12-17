@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-acceptance.schema.json",
+  "title": "NF 槽位任务入稿记录（nf-slot-task-acceptance/1）",
+  "description": "V6-45：唯一入稿凭证。只能由 slot-task-accept 在 output 通过 schema+constraints+acceptance 后写出（缺 confirm/reason 或无效输出零写）。链：task_id → slot → submission_id → acceptance。acceptance_digest=sha256(canonical({schema,task_id,task_digest,submission_id,submission_digest,slot,slot_digest,output_digest}))；accepted_at/by/reason 是 provenance 不进摘要；id=acc_<acceptance_digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "task_digest",
+    "submission_id",
+    "submission_digest",
+    "slot",
+    "slot_digest",
+    "output_digest",
+    "acceptance_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-acceptance/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^acc_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^sub_[0-9a-f]{16}$"
+    },
+    "submission_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id"
+      ],
+      "properties": {
+        "form_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "V6-29 交付形态 id（必须等于 slot.template_id 所引用模板的 form_id）。"
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,39}$",
+          "description": "模板/形态声明的 unit id（必须在 template.units 与 form.units 中存在）。"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\s]+$",
+          "description": "模板单元声明路径 units.<unit_id>，或 <root>/projections 中真实 placement 的 (form,unit_id,path)。"
+        },
+        "template_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "description": "V6-34 形态模板 id（builtin 或已装域包 templates）。"
+        }
+      }
+    },
+    "slot_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "acceptance_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "accepted_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}

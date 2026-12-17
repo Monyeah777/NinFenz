@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-list.schema.json",
+  "title": "NF 槽位任务清单（nf-slot-task-list/1）",
+  "description": "V6-45：列 <root>/slot-tasks/*.json（每个都复核 nf-slot-task schema/slot 解析/digest），并汇总该任务的 submissions 与 accepted 状态；坏/被改文件进 invalid，不静默跳过。list_digest=sha256(canonical(报告去掉 list_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "tasks",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "task_digest",
+          "slot",
+          "valid",
+          "issues_count",
+          "submissions_count",
+          "accepted",
+          "acceptance_id",
+          "path",
+          "title",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "form_id",
+              "unit_id",
+              "path",
+              "template_id"
+            ],
+            "properties": {
+              "form_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                "description": "V6-29 交付形态 id（必须等于 slot.template_id 所引用模板的 form_id）。"
+              },
+              "unit_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,39}$",
+                "description": "模板/形态声明的 unit id（必须在 template.units 与 form.units 中存在）。"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[^\\s]+$",
+                "description": "模板单元声明路径 units.<unit_id>，或 <root>/projections 中真实 placement 的 (form,unit_id,path)。"
+              },
+              "template_id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                "description": "V6-34 形态模板 id（builtin 或已装域包 templates）。"
+              }
+            }
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "submissions_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "acceptance_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

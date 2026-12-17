@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-operation.schema.json",
+  "title": "NF 槽位任务写操作回执（nf-slot-task-operation/1）",
+  "description": "V6-45：slot-task-create（action=create，写 <root>/slot-tasks/<task_id>.json；同合同幂等 already=true）与 slot-task-accept（action=accept，重算全部验收通过才写 <root>/slot-task-submissions/<sub_id>.json + <root>/slot-task-acceptances/<acc_id>.json；无效输出不写、返回 rejected submission，exit 1）。缺 confirm → NF-STASK-030/032（exit 3，零写）；空 reason → NF-STASK-031/033（exit 3，零写）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "confirm",
+    "by",
+    "reason",
+    "at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-operation/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "accept"
+      ]
+    },
+    "ok": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "type": "boolean"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "slot": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/slot_resolution"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "submission_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "submission_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "submission_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "submission": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "acceptance_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acceptance": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "slot_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "form_id",
+        "unit_id",
+        "path",
+        "template_id",
+        "template_version",
+        "template_digest",
+        "form_version",
+        "form_digest",
+        "unit_required",
+        "unit_prompt",
+        "graph_id",
+        "placement_id",
+        "slot_digest"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "template_unit",
+            "placement"
+          ]
+        },
+        "form_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "template_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "form_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_required": {
+          "type": "boolean"
+        },
+        "unit_prompt": {
+          "type": "string"
+        },
+        "graph_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "placement_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

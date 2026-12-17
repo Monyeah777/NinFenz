@@ -1,0 +1,7 @@
+{
+  "count": 1,
+  "invalid": [],
+  "list_digest": "532b2bb093289ce50a953de6284fc25082720d3c8faa1e7e8df795f12ce0e2f7",
+  "root": "app/fixtures/slot-tasks/root",
+  "schema": "nf-slot-task-list/1"
+}

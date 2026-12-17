@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-slot-task-verify.schema.json",
+  "title": "NF 槽位任务复核报告（nf-slot-task-verify/1）",
+  "description": "V6-45：复核 task / submission / acceptance / chain 的 schema、id/digest 复算、slot 解析、refs digest、输出重算（status 与当前判定一致）。ok/verdict=fail 时退出 1 并给 issues。verify_digest=sha256(canonical(报告去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kind",
+    "ok",
+    "verdict",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-verify/1"
+    },
+    "kind": {
+      "enum": [
+        "task",
+        "submission",
+        "acceptance",
+        "chain"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "declared_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "digest_match": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "schema_ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "slot_resolves": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "stale": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "checked": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "severity",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-STASK-[0-9]{3}$"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "enum": [
+            "schema",
+            "constraint",
+            "acceptance",
+            "task",
+            "submission",
+            "slot",
+            "ref",
+            "chain",
+            "acceptance_record"
+          ]
+        },
+        "rule_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

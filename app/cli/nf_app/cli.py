@@ -28,6 +28,7 @@ from .commands import (
     impact_cmd,
     environment_cmd,
     var_cmd,
+    slot_task_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -1941,6 +1942,69 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认刷新（缺省 NF-VAR-005 exit 3 零写）")
     p.add_argument("--reason", help="刷新原因（非空；空 → NF-VAR-006）")
     p.add_argument("--by", default="user")
+
+    # ---------------------------------------------------------------- slot-task (V6-45)
+    stp = sub.add_parser("slot-task", help="V6-45 槽位任务合同（nf-slot-task/1）：slots/validate/create/show/list/submit/accept/verify/chain。一个 AI 任务 = 给某个已声明槽位填一份可验收输出：slot(form_id/unit_id/path/template_id) 必须解析到 V6-34 真实模板单元或 V6-30 真实 placement；input_refs/context_refs 带 digest；output_schema 是封闭 JSON Schema 子集；constraints/acceptance 数据白名单（无 eval/脚本）；任务不含 model/provider（换模型不改任务）；submission 只有 schema+constraints+acceptance 全过才 accepted，否则 rejected + issues(path/fix) 不能入稿；入稿=slot-task accept 写出的 acceptance 记录（confirm+reason，缺→exit 3 零写）")
+    _add_json_flag(stp)
+    stp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    stps = stp.add_subparsers(dest="slot_task_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(stps, "slots", "只读：列可声明槽位 —— V6-34 模板单元（mode=template_unit，path=units.<unit_id>）+ <root>/projections 下真实 placement（mode=placement，逐字匹配 form/unit_id/path）；每项带 template_digest/form_digest/slot_digest；坏 projection graph 列 invalid 不静默跳过", slot_task_cmd.cmd_slots)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--graph", help="只看某个 projection graph id 的 placement 槽位")
+
+    p = leaf(stps, "validate", "只读：校验 nf-slot-task/1 草稿（不写盘）—— slot 解析、refs digest、output_schema 封闭子集、constraints/acceptance 定义、task_digest/id；valid=false → exit 1 + issues(path/fix)，report 在 result", slot_task_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_file", metavar="task.json|-", help="nf-slot-task/1 草稿 JSON（或 - 读 stdin）")
+
+    p = leaf(stps, "create", "写 op：校验后保存任务到 <root>/slot-tasks/<task_id>.json（fs_write+edit+consent；需 --confirm --reason；无槽位/未知槽位/output_schema 非法→拒；同合同幂等 already=true；不可变）", slot_task_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_file", metavar="task.json|-", help="nf-slot-task/1 草稿 JSON（id/task_digest 可省略，自动派生）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-STASK-030 exit 3 零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-STASK-031）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（created_at，不进 task_digest）")
+
+    p = leaf(stps, "show", "只读：按 task_id 读已存任务并复核（schema/slot/refs/digest）；被改→NF-STASK-012/009，槽位失效→013；返回校验报告含 task 与已解析 slot", slot_task_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_id", metavar="st_<16hex>")
+
+    p = leaf(stps, "list", "只读：列 <root>/slot-tasks/*.json 并复核；汇总 submissions_count/accepted/acceptance_id；坏/被改文件进 invalid 不静默跳过", slot_task_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(stps, "submit", "只读判定：按已存任务校验 output → nf-slot-task-submission/1（status accepted|rejected + checks + issues path/fix）；不写 root；rejected → exit 1；--model-* 是 submission 独立元数据（不进 task_digest）", slot_task_cmd.cmd_submit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_id", metavar="st_<16hex>")
+    p.add_argument("output_file", metavar="output.json|-", help="AI 输出 JSON（或 - 读 stdin）")
+    p.add_argument("--model-provider", dest="model_provider", help="模型供应方（submission 元数据；不进 task_digest）")
+    p.add_argument("--model-name", dest="model_name", help="模型名（submission 元数据；不进 task_digest）")
+    p.add_argument("--model-id", dest="model_id", help="模型 id/版本（可审计）")
+    p.add_argument("--model-note", dest="model_note", help="模型备注")
+    p.add_argument("--at", help="submitted_at（不进 submission_digest）")
+
+    p = leaf(stps, "accept", "写门（入稿）：重新校验 output，只有 schema+constraints+acceptance 全过才写 <root>/slot-task-submissions/<sub_id>.json + <root>/slot-task-acceptances/<acc_id>.json（唯一入稿凭证）；无效→exit 1 零写返回 rejected submission；缺 --confirm→NF-STASK-032，空 --reason→033 零写", slot_task_cmd.cmd_accept)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_id", metavar="st_<16hex>")
+    p.add_argument("output_file", metavar="output.json|-", help="AI 输出 JSON（或 - 读 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认入稿（缺省 NF-STASK-032 exit 3 零写）")
+    p.add_argument("--reason", help="入稿原因（非空；空 → NF-STASK-033）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="accepted_at/submitted_at（provenance，不进摘要）")
+    p.add_argument("--model-provider", dest="model_provider", help="模型供应方（submission 元数据；不进 task_digest）")
+    p.add_argument("--model-name", dest="model_name", help="模型名（submission 元数据；不进 task_digest）")
+    p.add_argument("--model-id", dest="model_id", help="模型 id/版本（可审计）")
+    p.add_argument("--model-note", dest="model_note", help="模型备注")
+
+    p = leaf(stps, "verify", "只读复核：<task_id> 复核整条链（task+submissions+acceptances 重算）；--task-file / --submission-file / --acceptance-file 复核单条记录；ok=false → exit 1 + issues", slot_task_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="st_<16hex>")
+    p.add_argument("--task-file", help="复核 task JSON 文件")
+    p.add_argument("--submission-file", help="复核 submission JSON 文件（需 --root 找任务）")
+    p.add_argument("--acceptance-file", help="复核 acceptance JSON 文件（需 --root 找任务与 submission）")
+
+    p = leaf(stps, "chain", "只读追溯：task → slot → submission → acceptance 链；submission 逐条重算 status，acceptance 重算通过才 accepted=true；坏/被改记录进 issues（exit 1）", slot_task_cmd.cmd_chain)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("task_id", metavar="st_<16hex>")
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

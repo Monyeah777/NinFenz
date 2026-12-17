@@ -1,0 +1,27 @@
+{
+  "count": -1,
+  "invalid": [],
+  "list_digest": "532b2bb093289ce50a953de6284fc25082720d3c8faa1e7e8df795f12ce0e2f7",
+  "root": "app/fixtures/slot-tasks/root",
+  "schema": "nf-slot-task-list/1",
+  "tasks": [
+    {
+      "acceptance_id": "acc_bab1d6e5e4c37dc8",
+      "accepted": true,
+      "created_at": "2026-12-18T01:50:00+08:00",
+      "id": "st_07f7576141ef3402",
+      "issues_count": 0,
+      "path": "slot-tasks/st_07f7576141ef3402.json",
+      "slot": {
+        "form_id": "cards",
+        "path": "units.cards",
+        "template_id": "tmpl_cards_start",
+        "unit_id": "cards"
+      },
+      "submissions_count": 1,
+      "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+      "title": "卡片正文要点（V6-45 fixture）",
+      "valid": true
+    }
+  ]
+}

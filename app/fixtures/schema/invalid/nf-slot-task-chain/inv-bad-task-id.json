@@ -1,0 +1,174 @@
+{
+  "acceptance": {
+    "acceptance_digest": "bab1d6e5e4c37dc884013e70cf43936a1200c7fe5681e5fad72af233aa04cebc",
+    "accepted_at": "2026-12-18T01:55:00+08:00",
+    "by": "v6-45-golden",
+    "id": "acc_bab1d6e5e4c37dc8",
+    "output_digest": "0883772c198ef79dd229db181fafc041b6ab48c7ec38a1585215b7621a2339b7",
+    "reason": "V6-45 fixture: accept valid cards output",
+    "schema": "nf-slot-task-acceptance/1",
+    "slot": {
+      "form_id": "cards",
+      "path": "units.cards",
+      "template_id": "tmpl_cards_start",
+      "unit_id": "cards"
+    },
+    "slot_digest": "457db23829412eca0c1b4b2089ec91f62a4428f1a214945d4b5540e40d490699",
+    "submission_digest": "09aec35a88882026435510edaf2f35cbcd303eec979a9bd603f6c1a3f13d54d7",
+    "submission_id": "sub_09aec35a88882026",
+    "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+    "task_id": "st_07f7576141ef3402"
+  },
+  "accepted": true,
+  "chain_digest": "2c02536f5d0ed668293a2d23fc32c45301f9a30cfffb45b9e876938acc93b10f",
+  "issues": [],
+  "schema": "nf-slot-task-chain/1",
+  "slot": {
+    "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+    "form_id": "cards",
+    "form_version": "1.0.0",
+    "graph_id": null,
+    "mode": "template_unit",
+    "path": "units.cards",
+    "placement_id": null,
+    "slot_digest": "457db23829412eca0c1b4b2089ec91f62a4428f1a214945d4b5540e40d490699",
+    "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+    "template_id": "tmpl_cards_start",
+    "template_version": "1.0.0",
+    "unit_id": "cards",
+    "unit_prompt": "一卡一点：首卡结论，其后每卡一个要点；每卡有小标题与不超过 120 字正文，并标来源编号",
+    "unit_required": true
+  },
+  "submissions": [
+    {
+      "id": "sub_09aec35a88882026",
+      "issues_count": 0,
+      "model": {
+        "name": "golden-model",
+        "provider": "fixture"
+      },
+      "output_digest": "0883772c198ef79dd229db181fafc041b6ab48c7ec38a1585215b7621a2339b7",
+      "path": "slot-task-submissions/sub_09aec35a88882026.json",
+      "status": "accepted",
+      "submission_digest": "09aec35a88882026435510edaf2f35cbcd303eec979a9bd603f6c1a3f13d54d7",
+      "submitted_at": "2026-12-18T01:55:00+08:00",
+      "valid": true
+    }
+  ],
+  "task": {
+    "acceptance": [
+      {
+        "fields": [
+          "text",
+          "ref"
+        ],
+        "id": "has_text",
+        "kind": "schema_required",
+        "path": "$"
+      },
+      {
+        "id": "cites_known",
+        "kind": "cites_known_refs",
+        "path": "$.text"
+      },
+      {
+        "id": "not_empty",
+        "kind": "non_empty",
+        "path": "$.text"
+      }
+    ],
+    "by": "v6-45-golden",
+    "constraints": [
+      {
+        "id": "len_text",
+        "kind": "length_max",
+        "path": "$.text",
+        "value": 120
+      },
+      {
+        "id": "len_min",
+        "kind": "length_min",
+        "path": "$.text",
+        "value": 8
+      },
+      {
+        "id": "no_filler",
+        "kind": "forbid_terms",
+        "path": "$.text",
+        "terms": [
+          "TODO",
+          "待补"
+        ]
+      },
+      {
+        "id": "cite_src",
+        "kind": "must_cite",
+        "path": "$.text",
+        "refs": [
+          "src_cost"
+        ]
+      }
+    ],
+    "context_refs": [
+      {
+        "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+        "id": "cards",
+        "kind": "form"
+      }
+    ],
+    "created_at": "2026-12-18T01:50:00+08:00",
+    "id": "st_07f7576141ef3402",
+    "input_refs": [
+      {
+        "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+        "id": "tmpl_cards_start",
+        "kind": "template"
+      },
+      {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "id": "src_cost",
+        "kind": "source"
+      }
+    ],
+    "output_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "ref": {
+          "pattern": "^[a-z0-9_]+$",
+          "type": "string"
+        },
+        "tags": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "text": {
+          "maxLength": 120,
+          "minLength": 8,
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "ref"
+      ],
+      "type": "object"
+    },
+    "schema": "nf-slot-task/1",
+    "slot": {
+      "form_id": "cards",
+      "path": "units.cards",
+      "template_id": "tmpl_cards_start",
+      "unit_id": "cards"
+    },
+    "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+    "title": "卡片正文要点（V6-45 fixture）"
+  },
+  "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+  "task_id": "x"
+}

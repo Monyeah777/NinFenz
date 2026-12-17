@@ -1,0 +1,117 @@
+{
+  "acceptance": [
+    {
+      "fields": [
+        "text",
+        "ref"
+      ],
+      "id": "has_text",
+      "kind": "schema_required",
+      "path": "$"
+    },
+    {
+      "id": "cites_known",
+      "kind": "cites_known_refs",
+      "path": "$.text"
+    },
+    {
+      "id": "not_empty",
+      "kind": "non_empty",
+      "path": "$.text"
+    }
+  ],
+  "by": "v6-45-golden",
+  "constraints": [
+    {
+      "id": "len_text",
+      "kind": "length_max",
+      "path": "$.text",
+      "value": 120
+    },
+    {
+      "id": "len_min",
+      "kind": "length_min",
+      "path": "$.text",
+      "value": 8
+    },
+    {
+      "id": "no_filler",
+      "kind": "forbid_terms",
+      "path": "$.text",
+      "terms": [
+        "TODO",
+        "待补"
+      ]
+    },
+    {
+      "id": "cite_src",
+      "kind": "must_cite",
+      "path": "$.text",
+      "refs": [
+        "src_cost"
+      ]
+    }
+  ],
+  "context_refs": [
+    {
+      "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+      "id": "cards",
+      "kind": "form"
+    }
+  ],
+  "created_at": "2026-12-18T01:50:00+08:00",
+  "id": "st_07f7576141ef3402",
+  "input_refs": [
+    {
+      "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+      "id": "tmpl_cards_start",
+      "kind": "template"
+    },
+    {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "id": "src_cost",
+      "kind": "source"
+    }
+  ],
+  "model": {
+    "name": "x"
+  },
+  "output_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "ref": {
+        "pattern": "^[a-z0-9_]+$",
+        "type": "string"
+      },
+      "tags": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 0,
+        "type": "array",
+        "uniqueItems": true
+      },
+      "text": {
+        "maxLength": 120,
+        "minLength": 8,
+        "type": "string"
+      }
+    },
+    "required": [
+      "text",
+      "ref"
+    ],
+    "type": "object"
+  },
+  "schema": "nf-slot-task/1",
+  "slot": {
+    "form_id": "cards",
+    "path": "units.cards",
+    "template_id": "tmpl_cards_start",
+    "unit_id": "cards"
+  },
+  "task_digest": "07f7576141ef34027c403993a7483a76b04b045ff518ea298677b3e57110c83d",
+  "title": "卡片正文要点（V6-45 fixture）"
+}

@@ -252,6 +252,15 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-assembly-diff-source",
     "nf-diff-accept",
     "nf-diff-acceptance-list",
+    "nf-slot-task",
+    "nf-slot-task-submission",
+    "nf-slot-task-acceptance",
+    "nf-slot-task-validate",
+    "nf-slot-task-slots",
+    "nf-slot-task-list",
+    "nf-slot-task-verify",
+    "nf-slot-task-chain",
+    "nf-slot-task-operation",
 ];
 
 macro_rules! embed_schemas {
@@ -511,6 +520,15 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-assembly-diff-source" => "../../schema/nf-assembly-diff-source.schema.json",
             "nf-diff-accept" => "../../schema/nf-diff-accept.schema.json",
             "nf-diff-acceptance-list" => "../../schema/nf-diff-acceptance-list.schema.json",
+            "nf-slot-task" => "../../schema/nf-slot-task.schema.json",
+            "nf-slot-task-submission" => "../../schema/nf-slot-task-submission.schema.json",
+            "nf-slot-task-acceptance" => "../../schema/nf-slot-task-acceptance.schema.json",
+            "nf-slot-task-validate" => "../../schema/nf-slot-task-validate.schema.json",
+            "nf-slot-task-slots" => "../../schema/nf-slot-task-slots.schema.json",
+            "nf-slot-task-list" => "../../schema/nf-slot-task-list.schema.json",
+            "nf-slot-task-verify" => "../../schema/nf-slot-task-verify.schema.json",
+            "nf-slot-task-chain" => "../../schema/nf-slot-task-chain.schema.json",
+            "nf-slot-task-operation" => "../../schema/nf-slot-task-operation.schema.json",
         )
     })
 }
@@ -1489,6 +1507,42 @@ macro_rules! lazy_schema {
         "nf-diff-acceptance-list" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-diff-acceptance-list.schema.json")).expect(concat!("schema ", "nf-diff-acceptance-list", " 非法 JSON"))))
+        },
+        "nf-slot-task" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task.schema.json")).expect(concat!("schema ", "nf-slot-task", " 非法 JSON"))))
+        },
+        "nf-slot-task-submission" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-submission.schema.json")).expect(concat!("schema ", "nf-slot-task-submission", " 非法 JSON"))))
+        },
+        "nf-slot-task-acceptance" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-acceptance.schema.json")).expect(concat!("schema ", "nf-slot-task-acceptance", " 非法 JSON"))))
+        },
+        "nf-slot-task-validate" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-validate.schema.json")).expect(concat!("schema ", "nf-slot-task-validate", " 非法 JSON"))))
+        },
+        "nf-slot-task-slots" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-slots.schema.json")).expect(concat!("schema ", "nf-slot-task-slots", " 非法 JSON"))))
+        },
+        "nf-slot-task-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-list.schema.json")).expect(concat!("schema ", "nf-slot-task-list", " 非法 JSON"))))
+        },
+        "nf-slot-task-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-verify.schema.json")).expect(concat!("schema ", "nf-slot-task-verify", " 非法 JSON"))))
+        },
+        "nf-slot-task-chain" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-chain.schema.json")).expect(concat!("schema ", "nf-slot-task-chain", " 非法 JSON"))))
+        },
+        "nf-slot-task-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-slot-task-operation.schema.json")).expect(concat!("schema ", "nf-slot-task-operation", " 非法 JSON"))))
         },
             _ => None,
         }
