@@ -24,6 +24,7 @@ pub mod quantity;
 pub mod dataset;
 pub mod input_mapping;
 pub mod capability;
+pub mod change_impact;
 pub mod claim;
 pub mod cli;
 pub mod compose;

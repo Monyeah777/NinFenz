@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 430,
-  "documented_count": 326,
+  "count": 436,
+  "documented_count": 332,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 280,
-    "fs_write": 150,
+    "none": 284,
+    "fs_write": 152,
     "unknown": 0
   },
   "ops": [
@@ -3568,6 +3568,133 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-analyze",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "change",
+        "changes",
+        "diff",
+        "kind",
+        "mode",
+        "new_digest",
+        "old_digest",
+        "root",
+        "source",
+        "target"
+      ],
+      "request": "`root`, `change`（`{kind,target,old_digest,new_digest,source?}`） / `changes[]` / `diff`（nf-input-fingerprint-diff/1）；或平铺 `kind,target,old_digest,new_digest`；`mode?`, `at?`",
+      "result": "`nf-change-impact/1`（schema,id(imp_+16hex),mode,change,changes[],diff?,affected[{key,kind,form,path,unit_id,id,source_id,old_digest,new_digest,new_digest_state,reason,rebuild_op,artifact{kind,id,digest,path},locator}],unaffected{count},summary{affected,evaluated,evaluated_leaf_affected,by_kind,by_form},rebuild_plan[{order,rebuild_op,artifact,affected_ids,auto,expected_digest}],warnings[],blockers[],complete,evidence{artifacts[],snapshot_digest},scanned{...},report_digest）",
+      "exit": "只读（不写任何 root 字节）：扫 input-locks/runs input-lock → dataset/dataset-slots/dataset-bindings → computed-numbers → point-units → projections → card-decks → qa-sets → consistency-reports → orders/runs(provenance) → 可选 previews；按 digest/id 传播只列受影响项（slot/segment/card/qa/preview/consistency/output + 中间 source 节点）；unknown/坏制品→blockers（complete=false）；no dependents→explicit none（NF-CI-040）；report_digest=sha256(canonical(去掉 report_digest/created_at/id))；id=imp_+digest[:16]；错误 NF-CI-001/002/003/004/005/006",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-apply",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "id",
+        "path",
+        "reason",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`root`, `report`（或 `report_path`/`id`）, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-impact-rebuild-result/1`（schema,id(impa_+16hex),report_id,report_digest,created_at,at,by,reason,confirm=true,applied,ops[{rebuild_op,artifact{kind,id,path,digest_before,digest_after},already,changed_count,changed_ids[],untouched,op_digest}],not_executed[],changed_artifacts[],untouched_count,before_snapshot_digest,after_snapshot_digest,reanalysis{report_id,report_digest,affected,complete,by_kind}",
+      "exit": "{error},result_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-report-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-impact-report-list/1`（root,reports[{id,mode,report_digest,changes_count,affected,complete,created_at,valid,issues_count,path}],count,invalid[]）",
+      "exit": "只读；扫 `<root>/impact-reports/*.json`；坏/被改/非法文件名列 invalid 不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-report-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "report",
+        "root"
+      ],
+      "request": "`root`, `report`, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-impact-report-save/1`（saved=true,already,report_id,report_digest,path,report,at,by,reason,confirm=true）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-CI-015 (3)，空 reason→NF-CI-016 (3)；保存前校验报告（被改/不自洽→013/014/015 零写）；存 `<root>/impact-reports/<imp_id>.json`（canonical 原子写）；同 id 同内容 already=true；同 id 异内容/损坏→NF-CI-017 不覆盖旧报告；写盘失败→018",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-report-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`root?`, `report?`, `report_path?`/`path?`, `id?`",
+      "result": "同 `nf-change-impact/1`（复算后返回）",
+      "exit": "只读；复算 report_digest/id、summary/by_kind/by_form/unaffected、changes/change、rebuild_plan 自洽；被改→NF-CI-013，不自洽→NF-CI-014/015，缺失→NF-CI-011/012",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "impact-report-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?` / `report_path?` / `root`+`id?`, `root?`",
+      "result": "`nf-impact-report-verify/1`（schema,ok,valid,stale,report_id,report_digest,computed_digest,digest_match,computed_id,id_match,schema_ok,snapshot_checked,snapshot_matches,current_snapshot_digest,issues[],verify_digest）",
+      "exit": "只读；给 root 时重扫当前证据快照比对 recorded snapshot_digest（已变→stale=true+NF-CI-026；报告是当时证据，不是当前状态）；ok 仅当无 issues；verify_digest=sha256(canonical(去掉 verify_digest))",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -8314,7 +8441,7 @@
       ]
     }
   ],
-  "registry_digest": "08bbb7f1073958fbacc1658f2edb788ddc77811b88d0b9da90985b67366ca295",
-  "registry_version": "cap-reg-2026-12-17.13",
-  "digest": "f88263840a49af573cf7c2f3ce06937f3baeaeed05cf8905fdc403bca6abbd5a"
+  "registry_digest": "eef0386c6f116f71eb47a4ed626369d3106086251d2c7a6aea4124eb89869aa4",
+  "registry_version": "cap-reg-2026-12-17.14",
+  "digest": "32ee0a2a17f4e96b5ef964fa04060c95b7fb7c3a520a6e66aa0d3f594f96bb8a"
 }

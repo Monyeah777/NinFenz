@@ -25,6 +25,7 @@ from .commands import (
     lock_cmd,
     input_lock_cmd,
     rebuild_cmd,
+    impact_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -1781,6 +1782,56 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", help="保存原因（非空；空 → NF-RB-022）")
     p.add_argument("--by", default="user")
     p.add_argument("--at", help="ISO8601（保存时间，进保存回执不进 report_digest）")
+
+    # ---------------------------------------------------------------- impact (V6-40)
+    im = sub.add_parser("impact", help="V6-40 输入→产物影响面：analyze/apply/rebuild/save/show/verify/list（nf-change-impact/1；只读预演 slot/段/卡/QA/preview/consistency/output 全量影响；confirm+reason 只重建受影响项 projection→card→qa，失败整体回滚）")
+    _add_json_flag(im)
+    im.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    ims = im.add_subparsers(dest="impact_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(ims, "analyze", "只读预演（不写任何字节）：给定 proposed change / changes / input-lock diff，按 input-lock/dataset/computed/point/graph/deck/qa-set/consistency/preview/run-output 的真实引用按 digest/id 建依赖，输出 nf-change-impact/1（跨形态 affected + form/path/unit/source/old→new digest/reason/rebuild_op + 仅受影响 rebuild_plan；unaffected 不列；unknown/坏制品显式 blockers）", impact_cmd.cmd_analyze)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--change", help="change JSON（{kind,target,old_digest,new_digest,source?}）；内联 JSON 或 @文件/文件路径")
+    p.add_argument("--changes", help="changes JSON array（多变更）；内联 JSON 或 @文件/文件路径")
+    p.add_argument("--diff", help="input-lock diff 文件（nf-input-fingerprint-diff/1）或 - 表 stdin")
+    p.add_argument("--kind", help="change kind：input|dataset|point|computed|quantity|recipe|asset|form（与 --target/--old-digest/--new-digest 合用）")
+    p.add_argument("--target", help="change target：slot 名 / ds_… / pt_… / num_… / recipe id 等")
+    p.add_argument("--old-digest", dest="old_digest", help="变更前 digest（64hex）")
+    p.add_argument("--new-digest", dest="new_digest", help="提案的新 digest（64hex；改前预演）")
+    p.add_argument("--source", help="change.source 备注（可选）")
+    p.add_argument("--mode", choices=["proposed", "applied"], help="报告 mode（缺省 proposed）")
+    p.add_argument("--at", help="ISO8601 报告 created_at（不进 report_digest）")
+
+    for _im_name in ("apply", "rebuild"):
+        p = leaf(ims, _im_name, "写 op（--confirm --reason）：按报告 rebuild_plan 只执行 auto=true 的既有 projection-reproject→card-reproject→qa-reproject（仅受影响项；未受影响不重写）；任一失败按快照整体回滚（NF-CI-025，原子失败）；返回 nf-impact-rebuild-result/1（before/after digest、changed_artifacts、reanalysis 剩余 affected）", impact_cmd.cmd_apply)
+        p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        p.add_argument("target", metavar="imp_id|report.json|-", nargs="?", help="报告 id / 报告 JSON 文件 / -（stdin）")
+        p.add_argument("--report-id", dest="report_id", help="已保存报告 id（等价于位置参数 imp_id）")
+        p.add_argument("--confirm", action="store_true", help="显式确认只重建受影响项（缺省 NF-CI-019，exit 3，零写）")
+        p.add_argument("--reason", help="apply 原因（非空；空 → NF-CI-020）")
+        p.add_argument("--by", default="user")
+        p.add_argument("--at", help="ISO8601（结果时间，不进 result_digest）")
+
+    p = leaf(ims, "save", "写 op（--confirm --reason）：校验报告自洽后存 <root>/impact-reports/<id>.json（canonical 原子写）；同 id 同内容幂等 already=true；同 id 异内容 NF-CI-017 不覆盖旧报告", impact_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report.json|-", help="nf-change-impact/1 报告 JSON 文件 / -（stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-CI-015，exit 3，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-CI-016）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at", help="ISO8601（保存时间，进回执不进 report_digest）")
+
+    p = leaf(ims, "show", "只读：显示已保存/给定的 nf-change-impact/1（复算 report_digest/id/summary/rebuild_plan 自洽；被改/不自洽拒绝展示为有效）", impact_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="imp_id|report.json|-", nargs="?")
+    p.add_argument("--report-id", dest="report_id", help="已保存报告 id")
+
+    p = leaf(ims, "verify", "只读：复核报告（schema/report_digest/id/summary/by_kind/by_form/unaffected/rebuild_plan 自洽）；给 --root 时重扫当前证据快照比对（已变→stale=true + NF-CI-026，不假绿）→ nf-impact-report-verify/1", impact_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="imp_id|report.json|-", nargs="?")
+    p.add_argument("--report-id", dest="report_id", help="已保存报告 id")
+
+    p = leaf(ims, "list", "只读：列出 <root>/impact-reports/ 已保存报告（坏/被改/非法文件名列 invalid，不静默跳过）", impact_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     # ---------------------------------------------------------------- projection (V6-30)
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")

@@ -5720,6 +5720,237 @@
       "exit": 1,
       "message": "重建验证被阻断：verdict=blocked（细节见 blockers[].code/path/fix）",
       "fix": "按 blockers[].fix 逐条修复（缺锁/坏锁/输入不符/重建失败均不假通过）后重跑"
+    },
+    {
+      "code": "NF-CI-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "impact 请求不合法（缺 root/change/changes/diff，或字段类型/范围错）",
+      "fix": "给 root + change{kind,target,old_digest,new_digest} 或 diff/input-lock diff；用 --help 看 nf impact analyze 参数"
+    },
+    {
+      "code": "NF-CI-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "root 不存在或不是目录",
+      "fix": "检查 --root 指向的 NF Studio 数据根（含 projections/card-decks/qa-sets 等）"
+    },
+    {
+      "code": "NF-CI-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "change 非法（缺/坏 digest、old==new、空 changes/diff 或无变化）",
+      "fix": "old_digest/new_digest 用 64 位小写 sha256（或 input-lock diff 给 added/removed）；old != new；空变更集不是一次变更"
+    },
+    {
+      "code": "NF-CI-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "未知 change kind",
+      "fix": "kind 用 input|dataset|point|computed|quantity|recipe|asset|form"
+    },
+    {
+      "code": "NF-CI-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "unknown target：root 中找不到目标对象",
+      "fix": "先 nf dataset list / point list / number list / input-lock show 确认真实 id/slot；不猜依赖"
+    },
+    {
+      "code": "NF-CI-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "target 非法（含路径分隔符/../NUL 或超长）",
+      "fix": "target 用真实 id（ds_../pt_../num_../slot 名，<=256），不要路径"
+    },
+    {
+      "code": "NF-CI-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "制品损坏/缺失（坏 JSON、digest 复算不符、缺字段）：依赖标 unknown，不假安全",
+      "fix": "按 blockers[].path 修复或重建该制品（projection/card/qa/dataset/point/lock 的既有校验/重建 op）；看 complete=false 与 blockers"
+    },
+    {
+      "code": "NF-CI-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "nf-change-impact 报告/结果自检失败（核心缺陷或版本不一致）",
+      "fix": "升级/重建 nf-app-core 至同一 schema 版本；报告写入前已自检，不应出现"
+    },
+    {
+      "code": "NF-CI-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告不满足 nf-change-impact/1 schema",
+      "fix": "按 app/schema/nf-change-impact.schema.json 修字段；用 nf impact verify 看 issues"
+    },
+    {
+      "code": "NF-CI-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "impact report id 非法（应为 imp_<16 位小写十六进制>）",
+      "fix": "从 nf impact analyze/list 的 id 取；不要手编/路径"
+    },
+    {
+      "code": "NF-CI-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "影响报告不存在",
+      "fix": "nf impact list --root 查看已存报告，或 nf impact analyze 生成报告"
+    },
+    {
+      "code": "NF-CI-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "报告文件不存在或不是合法 JSON",
+      "fix": "检查路径/编码（UTF-8 无 BOM）；从 impact-reports 备份恢复"
+    },
+    {
+      "code": "NF-CI-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "report_digest 与复算不一致（报告被改/损坏）",
+      "fix": "用 nf impact analyze 重新生成；不要手改 affected/summary/rebuild_plan"
+    },
+    {
+      "code": "NF-CI-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "报告 id 与 report_digest 派生不一致或报告不自洽（summary/plan）",
+      "fix": "重新 nf impact analyze；不要手改 id/summary/rebuild_plan"
+    },
+    {
+      "code": "NF-CI-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存影响报告被拒绝：缺显式 confirm=true",
+      "fix": "先看报告 id/report_digest/affected，再带 --confirm --reason <原因> 重试（MCP 另需 consent+edit grant）"
+    },
+    {
+      "code": "NF-CI-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存影响报告被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试"
+    },
+    {
+      "code": "NF-CI-017",
+      "severity": "error",
+      "exit": 1,
+      "message": "同 id 的报告已存在且内容不同或已损坏：旧报告不可变，不覆盖",
+      "fix": "换新报告 id（改了输入就重新 analyze）；或删除旧报告前人工确认；不覆盖历史证据"
+    },
+    {
+      "code": "NF-CI-018",
+      "severity": "error",
+      "exit": 1,
+      "message": "保存影响报告写盘失败（创建目录/临时文件/改名）",
+      "fix": "检查 root 权限/磁盘后重试；旧报告未变"
+    },
+    {
+      "code": "NF-CI-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "impact apply 被拒绝：缺显式 confirm=true",
+      "fix": "先 nf impact analyze 看 affected/rebuild_plan，再带 --confirm --reason <原因>（MCP 另需 consent+edit grant）"
+    },
+    {
+      "code": "NF-CI-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "impact apply 被拒绝：--reason 为空",
+      "fix": "加 --reason <非空原因> 重试"
+    },
+    {
+      "code": "NF-CI-021",
+      "severity": "error",
+      "exit": 2,
+      "message": "impact apply 报告不存在或无法读取",
+      "fix": "传 report 文件/--report-id；先 nf impact list --root"
+    },
+    {
+      "code": "NF-CI-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "impact apply 报告非法或自动计划项非法（op/artifact.kind 不匹配）",
+      "fix": "用未改动的有效报告；重新 nf impact analyze 生成后再 apply"
+    },
+    {
+      "code": "NF-CI-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "impact 报告已过期 stale：目标 artifact 当前 digest != 报告 expected",
+      "fix": "重新 nf impact analyze 生成新报告后再 apply（不按过期计划动手）"
+    },
+    {
+      "code": "NF-CI-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "impact apply 目标制品缺失或损坏（unknown）",
+      "fix": "修复/重建被引用的 projection graph/card deck/qa set；重新 analyze 确认"
+    },
+    {
+      "code": "NF-CI-025",
+      "severity": "error",
+      "exit": 1,
+      "message": "impact apply 执行既有 reproject op 失败，已按快照回滚（原子失败，零残留）",
+      "fix": "看错误消息里的根因码（坏 source/规则缺失等）修复后重新 analyze+apply；未受影响字节应不变"
+    },
+    {
+      "code": "NF-CI-026",
+      "severity": "warn",
+      "exit": 0,
+      "message": "影响报告证据快照已变（stale）：报告是当时证据，不是当前状态",
+      "fix": "报告可作为历史证据；对当前根重新 nf impact analyze 得到最新影响清单"
+    },
+    {
+      "code": "NF-CI-040",
+      "severity": "warn",
+      "exit": 0,
+      "message": "本次 change 未命中任何依赖制品（explicit none）",
+      "fix": "确认 target/slot 正确；none 只代表已扫描并对上的引用为空，不代表未来新增引用也安全"
+    },
+    {
+      "code": "NF-CI-041",
+      "severity": "warn",
+      "exit": 0,
+      "message": "依赖引用未知/缺失（unknown，未隐藏）",
+      "fix": "看 warnings/blockers 的 path/ref；补齐制品或重新投影后再分析"
+    },
+    {
+      "code": "NF-CI-042",
+      "severity": "info",
+      "exit": 0,
+      "message": "派生项 new_digest 在预演时未知（不猜）",
+      "fix": "new_digest=null + new_digest_state=unknown；apply 后用 report 的 reanalysis 看剩余 affected"
+    },
+    {
+      "code": "NF-CI-043",
+      "severity": "warn",
+      "exit": 0,
+      "message": "target 当前 digest 与 change.old_digest 不同（预演仍按 new_digest 比较）",
+      "fix": "确认是否已改过；after apply 重析应 0 affected，否则重新 analyze"
+    },
+    {
+      "code": "NF-CI-044",
+      "severity": "warn",
+      "exit": 0,
+      "message": "分析存在 blocker：相关依赖标 unknown，complete=false（不假安全）",
+      "fix": "按 blockers[].fix 修复坏/缺失制品后重新 analyze"
+    },
+    {
+      "code": "NF-CI-045",
+      "severity": "info",
+      "exit": 0,
+      "message": "preview 未持久化：apply 不自动执行 preview-build",
+      "fix": "apply 后按需 nf preview show --graph/--deck/--qaset 重新生成预览；preview 条目仅列受影响项"
+    },
+    {
+      "code": "NF-CI-046",
+      "severity": "info",
+      "exit": 0,
+      "message": "该依赖形态本轮未建模（如 recipe/asset 的模板/域包面）",
+      "fix": "只列已建模的 order/run 输出；其他面按对应模块的引用影响（nf refs）单独查"
     }
   ]
 }

@@ -100,6 +100,8 @@ READ_OPS = frozenset({
     "input-lock-build", "input-lock-show", "input-lock-verify", "input-lock-diff",
     # V6-39 重建验证（nf-rebuild-report/1）：只读 verify/show/verify-report/list（隔离临时目录重建结束清理，不写 root）；写面 save 见 WRITE_OPS。
     "rebuild-verify", "rebuild-report-show", "rebuild-report-verify", "rebuild-report-list",
+    # V6-40 输入→产物影响面（nf-change-impact/1）：只读预演/报告 show/verify/list（analyze 只扫 root 不写字节；给 root 的 verify 只重扫证据快照）；写面 save/apply 见 WRITE_OPS。
+    "impact-analyze", "impact-report-show", "impact-report-verify", "impact-report-list",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -191,6 +193,8 @@ WRITE_OPS = frozenset({
     "input-lock-save",
     # V6-39 重建验证：显式 confirm+reason 保存报告到 root/rebuild-reports/<id>.json（fs_write + capability edit + consent；旧报告不覆盖）
     "rebuild-report-save",
+    # V6-40 影响面写面：save 存报告到 root/impact-reports/；apply 只执行报告 rebuild_plan 的 auto reproject（confirm+reason；失败回滚）
+    "impact-report-save", "impact-apply",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

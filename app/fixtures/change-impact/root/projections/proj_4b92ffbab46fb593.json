@@ -1,0 +1,145 @@
+{
+  "by": "tester",
+  "created_at": "2026-12-17T13:00:00+08:00",
+  "delivery_form_ids": [
+    "longform",
+    "cards",
+    "qa"
+  ],
+  "id": "proj_4b92ffbab46fb593",
+  "placements": [
+    {
+      "form": "longform",
+      "id": "pl_long_body",
+      "path": "body.paragraph[1]",
+      "render_digest": "436ca6cc8aa6bf71d63da596025deb2dcd6d768f58d7fc93baf6a2cca3ea4cf6",
+      "rendered": "采用批处理后，单件处理成本下降 32%。",
+      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_id": "src_cost",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    },
+    {
+      "form": "cards",
+      "id": "pl_card_line",
+      "path": "cards[1].line",
+      "render_digest": "24177bafc53a7970eff4b477f43299bebca0f5b9a1c538612e4d32a9c7faaf26",
+      "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
+      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_id": "src_cost",
+      "source_version": 1,
+      "tweak": {
+        "prefix": "核心结论："
+      },
+      "tweak_digest": "30247bf8de48a45da1ed5dd51eeea4ef1fc550d2d36de25fb4f1514571dc4ec1",
+      "unit_id": "cards"
+    },
+    {
+      "form": "qa",
+      "id": "pl_qa_ans",
+      "path": "qa[0].answer",
+      "render_digest": "436ca6cc8aa6bf71d63da596025deb2dcd6d768f58d7fc93baf6a2cca3ea4cf6",
+      "rendered": "采用批处理后，单件处理成本下降 32%。",
+      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_id": "src_cost",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "answers"
+    },
+    {
+      "form": "longform",
+      "id": "pl_long_num",
+      "path": "body.paragraph[2]",
+      "render_digest": "ec651700684ebedb273e1b835268e22fa78e307f93e27df24b10f5aeea1c5936",
+      "rendered": "140",
+      "source_digest": "5007b6dcb305297b241683ca38262dc2b6df17fb15100cb9250744930713e68c",
+      "source_id": "src_num",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    },
+    {
+      "form": "cards",
+      "id": "pl_card_num",
+      "path": "cards[2].line",
+      "render_digest": "ec651700684ebedb273e1b835268e22fa78e307f93e27df24b10f5aeea1c5936",
+      "rendered": "140",
+      "source_digest": "5007b6dcb305297b241683ca38262dc2b6df17fb15100cb9250744930713e68c",
+      "source_id": "src_num",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "cards"
+    },
+    {
+      "form": "qa",
+      "id": "pl_qa_num",
+      "path": "qa[1].answer",
+      "render_digest": "ec651700684ebedb273e1b835268e22fa78e307f93e27df24b10f5aeea1c5936",
+      "rendered": "140",
+      "source_digest": "5007b6dcb305297b241683ca38262dc2b6df17fb15100cb9250744930713e68c",
+      "source_id": "src_num",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "answers"
+    },
+    {
+      "form": "longform",
+      "id": "pl_long_q",
+      "path": "body.paragraph[3]",
+      "render_digest": "e5de894b254da4a56017cf14d1fa1706f3b92ba51290e785e39aae5fab15a3d8",
+      "rendered": "140.0 kg",
+      "source_digest": "8a344ff265494249ffbdaae1b70bef633730834c00fd4f67f7dba6e21fb7cc37",
+      "source_id": "src_qty",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "body"
+    },
+    {
+      "form": "cards",
+      "id": "pl_card_q",
+      "path": "cards[3].line",
+      "render_digest": "e5de894b254da4a56017cf14d1fa1706f3b92ba51290e785e39aae5fab15a3d8",
+      "rendered": "140.0 kg",
+      "source_digest": "8a344ff265494249ffbdaae1b70bef633730834c00fd4f67f7dba6e21fb7cc37",
+      "source_id": "src_qty",
+      "source_version": 1,
+      "tweak": null,
+      "tweak_digest": null,
+      "unit_id": "cards"
+    }
+  ],
+  "projection_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+  "schema": "nf-projection-graph/1",
+  "sources": [
+    {
+      "id": "src_cost",
+      "kind": "point_unit",
+      "ref": "pt_dc77eba034f5a793",
+      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "version": 1
+    },
+    {
+      "id": "src_num",
+      "kind": "computed_number",
+      "ref": "num_181338aa00355635",
+      "source_digest": "5007b6dcb305297b241683ca38262dc2b6df17fb15100cb9250744930713e68c",
+      "version": 1
+    },
+    {
+      "id": "src_qty",
+      "kind": "quantity",
+      "ref": "num_60dcbcf8aae28bf0",
+      "source_digest": "8a344ff265494249ffbdaae1b70bef633730834c00fd4f67f7dba6e21fb7cc37",
+      "version": 1
+    }
+  ],
+  "title": "成本结论三形态",
+  "updated_at": "2026-12-17T13:00:00+08:00"
+}

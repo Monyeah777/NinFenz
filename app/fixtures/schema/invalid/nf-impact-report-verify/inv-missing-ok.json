@@ -1,0 +1,17 @@
+{
+  "computed_digest": "826d4b3c17581f88c3a1da6324c789172fe1093b74cbd549347e599e8c0cda96",
+  "computed_id": "imp_826d4b3c17581f88",
+  "current_snapshot_digest": null,
+  "digest_match": true,
+  "id_match": true,
+  "issues": [],
+  "report_digest": "826d4b3c17581f88c3a1da6324c789172fe1093b74cbd549347e599e8c0cda96",
+  "report_id": "imp_826d4b3c17581f88",
+  "schema": "nf-impact-report-verify/1",
+  "schema_ok": true,
+  "snapshot_checked": false,
+  "snapshot_matches": null,
+  "stale": false,
+  "valid": true,
+  "verify_digest": "eed83f068e3ab6b4fa5e7b66dabdb8bb808e7eec2981ed85148a63d17b2f7406"
+}

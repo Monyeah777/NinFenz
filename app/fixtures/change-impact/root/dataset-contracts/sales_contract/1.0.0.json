@@ -1,0 +1,1 @@
+{"columns":[{"name":"region","required":true,"type":"string"},{"name":"amount","required":false,"type":"number"},{"minimum":1,"name":"qty","required":true,"type":"integer"}],"contract_digest":"162f8898878d57be0e4467f5bd54a2796edaee33da23f7ad622e660f105842c2","id":"sales_contract","primary_key":["region"],"schema":"nf-dataset-contract/1","title":"销售","version":"1.0.0"}

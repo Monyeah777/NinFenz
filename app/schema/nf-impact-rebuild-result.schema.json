@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-impact-rebuild-result.schema.json",
+  "title": "NF 影响面 apply 结果（nf-impact-rebuild-result/1）",
+  "description": "V6-40 impact-apply 的写回执：confirm=true+reason 后只执行 rebuild_plan 中 auto=true 的既有 reproject op（projection/card/qa，顺序 projection→card→qa）；任一失败整体回滚（快照恢复）并报 NF-CI-025。记录 before/after digest、changed_ids、未执行的手工项、changed_artifacts（应仅限受影响目标）、reanalysis（同 changes 重析的 affected 数）。result_digest=sha256(canonical(result 去掉 result_digest/created_at/at/id))；id=impa_<result_digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "report_id",
+    "report_digest",
+    "created_at",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "applied",
+    "ops",
+    "not_executed",
+    "changed_artifacts",
+    "untouched_count",
+    "before_snapshot_digest",
+    "after_snapshot_digest",
+    "reanalysis",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-impact-rebuild-result/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^impa_[0-9a-f]{16}$"
+    },
+    "report_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rebuild_op",
+          "artifact",
+          "already",
+          "changed_count",
+          "changed_ids",
+          "untouched",
+          "op_digest"
+        ],
+        "properties": {
+          "rebuild_op": {
+            "enum": [
+              "projection-reproject",
+              "card-reproject",
+              "qa-reproject"
+            ]
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "path",
+              "digest_before",
+              "digest_after"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "projection_graph",
+                  "card_deck",
+                  "qa_set"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest_before": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "digest_after": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "already": {
+            "type": "boolean"
+          },
+          "changed_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "untouched": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "op_digest": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "not_executed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rebuild_op",
+          "artifact",
+          "reason"
+        ],
+        "properties": {
+          "rebuild_op": {
+            "enum": [
+              "preview-build",
+              "consistency-check",
+              "order-run",
+              "dataset-import",
+              "stale-recompute",
+              "point-edit"
+            ]
+          },
+          "artifact": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "input_lock",
+                  "dataset",
+                  "dataset_slot",
+                  "dataset_binding",
+                  "computed_number",
+                  "point_unit",
+                  "projection_graph",
+                  "card_deck",
+                  "qa_set",
+                  "preview",
+                  "consistency_report",
+                  "order",
+                  "run_output"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "reason": {
+            "enum": [
+              "manual_or_not_persisted"
+            ]
+          }
+        }
+      }
+    },
+    "changed_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "path",
+          "digest_before",
+          "digest_after"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "input_lock",
+              "dataset",
+              "dataset_slot",
+              "dataset_binding",
+              "computed_number",
+              "point_unit",
+              "projection_graph",
+              "card_deck",
+              "qa_set",
+              "preview",
+              "consistency_report",
+              "order",
+              "run_output"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest_before": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digest_after": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "untouched_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "before_snapshot_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "after_snapshot_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reanalysis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "report_id",
+            "report_digest",
+            "affected",
+            "complete",
+            "by_kind"
+          ],
+          "properties": {
+            "report_id": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "report_digest": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "affected": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "by_kind": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "error"
+          ],
+          "properties": {
+            "error": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

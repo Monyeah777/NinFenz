@@ -1,0 +1,657 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-change-impact.schema.json",
+  "title": "NF 输入→产物影响面报告（nf-change-impact/1）",
+  "description": "V6-40：给定 proposed change 或 input-lock diff，只读收集 input-lock/dataset/computed/point/projection graph/card deck/qa set/consistency/preview/run output 的显式依赖，列出跨形态 affected（slot/段/卡/QA/preview/consistency/output + 中间 source 节点，含 form/path/unit/source/old→new digest/reason/rebuild_op）与仅受影响项的 rebuild_plan；不写任何字节。report_digest=sha256(canonical(report 去掉 report_digest/created_at/id))；id=imp_<report_digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "created_at",
+    "mode",
+    "change",
+    "changes",
+    "affected",
+    "unaffected",
+    "summary",
+    "rebuild_plan",
+    "warnings",
+    "blockers",
+    "complete",
+    "evidence",
+    "scanned",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-change-impact/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^imp_[0-9a-f]{16}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "enum": [
+        "proposed",
+        "applied"
+      ]
+    },
+    "change": {
+      "$ref": "#/$defs/change"
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_id",
+        "to_id",
+        "diff_digest",
+        "changes_count"
+      ],
+      "properties": {
+        "from_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diff_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changes_count": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affected"
+      }
+    },
+    "unaffected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "affected",
+        "evaluated",
+        "evaluated_leaf_affected",
+        "by_kind",
+        "by_form"
+      ],
+      "properties": {
+        "affected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluated_leaf_affected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_kind": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "by_form": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "rebuild_plan": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/plan"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifacts",
+        "snapshot_digest"
+      ],
+      "properties": {
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "snapshot_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "scanned": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "locks",
+        "datasets",
+        "dataset_slots",
+        "dataset_bindings",
+        "computed",
+        "points",
+        "graphs",
+        "decks",
+        "qa_sets",
+        "consistency_reports",
+        "orders",
+        "runs",
+        "previews",
+        "artifacts"
+      ],
+      "properties": {
+        "locks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "datasets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataset_slots": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dataset_bindings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "computed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graphs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qa_sets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "consistency_reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previews": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifacts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target",
+        "old_digest",
+        "new_digest",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "input",
+            "dataset",
+            "point",
+            "computed",
+            "quantity",
+            "recipe",
+            "asset",
+            "form"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "old_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "input_lock",
+            "dataset",
+            "dataset_slot",
+            "dataset_binding",
+            "computed_number",
+            "point_unit",
+            "projection_graph",
+            "card_deck",
+            "qa_set",
+            "preview",
+            "consistency_report",
+            "order",
+            "run_output"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "kind",
+        "form",
+        "path",
+        "unit_id",
+        "id",
+        "source_id",
+        "old_digest",
+        "new_digest",
+        "new_digest_state",
+        "reason",
+        "rebuild_op",
+        "artifact",
+        "locator"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "slot",
+            "dataset",
+            "computed",
+            "point",
+            "source",
+            "segment",
+            "card",
+            "qa",
+            "preview",
+            "consistency",
+            "output",
+            "order"
+          ]
+        },
+        "form": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "old_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "new_digest_state": {
+          "enum": [
+            "proposed",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "input_slot_changed",
+            "dataset_changed",
+            "upstream_dataset_changed",
+            "computed_changed",
+            "upstream_computed_changed",
+            "point_changed",
+            "upstream_input_changed",
+            "quantity_changed",
+            "source_digest_changed",
+            "upstream_source_changed",
+            "order_depends_on_changed_input",
+            "recipe_changed",
+            "asset_changed",
+            "form_changed",
+            "output_depends_on_changed_input",
+            "output_depends_on_changed_source",
+            "preview_depends_on_artifact",
+            "consistency_depends_on_artifact"
+          ]
+        },
+        "rebuild_op": {
+          "enum": [
+            "projection-reproject",
+            "card-reproject",
+            "qa-reproject",
+            "preview-build",
+            "consistency-check",
+            "order-run",
+            "dataset-import",
+            "stale-recompute",
+            "point-edit",
+            "none"
+          ]
+        },
+        "artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "locator": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "rebuild_op",
+        "artifact",
+        "affected_ids",
+        "auto",
+        "expected_digest"
+      ],
+      "properties": {
+        "order": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rebuild_op": {
+          "enum": [
+            "projection-reproject",
+            "card-reproject",
+            "qa-reproject",
+            "preview-build",
+            "consistency-check",
+            "order-run",
+            "dataset-import",
+            "stale-recompute",
+            "point-edit"
+          ]
+        },
+        "artifact": {
+          "$ref": "#/$defs/artifact"
+        },
+        "affected_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "auto": {
+          "type": "boolean"
+        },
+        "expected_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

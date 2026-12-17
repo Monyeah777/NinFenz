@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-impact-report-save.schema.json",
+  "title": "NF 影响报告保存回执（nf-impact-report-save/1）",
+  "description": "V6-40 impact-report-save 写 op 回执：confirm=true+reason 后在校验 report 自洽（schema/report_digest/id/summary/rebuild_plan）后存 <root>/impact-reports/<id>.json（canonical 原子写）；同 id 同内容幂等 already=true，同 id 异内容拒绝覆盖（NF-CI-017）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "saved",
+    "already",
+    "report_id",
+    "report_digest",
+    "path",
+    "report",
+    "at",
+    "by",
+    "reason",
+    "confirm"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-impact-report-save/1"
+    },
+    "saved": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^imp_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    }
+  }
+}

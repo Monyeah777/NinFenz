@@ -45,6 +45,7 @@ public static class AppServices
     public static FormPreviewService? FormPreviews { get; private set; }
     public static InputLockService? InputLocks { get; private set; }
     public static RebuildService? Rebuild { get; private set; }
+    public static ImpactService? Impact { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
@@ -150,6 +151,7 @@ public static class AppServices
         var formPreviews = new FormPreviewService(client, home);
         var inputLocks = new InputLockService(client, home);
         var rebuild = new RebuildService(client, home);
+        var impact = new ImpactService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
@@ -182,6 +184,7 @@ public static class AppServices
         FormPreviews = formPreviews;
         InputLocks = inputLocks;
         Rebuild = rebuild;
+        Impact = impact;
         ProjectionSpecs = projectionSpecs;
             Stale = stale;
             Points = points;

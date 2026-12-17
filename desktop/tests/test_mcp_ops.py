@@ -2171,3 +2171,133 @@ class TestRebuildMcp(unittest.TestCase):
                 ms2 = _call(rt, "rebuild-report-show", {"root": str(root), "id": rid})["result"]["structuredContent"]
                 self.assertEqual(ms2["report_digest"], rep["report_digest"])
 
+class TestImpactMcp(unittest.TestCase):
+    """V6-40 输入→产物影响面：只读 analyze/show/verify/list 免 consent 且与 CLI 同 report_digest/verify_digest；
+    save/apply 写闸：无 consent 拒、无 edit grant 拒、confirm=false/空 reason → NF-CI-015/016/019/020 零写；
+    consent+grant+confirm+reason 才保存/只重建受影响项；apply 后 changed_artifacts 仅受影响三类形态、reanalysis.affected=0、
+    报告复核 stale（NF-CI-026）；MCP/CLI apply 同 result_digest。"""
+
+    def test_impact_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T00:20:00+08:00"
+        at2 = "2026-12-18T00:21:00+08:00"
+        fix = repo / "app" / "fixtures" / "change-impact"
+        report = json.loads((fix / "report.json").read_text(encoding="utf-8"))
+        ch = report["changes"][0]
+        def snap(p: Path):
+            return {q.relative_to(p).as_posix(): hashlib.sha256(q.read_bytes()).hexdigest() for q in sorted(p.rglob("*")) if q.is_file()}
+        with tempfile.TemporaryDirectory(prefix="v640-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(fix / "root", root)
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                before0 = snap(root)
+                # 只读：MCP 免 consent 零写；与 CLI 同 report_digest/id/affected
+                m = _call(rt, "impact-analyze", {"root": str(root), "kind": ch["kind"], "target": ch["target"],
+                                                 "old_digest": ch["old_digest"], "new_digest": ch["new_digest"], "at": report["created_at"]})
+                self.assertIn("result", m, m)
+                rep = m["result"]["structuredContent"]
+                cli = run_cli("impact", "analyze", "--root", str(root), "--kind", ch["kind"], "--target", ch["target"],
+                              "--old-digest", ch["old_digest"], "--new-digest", ch["new_digest"], "--at", report["created_at"], "--json").envelope()["result"]
+                self.assertEqual(rep["report_digest"], cli["report_digest"])
+                self.assertEqual(rep["id"], cli["id"])
+                self.assertEqual(rep["report_digest"], report["report_digest"])
+                self.assertEqual(rep["affected"], report["affected"])
+                self.assertEqual(rep["summary"]["by_kind"], cli["summary"]["by_kind"])
+                self.assertEqual(snap(root), before0, "impact-analyze 只读不得改 root 字节")
+                # save 写闸：无 consent → 拒；无 grant → NF-AUTH-001；confirm=false/空 reason → NF-CI-015/016 零写
+                args = {"root": str(root), "report": rep, "confirm": True, "reason": "MCP 保存影响报告", "at": at, "by": "tester"}
+                denied = _call(rt, "impact-report-save", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    no_grant = _call(rt, "impact-report-save", args, meta={"consent": True})
+                    self.assertEqual(no_grant["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", no_grant["error"]["message"])
+                noc = _call(rt, "impact-report-save", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-CI-015", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "impact-report-save", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-CI-016", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "impact-reports").exists())
+                self.assertEqual(snap(root), before0, "被拒的 save 必须零写")
+                saved = _call(rt, "impact-report-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and saved["confirm"] and not saved["already"])
+                self.assertEqual(saved["report_digest"], rep["report_digest"])
+                self.assertTrue((root / saved["path"]).is_file())
+                again = _call(rt, "impact-report-save", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(again["already"])
+                # MCP/CLI show/list/verify 同 digest
+                rid = rep["id"]
+                ms = _call(rt, "impact-report-show", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                cs = run_cli("impact", "show", rid, "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(ms["report_digest"], cs["report_digest"])
+                self.assertEqual(ms["report_digest"], rep["report_digest"])
+                ml = _call(rt, "impact-report-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("impact", "list", "--root", str(root), "--json").envelope()["result"]
+                self.assertEqual(ml["count"], 1)
+                self.assertEqual(ml["count"], cl["count"])
+                self.assertEqual(ml["reports"][0]["id"], rid)
+                mvr = _call(rt, "impact-report-verify", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                cvr = run_cli("impact", "verify", rid, "--root", str(root), "--json").envelope()["result"]
+                self.assertTrue(mvr["ok"] and mvr["valid"] and not mvr["stale"] and mvr["snapshot_checked"])
+                self.assertEqual(mvr["verify_digest"], cvr["verify_digest"])
+                # apply 写闸：缺 consent/grant/confirm/reason 全部零写
+                aargs = {"root": str(root), "report": rep, "confirm": True, "reason": "MCP 只重建受影响项", "at": at2, "by": "tester"}
+                ad = _call(rt, "impact-apply", aargs)
+                self.assertEqual(ad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", ad["error"]["message"])
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ang = _call(rt, "impact-apply", aargs, meta={"consent": True})
+                    self.assertEqual(ang["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", ang["error"]["message"])
+                before1 = snap(root)
+                anoc = _call(rt, "impact-apply", {**aargs, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-CI-019", json.dumps(anoc.get("error"), ensure_ascii=False))
+                anoreason = _call(rt, "impact-apply", {**aargs, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-CI-020", json.dumps(anoreason.get("error"), ensure_ascii=False))
+                self.assertEqual(snap(root), before1, "被拒的 apply 必须零写")
+                applied = _call(rt, "impact-apply", aargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(applied["applied"])
+                self.assertEqual(applied["report_digest"], rep["report_digest"])
+                self.assertEqual([o["rebuild_op"] for o in applied["ops"]], ["projection-reproject", "card-reproject", "qa-reproject"])
+                self.assertEqual(applied["reanalysis"]["affected"], 0)
+                self.assertEqual(sorted(c["kind"] for c in applied["changed_artifacts"]), ["card_deck", "projection_graph", "qa_set"])
+                self.assertTrue(all(o["changed_count"] >= 1 for o in applied["ops"]))
+                after_apply = snap(root)
+                changed_files = sorted(k for k in before1 if before1[k] != after_apply.get(k))
+                self.assertEqual(len(changed_files), 3, changed_files)
+                # 同 changes 重析：0 affected；报告复核 stale=true + NF-CI-026（不假绿）
+                re2 = _call(rt, "impact-analyze", {"root": str(root), "kind": ch["kind"], "target": ch["target"],
+                                                   "old_digest": ch["old_digest"], "new_digest": ch["new_digest"], "at": at2})["result"]["structuredContent"]
+                self.assertEqual(re2["summary"]["affected"], 0)
+                self.assertTrue(any(w["code"] == "NF-CI-040" for w in re2["warnings"]))
+                stale = _call(rt, "impact-report-verify", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                self.assertFalse(stale["ok"])
+                self.assertTrue(stale["stale"])
+                self.assertTrue(any(i["code"] == "NF-CI-026" for i in stale["issues"]))
+                ms2 = _call(rt, "impact-report-show", {"root": str(root), "id": rid})["result"]["structuredContent"]
+                self.assertEqual(ms2["report_digest"], rep["report_digest"])
+                # MCP/CLI apply 同 result_digest（新副本，同 at/by/reason/report）
+                root2 = tdp / "root2"
+                shutil.copytree(fix / "root", root2)
+                cli_apply = run_cli("impact", "apply", str(fix / "report.json"), "--root", str(root2), "--confirm",
+                                    "--reason", "MCP 只重建受影响项", "--by", "tester", "--at", at2, "--json").envelope()["result"]
+                self.assertEqual(cli_apply["result_digest"], applied["result_digest"])
+                self.assertEqual(cli_apply["id"], applied["id"])

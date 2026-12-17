@@ -1,0 +1,129 @@
+{
+  "after_snapshot_digest": "0a3232cf8b3002d0fc263f9d0009396349e73c9655eeacf9e925c789616a2a60",
+  "applied": "yes",
+  "at": "2026-12-18T00:14:00+08:00",
+  "before_snapshot_digest": "ae88a9d12d73ec087ba210e03230652d1b520beacdff83ff3a48f2eb8b1e5ca4",
+  "by": "tester",
+  "changed_artifacts": [
+    {
+      "digest_after": "10efc54d87ef8212c0a996ada6085dd377940b846f2930bf2f9beadb7a9c9817",
+      "digest_before": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+      "id": "deck_76fc3de0f543e77e",
+      "kind": "card_deck",
+      "path": "card-decks/deck_76fc3de0f543e77e.json"
+    },
+    {
+      "digest_after": "42eae4562c6e931bd4f8e98835033deccdd572420719fc3546d39b828ac20f4c",
+      "digest_before": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+      "id": "proj_4b92ffbab46fb593",
+      "kind": "projection_graph",
+      "path": "projections/proj_4b92ffbab46fb593.json"
+    },
+    {
+      "digest_after": "efde23cdd54dc7eca309a9804a9f6e18c5914a0b5d931d916fb8ca684424f63c",
+      "digest_before": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+      "id": "qaset_0995052ab5ffdb23",
+      "kind": "qa_set",
+      "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+    }
+  ],
+  "confirm": true,
+  "created_at": "2026-12-18T00:14:00+08:00",
+  "id": "impa_c6218074b863397c",
+  "not_executed": [
+    {
+      "artifact": {
+        "id": "preview:card_deck:deck_76fc3de0f543e77e",
+        "kind": "preview"
+      },
+      "reason": "manual_or_not_persisted",
+      "rebuild_op": "preview-build"
+    },
+    {
+      "artifact": {
+        "id": "preview:projection_graph:proj_4b92ffbab46fb593",
+        "kind": "preview"
+      },
+      "reason": "manual_or_not_persisted",
+      "rebuild_op": "preview-build"
+    },
+    {
+      "artifact": {
+        "id": "preview:qa_set:qaset_0995052ab5ffdb23",
+        "kind": "preview"
+      },
+      "reason": "manual_or_not_persisted",
+      "rebuild_op": "preview-build"
+    }
+  ],
+  "ops": [
+    {
+      "already": false,
+      "artifact": {
+        "digest_after": "42eae4562c6e931bd4f8e98835033deccdd572420719fc3546d39b828ac20f4c",
+        "digest_before": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+        "id": "proj_4b92ffbab46fb593",
+        "kind": "projection_graph",
+        "path": "projections/proj_4b92ffbab46fb593.json"
+      },
+      "changed_count": 3,
+      "changed_ids": [
+        "pl_long_body",
+        "pl_card_line",
+        "pl_qa_ans"
+      ],
+      "op_digest": "8d05bd26b230ab29cf3418690c347ef4a689595df0702d2785cb25a42c9d0a91",
+      "rebuild_op": "projection-reproject",
+      "untouched": 5
+    },
+    {
+      "already": false,
+      "artifact": {
+        "digest_after": "10efc54d87ef8212c0a996ada6085dd377940b846f2930bf2f9beadb7a9c9817",
+        "digest_before": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+        "id": "deck_76fc3de0f543e77e",
+        "kind": "card_deck",
+        "path": "card-decks/deck_76fc3de0f543e77e.json"
+      },
+      "changed_count": 3,
+      "changed_ids": [
+        "card_cover",
+        "card_pt_dc77eba034f5a793",
+        "card_sources"
+      ],
+      "op_digest": "650a621bfb38a4245ac84c0a6842e89b81346a73da7a8103b495c7a8f9d028aa",
+      "rebuild_op": "card-reproject",
+      "untouched": 0
+    },
+    {
+      "already": false,
+      "artifact": {
+        "digest_after": "efde23cdd54dc7eca309a9804a9f6e18c5914a0b5d931d916fb8ca684424f63c",
+        "digest_before": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+        "id": "qaset_0995052ab5ffdb23",
+        "kind": "qa_set",
+        "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+      },
+      "changed_count": 1,
+      "changed_ids": [
+        "qa_ff5252d8f15d30bf"
+      ],
+      "op_digest": "8bcbc25776f00d0baad5d235ec0235bf1a73d8cad1a84bd2e74a6f9cffb9c784",
+      "rebuild_op": "qa-reproject",
+      "untouched": 0
+    }
+  ],
+  "reanalysis": {
+    "affected": 0,
+    "by_kind": {},
+    "complete": true,
+    "report_digest": "38f20156a9d0c762f35d98d30db544e0bc6024bda5e8ec38f6e1aaefdc508335",
+    "report_id": "imp_38f20156a9d0c762"
+  },
+  "reason": "V6-40 golden capture",
+  "report_digest": "826d4b3c17581f88c3a1da6324c789172fe1093b74cbd549347e599e8c0cda96",
+  "report_id": "imp_826d4b3c17581f88",
+  "result_digest": "c6218074b863397ca27aa154cb36c07f24c0f201bd79f5df1dbcafff9ebb5b47",
+  "schema": "nf-impact-rebuild-result/1",
+  "untouched_count": 5
+}

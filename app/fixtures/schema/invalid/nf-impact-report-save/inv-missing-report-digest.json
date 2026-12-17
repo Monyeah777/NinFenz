@@ -1,0 +1,464 @@
+{
+  "already": false,
+  "at": "2026-12-18T00:13:00+08:00",
+  "by": "tester",
+  "confirm": true,
+  "path": "impact-reports/imp_826d4b3c17581f88.json",
+  "reason": "V6-40 golden capture",
+  "report": {
+    "affected": [
+      {
+        "artifact": {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        "form": null,
+        "id": "src_cost",
+        "key": "projection_graph:proj_4b92ffbab46fb593:source:src_cost",
+        "kind": "source",
+        "locator": "point_unit",
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "sources[src_cost]",
+        "reason": "source_digest_changed",
+        "rebuild_op": "projection-reproject",
+        "source_id": "src_cost",
+        "unit_id": null
+      },
+      {
+        "artifact": {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        "form": "longform",
+        "id": "pl_long_body",
+        "key": "projection_graph:proj_4b92ffbab46fb593:placement:pl_long_body",
+        "kind": "segment",
+        "locator": null,
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "body.paragraph[1]",
+        "reason": "source_digest_changed",
+        "rebuild_op": "projection-reproject",
+        "source_id": "src_cost",
+        "unit_id": "body"
+      },
+      {
+        "artifact": {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        "form": "cards",
+        "id": "pl_card_line",
+        "key": "projection_graph:proj_4b92ffbab46fb593:placement:pl_card_line",
+        "kind": "card",
+        "locator": null,
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "cards[1].line",
+        "reason": "source_digest_changed",
+        "rebuild_op": "projection-reproject",
+        "source_id": "src_cost",
+        "unit_id": "cards"
+      },
+      {
+        "artifact": {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        "form": "qa",
+        "id": "pl_qa_ans",
+        "key": "projection_graph:proj_4b92ffbab46fb593:placement:pl_qa_ans",
+        "kind": "qa",
+        "locator": null,
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "qa[0].answer",
+        "reason": "source_digest_changed",
+        "rebuild_op": "projection-reproject",
+        "source_id": "src_cost",
+        "unit_id": "answers"
+      },
+      {
+        "artifact": {
+          "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+          "id": "deck_76fc3de0f543e77e",
+          "kind": "card_deck",
+          "path": "card-decks/deck_76fc3de0f543e77e.json"
+        },
+        "form": "cards",
+        "id": "card_cover",
+        "key": "card_deck:deck_76fc3de0f543e77e:card:card_cover",
+        "kind": "card",
+        "locator": "projection_graph:proj_4b92ffbab46fb593",
+        "new_digest": null,
+        "new_digest_state": "unknown",
+        "old_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+        "path": "cards[0]",
+        "reason": "upstream_source_changed",
+        "rebuild_op": "card-reproject",
+        "source_id": "proj_4b92ffbab46fb593",
+        "unit_id": "cards"
+      },
+      {
+        "artifact": {
+          "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+          "id": "deck_76fc3de0f543e77e",
+          "kind": "card_deck",
+          "path": "card-decks/deck_76fc3de0f543e77e.json"
+        },
+        "form": "cards",
+        "id": "card_pt_dc77eba034f5a793",
+        "key": "card_deck:deck_76fc3de0f543e77e:card:card_pt_dc77eba034f5a793",
+        "kind": "card",
+        "locator": "point_unit:pt_dc77eba034f5a793",
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "cards[1]",
+        "reason": "upstream_source_changed",
+        "rebuild_op": "card-reproject",
+        "source_id": "src_cost",
+        "unit_id": "cards"
+      },
+      {
+        "artifact": {
+          "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+          "id": "deck_76fc3de0f543e77e",
+          "kind": "card_deck",
+          "path": "card-decks/deck_76fc3de0f543e77e.json"
+        },
+        "form": "cards",
+        "id": "card_sources",
+        "key": "card_deck:deck_76fc3de0f543e77e:card:card_sources",
+        "kind": "card",
+        "locator": "point_unit:pt_dc77eba034f5a793",
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "cards[2]",
+        "reason": "upstream_source_changed",
+        "rebuild_op": "card-reproject",
+        "source_id": "src_cost",
+        "unit_id": "cards"
+      },
+      {
+        "artifact": {
+          "digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+          "id": "qaset_0995052ab5ffdb23",
+          "kind": "qa_set",
+          "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+        },
+        "form": "qa",
+        "id": "qa_ff5252d8f15d30bf",
+        "key": "qa_set:qaset_0995052ab5ffdb23:item:qa_ff5252d8f15d30bf",
+        "kind": "qa",
+        "locator": "point_unit:pt_dc77eba034f5a793",
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "new_digest_state": "proposed",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "path": "qa[0]",
+        "reason": "upstream_source_changed",
+        "rebuild_op": "qa-reproject",
+        "source_id": "src_cost",
+        "unit_id": "answers"
+      },
+      {
+        "artifact": {
+          "digest": null,
+          "id": "preview:projection_graph:proj_4b92ffbab46fb593",
+          "kind": "preview",
+          "path": "preview:projection_graph/proj_4b92ffbab46fb593"
+        },
+        "form": "longform",
+        "id": "proj_4b92ffbab46fb593",
+        "key": "preview:projection_graph:proj_4b92ffbab46fb593",
+        "kind": "preview",
+        "locator": null,
+        "new_digest": null,
+        "new_digest_state": "unknown",
+        "old_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+        "path": "preview:projection_graph/proj_4b92ffbab46fb593",
+        "reason": "preview_depends_on_artifact",
+        "rebuild_op": "preview-build",
+        "source_id": "proj_4b92ffbab46fb593",
+        "unit_id": null
+      },
+      {
+        "artifact": {
+          "digest": null,
+          "id": "preview:card_deck:deck_76fc3de0f543e77e",
+          "kind": "preview",
+          "path": "preview:card_deck/deck_76fc3de0f543e77e"
+        },
+        "form": "cards",
+        "id": "deck_76fc3de0f543e77e",
+        "key": "preview:card_deck:deck_76fc3de0f543e77e",
+        "kind": "preview",
+        "locator": null,
+        "new_digest": null,
+        "new_digest_state": "unknown",
+        "old_digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+        "path": "preview:card_deck/deck_76fc3de0f543e77e",
+        "reason": "preview_depends_on_artifact",
+        "rebuild_op": "preview-build",
+        "source_id": "deck_76fc3de0f543e77e",
+        "unit_id": null
+      },
+      {
+        "artifact": {
+          "digest": null,
+          "id": "preview:qa_set:qaset_0995052ab5ffdb23",
+          "kind": "preview",
+          "path": "preview:qa_set/qaset_0995052ab5ffdb23"
+        },
+        "form": "qa",
+        "id": "qaset_0995052ab5ffdb23",
+        "key": "preview:qa_set:qaset_0995052ab5ffdb23",
+        "kind": "preview",
+        "locator": null,
+        "new_digest": null,
+        "new_digest_state": "unknown",
+        "old_digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+        "path": "preview:qa_set/qaset_0995052ab5ffdb23",
+        "reason": "preview_depends_on_artifact",
+        "rebuild_op": "preview-build",
+        "source_id": "qaset_0995052ab5ffdb23",
+        "unit_id": null
+      }
+    ],
+    "blockers": [],
+    "change": {
+      "kind": "point",
+      "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+      "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source": null,
+      "target": "pt_dc77eba034f5a793"
+    },
+    "changes": [
+      {
+        "kind": "point",
+        "new_digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+        "old_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+        "source": null,
+        "target": "pt_dc77eba034f5a793"
+      }
+    ],
+    "complete": true,
+    "created_at": "2026-12-18T00:12:00+08:00",
+    "evidence": {
+      "artifacts": [
+        {
+          "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+          "id": "deck_76fc3de0f543e77e",
+          "kind": "card_deck",
+          "path": "card-decks/deck_76fc3de0f543e77e.json"
+        },
+        {
+          "digest": "5007b6dcb305297b241683ca38262dc2b6df17fb15100cb9250744930713e68c",
+          "id": "num_181338aa00355635",
+          "kind": "computed_number",
+          "path": "computed-numbers/num_181338aa00355635.json"
+        },
+        {
+          "digest": "963d62bf046e9da07f2e35a393fba068d5becf450edf8f2f55d05c45248aeb05",
+          "id": "num_60dcbcf8aae28bf0",
+          "kind": "computed_number",
+          "path": "computed-numbers/num_60dcbcf8aae28bf0.json"
+        },
+        {
+          "digest": "c8a2a0ec7387891d21babf8f3c28ffdf160e0fb79c1753d33d502ae49c4f38be",
+          "id": "ds_c624f7fe96eb015c",
+          "kind": "dataset",
+          "path": "datasets/ds_c624f7fe96eb015c.json"
+        },
+        {
+          "digest": "c8a2a0ec7387891d21babf8f3c28ffdf160e0fb79c1753d33d502ae49c4f38be",
+          "id": "sales",
+          "kind": "dataset_slot",
+          "path": "dataset-slots/sales.json"
+        },
+        {
+          "digest": "984f9b743c546941793942a1ac872525da554a3da20d54963ad188fae296f000",
+          "id": "pt_dc77eba034f5a793",
+          "kind": "point_unit",
+          "path": "point-units/pt_dc77eba034f5a793/v2.json"
+        },
+        {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        {
+          "digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+          "id": "qaset_0995052ab5ffdb23",
+          "kind": "qa_set",
+          "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+        }
+      ],
+      "snapshot_digest": "ae88a9d12d73ec087ba210e03230652d1b520beacdff83ff3a48f2eb8b1e5ca4"
+    },
+    "id": "imp_826d4b3c17581f88",
+    "mode": "proposed",
+    "rebuild_plan": [
+      {
+        "affected_ids": [
+          "projection_graph:proj_4b92ffbab46fb593:source:src_cost",
+          "projection_graph:proj_4b92ffbab46fb593:placement:pl_long_body",
+          "projection_graph:proj_4b92ffbab46fb593:placement:pl_card_line",
+          "projection_graph:proj_4b92ffbab46fb593:placement:pl_qa_ans"
+        ],
+        "artifact": {
+          "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+          "id": "proj_4b92ffbab46fb593",
+          "kind": "projection_graph",
+          "path": "projections/proj_4b92ffbab46fb593.json"
+        },
+        "auto": true,
+        "expected_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+        "order": 1,
+        "rebuild_op": "projection-reproject"
+      },
+      {
+        "affected_ids": [
+          "card_deck:deck_76fc3de0f543e77e:card:card_cover",
+          "card_deck:deck_76fc3de0f543e77e:card:card_pt_dc77eba034f5a793",
+          "card_deck:deck_76fc3de0f543e77e:card:card_sources"
+        ],
+        "artifact": {
+          "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+          "id": "deck_76fc3de0f543e77e",
+          "kind": "card_deck",
+          "path": "card-decks/deck_76fc3de0f543e77e.json"
+        },
+        "auto": true,
+        "expected_digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+        "order": 2,
+        "rebuild_op": "card-reproject"
+      },
+      {
+        "affected_ids": [
+          "qa_set:qaset_0995052ab5ffdb23:item:qa_ff5252d8f15d30bf"
+        ],
+        "artifact": {
+          "digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+          "id": "qaset_0995052ab5ffdb23",
+          "kind": "qa_set",
+          "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+        },
+        "auto": true,
+        "expected_digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+        "order": 3,
+        "rebuild_op": "qa-reproject"
+      },
+      {
+        "affected_ids": [
+          "preview:card_deck:deck_76fc3de0f543e77e"
+        ],
+        "artifact": {
+          "digest": null,
+          "id": "preview:card_deck:deck_76fc3de0f543e77e",
+          "kind": "preview",
+          "path": "preview:card_deck/deck_76fc3de0f543e77e"
+        },
+        "auto": false,
+        "expected_digest": null,
+        "order": 4,
+        "rebuild_op": "preview-build"
+      },
+      {
+        "affected_ids": [
+          "preview:projection_graph:proj_4b92ffbab46fb593"
+        ],
+        "artifact": {
+          "digest": null,
+          "id": "preview:projection_graph:proj_4b92ffbab46fb593",
+          "kind": "preview",
+          "path": "preview:projection_graph/proj_4b92ffbab46fb593"
+        },
+        "auto": false,
+        "expected_digest": null,
+        "order": 5,
+        "rebuild_op": "preview-build"
+      },
+      {
+        "affected_ids": [
+          "preview:qa_set:qaset_0995052ab5ffdb23"
+        ],
+        "artifact": {
+          "digest": null,
+          "id": "preview:qa_set:qaset_0995052ab5ffdb23",
+          "kind": "preview",
+          "path": "preview:qa_set/qaset_0995052ab5ffdb23"
+        },
+        "auto": false,
+        "expected_digest": null,
+        "order": 6,
+        "rebuild_op": "preview-build"
+      }
+    ],
+    "report_digest": "826d4b3c17581f88c3a1da6324c789172fe1093b74cbd549347e599e8c0cda96",
+    "scanned": {
+      "artifacts": 8,
+      "computed": 2,
+      "consistency_reports": 0,
+      "dataset_bindings": 0,
+      "dataset_slots": 1,
+      "datasets": 1,
+      "decks": 1,
+      "graphs": 1,
+      "locks": 0,
+      "orders": 0,
+      "points": 1,
+      "previews": 0,
+      "qa_sets": 1,
+      "runs": 0
+    },
+    "schema": "nf-change-impact/1",
+    "summary": {
+      "affected": 11,
+      "by_form": {
+        "cards": 5,
+        "longform": 2,
+        "none": 1,
+        "qa": 3
+      },
+      "by_kind": {
+        "card": 4,
+        "preview": 3,
+        "qa": 2,
+        "segment": 1,
+        "source": 1
+      },
+      "evaluated": 12,
+      "evaluated_leaf_affected": 7
+    },
+    "unaffected": {
+      "count": 5
+    },
+    "warnings": [
+      {
+        "code": "NF-CI-043",
+        "fix": "确认是否已改过；after apply 重析应 0 affected，否则重新 analyze",
+        "message": "point pt_dc77eba034f5a793 当前 digest 已是 new_digest（可能已应用）；下游仍按记录 digest 比较",
+        "path": "$.change.old_digest"
+      }
+    ]
+  },
+  "report_id": "imp_826d4b3c17581f88",
+  "saved": true,
+  "schema": "nf-impact-report-save/1"
+}

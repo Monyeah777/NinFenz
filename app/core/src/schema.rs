@@ -221,6 +221,11 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-rebuild-verify",
     "nf-rebuild-save",
     "nf-rebuild-report-list",
+    "nf-change-impact",
+    "nf-impact-rebuild-result",
+    "nf-impact-report-save",
+    "nf-impact-report-verify",
+    "nf-impact-report-list",
 ];
 
 macro_rules! embed_schemas {
@@ -449,6 +454,11 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
     "nf-rebuild-verify" => "../../schema/nf-rebuild-verify.schema.json",
     "nf-rebuild-save" => "../../schema/nf-rebuild-save.schema.json",
     "nf-rebuild-report-list" => "../../schema/nf-rebuild-report-list.schema.json",
+    "nf-change-impact" => "../../schema/nf-change-impact.schema.json",
+    "nf-impact-rebuild-result" => "../../schema/nf-impact-rebuild-result.schema.json",
+    "nf-impact-report-save" => "../../schema/nf-impact-report-save.schema.json",
+    "nf-impact-report-verify" => "../../schema/nf-impact-report-verify.schema.json",
+    "nf-impact-report-list" => "../../schema/nf-impact-report-list.schema.json",
         )
     })
 }
@@ -1303,6 +1313,26 @@ macro_rules! lazy_schema {
         "nf-rebuild-report-list" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-rebuild-report-list.schema.json")).expect(concat!("schema ", "nf-rebuild-report-list", " 非法 JSON"))))
+        },
+        "nf-change-impact" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-change-impact.schema.json")).expect(concat!("schema ", "nf-change-impact", " 非法 JSON"))))
+        },
+        "nf-impact-rebuild-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-impact-rebuild-result.schema.json")).expect(concat!("schema ", "nf-impact-rebuild-result", " 非法 JSON"))))
+        },
+        "nf-impact-report-save" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-impact-report-save.schema.json")).expect(concat!("schema ", "nf-impact-report-save", " 非法 JSON"))))
+        },
+        "nf-impact-report-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-impact-report-verify.schema.json")).expect(concat!("schema ", "nf-impact-report-verify", " 非法 JSON"))))
+        },
+        "nf-impact-report-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-impact-report-list.schema.json")).expect(concat!("schema ", "nf-impact-report-list", " 非法 JSON"))))
         },
             _ => None,
         }
