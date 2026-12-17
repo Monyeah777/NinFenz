@@ -913,6 +913,9 @@ pub fn point_show_op(req: &Value) -> OpOutcome {
     })))
 }
 
+/// V6-32 qa-source-map 只读轻量视图：按版本读 point 原件（title/statement/point_digest/source），不计算 versions/usage、不改任何状态。
+pub fn point_version_raw(root: &Path, id: &str, version: i64) -> Result<Option<Value>, CoreError> { find_version(root, id, version) }
+
 /// V6-31 卡片投影只读轻量视图：只返回当前版本 title/statement/version/point_digest/source（不含 versions/usage，不改任何状态）。
 pub fn point_head_raw(root: &Path, id: &str) -> Result<Value, CoreError> {
     let Some((head_ver, head)) = find_head(root, id)? else { return Err(err("NF-PT-004", format!("point 不存在：{id}"))); };

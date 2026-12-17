@@ -348,10 +348,40 @@ fn source_ref_check(root: &Path, graph_sources: Option<&Vec<Value>>, r: &Value, 
         out.issues.push(("NF-QA-003".into(), format!("source_ref.path 与来源实际路径不符：声明 {path}，应为 {expect_path}（不能跳回原块）")));
         return out;
     }
+    // 轻量读取：head + 所钉版本的原件（不计算 point-summary/usage），来源有效性按 source JSON 在 cache 内复用。
+    // cache 值形如 {"point_digest","statement","title","state"(valid|invalid),"current_digest","current_version","is_current"}。
     let key = format!("{ref_id}@v{version}");
     if !cache.contains_key(&key) {
-        let res = crate::point_unit::point_show_op(&json!({"root": root.to_string_lossy().to_string(), "id": ref_id, "version": version}))
-            .map(|(_, v)| v).map_err(|e| e.message);
+        let res: Result<Value, String> = (|| {
+            let head = crate::point_unit::point_head_raw(root, ref_id).map_err(|e| e.message)?;
+            let head_ver = head["version"].as_i64().unwrap_or(0);
+            let is_current = head_ver == version;
+            let unit: Value = if is_current { head.clone() } else {
+                match crate::point_unit::point_version_raw(root, ref_id, version).map_err(|e| e.message)? {
+                    Some(u) => u,
+                    None => return Err(format!("point {ref_id} 不存在版本 v{version}")),
+                }
+            };
+            let src = unit.get("source").cloned().unwrap_or(Value::Null);
+            let skey = format!("§src§{}", src.to_string());
+            let ok_msg: Result<(), String> = match cache.get(&skey) {
+                Some(Ok(_)) => Ok(()),
+                Some(Err(m)) => Err(m.clone()),
+                None => {
+                    let (ok, issues) = crate::point_unit::point_source_check(root, &src);
+                    if ok { cache.insert(skey, Ok(Value::Null)); Ok(()) } else {
+                        let m = issues.first().and_then(|i| i["message"].as_str()).unwrap_or("来源/证据校验未通过").to_string();
+                        cache.insert(skey, Err(m.clone())); Err(m)
+                    }
+                }
+            };
+            let (valid, invalid_msg) = match ok_msg { Ok(()) => (true, String::new()), Err(m) => (false, m) };
+            Ok(json!({
+                "point_digest": unit["point_digest"], "statement": unit["statement"], "title": unit["title"],
+                "valid": valid, "invalid_msg": invalid_msg,
+                "current_digest": head["point_digest"], "current_version": head_ver, "is_current": is_current
+            }))
+        })();
         cache.insert(key.clone(), res);
     }
     let show = match cache.get(&key) {
@@ -359,18 +389,17 @@ fn source_ref_check(root: &Path, graph_sources: Option<&Vec<Value>>, r: &Value, 
         Some(Err(m)) => { out.issues.push(("NF-QA-003".into(), format!("point 源不可解析（{ref_id} v{version}）：{m}"))); return out; }
         None => { out.issues.push(("NF-QA-003".into(), format!("point 源不可解析（{ref_id} v{version}）"))); return out; }
     };
-    let p = &show["point"];
-    let pd = p["point_digest"].as_str().unwrap_or("");
+    let pd = show["point_digest"].as_str().unwrap_or("");
     if pd != digest {
         out.issues.push(("NF-QA-003".into(), format!("source_ref.digest 与 point {ref_id} v{version} 的 point_digest 不符（声明 {digest}，实际 {pd}）")));
         return out;
     }
-    if show["state"].as_str() != Some("valid") {
-        let m = show["issues"].as_array().and_then(|a| a.first()).and_then(|i| i["message"].as_str()).unwrap_or("来源/证据校验未通过");
+    if show["valid"].as_bool() != Some(true) {
+        let m = show["invalid_msg"].as_str().unwrap_or("来源/证据校验未通过");
         out.issues.push(("NF-QA-003".into(), format!("point 源 {ref_id} v{version} 的来源/证据无效：{m}")));
         return out;
     }
-    let st = p["statement"].as_str().unwrap_or("");
+    let st = show["statement"].as_str().unwrap_or("");
     if st != quote {
         out.issues.push(("NF-QA-003".into(), format!("source_ref.quote 与 point {ref_id} v{version} 的 statement 不一致（来源块文本不可信）")));
         return out;
@@ -379,8 +408,8 @@ fn source_ref_check(root: &Path, graph_sources: Option<&Vec<Value>>, r: &Value, 
         out.issues.push(("NF-QA-003".into(), format!("source_ref.locator={locator} 非法：当前来源块字段只有 statement")));
         return out;
     }
-    out.title = Some(p["title"].as_str().unwrap_or("").to_string());
-    out.current_digest = show["current_point_digest"].as_str().map(str::to_string);
+    out.title = Some(show["title"].as_str().unwrap_or("").to_string());
+    out.current_digest = show["current_digest"].as_str().map(str::to_string);
     out.current_version = show["current_version"].as_i64();
     out.state = if show["is_current"].as_bool().unwrap_or(false) { "valid".into() } else { "outdated".into() };
     out
@@ -405,7 +434,7 @@ fn item_id_of(set_id: &str, source_id: &str, template_index: usize) -> Result<St
 #[allow(clippy::too_many_arguments)]
 fn build_set(
     root: &Path, graph_id: &str, rule: &Value, prev: Option<&Value>, set_id: Option<&str>,
-    created_at: &str, updated_at: &str, by: &str,
+    created_at: &str, updated_at: &str, by: &str, self_check: bool,
 ) -> Result<Value, CoreError> {
     let graph = graph_load(root, graph_id)?;
     let gtitle = { let t = graph["title"].as_str().unwrap_or(""); if t.trim().is_empty() { "未命名问答集".to_string() } else { t.to_string() } };
@@ -480,6 +509,7 @@ fn build_set(
     let created = prev_created.unwrap_or_else(|| created_at.to_string());
 
     let mut items: Vec<Value> = Vec::new();
+    let mut seen_item_ids: BTreeSet<String> = BTreeSet::new();
     let mut ordinal: usize = 0;
     for (sid, pt, r) in &points {
         for (ti, tpl) in templates.iter().enumerate() {
@@ -488,7 +518,7 @@ fn build_set(
             if question.trim().is_empty() { return Err(err_at("NF-QA-002", "$.items", format!("问题模板渲染为空（source {sid} / template_index {ti}）"))); }
             if question.chars().count() > MAX_QUESTION { return Err(err_at("NF-QA-002", "$.items", format!("渲染后的问题超过 {MAX_QUESTION} 字符（source {sid}）：改短 rule.question.template"))); }
             let iid = item_id_of(&id, sid, ti)?;
-            if items.iter().any(|x| x["id"].as_str() == Some(iid.as_str())) { return Err(err_at("NF-QA-008", "$.items", format!("重复 item id：{iid}"))); }
+            if !seen_item_ids.insert(iid.clone()) { return Err(err_at("NF-QA-008", "$.items", format!("重复 item id：{iid}"))); }
             let derived = json!({
                 "rule_id": rule_id, "rule_version": rule_version, "rule_digest": rule_digest,
                 "source_id": sid, "source_kind": "point_unit", "template_index": ti, "path": r["path"]
@@ -564,16 +594,23 @@ fn build_set(
     });
     let d = set_digest_of(&set)?;
     set["set_digest"] = json!(d);
-    let si = validate(SET_SCHEMA, &set);
-    if !si.is_empty() { return Err(err("NF-QA-016", format!("set 自检失败（nf-qa-set schema）：{}（{}）", si[0].message, si[0].path))); }
+    if self_check {
+        let si = validate(SET_SCHEMA, &set);
+        if !si.is_empty() { return Err(err("NF-QA-016", format!("set 自检失败（nf-qa-set schema）：{}（{}）", si[0].message, si[0].path))); }
+    }
     Ok(set)
 }
 
 // ============================================================ semantic validation
 
-fn set_issues(root: Option<&Path>, set: &Value) -> Vec<Value> {
+fn set_issues(root: Option<&Path>, set: &Value, check_schema: bool) -> Vec<Value> {
+    let mut cache: BTreeMap<String, Result<Value, String>> = BTreeMap::new();
+    set_issues_cached(root, set, check_schema, &mut cache)
+}
+
+fn set_issues_cached(root: Option<&Path>, set: &Value, check_schema: bool, ref_cache: &mut BTreeMap<String, Result<Value, String>>) -> Vec<Value> {
     let mut issues: Vec<Value> = Vec::new();
-    for si in validate(SET_SCHEMA, set) { issues.push(issue("NF-QA-002", &si.path, &si.message)); }
+    if check_schema { for si in validate(SET_SCHEMA, set) { issues.push(issue("NF-QA-002", &si.path, &si.message)); } }
     let rule_id = set["rule_id"].as_str().unwrap_or("");
     let rule_digest = set["rule_digest"].as_str().unwrap_or("");
     let rule = match root {
@@ -601,9 +638,9 @@ fn set_issues(root: Option<&Path>, set: &Value) -> Vec<Value> {
         }
     }
 
-    let items = set["items"].as_array().cloned().unwrap_or_default();
+    let empty_items: Vec<Value> = Vec::new();
+    let items: &Vec<Value> = set["items"].as_array().unwrap_or(&empty_items);
     let mut ids: BTreeSet<String> = BTreeSet::new();
-    let mut ref_cache: BTreeMap<String, Result<Value, String>> = BTreeMap::new();
     let mut per_source_count: BTreeMap<String, usize> = BTreeMap::new();
     let mut refs_by_source: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut unique_sources: Vec<Value> = Vec::new();
@@ -628,7 +665,7 @@ fn set_issues(root: Option<&Path>, set: &Value) -> Vec<Value> {
             let sid = r["source_id"].as_str().unwrap_or("").to_string();
             if !sid.is_empty() { item_source_ids.insert(sid.clone()); }
             if let Some(root) = root {
-                let ck = source_ref_check(root, graph_sources.as_ref(), r, &mut ref_cache);
+                let ck = source_ref_check(root, graph_sources.as_ref(), r, ref_cache);
                 for (code, msg) in &ck.issues {
                     issues.push(issue(code, &format!("$.items[{i}].source_refs[{j}]"), msg));
                 }
@@ -795,7 +832,7 @@ fn evaluate_set(root: &Path, set: &Value) -> SetEval {
     };
     let rule_changed = rule["rule_digest"].as_str() != set["rule_digest"].as_str();
     let gid = set["source_graph"]["id"].as_str().unwrap_or("");
-    match build_set(root, gid, &rule, Some(set), set["id"].as_str(), set["created_at"].as_str().unwrap_or(""), set["updated_at"].as_str().unwrap_or(""), set["by"].as_str().unwrap_or("local")) {
+    match build_set(root, gid, &rule, Some(set), set["id"].as_str(), set["created_at"].as_str().unwrap_or(""), set["updated_at"].as_str().unwrap_or(""), set["by"].as_str().unwrap_or("local"), false) {
         Ok(expected) => {
             let diff = qa_diff_compute(set, &expected).ok();
             let changes = diff.as_ref().map(|d| d["summary"]["changed"].as_i64().unwrap_or(0) + d["summary"]["added"].as_i64().unwrap_or(0) + d["summary"]["removed"].as_i64().unwrap_or(0)).unwrap_or(i64::MAX);
@@ -973,7 +1010,7 @@ pub fn qa_rule_validate_op(req: &Value) -> OpOutcome {
 pub fn qa_validate_op(req: &Value) -> OpOutcome {
     let root = opt_root(req);
     let set = req.get("set").cloned().ok_or_else(|| err_at("NF-QA-001", "$.set", "缺 set（nf-qa-set/1 对象）"))?;
-    let issues = set_issues(root.as_deref(), &set);
+    let issues = set_issues(root.as_deref(), &set, true);
     let valid = issues.is_empty();
     let items = set["items"].as_array().cloned().unwrap_or_default();
     Ok((0, json!({"schema": "nf-qa-set-validate/1", "valid": valid, "issues": issues, "error_count": issues.len(),
@@ -1029,7 +1066,7 @@ pub fn qa_show_op(req: &Value) -> OpOutcome {
     let id = req_str(req, "id")?;
     let want = opt_str(req, "digest")?.filter(|s| !s.is_empty());
     let (set, historical) = load_set(&root, id, want)?;
-    let issues = set_issues(Some(root.as_path()), &set);
+    let issues = set_issues(Some(root.as_path()), &set, false);
     if !issues.is_empty() {
         return Ok((0, show_output(&root, id, set, historical, issues, None)));
     }
@@ -1050,7 +1087,7 @@ pub fn qa_list_op(req: &Value) -> OpOutcome {
         let id = name.trim_end_matches(".json").to_string();
         match load_set(&root, &id, None) {
             Ok((set, _)) => {
-                let issues = set_issues(Some(root.as_path()), &set);
+                let issues = set_issues(Some(root.as_path()), &set, false);
                 if !issues.is_empty() { invalid.push(json!({"id": id, "code": issues[0]["code"], "message": issues[0]["message"], "issues": issues})); continue; }
                 let ev = evaluate_set(&root, &set);
                 let summary = ev.diff.as_ref().map(|d| d["summary"].clone()).unwrap_or_else(|| json!({"changed":0,"added":0,"removed":0,"unchanged":0}));
@@ -1082,14 +1119,16 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
     let id = req_str(req, "id")?;
     let want = opt_str(req, "digest")?.filter(|s| !s.is_empty());
     let (set, _historical) = load_set(&root, id, want)?;
-    let issues = set_issues(Some(root.as_path()), &set);
+    let mut ref_cache: BTreeMap<String, Result<Value, String>> = BTreeMap::new();
+    let issues = set_issues_cached(Some(root.as_path()), &set, false, &mut ref_cache);
     let ev = if issues.is_empty() { Some(evaluate_set(&root, &set)) } else { None };
     let state = match &ev { Some(e) => e.state.clone(), None => "invalid".to_string() };
     let changed_ids: BTreeSet<String> = ev.as_ref().and_then(|e| e.diff.as_ref()).map(|d| d["changed"].as_array().map(|a| a.iter().filter_map(|x| x["qa_id"].as_str().map(str::to_string)).collect()).unwrap_or_default()).unwrap_or_default();
-    let items_all = set["items"].as_array().cloned().unwrap_or_default();
+    let empty_items: Vec<Value> = Vec::new();
+    let items_all: &Vec<Value> = set["items"].as_array().unwrap_or(&empty_items);
     let set_id = set["id"].as_str().unwrap_or("").to_string();
     let mut istates: Vec<String> = Vec::new();
-    for it in &items_all {
+    for it in items_all.iter() {
         let qid = it["id"].as_str().unwrap_or("");
         let ist = if !issues.is_empty() { "invalid".to_string() } else if state == "outdated" && changed_ids.contains(qid) { "outdated".to_string() } else if it["status"].as_str() == Some("deleted") { "deleted".to_string() } else { "fresh".to_string() };
         istates.push(ist);
@@ -1101,13 +1140,13 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
         json!({"qa_id": qid, "ordinal": it["ordinal"], "question": it["question"], "status": status, "effective_status": eff,
                "path": format!("{SET_DIR}/{set_id}.json#items[{idx}]"), "item_path": format!("items[{idx}]")})
     };
-    let mut by_sid: BTreeMap<String, Vec<(usize, Value, Value)>> = BTreeMap::new();
+    let mut by_sid: BTreeMap<String, Vec<(usize, usize)>> = BTreeMap::new();
     for (i, it) in items_all.iter().enumerate() {
         if let Some(refs) = it["source_refs"].as_array() {
-            for r in refs {
+            for (ri, r) in refs.iter().enumerate() {
                 let sid = r["source_id"].as_str().unwrap_or("").to_string();
                 if sid.is_empty() { continue; }
-                by_sid.entry(sid).or_default().push((i, it.clone(), r.clone()));
+                by_sid.entry(sid).or_default().push((i, ri));
             }
         }
     }
@@ -1117,7 +1156,6 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
     if graph_value.is_none() {
         map_issues.push(issue("NF-QA-003", "$.source_graph", "来源图不可用：qa-source-map 不能解析来源；引用归入 missing"));
     }
-    let mut ref_cache: BTreeMap<String, Result<Value, String>> = BTreeMap::new();
     let mut by_source: Vec<Value> = Vec::new();
     let mut missing: Vec<Value> = Vec::new();
     let mut emitted: BTreeSet<String> = BTreeSet::new();
@@ -1129,8 +1167,8 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
         let gref = gs["ref"].as_str().unwrap_or("").to_string();
         let gver = gs["version"].as_i64().unwrap_or(1);
         let gdig = gs["source_digest"].as_str().unwrap_or("").to_string();
-        let entries: Vec<(usize, Value, Value)> = by_sid.get(&sid).cloned().unwrap_or_default();
-        let map_items: Vec<Value> = entries.iter().map(|(i, it, _)| map_item(*i, it)).collect();
+        let entries: Vec<(usize, usize)> = by_sid.get(&sid).cloned().unwrap_or_default();
+        let map_items: Vec<Value> = entries.iter().map(|(i, _ri)| map_item(*i, &items_all[*i])).collect();
         link_count += map_items.len();
         let mut recorded_digest = gdig.clone();
         let mut recorded_version = gver;
@@ -1143,24 +1181,24 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
         let mut cur_version: Option<i64> = None;
         if kind != "point_unit" {
             rstate = "excluded_kind".to_string();
-        } else {
-            if let Ok(head) = crate::point_unit::point_head_raw(&root, &gref) {
-                cur_digest = head["point_digest"].as_str().map(str::to_string);
-                cur_version = head["version"].as_i64();
-                if title.is_empty() { title = head["title"].as_str().unwrap_or("").to_string(); }
-            }
-            if let Some((_, _, first_ref)) = entries.first() {
-                recorded_digest = first_ref["digest"].as_str().unwrap_or(&gdig).to_string();
-                recorded_version = first_ref["version"].as_i64().unwrap_or(gver);
-                path = first_ref["path"].as_str().unwrap_or(&path).to_string();
-                locator = first_ref["locator"].as_str().unwrap_or("statement").to_string();
-                if let Some(t) = first_ref["title"].as_str() { if !t.is_empty() { title = t.to_string(); } }
-                let ck = source_ref_check(&root, Some(&graph_sources), first_ref, &mut ref_cache);
-                for (code, msg) in &ck.issues { row_issues.push(issue(code, &format!("$.by_source[{sid}].items[0]"), msg)); }
-                rstate = ck.state.clone();
-                if let Some(t) = ck.title.clone() { if title.is_empty() { title = t; } }
-                if cur_digest.is_none() { cur_digest = ck.current_digest.clone(); cur_version = ck.current_version; }
-            }
+        } else if let Some((fi, fri)) = entries.first() {
+            // 有引用：source_ref_check 的轻量结果已含 current_digest/current_version/title，不再单独读 head。
+            let first_ref = &items_all[*fi]["source_refs"][*fri];
+            recorded_digest = first_ref["digest"].as_str().unwrap_or(&gdig).to_string();
+            recorded_version = first_ref["version"].as_i64().unwrap_or(gver);
+            path = first_ref["path"].as_str().unwrap_or(&path).to_string();
+            locator = first_ref["locator"].as_str().unwrap_or("statement").to_string();
+            if let Some(t) = first_ref["title"].as_str() { if !t.is_empty() { title = t.to_string(); } }
+            let ck = source_ref_check(&root, Some(&graph_sources), first_ref, &mut ref_cache);
+            for (code, msg) in &ck.issues { row_issues.push(issue(code, &format!("$.by_source[{sid}].items[0]"), msg)); }
+            rstate = ck.state.clone();
+            if title.is_empty() { if let Some(t) = ck.title.clone() { title = t; } }
+            cur_digest = ck.current_digest.clone();
+            cur_version = ck.current_version;
+        } else if let Ok(head) = crate::point_unit::point_head_raw(&root, &gref) {
+            cur_digest = head["point_digest"].as_str().map(str::to_string);
+            cur_version = head["version"].as_i64();
+            if title.is_empty() { title = head["title"].as_str().unwrap_or("").to_string(); }
         }
         let mut row = json!({
             "source_id": sid, "kind": kind, "ref": gref, "title": title,
@@ -1174,8 +1212,8 @@ pub fn qa_source_map_op(req: &Value) -> OpOutcome {
     }
     for (sid, entries) in &by_sid {
         if emitted.contains(sid) { continue; }
-        let map_items: Vec<Value> = entries.iter().map(|(i, it, _)| map_item(*i, it)).collect();
-        let first_ref = &entries[0].2;
+        let map_items: Vec<Value> = entries.iter().map(|(i, _ri)| map_item(*i, &items_all[*i])).collect();
+        let first_ref = &items_all[entries[0].0]["source_refs"][entries[0].1];
         link_count += map_items.len();
         missing.push(json!({
             "source_id": sid, "kind": first_ref["kind"], "ref": first_ref["ref"], "recorded_digest": first_ref["digest"],
@@ -1241,7 +1279,7 @@ pub fn qa_generate_op(req: &Value) -> OpOutcome {
     if !ri.is_empty() { return Err(err_at("NF-QA-004", ri[0]["path"].as_str().unwrap_or("$.rule"), format!("rule {rule_id} 不可用于问答候选生成：{}", ri[0]["message"].as_str().unwrap_or("")))); }
     let at = at_of(req);
     let by = by_of(req);
-    let set = build_set(&root, graph_id, &rule, None, None, &at, &at, &by)?;
+    let set = build_set(&root, graph_id, &rule, None, None, &at, &at, &by, true)?;
     let id = set["id"].as_str().unwrap_or("").to_string();
     let p = set_path(&root, &id);
     if p.is_file() {
@@ -1294,7 +1332,7 @@ pub fn qa_confirm_op(req: &Value) -> OpOutcome {
         if !si.is_empty() { return Err(err("NF-QA-016", format!("operation 报告自检失败：{}（{}）", si[0].message, si[0].path))); }
         return Ok((0, out));
     }
-    let issues = set_issues(Some(root.as_path()), &set);
+    let issues = set_issues(Some(root.as_path()), &set, false);
     if !issues.is_empty() {
         let first = &issues[0];
         return Err(err_at("NF-QA-018", first["path"].as_str().unwrap_or("$"), format!("qa set 当前校验未通过，不能 confirm：{}（共 {} 处；先 qa-validate/qa-reproject 修复）", first["message"].as_str().unwrap_or(""), issues.len())));
@@ -1329,7 +1367,7 @@ pub fn qa_confirm_op(req: &Value) -> OpOutcome {
     reseal_set(&mut new_set)?;
     let si = validate(SET_SCHEMA, &new_set);
     if !si.is_empty() { return Err(err("NF-QA-016", format!("confirm 后 set 自检失败：{}（{}）", si[0].message, si[0].path))); }
-    let di = set_issues(Some(root.as_path()), &new_set);
+    let di = set_issues(Some(root.as_path()), &new_set, false);
     if !di.is_empty() { return Err(err_at("NF-QA-011", di[0]["path"].as_str().unwrap_or("$"), format!("confirm 后校验失败（零写入）：{}", di[0]["message"].as_str().unwrap_or("")))); }
     let snap = snapshot_history(&root, &set)?;
     write_replace(&set_path(&root, id), &pretty(&new_set))?;
@@ -1412,7 +1450,7 @@ pub fn qa_edit_op(req: &Value) -> OpOutcome {
     reseal_set(&mut new_set)?;
     let si = validate(SET_SCHEMA, &new_set);
     if !si.is_empty() { return Err(err("NF-QA-016", format!("edit 后 set 自检失败：{}（{}）", si[0].message, si[0].path))); }
-    let di = set_issues(Some(root.as_path()), &new_set);
+    let di = set_issues(Some(root.as_path()), &new_set, false);
     if !di.is_empty() { return Err(err_at("NF-QA-011", di[0]["path"].as_str().unwrap_or("$"), format!("edit 后校验失败（零写入）：{}", di[0]["message"].as_str().unwrap_or("")))); }
     let snap = snapshot_history(&root, &set)?;
     write_replace(&set_path(&root, id), &pretty(&new_set))?;
@@ -1462,7 +1500,7 @@ pub fn qa_delete_op(req: &Value) -> OpOutcome {
     reseal_set(&mut new_set)?;
     let si = validate(SET_SCHEMA, &new_set);
     if !si.is_empty() { return Err(err("NF-QA-016", format!("delete 后 set 自检失败：{}（{}）", si[0].message, si[0].path))); }
-    let di = set_issues(Some(root.as_path()), &new_set);
+    let di = set_issues(Some(root.as_path()), &new_set, false);
     if !di.is_empty() { return Err(err_at("NF-QA-011", di[0]["path"].as_str().unwrap_or("$"), format!("delete 后校验失败（零写入）：{}", di[0]["message"].as_str().unwrap_or("")))); }
     let snap = snapshot_history(&root, &set)?;
     write_replace(&set_path(&root, id), &pretty(&new_set))?;
@@ -1488,7 +1526,7 @@ pub fn qa_reproject_op(req: &Value) -> OpOutcome {
     if !ri.is_empty() { return Err(err_at("NF-QA-011", "$.rule_id", format!("reproject 失败（rule {rule_id} 校验不过）：{}；旧 set 未改，零写入", ri[0]["message"].as_str().unwrap_or("")))); }
     let at = at_of(req);
     let by = by_of(req);
-    let expected = build_set(&root, set["source_graph"]["id"].as_str().unwrap_or(""), &rule, Some(&set), Some(id), set["created_at"].as_str().unwrap_or(&at), &at, &by)
+    let expected = build_set(&root, set["source_graph"]["id"].as_str().unwrap_or(""), &rule, Some(&set), Some(id), set["created_at"].as_str().unwrap_or(&at), &at, &by, true)
         .map_err(|e| err_at("NF-QA-011", e.path.as_deref().unwrap_or("$"), format!("reproject 失败：坏 source/不可重算（零写入，旧 set 未改）：{}", e.message)))?;
     let diff = qa_diff_compute(&set, &expected)?;
     let rule_changed = rule["rule_digest"].as_str() != set["rule_digest"].as_str();
@@ -1506,7 +1544,7 @@ pub fn qa_reproject_op(req: &Value) -> OpOutcome {
     }
     let si = validate(SET_SCHEMA, &expected);
     if !si.is_empty() { return Err(err("NF-QA-016", format!("reproject 后 set 自检失败：{}（{}）", si[0].message, si[0].path))); }
-    let di = set_issues(Some(root.as_path()), &expected);
+    let di = set_issues(Some(root.as_path()), &expected, false);
     if !di.is_empty() { return Err(err_at("NF-QA-011", di[0]["path"].as_str().unwrap_or("$"), format!("reproject 后校验失败（零写入）：{}", di[0]["message"].as_str().unwrap_or("")))); }
     let snap = snapshot_history(&root, &set)?;
     write_replace(&set_path(&root, id), &pretty(&expected))?;
