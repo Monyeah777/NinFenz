@@ -4067,97 +4067,6 @@
       "schema": "nf-rebuild-report-list",
       "violated": "invalid[].code pattern NF-..."
     },
-    "invalid/nf-change-impact/inv-missing-affected.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "affected 必填"
-    },
-    "invalid/nf-change-impact/inv-bad-report-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "report_digest 必须 64hex"
-    },
-    "invalid/nf-change-impact/inv-bad-affected-kind.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "affected[].kind 枚举"
-    },
-    "invalid/nf-change-impact/inv-missing-summary.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-change-impact",
-      "violated": "summary 必填"
-    },
-    "invalid/nf-impact-rebuild-result/inv-missing-ops.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "ops 必填"
-    },
-    "invalid/nf-impact-rebuild-result/inv-bad-applied.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "applied 必须 boolean"
-    },
-    "invalid/nf-impact-rebuild-result/inv-missing-reanalysis.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-rebuild-result",
-      "violated": "reanalysis 必填"
-    },
-    "invalid/nf-impact-report-save/inv-confirm-false.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-save",
-      "violated": "confirm const true"
-    },
-    "invalid/nf-impact-report-save/inv-missing-report-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-save",
-      "violated": "report_digest 必填"
-    },
-    "invalid/nf-impact-report-verify/inv-missing-ok.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-verify",
-      "violated": "ok 必填"
-    },
-    "invalid/nf-impact-report-verify/inv-bad-verify-digest.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-verify",
-      "violated": "verify_digest 必须 64hex"
-    },
-    "invalid/nf-impact-report-list/inv-missing-invalid.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-list",
-      "violated": "invalid 必填"
-    },
-    "invalid/nf-impact-report-list/inv-count-string.json": {
-      "codes": [
-        "NF-CI-009"
-      ],
-      "schema": "nf-impact-report-list",
-      "violated": "count 必须 integer"
-    },
     "invalid/nf-environment-fingerprint/inv-bad-digest.json": {
       "codes": [
         "NF-ENV-002"
@@ -4591,6 +4500,97 @@
       "codes": [
         "NF-VAR-005"
       ]
+    },
+    "invalid/nf-change-impact/inv-missing-affected.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "affected 必填"
+    },
+    "invalid/nf-change-impact/inv-bad-report-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "report_digest 必须 64hex"
+    },
+    "invalid/nf-change-impact/inv-bad-affected-kind.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "affected[].kind 枚举"
+    },
+    "invalid/nf-change-impact/inv-missing-summary.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-change-impact",
+      "violated": "summary 必填"
+    },
+    "invalid/nf-impact-rebuild-result/inv-missing-ops.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "ops 必填"
+    },
+    "invalid/nf-impact-rebuild-result/inv-bad-applied.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "applied 必须 boolean"
+    },
+    "invalid/nf-impact-rebuild-result/inv-missing-reanalysis.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-rebuild-result",
+      "violated": "reanalysis 必填"
+    },
+    "invalid/nf-impact-report-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-save",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-impact-report-save/inv-missing-report-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-save",
+      "violated": "report_digest 必填"
+    },
+    "invalid/nf-impact-report-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-verify",
+      "violated": "ok 必填"
+    },
+    "invalid/nf-impact-report-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-verify",
+      "violated": "verify_digest 必须 64hex"
+    },
+    "invalid/nf-impact-report-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-list",
+      "violated": "invalid 必填"
+    },
+    "invalid/nf-impact-report-list/inv-count-string.json": {
+      "codes": [
+        "NF-CI-009"
+      ],
+      "schema": "nf-impact-report-list",
+      "violated": "count 必须 integer"
     }
   }
 }

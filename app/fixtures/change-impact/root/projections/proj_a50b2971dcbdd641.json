@@ -6,15 +6,15 @@
     "cards",
     "qa"
   ],
-  "id": "proj_4b92ffbab46fb593",
+  "id": "proj_a50b2971dcbdd641",
   "placements": [
     {
       "form": "longform",
       "id": "pl_long_body",
       "path": "body.paragraph[1]",
-      "render_digest": "436ca6cc8aa6bf71d63da596025deb2dcd6d768f58d7fc93baf6a2cca3ea4cf6",
+      "render_digest": "e1f35e9acc48e112e17dbc37ad3caa585f4eed64e4780e8a0dad0ff8f719c16e",
       "rendered": "采用批处理后，单件处理成本下降 32%。",
-      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
       "source_id": "src_cost",
       "source_version": 1,
       "tweak": null,
@@ -25,9 +25,9 @@
       "form": "cards",
       "id": "pl_card_line",
       "path": "cards[1].line",
-      "render_digest": "24177bafc53a7970eff4b477f43299bebca0f5b9a1c538612e4d32a9c7faaf26",
+      "render_digest": "34489022ddc9b241fad1161d7cb8c53d86630aa2f696ab9ab22f735e8aec431d",
       "rendered": "核心结论：采用批处理后，单件处理成本下降 32%。",
-      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
       "source_id": "src_cost",
       "source_version": 1,
       "tweak": {
@@ -40,9 +40,9 @@
       "form": "qa",
       "id": "pl_qa_ans",
       "path": "qa[0].answer",
-      "render_digest": "436ca6cc8aa6bf71d63da596025deb2dcd6d768f58d7fc93baf6a2cca3ea4cf6",
+      "render_digest": "e1f35e9acc48e112e17dbc37ad3caa585f4eed64e4780e8a0dad0ff8f719c16e",
       "rendered": "采用批处理后，单件处理成本下降 32%。",
-      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "source_digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
       "source_id": "src_cost",
       "source_version": 1,
       "tweak": null,
@@ -115,14 +115,14 @@
       "unit_id": "cards"
     }
   ],
-  "projection_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+  "projection_digest": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
   "schema": "nf-projection-graph/1",
   "sources": [
     {
       "id": "src_cost",
       "kind": "point_unit",
-      "ref": "pt_dc77eba034f5a793",
-      "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+      "ref": "pt_b3aa13a7de22d391",
+      "source_digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
       "version": 1
     },
     {

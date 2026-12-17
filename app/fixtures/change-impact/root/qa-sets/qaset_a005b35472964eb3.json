@@ -25,12 +25,12 @@
       "json"
     ]
   },
-  "id": "qaset_0995052ab5ffdb23",
+  "id": "qaset_a005b35472964eb3",
   "items": [
     {
       "answer": "采用批处理后，单件处理成本下降 32%。",
       "derived_from": {
-        "path": "point-units/pt_dc77eba034f5a793/v1.json",
+        "path": "point-units/pt_b3aa13a7de22d391/v1.json",
         "rule_digest": "45de63aa2dbdb3a13e28137e611fd6eaacc9fae7df45bbccd937f46f77935bfe",
         "rule_id": "qa_one_per_point",
         "rule_version": "1.0.0",
@@ -40,19 +40,19 @@
       },
       "edits": [],
       "history": [],
-      "id": "qa_ff5252d8f15d30bf",
-      "item_digest": "d9a5470432b7aa8e9b131ae317e14d02242ca832fd59b61cd5b40380a52f8041",
+      "id": "qa_3bc5430550870070",
+      "item_digest": "73d3b08c7fb6ab859384ae38acae3d538e3a6e57b001e7111af81bfea1f45948",
       "ordinal": 0,
       "question": "关于「成本结论」，要点是什么？",
       "source_refs": [
         {
-          "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+          "digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
           "kind": "point_unit",
           "locator": "statement",
-          "path": "point-units/pt_dc77eba034f5a793/v1.json",
-          "point_id": "pt_dc77eba034f5a793",
+          "path": "point-units/pt_b3aa13a7de22d391/v1.json",
+          "point_id": "pt_b3aa13a7de22d391",
           "quote": "采用批处理后，单件处理成本下降 32%。",
-          "ref": "pt_dc77eba034f5a793",
+          "ref": "pt_b3aa13a7de22d391",
           "source_id": "src_cost",
           "title": "成本结论",
           "version": 1
@@ -66,12 +66,12 @@
   "rule_id": "qa_one_per_point",
   "rule_version": "1.0.0",
   "schema": "nf-qa-set/1",
-  "set_digest": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
+  "set_digest": "4b3ce2489d4059840a135676da4e41ad96bbc8285ec578b198a21a52d5d0fd77",
   "source_graph": {
-    "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
-    "id": "proj_4b92ffbab46fb593"
+    "digest": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
+    "id": "proj_a50b2971dcbdd641"
   },
-  "source_version_digest": "af8fe5c239e66c7a0b9125445bf096df15366554f80e73964746547fc5d190b1",
+  "source_version_digest": "d315ff806613856e690f383dcfe02a6163bfa93f02f88479976fd032ab5c13f1",
   "title": "成本结论三形态",
   "updated_at": "2026-12-18T00:10:00+08:00"
 }

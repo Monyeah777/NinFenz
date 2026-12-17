@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-18.1'
-REGISTRY_DIGEST = '9f5d4e892f86dc6ab592118260d628007ca1f39450d282cbcf4dd3f988e8acb9'
+REGISTRY_DIGEST = 'f68c7a10afc5e1c7b671b2fff79a5570e079395bfa9155cced42dfda741ce13e'
 CAPABILITIES = [{'name': 'address-alias-add',
   'title': 'address-alias-add',
   'summary': 'address-alias-add（`aliases`: array, `alias`: object（from/to/reason/at/by）, '

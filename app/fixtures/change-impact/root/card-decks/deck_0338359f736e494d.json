@@ -1,0 +1,145 @@
+{
+  "by": "tester",
+  "cards": [
+    {
+      "base_digest": "13d6c802be71671ed7fda566517cf6f11cc07040ea785b119534ee0a26326507",
+      "body": null,
+      "id": "card_cover",
+      "ordinal": 0,
+      "rationale": {
+        "basis": "source_graph.title",
+        "path": "projections/proj_a50b2971dcbdd641.json",
+        "rule": "cover",
+        "rule_id": "one_point_cards",
+        "why": "rule.cover.enabled=true 且 from=source.title：封面卡由 V6-30 来源图 proj_a50b2971dcbdd641 的 title 生成，先于正文（order[0]=cover，对应 cards form 的 title 单元）"
+      },
+      "render_digest": "91e7d9d7e5af1b4e09f75b61b4b49bf6c554acf9732700c2db3e4d3a2d74a3d2",
+      "role": "cover",
+      "source_digest": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
+      "source_refs": [
+        {
+          "digest": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
+          "kind": "projection_graph",
+          "path": "projections/proj_a50b2971dcbdd641.json",
+          "ref": "proj_a50b2971dcbdd641",
+          "source_id": "proj_a50b2971dcbdd641",
+          "version": 1
+        }
+      ],
+      "title": "成本结论三形态",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "a0ca2b707f3f365beace802fa6318d553b917c9fcc9b14b61817f933b77cadba",
+      "body": "采用批处理后，单件处理成本下降 32%。",
+      "id": "card_pt_b3aa13a7de22d391",
+      "ordinal": 1,
+      "rationale": {
+        "basis": "point.statement",
+        "path": "point-units/pt_b3aa13a7de22d391/v1.json",
+        "rule": "one_point_one_card",
+        "rule_id": "one_point_cards",
+        "why": "point pt_b3aa13a7de22d391 命中 one_point_one_card 规则恰好一次：title 取 point.title，body 取 point.statement；来源是本 deck 的 source src_cost（source_refs 指向该 point 的 version/digest/path）；一卡一点不与其他 point 混卡（避免按字数硬切：正文只从 point 源投影）"
+      },
+      "render_digest": "67d24b8a30e12a00a047681533ccf88988322afb48b1bab28e97147cfaa07190",
+      "role": "point",
+      "source_digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
+      "source_refs": [
+        {
+          "digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
+          "kind": "point_unit",
+          "path": "point-units/pt_b3aa13a7de22d391/v1.json",
+          "point_id": "pt_b3aa13a7de22d391",
+          "ref": "pt_b3aa13a7de22d391",
+          "source_id": "src_cost",
+          "title": "成本结论",
+          "version": 1
+        }
+      ],
+      "title": "成本结论",
+      "tweak": null,
+      "tweak_digest": null
+    },
+    {
+      "base_digest": "47f1847cbeb86ccbef01f3ff7739e36f7fdb287ff9117edea8624912a8c7049e",
+      "body": "来源脚注（规则 source_footnote，position=end）：\n- 成本结论 · source src_cost · point pt_b3aa13a7de22d391 · v1 · d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
+      "entries": [
+        {
+          "digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
+          "kind": "point_unit",
+          "path": "point-units/pt_b3aa13a7de22d391/v1.json",
+          "point_id": "pt_b3aa13a7de22d391",
+          "ref": "pt_b3aa13a7de22d391",
+          "source_id": "src_cost",
+          "title": "成本结论",
+          "version": 1
+        }
+      ],
+      "id": "card_sources",
+      "ordinal": 2,
+      "rationale": {
+        "basis": "card.source_refs[]",
+        "path": "cards/card_sources",
+        "rule": "source_footnote",
+        "rule_id": "one_point_cards",
+        "why": "rule.source_footnote.enabled=true 且 position=end：末尾来源脚注卡由本 deck 实际引用的 point source_refs 逐条派生（title/source_id/point id/version/digest），不漏不伪造"
+      },
+      "render_digest": "470d45751bef6eaa2a50b4fcf283a63fd041f070defae83391d5627b3a89c2c9",
+      "role": "sources",
+      "source_digest": "60da5fe4053dfe25f3aae4a20d281497245695ac2140fc2eee06c65ccaa21e30",
+      "source_refs": [
+        {
+          "digest": "d89b7431084c57f52bea6aa6f6290ba783951ebd5ee52bea5434077b0ed51173",
+          "kind": "point_unit",
+          "path": "point-units/pt_b3aa13a7de22d391/v1.json",
+          "point_id": "pt_b3aa13a7de22d391",
+          "ref": "pt_b3aa13a7de22d391",
+          "source_id": "src_cost",
+          "title": "成本结论",
+          "version": 1
+        }
+      ],
+      "title": "来源脚注",
+      "tweak": null,
+      "tweak_digest": null
+    }
+  ],
+  "created_at": "2026-12-18T00:10:00+08:00",
+  "deck_digest": "dadb8a1aa35c295a47b9e35b7ab883e6e65497bebf46f5541a6b57a09b5a5169",
+  "form_check": {
+    "check_digest": "7fec212b9d33601a97a4908714d4149a9c1a95f2b1edbde5d5d8445131a59c34",
+    "checked": [
+      "required_units",
+      "ordered_units",
+      "target_formats_supported"
+    ],
+    "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+    "form_id": "cards",
+    "form_version": "1.0.0",
+    "issues": [],
+    "passed": true,
+    "requested_formats": [
+      "md",
+      "html"
+    ],
+    "schema": "nf-delivery-form-check/1",
+    "target_formats": [
+      "md",
+      "html"
+    ]
+  },
+  "id": "deck_0338359f736e494d",
+  "ready": true,
+  "rule_digest": "a0b719e784ae73ee36b2397464313b6aeb648e91ba99190e22926b5c0294fdbb",
+  "rule_id": "one_point_cards",
+  "rule_version": "1.0.0",
+  "schema": "nf-card-deck/1",
+  "source_graph": {
+    "digest": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
+    "id": "proj_a50b2971dcbdd641"
+  },
+  "source_version_digest": "60da5fe4053dfe25f3aae4a20d281497245695ac2140fc2eee06c65ccaa21e30",
+  "title": "成本结论三形态",
+  "updated_at": "2026-12-18T00:10:00+08:00"
+}

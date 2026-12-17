@@ -1,39 +1,39 @@
 {
-  "after_snapshot_digest": "0a3232cf8b3002d0fc263f9d0009396349e73c9655eeacf9e925c789616a2a60",
+  "after_snapshot_digest": "0d9757d8b6eaf70d50abf3fe993d6580385b443161176cc082fd4ca669324622",
   "applied": true,
   "at": "2026-12-18T00:14:00+08:00",
-  "before_snapshot_digest": "ae88a9d12d73ec087ba210e03230652d1b520beacdff83ff3a48f2eb8b1e5ca4",
+  "before_snapshot_digest": "1d7e89393b4950ed19263a888020e79d425b808b86450d3cf995f5fc00a1de83",
   "by": "tester",
   "changed_artifacts": [
     {
-      "digest_after": "10efc54d87ef8212c0a996ada6085dd377940b846f2930bf2f9beadb7a9c9817",
-      "digest_before": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
-      "id": "deck_76fc3de0f543e77e",
+      "digest_after": "5486b767969568b8acd357a063266b98ad52e59f07c38058b48e897e57c63225",
+      "digest_before": "dadb8a1aa35c295a47b9e35b7ab883e6e65497bebf46f5541a6b57a09b5a5169",
+      "id": "deck_0338359f736e494d",
       "kind": "card_deck",
-      "path": "card-decks/deck_76fc3de0f543e77e.json"
+      "path": "card-decks/deck_0338359f736e494d.json"
     },
     {
-      "digest_after": "42eae4562c6e931bd4f8e98835033deccdd572420719fc3546d39b828ac20f4c",
-      "digest_before": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
-      "id": "proj_4b92ffbab46fb593",
+      "digest_after": "e09952ebf60e495206054be9c2b09d13984f37d4295bea9ecd180906f24fa601",
+      "digest_before": "c8016281d399116da95fbd2bf54007810f585d6f8c460eb2fe90ba1571258122",
+      "id": "proj_a50b2971dcbdd641",
       "kind": "projection_graph",
-      "path": "projections/proj_4b92ffbab46fb593.json"
+      "path": "projections/proj_a50b2971dcbdd641.json"
     },
     {
-      "digest_after": "efde23cdd54dc7eca309a9804a9f6e18c5914a0b5d931d916fb8ca684424f63c",
-      "digest_before": "b3f8c04b7975a8c959845727ba3199a3f520a1a09b1ee7c31f9b26005a3cc7c9",
-      "id": "qaset_0995052ab5ffdb23",
+      "digest_after": "ad88faf4d88c380db7f173631c5ded35cfa8f801cfefc9c8f109aadca8641bf7",
+      "digest_before": "4b3ce2489d4059840a135676da4e41ad96bbc8285ec578b198a21a52d5d0fd77",
+      "id": "qaset_a005b35472964eb3",
       "kind": "qa_set",
-      "path": "qa-sets/qaset_0995052ab5ffdb23.json"
+      "path": "qa-sets/qaset_a005b35472964eb3.json"
     }
   ],
   "confirm": true,
   "created_at": "2026-12-18T00:14:00+08:00",
-  "id": "impa_c6218074b863397c",
+  "id": "impa_632af0de9d896c19",
   "not_executed": [
     {
       "artifact": {
-        "id": "preview:card_deck:deck_76fc3de0f543e77e",
+        "id": "preview:card_deck:deck_0338359f736e494d",
         "kind": "preview"
       },
       "reason": "manual_or_not_persisted",
@@ -41,7 +41,7 @@
     },
     {
       "artifact": {
-        "id": "preview:projection_graph:proj_4b92ffbab46fb593",
+        "id": "preview:projection_graph:proj_a50b2971dcbdd641",
         "kind": "preview"
       },
       "reason": "manual_or_not_persisted",
@@ -49,7 +49,7 @@
     },
     {
       "artifact": {
-        "id": "preview:qa_set:qaset_0995052ab5ffdb23",
+        "id": "preview:qa_set:qaset_a005b35472964eb3",
         "kind": "preview"
       },
       "reason": "manual_or_not_persisted",
@@ -60,13 +60,13 @@
     "affected": 0,
     "by_kind": {},
     "complete": true,
-    "report_digest": "38f20156a9d0c762f35d98d30db544e0bc6024bda5e8ec38f6e1aaefdc508335",
-    "report_id": "imp_38f20156a9d0c762"
+    "report_digest": "ca402aaeef3e69cbe5175876d122e0a3c61734feb466e818859c3474e387458b",
+    "report_id": "imp_ca402aaeef3e69cb"
   },
   "reason": "V6-40 golden capture",
-  "report_digest": "826d4b3c17581f88c3a1da6324c789172fe1093b74cbd549347e599e8c0cda96",
-  "report_id": "imp_826d4b3c17581f88",
-  "result_digest": "c6218074b863397ca27aa154cb36c07f24c0f201bd79f5df1dbcafff9ebb5b47",
+  "report_digest": "4049609c5cb2471d7245bf9d7f7cf845f885a84a1557761f9ed4b78aa97db466",
+  "report_id": "imp_4049609c5cb2471d",
+  "result_digest": "632af0de9d896c19f1d17123ff9f51c7dc4f2b16ba9759e0a908bef2e9a9ca1f",
   "schema": "nf-impact-rebuild-result/1",
   "untouched_count": 5
 }
