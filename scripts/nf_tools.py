@@ -107,6 +107,9 @@ READ_OPS = frozenset({
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
+    # V6-43 产物 diff（nf-assembly-diff/1）：只读 build/show/verify/list/source/acceptance-list/acceptance-show（build/show/verify 不写 root；写 root 只走显式 diff-save/diff-accept 与交付指针）
+    "diff-build", "diff-show", "diff-verify", "diff-list", "diff-source",
+    "diff-acceptance-list", "diff-acceptance-show",
     # V6-30 同源多形投影（nf-projection-graph/1 · nf-projection-impact/1）：只读 validate/show/list/history/impact；写面见 WRITE_OPS
     "projection-validate", "projection-show", "projection-list", "projection-history", "projection-impact",
     # V6-35 形态投影声明（nf-projection-spec/1）：只读 validate/show/list/preview；写面见 WRITE_OPS
@@ -204,6 +207,8 @@ WRITE_OPS = frozenset({
     "environment-save",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
+    # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针
+    "diff-save", "diff-accept",
 })
 
 #: V6-14 组合工作台（combo-workbench-*）是 Python 面 op（desktop/src/core/combo_workbench.py），

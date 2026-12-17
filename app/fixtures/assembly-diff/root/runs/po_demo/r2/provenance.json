@@ -1,0 +1,17 @@
+{
+ "artifact": "result.md",
+ "artifact_digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+ "edges": [],
+ "entities": [],
+ "fragments": [
+  {
+   "artifact": "result.md",
+   "end": 17,
+   "fragment_id": "frag_first",
+   "quote": "第一段改过的文本。",
+   "start": 8,
+   "text_digest": "28223f9a57faf4cb919a1cfc348938542f7b634845ab73338cd7651531a03d88"
+  }
+ ],
+ "schema": "nf-provenance/1"
+}

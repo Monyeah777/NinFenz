@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-diff-save.schema.json",
+  "title": "NF 产物 diff 报告保存回执（nf-assembly-diff-save/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "saved",
+    "already",
+    "report_id",
+    "report_digest",
+    "summary",
+    "path",
+    "at",
+    "by",
+    "reason",
+    "confirm",
+    "report"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-diff-save/1"
+    },
+    "saved": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^ad_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "path": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confirm": {
+      "const": true
+    },
+    "report": {
+      "type": "object"
+    }
+  }
+}

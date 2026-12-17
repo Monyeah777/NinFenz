@@ -239,6 +239,13 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-regression-report-verify",
     "nf-regression-report-list",
     "nf-regression-deliverable",
+    "nf-assembly-diff",
+    "nf-assembly-diff-verify",
+    "nf-assembly-diff-save",
+    "nf-assembly-diff-list",
+    "nf-assembly-diff-source",
+    "nf-diff-accept",
+    "nf-diff-acceptance-list",
 ];
 
 macro_rules! embed_schemas {
@@ -485,6 +492,13 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-regression-report-verify" => "../../schema/nf-regression-report-verify.schema.json",
             "nf-regression-report-list" => "../../schema/nf-regression-report-list.schema.json",
             "nf-regression-deliverable" => "../../schema/nf-regression-deliverable.schema.json",
+            "nf-assembly-diff" => "../../schema/nf-assembly-diff.schema.json",
+            "nf-assembly-diff-verify" => "../../schema/nf-assembly-diff-verify.schema.json",
+            "nf-assembly-diff-save" => "../../schema/nf-assembly-diff-save.schema.json",
+            "nf-assembly-diff-list" => "../../schema/nf-assembly-diff-list.schema.json",
+            "nf-assembly-diff-source" => "../../schema/nf-assembly-diff-source.schema.json",
+            "nf-diff-accept" => "../../schema/nf-diff-accept.schema.json",
+            "nf-diff-acceptance-list" => "../../schema/nf-diff-acceptance-list.schema.json",
         )
     })
 }
@@ -1411,6 +1425,34 @@ macro_rules! lazy_schema {
         "nf-regression-deliverable" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-regression-deliverable.schema.json")).expect(concat!("schema ", "nf-regression-deliverable", " 非法 JSON"))))
+        },
+        "nf-assembly-diff" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-diff.schema.json")).expect(concat!("schema ", "nf-assembly-diff", " 非法 JSON"))))
+        },
+        "nf-assembly-diff-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-diff-verify.schema.json")).expect(concat!("schema ", "nf-assembly-diff-verify", " 非法 JSON"))))
+        },
+        "nf-assembly-diff-save" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-diff-save.schema.json")).expect(concat!("schema ", "nf-assembly-diff-save", " 非法 JSON"))))
+        },
+        "nf-assembly-diff-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-diff-list.schema.json")).expect(concat!("schema ", "nf-assembly-diff-list", " 非法 JSON"))))
+        },
+        "nf-assembly-diff-source" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-diff-source.schema.json")).expect(concat!("schema ", "nf-assembly-diff-source", " 非法 JSON"))))
+        },
+        "nf-diff-accept" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-diff-accept.schema.json")).expect(concat!("schema ", "nf-diff-accept", " 非法 JSON"))))
+        },
+        "nf-diff-acceptance-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-diff-acceptance-list.schema.json")).expect(concat!("schema ", "nf-diff-acceptance-list", " 非法 JSON"))))
         },
             _ => None,
         }

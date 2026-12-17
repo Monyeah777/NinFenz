@@ -1,0 +1,31 @@
+{
+  "computed_id": "ad_5383b02660246fbe",
+  "current": true,
+  "inputs_checked": [
+    {
+      "current": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "error": null,
+      "match": true,
+      "recorded": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "resolved": true,
+      "side": "from"
+    },
+    {
+      "current": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "error": null,
+      "match": true,
+      "recorded": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "resolved": true,
+      "side": "to"
+    }
+  ],
+  "issues": [],
+  "ok": true,
+  "recomputed_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "report_id": "ad_5383b02660246fbe",
+  "schema": "nf-assembly-diff-verify/1",
+  "stale": false,
+  "valid": true,
+  "verify_digest": "xyz"
+}

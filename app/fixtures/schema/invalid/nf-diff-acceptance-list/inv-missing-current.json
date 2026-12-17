@@ -1,0 +1,27 @@
+{
+  "acceptances": [
+    {
+      "accept_digest": "47a50a6ab376a96f0f4c7aa11056208b3570844c22071db0740afb5cf999f5b8",
+      "accepted_by": "tester",
+      "at": "2026-12-18T01:00:02+08:00",
+      "chosen": {
+        "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+        "form": "longform",
+        "kind": "run",
+        "ref": "runs/po_demo/r2"
+      },
+      "id": "ac_70ef68b5d0da4c4e",
+      "issues_count": 0,
+      "path": "delivery-acceptances/ac_70ef68b5d0da4c4e.json",
+      "reason": "V6-43 fixture: accept r2 as delivered",
+      "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+      "report_id": "ad_5383b02660246fbe",
+      "side": "to",
+      "valid": true
+    }
+  ],
+  "count": 1,
+  "invalid": [],
+  "root": "app/fixtures/assembly-diff/root",
+  "schema": "nf-diff-acceptance-list/1"
+}

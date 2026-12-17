@@ -4339,6 +4339,118 @@
       ],
       "schema": "nf-regression-deliverable",
       "violated": "required reasons"
+    },
+    "invalid/nf-assembly-diff/inv-bad-report-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "report_digest 非 64hex（63 位）"
+    },
+    "invalid/nf-assembly-diff/inv-missing-summary.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "缺 summary 必填"
+    },
+    "invalid/nf-assembly-diff/inv-bad-state.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "changes[].state 只允许 changed/added/removed"
+    },
+    "invalid/nf-assembly-diff/inv-bad-align-strategy.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff",
+      "violated": "align.strategy 只允许 section_block/card_id/qa_id"
+    },
+    "invalid/nf-assembly-diff-verify/inv-missing-ok.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-verify",
+      "violated": "缺 ok 必填"
+    },
+    "invalid/nf-assembly-diff-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-verify",
+      "violated": "verify_digest 非 64hex"
+    },
+    "invalid/nf-assembly-diff-save/inv-confirm-false.json": {
+      "codes": [
+        "NF-AD-007"
+      ],
+      "schema": "nf-assembly-diff-save",
+      "violated": "confirm 必须 const true"
+    },
+    "invalid/nf-assembly-diff-save/inv-missing-report.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-save",
+      "violated": "缺 report 必填"
+    },
+    "invalid/nf-assembly-diff-list/inv-count-string.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-assembly-diff-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-list",
+      "violated": "缺 invalid 必填"
+    },
+    "invalid/nf-assembly-diff-source/inv-bad-source-state.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-source",
+      "violated": "sources[].state 只允许 fresh/stale/missing"
+    },
+    "invalid/nf-assembly-diff-source/inv-missing-source-digest.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-assembly-diff-source",
+      "violated": "缺 source_digest 必填"
+    },
+    "invalid/nf-diff-accept/inv-bad-side.json": {
+      "codes": [
+        "NF-AD-011"
+      ],
+      "schema": "nf-diff-accept",
+      "violated": "side 只允许 from/to"
+    },
+    "invalid/nf-diff-accept/inv-missing-accept-digest.json": {
+      "codes": [
+        "NF-AD-014"
+      ],
+      "schema": "nf-diff-accept",
+      "violated": "缺 accept_digest 必填"
+    },
+    "invalid/nf-diff-acceptance-list/inv-count-string.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-diff-acceptance-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-diff-acceptance-list/inv-missing-current.json": {
+      "codes": [
+        "NF-AD-005"
+      ],
+      "schema": "nf-diff-acceptance-list",
+      "violated": "缺 current 必填"
     }
   }
 }

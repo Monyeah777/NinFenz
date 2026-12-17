@@ -1,0 +1,19 @@
+{
+ "gate": null,
+ "mode": "all",
+ "next": null,
+ "order_ref": {
+  "order_id": "po_demo",
+  "revision": 1
+ },
+ "pipeline": {
+  "id": "demo",
+  "version": "1.0.0"
+ },
+ "plan_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "run_id": "run_r1",
+ "schema": "nf-run/1",
+ "stale": [],
+ "status": "completed",
+ "steps": []
+}

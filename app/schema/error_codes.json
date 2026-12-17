@@ -6140,6 +6140,118 @@
       "exit": 3,
       "message": "回归运行没有选中任何样例（--changed 未匹配或 case_ids 过滤后为空）",
       "fix": "检查 --changed 是否与 case.covers/输入文件路径一致；或省略 --changed 运行全部"
+    },
+    {
+      "code": "NF-AD-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "diff 请求不合法（缺 root/from/to/id，字段类型/枚举/context 非法，报告 id 非法）",
+      "fix": "按 nf diff --help / CLI.md §39 给合法字段（from/to 各 {kind:run|output|assembly, ref, form?, digest?}）"
+    },
+    {
+      "code": "NF-AD-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "diff 输入不存在/不可读/路径不安全或 JSON 非法",
+      "fix": "ref 必须是 root 内相对 POSIX 路径（runs/<order>/<run>、输出文件或 artifact 路径）；用 diff list 确认来源"
+    },
+    {
+      "code": "NF-AD-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "diff 输入摘要不符（artifact/provenance/deck/qa/graph 记录的 digest 与复算不一致，或请求 digest 不符；被改或不是同一次装配）",
+      "fix": "不要手改输入/摘要；用原 op 重新生成 artifact 或提供正确 digest；不改摘要冒充一致"
+    },
+    {
+      "code": "NF-AD-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "diff 输入内容不支持或结构非法（未知 schema/form、缺数组、缺 id/重复对齐键、未完成 run、JSON 坏）",
+      "fix": "用 longform 输出 md、nf-form-preview/1、nf-card-deck/1、nf-qa-set/1、nf-projection-graph/1 或 completed 且带 provenance 的 run 目录；按对应 schema 修正"
+    },
+    {
+      "code": "NF-AD-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "diff 报告校验失败/摘要不自洽（被改或手改）或自检失败",
+      "fix": "不得手改报告；用 nf diff verify 复核，或重新 nf diff build 得到真实报告"
+    },
+    {
+      "code": "NF-AD-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "diff 报告不存在/不可读/JSON 非法",
+      "fix": "核对 report id / report_path；用 nf diff list 查看已保存报告"
+    },
+    {
+      "code": "NF-AD-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存 diff 报告被拒绝：缺显式 confirm=true",
+      "fix": "带 --confirm（MCP 还须 params._meta.consent=true + edit grant）"
+    },
+    {
+      "code": "NF-AD-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "保存 diff 报告被拒绝：--reason 为空",
+      "fix": "填写非空 --reason"
+    },
+    {
+      "code": "NF-AD-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "diff 报告同 id 冲突/损坏：旧报告不可变，不覆盖",
+      "fix": "不要覆盖旧报告；重跑得到新摘要报告即可并存"
+    },
+    {
+      "code": "NF-AD-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "diff 报告/接受记录/交付指针写盘失败（目录/临时文件/落盘）",
+      "fix": "检查 <root> 可写性与磁盘空间后重试"
+    },
+    {
+      "code": "NF-AD-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "接受 diff 结果被拒绝：side 必须显式为 from 或 to",
+      "fix": "带 --side=from 或 --side=to（绝不默认选边/自动选新）"
+    },
+    {
+      "code": "NF-AD-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "接受 diff 结果被拒绝：缺显式 confirm=true",
+      "fix": "带 --confirm（MCP 还须 params._meta.consent=true + edit grant）"
+    },
+    {
+      "code": "NF-AD-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "接受 diff 结果被拒绝：报告已 stale（from/to 输入缺失或内容 digest 已变）",
+      "fix": "重新 nf diff build 对照当前输入得到新报告，再显式 accept；旧报告保留"
+    },
+    {
+      "code": "NF-AD-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "接受记录/交付指针冲突或损坏（不可自洽/指向不存在或被改）",
+      "fix": "不手改 delivery-acceptances；用 nf diff acceptances 查看；重新显式 accept 生成新记录"
+    },
+    {
+      "code": "NF-AD-015",
+      "severity": "error",
+      "exit": 2,
+      "message": "diff 接受记录不存在（ac_... 或 current 指针缺失）",
+      "fix": "用 nf diff accept --side from|to --confirm 显式接受后查 nf diff acceptances"
+    },
+    {
+      "code": "NF-AD-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "from/to 形态或对齐策略不一致，无法按同一对齐键比较",
+      "fix": "两边给同一形态与同一对齐方式（longform md↔md/preview/graph、cards deck↔preview、qa set↔preview）；不按整篇文本硬比冒充按块对齐"
     }
   ]
 }

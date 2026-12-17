@@ -48,6 +48,7 @@ public static class AppServices
     public static ImpactService? Impact { get; private set; }
     public static EnvironmentService? Environment { get; private set; }
     public static RegressionService? Regression { get; private set; }
+    public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
     public static DataStaleService? Stale { get; private set; }
     public static PointService? Points { get; private set; }
@@ -156,6 +157,7 @@ public static class AppServices
         var impact = new ImpactService(client, home);
         var environment = new EnvironmentService(client, home);
         var regression = new RegressionService(client, home);
+        var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
             var stale = new DataStaleService(client, home);
             var points = new PointService(client, home);
@@ -191,6 +193,7 @@ public static class AppServices
         Impact = impact;
         Environment = environment;
         Regression = regression;
+        Diff = diff;
         ProjectionSpecs = projectionSpecs;
             Stale = stale;
             Points = points;

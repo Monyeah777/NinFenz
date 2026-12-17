@@ -1,0 +1,311 @@
+{
+ "artifact": {
+  "digest": "dce0f3f7aa8173598247caf129d28b26e5c05fbb6ab50d61d898de3fc519ebd7",
+  "id": "deck_76fc3de0f543e77e",
+  "kind": "card_deck"
+ },
+ "export_parity": {
+  "aligned": true,
+  "empty": false,
+  "expected_text_digest": "91c2176e13f3a5e64a6f9599ed162784dc00efd89d79789af1f8c2a2d29791c8",
+  "export_digest": "300bcb451ed9100fb41733a2cb850eacb36e810035d7286f3486e19a9ddd7911",
+  "export_file": {
+   "bytes": 325,
+   "name": "result.md",
+   "sha256": "300bcb451ed9100fb41733a2cb850eacb36e810035d7286f3486e19a9ddd7911"
+  },
+  "export_manifest_digest": "7aa234cb34903cc3e438d59aa86a519c1f5d0e3d8147564678139c559e778a17",
+  "format": "md",
+  "method": "real_export_canonical_visible_text",
+  "mismatch": null,
+  "preview_text_digest": "91c2176e13f3a5e64a6f9599ed162784dc00efd89d79789af1f8c2a2d29791c8"
+ },
+ "form_digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+ "form_id": "cards",
+ "form_version": "1.0.0",
+ "id": "prv_ca2c9f6673f4f31f",
+ "issues": [],
+ "items": [
+  {
+   "id": "card_cover",
+   "ordinal": 0,
+   "page_index": 0,
+   "render_digest": "f67cb6634984b33c435fb6cf0dc43579f80a82f810008056247b602f28710479",
+   "role": "cover",
+   "source_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+   "source_links": [
+    {
+     "anchor": "src_0001",
+     "citation": null,
+     "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+     "href": "#source-src_0001",
+     "kind": "projection_graph",
+     "label": "来源图：proj_4b92ffbab46fb593（proj_4b92ffbab46fb593）",
+     "path": "projections/proj_4b92ffbab46fb593.json",
+     "ref": "proj_4b92ffbab46fb593",
+     "source_id": "proj_4b92ffbab46fb593",
+     "state": "unverified",
+     "version": 1
+    }
+   ],
+   "source_refs": [
+    {
+     "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+     "kind": "projection_graph",
+     "path": "projections/proj_4b92ffbab46fb593.json",
+     "ref": "proj_4b92ffbab46fb593",
+     "source_id": "proj_4b92ffbab46fb593",
+     "version": 1
+    }
+   ],
+   "text": "",
+   "title": "成本结论三形态"
+  },
+  {
+   "id": "card_pt_dc77eba034f5a793",
+   "ordinal": 1,
+   "page_index": 0,
+   "render_digest": "bd2fb9c01ee0d81bab98e5ae8e9da4e10433212b085f8ab9707761458494f720",
+   "role": "point",
+   "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+   "source_links": [
+    {
+     "anchor": "src_0002",
+     "citation": 1,
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "href": "#source-src_0002",
+     "kind": "point_unit",
+     "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "state": "unverified",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "source_refs": [
+    {
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "kind": "point_unit",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "point_id": "pt_dc77eba034f5a793",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "text": "采用批处理后，单件处理成本下降 32%。",
+   "title": "成本结论"
+  },
+  {
+   "id": "card_sources",
+   "ordinal": 2,
+   "page_index": 0,
+   "render_digest": "32821c56d64619810dacbac2777337a487d91dda542953faa80ffbc2c7ceb34b",
+   "role": "sources",
+   "source_digest": "ac55e39dd11ae7e8959dd8c34f54079976b72210dd9a97890129474ae579a1d4",
+   "source_links": [
+    {
+     "anchor": "src_0002",
+     "citation": 1,
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "href": "#source-src_0002",
+     "kind": "point_unit",
+     "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "state": "unverified",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "source_refs": [
+    {
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "kind": "point_unit",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "point_id": "pt_dc77eba034f5a793",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "text": "来源脚注（规则 source_footnote，position=end）：\n- 成本结论 · source src_cost · point pt_dc77eba034f5a793 · v1 · ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+   "title": "来源脚注"
+  }
+ ],
+ "pages": [
+  {
+   "item_count": 3,
+   "items": [
+    {
+     "id": "card_cover",
+     "ordinal": 0,
+     "page_index": 0,
+     "render_digest": "f67cb6634984b33c435fb6cf0dc43579f80a82f810008056247b602f28710479",
+     "role": "cover",
+     "source_digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+     "source_links": [
+      {
+       "anchor": "src_0001",
+       "citation": null,
+       "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+       "href": "#source-src_0001",
+       "kind": "projection_graph",
+       "label": "来源图：proj_4b92ffbab46fb593（proj_4b92ffbab46fb593）",
+       "path": "projections/proj_4b92ffbab46fb593.json",
+       "ref": "proj_4b92ffbab46fb593",
+       "source_id": "proj_4b92ffbab46fb593",
+       "state": "unverified",
+       "version": 1
+      }
+     ],
+     "source_refs": [
+      {
+       "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+       "kind": "projection_graph",
+       "path": "projections/proj_4b92ffbab46fb593.json",
+       "ref": "proj_4b92ffbab46fb593",
+       "source_id": "proj_4b92ffbab46fb593",
+       "version": 1
+      }
+     ],
+     "text": "",
+     "title": "成本结论三形态"
+    },
+    {
+     "id": "card_pt_dc77eba034f5a793",
+     "ordinal": 1,
+     "page_index": 0,
+     "render_digest": "bd2fb9c01ee0d81bab98e5ae8e9da4e10433212b085f8ab9707761458494f720",
+     "role": "point",
+     "source_digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "source_links": [
+      {
+       "anchor": "src_0002",
+       "citation": 1,
+       "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+       "href": "#source-src_0002",
+       "kind": "point_unit",
+       "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+       "path": "point-units/pt_dc77eba034f5a793/v1.json",
+       "ref": "pt_dc77eba034f5a793",
+       "source_id": "src_cost",
+       "state": "unverified",
+       "title": "成本结论",
+       "version": 1
+      }
+     ],
+     "source_refs": [
+      {
+       "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+       "kind": "point_unit",
+       "path": "point-units/pt_dc77eba034f5a793/v1.json",
+       "point_id": "pt_dc77eba034f5a793",
+       "ref": "pt_dc77eba034f5a793",
+       "source_id": "src_cost",
+       "title": "成本结论",
+       "version": 1
+      }
+     ],
+     "text": "采用批处理后，单件处理成本下降 32%。",
+     "title": "成本结论"
+    },
+    {
+     "id": "card_sources",
+     "ordinal": 2,
+     "page_index": 0,
+     "render_digest": "32821c56d64619810dacbac2777337a487d91dda542953faa80ffbc2c7ceb34b",
+     "role": "sources",
+     "source_digest": "ac55e39dd11ae7e8959dd8c34f54079976b72210dd9a97890129474ae579a1d4",
+     "source_links": [
+      {
+       "anchor": "src_0002",
+       "citation": 1,
+       "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+       "href": "#source-src_0002",
+       "kind": "point_unit",
+       "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+       "path": "point-units/pt_dc77eba034f5a793/v1.json",
+       "ref": "pt_dc77eba034f5a793",
+       "source_id": "src_cost",
+       "state": "unverified",
+       "title": "成本结论",
+       "version": 1
+      }
+     ],
+     "source_refs": [
+      {
+       "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+       "kind": "point_unit",
+       "path": "point-units/pt_dc77eba034f5a793/v1.json",
+       "point_id": "pt_dc77eba034f5a793",
+       "ref": "pt_dc77eba034f5a793",
+       "source_id": "src_cost",
+       "title": "成本结论",
+       "version": 1
+      }
+     ],
+     "text": "来源脚注（规则 source_footnote，position=end）：\n- 成本结论 · source src_cost · point pt_dc77eba034f5a793 · v1 · ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "title": "来源脚注"
+    }
+   ],
+   "page_count": 1,
+   "page_index": 0,
+   "page_number": 1,
+   "title": "第 1 页 / 共 1 页"
+  }
+ ],
+ "preview_digest": "9677ac911398a47a3377c347bce7eab094d6bdc786e2f40b1eeb34fd5c346438",
+ "preview_html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>成本结论三形态</title>\n</head>\n<body>\n<nav id=\"page-nav\" aria-label=\"卡片分页\"><a href=\"#page-0\">第 1 页</a> </nav>\n<main id=\"preview-content\">\n<section class=\"page\" id=\"page-0\" data-page-index=\"0\" data-page-number=\"1\" data-page-count=\"1\" aria-label=\"第 1 页，共 1 页\">\n<article class=\"card card-cover\" id=\"item-card_cover\" data-role=\"cover\"><h1>成本结论三形态</h1></article>\n<article class=\"card card-point\" id=\"item-card_pt_dc77eba034f5a793\" data-role=\"point\"><h2>卡 01 · 成本结论</h2><p>采用批处理后，单件处理成本下降 32%。 <a class=\"src-link\" href=\"#source-src_0002\" aria-label=\"来源 1：成本结论（pt_dc77eba034f5a793@v1）\">[1]</a></p></article>\n<article class=\"card card-sources\" id=\"item-card_sources\" data-role=\"sources\"><h2>来源脚注</h2><p>来源脚注（规则 source_footnote，position=end）：\n成本结论 · source src_cost · point pt_dc77eba034f5a793 · v1 · ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d <a class=\"src-link\" href=\"#source-src_0002\" aria-label=\"来源 1：成本结论（pt_dc77eba034f5a793@v1）\">[1]</a></p></article>\n</section>\n</main>\n<section id=\"sources\" aria-labelledby=\"sources-heading\">\n<h2 id=\"sources-heading\">来源与回源</h2>\n<ol class=\"source-list\">\n<li id=\"source-src_0001\" data-anchor=\"src_0001\" data-kind=\"projection_graph\" data-ref=\"proj_4b92ffbab46fb593\" data-path=\"projections/proj_4b92ffbab46fb593.json\" data-digest=\"148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf\" data-state=\"unverified\"><span class=\"src-num\">[图]</span> <span class=\"src-label\">来源图：proj_4b92ffbab46fb593（proj_4b92ffbab46fb593）</span> <code>projection_graph/proj_4b92ffbab46fb593</code> <code>projections/proj_4b92ffbab46fb593.json</code> <code>148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_cover\">返回正文</a></li>\n<li id=\"source-src_0002\" data-anchor=\"src_0002\" data-kind=\"point_unit\" data-ref=\"pt_dc77eba034f5a793\" data-path=\"point-units/pt_dc77eba034f5a793/v1.json\" data-digest=\"ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d\" data-state=\"unverified\"><span class=\"src-num\">[1]</span> <span class=\"src-label\">来源 1：成本结论（pt_dc77eba034f5a793@v1）</span> <code>point_unit/pt_dc77eba034f5a793</code> <code>point-units/pt_dc77eba034f5a793/v1.json</code> <code>ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-card_pt_dc77eba034f5a793\">返回正文</a></li>\n</ol>\n</section>\n</body>\n</html>\n",
+ "preview_html_digest": "c101bad1507eeab992b2c2fc9ef6f92310e45e283c295563d9e29d03a8dbb9c4",
+ "schema": "nf-form-preview/1",
+ "source_links": [
+  {
+   "anchor": "src_0001",
+   "citation": null,
+   "digest": "148a4b5a3e60b483b4f743ae1c9cc4d037aaec8851d38efc6d0ce7d200370ecf",
+   "href": "#source-src_0001",
+   "items": [
+    "card_cover"
+   ],
+   "kind": "projection_graph",
+   "label": "来源图：proj_4b92ffbab46fb593（proj_4b92ffbab46fb593）",
+   "path": "projections/proj_4b92ffbab46fb593.json",
+   "ref": "proj_4b92ffbab46fb593",
+   "source_id": "proj_4b92ffbab46fb593",
+   "state": "unverified",
+   "version": 1
+  },
+  {
+   "anchor": "src_0002",
+   "citation": 1,
+   "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+   "href": "#source-src_0002",
+   "items": [
+    "card_pt_dc77eba034f5a793",
+    "card_sources"
+   ],
+   "kind": "point_unit",
+   "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+   "path": "point-units/pt_dc77eba034f5a793/v1.json",
+   "ref": "pt_dc77eba034f5a793",
+   "source_id": "src_cost",
+   "state": "unverified",
+   "title": "成本结论",
+   "version": 1
+  }
+ ],
+ "title": "成本结论三形态",
+ "view": {
+  "empty": false,
+  "item_count": 3,
+  "kind": "pages",
+  "page_capacity": 3,
+  "page_count": 1
+ }
+}

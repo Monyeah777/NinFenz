@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-17.15"
+VERSION = "cap-reg-2026-12-18.1"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -498,6 +498,17 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "regression-report-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     "regression-report-save": {"required": ["root", "report", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
     "regression-deliverable": {"required": ["root"], "anyOf": [{"required": ["pack_id"]}, {"required": ["recipe_id"]}, {"required": ["suite_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "pack_id": {"type": "string", "minLength": 1}, "pack_version": {"type": "string", "minLength": 1}, "recipe_id": {"type": "string", "minLength": 1}, "recipe_version": {"type": "string", "minLength": 1}, "suite_id": {"type": "string", "minLength": 1}}},
+    # V6-43 产物 diff / 两次装配对照（nf-assembly-diff/1）：字段按 core assembly_diff.rs handler 实读；read 7 + write 2。
+    "diff-build": {"required": ["root", "from", "to"], "properties": {"root": {"type": "string", "minLength": 1}, "from": {"type": "object"}, "to": {"type": "object"}, "context": {"type": "integer", "minimum": 0, "maximum": 10}, "at": {"type": "string", "minLength": 1}}},
+    "diff-show": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "diff-verify": {"required": [], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}}},
+    "diff-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "diff-save": {"required": ["root", "report", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "confirm": {"type": "boolean"}, "reason": {"type": "string", "minLength": 1}, "at": {"type": "string"}, "by": {"type": "string"}}},
+    "diff-accept": {"required": ["root", "id", "side", "confirm"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "side": {"type": "string", "enum": ["from", "to"]}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "diff-acceptance-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "diff-acceptance-show": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string"}}},
+    "diff-source": {"required": ["root"], "anyOf": [{"required": ["report"]}, {"required": ["report_path"]}, {"required": ["path"]}, {"required": ["id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "report": {"type": "object"}, "report_path": {"type": "string", "minLength": 1}, "path": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}, "change_id": {"type": "string", "minLength": 1}, "change_path": {"type": "string", "minLength": 1}, "side": {"type": "string", "enum": ["both", "before", "after"]}}},
+
 
     "run-lock-build": {
         "required": [],

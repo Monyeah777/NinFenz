@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-diff-source.schema.json",
+  "title": "NF 产物 diff 差异回源（nf-assembly-diff-source/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_id",
+    "report_digest",
+    "change_id",
+    "path",
+    "kind",
+    "state",
+    "sides",
+    "sources",
+    "summary",
+    "issues",
+    "source_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-diff-source/1"
+    },
+    "report_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "report_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "change_id": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "section",
+        "block",
+        "card",
+        "qa",
+        "assembly"
+      ]
+    },
+    "state": {
+      "enum": [
+        "changed",
+        "added",
+        "removed"
+      ]
+    },
+    "sides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side",
+          "kind",
+          "key",
+          "digest",
+          "text",
+          "refs_count"
+        ],
+        "properties": {
+          "side": {
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refs_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side",
+          "kind",
+          "ref",
+          "path",
+          "digest",
+          "locator",
+          "state",
+          "resolved",
+          "actual",
+          "excerpt"
+        ],
+        "properties": {
+          "side": {
+            "enum": [
+              "before",
+              "after"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "fresh",
+              "stale",
+              "missing"
+            ]
+          },
+          "resolved": {
+            "type": "boolean"
+          },
+          "actual": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "fresh",
+        "stale",
+        "missing"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fresh": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

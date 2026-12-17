@@ -28,6 +28,7 @@ from .commands import (
     impact_cmd,
     environment_cmd,
     regression_cmd,
+    diff_cmd,
     cap_cmd,
     agent_cmd,
     address_cmd,
@@ -2536,6 +2537,67 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--recipe-id", dest="recipe_id", help="recipe id（root/recipes/<id>.json）")
     p.add_argument("--recipe-version", dest="recipe_version", help="recipe 版本（缺省从 root/recipes/<id>.json 读取）")
     p.add_argument("--suite-id", dest="suite_id", help="直接以某 suite 为目标（从 suite 的绑定解析 pack/recipe 版本）")
+
+    # ---------------------------------------------------------------- diff (V6-43)
+    df = sub.add_parser("diff", help="V6-43 产物 diff / 两次装配对照：两次 run / 两套做法 / 两个产物按 section/块/card/qa 对齐 + 行级 Myers diff + 回源；nf-assembly-diff/1；accept 需显式 --side + --confirm")
+    _add_json_flag(df)
+    df.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    dfsub = df.add_subparsers(dest="diff_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(dfsub, "build", "只读比较两次装配：--from/--to 形如 run:runs/<order>/<run> / output:out/a.md / assembly:card-decks/x.json（或 artifact id）；markdown 按标题+块、preview/graph 按 block id、card-deck 按 card id、qa-set 按 qa id 对齐；changed 给 before/after + Myers +/- hunks + source_refs；identical / added / removed；输出 nf-assembly-diff/1（report_digest 同输入同 digest）；--save 走显式写（--confirm --reason），比较默认零写、绝不改交付指针", diff_cmd.cmd_build)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--from", dest="from_spec", required=True, metavar="KIND:REF", help="from 输入：run:runs/<order>/<run> / output:<root 内相对路径> / assembly:<root 内相对路径或 artifact id>（无前缀按形状猜）")
+    p.add_argument("--to", dest="to_spec", required=True, metavar="KIND:REF", help="to 输入（同 --from）")
+    p.add_argument("--from-form", dest="from_form", choices=["longform", "cards", "qa"], help="from 期望形态（缺省按输入内容判定；与内容不符 → NF-AD-004）")
+    p.add_argument("--to-form", dest="to_form", choices=["longform", "cards", "qa"], help="to 期望形态")
+    p.add_argument("--context", type=int, help="行级 diff 上下文行数 0..10（缺省 3；进 line_diff.context 与 report_digest）")
+    p.add_argument("--at", help="ISO8601 created_at（不进 report_digest）")
+    p.add_argument("--save", action="store_true", help="另把报告存入 <root>/assembly-diffs/<id>.json（写 op：需 --confirm --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存报告（缺省 NF-AD-007，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-AD-008）")
+    p.add_argument("--by", default="user")
+
+    p = leaf(dfsub, "show", "只读：显示已保存/给定 nf-assembly-diff/1（复算 schema/report_digest/id/summary/changes 行级 diff；被改/不自洽 → NF-AD-005）", diff_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report_id|report.json|-", help="report_id（ad_...）/ 报告文件 / -（stdin）")
+
+    p = leaf(dfsub, "verify", "只读：复核报告（schema/report_digest/id/summary/changes id/unit digest/line_diff 复算）；给 --root 时重读当前 from/to 输入核对 digest → current/stale（旧报告不冒充当前）→ nf-assembly-diff-verify/1", diff_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report_id|report.json|-", help="report_id / 报告文件 / -（stdin）")
+
+    p = leaf(dfsub, "list", "只读：列出 <root>/assembly-diffs/*.json（valid/issues_count/from/to/summary/report_digest/created_at/path；坏文件列 invalid 不静默跳过）", diff_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(dfsub, "save", "写 op（--confirm --reason）：保存前复核报告完整性（被改 → NF-AD-005 零写）后存 <root>/assembly-diffs/<id>.json（canonical 原子写）；同 id 同内容 already=true，同 id 异内容 NF-AD-009 不覆盖旧报告；不写交付指针", diff_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("file", metavar="report.json|-", help="nf-assembly-diff/1（- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认保存（缺省 NF-AD-007，零写）")
+    p.add_argument("--reason", help="保存原因（非空；空 → NF-AD-008）")
+    p.add_argument("--by", default="user")
+    p.add_argument("--at")
+
+    p = leaf(dfsub, "accept", "写 op：显式接受某次 diff 的 from|to 一侧为交付版（需 --side from|to + --confirm；MCP 还需 consent+edit grant）→ 写单独 nf-diff-accept/1 记录 <root>/delivery-acceptances/<ac_id>.json 并把 current.json 指针指向它；缺 side→NF-AD-011，缺 confirm→NF-AD-012，stale→NF-AD-013，被改→NF-AD-005；同 report+side 重复 accept 幂等；旧记录保留", diff_cmd.cmd_accept)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("report_id", metavar="report_id", help="已保存 diff 报告 id（ad_...）")
+    p.add_argument("--side", required=True, choices=["from", "to"], help="接受哪一侧为交付版（必填；绝不默认选边/自动选新）")
+    p.add_argument("--confirm", action="store_true", help="显式确认接受（缺省 NF-AD-012，零写）")
+    p.add_argument("--reason", help="接受原因（记录里保存）")
+    p.add_argument("--by", default="user", help="接受人 accepted_by（默认 user）")
+    p.add_argument("--at", help="ISO8601 at（确定性测试用）")
+
+    p = leaf(dfsub, "acceptances", "只读：列出 <root>/delivery-acceptances/*.json 接受记录 + current.json 当前交付版指针（valid/issues；坏文件/坏指针不静默跳过）→ nf-diff-acceptance-list/1", diff_cmd.cmd_acceptances)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(dfsub, "acceptance", "只读：显示当前交付版接受记录（current）或按 ac_id 显示一条 nf-diff-accept/1（被改 → NF-AD-014；不存在 → NF-AD-015）", diff_cmd.cmd_acceptance)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("acceptance_id", nargs="?", metavar="ac_id|current", help="ac_...（缺省 current → 读交付指针指向的记录）")
+
+    p = leaf(dfsub, "source", "只读：把某条 change 的 before/after source_refs 回钉到当前源（run provenance fragment / output 文件行段 / point_unit / computed_number / deck / qa / graph）；状态 fresh|stale|missing，不伪造链接 → nf-assembly-diff-source/1", diff_cmd.cmd_source)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", metavar="report_id|report.json|-", help="报告 id / 文件 / -")
+    p.add_argument("--change", help="change id（report.changes[].id）")
+    p.add_argument("--change-path", dest="change_path", help="或按 change.path 选（如 sections/h_xxx/blocks/0）")
+    p.add_argument("--side", choices=["both", "before", "after"], default="both", help="回源哪一侧（默认 both）")
 
     return parser
 

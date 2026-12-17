@@ -2534,3 +2534,161 @@ class TestRegressionMcp(unittest.TestCase):
                 self.assertFalse(badlist["reports"][0]["valid"])
                 self.assertGreaterEqual(badlist["reports"][0]["issues_count"], 1)
 
+
+class TestAssemblyDiffMcp(unittest.TestCase):
+    """V6-43 产物 diff：只读 build/show/verify/list/source 免 consent 且 MCP 与 CLI 同 report_digest；
+    save/accept 写闸（无 consent 拒；confirm/reason/side 缺 → NF-AD-007/008/011/012；被改 NF-AD-005；stale NF-AD-013）；
+    accept 同 report+side 幂等；不同 side 再显式接受 → 新记录 + current 指针移动、旧记录保留；比较/保存绝不改交付指针。"""
+
+    def test_assembly_diff_mcp_same_digest_and_consent_gate(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T02:00:00+08:00"
+        fx = repo / "app" / "fixtures" / "assembly-diff" / "root"
+        with tempfile.TemporaryDirectory(prefix="v643-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            shutil.copytree(fx, root)
+            shutil.rmtree(root / "assembly-diffs")
+            shutil.rmtree(root / "delivery-acceptances")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                # 只读 build：MCP 免 consent；与 CLI 同输入同 at → 同 report_digest/id
+                mb = _call(rt, "diff-build", {"root": str(root), "from": {"kind": "run", "ref": "runs/po_demo/r1"},
+                                              "to": {"kind": "run", "ref": "runs/po_demo/r2"}, "at": at})
+                self.assertIn("result", mb, mb)
+                report = mb["result"]["structuredContent"]
+                self.assertEqual(report["schema"], "nf-assembly-diff/1")
+                self.assertEqual(report["summary"]["changed"], 1)
+                self.assertEqual(report["summary"]["added"], 1)
+                self.assertEqual(report["summary"]["removed"], 1)
+                self.assertFalse(report["summary"]["identical"])
+                self.assertEqual(report["align"]["strategy"], "section_block")
+                cenv = run_cli("--json", "diff", "build", "--root", str(root), "--from", "run:runs/po_demo/r1",
+                               "--to", "run:runs/po_demo/r2", "--at", at).envelope()
+                self.assertEqual(cenv["exit"], 0, cenv)
+                creport = cenv["result"]
+                self.assertEqual(creport["report_digest"], report["report_digest"])
+                self.assertEqual(creport["id"], report["id"])
+                self.assertEqual(creport["changes"], report["changes"])
+                # 比较/未保存：不写 root、不产生接受记录或交付指针
+                ml0 = _call(rt, "diff-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml0["count"], 0)
+                self.assertFalse((root / "assembly-diffs").exists())
+                self.assertFalse((root / "delivery-acceptances").exists())
+                # save 写闸：无 consent 拒；confirm=false → NF-AD-007；空 reason → NF-AD-008；零写
+                sargs = {"root": str(root), "report": report, "confirm": True, "reason": "MCP diff save", "at": at, "by": "tester"}
+                denied = _call(rt, "diff-save", sargs)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                noc = _call(rt, "diff-save", {**sargs, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-AD-007", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "diff-save", {**sargs, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-AD-008", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "assembly-diffs").exists())
+                saved = _call(rt, "diff-save", sargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved["saved"] and not saved["already"])
+                self.assertEqual(saved["report_digest"], report["report_digest"])
+                self.assertTrue((root / saved["path"]).is_file())
+                self.assertFalse((root / "delivery-acceptances").exists(), "保存报告不得顺手写交付指针/接受记录")
+                saved2 = _call(rt, "diff-save", sargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(saved2["already"])
+                # show / verify / list 同 report_digest
+                ms = _call(rt, "diff-show", {"root": str(root), "id": report["id"]})["result"]["structuredContent"]
+                self.assertEqual(ms["report_digest"], report["report_digest"])
+                mv = _call(rt, "diff-verify", {"root": str(root), "id": report["id"]})["result"]["structuredContent"]
+                self.assertTrue(mv["valid"] and mv["current"] and not mv["stale"])
+                ml = _call(rt, "diff-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ml["count"], 1)
+                self.assertTrue(ml["reports"][0]["valid"])
+                # source 回源：MCP 与 CLI 同 source_digest；所有来源 fresh
+                chg = next(c for c in report["changes"] if c["state"] == "changed")
+                msv = _call(rt, "diff-source", {"root": str(root), "id": report["id"], "change_id": chg["id"]})["result"]["structuredContent"]
+                self.assertGreaterEqual(msv["summary"]["fresh"], 2)
+                self.assertEqual(msv["summary"]["missing"], 0)
+                self.assertTrue(all(s["state"] == "fresh" for s in msv["sources"]))
+                csrc = run_cli("--json", "diff", "source", report["id"], "--root", str(root), "--change", chg["id"]).envelope()["result"]
+                self.assertEqual(csrc["source_digest"], msv["source_digest"])
+                # accept 写闸：无 consent 拒；缺 side → NF-AD-011；缺 confirm → NF-AD-012；零写
+                aargs = {"root": str(root), "id": report["id"], "side": "to", "confirm": True,
+                         "reason": "MCP accept to", "at": at, "by": "tester"}
+                adeny = _call(rt, "diff-accept", aargs)
+                self.assertEqual(adeny["error"]["code"], INVALID_PARAMS)
+                anoside = _call(rt, "diff-accept", {k: v for k, v in aargs.items() if k != "side"}, meta={"consent": True})
+                self.assertIn("side", json.dumps(anoside.get("error"), ensure_ascii=False), "MCP input_schema 缺必填 side 被拒（不默认选边）")
+                anoc = _call(rt, "diff-accept", {**aargs, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-AD-012", json.dumps(anoc.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "delivery-acceptances").exists())
+                acc = _call(rt, "diff-accept", aargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(acc["schema"], "nf-diff-accept/1")
+                self.assertEqual(acc["side"], "to")
+                self.assertEqual(acc["report_digest"], report["report_digest"])
+                self.assertTrue((root / "delivery-acceptances" / (acc["id"] + ".json")).is_file())
+                self.assertTrue((root / "delivery-acceptances" / "current.json").is_file())
+                acc_again = _call(rt, "diff-accept", aargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(acc_again["id"], acc["id"])
+                self.assertEqual(acc_again["accept_digest"], acc["accept_digest"])
+                self.assertEqual(acc_again["at"], acc["at"])
+                # 不同 side 再显式接受 → 新记录 + 指针移动 + 旧记录保留
+                acc_from = _call(rt, "diff-accept", {**aargs, "side": "from", "reason": "accept from instead"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertNotEqual(acc_from["id"], acc["id"])
+                self.assertEqual(acc_from["side"], "from")
+                self.assertTrue((root / "delivery-acceptances" / (acc["id"] + ".json")).is_file())
+                al = _call(rt, "diff-acceptance-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(al["count"], 2)
+                self.assertTrue(al["current"]["valid"])
+                self.assertEqual(al["current"]["pointer"]["side"], "from")
+                self.assertEqual(al["current"]["pointer"]["acceptance_id"], acc_from["id"])
+                acs = _call(rt, "diff-acceptance-show", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(acs["id"], acc_from["id"])
+                # compare / save 绝不改交付指针
+                ptr_before = (root / "delivery-acceptances" / "current.json").read_bytes()
+                _call(rt, "diff-build", {"root": str(root), "from": {"kind": "run", "ref": "runs/po_demo/r1"},
+                                         "to": {"kind": "run", "ref": "runs/po_demo/r2"}, "at": at})
+                _call(rt, "diff-save", sargs, meta={"consent": True})
+                self.assertEqual((root / "delivery-acceptances" / "current.json").read_bytes(), ptr_before)
+                # 被改报告：show/accept 拒（NF-AD-005），verify valid=false
+                rp = root / saved["path"]
+                good = rp.read_bytes()
+                tam = json.loads(good.decode("utf-8"))
+                tam["changes"][0]["after"]["text"] = "TAMPERED"
+                rp.write_text(json.dumps(tam, ensure_ascii=False), encoding="utf-8")
+                badshow = _call(rt, "diff-show", {"root": str(root), "id": report["id"]})
+                self.assertIn("NF-AD-005", json.dumps(badshow.get("error"), ensure_ascii=False))
+                badv = _call(rt, "diff-verify", {"root": str(root), "id": report["id"]})["result"]["structuredContent"]
+                self.assertFalse(badv["valid"])
+                self.assertTrue(badv["issues"])
+                bada = _call(rt, "diff-accept", {**aargs, "side": "to"}, meta={"consent": True})
+                self.assertIn("NF-AD-005", json.dumps(bada.get("error"), ensure_ascii=False))
+                rp.write_bytes(good)
+                # stale：r2 产物已变 → verify stale；accept 拒 NF-AD-013
+                d2 = root / "runs" / "po_demo" / "r2"
+                (d2 / "result.md").write_bytes("# 成本结论\n\n又改了一段。\n".encode("utf-8"))
+                prov = json.loads((d2 / "provenance.json").read_text(encoding="utf-8"))
+                prov["artifact_digest"] = hashlib.sha256((d2 / "result.md").read_bytes()).hexdigest()
+                prov["fragments"] = []
+                (d2 / "provenance.json").write_text(json.dumps(prov, ensure_ascii=False), encoding="utf-8")
+                sv = _call(rt, "diff-verify", {"root": str(root), "id": report["id"]})["result"]["structuredContent"]
+                self.assertFalse(sv["current"])
+                self.assertTrue(sv["stale"])
+                stal = _call(rt, "diff-accept", {**aargs, "side": "to"}, meta={"consent": True})
+                self.assertIn("NF-AD-013", json.dumps(stal.get("error"), ensure_ascii=False))
+                # CLI accept 缺 --confirm → NF-AD-012
+                e = run_cli("--json", "diff", "accept", report["id"], "--side", "to", "--root", str(root)).envelope()
+                self.assertNotEqual(e["exit"], 0)
+                self.assertEqual(e["error"]["code"], "NF-AD-012")

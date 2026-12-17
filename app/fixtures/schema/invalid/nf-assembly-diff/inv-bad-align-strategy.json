@@ -1,0 +1,261 @@
+{
+  "align": {
+    "key": "section_heading+block_lcs",
+    "note": "markdown 先按标题文本 hash 归 section，再在 section 内对块做 Myers 对齐：等块锚定，间隙内 removed/added 同位数配对为 changed，余下为 added/removed",
+    "strategy": "magic",
+    "unit_kind": "block"
+  },
+  "changes": [
+    {
+      "after": {
+        "digest": "8cf9eaac37ae98268dd847ba08e58cc70de6f228418eb01fb30e81ca1c4a5d2c",
+        "fields": {},
+        "key": "h_1574f9b8/b0",
+        "kind": "block",
+        "ordinal": 1,
+        "source_refs": [
+          {
+            "artifact": "runs/po_demo/r2/result.md",
+            "end": 17,
+            "fragment_id": "frag_first",
+            "kind": "run_fragment",
+            "locator": "utf16:8-17",
+            "path": "runs/po_demo/r2/provenance.json",
+            "quote": "第一段改过的文本。",
+            "ref": "frag_first",
+            "start": 8,
+            "text_digest": "28223f9a57faf4cb919a1cfc348938542f7b634845ab73338cd7651531a03d88"
+          },
+          {
+            "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+            "kind": "run_output",
+            "locator": "lines:3-3",
+            "path": "runs/po_demo/r2/result.md",
+            "ref": "runs/po_demo/r2"
+          }
+        ],
+        "text": "第一段改过的文本。"
+      },
+      "before": {
+        "digest": "047751826fa65831fe8ef7a3b1b08b41272265d6a27f921fa43ecb9ccbf96bfd",
+        "fields": {},
+        "key": "h_1574f9b8/b0",
+        "kind": "block",
+        "ordinal": 1,
+        "source_refs": [
+          {
+            "artifact": "runs/po_demo/r1/result.md",
+            "end": 16,
+            "fragment_id": "frag_first",
+            "kind": "run_fragment",
+            "locator": "utf16:8-16",
+            "path": "runs/po_demo/r1/provenance.json",
+            "quote": "第一段原有文本。",
+            "ref": "frag_first",
+            "start": 8,
+            "text_digest": "46de93f9ca3e551fb21b64e74eeb3f0fc9a1c790c2a5d832ed0074bd3d2356eb"
+          },
+          {
+            "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+            "kind": "run_output",
+            "locator": "lines:3-3",
+            "path": "runs/po_demo/r1/result.md",
+            "ref": "runs/po_demo/r1"
+          }
+        ],
+        "text": "第一段原有文本。"
+      },
+      "id": "chg_a07445c8168708cb",
+      "kind": "block",
+      "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+          {
+            "a_count": 1,
+            "a_start": 1,
+            "b_count": 1,
+            "b_start": 1,
+            "lines": [
+              {
+                "op": "-",
+                "text": "第一段原有文本。"
+              },
+              {
+                "op": "+",
+                "text": "第一段改过的文本。"
+              }
+            ]
+          }
+        ],
+        "stats": {
+          "added": 1,
+          "equal": 0,
+          "removed": 1
+        }
+      },
+      "path": "sections/h_1574f9b8/blocks/0",
+      "state": "changed"
+    },
+    {
+      "after": {
+        "digest": "80749aa462a0bc27399376860ed61c647ce8dbb04281a31ff9dd855615f782f4",
+        "fields": {},
+        "key": "h_1574f9b8/b1",
+        "kind": "block",
+        "ordinal": 2,
+        "source_refs": [
+          {
+            "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+            "kind": "run_output",
+            "locator": "lines:5-5",
+            "path": "runs/po_demo/r2/result.md",
+            "ref": "runs/po_demo/r2"
+          }
+        ],
+        "text": "新增段落。"
+      },
+      "before": null,
+      "id": "chg_1c3aa483a4cce02b",
+      "kind": "block",
+      "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+          {
+            "a_count": 0,
+            "a_start": 0,
+            "b_count": 1,
+            "b_start": 1,
+            "lines": [
+              {
+                "op": "+",
+                "text": "新增段落。"
+              }
+            ]
+          }
+        ],
+        "stats": {
+          "added": 1,
+          "equal": 0,
+          "removed": 0
+        }
+      },
+      "path": "sections/h_1574f9b8/blocks/1",
+      "state": "added"
+    },
+    {
+      "after": null,
+      "before": {
+        "digest": "1c1227a6e8888c3a7d1166df996ae6e4578d032eebbd5697587c76e5176f7819",
+        "fields": {},
+        "key": "h_1574f9b8/b2",
+        "kind": "block",
+        "ordinal": 3,
+        "source_refs": [
+          {
+            "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+            "kind": "run_output",
+            "locator": "lines:7-7",
+            "path": "runs/po_demo/r1/result.md",
+            "ref": "runs/po_demo/r1"
+          }
+        ],
+        "text": "将被删除的段落。"
+      },
+      "id": "chg_f654628a95dda853",
+      "kind": "block",
+      "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+          {
+            "a_count": 1,
+            "a_start": 1,
+            "b_count": 0,
+            "b_start": 0,
+            "lines": [
+              {
+                "op": "-",
+                "text": "将被删除的段落。"
+              }
+            ]
+          }
+        ],
+        "stats": {
+          "added": 0,
+          "equal": 0,
+          "removed": 1
+        }
+      },
+      "path": "sections/h_1574f9b8/blocks/2",
+      "state": "removed"
+    }
+  ],
+  "created_at": "2026-12-18T01:00:00+08:00",
+  "id": "ad_5383b02660246fbe",
+  "inputs": {
+    "from": {
+      "artifact_digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "form": "longform",
+      "kind": "run",
+      "ref": "runs/po_demo/r1",
+      "source": {
+        "artifact": "runs/po_demo/r1/result.md",
+        "artifact_digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+        "order_id": "po_demo",
+        "provenance": "runs/po_demo/r1/provenance.json",
+        "run_dir": "runs/po_demo/r1",
+        "run_id": "run_r1"
+      },
+      "units": 6
+    },
+    "to": {
+      "artifact_digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "form": "longform",
+      "kind": "run",
+      "ref": "runs/po_demo/r2",
+      "source": {
+        "artifact": "runs/po_demo/r2/result.md",
+        "artifact_digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+        "order_id": "po_demo",
+        "provenance": "runs/po_demo/r2/provenance.json",
+        "run_dir": "runs/po_demo/r2",
+        "run_id": "run_r2"
+      },
+      "units": 6
+    }
+  },
+  "metrics": {
+    "elapsed_ms": 0
+  },
+  "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "schema": "nf-assembly-diff/1",
+  "summary": {
+    "added": 1,
+    "changed": 1,
+    "changed_kinds": {
+      "assembly": 0,
+      "block": 3,
+      "card": 0,
+      "qa": 0,
+      "section": 0
+    },
+    "first_change": "sections/h_1574f9b8/blocks/0",
+    "identical": false,
+    "line_stats": {
+      "added": 2,
+      "equal": 0,
+      "removed": 2
+    },
+    "removed": 1,
+    "total_changes": 3,
+    "units_from": 6,
+    "units_to": 6
+  }
+}

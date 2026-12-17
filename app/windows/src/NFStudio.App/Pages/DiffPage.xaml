@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.DiffPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="产物 diff / 两次装配对照（V6-43 · nf-assembly-diff/1）：取同一生产单两次 run 或两套做法/两个产物，按 section/块/card/qa id 对齐；changed 给 before/after 文本 + 行级 Myers +/- hunks + source_refs；added/removed 明确；identical 只在 0 changes 且内容 digest 相同；接受某次结果为交付版须显式选侧 from 或 to + 确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="产物 diff 两次装配对照标题：按 section 块 card qa 对齐；changed 给 before after 文本 和 行级 Myers 加 减 hunks 与 source_refs；added removed 明确；identical 只在 零 changes 且 内容 digest 相同；接受某次结果 为交付版 须显式 选侧 from 或 to 加 确认" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：diff build show verify list source 只读 不写数据根 不改交付指针；只有显式 save 才写 assembly-diffs；只有显式 accept 选侧并确认 才写 delivery-acceptances 记录 与 current 指针" />
+
+            <TextBlock Text="1) 比较两次装配（只读；--from/--to 形如 run:runs/&lt;order&gt;/&lt;run&gt; · output:out/a.md · assembly:card-decks/x.json）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="FromBox" Width="300" PlaceholderText="from（如 run:runs/po_demo/r1 或 output:out/from.md）" TabIndex="1" KeyDown="OnFromKeyDown" AutomationProperties.Name="diff from 输入框：kind 冒号 ref，如 run 冒号 runs 路径 或 output 冒号 md 路径 或 assembly 冒号 deck qa graph preview 路径；回车执行比较" />
+                <TextBox x:Name="ToBox" Width="300" PlaceholderText="to（如 run:runs/po_demo/r2 或 output:out/to.md）" TabIndex="2" KeyDown="OnToKeyDown" AutomationProperties.Name="diff to 输入框：与 from 同一形态 同一对齐策略；kind 冒号 ref；回车执行比较" />
+                <Button x:Name="BuildButton" Content="比较（只读）" Click="OnBuild" AccessKey="C" TabIndex="3" AutomationProperties.Name="比较两次装配：调用 diff-build 按 section 块 card qa 对齐 输出 nf-assembly-diff 报告 与 summary report_digest；同输入同 digest；比较不写数据根 不改交付指针" />
+                <Button x:Name="ListReportsButton" Content="列出报告（只读）" Click="OnListReports" AccessKey="L" TabIndex="4" AutomationProperties.Name="列出已保存 diff 报告：diff-list 显示 valid issues_count from to summary report_digest created_at；坏文件列 invalid 不静默跳过" />
+            </StackPanel>
+
+            <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="diff 摘要：changed added removed identical 总数 units 与 line_stats 加减 相等 first_change align strategy key report id report_digest；逐条标记 [CHANGED] [ADDED] [REMOVED] [IDENTICAL] 文字 不只颜色" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="diff 摘要 digest：from 与 to 的 kind ref form digest artifact_digest，align 策略与对齐键，report_digest 与 id；与 CLI 和 MCP 同摘要" />
+
+            <TextBlock Text="2) 逐条差异（并排 before/after 文本 + 行级 +/- hunks + source_refs；选一条可回源）" FontWeight="Bold" TextWrapping="Wrap" />
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Spacing="6">
+                    <TextBlock Text="from（before）" FontWeight="SemiBold" />
+                    <ListView x:Name="BeforeList" Height="220" SelectionMode="Single" TabIndex="5" AutomationProperties.Name="from 侧 before 列表：每条 changed removed 的 before 文本 与 来源 run_fragment 或 output_file 或 point_unit 引用；added 条目无 before" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="to（after）" FontWeight="SemiBold" />
+                    <ListView x:Name="AfterList" Height="220" SelectionMode="Single" TabIndex="6" AutomationProperties.Name="to 侧 after 列表：每条 changed added 的 after 文本 与 来源 引用；removed 条目无 after" />
+                </StackPanel>
+            </Grid>
+            <ListView x:Name="ChangesList" Height="240" SelectionMode="Single" TabIndex="7" SelectionChanged="OnChangeSelected" AutomationProperties.Name="逐条差异列表：每行 [CHANGED] [ADDED] [REMOVED] 文字标记 kind path change_id 与 加减统计；选中一条显示并排 before after 文本 与 行级 hunks 与 source_refs（不只颜色，读屏可读）" />
+            <TextBlock x:Name="HunkText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="line_diff 行级 Myers diff hunks：a_start a_count b_start b_count 与 每行前缀 空格 等号 减号 加号 的文字标记；exact=false 表示超过 Myers 上限退化；before/after digest 与 source_refs 路径与 locator" />
+            <TextBlock x:Name="VerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="diff 复核与清单：verify valid current stale inputs_checked match digest；list 报告 id valid issues_count summary report_digest 坏文件 invalid 不静默跳过" />
+            <TextBlock x:Name="SourceText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="差异回源结果：每来源 side kind ref path locator state fresh 或 stale 或 missing actual excerpt issues；不伪造链接" />
+
+            <TextBlock Text="3) 回源 / 存档 / 复核（只读）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReportIdBox" Width="250" PlaceholderText="报告 id（ad_...）" TabIndex="8" AutomationProperties.Name="diff 报告 id 输入框：ad_ 开头 16 位十六进制 用于 show verify source" />
+                <TextBox x:Name="ChangeIdBox" Width="250" PlaceholderText="change id（chg_...，可留空取首条）" TabIndex="9" AutomationProperties.Name="change id 输入框：chg_ 开头 用于 差异回源 source；留空时取报告第一条 change" />
+                <Button x:Name="ShowReportButton" Content="显示报告（只读）" Click="OnShowReport" AccessKey="O" TabIndex="10" AutomationProperties.Name="显示 diff 报告：diff-show 复算 report_digest id summary changes 行级 diff；被改 拒绝 NF-AD-005" />
+                <Button x:Name="VerifyReportButton" Content="复核报告（只读）" Click="OnVerifyReport" AccessKey="V" TabIndex="11" AutomationProperties.Name="复核 diff 报告：diff-verify 复算 并 重读当前 from to 输入核对 digest 给出 current 或 stale；旧报告不冒充当前" />
+                <Button x:Name="SourceButton" Content="差异回源（只读）" Click="OnSource" AccessKey="U" TabIndex="12" AutomationProperties.Name="差异回源：diff-source 把 change 的 before after source_refs 回钉到当前源；fresh stale missing；run_fragment 核对 provenance 与 artifact digest；不伪造链接" />
+            </StackPanel>
+
+            <TextBlock Text="4) 保存 diff 报告（写 op：须勾选确认 + 非空原因；存 root/assembly-diffs；不写交付指针；被改 NF-AD-005 零写；同 id 异内容 NF-AD-009 不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <CheckBox x:Name="SaveConfirmCheck" Content="确认保存 diff 报告（写 op）" TabIndex="13" AutomationProperties.Name="确认保存 diff 报告：须勾选并填写原因；缺确认 NF-AD-007；空原因 NF-AD-008；保存不改交付指针" />
+                <TextBox x:Name="SaveReasonBox" Width="240" PlaceholderText="保存原因（非空）" TabIndex="14" AutomationProperties.Name="保存 diff 报告原因输入框：必填 非空" />
+                <Button x:Name="SaveReportButton" Content="保存当前报告" Click="OnSaveReport" AccessKey="W" TabIndex="15" AutomationProperties.Name="保存 diff 报告：diff-save 先复核完整性 再写 assembly-diffs 同 id 同内容 already 幂等 同 id 异内容 NF-AD-009 不覆盖旧报告" />
+            </StackPanel>
+
+            <TextBlock Text="5) 显式接受某次结果为交付版（写 op：必须选侧 from 或 to + 勾选确认；不默认选边/不自动选新；缺侧 NF-AD-011，缺确认 NF-AD-012，stale NF-AD-013；旧报告/旧接受记录保留）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <ComboBox x:Name="AcceptSideBox" Width="120" TabIndex="16" AutomationProperties.Name="接受侧选择：from 或 to 必须显式选择 默认未选 绝不默认选边或自动选新">
+                    <ComboBoxItem Content="from" />
+                    <ComboBoxItem Content="to" />
+                </ComboBox>
+                <CheckBox x:Name="AcceptConfirmCheck" Content="确认接受这一侧为交付版（写 op）" TabIndex="17" AutomationProperties.Name="确认显式接受 diff 结果：须勾选并填写原因；缺确认 NF-AD-012；绝不自动接受" />
+                <TextBox x:Name="AcceptReasonBox" Width="240" PlaceholderText="接受原因" TabIndex="18" AutomationProperties.Name="接受原因输入框：记入 nf-diff-accept 记录 reason" />
+                <Button x:Name="AcceptButton" Content="显式接受为交付版" Click="OnAccept" AccessKey="A" TabIndex="19" AutomationProperties.Name="显式接受 diff 结果：diff-accept 写单独 nf-diff-accept 记录 到 delivery-acceptances 并把 current 指针指向它；缺 side NF-AD-011 缺 confirm NF-AD-012 stale NF-AD-013 被改 NF-AD-005" />
+                <Button x:Name="ListAcceptancesButton" Content="接受记录 / 当前交付版（只读）" Click="OnListAcceptances" AccessKey="D" TabIndex="20" AutomationProperties.Name="列出接受记录 与 当前交付版指针：diff-acceptance-list 显示 valid 与 current side chosen report_digest；坏记录 坏指针 不静默跳过" />
+            </StackPanel>
+            <TextBlock x:Name="AcceptanceText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="接受结果：acceptance id ac_ 开头 report_id report_digest side chosen accepted_by at reason accept_digest 与 current 当前交付版指针 valid；说明 比较和保存 从未修改该指针" />
+
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已比较 已显示 已复核 已保存 已接受 已列出 未跑" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-AD 错误码 message path fix；缺确认 空原因 缺 side stale 被改 输入不安全 形态不一致 等直接显示 不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 report_digest / summary / 逐条差异 / 回源状态；build/show/verify/list/source 只读不写数据根、不改交付指针；保存需勾选确认 + 非空原因；接受需显式选侧 + 确认。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

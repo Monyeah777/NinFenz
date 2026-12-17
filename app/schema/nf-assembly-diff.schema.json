@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-diff.schema.json",
+  "title": "NF 产物 diff / 两次装配对照（nf-assembly-diff/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "created_at",
+    "inputs",
+    "align",
+    "changes",
+    "summary",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-diff/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ad_[0-9a-f]{16}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/input"
+        },
+        "to": {
+          "$ref": "#/$defs/input"
+        }
+      }
+    },
+    "align": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "key",
+        "unit_kind"
+      ],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "section_block",
+            "card_id",
+            "qa_id"
+          ]
+        },
+        "key": {
+          "enum": [
+            "section_heading+block_lcs",
+            "block_id",
+            "card_id",
+            "qa_id"
+          ]
+        },
+        "unit_kind": {
+          "enum": [
+            "block",
+            "card",
+            "qa"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "digest",
+        "form",
+        "units",
+        "artifact_digest",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "run",
+            "output",
+            "assembly"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "form": {
+          "enum": [
+            "longform",
+            "cards",
+            "qa"
+          ]
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifact_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": "object"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "digest",
+        "source_refs",
+        "key",
+        "ordinal",
+        "kind",
+        "fields"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "key": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kind": {
+          "enum": [
+            "block",
+            "section",
+            "card",
+            "qa",
+            "assembly"
+          ]
+        },
+        "fields": {
+          "type": "object"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "text"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            " ",
+            "+",
+            "-"
+          ]
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "hunk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_start",
+        "a_count",
+        "b_start",
+        "b_count",
+        "lines"
+      ],
+      "properties": {
+        "a_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "a_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_start": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "b_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      }
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed",
+        "equal"
+      ],
+      "properties": {
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "equal": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "line_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "exact",
+        "context",
+        "hunks",
+        "stats"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "myers"
+        },
+        "exact": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "hunks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hunk"
+          }
+        },
+        "stats": {
+          "$ref": "#/$defs/stats"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "state",
+        "before",
+        "after",
+        "line_diff"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^chg_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "enum": [
+            "section",
+            "block",
+            "card",
+            "qa",
+            "assembly"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "before": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/unit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/unit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line_diff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/line_diff"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "identical",
+        "total_changes",
+        "units_from",
+        "units_to",
+        "first_change",
+        "line_stats",
+        "changed_kinds"
+      ],
+      "properties": {
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "identical": {
+          "type": "boolean"
+        },
+        "total_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units_from": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units_to": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_change": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "line_stats": {
+          "$ref": "#/$defs/stats"
+        },
+        "changed_kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "section",
+            "block",
+            "card",
+            "qa",
+            "assembly"
+          ],
+          "properties": {
+            "section": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "block": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "card": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "qa": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "assembly": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

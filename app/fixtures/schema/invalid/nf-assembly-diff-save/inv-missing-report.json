@@ -1,0 +1,34 @@
+{
+  "already": false,
+  "at": "2026-12-18T01:00:01+08:00",
+  "by": "tester",
+  "confirm": true,
+  "path": "assembly-diffs/ad_5383b02660246fbe.json",
+  "reason": "V6-43 fixture: run r1 -> r2 diff",
+  "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "report_id": "ad_5383b02660246fbe",
+  "saved": true,
+  "schema": "nf-assembly-diff-save/1",
+  "summary": {
+    "added": 1,
+    "changed": 1,
+    "changed_kinds": {
+      "assembly": 0,
+      "block": 3,
+      "card": 0,
+      "qa": 0,
+      "section": 0
+    },
+    "first_change": "sections/h_1574f9b8/blocks/0",
+    "identical": false,
+    "line_stats": {
+      "added": 2,
+      "equal": 0,
+      "removed": 2
+    },
+    "removed": 1,
+    "total_changes": 3,
+    "units_from": 6,
+    "units_to": 6
+  }
+}

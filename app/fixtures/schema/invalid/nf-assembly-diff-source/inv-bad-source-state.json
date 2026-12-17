@@ -1,0 +1,85 @@
+{
+  "change_id": "chg_a07445c8168708cb",
+  "issues": [],
+  "kind": "block",
+  "path": "sections/h_1574f9b8/blocks/0",
+  "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "report_id": "ad_5383b02660246fbe",
+  "schema": "nf-assembly-diff-source/1",
+  "sides": [
+    {
+      "digest": "047751826fa65831fe8ef7a3b1b08b41272265d6a27f921fa43ecb9ccbf96bfd",
+      "key": "h_1574f9b8/b0",
+      "kind": "block",
+      "refs_count": 2,
+      "side": "before",
+      "text": "第一段原有文本。"
+    },
+    {
+      "digest": "8cf9eaac37ae98268dd847ba08e58cc70de6f228418eb01fb30e81ca1c4a5d2c",
+      "key": "h_1574f9b8/b0",
+      "kind": "block",
+      "refs_count": 2,
+      "side": "after",
+      "text": "第一段改过的文本。"
+    }
+  ],
+  "source_digest": "c5aafa5477a7cfced4e65a2fb3dce41d5557ec6c979532bcbf609f0567eaf102",
+  "sources": [
+    {
+      "actual": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "digest": "",
+      "excerpt": "第一段原有文本。",
+      "kind": "run_fragment",
+      "locator": "utf16:8-16",
+      "path": "runs/po_demo/r1/provenance.json",
+      "ref": "frag_first",
+      "resolved": true,
+      "side": "before",
+      "state": "weird"
+    },
+    {
+      "actual": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+      "excerpt": "# 成本结论\n\n第一段原有文本。\n\n第二段保留。\n\n将被删除的段落。\n\n## 小结\n\n结论不变。\n",
+      "kind": "run_output",
+      "locator": "lines:3-3",
+      "path": "runs/po_demo/r1/result.md",
+      "ref": "runs/po_demo/r1",
+      "resolved": true,
+      "side": "before",
+      "state": "fresh"
+    },
+    {
+      "actual": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "digest": "",
+      "excerpt": "第一段改过的文本。",
+      "kind": "run_fragment",
+      "locator": "utf16:8-17",
+      "path": "runs/po_demo/r2/provenance.json",
+      "ref": "frag_first",
+      "resolved": true,
+      "side": "after",
+      "state": "fresh"
+    },
+    {
+      "actual": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+      "excerpt": "# 成本结论\n\n第一段改过的文本。\n\n新增段落。\n\n第二段保留。\n\n## 小结\n\n结论不变。\n",
+      "kind": "run_output",
+      "locator": "lines:3-3",
+      "path": "runs/po_demo/r2/result.md",
+      "ref": "runs/po_demo/r2",
+      "resolved": true,
+      "side": "after",
+      "state": "fresh"
+    }
+  ],
+  "state": "changed",
+  "summary": {
+    "fresh": 4,
+    "missing": 0,
+    "stale": 0,
+    "total": 4
+  }
+}

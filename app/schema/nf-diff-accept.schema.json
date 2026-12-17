@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-diff-accept.schema.json",
+  "title": "NF 显式接受 diff 结果为交付版（nf-diff-accept/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "report_id",
+    "report_digest",
+    "side",
+    "chosen",
+    "other",
+    "accepted_by",
+    "reason",
+    "at",
+    "report_summary",
+    "accept_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-diff-accept/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ac_[0-9a-f]{16}$"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^ad_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "side": {
+      "enum": [
+        "from",
+        "to"
+      ]
+    },
+    "chosen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "digest",
+        "form"
+      ],
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "form": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "other": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "digest",
+        "form"
+      ],
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "form": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "accepted_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "report_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "identical"
+      ],
+      "properties": {
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "identical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "accept_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

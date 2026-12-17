@@ -1,0 +1,17 @@
+{
+ "artifact": "result.md",
+ "artifact_digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+ "edges": [],
+ "entities": [],
+ "fragments": [
+  {
+   "artifact": "result.md",
+   "end": 16,
+   "fragment_id": "frag_first",
+   "quote": "第一段原有文本。",
+   "start": 8,
+   "text_digest": "46de93f9ca3e551fb21b64e74eeb3f0fc9a1c790c2a5d832ed0074bd3d2356eb"
+  }
+ ],
+ "schema": "nf-provenance/1"
+}

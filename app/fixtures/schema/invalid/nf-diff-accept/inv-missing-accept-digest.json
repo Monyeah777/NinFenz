@@ -1,0 +1,28 @@
+{
+  "accepted_by": "tester",
+  "at": "2026-12-18T01:00:02+08:00",
+  "chosen": {
+    "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+    "form": "longform",
+    "kind": "run",
+    "ref": "runs/po_demo/r2"
+  },
+  "id": "ac_70ef68b5d0da4c4e",
+  "other": {
+    "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+    "form": "longform",
+    "kind": "run",
+    "ref": "runs/po_demo/r1"
+  },
+  "reason": "V6-43 fixture: accept r2 as delivered",
+  "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+  "report_id": "ad_5383b02660246fbe",
+  "report_summary": {
+    "added": 1,
+    "changed": 1,
+    "identical": false,
+    "removed": 1
+  },
+  "schema": "nf-diff-accept/1",
+  "side": "to"
+}

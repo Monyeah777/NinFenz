@@ -1,0 +1,146 @@
+{
+ "artifact": {
+  "digest": "b12ba91210c2ed1c40f321e384fe97546b2f4904180502629abb67f0c13a3d3c",
+  "id": "qaset_0995052ab5ffdb23",
+  "kind": "qa_set"
+ },
+ "export_parity": {
+  "aligned": true,
+  "empty": false,
+  "expected_text_digest": "cd7b8852846b4c21cb14705eeb16464acc7be1d4a51676ab0ae85dcb9e08a6bc",
+  "export_digest": "cb6f96ce4c0a66f0af8924f1763f1877afc69cf4ec69137985e5e06a71f2f590",
+  "export_file": {
+   "bytes": 171,
+   "name": "result.md",
+   "sha256": "cb6f96ce4c0a66f0af8924f1763f1877afc69cf4ec69137985e5e06a71f2f590"
+  },
+  "export_manifest_digest": "e9709d7c60c2ec6be6df2a7d0d8976cbe8017f868c4115e77abb5c3bc14e0102",
+  "format": "md",
+  "method": "real_export_canonical_visible_text",
+  "mismatch": null,
+  "preview_text_digest": "cd7b8852846b4c21cb14705eeb16464acc7be1d4a51676ab0ae85dcb9e08a6bc"
+ },
+ "form_digest": "b4192650f53baa23d85e50287f5d9f2d9fa6ad5358974e118249cc076470328e",
+ "form_id": "qa",
+ "form_version": "1.0.0",
+ "id": "prv_7638c49cce9c5393",
+ "issues": [],
+ "items": [
+  {
+   "answer": "采用批处理后，单件处理成本下降 45%。",
+   "id": "qa_ff5252d8f15d30bf",
+   "included": true,
+   "ordinal": 0,
+   "question": "关于「成本结论」，要点是什么？",
+   "resolved": true,
+   "role": "qa",
+   "source_links": [
+    {
+     "anchor": "src_0001",
+     "citation": 1,
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "href": "#source-src_0001",
+     "kind": "point_unit",
+     "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+     "locator": "statement",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "state": "unverified",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "source_refs": [
+    {
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "kind": "point_unit",
+     "locator": "statement",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "point_id": "pt_dc77eba034f5a793",
+     "quote": "采用批处理后，单件处理成本下降 32%。",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "status": "confirmed",
+   "text": "采用批处理后，单件处理成本下降 45%。"
+  },
+  {
+   "answer": "新增回答。",
+   "id": "qa_0123456789abcdef",
+   "included": true,
+   "ordinal": 1,
+   "question": "新增问题？",
+   "resolved": false,
+   "role": "qa",
+   "source_links": [
+    {
+     "anchor": "src_0001",
+     "citation": 1,
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "href": "#source-src_0001",
+     "kind": "point_unit",
+     "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+     "locator": "statement",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "state": "unverified",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "source_refs": [
+    {
+     "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+     "kind": "point_unit",
+     "locator": "statement",
+     "path": "point-units/pt_dc77eba034f5a793/v1.json",
+     "point_id": "pt_dc77eba034f5a793",
+     "quote": "采用批处理后，单件处理成本下降 32%。",
+     "ref": "pt_dc77eba034f5a793",
+     "source_id": "src_cost",
+     "title": "成本结论",
+     "version": 1
+    }
+   ],
+   "status": "candidate",
+   "text": "新增回答。"
+  }
+ ],
+ "pages": [],
+ "preview_digest": "33cee81252088d0273174188ccf14fbe58e7d5905249736e4f2ff6cb493d8ca2",
+ "preview_html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>成本结论三形态</title>\n</head>\n<body>\n<main id=\"preview-content\">\n<h1 id=\"preview-title\">成本结论三形态</h1>\n<ol class=\"qa-list\">\n<li id=\"item-qa_ff5252d8f15d30bf\" data-status=\"confirmed\" data-ordinal=\"0\"><article><h2>关于「成本结论」，要点是什么？</h2><p class=\"answer\">采用批处理后，单件处理成本下降 45%。 <a class=\"src-link\" href=\"#source-src_0001\" aria-label=\"来源 1：成本结论（pt_dc77eba034f5a793@v1）\">[1]</a></p><p class=\"qa-status\" data-resolved=\"true\">状态：已确认</p></article></li>\n<li id=\"item-qa_0123456789abcdef\" data-status=\"candidate\" data-ordinal=\"1\"><article><h2>新增问题？</h2><p class=\"answer\">新增回答。 <a class=\"src-link\" href=\"#source-src_0001\" aria-label=\"来源 1：成本结论（pt_dc77eba034f5a793@v1）\">[1]</a></p><p class=\"qa-status\" data-resolved=\"false\">状态：待确认</p></article></li>\n</ol>\n</main>\n<section id=\"sources\" aria-labelledby=\"sources-heading\">\n<h2 id=\"sources-heading\">来源与回源</h2>\n<ol class=\"source-list\">\n<li id=\"source-src_0001\" data-anchor=\"src_0001\" data-kind=\"point_unit\" data-ref=\"pt_dc77eba034f5a793\" data-path=\"point-units/pt_dc77eba034f5a793/v1.json\" data-digest=\"ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d\" data-state=\"unverified\"><span class=\"src-num\">[1]</span> <span class=\"src-label\">来源 1：成本结论（pt_dc77eba034f5a793@v1）</span> <code>point_unit/pt_dc77eba034f5a793</code> <code>point-units/pt_dc77eba034f5a793/v1.json</code> <code>ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d</code> <span class=\"src-state\">来源状态：未校验（unverified，未给 root）</span> <a class=\"backlink\" href=\"#item-qa_ff5252d8f15d30bf\">返回正文</a></li>\n</ol>\n</section>\n</body>\n</html>\n",
+ "preview_html_digest": "81fd13398694342bab70adad501929e289f1b8b578ae18727c18cac677512e18",
+ "schema": "nf-form-preview/1",
+ "source_links": [
+  {
+   "anchor": "src_0001",
+   "citation": 1,
+   "digest": "ed8edc5d7fccee0e34c23826ceac87cacd863f771c8d61c8d2d67f1663947c0d",
+   "href": "#source-src_0001",
+   "items": [
+    "qa_ff5252d8f15d30bf",
+    "qa_0123456789abcdef"
+   ],
+   "kind": "point_unit",
+   "label": "来源 1：成本结论（pt_dc77eba034f5a793@v1）",
+   "locator": "statement",
+   "path": "point-units/pt_dc77eba034f5a793/v1.json",
+   "ref": "pt_dc77eba034f5a793",
+   "source_id": "src_cost",
+   "state": "unverified",
+   "title": "成本结论",
+   "version": 1
+  }
+ ],
+ "title": "成本结论三形态",
+ "view": {
+  "empty": false,
+  "item_count": 2,
+  "kind": "list"
+ }
+}

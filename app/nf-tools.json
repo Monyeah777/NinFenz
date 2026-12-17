@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 452,
-  "documented_count": 348,
+  "count": 461,
+  "documented_count": 357,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 297,
-    "fs_write": 155,
+    "none": 304,
+    "fs_write": 157,
     "unknown": 0
   },
   "ops": [
@@ -2044,6 +2044,181 @@
       "request": "",
       "result": "",
       "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-accept",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "id",
+        "reason",
+        "root",
+        "side"
+      ],
+      "request": "`root`, `id`, `side`, `confirm`: bool, `reason?`, `by?`, `at?`",
+      "result": "`nf-diff-accept/1`（schema,id(ac_+16hex),report_id,report_digest,side:from",
+      "exit": "to,chosen{kind,ref,digest,form},other{...},accepted_by,reason,at,report_summary{changed,added,removed,identical},accept_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-acceptance-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-diff-acceptance-list/1`（root,count,acceptances[{id,path,valid,issues_count,report_id,report_digest,side,chosen,accepted_by,at,reason,accept_digest}],current{valid,pointer{acceptance_id,report_id,report_digest,side,chosen,accepted_by,reason,at,pointer_digest}",
+      "exit": "null,issues[]}",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-acceptance-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id?`",
+      "result": "同 `nf-diff-accept/1`（校验通过后返回）",
+      "exit": "只读；id 缺省或 `current` → 读交付指针指向的记录；不存在→NF-AD-015，被改/指针坏→NF-AD-014",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-build",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "context",
+        "from",
+        "root",
+        "to"
+      ],
+      "request": "`root`, `from`: object, `to`: object, `context?`: int, `at?`",
+      "result": "`nf-assembly-diff/1`（schema,id(ad_+16hex),created_at,inputs{from,to}{kind,ref,digest,form,units,artifact_digest,source},align{strategy,key,unit_kind,note},changes[{id,kind,path,state,before/after{text,digest,source_refs,key,ordinal,kind,fields},line_diff{algorithm:myers,exact,context,hunks[{a_start,a_count,b_start,b_count,lines[{op:space",
+      "exit": "-",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-assembly-diff-list/1`（root,count,reports[{id,path,valid,issues_count,from/to{kind,ref,digest,form},summary{changed,added,removed,identical},report_digest,created_at}],invalid[{path,code,message}]）",
+      "exit": "只读；扫 `<root>/assembly-diffs/*.json`；坏/被改/非法文件名不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-save",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "report",
+        "root"
+      ],
+      "request": "`root`, `report`: object, `confirm`: bool, `reason`: str, `at?`, `by?`",
+      "result": "`nf-assembly-diff-save/1`（schema,saved=true,already,report_id,report_digest,summary,path,at,by,reason,confirm=true,report）",
+      "exit": "写 op（fs_write + capability edit + consent）：缺 confirm→NF-AD-007 (3)，空 reason→NF-AD-008 (3)；保存前复核（被改/不自洽→NF-AD-005 零写）；存 `<root>/assembly-diffs/<ad_id>.json`（canonical 原子写）；同 id 同内容 already=true，同 id 异内容/损坏→NF-AD-009 不覆盖旧报告；写盘失败→NF-AD-010；保存不改交付指针",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?`, `report_path?`, `path?`, `root?`+`id?`",
+      "result": "同 `nf-assembly-diff/1`（复核后返回）",
+      "exit": "只读；复算 schema/report_digest/id/summary/changes[].id/unit digest/line_diff；被改/不自洽 → NF-AD-005；不存在 → NF-AD-006",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-source",
+      "documented": true,
+      "request_fields": [
+        "change_id",
+        "change_path",
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root",
+        "side"
+      ],
+      "request": "`root`, `report?` / `report_path?` / `path?` / `root`+`id?`, `change_id?`, `change_path?`, `side?`",
+      "result": "`nf-assembly-diff-source/1`（schema,report_id,report_digest,change_id,path,kind,state,sides[{side,kind,key,digest,text,refs_count}],sources[{side,kind,ref,path,digest,locator,state:fresh",
+      "exit": "stale",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "diff-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "path",
+        "report",
+        "report_path",
+        "root"
+      ],
+      "request": "`report?` / `report_path?` / `path?` / `root`+`id?`, `root?`",
+      "result": "`nf-assembly-diff-verify/1`（schema,ok,valid,report_id,report_digest,recomputed_digest,computed_id,current,stale,inputs_checked[{side,resolved,recorded,current,match,error}],issues[],verify_digest）",
+      "exit": "只读；复核报告完整性；给 root 时重读当前 from/to 输入核对 digest → current/stale（旧报告不冒充当前）；verify_digest=sha256(canonical(去掉 verify_digest))；valid=false 仍 exit 0 供查看",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -8758,7 +8933,7 @@
       ]
     }
   ],
-  "registry_digest": "847294ef5c74e138917ba6a77a7c6688f7beee731fa949d2028234d05305f158",
-  "registry_version": "cap-reg-2026-12-17.15",
-  "digest": "bba02e0186452e3d0eebb4a46836233dca4dbf145cd0651030be93f703544272"
+  "registry_digest": "765412befd1a3c545c9525119d24b0d8318c539088e17f3bbb1f76d3fb5b4836",
+  "registry_version": "cap-reg-2026-12-18.1",
+  "digest": "89ef6f2b8467645b95c97af54ef60d18ce613b6ae7992c56a484704b920005d1"
 }
