@@ -51,6 +51,7 @@ public static class AppServices
     public static SlotTasksService? SlotTasks { get; private set; }
     public static CandidatesService? Candidates { get; private set; }
     public static AiActionsService? AiActions { get; private set; }
+    public static ContextService? Contexts { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
     public static ProjectionSpecService? ProjectionSpecs { get; private set; }
@@ -164,6 +165,7 @@ public static class AppServices
         var slotTasks = new SlotTasksService(client, home);
         var candidates = new CandidatesService(client, home);
         var aiActions = new AiActionsService(client, home);
+        var contexts = new ContextService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -204,6 +206,7 @@ public static class AppServices
         SlotTasks = slotTasks;
         Candidates = candidates;
         AiActions = aiActions;
+        Contexts = contexts;
         Regression = regression;
         Diff = diff;
         ProjectionSpecs = projectionSpecs;

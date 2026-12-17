@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "242cdd8fe3342fc13008fb4f1a4db10ddfa5deca9c874b705ce239b7fc02ff56",
+  "source_sha256": "014751650bf6d6baac83ae599df319a1be0eb104ef8f0c4c6cbbbf39d64e442d",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1261,6 +1261,10 @@
     "consistency-report-save",
     "consistency-report-show",
     "consistency-report-verify",
+    "context-assemble",
+    "context-list",
+    "context-show",
+    "context-verify",
     "dataset-binding-list",
     "dataset-binding-save",
     "dataset-binding-show",
@@ -1828,9 +1832,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 499,
+    "total_ops": 503,
     "app_facing": 67,
-    "engine_only": 432,
+    "engine_only": 436,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

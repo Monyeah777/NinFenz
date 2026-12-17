@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-context-manifest.schema.json",
+  "title": "NF 上下文装配单（nf-context-manifest/1）",
+  "description": "V6-48：每次 AI 调用的上下文装配单（所见清单）。call_id/task_id/task_digest、token_budget、token_estimate{method,version}、strategy、tokens_used、items[{kind document|block|constraint|evidence,ref,path,digest,text_digest,full_tokens,tokens,included,truncated,order,reason,source}]、decisions[{item_ref,action included|truncated|dropped,before_tokens,after_tokens,reason}]、skipped[]、context_text、context_digest、at、by。context_digest=sha256(canonical({schema,task_id,task_digest,token_budget,token_estimate,strategy,tokens_used,items,decisions,skipped,context_text}))；call_id/at/by/id 不进稳定摘要；id=ctx_<context_digest[:16]>；tokens_used=ceil(chars(context_text)/4)<=token_budget。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "call_id",
+    "task_id",
+    "task_digest",
+    "token_budget",
+    "token_estimate",
+    "strategy",
+    "tokens_used",
+    "items",
+    "decisions",
+    "skipped",
+    "context_text",
+    "context_digest",
+    "at",
+    "by"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-manifest/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ctx_[0-9a-f]{16}$"
+    },
+    "call_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "token_budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000000,
+      "description": "显式 token 预算（必填；0 也合法：全部丢弃、context_text 空）"
+    },
+    "token_estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "version"
+      ],
+      "properties": {
+        "method": {
+          "const": "nf-char-ceil-div4"
+        },
+        "version": {
+          "const": "1"
+        }
+      },
+      "description": "固定估算口径：tokens=ceil(Unicode 标量字符数/4)，空串=0；不依赖真实 tokenizer"
+    },
+    "strategy": {
+      "const": "priority-v1"
+    },
+    "tokens_used": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000000,
+      "description": "=token_estimate(context_text)（含项标题/分隔符）；恒 <= token_budget"
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/decision"
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/skipped"
+      }
+    },
+    "context_text": {
+      "type": "string",
+      "description": "最终给 AI 的上下文文本（含 [order] kind ref path 标题与所纳入文本；截断项只含前缀）"
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "装配时间（不进 context_digest）"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "装配人（不进 context_digest）"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "path",
+        "digest",
+        "text_digest",
+        "full_tokens",
+        "tokens",
+        "included",
+        "truncated",
+        "order",
+        "reason",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "block",
+            "constraint",
+            "evidence"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "来源定位：root 相对路径（block 加 #Lstart-Lend）、inline:<ref> 或 slot-tasks/<task_id>.json#constraints/<i>"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "来源摘要：文件 sha256（原始字节）或 task_digest / 内联 text sha256"
+        },
+        "text_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "该项候选全量文本的 sha256（TEXT UTF-8；截断前）"
+        },
+        "full_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "候选全量文本的 token_estimate（before）"
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "最终纳入的 token_estimate（after；0=未纳入；截断时 <= full_tokens，可能因 ceil 取整相等）"
+        },
+        "included": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "选择顺序（0..n-1；priority-v1：constraint→evidence→block→document，同 kind 按收集顺序）"
+        },
+        "reason": {
+          "enum": [
+            "within_budget",
+            "budget_truncated",
+            "budget_exhausted"
+          ]
+        },
+        "source": {
+          "enum": [
+            "task_constraint",
+            "task_acceptance",
+            "task_context_ref",
+            "task_input_ref",
+            "explicit"
+          ]
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_ref",
+        "action",
+        "before_tokens",
+        "after_tokens",
+        "reason"
+      ],
+      "properties": {
+        "item_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "action": {
+          "enum": [
+            "included",
+            "truncated",
+            "dropped"
+          ]
+        },
+        "before_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "after_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "enum": [
+            "within_budget",
+            "budget_truncated",
+            "budget_exhausted"
+          ]
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "kind",
+        "id",
+        "digest",
+        "reason",
+        "path"
+      ],
+      "properties": {
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "const": "non_file_ref_kind"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

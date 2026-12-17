@@ -31,6 +31,7 @@ from .commands import (
     slot_task_cmd,
     candidate_cmd,
     ai_action_cmd,
+    context_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2165,6 +2166,35 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--confirm", action="store_true", help="显式确认整会话撤销（缺省 NF-ACT-030 exit 3 零写）")
     p.add_argument("--by", default="user")
     p.add_argument("--at")
+
+    # ---------------------------------------------------------------- context (V6-48)
+    ctp = sub.add_parser("context", help="V6-48 上下文装配单（nf-context-manifest/1 · nf-context-list/1 · nf-context-verify/1）：assemble/show/list/verify。每次 AI 调用生成并保存「所见清单」：纳入的文档/块/约束/证据、token 预算与估算口径、裁剪决定、context_digest；按 call_id 可查 AI 当时看到什么；同输入/预算/策略同 digest；超预算按确定顺序截断/丢弃并记录 before/after/reason；被改校验拒绝")
+    _add_json_flag(ctp)
+    ctp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根")
+    ctps = ctp.add_subparsers(dest="context_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(ctps, "assemble", "写 op（fs_write + capability edit + consent）：从 V6-45 槽位任务（--task-id / --task-file）的 constraints/acceptance/file refs + 显式 --refs/--refs-file 收集 document|block|constraint|evidence，按 token_budget 用 priority-v1（constraint→evidence→block→document）裁剪，生成 nf-context-manifest/1 并保存 <root>/context-manifests/<call_id>.json；缺/坏 ref、digest 不符→NF-CTX-010/014 带 path/fix；token_budget 必填（缺/负→NF-CTX-001）；同 call_id 同 digest 幂等，不同→NF-CTX-005 冲突", context_cmd.cmd_assemble)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--call-id", dest="call_id", required=True, help="调用 id（每次 AI 调用唯一；^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$；清单按它保存/查询）")
+    p.add_argument("--task-id", dest="task_id", help="V6-45 已存任务 st_<16hex>（与 --task-file 二选一）")
+    p.add_argument("--task-file", dest="task_file", help="V6-45 nf-slot-task/1 JSON 文件（- 表示 stdin；与 --task-id 二选一）")
+    p.add_argument("--token-budget", dest="token_budget", type=int, required=True, help="显式 token 预算（非负整数；0 合法=全部 dropped；无默认无界预算）")
+    p.add_argument("--refs", help="显式 refs JSON 数组（每项 {kind:document|block|constraint|evidence, ref, path?|text?, digest?, start_line?, end_line?}）")
+    p.add_argument("--refs-file", dest="refs_file", help="显式 refs JSON 文件（- 表示 stdin）")
+    p.add_argument("--strategy", help="选择策略（只支持 priority-v1；缺省即它）")
+    p.add_argument("--at", help="ISO8601 装配时间（可选；不进 context_digest）")
+    p.add_argument("--by", default="local", help="装配人（可选；不进 context_digest）")
+
+    p = leaf(ctps, "show", "只读：按 call_id 取回 nf-context-manifest/1 = 「AI 当时看到什么」：items（kind/ref/path/digest/text_digest/tokens/full_tokens/included/truncated/order/reason/source）、decisions（included|truncated|dropped,before/after,reason）、skipped、context_text、token_budget/tokens_used、token_estimate、context_digest；被改→NF-CTX-040/041/042，缺→NF-CTX-004", context_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("call_id", metavar="call_id")
+
+    p = leaf(ctps, "list", "只读：扫 <root>/context-manifests/*.json 列每份清单摘要（call_id/id/task_id/tokens_used/token_budget/items 计数/context_digest/at）；坏/被改/文件名与 call_id 不符进 invalid（不静默跳过）", context_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(ctps, "verify", "只读：复核全部或 --call 的清单：schema、context_digest/id 复算、tokens_used==estimate(context_text)<=token_budget、items/decisions 对齐与 tokens/before/after 一致；issues 逐条 code/path/message/fix；ok=issues 为空；verify_digest 可复算", context_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--call", help="可选：只核对该 call_id（缺省核对全部）")
 
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
     _add_json_flag(pj)

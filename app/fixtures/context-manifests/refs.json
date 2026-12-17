@@ -1,0 +1,19 @@
+[
+  {
+    "kind": "block",
+    "ref": "blk_cost",
+    "path": "inputs/brief.md",
+    "start_line": 2,
+    "end_line": 3
+  },
+  {
+    "kind": "evidence",
+    "ref": "ev_inline",
+    "text": "抽样复核 40 份输出，38 份可直接交付。"
+  },
+  {
+    "kind": "constraint",
+    "ref": "c_tone",
+    "text": "约束：保持事实语气，不添加营销形容词。"
+  }
+]

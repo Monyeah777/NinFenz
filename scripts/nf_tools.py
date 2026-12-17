@@ -112,6 +112,8 @@ READ_OPS = frozenset({
     "candidate-show", "candidate-list", "candidate-diff", "candidate-verify",
     # V6-47 AI 动作 = 类型化操作（nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：只读 6（kinds/show/journal/sessions/replay/verify 零写 root）；写 6（preview 只写 journal 不写 target；apply/undo/redo/session-undo 写 journal+target；reject 只写 journal）见 WRITE_OPS。
     "action-kinds", "action-show", "action-journal", "action-sessions", "action-replay", "action-verify",
+    # V6-48 上下文装配单（nf-context-manifest/1 · nf-context-list/1 · nf-context-verify/1）：只读 3（show/list/verify 零写 root）；写 1（assemble 保存 <root>/context-manifests/<call_id>.json）见 WRITE_OPS。
+    "context-show", "context-list", "context-verify",
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
@@ -221,6 +223,8 @@ WRITE_OPS = frozenset({
     "candidate-submit", "candidate-accept", "candidate-reject", "candidate-revise", "candidate-discard",
     # V6-47 AI 动作写面（fs_write + capability edit + consent）：preview 只写 <root>/agent-sessions/<sid>/journal.json 的 preview 事件（不改 target）；apply/undo/redo/session-undo 写 journal + 原子写 target；reject 只追加 reject 事件
     "action-preview", "action-apply", "action-undo", "action-redo", "action-reject", "action-session-undo",
+    # V6-48 上下文装配单写面：context-assemble 原子写 <root>/context-manifests/<call_id>.json（同 call_id 同 context_digest 幂等；不同内容 NF-CTX-005 冲突零写；fs_write + capability edit + consent）
+    "context-assemble",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
     # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针

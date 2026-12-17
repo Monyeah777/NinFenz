@@ -1,0 +1,208 @@
+{
+  "at": "2026-12-18T03:00:00+08:00",
+  "by": "v6-48-fixture",
+  "call_id": "call_fixture_full",
+  "context_digest": "42cc7b9e58743e5afbad4f92be1049bd3ceb017601b8b45c48d8776fdacc5629",
+  "context_text": "[0] constraint ref=len_text path=slot-tasks/st_2cc2f34943b00f10.json#constraints/0\nconstraint len_text: {\"id\":\"len_text\",\"kind\":\"length_max\",\"path\":\"$.text\",\"value\":120}\n\n[1] constraint ref=cite_src path=slot-tasks/st_2cc2f34943b00f10.json#constraints/1\nconstraint cite_src: {\"id\":\"cite_src\",\"kind\":\"must_cite\",\"path\":\"$.text\",\"refs\":[\"inputs/brief.md\"]}\n\n[2] constraint ref=acceptance:has_text path=slot-tasks/st_2cc2f34943b00f10.json#acceptance/0\nacceptance has_text: {\"fields\":[\"text\"],\"id\":\"has_text\",\"kind\":\"schema_required\",\"path\":\"$\"}\n\n[3] constraint ref=c_tone path=inline:c_tone\n约束：保持事实语气，不添加营销形容词。\n\n[4] evidence ref=inputs/metrics.md path=inputs/metrics.md\n指标：单件成本从 12.50 元降到 8.50 元。\n证据编号 EV-01。\n\n\n[5] evidence ref=ev_inline path=inline:ev_inline\n抽样复核 40 份输出，38 份可直接交付。\n\n[6] block ref=blk_cost path=inputs/brief.md#L2-L3\n批处理把单件处理成本降低 32%。\n客户需要可复现、可审计的上下文清单。\n\n[7] document ref=inputs/brief.md path=inputs/brief.md\n# 发布简报\n批处理把单件处理成本降低 32%。\n客户需要可复现、可审计的上下文清单。\n",
+  "decisions": [
+    {
+      "action": "included",
+      "after_tokens": 22,
+      "before_tokens": 22,
+      "item_ref": "len_text",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 25,
+      "before_tokens": 25,
+      "item_ref": "cite_src",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 23,
+      "before_tokens": 23,
+      "item_ref": "acceptance:has_text",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 5,
+      "before_tokens": 5,
+      "item_ref": "c_tone",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 10,
+      "before_tokens": 10,
+      "item_ref": "inputs/metrics.md",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 6,
+      "before_tokens": 6,
+      "item_ref": "ev_inline",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 9,
+      "before_tokens": 9,
+      "item_ref": "blk_cost",
+      "reason": "within_budget"
+    },
+    {
+      "action": "included",
+      "after_tokens": 11,
+      "before_tokens": 11,
+      "item_ref": "inputs/brief.md",
+      "reason": "within_budget"
+    }
+  ],
+  "id": "ctx_42cc7b9e58743e5a",
+  "items": [
+    {
+      "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+      "full_tokens": 22,
+      "included": true,
+      "kind": "constraint",
+      "order": 0,
+      "path": "slot-tasks/st_2cc2f34943b00f10.json#constraints/0",
+      "reason": "within_budget",
+      "ref": "len_text",
+      "source": "task_constraint",
+      "text_digest": "38bed8a5648d3b086be8c7bbd722843d4491f10ce659e5c962a5349c8d642596",
+      "tokens": 22,
+      "truncated": false
+    },
+    {
+      "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+      "full_tokens": 25,
+      "included": true,
+      "kind": "constraint",
+      "order": 1,
+      "path": "slot-tasks/st_2cc2f34943b00f10.json#constraints/1",
+      "reason": "within_budget",
+      "ref": "cite_src",
+      "source": "task_constraint",
+      "text_digest": "53fc04e36d9950f05e8ece7a2cc388148da539d7d6651f273dc7e88e5eec3c22",
+      "tokens": 25,
+      "truncated": false
+    },
+    {
+      "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+      "full_tokens": 23,
+      "included": true,
+      "kind": "constraint",
+      "order": 2,
+      "path": "slot-tasks/st_2cc2f34943b00f10.json#acceptance/0",
+      "reason": "within_budget",
+      "ref": "acceptance:has_text",
+      "source": "task_acceptance",
+      "text_digest": "b047d96caeb6543afe06478a7b0b739e358e5984e1455ce7f01eb46fb0094dc1",
+      "tokens": 23,
+      "truncated": false
+    },
+    {
+      "digest": "e32434abe1735850688be895f0b762c6c4ecd5ba3672eceeb0e00cd03ddf9a1b",
+      "full_tokens": 5,
+      "included": true,
+      "kind": "constraint",
+      "order": 3,
+      "path": "inline:c_tone",
+      "reason": "within_budget",
+      "ref": "c_tone",
+      "source": "explicit",
+      "text_digest": "e32434abe1735850688be895f0b762c6c4ecd5ba3672eceeb0e00cd03ddf9a1b",
+      "tokens": 5,
+      "truncated": false
+    },
+    {
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "full_tokens": 10,
+      "included": true,
+      "kind": "evidence",
+      "order": 4,
+      "path": "inputs/metrics.md",
+      "reason": "within_budget",
+      "ref": "inputs/metrics.md",
+      "source": "task_input_ref",
+      "text_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "tokens": 10,
+      "truncated": false
+    },
+    {
+      "digest": "7b0578113b60514e427569d2c679bddd8bd3b270b6b0f0672793fb8e9a8a55b7",
+      "full_tokens": 6,
+      "included": true,
+      "kind": "evidence",
+      "order": 5,
+      "path": "inline:ev_inline",
+      "reason": "within_budget",
+      "ref": "ev_inline",
+      "source": "explicit",
+      "text_digest": "7b0578113b60514e427569d2c679bddd8bd3b270b6b0f0672793fb8e9a8a55b7",
+      "tokens": 6,
+      "truncated": false
+    },
+    {
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "full_tokens": 9,
+      "included": true,
+      "kind": "block",
+      "order": 6,
+      "path": "inputs/brief.md#L2-L3",
+      "reason": "within_budget",
+      "ref": "blk_cost",
+      "source": "explicit",
+      "text_digest": "fbb9d09bd538b757271dc5e62be5ccbb91e10fa88b229158d9b7a8906c25ec5b",
+      "tokens": 9,
+      "truncated": false
+    },
+    {
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "full_tokens": 11,
+      "included": true,
+      "kind": "document",
+      "order": 7,
+      "path": "inputs/brief.md",
+      "reason": "within_budget",
+      "ref": "inputs/brief.md",
+      "source": "task_context_ref",
+      "text_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "tokens": 11,
+      "truncated": false
+    }
+  ],
+  "schema": "nf-context-manifest/1",
+  "skipped": [
+    {
+      "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+      "field": "context_refs[1]",
+      "id": "cards",
+      "kind": "form",
+      "path": "$.task.context_refs[1]",
+      "reason": "non_file_ref_kind"
+    },
+    {
+      "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+      "field": "input_refs[1]",
+      "id": "tmpl_cards_start",
+      "kind": "template",
+      "path": "$.task.input_refs[1]",
+      "reason": "non_file_ref_kind"
+    }
+  ],
+  "strategy": "priority-v1",
+  "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+  "task_id": "st_2cc2f34943b00f10",
+  "token_budget": 6000,
+  "token_estimate": {
+    "method": "nf-char-ceil-div4",
+    "version": "1"
+  },
+  "tokens_used": 242
+}

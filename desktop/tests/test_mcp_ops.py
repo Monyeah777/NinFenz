@@ -3256,3 +3256,94 @@ class TestAiActionMcp(unittest.TestCase):
                 self.assertFalse(vv2["ok"]); self.assertEqual(vv2["issues"][0]["code"], "NF-ACT-040")
                 ms2 = _call(rt, "action-sessions", {"root": str(root)})["result"]["structuredContent"]
                 self.assertEqual(ms2["count"], 0); self.assertEqual(ms2["invalid"][0]["code"], "NF-ACT-040")
+
+
+class TestContextManifestMcp(unittest.TestCase):
+    """V6-48 上下文装配单：只读 context-show/list/verify 免 consent 且与 CLI 同摘要；context-assemble 写闸：
+    无 consent 拒、无 edit grant 拒、token_budget 坏→NF-CTX-001 零写；写成功保存 <root>/context-manifests/<call_id>.json；
+    按 call_id 查看「AI 当时看到什么」；篡改→NF-CTX-040（show 拒 / verify ok=false / list invalid）；恢复后 verify ok。"""
+
+    def test_context_manifest_mcp_consent_grant_assemble_show_list_verify(self):
+        repo = Path(__file__).resolve().parents[2]
+        app_tests = str(repo / "app" / "tests")
+        cli_dir = str(repo / "app" / "cli")
+        for p in (app_tests, cli_dir):
+            if p not in sys.path:
+                sys.path.insert(0, p)
+        from conftest import run_cli
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        at = "2026-12-18T03:30:00+08:00"
+        sample = repo / "app" / "fixtures" / "context-manifests"
+        task = json.loads((sample / "task.json").read_text(encoding="utf-8"))
+        refs = json.loads((sample / "refs.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory(prefix="v648-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            roots = []
+            for name in ("root", "root2"):
+                root = tdp / name
+                shutil.copytree(sample / "root", root)
+                roots.append(root)
+            root, root2 = roots
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            args = {"root": str(root), "call_id": "call_mcp_1", "task": task, "refs": refs,
+                    "token_budget": 70, "at": at, "by": "mcp"}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                denied = _call(rt, "context-assemble", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "context-manifests").exists(), "被拒写零写")
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "context-assemble", args, meta={"consent": True})
+                    self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                    self.assertIn("NF-AUTH-001", ng["error"]["message"])
+                self.assertFalse((root / "context-manifests").exists(), "无 grant 零写")
+                bad = _call(rt, "context-assemble", {**args, "token_budget": -1}, meta={"consent": True})
+                self.assertEqual(bad["error"]["code"], INVALID_PARAMS)
+                self.assertIn("token_budget", bad["error"]["message"])
+                self.assertFalse((root / "context-manifests").exists())
+                mcp_m = _call(rt, "context-assemble", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(mcp_m["schema"], "nf-context-manifest/1")
+                self.assertEqual(mcp_m["call_id"], "call_mcp_1")
+                self.assertEqual(mcp_m["tokens_used"], 70)
+                self.assertTrue(any(i["truncated"] for i in mcp_m["items"]))
+                self.assertTrue((root / "context-manifests" / "call_mcp_1.json").is_file())
+                cli_m = run_cli("--json", "context", "assemble", "--root", str(root2), "--call-id", "call_mcp_1",
+                                "--task-file", str(sample / "task.json"), "--token-budget", "70",
+                                "--refs-file", str(sample / "refs.json"), "--at", at, "--by", "mcp").envelope()["result"]
+                self.assertEqual(cli_m["context_digest"], mcp_m["context_digest"])
+                self.assertEqual(cli_m["context_text"], mcp_m["context_text"])
+                self.assertEqual(cli_m["items"], mcp_m["items"])
+                self.assertEqual(cli_m["decisions"], mcp_m["decisions"])
+                ms = _call(rt, "context-show", {"root": str(root), "call_id": "call_mcp_1"})["result"]["structuredContent"]
+                self.assertEqual(ms, mcp_m)
+                ml = _call(rt, "context-list", {"root": str(root)})["result"]["structuredContent"]
+                cl = run_cli("--json", "context", "list", "--root", str(root2)).envelope()["result"]
+                self.assertEqual(ml["list_digest"], cl["list_digest"])
+                self.assertEqual(ml["manifests"][0]["context_digest"], mcp_m["context_digest"])
+                mv = _call(rt, "context-verify", {"root": str(root)})["result"]["structuredContent"]
+                cv = run_cli("--json", "context", "verify", "--root", str(root2)).envelope()["result"]
+                self.assertEqual(mv["verify_digest"], cv["verify_digest"])
+                self.assertTrue(mv["ok"])
+                mp = root / "context-manifests" / "call_mcp_1.json"
+                orig = mp.read_text(encoding="utf-8")
+                d = json.loads(orig)
+                d["context_text"] += "TAMPER"
+                mp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+                bad_show = _call(rt, "context-show", {"root": str(root), "call_id": "call_mcp_1"})
+                self.assertIn("NF-CTX-040", json.dumps(bad_show.get("error"), ensure_ascii=False))
+                vv = _call(rt, "context-verify", {"root": str(root)})["result"]["structuredContent"]
+                self.assertFalse(vv["ok"])
+                self.assertTrue(any(i["code"] == "NF-CTX-040" for i in vv["issues"]))
+                ll = _call(rt, "context-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(ll["count"], 0)
+                self.assertEqual(ll["invalid"][0]["code"], "NF-CTX-040")
+                mp.write_text(orig, encoding="utf-8")
+                self.assertTrue(_call(rt, "context-verify", {"root": str(root)})["result"]["structuredContent"]["ok"])

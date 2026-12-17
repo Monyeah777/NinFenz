@@ -5095,6 +5095,62 @@
         "NF-ACT-032"
       ],
       "violated": "restored_states[].digest 必须 64hex"
+    },
+    "invalid/nf-context-manifest/inv-missing-context-digest.json": {
+      "schema": "nf-context-manifest",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "缺必填 context_digest（清单摘要必须存在）"
+    },
+    "invalid/nf-context-manifest/inv-negative-budget.json": {
+      "schema": "nf-context-manifest",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "token_budget minimum 0：负数预算被拒"
+    },
+    "invalid/nf-context-manifest/inv-bad-kind.json": {
+      "schema": "nf-context-manifest",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "items[].kind 只允许 document|block|constraint|evidence（prompt 被拒）"
+    },
+    "invalid/nf-context-manifest/inv-bad-token-estimate.json": {
+      "schema": "nf-context-manifest",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "token_estimate.method 必须 const nf-char-ceil-div4（固定估算口径）"
+    },
+    "invalid/nf-context-list/inv-missing-count.json": {
+      "schema": "nf-context-list",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "缺必填 count"
+    },
+    "invalid/nf-context-list/inv-bad-list-digest.json": {
+      "schema": "nf-context-list",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "list_digest 必须 64 位小写 hex"
+    },
+    "invalid/nf-context-verify/inv-missing-issues.json": {
+      "schema": "nf-context-verify",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "缺必填 issues"
+    },
+    "invalid/nf-context-verify/inv-bad-verify-digest.json": {
+      "schema": "nf-context-verify",
+      "codes": [
+        "NF-CTX-041"
+      ],
+      "violated": "verify_digest 必须 64 位小写 hex"
     }
   }
 }

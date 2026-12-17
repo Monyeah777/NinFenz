@@ -1,0 +1,20 @@
+{
+  "checked": 2,
+  "manifests": [
+    {
+      "call_id": "call_fixture_full",
+      "context_digest": "42cc7b9e58743e5afbad4f92be1049bd3ceb017601b8b45c48d8776fdacc5629",
+      "ok": true,
+      "path": "context-manifests/call_fixture_full.json"
+    },
+    {
+      "call_id": "call_fixture_trunc",
+      "context_digest": "2ff8f2bb24f7c8c422f579bb232b80b4f2f3c5d55ab4d33b87b84612482ddb07",
+      "ok": true,
+      "path": "context-manifests/call_fixture_trunc.json"
+    }
+  ],
+  "ok": true,
+  "schema": "nf-context-verify/1",
+  "verify_digest": "048396f4c3e7291845e59274c27f4765e7880b2dfb8a1a5b2c6c82dde2148883"
+}

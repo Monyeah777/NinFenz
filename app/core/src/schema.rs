@@ -277,6 +277,9 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-action-replay",
     "nf-action-verify",
     "nf-action-operation",
+    "nf-context-manifest",
+    "nf-context-list",
+    "nf-context-verify",
 ];
 
 macro_rules! embed_schemas {
@@ -561,6 +564,9 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-action-replay" => "../../schema/nf-action-replay.schema.json",
             "nf-action-verify" => "../../schema/nf-action-verify.schema.json",
             "nf-action-operation" => "../../schema/nf-action-operation.schema.json",
+            "nf-context-manifest" => "../../schema/nf-context-manifest.schema.json",
+            "nf-context-list" => "../../schema/nf-context-list.schema.json",
+            "nf-context-verify" => "../../schema/nf-context-verify.schema.json",
         )
     })
 }
@@ -1639,6 +1645,18 @@ macro_rules! lazy_schema {
         "nf-action-operation" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-action-operation.schema.json")).expect(concat!("schema ", "nf-action-operation", " 非法 JSON"))))
+        },
+        "nf-context-manifest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-context-manifest.schema.json")).expect(concat!("schema ", "nf-context-manifest", " 非法 JSON"))))
+        },
+        "nf-context-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-context-list.schema.json")).expect(concat!("schema ", "nf-context-list", " 非法 JSON"))))
+        },
+        "nf-context-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-context-verify.schema.json")).expect(concat!("schema ", "nf-context-verify", " 非法 JSON"))))
         },
             _ => None,
         }

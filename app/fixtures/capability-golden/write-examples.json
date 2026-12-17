@@ -36368,6 +36368,319 @@
           }
         }
       }
+    ],
+    "context-assemble": [
+      {
+        "name": "context-assemble-real",
+        "input": {
+          "root": "$TMP/root",
+          "call_id": "call_golden_01",
+          "task": {
+            "schema": "nf-slot-task/1",
+            "title": "V6-48 fixture 上下文任务",
+            "slot": {
+              "form_id": "cards",
+              "unit_id": "cards",
+              "path": "units.cards",
+              "template_id": "tmpl_cards_start"
+            },
+            "input_refs": [
+              {
+                "kind": "file",
+                "id": "inputs/metrics.md",
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554"
+              },
+              {
+                "kind": "template",
+                "id": "tmpl_cards_start",
+                "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14"
+              }
+            ],
+            "context_refs": [
+              {
+                "kind": "file",
+                "id": "inputs/brief.md",
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a"
+              },
+              {
+                "kind": "form",
+                "id": "cards",
+                "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718"
+              }
+            ],
+            "output_schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 8,
+                  "maxLength": 120
+                }
+              }
+            },
+            "constraints": [
+              {
+                "id": "len_text",
+                "kind": "length_max",
+                "path": "$.text",
+                "value": 120
+              },
+              {
+                "id": "cite_src",
+                "kind": "must_cite",
+                "path": "$.text",
+                "refs": [
+                  "inputs/brief.md"
+                ]
+              }
+            ],
+            "acceptance": [
+              {
+                "id": "has_text",
+                "kind": "schema_required",
+                "path": "$",
+                "fields": [
+                  "text"
+                ]
+              }
+            ]
+          },
+          "refs": [
+            {
+              "kind": "block",
+              "ref": "blk_cost",
+              "path": "inputs/brief.md",
+              "start_line": 2,
+              "end_line": 3
+            },
+            {
+              "kind": "evidence",
+              "ref": "ev_inline",
+              "text": "抽样复核 40 份输出，38 份可直接交付。"
+            },
+            {
+              "kind": "constraint",
+              "ref": "c_tone",
+              "text": "约束：保持事实语气，不添加营销形容词。"
+            }
+          ],
+          "token_budget": 150,
+          "at": "2026-12-18T03:05:00+08:00",
+          "by": "v6-48-golden"
+        },
+        "output": {
+          "at": "2026-12-18T03:05:00+08:00",
+          "by": "v6-48-golden",
+          "call_id": "call_golden_01",
+          "context_digest": "bbc78de52bf5ae4c1f09c9ff05466a6200ad138e4dcc2d4c77c383fb1cec5be9",
+          "context_text": "[0] constraint ref=len_text path=slot-tasks/st_2cc2f34943b00f10.json#constraints/0\nconstraint len_text: {\"id\":\"len_text\",\"kind\":\"length_max\",\"path\":\"$.text\",\"value\":120}\n\n[1] constraint ref=cite_src path=slot-tasks/st_2cc2f34943b00f10.json#constraints/1\nconstraint cite_src: {\"id\":\"cite_src\",\"kind\":\"must_cite\",\"path\":\"$.text\",\"refs\":[\"inputs/brief.md\"]}\n\n[2] constraint ref=acceptance:has_text path=slot-tasks/st_2cc2f34943b00f10.json#acceptance/0\nacceptance has_text: {\"fields\":[\"text\"],\"id\":\"has_text\",\"kind\":\"schema_required\",\"path\":\"$\"}\n\n[3] constraint ref=c_tone path=inline:c_tone\n约束：保持事实语气，不添",
+          "decisions": [
+            {
+              "action": "included",
+              "after_tokens": 22,
+              "before_tokens": 22,
+              "item_ref": "len_text",
+              "reason": "within_budget"
+            },
+            {
+              "action": "included",
+              "after_tokens": 25,
+              "before_tokens": 25,
+              "item_ref": "cite_src",
+              "reason": "within_budget"
+            },
+            {
+              "action": "included",
+              "after_tokens": 23,
+              "before_tokens": 23,
+              "item_ref": "acceptance:has_text",
+              "reason": "within_budget"
+            },
+            {
+              "action": "truncated",
+              "after_tokens": 3,
+              "before_tokens": 5,
+              "item_ref": "c_tone",
+              "reason": "budget_truncated"
+            },
+            {
+              "action": "dropped",
+              "after_tokens": 0,
+              "before_tokens": 10,
+              "item_ref": "inputs/metrics.md",
+              "reason": "budget_exhausted"
+            },
+            {
+              "action": "dropped",
+              "after_tokens": 0,
+              "before_tokens": 6,
+              "item_ref": "ev_inline",
+              "reason": "budget_exhausted"
+            },
+            {
+              "action": "dropped",
+              "after_tokens": 0,
+              "before_tokens": 9,
+              "item_ref": "blk_cost",
+              "reason": "budget_exhausted"
+            },
+            {
+              "action": "dropped",
+              "after_tokens": 0,
+              "before_tokens": 11,
+              "item_ref": "inputs/brief.md",
+              "reason": "budget_exhausted"
+            }
+          ],
+          "id": "ctx_bbc78de52bf5ae4c",
+          "items": [
+            {
+              "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+              "full_tokens": 22,
+              "included": true,
+              "kind": "constraint",
+              "order": 0,
+              "path": "slot-tasks/st_2cc2f34943b00f10.json#constraints/0",
+              "reason": "within_budget",
+              "ref": "len_text",
+              "source": "task_constraint",
+              "text_digest": "38bed8a5648d3b086be8c7bbd722843d4491f10ce659e5c962a5349c8d642596",
+              "tokens": 22,
+              "truncated": false
+            },
+            {
+              "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+              "full_tokens": 25,
+              "included": true,
+              "kind": "constraint",
+              "order": 1,
+              "path": "slot-tasks/st_2cc2f34943b00f10.json#constraints/1",
+              "reason": "within_budget",
+              "ref": "cite_src",
+              "source": "task_constraint",
+              "text_digest": "53fc04e36d9950f05e8ece7a2cc388148da539d7d6651f273dc7e88e5eec3c22",
+              "tokens": 25,
+              "truncated": false
+            },
+            {
+              "digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+              "full_tokens": 23,
+              "included": true,
+              "kind": "constraint",
+              "order": 2,
+              "path": "slot-tasks/st_2cc2f34943b00f10.json#acceptance/0",
+              "reason": "within_budget",
+              "ref": "acceptance:has_text",
+              "source": "task_acceptance",
+              "text_digest": "b047d96caeb6543afe06478a7b0b739e358e5984e1455ce7f01eb46fb0094dc1",
+              "tokens": 23,
+              "truncated": false
+            },
+            {
+              "digest": "e32434abe1735850688be895f0b762c6c4ecd5ba3672eceeb0e00cd03ddf9a1b",
+              "full_tokens": 5,
+              "included": true,
+              "kind": "constraint",
+              "order": 3,
+              "path": "inline:c_tone",
+              "reason": "budget_truncated",
+              "ref": "c_tone",
+              "source": "explicit",
+              "text_digest": "e32434abe1735850688be895f0b762c6c4ecd5ba3672eceeb0e00cd03ddf9a1b",
+              "tokens": 3,
+              "truncated": true
+            },
+            {
+              "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+              "full_tokens": 10,
+              "included": false,
+              "kind": "evidence",
+              "order": 4,
+              "path": "inputs/metrics.md",
+              "reason": "budget_exhausted",
+              "ref": "inputs/metrics.md",
+              "source": "task_input_ref",
+              "text_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+              "tokens": 0,
+              "truncated": false
+            },
+            {
+              "digest": "7b0578113b60514e427569d2c679bddd8bd3b270b6b0f0672793fb8e9a8a55b7",
+              "full_tokens": 6,
+              "included": false,
+              "kind": "evidence",
+              "order": 5,
+              "path": "inline:ev_inline",
+              "reason": "budget_exhausted",
+              "ref": "ev_inline",
+              "source": "explicit",
+              "text_digest": "7b0578113b60514e427569d2c679bddd8bd3b270b6b0f0672793fb8e9a8a55b7",
+              "tokens": 0,
+              "truncated": false
+            },
+            {
+              "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+              "full_tokens": 9,
+              "included": false,
+              "kind": "block",
+              "order": 6,
+              "path": "inputs/brief.md#L2-L3",
+              "reason": "budget_exhausted",
+              "ref": "blk_cost",
+              "source": "explicit",
+              "text_digest": "fbb9d09bd538b757271dc5e62be5ccbb91e10fa88b229158d9b7a8906c25ec5b",
+              "tokens": 0,
+              "truncated": false
+            },
+            {
+              "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+              "full_tokens": 11,
+              "included": false,
+              "kind": "document",
+              "order": 7,
+              "path": "inputs/brief.md",
+              "reason": "budget_exhausted",
+              "ref": "inputs/brief.md",
+              "source": "task_context_ref",
+              "text_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+              "tokens": 0,
+              "truncated": false
+            }
+          ],
+          "schema": "nf-context-manifest/1",
+          "skipped": [
+            {
+              "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+              "field": "context_refs[1]",
+              "id": "cards",
+              "kind": "form",
+              "path": "$.task.context_refs[1]",
+              "reason": "non_file_ref_kind"
+            },
+            {
+              "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+              "field": "input_refs[1]",
+              "id": "tmpl_cards_start",
+              "kind": "template",
+              "path": "$.task.input_refs[1]",
+              "reason": "non_file_ref_kind"
+            }
+          ],
+          "strategy": "priority-v1",
+          "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+          "task_id": "st_2cc2f34943b00f10",
+          "token_budget": 150,
+          "token_estimate": {
+            "method": "nf-char-ceil-div4",
+            "version": "1"
+          },
+          "tokens_used": 150
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

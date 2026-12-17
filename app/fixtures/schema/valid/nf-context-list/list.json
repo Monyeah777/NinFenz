@@ -1,0 +1,36 @@
+{
+  "count": 2,
+  "invalid": [],
+  "list_digest": "068249a75b6e46830ae080869d5138b5ff808690d8388b1b3bbe508fee17667d",
+  "manifests": [
+    {
+      "at": "2026-12-18T03:00:00+08:00",
+      "by": "v6-48-fixture",
+      "call_id": "call_fixture_full",
+      "context_digest": "42cc7b9e58743e5afbad4f92be1049bd3ceb017601b8b45c48d8776fdacc5629",
+      "dropped_count": 0,
+      "id": "ctx_42cc7b9e58743e5a",
+      "included_count": 8,
+      "item_count": 8,
+      "task_id": "st_2cc2f34943b00f10",
+      "token_budget": 6000,
+      "tokens_used": 242,
+      "truncated_count": 0
+    },
+    {
+      "at": "2026-12-18T03:00:00+08:00",
+      "by": "v6-48-fixture",
+      "call_id": "call_fixture_trunc",
+      "context_digest": "2ff8f2bb24f7c8c422f579bb232b80b4f2f3c5d55ab4d33b87b84612482ddb07",
+      "dropped_count": 6,
+      "id": "ctx_2ff8f2bb24f7c8c4",
+      "included_count": 2,
+      "item_count": 8,
+      "task_id": "st_2cc2f34943b00f10",
+      "token_budget": 70,
+      "tokens_used": 70,
+      "truncated_count": 1
+    }
+  ],
+  "schema": "nf-context-list/1"
+}

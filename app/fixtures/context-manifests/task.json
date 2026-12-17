@@ -1,0 +1,74 @@
+{
+  "schema": "nf-slot-task/1",
+  "title": "V6-48 fixture 上下文任务",
+  "slot": {
+    "form_id": "cards",
+    "unit_id": "cards",
+    "path": "units.cards",
+    "template_id": "tmpl_cards_start"
+  },
+  "input_refs": [
+    {
+      "kind": "file",
+      "id": "inputs/metrics.md",
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554"
+    },
+    {
+      "kind": "template",
+      "id": "tmpl_cards_start",
+      "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14"
+    }
+  ],
+  "context_refs": [
+    {
+      "kind": "file",
+      "id": "inputs/brief.md",
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a"
+    },
+    {
+      "kind": "form",
+      "id": "cards",
+      "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718"
+    }
+  ],
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "text"
+    ],
+    "properties": {
+      "text": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 120
+      }
+    }
+  },
+  "constraints": [
+    {
+      "id": "len_text",
+      "kind": "length_max",
+      "path": "$.text",
+      "value": 120
+    },
+    {
+      "id": "cite_src",
+      "kind": "must_cite",
+      "path": "$.text",
+      "refs": [
+        "inputs/brief.md"
+      ]
+    }
+  ],
+  "acceptance": [
+    {
+      "id": "has_text",
+      "kind": "schema_required",
+      "path": "$",
+      "fields": [
+        "text"
+      ]
+    }
+  ]
+}

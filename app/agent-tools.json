@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 535
+    "pro": 539
   },
   "daily": [
     {
@@ -2015,6 +2015,70 @@
         "export"
       ],
       "title": "consistency-report-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "context-assemble",
+      "ops": [
+        "context-assemble"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-assemble"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "context-list",
+      "ops": [
+        "context-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "context-show",
+      "ops": [
+        "context-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "context-verify",
+      "ops": [
+        "context-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-verify"
     },
     {
       "default": "ask",

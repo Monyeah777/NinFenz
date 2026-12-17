@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 499,
-  "documented_count": 395,
+  "count": 503,
+  "documented_count": 399,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 327,
-    "fs_write": 172,
+    "none": 330,
+    "fs_write": 173,
     "unknown": 0
   },
   "ops": [
@@ -1968,6 +1968,80 @@
       "request": "`root?`, `id?`, `report?`",
       "result": "`nf-consistency-report-verify/1`（valid,error_count,issues,report_id,report_digest,recomputed_digest,current,stale,stale_reasons）",
       "exit": "只读；校验 schema + report_digest/id 可复算 + summary 与 units/observations 重算一致 + mismatches 与 observations mismatch 一一对应 + passed 仅在无 mismatch/missing/unknown 时为 true；坏 report→valid=false、issues 带 path；带 root 且 valid 时对当前复核 current/stale",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-assemble",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "call_id",
+        "refs",
+        "root",
+        "strategy",
+        "task",
+        "task_id",
+        "token_budget"
+      ],
+      "request": "`root`, `call_id`, `task_id?` / `task?`, `token_budget`: int, `refs?`: array, `strategy?`, `at?`, `by?`",
+      "result": "`nf-context-manifest/1`（schema,id=ctx_<context_digest[:16]>,call_id,task_id,task_digest,token_budget,token_estimate{method,version},strategy,tokens_used,items[{kind,ref,path,digest,text_digest,full_tokens,tokens,included,truncated,order,reason,source}],decisions[{item_ref,action,before_tokens,after_tokens,reason}],skipped[],context_text,context_digest,at,by）",
+      "exit": "写 op（fs_write + capability edit + consent；CLI `nf context assemble`）：token_budget 必填非负整数（缺/负/小数/过大→NF-CTX-001）；按 V6-45 槽位任务（task_id 已存或 task 内联）+ 显式 refs 收集 document/block/constraint/evidence（file/text 来源实际读取；缺/坏→NF-CTX-010，digest 不符→NF-CTX-014，带 path/fix；task 非 file 绑定引用进 skipped 不静默跳）；strategy=priority-v1 确定顺序；超预算按剩余预算截断/丢弃并记 decisions；原子写 `<root>/context-manifests/<call_id>.json`（同 call_id 同 context_digest 幂等，不同→NF-CTX-005 冲突零写；坏已有→NF-CTX-040/042 零写）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-context-list/1`（schema,count,manifests[{call_id,id,task_id,context_digest,token_budget,tokens_used,item_count,included_count,truncated_count,dropped_count,at,by}],invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读；扫 `<root>/context-manifests/*.json`；坏/被改/文件名与 call_id 不符进 invalid（不静默跳过）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-show",
+      "documented": true,
+      "request_fields": [
+        "call_id",
+        "root"
+      ],
+      "request": "`root`, `call_id`",
+      "result": "`nf-context-manifest/1`",
+      "exit": "只读；按 call_id 取回「AI 当时看到什么」：items/decisions/skipped/context_text/digest；清单被改/损坏→NF-CTX-040/041/042，缺→NF-CTX-004",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-verify",
+      "documented": true,
+      "request_fields": [
+        "call_id",
+        "root"
+      ],
+      "request": "`root`, `call_id?`",
+      "result": "`nf-context-verify/1`（schema,ok,checked,manifests[{call_id,path,ok,context_digest?}],issues[{code,severity,path,message,fix}],verify_digest）",
+      "exit": "只读；复核 schema、context_digest/id 复算、tokens_used=estimate(context_text)<=token_budget、items/decisions 对齐与 before/after/tokens 一致；issues 逐条；ok=issues 为空；verify_digest 可复算；缺清单→issue NF-CTX-004",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9671,7 +9745,7 @@
       ]
     }
   ],
-  "registry_digest": "5c8fb5ab954048c36bdc3fc0bb486fdaa91671a3702ccb2c4a2eec795b3de1bd",
+  "registry_digest": "e4409849afb484e61938eba64d107186bb8111fdc4aec768f89ad0250fd677aa",
   "registry_version": "cap-reg-2026-12-18.1",
-  "digest": "c06f160780feb7c4d0b6b3f770699dba74c3b4931062fbef5924ede74687c33f"
+  "digest": "d1a3d0509024398561ca7eec00ab720b3701fd88279e5b6e40a9762263d4a4e6"
 }

@@ -6763,6 +6763,104 @@
       "exit": 3,
       "message": "动作 journal 不可读/非合法 JSON/结构不合 nf-action-journal/1/状态机非法（事件引用未 preview 的 action、重复 apply 等）",
       "fix": "恢复原 journal 文件；删除损坏的未用会话目录；用 nf action verify --root D 定位"
+    },
+    {
+      "code": "NF-CTX-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "上下文装配请求不合法（缺 root/call_id/task_id 或 task、token_budget 缺失/负数/小数/过大、call_id 非法、显式 ref 字段/类型错、未知请求字段）",
+      "fix": "按 nf context --help / app/docs/CLI.md：context-assemble 需 root+call_id+token_budget(+task_id 或 task)；refs[] 每项 {kind,ref,path?|text?,digest?,start_line?,end_line?}；读 context-show/list/verify 需 root"
+    },
+    {
+      "code": "NF-CTX-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "上下文装配策略或 item kind 不支持（strategy 只支持 priority-v1；显式 ref kind 只允许 document|block|constraint|evidence）",
+      "fix": "省略 strategy 或用 priority-v1；显式 ref 的 kind 用 document|block|constraint|evidence"
+    },
+    {
+      "code": "NF-CTX-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单不存在（<root>/context-manifests/<call_id>.json 找不到）",
+      "fix": "用 nf context list --root D 查看已保存 call_id；每次 AI 调用前先 nf context assemble --call-id ... 生成并保存清单"
+    },
+    {
+      "code": "NF-CTX-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "call_id 已被另一份不同 context_digest 的上下文清单占用（拒绝覆盖不可变清单）",
+      "fix": "换一个新的 call_id（每次 AI 调用一个 call id）；旧清单保持不可变；确要重装配用新 call id 并对比 digest"
+    },
+    {
+      "code": "NF-CTX-006",
+      "severity": "error",
+      "exit": 2,
+      "message": "上下文项 ref 重复或非法（同一清单 ref 必须唯一；显式 ref 需 ^[A-Za-z0-9][A-Za-z0-9_.:-]{0,199}$）",
+      "fix": "给显式 ref 换唯一 ref 名；constraint/acceptance/任务 ref 撞名时改 id 后重新 slot-task；或删掉重复项"
+    },
+    {
+      "code": "NF-CTX-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文来源文件不可读/不存在/非 UTF-8/过大（>4MiB）/行区间越界/路径越出 root",
+      "fix": "把 UTF-8 文本文件放到 root 内相对 path（无 .. /绝对路径/盘符，≤4MiB），或在 refs 用合法 inline text；block 行区间 1-based 闭区间且 <= 文件行数"
+    },
+    {
+      "code": "NF-CTX-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "V6-45 槽位任务不存在/不可读/不是 nf-slot-task/1/结构缺 input_refs/context_refs/constraints/acceptance/ref 不完整（需 kind/id/digest）",
+      "fix": "先 nf slot-task create 创建任务（或 slot-task show 查）；传完整 nf-slot-task/1；ref 按 {kind,id,digest}"
+    },
+    {
+      "code": "NF-CTX-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "V6-45 槽位任务被改/伪造（task_digest 或 id 与合同复算不符、文件内 id 与文件名不符）",
+      "fix": "不要手改 <root>/slot-tasks/*.json；恢复原任务；或重新 nf slot-task create 生成新任务"
+    },
+    {
+      "code": "NF-CTX-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文来源摘要不符/陈旧（file ref 的 digest 或显式 ref 的 digest ≠ 当前字节 sha256）",
+      "fix": "恢复文件到任务/ref 记录的版本；或用当前 sha256 重新 slot-task / 刷新显式 ref digest 后再装配；不静默忽略"
+    },
+    {
+      "code": "NF-CTX-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单回执/schema 自检失败或原子落盘失败（失败零写/尽力清理临时文件）",
+      "fix": "重试；检查 <root>/context-manifests 权限/磁盘；用 nf context verify --root D 定位；按错误 message/path 修输入"
+    },
+    {
+      "code": "NF-CTX-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单被改/损坏（context_digest 或 id 复算不符；文件名与 call_id 不符）",
+      "fix": "不要手改 <root>/context-manifests/*.json；恢复原清单；或按原输入用新 call_id 重新 context assemble；用 nf context verify 定位"
+    },
+    {
+      "code": "NF-CTX-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单不合 nf-context-manifest/1 结构（缺必填字段/未知字段/类型/枚举/格式错）",
+      "fix": "按 app/schema/nf-context-manifest.schema.json 修复；或重新 nf context assemble 生成新清单（不要手改）"
+    },
+    {
+      "code": "NF-CTX-042",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单不可读/不是合法 JSON（被改/损坏）",
+      "fix": "恢复原清单文件；不要手改 <root>/context-manifests/*.json；删除损坏的未用清单或重新 context assemble"
+    },
+    {
+      "code": "NF-CTX-043",
+      "severity": "error",
+      "exit": 3,
+      "message": "上下文清单内部不自洽（tokens_used ≠ estimate(context_text) 或 > token_budget；items/decisions 顺序/动作/tokens/before/after 不一致；ref 重复）",
+      "fix": "不要手改清单；按原输入重新 nf context assemble 生成新 call_id；用 nf context verify 定位 issue path"
     }
   ]
 }
