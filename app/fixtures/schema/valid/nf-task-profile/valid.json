@@ -1,0 +1,7 @@
+{
+  "schema": "nf-task-profile/1",
+  "id": "prof_f5e71e10118a3240",
+  "kind": "slot_task",
+  "name": "V6-51 本地模型槽位任务（离线 stub 验收）",
+  "profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8"
+}

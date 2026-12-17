@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.OfflineTaskPackagePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="CCOS 离线任务包（V6-53 · nf-offline-task-package/1 · nf-task-profile/1 · nf-task-result/1 · nf-task-confirmation/1）：导出 zip → 另一机/外部跑 → 导回校验 → 人显式确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：CCOS 离线任务包页面返回" />
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import-result confirm 是写 op 需 confirm 与 reason；inspect verify list run-result result-show result-verify result-list 只读零写；人的确认独立显式且永久保留" />
+
+            <TextBlock Text="1) 导出离线任务包（写：task-package-export；需 confirm+reason；任务/画像/上下文/输入/payload+manifest sha256）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TaskIdBox" Width="210" PlaceholderText="task_id（st_…）" TabIndex="1" AutomationProperties.Name="槽位任务编号输入框：V6-45 已存任务 st 开头" />
+                <TextBox x:Name="CallIdBox" Width="190" PlaceholderText="call_id（V6-48）" TabIndex="2" AutomationProperties.Name="上下文清单 call_id 输入框：须属于同一任务" />
+                <TextBox x:Name="ExportOutBox" Width="230" PlaceholderText="out zip（可省，默认 task-packages）" TabIndex="3" AutomationProperties.Name="导出 zip 输出路径输入框：可省略用默认 task-packages" />
+                <TextBox x:Name="ExportReasonBox" Width="200" PlaceholderText="导出 reason（必填）" TabIndex="4" AutomationProperties.Name="导出原因输入框：必填非空，空报 NF-OTP-061" />
+                <CheckBox x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="5" AutomationProperties.Name="确认导出复选框：未勾选报 NF-OTP-060 零写" />
+                <Button x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="6" AutomationProperties.Name="导出离线任务包：调用 task-package-export 生成确定性 zip 含 manifest 校验清单" />
+            </StackPanel>
+            <TextBlock x:Name="ExportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果显示：package_id package_digest zip_path zip_sha256 file_count" />
+
+            <TextBlock Text="2) 检查 / 复核 / 列表（只读：task-package-inspect / task-package-verify / task-package-list；坏 zip 路径穿越 重名 zip bomb 拒）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ZipPathBox" Width="430" PlaceholderText="package.zip 路径（另一机/外部带来的也可）" TabIndex="7" KeyDown="OnZipKeyDown" AutomationProperties.Name="离线任务包 zip 路径输入框：本地或外部带入；回车直接 inspect" />
+                <TextBox x:Name="RunIdBox" Width="190" PlaceholderText="本机 run_id（lr_…）" TabIndex="27" AutomationProperties.Name="本机运行记录编号输入框：V6-51 accepted local-run lr 开头，用于生成机器结果" />
+                <Button x:Name="InspectButton" Content="inspect 看 manifest" Click="OnInspect" AccessKey="I" TabIndex="8" AutomationProperties.Name="检查离线任务包：调用 task-package-inspect 列出 manifest 与 entries" />
+                <Button x:Name="VerifyButton" Content="verify 完整复核" Click="OnVerify" AccessKey="V" TabIndex="9" AutomationProperties.Name="复核离线任务包：调用 task-package-verify 逐文件 sha256 与摘要绑定，ok=false 给 issues" />
+                <Button x:Name="ListButton" Content="list 已存包" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出数据根已存离线任务包：调用 task-package-list，坏包进 invalid" />
+                <Button x:Name="RunResultButton" Content="run-result 取本机 run" Click="OnRunResult" AccessKey="R" TabIndex="11" AutomationProperties.Name="从本机 V6-51 已接受运行生成机器结果：task-package-run-result 不写不确认" />
+            </StackPanel>
+            <TextBlock x:Name="VerifyResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="包检查与复核结果显示：ok package_digest task_digest context_digest issues 及修复" />
+            <ListBox x:Name="PackageList" Height="120" TabIndex="12" AutomationProperties.Name="已存离线任务包列表：package_id 摘要 zip 路径；无效包列出 invalid 原因" />
+
+            <TextBlock Text="3) 导回外部结果（写：task-package-import-result；需 confirm+reason；校验 package/task/context/output digest + 输出合同；错包/错摘要/无效输出拒收零写）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ResultPathBox" Width="430" PlaceholderText="外部 result JSON 路径（nf-task-result/1）" TabIndex="13" AutomationProperties.Name="外部结果 JSON 路径输入框：外部 runner 写出的 nf-task-result/1" />
+                <TextBox x:Name="ImportReasonBox" Width="210" PlaceholderText="导入 reason（必填）" TabIndex="14" AutomationProperties.Name="导入原因输入框：必填非空" />
+                <CheckBox x:Name="ImportConfirmCheck" Content="确认导入（confirm）" TabIndex="15" AutomationProperties.Name="确认导入复选框：未勾选报 NF-OTP-060 零写" />
+                <Button x:Name="ImportButton" Content="import-result（写 op）" Click="OnImportResult" AccessKey="M" TabIndex="16" AutomationProperties.Name="导回外部离线任务结果：task-package-import-result 校验全过才存 pending_confirmation 不自动确认" />
+            </StackPanel>
+            <TextBlock x:Name="ImportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导入结果显示：accepted already status pending_confirmation 或 confirmed result_id result_digest result_path" />
+            <TextBlock x:Name="ImportStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导入结果的人工确认状态：pending_confirmation 表示未确认，不能当作 confirmed；confirmed 才有人工确认记录" />
+
+            <TextBlock Text="4) 人的显式确认（写：task-package-confirm；必须 confirm + 非空 reason + 人 by；机器/模型/自动身份被拒；确认永久保留不可改签）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ResultIdBox" Width="210" PlaceholderText="result_id（otr_…）" TabIndex="17" AutomationProperties.Name="结果编号输入框：已导入结果 otr 开头" />
+                <TextBox x:Name="ConfirmByBox" Width="150" PlaceholderText="确认人 by（必填）" TabIndex="18" AutomationProperties.Name="人工确认人输入框：必须由人显式填写姓名；machine model ai 等机器身份被拒" />
+                <TextBox x:Name="ReasonBox" Width="240" PlaceholderText="确认 reason（必填）" TabIndex="19" AutomationProperties.Name="人工确认原因输入框：必填非空，空报 NF-OTP-061" />
+                <CheckBox x:Name="ConfirmCheck" Content="我确认这份结果（confirm）" TabIndex="20" AutomationProperties.Name="人工确认复选框：显式确认；未勾选零写；机器不能代确认" />
+                <Button x:Name="ConfirmButton" Content="confirm 人确认（写 op）" Click="OnConfirm" AccessKey="C" TabIndex="21" AutomationProperties.Name="人工确认结果：task-package-confirm 写独立确认记录与 confirmed 状态，确认永久保留" />
+            </StackPanel>
+            <TextBlock x:Name="HumanConfirmText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="人工确认结果显示：confirmed_by at reason confirm_digest confirmation_path" />
+
+            <TextBlock Text="5) 结果读面（只读：task-package-result-show / result-verify / result-list）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="ResultShowButton" Content="result-show" Click="OnResultShow" AccessKey="S" TabIndex="22" AutomationProperties.Name="查看已存任务结果：task-package-result-show 复核摘要与确认" />
+                <Button x:Name="ResultVerifyButton" Content="result-verify" Click="OnResultVerify" AccessKey="Y" TabIndex="23" AutomationProperties.Name="复核已存任务结果与确认记录：task-package-result-verify" />
+                <Button x:Name="ResultListButton" Content="result-list" Click="OnResultList" AccessKey="T" TabIndex="24" AutomationProperties.Name="列出已导入任务结果及确认状态：task-package-result-list" />
+                <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" TabIndex="25" AutomationProperties.Name="显示离线任务包使用帮助与安全边界" />
+            </StackPanel>
+            <TextBlock x:Name="ResultVerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="结果复核与列表结果显示：ok status human_confirmed confirm_digest issues" />
+            <ListBox x:Name="ResultList" Height="140" TabIndex="26" AutomationProperties.Name="已导入任务结果列表：result_id 状态 是否人工确认 包摘要 任务摘要 输出摘要" />
+
+            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误码与消息：失败时显示 NF-OTP 错误码" />
+            <TextBlock x:Name="FailureReasonText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败原因与修复：显示错误码 原因 修复指引 path" />
+            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" AutomationProperties.Name="帮助：离线任务包 zip 往返；错误摘要 错包 篡改 拒收零写；机器结果不能自确认；确认永久保留；未接通真实外部 CCOS 由本地 stub 模拟" Text="离线任务包 = manifest.json + payload/task.json + profile.json + context.json + context.txt + inputs；package_digest 覆盖 manifest 清单与逐文件 sha256；外部 runner 只能产 completed/pending_confirmation + human_confirm=null；import 后 pending_confirmation；只有人显式 confirm（by/reason/confirm）才 confirmed；已确认永久保留不可改签；未接通真实外部 CCOS（测试用本地 stub 模拟），未跑 WinUI 构建/UI smoke/读屏器。" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

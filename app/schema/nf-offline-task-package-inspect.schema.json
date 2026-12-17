@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-offline-task-package-inspect.schema.json",
+  "title": "NF 离线任务包检查报告（nf-offline-task-package-inspect/1）",
+  "description": "V6-53：task-package-inspect 只读报告。安全解包（拒绝路径穿越/重名/symlink/嵌套 zip/超限）后返回 manifest（zips 内 manifest.json 的 nf-offline-task-package/1，schema 与 package_digest/package_id 已复算通过）与 entries 列表（manifest.json + 各 payload entry 的 path/bytes/role；未知 entry role=null 仍列出；逐文件 sha 由 verify 负责）。inspect_digest=sha256(canonical(report 去掉 inspect_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "zip_path",
+    "zip_sha256",
+    "zip_bytes",
+    "manifest",
+    "summary",
+    "entries",
+    "inspect_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-offline-task-package-inspect/1"
+    },
+    "ok": {
+      "const": true
+    },
+    "zip_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "package_id",
+        "package_digest",
+        "version",
+        "created_at",
+        "task_id",
+        "task_digest",
+        "profile_id",
+        "profile_digest",
+        "context_id",
+        "context_call_id",
+        "context_digest",
+        "file_count",
+        "input_count",
+        "total_bytes"
+      ],
+      "properties": {
+        "package_id": {
+          "type": "string"
+        },
+        "package_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "version": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": "string"
+        },
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "context_id": {
+          "type": "string"
+        },
+        "context_call_id": {
+          "type": "string"
+        },
+        "context_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "file_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "input_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "role"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "inspect_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

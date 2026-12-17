@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-result.schema.json",
+  "title": "CCOS 离线任务结果（nf-task-result/1）",
+  "description": "V6-53：外部/另一机执行离线任务包后导回的结果。result_digest=sha256(canonical(result 去掉 id/result_digest/status/human_confirm))；id=otr_<result_digest[:16]>；output_digest=sha256(canonical(output))。机器结果只能 status=completed|pending_confirmation 且 human_confirm=null；import-result 归一存为 pending_confirmation。status=confirmed 与 human_confirm 对象只能由独立的显式人确认 op（task-package-confirm）写入；机器/任务结果自带 confirmed 或 human_confirm 非空→import-result 以 NF-OTP-050 拒绝。确认记录单独存 task-confirmations/<id>.json；人确认永久保留，重复 import 不降级。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "package_id",
+    "package_digest",
+    "task_id",
+    "task_digest",
+    "context_id",
+    "context_digest",
+    "output",
+    "output_digest",
+    "provider",
+    "model",
+    "usage",
+    "status",
+    "human_confirm",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-result/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^otr_[0-9a-f]{16}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^otp_[0-9a-f]{16}$"
+    },
+    "package_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_id": {
+      "type": "string",
+      "pattern": "^ctx_[0-9a-f]{16}$"
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output": {
+      "type": "object"
+    },
+    "output_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "total_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "context_chars": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_chars": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cost_micros": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "run_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "at": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "pending_confirmation",
+        "confirmed"
+      ]
+    },
+    "human_confirm": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "confirmed_by",
+        "at",
+        "reason",
+        "confirm_digest"
+      ],
+      "properties": {
+        "confirmed_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "confirm_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

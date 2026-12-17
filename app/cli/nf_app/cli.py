@@ -36,6 +36,7 @@ from .commands import (
     provider_cmd,
     local_model_cmd,
     ai_ledger_cmd,
+    task_package_cmd,
     regression_cmd,
     diff_cmd,
     cap_cmd,
@@ -2407,6 +2408,77 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", default="user", help="导出人（默认 user）")
     p.add_argument("--at", help="ISO8601 时间（可选）")
     pj = sub.add_parser("projection", help="V6-30 同源多形投影：validate/create/show/list/history/impact/reproject/tweak/reset（nf-projection-graph/1 · nf-projection-impact/1；同源三形态，改 source 只重投影 affected，per-placement tweak 保留来源链）")
+    # ---------------------------------------------------------------- task-package (V6-53)
+    tp = sub.add_parser("task-package", help="V6-53 CCOS 离线任务包（nf-offline-task-package/1 · nf-task-profile/1 · nf-task-result/1 · nf-task-confirmation/1）：export/inspect/verify/list/run-result/import-result/confirm/result-show/result-verify/result-list。导出含任务/画像/上下文/输入文件/payload+manifest sha256 的确定性 zip；在另一机/外部 CCOS 跑后导回 result 校验 package/task/context/output digest；错包/篡改/错摘要拒收零写；人的确认只能独立显式 confirm（机器/任务结果不能自确认；确认永久保留）")
+    _add_json_flag(tp)
+    tp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（slot-tasks/ context-manifests/ task-packages/ task-results/ task-confirmations/ 所在）")
+    tps = tp.add_subparsers(dest="task_package_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(tps, "export", "写 op（capability edit + consent；需 --confirm --reason）：从已复核 V6-45 任务（--task-id）+ V6-48 context manifest（--call-id）+ 画像（--profile，可省略用默认）+ 输入（--input FILE 可重复；默认自动收集 task 的 file refs 并按摘要校验）构建确定性 zip：manifest.json + payload/task.json + payload/profile.json + payload/context.json + payload/context.txt + payload/inputs/<name>；manifest.files 含 sha256/bytes/role、package_digest=sha256(canonical(manifest 去掉 package_digest/package_id))、package_id=otp_<digest[:16]>；默认 <root>/task-packages/<id>.zip，同内容幂等 already=true，异内容拒覆盖 NF-OTP-011", task_package_cmd.cmd_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--task-id", dest="task_id", required=True, help="V6-45 已存槽位任务 st_<16hex>（必须复核通过）")
+    p.add_argument("--call-id", dest="call_id", required=True, help="V6-48 已存上下文清单 call_id（必须属于同一 task_id/task_digest）")
+    p.add_argument("--profile", help="可选 nf-task-profile/1 草稿 JSON 文件（- 为 stdin；可省 schema/id/profile_digest，由核心归一化/计算）")
+    p.add_argument("--input", action="append", default=[], help="显式输入文件路径（可重复；只收原始非 zip 文件，不跟随目录）；省略则自动用 task.input_refs/context_refs 的 file 引用")
+    p.add_argument("--input-name", dest="input_name", help="显式输入的逻辑名（仅恰好一个 --input 时可用；默认取文件名）")
+    p.add_argument("--out", help="输出 zip 路径（可省，默认 <root>/task-packages/<package_id>.zip；已存在同 sha 幂等、不同 sha 拒覆盖）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写 zip（缺省 NF-OTP-060 exit 3 零写）")
+    p.add_argument("--reason", default="", help="导出原因（必填非空；空→NF-OTP-061）")
+    p.add_argument("--by", default="user", help="导出人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（进 created_at 与 package_digest；同 at/by 同输入→同 zip 字节）")
+
+    p = leaf(tps, "inspect", "只读：安全解包并返回包 manifest 与 zip entries 列表（nf-offline-task-package-inspect/1）；manifest schema/package_digest/package_id 复算通过才显示；路径穿越/重名/symlink/嵌套 zip/超限→NF-OTP-022/023/024", task_package_cmd.cmd_inspect)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--zip", help="离线任务包 zip 文件路径")
+    p.add_argument("--package-id", dest="package_id", help="已存包 id otp_<16hex>（需 --root；读取 <root>/task-packages/<id>.zip）")
+
+    p = leaf(tps, "verify", "只读：完整复核离线任务包 → nf-offline-task-package-verify/1（ok,package_digest 复算,files 逐文件 sha256/bytes,task_digest,profile_digest,context_digest/task 绑定/context.txt,inputs 双向一致,issues[code,path,message,fix],verify_digest）。内容无效时 ok=false + issues 但仍 exit 0；路径穿越/重名/symlink/嵌套/zip bomb/超 cap 逐项报 NF-OTP-022/023/024", task_package_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--zip", help="离线任务包 zip 文件路径")
+    p.add_argument("--package-id", dest="package_id", help="已存包 id otp_<16hex>（需 --root）")
+
+    p = leaf(tps, "list", "只读：扫 <root>/task-packages/*.zip 逐包复核并列出摘要；坏/被改/摘要不符进 invalid 不静默跳过；list_digest 可复算", task_package_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(tps, "run-result", "只读（不写盘）：用已复核的 V6-51 本机 local-run（--run-id；须属于该包 task/context 摘要）生成 nf-task-result/1 机器结果（status=completed、human_confirm=null、result_digest=sha256(canonical(去掉 id/result_digest/status/human_confirm))、id=otr_<digest[:16]>）；输出经 output_schema/constraints/acceptance 复核；本 op 不确认任何结果", task_package_cmd.cmd_run_result)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--zip", help="离线任务包 zip 路径")
+    p.add_argument("--package-id", dest="package_id", help="已存包 id（需 --root）")
+    p.add_argument("--run-id", dest="run_id", required=True, help="V6-51 已存 local-run 记录 id（lr_<16hex>，status=accepted）")
+
+    p = leaf(tps, "import-result", "写 op（fs_write + capability edit + consent；需 --confirm --reason）：读取包 zip（--zip 或 --root + --package-id）+ 外部 result（--result-file FILE|- 或 --result JSON）→ 复核包/任务/上下文摘要 + result_digest/id + output_digest + output_schema/constraints/acceptance/约束包；错包/错任务/错上下文/摘要不符/无效输出→拒收 error 零写；机器自带 confirmed 或 human_confirm 非空→NF-OTP-050 零写；通过才存 <root>/task-results/<result_id>.json，归一 status=pending_confirmation（不是 confirmed）", task_package_cmd.cmd_import_result)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--zip", help="离线任务包 zip 路径（可由另一机/另一 root 携带而来）")
+    p.add_argument("--package-id", dest="package_id", help="已存包 id（需 --root）")
+    p.add_argument("--result", help="nf-task-result/1 JSON 字符串")
+    p.add_argument("--result-file", dest="result_file", help="外部 runner 写出的 nf-task-result/1 JSON 文件（- 为 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写结果记录（缺省 NF-OTP-060 exit 3 零写）")
+    p.add_argument("--reason", default="", help="导入原因（必填非空；空→NF-OTP-061）")
+    p.add_argument("--by", default="user", help="导入人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(tps, "confirm", "写 op（fs_write + capability edit + consent；需 --confirm、--reason 非空、--by 必填）：独立显式人工确认结果 → 写 <root>/task-confirmations/<result_id>.json（nf-task-confirmation/1，confirm_digest 可复算）+ 结果 status=confirmed/human_confirm；拒绝 machine/model/ai/bot/auto/system/ccos/agent/automation/assistant/provider/local 等机器身份（NF-OTP-052）；已确认只能同人同因幂等，改签/覆盖→NF-OTP-047；确认永久保留", task_package_cmd.cmd_confirm)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--result-id", dest="result_id", required=True, help="已导入结果 otr_<16hex>（status 必须 pending_confirmation 或已 confirmed 同人同因）")
+    p.add_argument("--by", required=True, help="确认人（必填；人的姓名/标识，不接受 machine/model/ai/bot/auto/system/... 等机器身份）")
+    p.add_argument("--reason", default="", help="确认原因/依据（必填非空；空→NF-OTP-061）")
+    p.add_argument("--confirm", action="store_true", help="显式确认（人的确认必须显式；缺省 NF-OTP-060 exit 3 零写）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进确认记录与 confirm_digest）")
+
+    p = leaf(tps, "result-show", "只读：取回已存结果并复核（schema/result_digest/id/output_digest/状态与独立确认记录）；缺→NF-OTP-046；被改/损坏/确认不一致→NF-OTP-048", task_package_cmd.cmd_result_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--result-id", dest="result_id", required=True, help="结果 id otr_<16hex>")
+
+    p = leaf(tps, "result-verify", "只读：复核结果 → nf-task-result-verify/1（ok,result_digest 复算,id,output_digest 复算,status,human_confirmed,confirmation_path,confirm_digest 复算,issues,verify_digest）；--result-file/--result 复核内联机器结果（不能自 confirmed）；--root + --result-id 复核已存结果与独立确认记录；ok=false 仍 exit 0 + issues", task_package_cmd.cmd_result_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--result-id", dest="result_id", help="已存结果 otr_<16hex>")
+    p.add_argument("--result", help="内联 nf-task-result/1 JSON 字符串")
+    p.add_argument("--result-file", dest="result_file", help="内联 nf-task-result/1 JSON 文件（- 为 stdin）")
+
+    p = leaf(tps, "result-list", "只读：扫 <root>/task-results/*.json 列出结果摘要与确认状态（status/human_confirmed/confirmed_by/confirmed_at）；坏/被改/摘要不符/确认不一致进 invalid 不静默跳过；list_digest 可复算", task_package_cmd.cmd_result_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+
     _add_json_flag(pj)
     pj.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（同 order --root；sources 在 point-units/computed-numbers 下）")
     pjsub = pj.add_subparsers(dest="projection_cmd", required=True, parser_class=NfParser)

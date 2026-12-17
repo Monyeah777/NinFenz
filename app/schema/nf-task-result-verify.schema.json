@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-result-verify.schema.json",
+  "title": "NF 任务结果复核报告（nf-task-result-verify/1）",
+  "description": "V6-53：task-package-result-verify 的只读报告。ok=issues 为空；复算 result_digest（去掉 id/result_digest/status/human_confirm）、id=otr_<digest[:16]>、output_digest=sha256(canonical(output))；stored 结果若 status=confirmed，必须存在匹配的独立确认记录（task-confirmations/<id>.json）且 confirm_digest 可复算；pending_confirmation 必须 human_confirm=null 且无确认记录。任何不符→ok=false + issues（NF-OTP-041/043/048/050/051），verify 命令仍 exit 0。verify_digest=sha256(canonical(report 去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "result_id",
+    "result_digest",
+    "recomputed_result_digest",
+    "output_digest",
+    "recomputed_output_digest",
+    "status",
+    "human_confirmed",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-result-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "stored",
+        "inline"
+      ]
+    },
+    "result_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_result_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "output_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_output_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "human_confirmed": {
+      "type": "boolean"
+    },
+    "confirmation_path": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confirm_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_confirm_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-OTP-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

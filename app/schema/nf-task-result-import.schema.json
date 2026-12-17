@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-result-import.schema.json",
+  "title": "NF 任务结果导入回执（nf-task-result-import/1）",
+  "description": "V6-53：task-package-import-result 成功回执。accepted=true 表示包/结果摘要与输出校验通过并已把结果存到 <root>/task-results/<result_id>.json；它不等同于人工确认：刚导入时 status=pending_confirmation、human_confirmed=false、human_confirm=null。只有显式 task-package-confirm 后 status 才变 confirmed。result_path 为 root 相对路径。import_digest=sha256(canonical(receipt 去掉 import_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "accepted",
+    "already",
+    "result_id",
+    "result_digest",
+    "output_digest",
+    "package_id",
+    "package_digest",
+    "task_id",
+    "task_digest",
+    "context_id",
+    "context_digest",
+    "status",
+    "human_confirmed",
+    "human_confirm",
+    "result_path",
+    "import_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-result-import/1"
+    },
+    "accepted": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^otr_[0-9a-f]{16}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "output_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^otp_[0-9a-f]{16}$"
+    },
+    "package_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_id": {
+      "type": "string",
+      "pattern": "^ctx_[0-9a-f]{16}$"
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "pending_confirmation",
+        "confirmed"
+      ]
+    },
+    "human_confirmed": {
+      "type": "boolean"
+    },
+    "human_confirm": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "confirmed_by",
+        "at",
+        "reason",
+        "confirm_digest"
+      ],
+      "properties": {
+        "confirmed_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "confirm_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "result_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "import_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

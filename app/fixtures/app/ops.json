@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "f841eb9993ec45e34dfb54a6c48e0e6bac0968c589917da58bc5c664d4fb5bdf",
+  "source_sha256": "97dd331c0bb814d3bbda20bf2cece7b89dabf4dcab2203246fbce31c3583c9b9",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1625,6 +1625,16 @@
     "start-show",
     "start-start",
     "sync-status",
+    "task-package-confirm",
+    "task-package-export",
+    "task-package-import-result",
+    "task-package-inspect",
+    "task-package-list",
+    "task-package-result-list",
+    "task-package-result-show",
+    "task-package-result-verify",
+    "task-package-run-result",
+    "task-package-verify",
     "template-induce",
     "template-migrate",
     "trust-root-add",
@@ -1861,9 +1871,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 532,
+    "total_ops": 542,
     "app_facing": 67,
-    "engine_only": 465,
+    "engine_only": 475,
     "desktop_static": 18,
     "cli_static": 248,
     "unknown_documented": 104

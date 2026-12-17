@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-result-list.schema.json",
+  "title": "NF 任务结果列表（nf-task-result-list/1）",
+  "description": "V6-53：task-package-result-list 扫 <root>/task-results/*.json；有效结果列摘要与确认状态（status=pending_confirmation|confirmed、human_confirmed、confirmed_by/confirmed_at），坏/被改/被改名/确认不一致进 invalid 不静默跳过；list_digest=sha256(canonical({results,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "results",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-result-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result_id",
+          "result_digest",
+          "package_id",
+          "package_digest",
+          "task_id",
+          "task_digest",
+          "context_id",
+          "context_digest",
+          "output_digest",
+          "provider",
+          "model",
+          "status",
+          "human_confirmed",
+          "confirmed_by",
+          "confirmed_at",
+          "path"
+        ],
+        "properties": {
+          "result_id": {
+            "type": "string"
+          },
+          "result_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "package_id": {
+            "type": "string"
+          },
+          "package_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "task_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "context_id": {
+            "type": "string"
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "output_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending_confirmation",
+              "confirmed"
+            ]
+          },
+          "human_confirmed": {
+            "type": "boolean"
+          },
+          "confirmed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-OTP-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

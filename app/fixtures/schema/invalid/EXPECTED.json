@@ -5676,6 +5676,251 @@
       "codes": [
         "NF-AIL-012"
       ]
+    },
+    "invalid/nf-task-profile/inv-bad-id.json": {
+      "schema": "nf-task-profile",
+      "violated": "id must match ^prof_[0-9a-f]{16}$",
+      "codes": [
+        "NF-OTP-030"
+      ]
+    },
+    "invalid/nf-task-profile/inv-extra-field.json": {
+      "schema": "nf-task-profile",
+      "violated": "additionalProperties=false rejects api_key (profile 不含密钥)",
+      "codes": [
+        "NF-OTP-001"
+      ]
+    },
+    "invalid/nf-offline-task-package/inv-bad-package-digest.json": {
+      "schema": "nf-offline-task-package",
+      "violated": "package_digest 必须 64 位小写 hex（非 hex 被 pattern 拒）",
+      "codes": [
+        "NF-OTP-021"
+      ]
+    },
+    "invalid/nf-offline-task-package/inv-missing-inputs.json": {
+      "schema": "nf-offline-task-package",
+      "violated": "required inputs missing",
+      "codes": [
+        "NF-OTP-026"
+      ]
+    },
+    "invalid/nf-offline-task-package/inv-extra-field.json": {
+      "schema": "nf-offline-task-package",
+      "violated": "additionalProperties=false rejects unknown eval field",
+      "codes": [
+        "NF-OTP-026"
+      ]
+    },
+    "invalid/nf-task-result/inv-machine-confirmed.json": {
+      "schema": "nf-task-result",
+      "violated": "status 不在 enum completed|pending_confirmation|confirmed；human_confirm 必须是 null 或对象（机器不能自确认）",
+      "codes": [
+        "NF-OTP-050"
+      ]
+    },
+    "invalid/nf-task-result/inv-bad-result-digest.json": {
+      "schema": "nf-task-result",
+      "violated": "result_digest must be 64 lowercase hex",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result/inv-extra-field.json": {
+      "schema": "nf-task-result",
+      "violated": "additionalProperties=false rejects auto_confirm (machine cannot self-confirm)",
+      "codes": [
+        "NF-OTP-050"
+      ]
+    },
+    "invalid/nf-task-confirmation/inv-missing-confirm-digest.json": {
+      "schema": "nf-task-confirmation",
+      "violated": "required confirm_digest missing",
+      "codes": [
+        "NF-OTP-051"
+      ]
+    },
+    "invalid/nf-task-confirmation/inv-empty-reason.json": {
+      "schema": "nf-task-confirmation",
+      "violated": "reason minLength 1",
+      "codes": [
+        "NF-OTP-052"
+      ]
+    },
+    "invalid/nf-task-confirmation/inv-bad-result-id.json": {
+      "schema": "nf-task-confirmation",
+      "violated": "result_id must match ^otr_[0-9a-f]{16}$",
+      "codes": [
+        "NF-OTP-051"
+      ]
+    },
+    "invalid/nf-task-confirm-receipt/inv-missing-receipt-digest.json": {
+      "schema": "nf-task-confirm-receipt",
+      "violated": "required receipt_digest missing",
+      "codes": [
+        "NF-OTP-051"
+      ]
+    },
+    "invalid/nf-task-confirm-receipt/inv-status-not-confirmed.json": {
+      "schema": "nf-task-confirm-receipt",
+      "violated": "status const confirmed",
+      "codes": [
+        "NF-OTP-051"
+      ]
+    },
+    "invalid/nf-task-confirm-receipt/inv-human-confirm-null.json": {
+      "schema": "nf-task-confirm-receipt",
+      "violated": "human_confirm must be object",
+      "codes": [
+        "NF-OTP-051"
+      ]
+    },
+    "invalid/nf-task-result-import/inv-accepted-false.json": {
+      "schema": "nf-task-result-import",
+      "violated": "accepted const true",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-import/inv-status-completed.json": {
+      "schema": "nf-task-result-import",
+      "violated": "status enum pending_confirmation|confirmed (import must normalize)",
+      "codes": [
+        "NF-OTP-050"
+      ]
+    },
+    "invalid/nf-task-result-import/inv-missing-result-path.json": {
+      "schema": "nf-task-result-import",
+      "violated": "required result_path missing",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-verify/inv-ok-string.json": {
+      "schema": "nf-task-result-verify",
+      "violated": "ok must be boolean",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-verify/inv-missing-issues.json": {
+      "schema": "nf-task-result-verify",
+      "violated": "required issues missing",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-verify/inv-bad-source.json": {
+      "schema": "nf-task-result-verify",
+      "violated": "source enum stored|inline",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-list/inv-negative-count.json": {
+      "schema": "nf-task-result-list",
+      "violated": "count minimum 0",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-list/inv-missing-list-digest.json": {
+      "schema": "nf-task-result-list",
+      "violated": "required list_digest missing",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-task-result-list/inv-bad-status.json": {
+      "schema": "nf-task-result-list",
+      "violated": "results[].status enum pending_confirmation|confirmed",
+      "codes": [
+        "NF-OTP-040"
+      ]
+    },
+    "invalid/nf-offline-task-package-inspect/inv-ok-false.json": {
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "ok const true",
+      "codes": [
+        "NF-OTP-026"
+      ]
+    },
+    "invalid/nf-offline-task-package-inspect/inv-missing-summary.json": {
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "required summary missing",
+      "codes": [
+        "NF-OTP-026"
+      ]
+    },
+    "invalid/nf-offline-task-package-inspect/inv-bad-entry-role.json": {
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "entries[].role must be string|null",
+      "codes": [
+        "NF-OTP-026"
+      ]
+    },
+    "invalid/nf-offline-task-package-verify/inv-missing-issues.json": {
+      "schema": "nf-offline-task-package-verify",
+      "violated": "required issues missing",
+      "codes": [
+        "NF-OTP-021"
+      ]
+    },
+    "invalid/nf-offline-task-package-verify/inv-bad-source.json": {
+      "schema": "nf-offline-task-package-verify",
+      "violated": "source enum file|stored",
+      "codes": [
+        "NF-OTP-021"
+      ]
+    },
+    "invalid/nf-offline-task-package-verify/inv-ok-string.json": {
+      "schema": "nf-offline-task-package-verify",
+      "violated": "ok must be boolean",
+      "codes": [
+        "NF-OTP-021"
+      ]
+    },
+    "invalid/nf-offline-task-package-export/inv-missing-export-digest.json": {
+      "schema": "nf-offline-task-package-export",
+      "violated": "required export_digest missing",
+      "codes": [
+        "NF-OTP-010"
+      ]
+    },
+    "invalid/nf-offline-task-package-export/inv-zero-zip-bytes.json": {
+      "schema": "nf-offline-task-package-export",
+      "violated": "zip_bytes minimum 1",
+      "codes": [
+        "NF-OTP-010"
+      ]
+    },
+    "invalid/nf-offline-task-package-export/inv-already-string.json": {
+      "schema": "nf-offline-task-package-export",
+      "violated": "already must be boolean",
+      "codes": [
+        "NF-OTP-010"
+      ]
+    },
+    "invalid/nf-offline-task-package-list/inv-count-string.json": {
+      "schema": "nf-offline-task-package-list",
+      "violated": "count must be integer",
+      "codes": [
+        "NF-OTP-020"
+      ]
+    },
+    "invalid/nf-offline-task-package-list/inv-missing-invalid.json": {
+      "schema": "nf-offline-task-package-list",
+      "violated": "required invalid missing",
+      "codes": [
+        "NF-OTP-020"
+      ]
+    },
+    "invalid/nf-offline-task-package-list/inv-bad-code-pattern.json": {
+      "schema": "nf-offline-task-package-list",
+      "violated": "invalid[].code must match ^NF-OTP-[0-9]{3}$",
+      "codes": [
+        "NF-OTP-020"
+      ]
     }
   }
 }

@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 532,
-  "documented_count": 428,
+  "count": 542,
+  "documented_count": 438,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 350,
-    "fs_write": 182,
+    "none": 357,
+    "fs_write": 185,
     "unknown": 0
   },
   "ops": [
@@ -9957,6 +9957,200 @@
       ]
     },
     {
+      "name": "task-package-confirm",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "confirmed_by",
+        "reason",
+        "result_id",
+        "root"
+      ],
+      "request": "`root`, `result_id`, `by`, `reason`, `confirm`: bool, `at?`",
+      "result": "`nf-task-confirm-receipt/1`（schema,already,result_id,result_digest,status=confirmed,human_confirm{confirmed_by,at,reason,confirm_digest},confirmation_path,receipt_digest）；独立确认记录 `nf-task-confirmation/1`（confirm_digest=sha256(canonical(record 去掉 confirm_digest))）",
+      "exit": "写 op（fs_write + capability edit + consent；独立显式人确认）：缺 confirm→NF-OTP-060、空 reason→NF-OTP-061、缺 by 或 by 为 machine/model/ai/bot/auto/system/ccos/agent/automation/assistant/provider/local→NF-OTP-052 零写；存结果须复核通过（NF-OTP-048）且 status=pending_confirmation；写 `<root>/task-confirmations/<result_id>.json` + 结果 status=confirmed、human_confirm 字段（result_digest 不变；status/human_confirm 不进 result_digest）；同人同因重复→already=true；已确认他人/异因/改时→NF-OTP-047 零写（确认永久保留，不可改签）；确认记录损坏/矛盾→NF-OTP-051",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-export",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "call_id",
+        "confirm",
+        "inputs",
+        "out",
+        "profile",
+        "reason",
+        "root",
+        "task_id"
+      ],
+      "request": "`root`, `task_id`, `call_id`, `inputs?`: array, `profile?`: object, `out?`: str, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-offline-task-package-export/1`（schema,package_id,package_digest,task_id,task_digest,context_id,context_digest,profile_id,profile_digest,file_count,input_count,zip_path,zip_sha256,zip_bytes,already,manifest,at,by,reason,export_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-OTP-060、空 reason→NF-OTP-061 零写）：先 slot-task-show + context-show 复核 task/context 且 context.task 绑定一致→归一化 nf-task-profile/1（可省 schema/id/profile_digest；默认 kind=slot_task/name=task.title）→输入=显式 `inputs`（路径字符串或 {path,name?,ref?}）+ task.input_refs/context_refs 的 file 引用（root 相对、逐字节 sha256 必须等于 ref.digest，缺/不符→NF-OTP-031）→payload/task.json+profile.json+context.json+context.txt+inputs/<name> → manifest.files 逐文件 sha256/bytes/role、package_digest=sha256(canonical(manifest 去掉 package_digest/package_id))、package_id=otp_<digest[:16]>→zipsec 确定性 zip（固定 mtime/权限、entry 按 path 升序、无 extra）→默认 `<root>/task-packages/<package_id>.zip`；已有同 sha 幂等 already=true，异 sha→NF-OTP-011 拒覆盖；inputs 拒绝 zip 容器（NF-OTP-071）与超限（NF-OTP-023）；所有 payload/源文件不受信，不执行",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-import-result",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "package_id",
+        "reason",
+        "result",
+        "result_file",
+        "root",
+        "zip"
+      ],
+      "request": "`root`, `zip?` / `package_id?`, `result?`: object, `result_file?`: str, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-task-result-import/1`（schema,accepted=true,already,result_id,result_digest,output_digest,package_id,package_digest,task_id,task_digest,context_id,context_digest,status:pending_confirmation\\",
+      "exit": "confirmed,human_confirmed,human_confirm,result_path,import_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-inspect",
+      "documented": true,
+      "request_fields": [
+        "package_id",
+        "root",
+        "zip"
+      ],
+      "request": "`zip?` / `package_id?`, `root?`",
+      "result": "`nf-offline-task-package-inspect/1`（schema,ok=true,zip_path,zip_sha256,zip_bytes,manifest,summary{package_id,package_digest,version,created_at,task_id,task_digest,profile_id,profile_digest,context_id,context_call_id,context_digest,file_count,input_count,total_bytes},entries[{path,bytes,role}],inspect_digest）",
+      "exit": "只读零写：zipsec 安全解包（路径穿越/绝对路径/反斜杠/symlink/特殊类型→NF-OTP-022；entry 重名→NF-OTP-024；超 limits cap/zip bomb/嵌套 zip→NF-OTP-023；坏 zip/缺 manifest→NF-OTP-025）；manifest schema→NF-OTP-026；package_digest 复算→NF-OTP-021；package_id→NF-OTP-027；version 非 1.0.0→NF-OTP-032；entries 列出 manifest.json+payload（roles；未知 entry role=null 仍列出；逐文件 sha 由 verify 复核）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-offline-task-package-list/1`（schema,count,packages[{package_id,package_digest,task_id,task_digest,context_id,context_digest,profile_id,zip_path,zip_sha256,zip_bytes,file_count}],invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读零写：扫 `<root>/task-packages/*.zip` 逐包完整 verify；坏 zip/被改/摘要不符进 invalid 不静默跳过；list_digest=sha256(canonical({packages,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-result-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-task-result-list/1`（schema,count,results[{result_id,result_digest,package_id,package_digest,task_id,task_digest,context_id,context_digest,output_digest,provider,model,status,human_confirmed,confirmed_by,confirmed_at,path}],invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读零写：扫 `<root>/task-results/*.json` 逐条 verify（含确认记录一致性）；坏/被改/改名进 invalid 不静默跳过；list_digest=sha256(canonical({results,invalid}))",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-result-show",
+      "documented": true,
+      "request_fields": [
+        "result_id",
+        "root"
+      ],
+      "request": "`root`, `result_id`",
+      "result": "`nf-task-result/1`（含 status 与 human_confirm）",
+      "exit": "只读零写：复核 schema/result_digest/id/output_digest/状态与独立确认记录；缺→NF-OTP-046；非法 id→NF-OTP-046；被改/改名/确认不一致→NF-OTP-048",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-result-verify",
+      "documented": true,
+      "request_fields": [
+        "result",
+        "result_file",
+        "result_id",
+        "root"
+      ],
+      "request": "`root?`, `result_id?`, `result?`",
+      "result": "`nf-task-result-verify/1`（schema,ok,source:stored\\",
+      "exit": "inline,result_id,result_digest,recomputed_result_digest,output_digest,recomputed_output_digest,status,human_confirmed,confirmation_path,confirm_digest,recomputed_confirm_digest,issues,verify_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-run-result",
+      "documented": true,
+      "request_fields": [
+        "package_id",
+        "root",
+        "run_id",
+        "zip"
+      ],
+      "request": "`root`, `zip?` / `package_id?`, `run_id`",
+      "result": "`nf-task-result/1`（status=completed、human_confirm=null、id=otr_<result_digest[:16]>、result_digest=sha256(canonical(result 去掉 id/result_digest/status/human_confirm))、output_digest、execution{run_id,run_digest,at,source:\"local-run\"}、usage 只取整数 token/chars 字段）",
+      "exit": "只读零写（不落盘、不确认）：包须完整 verify；V6-51 local_model_show 复核 local-run（缺/被改→NF-OTP-044）；run.status=accepted 且 run.task_id/task_digest/context_digest 与包一致（否则 NF-OTP-042）；output 经 V6-45 submit 语义 output_schema/constraints/acceptance + V6-49 挂接约束包（否则 NF-OTP-044）；output_digest 复算→NF-OTP-043；生成的 result 只能 status=completed，机器不能自带 confirmed",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-package-verify",
+      "documented": true,
+      "request_fields": [
+        "package_id",
+        "root",
+        "zip"
+      ],
+      "request": "`zip?` / `package_id?`, `root?`",
+      "result": "`nf-offline-task-package-verify/1`（schema,ok,source,zip_path,zip_sha256,zip_bytes,package_id,package_digest,recomputed_package_digest,task_id,task_digest,recomputed_task_digest,context_id,context_digest,recomputed_context_digest,profile_id,profile_digest,recomputed_profile_digest,files_checked,inputs_checked,inputs[{name,path,digest,bytes,ok}],issues[{code,path,message,fix}],verify_digest）",
+      "exit": "只读零写：完整复核——zip 安全（NF-OTP-022/023/024/025）→manifest schema→package_digest/package_id→files 清单与 zip entries 双向一致（缺/多/重名→NF-OTP-024）→逐文件 sha256/bytes（NF-OTP-021）→payload 四件齐全 role 正确→task.json nf-slot-task schema+task_digest/id 复算（NF-OTP-028）→profile schema+profile_digest/id（NF-OTP-030）→context schema+context_digest/id+task 绑定+context.txt 精确等于 context_text（NF-OTP-029）→inputs 与 role=input files 双向一致+摘要（NF-OTP-031）；`ok=false` 仍 exit 0 + issues；缺失/不可读 zip 选错→NF-OTP-003",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "template-induce",
       "documented": true,
       "request_fields": [
@@ -10312,7 +10506,7 @@
       ]
     }
   ],
-  "registry_digest": "c525c0844e174c9398acf6abeed73ac577a7202e1ffa83dccb7006448a0f6bb6",
-  "registry_version": "cap-reg-2026-12-18.4",
-  "digest": "bb837808aef1ed7a2682b523a728d08613286d8aee03f8b0a28b476edc0ad367"
+  "registry_digest": "dde7dacc3f17059684265df4a5749b14d425bc202be3f4ddc5f47f2e14327533",
+  "registry_version": "cap-reg-2026-12-18.5",
+  "digest": "e761dd7877d45c76f8c6c8e3d60cbecf7c7faae3577f8dcbb618b1266a338ccb"
 }

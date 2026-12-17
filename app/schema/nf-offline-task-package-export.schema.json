@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-offline-task-package-export.schema.json",
+  "title": "NF 离线任务包导出回执（nf-offline-task-package-export/1）",
+  "description": "V6-53：task-package-export 写回执。package_id/package_digest/task/context/profile 摘要与 zip_sha256/zip_bytes 均为实算；zip_path 为 root 相对路径（out 在 root 内）或给出的路径；already=true 表示已有同字节 zip（不重写）；manifest 为完整 nf-offline-task-package/1。export_digest=sha256(canonical(receipt 去掉 export_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "package_id",
+    "package_digest",
+    "task_id",
+    "task_digest",
+    "context_id",
+    "context_digest",
+    "profile_id",
+    "profile_digest",
+    "file_count",
+    "input_count",
+    "zip_path",
+    "zip_sha256",
+    "zip_bytes",
+    "already",
+    "manifest",
+    "at",
+    "by",
+    "reason",
+    "export_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-offline-task-package-export/1"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^otp_[0-9a-f]{16}$"
+    },
+    "package_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^st_[0-9a-f]{16}$"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "context_id": {
+      "type": "string",
+      "pattern": "^ctx_[0-9a-f]{16}$"
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^prof_[0-9a-f]{16}$"
+    },
+    "profile_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file_count": {
+      "type": "integer",
+      "minimum": 4
+    },
+    "input_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "zip_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "export_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

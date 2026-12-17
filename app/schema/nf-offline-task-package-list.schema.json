@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-offline-task-package-list.schema.json",
+  "title": "NF 离线任务包列表（nf-offline-task-package-list/1）",
+  "description": "V6-53：task-package-list 扫 <root>/task-packages/*.zip 并逐包完整复核；有效包列摘要，坏 zip/被改/摘要不符进 invalid 不静默跳过；list_digest=sha256(canonical({packages,invalid}))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "packages",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-offline-task-package-list/1"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "package_id",
+          "package_digest",
+          "task_id",
+          "task_digest",
+          "context_id",
+          "context_digest",
+          "profile_id",
+          "zip_path",
+          "zip_sha256",
+          "zip_bytes",
+          "file_count"
+        ],
+        "properties": {
+          "package_id": {
+            "type": "string"
+          },
+          "package_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "task_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "context_id": {
+            "type": "string"
+          },
+          "context_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "profile_id": {
+            "type": "string"
+          },
+          "zip_path": {
+            "type": "string"
+          },
+          "zip_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "zip_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-OTP-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

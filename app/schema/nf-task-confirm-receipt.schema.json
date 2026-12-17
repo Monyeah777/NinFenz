@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-confirm-receipt.schema.json",
+  "title": "NF 任务结果确认回执（nf-task-confirm-receipt/1）",
+  "description": "V6-53：task-package-confirm 的回执（status=confirmed、human_confirm{confirmed_by,at,reason,confirm_digest}、confirmation_path、already）；receipt_digest=sha256(canonical(receipt 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "already",
+    "result_id",
+    "result_digest",
+    "status",
+    "human_confirm",
+    "confirmation_path",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-confirm-receipt/1"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^otr_[0-9a-f]{16}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "const": "confirmed"
+    },
+    "human_confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed_by",
+        "at",
+        "reason",
+        "confirm_digest"
+      ],
+      "properties": {
+        "confirmed_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "confirm_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "confirmation_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -44,7 +44,9 @@ READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-
                                   # 真正写锁的只有 run-lock-change（fs_write）。
                                   "run-lock-build", "run-lock-verify", "run-lock-upgrades", "run-lock-apply-upgrades",
                                   # V6-42：regression-run 是只读执行（不写 root；仅系统临时目录导出并清理；写 root 只走显式 regression-*-save）
-                                  "regression-run"})
+                                  "regression-run",
+                                  # V6-53：task-package-run-result 是只读（由已复核 V6-51 local-run 计算 nf-task-result/1 对象，不写盘、不确认；写面是 export/import-result/confirm）
+                                  "task-package-run-result"})
 # address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 

@@ -1,0 +1,40 @@
+{
+  "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+  "context_id": "ctx_8e6d395286758f11",
+  "files_checked": 6,
+  "inputs": [
+    {
+      "bytes": 114,
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "name": "inputs_brief.md",
+      "ok": true,
+      "path": "payload/inputs/inputs_brief.md"
+    },
+    {
+      "bytes": 75,
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "name": "inputs_metrics.md",
+      "ok": true,
+      "path": "payload/inputs/inputs_metrics.md"
+    }
+  ],
+  "inputs_checked": 2,
+  "issues": [],
+  "ok": "true",
+  "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+  "package_id": "otp_73456257eecf0fe2",
+  "profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+  "profile_id": "prof_f5e71e10118a3240",
+  "recomputed_context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+  "recomputed_package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+  "recomputed_profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+  "recomputed_task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "schema": "nf-offline-task-package-verify/1",
+  "source": "file",
+  "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+  "task_id": "st_2f5378da73d459a1",
+  "verify_digest": "90b74b7c5bc08db22a43f4969a5e80617cff0c624713196b9fbd72d8c16cd836",
+  "zip_bytes": 5633,
+  "zip_path": "C:/Users/mon_7/AppData/Local/Temp/otp-golden-j4efix11/root/task-packages/otp_73456257eecf0fe2.zip",
+  "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
+}

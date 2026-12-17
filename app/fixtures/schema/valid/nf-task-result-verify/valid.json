@@ -1,0 +1,17 @@
+{
+  "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
+  "confirmation_path": "task-confirmations/otr_b8d0f6eb6d925931.json",
+  "human_confirmed": true,
+  "issues": [],
+  "ok": true,
+  "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+  "recomputed_confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
+  "recomputed_output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+  "recomputed_result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+  "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+  "result_id": "otr_b8d0f6eb6d925931",
+  "schema": "nf-task-result-verify/1",
+  "source": "stored",
+  "status": "confirmed",
+  "verify_digest": "b22bd7e990e2d32eb3b3ac638025094c6f0e25042af728786a90818ba0b62cb2"
+}

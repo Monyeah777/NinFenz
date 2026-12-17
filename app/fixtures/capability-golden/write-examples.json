@@ -37666,6 +37666,219 @@
           "schema": "nf-ai-ledger-export-manifest/1"
         }
       }
+    ],
+    "task-package-export": [
+      {
+        "name": "task-package-export-real",
+        "input": {
+          "root": "$TMP/root",
+          "task_id": "st_2f5378da73d459a1",
+          "call_id": "call_v653_fixture",
+          "confirm": true,
+          "reason": "v6-53 fixture export",
+          "by": "v6-53",
+          "at": "2026-12-18T05:45:00+08:00"
+        },
+        "output": {
+          "already": false,
+          "at": "2026-12-18T05:45:00+08:00",
+          "by": "v6-53",
+          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+          "context_id": "ctx_8e6d395286758f11",
+          "export_digest": "96d4c84bd1d8b8d25426909f58c150b11fdf5155f4fb73ede75a0b3808e82a42",
+          "file_count": 6,
+          "input_count": 2,
+          "manifest": {
+            "by": "v6-53",
+            "context": {
+              "call_id": "call_v653_fixture",
+              "digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+              "id": "ctx_8e6d395286758f11",
+              "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+              "task_id": "st_2f5378da73d459a1",
+              "token_budget": 6000,
+              "tokens_used": 290
+            },
+            "created_at": "2026-12-18T05:45:00+08:00",
+            "files": [
+              {
+                "bytes": 6652,
+                "digest": "8caa08e895f4d75596143ffa49bfdd07779f049f947592b1ba755ff647a8de6f",
+                "path": "payload/context.json",
+                "role": "context"
+              },
+              {
+                "bytes": 1403,
+                "digest": "6b2a4e444be42a5e04d82f09c9c28a0a7ff4b7378a9ef138753a49b903d234a7",
+                "path": "payload/context.txt",
+                "role": "context_text"
+              },
+              {
+                "bytes": 114,
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "path": "payload/inputs/inputs_brief.md",
+                "role": "input"
+              },
+              {
+                "bytes": 75,
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "path": "payload/inputs/inputs_metrics.md",
+                "role": "input"
+              },
+              {
+                "bytes": 226,
+                "digest": "7f97da28dd9d7cc6d50ffca814ec7f3fd8c60f68498b4d3f85b2366e1733478d",
+                "path": "payload/profile.json",
+                "role": "profile"
+              },
+              {
+                "bytes": 1321,
+                "digest": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+                "path": "payload/task.json",
+                "role": "task"
+              }
+            ],
+            "inputs": [
+              {
+                "bytes": 114,
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "name": "inputs_brief.md",
+                "path": "payload/inputs/inputs_brief.md",
+                "ref": "inputs/brief.md"
+              },
+              {
+                "bytes": 75,
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "name": "inputs_metrics.md",
+                "path": "payload/inputs/inputs_metrics.md",
+                "ref": "inputs/metrics.md"
+              }
+            ],
+            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+            "package_id": "otp_73456257eecf0fe2",
+            "payload": {
+              "context": "payload/context.json",
+              "context_text": "payload/context.txt",
+              "profile": "payload/profile.json",
+              "task": "payload/task.json"
+            },
+            "profile": {
+              "digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+              "id": "prof_f5e71e10118a3240",
+              "kind": "slot_task",
+              "name": "V6-51 本地模型槽位任务（离线 stub 验收）"
+            },
+            "provider_needs": null,
+            "schema": "nf-offline-task-package/1",
+            "task": {
+              "digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+              "id": "st_2f5378da73d459a1",
+              "title": "V6-51 本地模型槽位任务（离线 stub 验收）"
+            },
+            "version": "1.0.0"
+          },
+          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+          "package_id": "otp_73456257eecf0fe2",
+          "profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+          "profile_id": "prof_f5e71e10118a3240",
+          "reason": "v6-53 fixture export",
+          "schema": "nf-offline-task-package-export/1",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1",
+          "zip_bytes": 5633,
+          "zip_path": "task-packages/otp_73456257eecf0fe2.zip",
+          "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
+        }
+      }
+    ],
+    "task-package-import-result": [
+      {
+        "name": "task-package-import-result-real",
+        "input": {
+          "root": "$TMP/root_b",
+          "zip": "$TMP/root/task-packages/otp_73456257eecf0fe2.zip",
+          "result": {
+            "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+            "context_id": "ctx_8e6d395286758f11",
+            "execution": {
+              "at": "2026-12-18T05:46:00+08:00",
+              "run_digest": "1a186b06929800b1f1e7fd514c44c37a75f7fd64ef9977a27c3e2359926484e5",
+              "run_id": "lr_1a186b06929800b1",
+              "source": "local-run"
+            },
+            "human_confirm": null,
+            "id": "otr_b8d0f6eb6d925931",
+            "model": "fixture-stub",
+            "output": {
+              "text": "本地模型验收通过 [inputs/brief.md] ctx=8e6d3952"
+            },
+            "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+            "package_id": "otp_73456257eecf0fe2",
+            "provider": "local_stub",
+            "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+            "schema": "nf-task-result/1",
+            "status": "completed",
+            "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+            "task_id": "st_2f5378da73d459a1",
+            "usage": {
+              "context_chars": 1159,
+              "output_chars": 50
+            }
+          },
+          "confirm": true,
+          "reason": "v6-53 fixture import",
+          "by": "v6-53",
+          "at": "2026-12-18T05:47:00+08:00"
+        },
+        "output": {
+          "accepted": true,
+          "already": false,
+          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+          "context_id": "ctx_8e6d395286758f11",
+          "human_confirm": null,
+          "human_confirmed": false,
+          "import_digest": "7e452cf497cd1033db9e39be6e5e6b5b2c32689d69c686c54d66d60018967354",
+          "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+          "package_id": "otp_73456257eecf0fe2",
+          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "result_path": "task-results/otr_b8d0f6eb6d925931.json",
+          "schema": "nf-task-result-import/1",
+          "status": "pending_confirmation",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1"
+        }
+      }
+    ],
+    "task-package-confirm": [
+      {
+        "name": "task-package-confirm-real",
+        "input": {
+          "root": "$TMP/root_b",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "by": "v6-53-reviewer",
+          "reason": "v6-53 fixture human confirm",
+          "confirm": true,
+          "at": "2026-12-18T05:48:00+08:00"
+        },
+        "output": {
+          "already": false,
+          "confirmation_path": "task-confirmations/otr_b8d0f6eb6d925931.json",
+          "human_confirm": {
+            "at": "2026-12-18T05:48:00+08:00",
+            "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
+            "confirmed_by": "v6-53-reviewer",
+            "reason": "v6-53 fixture human confirm"
+          },
+          "receipt_digest": "941c84bfba35599af46845df37a432a7c64dcbdc41d613324065f10b47451731",
+          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "schema": "nf-task-confirm-receipt/1",
+          "status": "confirmed"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

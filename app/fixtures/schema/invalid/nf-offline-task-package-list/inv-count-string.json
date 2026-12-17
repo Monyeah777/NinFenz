@@ -1,0 +1,21 @@
+{
+  "count": "1",
+  "invalid": [],
+  "list_digest": "c5e7bd129e68107e009078eecca7f1bf15359c1370fb7c2f7637988ecd9fd7e7",
+  "packages": [
+    {
+      "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+      "context_id": "ctx_8e6d395286758f11",
+      "file_count": 6,
+      "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+      "package_id": "otp_73456257eecf0fe2",
+      "profile_id": "prof_f5e71e10118a3240",
+      "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+      "task_id": "st_2f5378da73d459a1",
+      "zip_bytes": 5633,
+      "zip_path": "task-packages/otp_73456257eecf0fe2.zip",
+      "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
+    }
+  ],
+  "schema": "nf-offline-task-package-list/1"
+}

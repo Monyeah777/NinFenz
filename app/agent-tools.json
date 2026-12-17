@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 568
+    "pro": 578
   },
   "daily": [
     {
@@ -9050,6 +9050,166 @@
         "library"
       ],
       "title": "素材标签"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-package-confirm",
+      "ops": [
+        "task-package-confirm"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-confirm"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-package-export",
+      "ops": [
+        "task-package-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-export"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-package-import-result",
+      "ops": [
+        "task-package-import-result"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-import-result"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-inspect",
+      "ops": [
+        "task-package-inspect"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-inspect"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-list",
+      "ops": [
+        "task-package-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-result-list",
+      "ops": [
+        "task-package-result-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-result-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-result-show",
+      "ops": [
+        "task-package-result-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-result-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-result-verify",
+      "ops": [
+        "task-package-result-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-result-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-run-result",
+      "ops": [
+        "task-package-run-result"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-run-result"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-package-verify",
+      "ops": [
+        "task-package-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-package-verify"
     },
     {
       "default": "allow",

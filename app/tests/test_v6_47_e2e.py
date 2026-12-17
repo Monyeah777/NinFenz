@@ -180,7 +180,7 @@ def _write_journal(root: Path, sid: str, j: dict) -> Path:
 
 def test_q01_schema_fixtures_registry_docs_and_error_codes():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 323, len(stems)
+    assert len(stems) == 335, len(stems)
     for name in ACTION_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -208,7 +208,7 @@ def test_q01_schema_fixtures_registry_docs_and_error_codes():
         assert p.returncode == 0, script + "\n" + p.stdout[-800:] + p.stderr[-800:]
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 532
+    assert len(reg["entries"]) == 542
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -1234,5 +1234,5 @@ def test_q14_studio_static_accessibility_performance_and_regression(core, tmp_pa
     cl = _ok(core, "candidate-list", {"root": str(root)})
     assert cl["count"] == 0 and cl["invalid"] == []
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 323
+    assert len(stems) == 335
     print(f"[V6-47 perf] preview p95={p95_preview:.3f}s; apply p95={p95_apply:.3f}s; replay30={replay_total:.3f}s; verify30={verify_total:.3f}s; session-undo15={su_total:.3f}s")

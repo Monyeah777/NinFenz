@@ -307,6 +307,18 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-ai-ledger-verify",
     "nf-ai-ledger-export",
     "nf-ai-ledger-export-manifest",
+    "nf-task-profile",
+    "nf-offline-task-package",
+    "nf-task-result",
+    "nf-task-confirmation",
+    "nf-task-confirm-receipt",
+    "nf-task-result-import",
+    "nf-task-result-verify",
+    "nf-task-result-list",
+    "nf-offline-task-package-inspect",
+    "nf-offline-task-package-verify",
+    "nf-offline-task-package-export",
+    "nf-offline-task-package-list",
 ];
 
 macro_rules! embed_schemas {
@@ -621,6 +633,18 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-ai-ledger-verify" => "../../schema/nf-ai-ledger-verify.schema.json",
             "nf-ai-ledger-export" => "../../schema/nf-ai-ledger-export.schema.json",
             "nf-ai-ledger-export-manifest" => "../../schema/nf-ai-ledger-export-manifest.schema.json",
+            "nf-task-profile" => "../../schema/nf-task-profile.schema.json",
+            "nf-offline-task-package" => "../../schema/nf-offline-task-package.schema.json",
+            "nf-task-result" => "../../schema/nf-task-result.schema.json",
+            "nf-task-confirmation" => "../../schema/nf-task-confirmation.schema.json",
+            "nf-task-confirm-receipt" => "../../schema/nf-task-confirm-receipt.schema.json",
+            "nf-task-result-import" => "../../schema/nf-task-result-import.schema.json",
+            "nf-task-result-verify" => "../../schema/nf-task-result-verify.schema.json",
+            "nf-task-result-list" => "../../schema/nf-task-result-list.schema.json",
+            "nf-offline-task-package-inspect" => "../../schema/nf-offline-task-package-inspect.schema.json",
+            "nf-offline-task-package-verify" => "../../schema/nf-offline-task-package-verify.schema.json",
+            "nf-offline-task-package-export" => "../../schema/nf-offline-task-package-export.schema.json",
+            "nf-offline-task-package-list" => "../../schema/nf-offline-task-package-list.schema.json",
         )
     })
 }
@@ -1819,6 +1843,54 @@ macro_rules! lazy_schema {
         "nf-ai-ledger-export-manifest" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-ai-ledger-export-manifest.schema.json")).expect(concat!("schema ", "nf-ai-ledger-export-manifest", " 非法 JSON"))))
+        },
+        "nf-task-profile" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-profile.schema.json")).expect(concat!("schema ", "nf-task-profile", " 非法 JSON"))))
+        },
+        "nf-offline-task-package" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package.schema.json")).expect(concat!("schema ", "nf-offline-task-package", " 非法 JSON"))))
+        },
+        "nf-task-result" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-result.schema.json")).expect(concat!("schema ", "nf-task-result", " 非法 JSON"))))
+        },
+        "nf-task-confirmation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-confirmation.schema.json")).expect(concat!("schema ", "nf-task-confirmation", " 非法 JSON"))))
+        },
+        "nf-task-confirm-receipt" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-confirm-receipt.schema.json")).expect(concat!("schema ", "nf-task-confirm-receipt", " 非法 JSON"))))
+        },
+        "nf-task-result-import" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-result-import.schema.json")).expect(concat!("schema ", "nf-task-result-import", " 非法 JSON"))))
+        },
+        "nf-task-result-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-result-verify.schema.json")).expect(concat!("schema ", "nf-task-result-verify", " 非法 JSON"))))
+        },
+        "nf-task-result-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-result-list.schema.json")).expect(concat!("schema ", "nf-task-result-list", " 非法 JSON"))))
+        },
+        "nf-offline-task-package-inspect" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-inspect.schema.json")).expect(concat!("schema ", "nf-offline-task-package-inspect", " 非法 JSON"))))
+        },
+        "nf-offline-task-package-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-verify.schema.json")).expect(concat!("schema ", "nf-offline-task-package-verify", " 非法 JSON"))))
+        },
+        "nf-offline-task-package-export" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-export.schema.json")).expect(concat!("schema ", "nf-offline-task-package-export", " 非法 JSON"))))
+        },
+        "nf-offline-task-package-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-list.schema.json")).expect(concat!("schema ", "nf-offline-task-package-list", " 非法 JSON"))))
         },
             _ => None,
         }

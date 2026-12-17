@@ -1,0 +1,90 @@
+{
+  "by": "v6-53",
+  "context": {
+    "call_id": "call_v653_fixture",
+    "digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+    "id": "ctx_8e6d395286758f11",
+    "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+    "task_id": "st_2f5378da73d459a1",
+    "token_budget": 6000,
+    "tokens_used": 290
+  },
+  "created_at": "2026-12-18T05:45:00+08:00",
+  "files": [
+    {
+      "bytes": 6652,
+      "digest": "8caa08e895f4d75596143ffa49bfdd07779f049f947592b1ba755ff647a8de6f",
+      "path": "payload/context.json",
+      "role": "context"
+    },
+    {
+      "bytes": 1403,
+      "digest": "6b2a4e444be42a5e04d82f09c9c28a0a7ff4b7378a9ef138753a49b903d234a7",
+      "path": "payload/context.txt",
+      "role": "context_text"
+    },
+    {
+      "bytes": 114,
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "path": "payload/inputs/inputs_brief.md",
+      "role": "input"
+    },
+    {
+      "bytes": 75,
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "path": "payload/inputs/inputs_metrics.md",
+      "role": "input"
+    },
+    {
+      "bytes": 226,
+      "digest": "7f97da28dd9d7cc6d50ffca814ec7f3fd8c60f68498b4d3f85b2366e1733478d",
+      "path": "payload/profile.json",
+      "role": "profile"
+    },
+    {
+      "bytes": 1321,
+      "digest": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+      "path": "payload/task.json",
+      "role": "task"
+    }
+  ],
+  "inputs": [
+    {
+      "bytes": 114,
+      "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+      "name": "inputs_brief.md",
+      "path": "payload/inputs/inputs_brief.md",
+      "ref": "inputs/brief.md"
+    },
+    {
+      "bytes": 75,
+      "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+      "name": "inputs_metrics.md",
+      "path": "payload/inputs/inputs_metrics.md",
+      "ref": "inputs/metrics.md"
+    }
+  ],
+  "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+  "package_id": "otp_73456257eecf0fe2",
+  "payload": {
+    "context": "payload/context.json",
+    "context_text": "payload/context.txt",
+    "profile": "payload/profile.json",
+    "task": "payload/task.json"
+  },
+  "profile": {
+    "digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+    "id": "prof_f5e71e10118a3240",
+    "kind": "slot_task",
+    "name": "V6-51 本地模型槽位任务（离线 stub 验收）"
+  },
+  "provider_needs": null,
+  "schema": "nf-offline-task-package/1",
+  "task": {
+    "digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+    "id": "st_2f5378da73d459a1",
+    "title": "V6-51 本地模型槽位任务（离线 stub 验收）"
+  },
+  "version": "1.0.0",
+  "eval": "rm -rf"
+}

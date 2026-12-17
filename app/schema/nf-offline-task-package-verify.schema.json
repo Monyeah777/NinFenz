@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-offline-task-package-verify.schema.json",
+  "title": "NF 离线任务包完整性复核报告（nf-offline-task-package-verify/1）",
+  "description": "V6-53：task-package-verify 只读报告（内容无效时 ok=false + issues，命令仍 exit 0）。复核：zip 安全（穿越/重名/symlink/嵌套/大小 cap→NF-OTP-022/023/024/025）；manifest schema；package_digest 复算与 package_id；files 清单与 zip entries 的双向一致（缺/多/重名→NF-OTP-024）；逐文件 sha256/bytes（NF-OTP-021）；task.json schema+task_digest 复算（NF-OTP-028）；profile schema+profile_digest 复算（NF-OTP-030）；context.json schema+context_digest/id/task 绑定+context.txt 精确一致（NF-OTP-029）；inputs 与 role=input 的 files 双向一致+摘要（NF-OTP-031）。ok=issues 为空；verify_digest=sha256(canonical(report 去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "zip_path",
+    "zip_sha256",
+    "zip_bytes",
+    "package_id",
+    "package_digest",
+    "recomputed_package_digest",
+    "task_id",
+    "task_digest",
+    "recomputed_task_digest",
+    "context_id",
+    "context_digest",
+    "recomputed_context_digest",
+    "profile_id",
+    "profile_digest",
+    "recomputed_profile_digest",
+    "files_checked",
+    "inputs_checked",
+    "inputs",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-offline-task-package-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "file",
+        "stored"
+      ]
+    },
+    "zip_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "package_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "package_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_package_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "context_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_context_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_profile_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "files_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "inputs_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "path",
+          "digest",
+          "bytes",
+          "ok"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-OTP-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

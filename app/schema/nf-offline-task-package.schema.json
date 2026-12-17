@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-offline-task-package.schema.json",
+  "title": "CCOS 离线任务包清单（nf-offline-task-package/1）",
+  "description": "V6-53：离线任务包 zip 的 manifest.json。package_digest=sha256(canonical(manifest 去掉 package_digest 与 package_id))；package_id=otp_<package_digest[:16]>。files 列出 zip 内除 manifest.json 外的全部 payload 文件（path 以 payload/ 开头，sha256 为文件字节摘要、bytes 为字节数、role 区分 task/profile/context/context_text/input）；inputs 是 role=input 的子集并带逻辑 name+可选 ref。payload 固定指向 payload/task.json（nf-slot-task/1）、payload/profile.json（nf-task-profile/1）、payload/context.json（nf-context-manifest/1）、payload/context.txt（精确 context_text UTF-8 字节）。created_at/by 是 provenance 并进 package_digest（同输入同 at/by 导出同 zip 字节）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "package_id",
+    "created_at",
+    "by",
+    "task",
+    "profile",
+    "context",
+    "payload",
+    "provider_needs",
+    "inputs",
+    "files",
+    "package_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-offline-task-package/1"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^otp_[0-9a-f]{16}$"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^prof_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "slot_task",
+            "reviewer",
+            "custom"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "call_id",
+        "digest",
+        "task_id",
+        "task_digest",
+        "token_budget",
+        "tokens_used"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ctx_[0-9a-f]{16}$"
+        },
+        "call_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "token_budget": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_used": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "profile",
+        "context",
+        "context_text"
+      ],
+      "properties": {
+        "task": {
+          "const": "payload/task.json"
+        },
+        "profile": {
+          "const": "payload/profile.json"
+        },
+        "context": {
+          "const": "payload/context.json"
+        },
+        "context_text": {
+          "const": "payload/context.txt"
+        }
+      }
+    },
+    "provider_needs": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "task.provider_needs 的只读副本（能力需求，不含 provider 名）；可为 null。"
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "path",
+          "digest",
+          "bytes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^payload/inputs/[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "digest",
+          "bytes",
+          "role"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^payload/[A-Za-z0-9].*$",
+            "maxLength": 400
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "role": {
+            "enum": [
+              "task",
+              "profile",
+              "context",
+              "context_text",
+              "input"
+            ]
+          }
+        }
+      }
+    },
+    "package_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

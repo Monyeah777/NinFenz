@@ -7330,6 +7330,251 @@
       "exit": 3,
       "message": "nf-ai-ledger-verify 报告 ok=false（用于 issue 的通用说明；具体见 issues[].path/message）",
       "fix": "按 issues 逐条修复：恢复账本原文件或重建账本；不要手改 ai-ledger/ledger.json"
+    },
+    {
+      "code": "NF-OTP-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "请求非法/缺必填字段/参数类型或取值非法（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "内部 schema 自检失败（核心实现/内嵌 schema 不一致）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "离线任务包 zip 不存在/不可读/不是普通文件（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "离线任务包 zip 写盘失败（目录/写文件/临时文件/rename）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "导出目标已存在且内容不同（不同 zip_sha256）；拒绝覆盖已有包（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "显式输入文件非法：缺路径/不存在/不可读/名称非法/重复声明（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "包内容无效（verify/inspect 通用；具体见 issues 的 NF-OTP-021..031）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "摘要/字节不符：package_digest 或 files 逐文件 sha256/bytes 与 manifest 声明不一致（被改/篡改）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "zip 安全拒绝：路径穿越/绝对路径/反斜杠/符号链接/特殊类型/加密 entry（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "zip 上限拒绝：entry 数/单文件/解压总量/压缩比（zip bomb）/嵌套 zip 超过 limits.json cap（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "包内文件清单不一致：zip entry 重名/缺文件/多出未登记文件/角色缺失/文件名不符（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "zip 缺 manifest.json、不是合法 JSON/对象，或 zip 解析失败（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-026",
+      "severity": "error",
+      "exit": 3,
+      "message": "manifest.json 不满足 nf-offline-task-package/1 封闭 schema（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-027",
+      "severity": "error",
+      "exit": 3,
+      "message": "package_id 与 package_digest 复算不符（应为 otp_<package_digest[:16]>）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-028",
+      "severity": "error",
+      "exit": 3,
+      "message": "task 内容不合法或 task_digest/task_id 复算不符（被改/错任务）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-029",
+      "severity": "error",
+      "exit": 3,
+      "message": "context 清单不合法、context_digest/id 复算不符、task 绑定不符，或 context.txt 与 context_text 字节不一致（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "profile 不合法或 profile_digest/profile_id 复算不符（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "inputs 清单与 role=input 文件不一致/重复/缺输入，或任务 file ref 的输入文件缺失/摘要不符（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "包版本不支持（version 必须为 1.0.0）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-040",
+      "severity": "error",
+      "exit": 3,
+      "message": "nf-task-result/1 不合法（schema 校验失败/坏 JSON）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-041",
+      "severity": "error",
+      "exit": 3,
+      "message": "result_digest 或 result.id 复算不符（result 被改/摘要伪造）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-042",
+      "severity": "error",
+      "exit": 3,
+      "message": "result 与包不匹配：package_id/package_digest/task_id/task_digest/context_id/context_digest 任一不符（错包/错任务/错上下文）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-043",
+      "severity": "error",
+      "exit": 3,
+      "message": "output_digest 与 output 复算不符（输出被改）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-044",
+      "severity": "error",
+      "exit": 3,
+      "message": "output 未通过任务 output_schema/constraints/acceptance 或挂接约束包（无效输出）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-045",
+      "severity": "error",
+      "exit": 3,
+      "message": "结果落盘失败，或已存在同 result_id 但内容/摘要不同/复核不过（拒绝覆盖）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-046",
+      "severity": "error",
+      "exit": 3,
+      "message": "结果不存在或 result_id 非法（otr_<16hex>）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-047",
+      "severity": "error",
+      "exit": 3,
+      "message": "该结果已有人工确认；确认永久保留，不允许改签/覆盖（NF-OTP-047）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-048",
+      "severity": "error",
+      "exit": 3,
+      "message": "已存结果复核不过：被改/损坏/文件名与 result_id 不符/状态不一致（篡改）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-050",
+      "severity": "error",
+      "exit": 3,
+      "message": "机器/任务 result 不能自带 confirmed 或非空 human_confirm：人确认只能走独立显式 task-package-confirm（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-051",
+      "severity": "error",
+      "exit": 3,
+      "message": "人工确认记录缺失/不一致/摘要不符/状态矛盾（confirmed 无确认记录、pending 有确认记录）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-052",
+      "severity": "error",
+      "exit": 3,
+      "message": "确认人非法：by/confirmed_by 为空或为机器/模型/自动身份（必须由人显式填写）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-060",
+      "severity": "error",
+      "exit": 3,
+      "message": "写 op 缺少显式 confirm=true（export/import-result/confirm；零写）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-061",
+      "severity": "error",
+      "exit": 3,
+      "message": "写 op 的 reason 为空（需显式原因；零写）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-070",
+      "severity": "error",
+      "exit": 3,
+      "message": "verify 报告通用 issue（具体原因见 issues[].message）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
+    },
+    {
+      "code": "NF-OTP-071",
+      "severity": "error",
+      "exit": 3,
+      "message": "导出输入包含嵌套 zip 容器的数据（inputs 必须是原始文件字节；零写）（V6-53）",
+      "fix": "按 nf task-package 帮助/CLI.md §49 修：不要手改包/结果/确认记录；用 task-package 命令重新导出/导回/显式确认，见 issues 的 path/message"
     }
   ]
 }

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-profile.schema.json",
+  "title": "NF 任务画像（nf-task-profile/1）",
+  "description": "V6-53：离线任务包携带的运行画像（profile）。kind=slot_task|reviewer|custom；name 必填；instructions/tags 可选提示。profile_digest=sha256(canonical({schema,kind,name,instructions?,tags?}))（id/profile_digest 不进摘要）；id=prof_<profile_digest[:16]>。画像只描述任务执行提示，不是模型/人员身份凭证，也不含密钥。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "name",
+    "profile_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-profile/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prof_[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "slot_task",
+        "reviewer",
+        "custom"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "instructions": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 32
+      }
+    },
+    "profile_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

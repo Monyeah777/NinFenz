@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-confirmation.schema.json",
+  "title": "NF 任务结果人工确认记录（nf-task-confirmation/1）",
+  "description": "V6-53：独立于机器结果的人确认记录（存 <root>/task-confirmations/<result_id>.json）。confirm_digest=sha256(canonical(record 去掉 confirm_digest))；只由 task-package-confirm 以显式人身份写入（需 confirm=true、非空 by、非空 reason）；不接受机器/模型/自动身份（by 为 machine/model/ai/bot/auto/system/ccos/agent/automation/assistant 时 NF-OTP-052）。确认一旦写入永久保留，不允许改签覆盖（NF-OTP-047）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "result_id",
+    "result_digest",
+    "package_id",
+    "package_digest",
+    "confirmed_by",
+    "at",
+    "reason",
+    "confirm_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-confirmation/1"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^otr_[0-9a-f]{16}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^otp_[0-9a-f]{16}$"
+    },
+    "package_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "confirmed_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "confirm_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "nf-task-confirmation/1",
+  "result_id": "bad",
+  "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+  "package_id": "otp_73456257eecf0fe2",
+  "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+  "confirmed_by": "v6-53-reviewer",
+  "at": "2026-12-18T05:48:00+08:00",
+  "reason": "v6-53 fixture human confirm",
+  "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494"
+}

@@ -1,0 +1,14 @@
+{
+  "already": false,
+  "confirmation_path": "task-confirmations/otr_b8d0f6eb6d925931.json",
+  "human_confirm": {
+    "at": "2026-12-18T05:48:00+08:00",
+    "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
+    "confirmed_by": "v6-53-reviewer",
+    "reason": "v6-53 fixture human confirm"
+  },
+  "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+  "result_id": "otr_b8d0f6eb6d925931",
+  "schema": "nf-task-confirm-receipt/1",
+  "status": "confirmed"
+}

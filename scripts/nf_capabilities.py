@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.4"
+VERSION = "cap-reg-2026-12-18.5"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -556,6 +556,17 @@ DOCUMENTED_SCHEMA_OVERRIDES = {
     "ai-ledger-trace": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}, "record_id": {"type": "string"}, "kind": {"type": "string"}, "id": {"type": "string"}, "path": {"type": "string"}, "path_prefix": {"type": "string"}, "digest": {"type": "string"}, "task_id": {"type": "string"}, "candidate_id": {"type": "string"}, "action_id": {"type": "string"}}},
     "ai-ledger-verify": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     "ai-ledger-export": {"required": ["root", "out", "format", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "out": {"type": "string", "minLength": 1}, "format": {"enum": ["json", "csv"]}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}, "kind": {"type": "string"}, "id": {"type": "string"}, "path": {"type": "string"}, "path_prefix": {"type": "string"}, "digest": {"type": "string"}, "task_id": {"type": "string"}, "candidate_id": {"type": "string"}, "action_id": {"type": "string"}}},
+    # V6-53 CCOS 离线任务包（nf-offline-task-package/1 · nf-task-profile/1 · nf-task-result/1 等 12 schema）：字段按 core offline_task_package.rs handler 实读；只读 7 + 写 3。
+    "task-package-export": {"required": ["root", "task_id", "call_id", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "task_id": {"type": "string", "minLength": 1}, "call_id": {"type": "string", "minLength": 1}, "inputs": {"type": "array"}, "profile": {"type": ["object", "null"]}, "out": {"type": "string"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "task-package-inspect": {"required": [], "anyOf": [{"required": ["zip"]}, {"required": ["package_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "zip": {"type": "string", "minLength": 1}, "package_id": {"type": "string", "minLength": 1}}},
+    "task-package-verify": {"required": [], "anyOf": [{"required": ["zip"]}, {"required": ["package_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "zip": {"type": "string", "minLength": 1}, "package_id": {"type": "string", "minLength": 1}}},
+    "task-package-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "task-package-run-result": {"required": ["root", "run_id"], "anyOf": [{"required": ["zip"]}, {"required": ["package_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "zip": {"type": "string", "minLength": 1}, "package_id": {"type": "string", "minLength": 1}, "run_id": {"type": "string", "minLength": 1}}},
+    "task-package-import-result": {"required": ["root", "confirm", "reason"], "anyOf": [{"required": ["zip"]}, {"required": ["package_id"]}, {"required": ["result"]}, {"required": ["result_file"]}], "properties": {"root": {"type": "string", "minLength": 1}, "zip": {"type": "string", "minLength": 1}, "package_id": {"type": "string", "minLength": 1}, "result": {"type": "object"}, "result_file": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"}}},
+    "task-package-confirm": {"required": ["root", "result_id", "by", "confirm", "reason"], "properties": {"root": {"type": "string", "minLength": 1}, "result_id": {"type": "string", "minLength": 1}, "by": {"type": "string", "minLength": 1}, "confirmed_by": {"type": "string"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "at": {"type": "string"}}},
+    "task-package-result-show": {"required": ["root", "result_id"], "properties": {"root": {"type": "string", "minLength": 1}, "result_id": {"type": "string", "minLength": 1}}},
+    "task-package-result-verify": {"required": [], "anyOf": [{"required": ["result"]}, {"required": ["result_id"]}], "properties": {"root": {"type": "string", "minLength": 1}, "result_id": {"type": "string", "minLength": 1}, "result": {"type": "object"}, "result_file": {"type": "string", "minLength": 1}}},
+    "task-package-result-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
     # V6-50 供应商能力卡 / 模型无关路由（nf-provider-capability/1 · nf-routing-request/1 · nf-route-plan/1 等 8 schema）：字段按 core provider_capability.rs handler 实读；只读 7 + 写 3。
     "provider-card-save": {"required": ["root", "card"], "properties": {"root": {"type": "string", "minLength": 1}, "card": {"type": "object"}}},
     "provider-card-show": {"required": ["root", "provider_id"], "properties": {"root": {"type": "string", "minLength": 1}, "provider_id": {"type": "string", "minLength": 1}}},

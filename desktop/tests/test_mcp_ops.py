@@ -3855,3 +3855,138 @@ class TestAiLedgerMcp(unittest.TestCase):
                 lp.write_text(json.dumps(led, ensure_ascii=False), encoding="utf-8")
                 tv = _call(rt, "ai-ledger-verify", {"root": str(root)})["result"]["structuredContent"]
                 self.assertFalse(tv["ok"]); self.assertTrue(tv["issues"])
+
+
+class TestOfflineTaskPackageMcp(unittest.TestCase):
+    """V6-53 CCOS 离线任务包 MCP：只读 task-package-inspect/verify/list/result-show/result-verify/result-list 免 consent 且与核心一致；
+    写 task-package-export / task-package-import-result / task-package-confirm 需 params._meta.consent=true + 会话 edit grant + confirm=true + reason
+    （缺 consent/grant/confirm/reason 零写）；confirm 另需人 by（machine/model 被拒）；import 后 pending_confirmation，确认后永久保留。"""
+
+    def test_task_package_mcp_consent_grant_export_verify_import_confirm(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        fix = repo / "app" / "fixtures" / "local-model"
+        stub = repo / "app" / "fixtures" / "offline-task-package" / "stub_ccos.py"
+        refs = json.loads((fix / "refs.json").read_text(encoding="utf-8"))
+        task_id = "st_2f5378da73d459a1"
+        AT = "2026-12-18T05:30:00+08:00"; AT3 = "2026-12-18T05:32:00+08:00"; AT4 = "2026-12-18T05:33:00+08:00"
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("task-package-export", "task-package-import-result", "task-package-confirm", "task-package-verify"):
+            self.assertIn(op, tools_now)
+        with tempfile.TemporaryDirectory(prefix="v653-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"; shutil.copytree(fix / "root", root)
+            dest = tdp / "dest"; dest.mkdir()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+
+            def core_call(op, req):
+                p = subprocess.run([str(core_copy), op, "--in", "-"], input=json.dumps(req, ensure_ascii=False).encode("utf-8"),
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=False)
+                env = json.loads(p.stdout.decode("utf-8"))
+                self.assertEqual(env["exit"], 0, (op, env.get("error")))
+                return env["result"]
+
+            core_call("context-assemble", {"root": str(root), "call_id": "call_mcp_otp", "task_id": task_id, "refs": refs,
+                                           "token_budget": 6000, "at": AT, "by": "tester"})
+            exp_args = {"root": str(root), "task_id": task_id, "call_id": "call_mcp_otp", "confirm": True,
+                        "reason": "mcp export", "by": "mcp", "at": AT}
+            # no consent -> denied, zero write; consent but no grant -> NF-AUTH-001
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                denied = _call(rt, "task-package-export", exp_args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "task-packages").exists())
+                ng = _call(rt, "task-package-export", exp_args, meta={"consent": True})
+                self.assertEqual(ng["error"]["code"], INVALID_PARAMS)
+                self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "task-packages").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                noc = _call(rt, "task-package-export", {**exp_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-OTP-060", json.dumps(noc.get("error"), ensure_ascii=False))
+                noreason = _call(rt, "task-package-export", {**exp_args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-OTP-061", json.dumps(noreason.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "task-packages").exists())
+                exp = _call(rt, "task-package-export", exp_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(exp["schema"], "nf-offline-task-package-export/1")
+                self.assertTrue(exp["manifest"]["files"])
+                zp = root / exp["zip_path"]
+                self.assertTrue(zp.is_file())
+            # external stub (another dir) produces result
+            out = tdp / "result.json"
+            sp = subprocess.run([sys.executable, str(stub), "--package", str(zp), "--out", str(out)], cwd=str(tdp),
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120, check=False)
+            self.assertEqual(sp.returncode, 0, sp.stderr.decode("utf-8", "replace"))
+            res = json.loads(out.read_text(encoding="utf-8"))
+            imp_args = {"root": str(dest), "zip": str(zp), "result": res, "confirm": True, "reason": "mcp import", "by": "mcp", "at": AT3}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                den = _call(rt, "task-package-import-result", imp_args)
+                self.assertEqual(den["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", den["error"]["message"])
+                self.assertFalse((dest / "task-results").exists())
+                ng2 = _call(rt, "task-package-import-result", imp_args, meta={"consent": True})
+                self.assertIn("NF-AUTH-001", json.dumps(ng2.get("error"), ensure_ascii=False))
+                self.assertFalse((dest / "task-results").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                noc2 = _call(rt, "task-package-import-result", {**imp_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-OTP-060", json.dumps(noc2.get("error"), ensure_ascii=False))
+                nr2 = _call(rt, "task-package-import-result", {**imp_args, "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-OTP-061", json.dumps(nr2.get("error"), ensure_ascii=False))
+                self.assertFalse((dest / "task-results").exists())
+                imp = _call(rt, "task-package-import-result", imp_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(imp["schema"], "nf-task-result-import/1")
+                self.assertEqual(imp["status"], "pending_confirmation"); self.assertFalse(imp["human_confirmed"])
+                self.assertIsNone(imp["human_confirm"])
+                self.assertTrue((dest / "task-results" / f"{res['id']}.json").is_file())
+                # self-confirming machine result is rejected NF-OTP-050 zero write
+                bad = dict(res); bad["status"] = "confirmed"
+                bad["human_confirm"] = {"confirmed_by": "alice", "at": AT4, "reason": "x", "confirm_digest": "0" * 64}
+                selfc = _call(rt, "task-package-import-result", {"root": str(dest), "zip": str(zp), "result": bad, "confirm": True,
+                                                                 "reason": "self confirm", "by": "mcp", "at": AT3}, meta={"consent": True})
+                self.assertIn("NF-OTP-050", json.dumps(selfc.get("error"), ensure_ascii=False))
+                # confirm gates: no consent -> denied; confirm false -> 060; machine by -> 052
+                cf_args = {"root": str(dest), "result_id": res["id"], "by": "alice", "reason": "mcp human confirm", "confirm": True, "at": AT4}
+                nocon = _call(rt, "task-package-confirm", cf_args)
+                self.assertEqual(nocon["error"]["code"], INVALID_PARAMS)
+                self.assertFalse((dest / "task-confirmations").exists())
+                cfn = _call(rt, "task-package-confirm", {**cf_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-OTP-060", json.dumps(cfn.get("error"), ensure_ascii=False))
+                cfm = _call(rt, "task-package-confirm", {**cf_args, "by": "machine"}, meta={"consent": True})
+                self.assertIn("NF-OTP-052", json.dumps(cfm.get("error"), ensure_ascii=False))
+                self.assertFalse((dest / "task-confirmations").exists())
+                cf = _call(rt, "task-package-confirm", cf_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(cf["schema"], "nf-task-confirm-receipt/1")
+                self.assertEqual(cf["status"], "confirmed"); self.assertEqual(cf["human_confirm"]["confirmed_by"], "alice")
+                self.assertTrue((dest / "task-confirmations" / f"{res['id']}.json").is_file())
+                # change of confirmer rejected permanent
+                cf2 = _call(rt, "task-package-confirm", {**cf_args, "by": "bob"}, meta={"consent": True})
+                self.assertIn("NF-OTP-047", json.dumps(cf2.get("error"), ensure_ascii=False))
+                # re-import external pending result -> stays confirmed (permanent)
+                imp2 = _call(rt, "task-package-import-result", imp_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(imp2["already"]); self.assertEqual(imp2["status"], "confirmed"); self.assertTrue(imp2["human_confirmed"])
+            # read ops free without grant/consent, same as core
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                v = _call(rt, "task-package-verify", {"zip": str(zp)})["result"]["structuredContent"]
+                self.assertTrue(v["ok"]); self.assertEqual(v["package_digest"], exp["package_digest"])
+                i = _call(rt, "task-package-inspect", {"zip": str(zp)})["result"]["structuredContent"]
+                self.assertTrue(i["ok"]); self.assertEqual(i["zip_sha256"], exp["zip_sha256"])
+                l = _call(rt, "task-package-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(l["count"], 1)
+                rv = _call(rt, "task-package-result-verify", {"root": str(dest), "result_id": res["id"]})["result"]["structuredContent"]
+                self.assertTrue(rv["ok"]); self.assertTrue(rv["human_confirmed"])
+                rs = _call(rt, "task-package-result-show", {"root": str(dest), "result_id": res["id"]})["result"]["structuredContent"]
+                self.assertEqual(rs["status"], "confirmed")
+                rl = _call(rt, "task-package-result-list", {"root": str(dest)})["result"]["structuredContent"]
+                self.assertEqual(rl["count"], 1); self.assertEqual(rl["results"][0]["confirmed_by"], "alice")
+                # verify bad zip -> ok false issues, not an exception
+                badzip = tdp / "garbage.zip"; badzip.write_bytes(b"not a zip")
+                vb = _call(rt, "task-package-verify", {"zip": str(badzip)})["result"]["structuredContent"]
+                self.assertFalse(vb["ok"]); self.assertTrue(vb["issues"])

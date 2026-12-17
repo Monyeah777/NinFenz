@@ -122,6 +122,8 @@ READ_OPS = frozenset({
     "local-provider-show", "local-provider-list", "local-model-check", "local-model-show", "local-model-list", "local-model-verify",
     # V6-52 AI 运行史料只读 3：ai-ledger-history/trace/verify 零写 root（先复核账本）；写 2（ai-ledger-append 写 <root>/ai-ledger/ledger.json；ai-ledger-export 写显式 out + .manifest.json）见 WRITE_OPS。
     "ai-ledger-history", "ai-ledger-trace", "ai-ledger-verify",
+    # V6-53 CCOS 离线任务包：只读 7（task-package-inspect/verify/list、task-package-run-result、task-package-result-show/verify/list 零写 root）；写 3（task-package-export 写 zip；task-package-import-result 存 task-results/<id>.json；task-package-confirm 写 task-confirmations/<id>.json + 结果 confirmed）见 WRITE_OPS。
+    "task-package-inspect", "task-package-verify", "task-package-list", "task-package-run-result", "task-package-result-show", "task-package-result-verify", "task-package-result-list",
     # V6-42 样例回归集（nf-regression-suite/1 · nf-regression-report/1）：只读 validate/show/list/run/report show/verify/list/deliverable（run 仅在系统临时目录写并清理；写 root 只走显式 save 写面）
     "regression-suite-validate", "regression-suite-show", "regression-suite-list", "regression-run",
     "regression-report-show", "regression-report-verify", "regression-report-list", "regression-deliverable",
@@ -241,6 +243,8 @@ WRITE_OPS = frozenset({
     "local-provider-save", "local-model-run",
     # V6-52 AI 运行史料写面：ai-ledger-append 原子追加 <root>/ai-ledger/ledger.json（复核来源+对象实际摘要；同来源幂等）；ai-ledger-export 原子写 out 与 out.manifest.json（不改原对象、out 不落制品目录）；均 fs_write + capability edit + consent + confirm + reason
     "ai-ledger-append", "ai-ledger-export",
+    # V6-53 CCOS 离线任务包写面：task-package-export 原子写确定性 zip（默认 <root>/task-packages/<id>.zip；同 sha 幂等/异 sha 拒覆盖）；task-package-import-result 校验全过后写 <root>/task-results/<id>.json（status=pending_confirmation，不自动确认）；task-package-confirm 独立显式人工确认（写 task-confirmations/<id>.json + 结果 confirmed，需人 by）；均 fs_write + capability edit + consent + confirm + reason
+    "task-package-export", "task-package-import-result", "task-package-confirm",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）
     "regression-suite-save", "regression-report-save",
     # V6-43 产物 diff 写面：diff-save 存 root/assembly-diffs/<ad_id>.json；diff-accept 显式 --side + --confirm 写 root/delivery-acceptances/<ac_id>.json + current.json 指针
