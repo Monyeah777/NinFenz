@@ -9773,6 +9773,62 @@
       "exit": 1,
       "message": "参数非法：引用不是 dr_.../po_...、--dir 与 --manifest 同时给或都没给、manifest 非数组/含未知字段、缺 --base-dir、清单 digest/bytes/role 类型非法、回执/订单 id 或 --at 格式非法",
       "fix": "按 nf delivery-receipt --help 给合法参数：deliver <po_...> --dir <目录> 或 --manifest <[path,digest?,bytes?,role?]> [--base-dir <目录>]；--id 形如 dr_..."
+    },
+    {
+      "code": "NF-OCH-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "接手包结构/语义非法：schema 不符、sections/标题/顺序错、item id 重复或前缀错、ref/path/pointer 不合法、word_count 与实际文本不一致、estimated_read_seconds 与固定口径不一致/超 300 秒、truncated/omitted 不一致或省略 critical 缺口、next_steps 为空/非 critical",
+      "fix": "按 app/schema/order-handoff/nf-order-handoff.schema.json 与 nf order-handoff --help 修复；不要手改接手包"
+    },
+    {
+      "code": "NF-OCH-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "接手包文件不存在（verify --file / 位置参数 .json 指向的文件不存在）",
+      "fix": "给 nf order-handoff export/generate 保存的真实 JSON 路径；或先 generate 再 verify"
+    },
+    {
+      "code": "NF-OCH-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "接手包被改/损坏：handoff_digest 不符、坏 JSON、或摘要虽重算但与当前订单/上下文的确定性生成结果不一致（tamper）",
+      "fix": "不要手改接手包；用 nf order-handoff generate 重新生成并从可信导出恢复"
+    },
+    {
+      "code": "NF-OCH-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法或不存在（po_...）；生产单文件不是合法 JSON/顶层不是对象/文件名与 id 不符",
+      "fix": "用 nf order list 查看已有 po_... 生产单 id；从备份恢复坏 JSON"
+    },
+    {
+      "code": "NF-OCH-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单未通过 nf-production-order/1 校验（order-check 失败）或不可 canonical 或 state/next_action 未知；不接受坏单生成接手包",
+      "fix": "先按 path 修复生产单并通过 nf order check；接手包只从真实有效订单生成"
+    },
+    {
+      "code": "NF-OCH-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数非法：verify 缺目标或同时给 ref 与 --file、verify 目标既非 po_... 也非 JSON 文件、export 格式不是 md|markdown|json",
+      "fix": "按 nf order-handoff --help：verify <po_...> 或 verify --file <handoff.json>；export <po_...> --format md|markdown|json"
+    },
+    {
+      "code": "NF-OCH-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "接手包已过期（stale）：订单 digest 已变化（订单被编辑/revise/release 等），或来源上下文已变化（输入文件摘要/watch-pending/冻结状态）；旧接手包不再对应当前稿",
+      "fix": "重新运行 nf order-handoff generate <order_id>（或 export）生成新接手包；不要拿旧页当当前接手依据"
+    },
+    {
+      "code": "NF-OCH-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "export --out 写文件缺少显式 --confirm（确认门拒绝）",
+      "fix": "加 --confirm；失败零写。不写文件时省略 --out 即可只读导出 content"
     }
   ]
 }

@@ -1,0 +1,805 @@
+{
+  "schema": "nf-order-handoff/1",
+  "order_id": "po_handoff-truncated-3",
+  "order_digest": "386bdbf664be662d06b960a83b302021eab3d100afce472f3a43d62b51f4da6e",
+  "source_digest": "8565503209fd57c616ee9d9fe78cf0ff9809f7f29f4093f67c00394b4d538701",
+  "title": "超长接手夹具：说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明说明",
+  "order_state": "draft",
+  "order_revision": 1,
+  "next_action": "fill_inputs",
+  "sections": [
+    {
+      "key": "goal",
+      "title": "目标",
+      "items": [
+        {
+          "id": "goal-1",
+          "label": "目标",
+          "text": "接手目标说明：这是目标正文这是目标正文这是目标正文这是目标…",
+          "critical": true,
+          "why": "订单 intent（目标/意图）",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/intent"
+        }
+      ]
+    },
+    {
+      "key": "state",
+      "title": "当前状态",
+      "items": [
+        {
+          "id": "state-1",
+          "label": "当前状态",
+          "text": "state=draft · revision=1 · 运行…",
+          "critical": true,
+          "why": "订单实际 state/revision/runs（next…",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/state"
+        }
+      ]
+    },
+    {
+      "key": "gaps",
+      "title": "缺件与关键缺口",
+      "items": [
+        {
+          "id": "gap-1",
+          "label": "缺输入摘要",
+          "text": "槽位 missing00 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[0].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing00",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/0/digest"
+        },
+        {
+          "id": "gap-2",
+          "label": "缺输入摘要",
+          "text": "槽位 missing01 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[1].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing01",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/1/digest"
+        },
+        {
+          "id": "gap-3",
+          "label": "缺输入摘要",
+          "text": "槽位 missing02 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[2].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing02",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/2/digest"
+        },
+        {
+          "id": "gap-4",
+          "label": "缺输入摘要",
+          "text": "槽位 missing03 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[3].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing03",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/3/digest"
+        },
+        {
+          "id": "gap-5",
+          "label": "缺输入摘要",
+          "text": "槽位 missing04 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[4].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing04",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/4/digest"
+        },
+        {
+          "id": "gap-6",
+          "label": "缺输入摘要",
+          "text": "槽位 missing05 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[5].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing05",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/5/digest"
+        },
+        {
+          "id": "gap-7",
+          "label": "缺输入摘要",
+          "text": "槽位 missing06 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[6].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing06",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/6/digest"
+        },
+        {
+          "id": "gap-8",
+          "label": "缺输入摘要",
+          "text": "槽位 missing07 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[7].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing07",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/7/digest"
+        },
+        {
+          "id": "gap-9",
+          "label": "缺输入摘要",
+          "text": "槽位 missing08 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[8].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing08",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/8/digest"
+        },
+        {
+          "id": "gap-10",
+          "label": "缺输入摘要",
+          "text": "槽位 missing09 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[9].digest 为 null；需绑定真实…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing09",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/9/digest"
+        },
+        {
+          "id": "gap-11",
+          "label": "缺输入摘要",
+          "text": "槽位 missing10 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[10].digest 为 null；需绑定真…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing10",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/10/digest"
+        },
+        {
+          "id": "gap-12",
+          "label": "缺输入摘要",
+          "text": "槽位 missing11 的 digest=null：输入…",
+          "critical": true,
+          "why": "inputs[11].digest 为 null；需绑定真…",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing11",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/11/digest"
+        }
+      ]
+    },
+    {
+      "key": "inputs",
+      "title": "关键输入",
+      "items": []
+    },
+    {
+      "key": "recipe",
+      "title": "做法与约束",
+      "items": [
+        {
+          "id": "recipe-1",
+          "label": "做法引用",
+          "text": "recipe rcp_big@1.0.0 · sha256…",
+          "critical": true,
+          "why": "订单 recipe 引用（id/version/diges…",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/recipe"
+        },
+        {
+          "id": "recipe-3",
+          "label": "阻断约束 blockgate0",
+          "text": "gate blockgate0 · mode=block（…",
+          "critical": true,
+          "why": "订单 gates 约束；block 必须满足",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/gates/0"
+        },
+        {
+          "id": "recipe-4",
+          "label": "阻断约束 blockgate1",
+          "text": "gate blockgate1 · mode=block（…",
+          "critical": true,
+          "why": "订单 gates 约束；block 必须满足",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/gates/1"
+        },
+        {
+          "id": "recipe-5",
+          "label": "阻断约束 blockgate2",
+          "text": "gate blockgate2 · mode=block（…",
+          "critical": true,
+          "why": "订单 gates 约束；block 必须满足",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/gates/2"
+        }
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "下一步",
+      "items": [
+        {
+          "id": "next-1",
+          "label": "先补关键缺口",
+          "text": "先处理 12 个关键缺口（见「缺件与关键缺口」），再执行…",
+          "critical": true,
+          "why": "关键缺口逐条列在 gaps；未处理前不要继续推进",
+          "ref": "nf://order/po_handoff-truncated-3@1/slot/missing00",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs/0/digest"
+        },
+        {
+          "id": "next-2",
+          "label": "补全输入摘要",
+          "text": "为 digest=null 的输入槽位填入真实输入摘要，并…",
+          "critical": true,
+          "why": "next_action=fill_inputs",
+          "ref": "nf://order/po_handoff-truncated-3@1",
+          "path": "orders/po_handoff-truncated-3.json",
+          "pointer": "/inputs"
+        }
+      ]
+    }
+  ],
+  "omitted": [
+    {
+      "section": "goal",
+      "item_id": "goal-1",
+      "label": "目标",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "state",
+      "item_id": "state-1",
+      "label": "当前状态",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "state",
+      "item_id": "state-1",
+      "label": "当前状态",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-1",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-1",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-10",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-10",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-11",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-11",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-12",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-12",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-2",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-2",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-3",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-3",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-4",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-4",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-5",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-5",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-6",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-6",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-7",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-7",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-8",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-8",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-9",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-9",
+      "label": "缺输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-1",
+      "label": "missing00",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-10",
+      "label": "missing09",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-11",
+      "label": "missing10",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-12",
+      "label": "missing11",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-13",
+      "label": "extra00",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-14",
+      "label": "extra01",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-15",
+      "label": "extra02",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-16",
+      "label": "extra03",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-17",
+      "label": "extra04",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-18",
+      "label": "extra05",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-19",
+      "label": "extra06",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-2",
+      "label": "missing01",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-20",
+      "label": "extra07",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-21",
+      "label": "extra08",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-22",
+      "label": "extra09",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-23",
+      "label": "extra10",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-24",
+      "label": "extra11",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-25",
+      "label": "extra12",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-26",
+      "label": "extra13",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-27",
+      "label": "extra14",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-28",
+      "label": "extra15",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-29",
+      "label": "extra16",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-3",
+      "label": "missing02",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-30",
+      "label": "extra17",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-31",
+      "label": "extra18",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-32",
+      "label": "extra19",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-33",
+      "label": "extra20",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-34",
+      "label": "extra21",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-35",
+      "label": "extra22",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-36",
+      "label": "extra23",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-4",
+      "label": "missing03",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-5",
+      "label": "missing04",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-6",
+      "label": "missing05",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-7",
+      "label": "missing06",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-8",
+      "label": "missing07",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "inputs",
+      "item_id": "input-9",
+      "label": "missing08",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-1",
+      "label": "做法引用",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-1",
+      "label": "做法引用",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "why"
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-2",
+      "label": "交付目标",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-3",
+      "label": "阻断约束 blockgate0",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-4",
+      "label": "阻断约束 blockgate1",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-5",
+      "label": "阻断约束 blockgate2",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-6",
+      "label": "提示约束 warn",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "recipe",
+      "item_id": "recipe-7",
+      "label": "参数",
+      "reason": "read_time_budget",
+      "critical": false
+    },
+    {
+      "section": "next_steps",
+      "item_id": "next-1",
+      "label": "先补关键缺口",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "next_steps",
+      "item_id": "next-2",
+      "label": "补全输入摘要",
+      "reason": "detail_truncated",
+      "critical": true,
+      "field": "text"
+    },
+    {
+      "section": "gaps",
+      "item_id": "gap-1",
+      "label": "缺输入摘要",
+      "reason": "read_time_budget",
+      "critical": true
+    }
+  ],
+  "word_count": 879,
+  "estimated_read_seconds": 264,
+  "truncated": true,
+  "handoff_digest": "f554fea5f43a72988ab795d57292f2dde385759a2fa031149f38eb2d54dae5e4"
+}

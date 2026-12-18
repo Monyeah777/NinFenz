@@ -56,6 +56,7 @@ from .commands import (
     order_merge_cmd,
     order_freeze_cmd,
     delivery_receipt_cmd,
+    order_handoff_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4037,6 +4038,28 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("order_id", metavar="po_...", help="要比较最新交付与当前稿的生产单 id")
     p.set_defaults(func=delivery_receipt_cmd.cmd_status)
+
+    # ---------------------------------------------------------------- order-handoff (V7-09)
+    ohp = sub.add_parser("order-handoff", help="V7-09 人读读集/接手包（nf-order-handoff/1）：从真实 nf-production-order/1 + 真实输入文件摘要 + V7-05 watch-pending + V7-07 active 冻结状态自动生成一页接手要读什么（目标/当前状态/缺件与关键缺口/关键输入/做法与约束/下一步）；每条 item 带 nf://order/<id>@<rev>[/slot/<slot>] ref + 根相对 path + JSON pointer 可跳对象；word_count 按实际 Markdown 文本（200 词/分钟，≤1000 词/300 秒），超长只截非关键细节并标 truncated/omitted，所有 critical 缺口与 next_steps 永不省；handoff_digest 确定性可复算可 verify（tamper/过期 fail-closed）；generate/show/verify 只读零写，export 带 --out 须 --confirm。纯 Python CLI，未接 Rust op/MCP/Studio")
+    _add_json_flag(ohp)
+    ohp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、watch-pending/、order-freezes/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    ohsub = ohp.add_subparsers(dest="order_handoff_cmd", required=True, parser_class=NfParser)
+    p = leaf(ohsub, "generate", "只读零写：从真实有效 nf-production-order/1 确定性生成 nf-order-handoff/1（order_id/order_digest/source_digest/title/order_state/order_revision/next_action/sections[goal|state|gaps|inputs|recipe|next_steps]/word_count/estimated_read_seconds/truncated/[omitted]/handoff_digest）；不从参数手写正文、不复制整单/巨大正文/敏感参数值；缺输入摘要/缺输入文件/输入摘要变/缺 recipe/缺必需 target/pending 待重跑/冻结记录损坏或基线漂移等关键缺口逐条 critical=true；无缺口写 gap-none；超预算只裁非关键并保留全部 critical 缺口与 next_steps；坏单/未知单 fail-closed（NF-OCH-004/005）", order_handoff_cmd.cmd_generate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="真实 nf-production-order/1 id")
+    p = leaf(ohsub, "show", "只读：生成并返回 nf-order-handoff-show/1（handoff + markdown 页面 + verified/checks/refs_checked/word_count/estimated_read_seconds/truncated）；所有 ref 用既有 V6-07 address-resolve 真实 store 验证 resolved；human 模式输出一页 Markdown（非 --json）", order_handoff_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="真实 nf-production-order/1 id")
+    p = leaf(ohsub, "verify", "只读强校验：verify po_... 重新生成并校验（digest/word_count/read_time/截断语义/全部 ref 可解析）；verify --file <handoff.json>（或位置参数 .json）校验 schema/handoff_digest/计数/截断/refs 语法；若数据根内存在该 order 则自动 live 复算（过期→NF-OCH-007 exit 3，非确定性生成/被改→NF-OCH-003 exit 3，refs 不可解析→NF-OCH-001）；tamper/坏 JSON/不存在 fail-closed", order_handoff_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="po_...|handoff.json", help="可选：订单 id 或导出的接手包 JSON 文件路径")
+    p.add_argument("--file", help="接手包 JSON 文件路径（与 ref 二选一）")
+    p = leaf(ohsub, "export", "只读/导出：把 nf-order-handoff/1 导出为可读 Markdown（--format md/markdown）或规范 JSON（--format json）；不带 --out 只在结果返回 content 零写；带 --out <路径> 必须显式 --confirm（缺→NF-OCH-008 exit 3 零写）；格式非法/参数非法→NF-OCH-006", order_handoff_cmd.cmd_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="真实 nf-production-order/1 id")
+    p.add_argument("--format", default="md", help="导出格式：md|markdown|json（默认 md）")
+    p.add_argument("--out", help="导出文件路径（给了必须 --confirm）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写导出文件（无 --out 时不需要）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

@@ -1,0 +1,144 @@
+{
+  "schema": "nf-order-handoff/1",
+  "order_id": "po_handoff-draft-1",
+  "order_digest": "04b3d79dfd8ee6477691a23fadcb2da430899030af14d8dca88be5c861c1bd9e",
+  "source_digest": "bd96acdd1aecdd4d0f0a0b9d346b24622d994708359f7309548ae9298400030c",
+  "title": "接手夹具单",
+  "order_state": "draft",
+  "order_revision": 1,
+  "next_action": "release",
+  "sections": [
+    {
+      "key": "goal",
+      "title": "目标",
+      "items": [
+        {
+          "id": "goal-1",
+          "label": "目标",
+          "text": "完成一页人读接手清单",
+          "critical": true,
+          "why": "订单 intent（目标/意图）",
+          "ref": "nf://order/po_handoff-draft-1@1/slot/bad slot",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/intent"
+        }
+      ]
+    },
+    {
+      "key": "state",
+      "title": "当前状态",
+      "items": [
+        {
+          "id": "state-1",
+          "label": "当前状态",
+          "text": "state=draft · revision=1 · 运行记录 0 条；draft 尚未发布（不是已交付）",
+          "critical": true,
+          "why": "订单实际 state/revision/runs（next_action=release）",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/state"
+        }
+      ]
+    },
+    {
+      "key": "gaps",
+      "title": "缺件与关键缺口",
+      "items": [
+        {
+          "id": "gap-none",
+          "label": "无关键缺口",
+          "text": "按订单数据计算：无缺件、无未决 check 问题、无待重跑、无冻结漂移。",
+          "critical": true,
+          "why": "由真实订单 inputs/recipe/targets/输入文件摘要/watch-pending/order-freezes 状态计算",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/state"
+        }
+      ]
+    },
+    {
+      "key": "inputs",
+      "title": "关键输入",
+      "items": [
+        {
+          "id": "input-1",
+          "label": "brief",
+          "text": "file · 文件摘要一致 · sha256 aaaaaaaaaaaa… · 来源 inputs/brief.md",
+          "critical": false,
+          "why": "关键输入槽位 brief：绑定摘要与本地文件一致",
+          "ref": "nf://order/po_handoff-draft-1@1/slot/brief",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/inputs/0",
+          "uri": "inputs/brief.md",
+          "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "key": "recipe",
+      "title": "做法与约束",
+      "items": [
+        {
+          "id": "recipe-1",
+          "label": "做法引用",
+          "text": "recipe rcp_story@1.2.0 · sha256 cccccccccccc…",
+          "critical": true,
+          "why": "订单 recipe 引用（id/version/digest）；正文不在此展开",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/recipe"
+        },
+        {
+          "id": "recipe-2",
+          "label": "交付目标",
+          "text": "longform/docx/default（必需）",
+          "critical": false,
+          "why": "订单 targets（form/format/profile/required）",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/targets"
+        },
+        {
+          "id": "recipe-3",
+          "label": "阻断约束 preflight",
+          "text": "gate preflight · mode=block（阻断：推进前必须满足）",
+          "critical": true,
+          "why": "订单 gates 约束；block 必须满足",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/gates/0"
+        },
+        {
+          "id": "recipe-4",
+          "label": "参数",
+          "text": "audience=kids, rounds=1",
+          "critical": false,
+          "why": "订单 parameters（敏感键已遮蔽为 ***）",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/parameters"
+        }
+      ]
+    },
+    {
+      "key": "next_steps",
+      "title": "下一步",
+      "items": [
+        {
+          "id": "next-1",
+          "label": "发布订单",
+          "text": "确认 check 通过后发布订单：nf order release po_handoff-draft-1（发布后状态为 released，尚未运行）。",
+          "critical": true,
+          "why": "next_action=release",
+          "ref": "nf://order/po_handoff-draft-1@1",
+          "path": "orders/po_handoff-draft-1.json",
+          "pointer": "/state"
+        }
+      ]
+    }
+  ],
+  "word_count": 397,
+  "estimated_read_seconds": 120,
+  "truncated": false,
+  "handoff_digest": "f512e13df4ac3bf7f0fed4e1d7d1b3ffcc6c47977b4b017477266c2e2e62b41d"
+}

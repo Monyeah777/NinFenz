@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-handoff/nf-order-handoff.schema.json",
+  "title": "NF 人读读集/接手包（nf-order-handoff/1）",
+  "description": "从真实 nf-production-order/1 + 真实输入文件摘要 + V7-05 watch-pending + V7-07 active 冻结状态确定性生成的一页接手清单。闭合 schema；word_count 按 render_markdown 实际文本（200 词/分钟，≤1000 词/300 秒）；critical 缺口与 next_steps 永不因截断省略；ref/path/pointer 可跳对象。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_id",
+    "order_digest",
+    "source_digest",
+    "title",
+    "order_state",
+    "order_revision",
+    "next_action",
+    "sections",
+    "word_count",
+    "estimated_read_seconds",
+    "truncated",
+    "handoff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-handoff/1"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "order_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "sha256(canonical(完整 nf-production-order/1))"
+    },
+    "source_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "生成时使用的来源上下文摘要：order_digest + 输入文件新鲜度 + watch-pending + active 冻结/损坏状态"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "order_state": {
+      "enum": [
+        "draft",
+        "released",
+        "closed",
+        "archived"
+      ]
+    },
+    "order_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "next_action": {
+      "enum": [
+        "bind_inputs",
+        "fill_inputs",
+        "bind_recipe",
+        "add_target",
+        "release",
+        "run",
+        "inspect_runs",
+        "archive",
+        "none"
+      ]
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "description": "固定顺序 goal/state/gaps/inputs/recipe/next_steps；gaps 至少含 gap-none 或全部 critical 缺口；next_steps 全部 critical 且非空。",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "word_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "estimated_read_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "omitted": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/omitted"
+      },
+      "description": "truncated=true 时非空：只列 read_time_budget 掉非关键条目或 detail_truncated 的细节；critical 只允许 detail_truncated，不允许 read_time_budget。"
+    },
+    "handoff_digest": {
+      "$ref": "#/$defs/digest",
+      "description": "sha256(canonical(handoff 去掉 handoff_digest))"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "title",
+        "items"
+      ],
+      "properties": {
+        "key": {
+          "enum": [
+            "goal",
+            "state",
+            "gaps",
+            "inputs",
+            "recipe",
+            "next_steps"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "text",
+        "critical"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(goal|state|gap|input|recipe|next)-[a-z0-9-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^nf://order/po_[a-z0-9][a-z0-9-]{1,62}@[1-9][0-9]*(/slot/[A-Za-z0-9._~%-]+)?$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "数据根相对安全 POSIX JSON 文件路径（orders/<id>.json、watch-pending/<id>.json、order-freezes/<id>/<of_id>.json）"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/([^~/]|~[01])*)*$",
+          "description": "RFC 6901 JSON Pointer（相对 path 指向的文件）"
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "关键输入来源（敏感 userinfo/query 已遮蔽）；仅 inputs 条目使用"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest",
+          "description": "关键输入的绑定摘要（原样搬订单 inputs[].digest，不读正文）"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "critical": {
+          "type": "boolean"
+        }
+      }
+    },
+    "omitted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "item_id",
+        "label",
+        "reason",
+        "critical"
+      ],
+      "properties": {
+        "section": {
+          "enum": [
+            "goal",
+            "state",
+            "gaps",
+            "inputs",
+            "recipe",
+            "next_steps"
+          ]
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "enum": [
+            "read_time_budget",
+            "detail_truncated"
+          ]
+        },
+        "critical": {
+          "type": "boolean"
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
