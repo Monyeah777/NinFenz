@@ -1,0 +1,117 @@
+{
+  "batch_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "created_at": "2026-12-18T19:55:00+08:00",
+  "created_by": "human:alice",
+  "history": [
+    {
+      "action": "run",
+      "at": "2026-12-18T19:55:00+08:00",
+      "by": "human:alice",
+      "error_code": null,
+      "order_id": "po_row-0001",
+      "row": 1,
+      "source_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "status": "succeeded"
+    },
+    {
+      "action": "run",
+      "at": "2026-12-18T19:55:00+08:00",
+      "by": "human:alice",
+      "error_code": "NF-PTM-010",
+      "order_id": null,
+      "row": 2,
+      "source_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "status": "failed"
+    }
+  ],
+  "id": "ob_fixture-0001",
+  "mapping": [
+    {
+      "column": "brief",
+      "slot": "brief"
+    },
+    {
+      "column": "notes",
+      "slot": "notes"
+    }
+  ],
+  "options": {
+    "key_column": "name",
+    "params": {}
+  },
+  "rows": [
+    {
+      "attempts": 1,
+      "error": null,
+      "input_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "key": "A",
+      "order_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "order_id": "po_row-0001",
+      "order_path": "orders/po_row-0001.json",
+      "row": 1,
+      "row_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "succeeded",
+      "updated_at": "2026-12-18T19:55:00+08:00"
+    },
+    {
+      "attempts": 1,
+      "error": {
+        "code": "NF-PTM-010",
+        "fix": "补齐该行 notes 后 batch-retry --row 2",
+        "message": "第 2 行缺少必填输入槽位: notes（type=text）",
+        "path": "$.rows[1].inputs.notes"
+      },
+      "input_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "key": "B",
+      "order_digest": null,
+      "order_id": null,
+      "order_path": null,
+      "row": 2,
+      "row_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "failed",
+      "updated_at": "2026-12-18T19:55:00+08:00"
+    }
+  ],
+  "schema": "nf-order-batch/1",
+  "source": {
+    "columns": [
+      "name",
+      "brief",
+      "notes"
+    ],
+    "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "format": "csv",
+    "path": "app/fixtures/order-batch/tables/example.csv"
+  },
+  "summary": {
+    "failed": 1,
+    "queued": 0,
+    "succeeded": 1,
+    "total": 2
+  },
+  "table_schema": {
+    "fields": [
+      {
+        "name": "name",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "brief",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "name": "notes",
+        "required": false,
+        "type": "string"
+      }
+    ]
+  },
+  "template": {
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "id": "pt_fixture-0001",
+    "version": 1
+  },
+  "updated_at": "2026-12-18T19:55:00+08:00"
+}

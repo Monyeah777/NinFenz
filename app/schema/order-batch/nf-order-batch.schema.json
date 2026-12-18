@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-batch/nf-order-batch.schema.json",
+  "title": "NF 数据驱动批量生产单（nf-order-batch/1）",
+  "description": "一张 CSV/JSON 表一行数据 → 一单：table_schema 声明每列类型/必填，mapping 声明 column→V7-01 template slot；rows 逐行记录 status/attempts/order_id/order_path/order_digest/error，失败行零订单；源表/模板不改，batch_digest=sha256(canonical(记录去掉 batch_digest))。纯 Python 引擎维护，本 schema 只描述落盘批次记录。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "template",
+    "source",
+    "table_schema",
+    "mapping",
+    "options",
+    "rows",
+    "summary",
+    "history",
+    "created_at",
+    "created_by",
+    "updated_at",
+    "batch_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-batch/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ob_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "template": {
+      "$ref": "#/$defs/template_ref"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "table_schema": {
+      "$ref": "#/$defs/table_schema"
+    },
+    "mapping": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/mapping_item"
+      }
+    },
+    "options": {
+      "$ref": "#/$defs/options"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 200000,
+      "items": {
+        "$ref": "#/$defs/history_item"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "batch_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "template_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^pt_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "format",
+        "digest",
+        "columns"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "json"
+          ]
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "schema_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "table_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fields"
+      ],
+      "properties": {
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/schema_field"
+          }
+        }
+      }
+    },
+    "mapping_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "column",
+        "slot"
+      ],
+      "properties": {
+        "column": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key_column",
+        "params"
+      ],
+      "properties": {
+        "key_column": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "row_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z0-9]+-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row",
+        "key",
+        "row_digest",
+        "input_digest",
+        "status",
+        "attempts",
+        "order_id",
+        "order_path",
+        "order_digest",
+        "error",
+        "updated_at"
+      ],
+      "properties": {
+        "row": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "row_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "input_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "order_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "order_path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order_digest": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/digest"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/row_error"
+            }
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "succeeded",
+        "failed",
+        "queued"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "queued": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "history_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "by",
+        "action",
+        "row",
+        "status",
+        "error_code",
+        "order_id",
+        "source_digest"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "run",
+            "retry"
+          ]
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "failed"
+          ]
+        },
+        "error_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "order_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

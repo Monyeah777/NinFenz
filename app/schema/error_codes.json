@@ -9255,6 +9255,118 @@
       "exit": 1,
       "message": "系列 id 不合法或 name 为空/过长（id 须匹配 ^ps_[a-z0-9][a-z0-9-]{1,62}$；name 1..200 字符）",
       "fix": "用 ps_... 形式或省略 --id 自动生成；给非空 --name"
+    },
+    {
+      "code": "NF-OBD-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "批次记录 nf-order-batch/1 结构/语义不变量非法（schema/行号不连续/attempts 与状态不符/summary 与逐行不符/history 与 attempts 不符/映射或字段不一致）",
+      "fix": "从可信备份恢复批次记录；不要手改 rows/summary/history；重建请用 order-batch plan/run"
+    },
+    {
+      "code": "NF-OBD-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "源表非法或不可解析（CSV 空表头/重复表头/列数不符/引号转义错/非 UTF-8/无数据行；JSON 语法错/顶层形态错/非对象行/未声明列/无数据行）",
+      "fix": "按 error.path 与 message 中行列位置修正源表；CSV 按 RFC 4180（引号成对），JSON 传对象数组或 {columns,rows}；坏表零写"
+    },
+    {
+      "code": "NF-OBD-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "table_schema 非法（非 object/fields 空/字段重复/未知类型/多余键/与源表列不一一对应）",
+      "fix": "table_schema 只允许 {fields:[{name,type(string|integer|number|boolean),required}]}；逐列与源表表头/columns 对齐；按 issues[].path 修"
+    },
+    {
+      "code": "NF-OBD-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "mapping 非法（空/重复 column/重复 slot/未知 column/未知模板槽位/模板必填槽位未被覆盖）",
+      "fix": "按 result.issues[].path 修：column 必须是源表列，slot 必须是模板 slots[].name，且一一对应；必填槽位须映射或模板声明 default"
+    },
+    {
+      "code": "NF-OBD-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "批次不存在或批次 id 不合法（须匹配 ^ob_[a-z0-9][a-z0-9-]{1,62}$）",
+      "fix": "用 nf order-batch list 查看已有批次；run 省略 --id 自动生成 ob_<16hex>"
+    },
+    {
+      "code": "NF-OBD-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "run/retry/export 写操作缺少 --confirm（未确认，零写）",
+      "fix": "加 --confirm；未确认不写批次/订单/导出文件"
+    },
+    {
+      "code": "NF-OBD-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "batch_digest 不符（批次记录被改）或批次引用的模板/源表摘要已变/缺失（tamper fail-closed）",
+      "fix": "从可信备份恢复批次/模板/源表；不要手改已入批的文件；修正失败行请用 batch retry --source <修正表>（只允许目标行变化）"
+    },
+    {
+      "code": "NF-OBD-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "批次 id 已存在/写锁占用，或导出目标与受保护文件（批次/模板/源表/订单目录）冲突",
+      "fix": "换 --id；等另一写入者完成并确认后清理残留锁；--out 指向独立导出文件"
+    },
+    {
+      "code": "NF-OBD-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "--row 不是整数或越界（批次总共 N 行，1-based 数据行号）",
+      "fix": "用 nf order-batch show --id <ob_> 查 rows[].row，只对存在的行号 retry"
+    },
+    {
+      "code": "NF-OBD-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "该行当前状态不是 failed，不能 retry（succeeded 行不重复建单；queued 行未进入失败态）",
+      "fix": "只对 failed 行 --row；succeeded 行保留原 order_id/order_path/order_digest，不可重试"
+    },
+    {
+      "code": "NF-OBD-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "行数据校验失败：必填字段缺失/为空或类型与 table_schema 不符（逐行 error，该行不建单）",
+      "fix": "按 result.rows[].issues[].path（$.rows[i].columns.<col>）修正该行后 batch-retry --row N；其余行不受影响"
+    },
+    {
+      "code": "NF-OBD-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "--key-column 不存在、该行 key 为空或 key 重复（key 必须来自源表列且非空唯一）",
+      "fix": "修正源表 key 列重复/空值，或省略 --key-column（key 用 #<行号>）；按 issues[].path 定位"
+    },
+    {
+      "code": "NF-OBD-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "retry 的新源表除目标行外还有改动（其他行 row_digest 变化/列或列序变化/行数变化），拒绝零写",
+      "fix": "每次 retry 只修正 --row 指定的一行；其他行与源表 columns/行数必须与建批时一致；必要时新建批次"
+    },
+    {
+      "code": "NF-OBD-014",
+      "severity": "error",
+      "exit": 1,
+      "message": "--params 非法：非 JSON object / 不可 canonical（浮点等）/ 覆盖模板 fixed_params",
+      "fix": "传 {key: value} 内联/@文件/路径；只加固定参数之外的新参数；禁用浮点；按 issues[].path 修（零写）"
+    },
+    {
+      "code": "NF-OBD-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "逐行业务失败：plan 预检有 invalid 行，或 run/retry 后仍有 failed 行（不是命令异常；报告/批次已在 result 中持久化）",
+      "fix": "按 result.rows[] / result.batch.rows[].error(code,path,fix) 修正该行后重新 plan 或 retry --row N；失败行零订单，其他行继续"
+    },
+    {
+      "code": "NF-OBD-016",
+      "severity": "error",
+      "exit": 2,
+      "message": "查询/导出参数非法：--format 非 csv|json、--status 非 all|succeeded|failed|queued、--out 为空或目录、未知源表格式",
+      "fix": "按 --help 给合法 --format/--status，--out 给独立文件路径；源表格式用 --format csv|json 指定"
     }
   ]
 }
