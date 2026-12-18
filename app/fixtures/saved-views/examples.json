@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-15T09:00:00Z",
+  "by": "author",
+  "dataset_count": 11,
+  "dataset_digest": "4a517460cfb8acb72ca7c79ec64f32d8d07791ea852ae01713fdb6058e805982",
+  "items": {
+    "claim_no_src_1": "4b118edcc256873419e2f5c997e21660a3fad6b145182a05935baeef086beec8",
+    "claim_no_src_2": "4ca28bd410dd1d7764598ac51fe19158feaa36d365086ee95fccbe58a62209a2",
+    "claim_sourced": "d289f21df38198d2afe8ac880a643e41dd2701298e8d6e351f2e0723b2d61191",
+    "req_audit_signed": "b62c245ada09f8c9fc9b0479ebacc9d5416187139d63dc686d96ef1518efc494",
+    "req_export_unsigned": "3c4c450f943d3c99cd6c5fa37c76bf08b956a42470f13b4bf85a968635fb499a",
+    "req_login_unsigned": "a56e6b387b34e9c568e6917d09e008ecfe165fe422c6527a23c03c10757734a4",
+    "req_search_signed": "6aa413c69d6ccc1b17628fd5cb82a073fae6de9b5ab1a290f420e5f2769d8607",
+    "term_active_csrf": "679b1906f12521f192e5b6afaa7a21bf78ac416b339dc63c572b4ebe3c2e8db0",
+    "term_active_sso": "b52ad4df0b83220e77655224279eb7652fdd317f5f6957281fabcb9626052f8c",
+    "term_legacy_export": "721b83a8712439f62c996c3da78ad64fa18014cc7dbcde09d6ca72894849e024",
+    "term_old_api": "fc652ce172be4242f6558e6cd63c32aea79236025f744ddb79cef563b79ae9fb"
+  },
+  "pinned": [
+    "vw_0b58a8a525e101e5",
+    "vw_679272827f438fb0"
+  ],
+  "sidebar_digest": "66073fdc3dd450d1c9911c7a79a75633056908ba69c125d4982b0c401e1aa0d9",
+  "views": {
+    "未签字需求": {
+      "description": "尚未签字的需求（requirement 且 signed=false）",
+      "id": "vw_0b58a8a525e101e5",
+      "matches": [
+        "req_export_unsigned",
+        "req_login_unsigned"
+      ],
+      "result_digest": "411a64504a3e53c88d3bee12dd73b0352a85ebf1c329ba56a71d9a4055e14797",
+      "total": 2,
+      "view_digest": "ce9c62e97a8b62abdc10e226b4958016b09980ad43ae17e4343815c0363585ad"
+    },
+    "缺来源论断": {
+      "description": "来源数为 0 的论断（claim 且 sources_count=0）",
+      "id": "vw_679272827f438fb0",
+      "matches": [
+        "claim_no_src_1",
+        "claim_no_src_2"
+      ],
+      "result_digest": "ebb141cdce525a75c54713639c0c8cf92346959c3ae4e7369dbbc15bcf361c8f",
+      "total": 2,
+      "view_digest": "b9e6d77e0b409f6b88670a5e5b4cfed307fb1971fbb6d73ed753b1188447e340"
+    },
+    "过期术语": {
+      "description": "状态为 expired 的术语",
+      "id": "vw_f8f710cfc5f65eec",
+      "matches": [
+        "term_legacy_export",
+        "term_old_api"
+      ],
+      "result_digest": "625d5210a71504d5f32648ec6715604856ec728d5fbfd36c31c9eafd179a3661",
+      "total": 2,
+      "view_digest": "380cd9a4fb0625511550d22ddb39cb271dee7b017d55540709c3a47cf0ccbaa0"
+    },
+    "高优未签字或过期术语": {
+      "description": "priority<=1 的未签字需求，或未标记 legacy 的过期术语",
+      "id": "vw_a6a845d3f0cd5c7c",
+      "matches": [
+        "req_login_unsigned",
+        "term_old_api"
+      ],
+      "result_digest": "3fc8ecf84c50e962683b37348d2185c2a5966154bd904e5bd279e06d4c98e59f",
+      "total": 2,
+      "view_digest": "b6dc54ab5d567e093045ae45c1871b83d12aea5a877696cd205c6891c683c628"
+    }
+  }
+}

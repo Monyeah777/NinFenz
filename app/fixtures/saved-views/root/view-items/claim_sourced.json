@@ -1,0 +1,1 @@
+{"id":"claim_sourced","kind":"claim","schema":"nf-view-item/1","sources":["source_audit_standard","source_internal_report"],"sources_count":2,"status":"verified","tags":["audit","compliance"],"text":"已附两项来源。","title":"审计日志需满足等保留存要求"}

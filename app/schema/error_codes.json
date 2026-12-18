@@ -10822,6 +10822,41 @@
       "exit": 3,
       "message": "引用重构 tamper/存储被篡改：传入 plan 的 plan_digest/id 与内容不符或与当前源复算不一致；refactor-plans/refactor-receipts/refactor-undos 记录非 canonical/closed/摘要不符/文件名与 id 不符；存档 plan 与 pre_state 源复算不一致；receipt.post_state/result_digest 与按 plan 应用 pre_state 复算不一致；pre_state content_b64 摘要不符；undo 记录与 receipt 不一致；写入后自检 old 残留非零或 new 引用数不符。",
       "fix": "不要手改 refactor-plans/、refactor-receipts/、refactor-undos/ 或传入的 plan；从可信副本恢复或重新 preview/apply；fail-closed 零写、不自动修复"
+    },
+    {
+      "code": "NF-SV-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "saved-view 输入/结构/查询非法：query 条件 AST 不是 {all:[...]}|{any:[...]}|{not:node}|{field,op,value}（或 {compare:leaf} 语法糖）；未知 field/未知 op；value 类型与字段不符（eq/ne/in/gt/gte/lt/lte/contains/exists）；空 all/any、not 缺子、嵌套超深或节点过多；name/description/by/at 非法；--query/--result 不是合法 JSON（禁 BOM/重复键/浮点）；--expect-*-digest 非 64hex；resolve 的 object_ref/pointer 非法。",
+      "fix": "按 nf saved-view --help 与 app/schema/saved-views/*.schema.json 修正参数、名称与查询 AST（field/op/value 类型）；本次未写任何文件"
+    },
+    {
+      "code": "NF-SV-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "saved-view 目标不存在：视图 id/名称不存在（show/run/pin/unpin/verify TARGET）；run/verify/verify --result 的 view-items/ 数据集目录不存在；resolve 的 object_ref 指向的 item 不在当前 view-items/。",
+      "fix": "检查 --root、视图 id/名称、view-items/ 数据集、object_ref；nf saved-view list / sidebar 查看现有对象；本次零写"
+    },
+    {
+      "code": "NF-SV-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "saved-view stale/过期：run 的 --expect-view-digest 或 --expect-dataset-digest 与当前不符；pin/unpin 的 --expect-sidebar-digest 与当前不符；verify --result 的结果基于旧 view_digest、旧 dataset_digest、已被改/删的 item，或按当前视图+数据集重算的 result_digest 与传入结果不符（结果已过期）；结果引用的视图已不存在。",
+      "fix": "数据或视图已变化：重新 nf saved-view run 取最新结果；需要并发保护时传最新 --expect-*-digest；旧结果只作历史证据；本次零写"
+    },
+    {
+      "code": "NF-SV-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "saved-view 写闸/冲突拒绝：create 缺 --confirm 或缺 --by；pin/unpin 缺 --confirm；create 同名但 query/description 不同（重名冲突）；verify --result 与 TARGET 不属于同一视图。",
+      "fix": "写操作显式给 --confirm（create 另给 --by WHO）；同名视图不同条件请换名称，或复用原 query/description；本次零写"
+    },
+    {
+      "code": "NF-SV-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "saved-view tamper/存储被篡改：saved-views/*.json 非 canonical/非 closed/view_digest 与内容不符/id 派生不符/文件名与 id 不符/query 非规范形；view-sidebar.json 非 closed/非 canonical/sidebar_digest 不符/pinned 重复或指向不存在视图；view-items/*.json 非 canonical/非 closed nf-view-item/1/字段类型错/文件名与 id 不符/重复 id/坏 JSON；传入 --result 非 closed、result_digest 不符、total!=len(items) 或 object_ref/path/pointer 自相矛盾。",
+      "fix": "不要手改 saved-views/、view-sidebar.json、view-items/ 或传入的结果对象；从可信副本恢复或重新 create/run；fail-closed 零写、不自动修复"
     }
   ]
 }

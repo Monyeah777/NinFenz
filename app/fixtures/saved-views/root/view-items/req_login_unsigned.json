@@ -1,0 +1,1 @@
+{"id":"req_login_unsigned","kind":"requirement","owner":"alice","priority":1,"schema":"nf-view-item/1","signed":false,"tags":["auth","login"],"text":"未签字需求：登录页增加短信验证码登录方式。","title":"登录页支持短信验证码登录"}

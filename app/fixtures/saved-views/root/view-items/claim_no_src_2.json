@@ -1,0 +1,1 @@
+{"id":"claim_no_src_2","kind":"claim","schema":"nf-view-item/1","sources":[],"sources_count":0,"status":"draft","tags":["export"],"text":"缺少来源论断：导出耗时随订单量线性增长。","title":"CSV 导出速度受订单量影响"}

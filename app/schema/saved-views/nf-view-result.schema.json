@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-view-result/1 run 实时求值结果（匹配项 + explain + 摘要，不缓存）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "view_id",
+    "view_name",
+    "view_digest",
+    "dataset_digest",
+    "dataset_count",
+    "items",
+    "total",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-view-result/1"
+    },
+    "view_id": {
+      "type": "string",
+      "pattern": "^vw_[0-9a-f]{16}$"
+    },
+    "view_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dataset_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dataset_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "object_ref",
+          "path",
+          "pointer",
+          "digest",
+          "matched",
+          "explain"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "claim",
+              "term"
+            ]
+          },
+          "object_ref": {
+            "type": "string",
+            "pattern": "^nf://view-item/[a-z][a-z0-9_-]{0,63}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^view-items/[a-z][a-z0-9_-]{0,63}\\.json$"
+          },
+          "pointer": {
+            "const": "$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "matched": {
+            "const": true
+          },
+          "explain": {
+            "$ref": "#/$defs/explain"
+          }
+        }
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "explain": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "title": "compare：叶条件求值",
+          "required": [
+            "node",
+            "field",
+            "op",
+            "expected",
+            "actual",
+            "present",
+            "matched"
+          ],
+          "properties": {
+            "node": {
+              "const": "compare"
+            },
+            "field": {
+              "enum": [
+                "id",
+                "kind",
+                "title",
+                "text",
+                "tags",
+                "owner",
+                "signed",
+                "priority",
+                "sources_count",
+                "sources",
+                "status",
+                "expires_at",
+                "aliases"
+              ]
+            },
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "in",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "contains",
+                "exists"
+              ]
+            },
+            "expected": {},
+            "actual": {},
+            "present": {
+              "type": "boolean"
+            },
+            "matched": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "title": "all：全部子条件",
+          "required": [
+            "node",
+            "matched",
+            "children"
+          ],
+          "properties": {
+            "node": {
+              "const": "all"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/explain"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "title": "any：任一子条件",
+          "required": [
+            "node",
+            "matched",
+            "children"
+          ],
+          "properties": {
+            "node": {
+              "const": "any"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "children": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/explain"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "title": "not：取反",
+          "required": [
+            "node",
+            "matched",
+            "child"
+          ],
+          "properties": {
+            "node": {
+              "const": "not"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "child": {
+              "$ref": "#/$defs/explain"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

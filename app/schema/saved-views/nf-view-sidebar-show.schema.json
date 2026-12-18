@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-view-sidebar-show/1 sidebar 结果（固定顺序 + 视图摘要）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pinned",
+    "count",
+    "entries",
+    "sidebar_digest",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-view-sidebar-show/1"
+    },
+    "pinned": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^vw_[0-9a-f]{16}$"
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "id",
+          "name",
+          "view_digest"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^vw_[0-9a-f]{16}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "view_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "sidebar_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

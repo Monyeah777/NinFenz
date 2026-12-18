@@ -74,6 +74,7 @@ from .commands import (
     shared_block_cmd,
     content_branch_cmd,
     refactor_cmd,
+    saved_view_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4858,6 +4859,55 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _rf_leaf("verify", "只读零写 fail-closed：verify [<rfp_...|rfa_...>]；全量校验源文档 closed/唯一性、全部 receipt（自身摘要/id/result_digest、pre_state 解码与 tree_digest、存档 plan 与 pre_state 源复算一致、按 plan 应用 pre_state 后 post_state/result_tree_digest 一致、undo 绑定）与当前内容树状态（applied/undone；被改动→NF-RF-003 stale）；tamper→NF-RF-005 exit 3；缺失→002；通过→nf-refactor-verify/1 {verified:true,scope,counts,checks,verify_digest}；不自动修复", refactor_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或 rfp_/rfa_ id")
+
+    # ---------------------------------------------------------------- saved-view (V7-27)
+    svp = sub.add_parser("saved-view", help="V7-27 保存查询/智能视图（nf-saved-view/1 + nf-view-result/1 + nf-view-sidebar/1）：把条件 AST（all|any|not + {field,op,value}：eq/ne/in/gt/gte/lt/lte/contains/exists）命名保存到 saved-views/<vw_...>.json；run 每次对当前真实 view-items/*.json 动态求值（不缓存），返回匹配项/每项 explain 命中树/total/view_digest/dataset_digest/result_digest，每条含 object_ref(nf://view-item/<id>)/path/pointer/digest 可 resolve 跳转；pin/unpin --confirm 追加/移除侧栏 view-sidebar.json 的 pinned 顺序（不重复、未知视图拒）；create 需 --confirm + --by、同名同 query 幂等、同名异 query 冲突；tamper/stale fail-closed（NF-SV-001..005）；纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-27 保存查询/智能视图（nf-saved-view/1 + nf-view-item/1 + nf-view-result/1 + nf-view-sidebar/1）：create|list|show|run|pin|unpin|sidebar|verify|resolve（可组合条件 all/any/not + 字段比较、三个示例视图 未签字需求/缺来源论断/过期术语、随数据实时刷新、结果可跳、固定侧栏顺序、篡改/过期拒绝）")
+    _add_json_flag(svp)
+    svp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 view-items/、saved-views/、view-sidebar.json；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    svsub = svp.add_subparsers(dest="saved_view_cmd", required=True, parser_class=NfParser)
+
+    def _sv_leaf(name: str, help_text: str, func):
+        pp = leaf(svsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _sv_leaf("create", "写（必须 --confirm + --by）：create --name NAME --query <JSON|FILE|-> [--description TEXT] --confirm --by WHO [--at T]；query 为条件 AST：{all:[...]}|{any:[...]}|{not:node}|{field,op,value}（接受 {compare:leaf} 语法糖，规范化后存储）；校验未知 field/未知 op/类型错/空 all|any/空 not/超深/超多节点→NF-SV-001；name 1..80、description <=300、by/at 格式错→001；缺 confirm 或 by→NF-SV-004；同名同 query+description 幂等 already=true 不重写；同名但 query/description 不同→NF-SV-004 冲突零写；id=vw_<digest({name,query,description})[:16]>，view_digest=digest(去 view_digest)，canonical 字节写 saved-views/<id>.json → nf-saved-view-create/1", saved_view_cmd.cmd_create)
+    p.add_argument("--name", required=True, metavar="NAME", help="视图名（唯一；1..80 字符；不得形似 vw_<16hex>）")
+    p.add_argument("--query", required=True, metavar="JSON|FILE", help="条件 AST：内联 JSON / 文件路径（@ 前缀可）/ - 读 stdin")
+    p.add_argument("--description", default=None, metavar="TEXT", help="可选描述（<=300 字符；参与 id 派生与幂等判定）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入新视图（缺→NF-SV-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="必填：创建人（1..80 字符；缺→NF-SV-004）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="created/updated 时间（缺省当前 UTC；确定性可传固定值）")
+
+    p = _sv_leaf("list", "只读零写：list 扫 saved-views/*.json，逐条校验 closed/canonical/view_digest/id 派生/id=文件名；坏对象进 invalid[{file,code,message}] 不静默跳过；valid 摘要按 created,id 排序 → nf-saved-view-list/1 {views,total,invalid,list_digest}；空 root 返回空列表且不建目录", saved_view_cmd.cmd_list)
+
+    p = _sv_leaf("show", "只读零写：show <vw_id|NAME> 完整校验视图并给 pinned/pinned_index 与 sidebar_digest → nf-saved-view-show/1 {view,pinned,pinned_index,sidebar_digest,show_digest}；缺失→NF-SV-002；视图或 sidebar 被改→NF-SV-005", saved_view_cmd.cmd_show)
+    p.add_argument("target", metavar="VIEW", help="视图 id vw_<16hex> 或名称")
+
+    p = _sv_leaf("run", "只读零写、不缓存：run <vw_id|NAME> [--expect-view-digest HEX] [--expect-dataset-digest HEX]；每次重新读取当前 view-items/*.json 并对保存的 query 动态求值（修改/删/增 item 后同一视图下次 run 立即反映）；校验 items closed/canonical/类型/文件名=id/唯一；空匹配 ok（total=0）；缺 view-items→002；坏 dataset→005；expect 不符→NF-SV-003 stale；每条 item 含 id/kind/object_ref(nf://view-item/<id>)/path(view-items/<id>.json)/pointer($)/digest(sha256 文件字节)/matched/explain（all/any/not/compare 命中树）→ nf-view-result/1 {view_id,view_name,view_digest,dataset_digest,dataset_count,items,total,result_digest}", saved_view_cmd.cmd_run)
+    p.add_argument("target", metavar="VIEW", help="视图 id 或名称")
+    p.add_argument("--expect-view-digest", dest="expect_view_digest", default=None, metavar="HEX", help="期望当前视图 view_digest（不符→NF-SV-003 stale）")
+    p.add_argument("--expect-dataset-digest", dest="expect_dataset_digest", default=None, metavar="HEX", help="期望当前 dataset_digest（不符→NF-SV-003 stale）")
+
+    p = _sv_leaf("pin", "写（必须 --confirm）：pin <vw_id|NAME> --confirm [--expect-sidebar-digest HEX]；把视图追加到 view-sidebar.json 的 pinned 末尾（已有→already=true 不重复不重写）；未知视图→NF-SV-002；缺 confirm→NF-SV-004；侧栏被改/固定了不存在视图→NF-SV-005；expect 不符→NF-SV-003 零写；写 canonical sidebar（sidebar_digest=digest(去 sidebar_digest)）→ nf-view-pin-result/1", saved_view_cmd.cmd_pin)
+    p.add_argument("target", metavar="VIEW", help="视图 id 或名称")
+    p.add_argument("--confirm", action="store_true", help="显式确认修改侧栏（缺→NF-SV-004 零写）")
+    p.add_argument("--expect-sidebar-digest", dest="expect_sidebar_digest", default=None, metavar="HEX", help="期望当前 sidebar_digest（不符→NF-SV-003 stale 零写）")
+
+    p = _sv_leaf("unpin", "写（必须 --confirm）：unpin <vw_id|NAME> --confirm [--expect-sidebar-digest HEX]；从 view-sidebar.json 的 pinned 删除并保持其余相对顺序（未固定→already=true 幂等不重写）；未知视图→NF-SV-002；缺 confirm→NF-SV-004；侧栏被改→005；expect 不符→NF-SV-003 零写 → nf-view-pin-result/1", saved_view_cmd.cmd_unpin)
+    p.add_argument("target", metavar="VIEW", help="视图 id 或名称")
+    p.add_argument("--confirm", action="store_true", help="显式确认修改侧栏（缺→NF-SV-004 零写）")
+    p.add_argument("--expect-sidebar-digest", dest="expect_sidebar_digest", default=None, metavar="HEX", help="期望当前 sidebar_digest（不符→NF-SV-003 stale 零写）")
+
+    p = _sv_leaf("sidebar", "只读零写：sidebar 读取 view-sidebar.json（缺省为空 pinned=[]）并逐条解析固定视图的 name/view_digest，顺序即 pinned 顺序；侧栏/被固定的视图被改或缺失→NF-SV-005；→ nf-view-sidebar-show/1 {pinned,count,entries[{index,id,name,description?,view_digest}],sidebar_digest,show_digest}", saved_view_cmd.cmd_sidebar)
+
+    p = _sv_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--result <JSON|FILE|->]；无 --result：全量校验全部 saved-views（closed/canonical/view_digest/id 派生/文件名）、view-sidebar.json（digest/canonical/pinned 都指向存在视图）、view-items 数据集（closed/canonical/类型/唯一）并对每个视图重算 run（runs 给 result_digest）；给 TARGET 则额外解析该视图命中项 refs_resolved；给 --result（之前 run 的输出）先校验其 closed/result_digest/每项 object_ref/path/pointer/digest 自洽（不符→005），再对当前视图与数据集：视图/数据集/条目摘要不符或重算 result_digest 不符→NF-SV-003 stale；--result 与 TARGET 不属于同一视图→NF-SV-004；未知视图→002；通过→nf-saved-view-verify/1 {verified,scope,counts,checks,dataset_digest,runs,resolved,result,verify_digest}；不自动修复", saved_view_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或视图 id/名称")
+    p.add_argument("--result", default=None, metavar="JSON|FILE", help="要核验的 nf-view-result/1（内联 JSON / 文件 / - 读 stdin）")
+
+    p = _sv_leaf("resolve", "只读零写：resolve <nf://view-item/<id>|view-items/<id>.json|id> [--pointer $]；按结果里的 object_ref/path 解析当前真实 item，校验 item closed/canonical 并返回实际 item 内容、path、pointer($)、digest(sha256 文件字节)、dataset_digest → nf-view-resolve/1；未知 item→NF-SV-002；非法 ref/pointer→NF-SV-001；坏 dataset→005", saved_view_cmd.cmd_resolve)
+    p.add_argument("target", metavar="OBJECT_REF", help="nf://view-item/<id>、view-items/<id>.json 或 <id>")
+    p.add_argument("--pointer", default="$", metavar="PTR", help="结果 pointer（只支持 $：整个 item 文档根）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

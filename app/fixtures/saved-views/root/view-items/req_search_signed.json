@@ -1,0 +1,1 @@
+{"id":"req_search_signed","kind":"requirement","owner":"carol","priority":3,"schema":"nf-view-item/1","signed":true,"tags":["search","orders"],"text":"订单搜索增加客户维度筛选。","title":"订单搜索支持按客户筛选"}

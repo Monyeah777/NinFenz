@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-view-pin-result/1 pin/unpin 结果（侧栏 pinned 顺序）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "view_id",
+    "view_name",
+    "already",
+    "changed",
+    "pinned",
+    "sidebar_digest",
+    "sidebar_path"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-view-pin-result/1"
+    },
+    "action": {
+      "enum": [
+        "pin",
+        "unpin"
+      ]
+    },
+    "view_id": {
+      "type": "string",
+      "pattern": "^vw_[0-9a-f]{16}$"
+    },
+    "view_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "pinned": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^vw_[0-9a-f]{16}$"
+      }
+    },
+    "sidebar_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sidebar_path": {
+      "const": "view-sidebar.json"
+    }
+  }
+}

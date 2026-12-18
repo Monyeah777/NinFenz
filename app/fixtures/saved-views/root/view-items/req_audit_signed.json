@@ -1,0 +1,1 @@
+{"id":"req_audit_signed","kind":"requirement","owner":"alice","priority":2,"schema":"nf-view-item/1","signed":true,"tags":["audit","compliance"],"text":"审计日志至少保留 180 天。","title":"审计日志保留 180 天"}

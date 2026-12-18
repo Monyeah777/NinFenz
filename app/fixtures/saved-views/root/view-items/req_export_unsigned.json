@@ -1,0 +1,1 @@
+{"id":"req_export_unsigned","kind":"requirement","owner":"bob","priority":2,"schema":"nf-view-item/1","signed":false,"tags":["export","orders"],"text":"运营可按筛选条件批量导出订单。","title":"批量导出订单为 CSV"}

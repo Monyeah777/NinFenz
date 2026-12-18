@@ -1,0 +1,1 @@
+{"by":"author","created":"2026-12-15T09:00:00Z","description":"状态为 expired 的术语","id":"vw_f8f710cfc5f65eec","name":"过期术语","query":{"all":[{"field":"kind","op":"eq","value":"term"},{"field":"status","op":"eq","value":"expired"}]},"schema":"nf-saved-view/1","updated":"2026-12-15T09:00:00Z","view_digest":"380cd9a4fb0625511550d22ddb39cb271dee7b017d55540709c3a47cf0ccbaa0"}

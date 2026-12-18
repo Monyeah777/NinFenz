@@ -1,0 +1,1 @@
+{"aliases":["v1-order-api"],"expires_at":"2025-12-31","id":"term_old_api","kind":"term","schema":"nf-view-item/1","status":"expired","tags":["api","deprecated"],"text":"已过期术语，新接口请用 orders-v2。","title":"旧版订单 API"}
