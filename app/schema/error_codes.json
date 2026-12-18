@@ -9066,6 +9066,111 @@
       "exit": 1,
       "message": "已保存的测试报告校验失败：schema 不符、report_digest 被改、summary/ok 与 checks 不一致或失败缺 fix",
       "fix": "用 nf pack test 重新生成报告；不要手改 report_digest/summary/checks；按 issues[].path/fix 修正"
+    },
+    {
+      "code": "NF-PTM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产模板结构/语义不合法（schema 闭合、字段类型、digest 复算等）",
+      "fix": "按 issues[].path/fix 修复模板字段；不要手改 template_digest"
+    },
+    {
+      "code": "NF-PTM-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "源生产单不满足另存条件：仅 released/closed 且最新已记录 run 为 completed（且 run.order_ref 对齐当前 revision）可捕获",
+      "fix": "先用 nf order release 并在完成后 record_run（或 close 已交付单），再 save；草稿/失败/未跑通单不生成模板"
+    },
+    {
+      "code": "NF-PTM-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "源生产单不存在、不是合法 JSON、不符合 nf-production-order/1 或不变量失败",
+      "fix": "用 nf order list/show 找到合法源单；坏文件不要改名冒充好文件"
+    },
+    {
+      "code": "NF-PTM-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产模板或指定版本不存在",
+      "fix": "用 nf production-template list/show 查看已有 id 与 version"
+    },
+    {
+      "code": "NF-PTM-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "捕获内容超过固定/目标/参数边界或疑似大文本/敏感原文，拒绝入模板",
+      "fix": "把变化内容声明为槽位；固定参数/goal 只保留短小可复用文本"
+    },
+    {
+      "code": "NF-PTM-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作缺少明确确认（--confirm），或 lock/unlock 缺少具名 --by / 非空 --reason",
+      "fix": "补 --confirm；lock/unlock 补 --by <who>，unlock 补 --reason <why>；失败零写"
+    },
+    {
+      "code": "NF-PTM-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "该版本已锁定，不能静默修改",
+      "fix": "用 update --new-version 生成新草稿版本（保留旧锁版），或显式 unlock --by --reason --confirm 留痕后更新"
+    },
+    {
+      "code": "NF-PTM-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "生产模板内容、锁记录或解锁记录与摘要不符（被篡改/损坏）",
+      "fix": "从可信备份恢复；不要手改模板/锁文件；摘要不符的版本不得实例化或更新"
+    },
+    {
+      "code": "NF-PTM-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板版本冲突：id 已存在、--if-match-version 不符或并发写入已占用该版本",
+      "fix": "用 show/list 读取当前版本；update 带 --if-match-version 重试；不要覆盖旧版本文件"
+    },
+    {
+      "code": "NF-PTM-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例化缺少必填输入槽位（列出每个缺失 slot/path/fix）",
+      "fix": "按 issues[] 在 --inputs 中为每个必填 slot 提供非空字符串值；失败不生成 order 文件"
+    },
+    {
+      "code": "NF-PTM-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例化提供了模板未声明的未知/多余输入槽位",
+      "fix": "只传模板 slots[].name 声明的槽位；删掉 issues[] 指出的多余 key"
+    },
+    {
+      "code": "NF-PTM-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例化输入值类型不符（槽位要求非空字符串/对应 kind）",
+      "fix": "按 issues[].slot/type 传入非空字符串；文件/URL 只传引用字符串"
+    },
+    {
+      "code": "NF-PTM-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例化 --params 试图覆盖固定参数或参数不是合法 JSON 对象",
+      "fix": "固定参数由模板锁定不可覆盖；只在 --params 里给新的补充参数（对象）"
+    },
+    {
+      "code": "NF-PTM-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "模板锁状态/版本转换不允许（非最新版锁定、未锁解锁、已解锁再锁、或版本文件缺失）",
+      "fix": "按 show 的 lock 状态操作：只锁最新草稿版；unlock 仅对已锁版；解锁后更新产生新版本"
+    },
+    {
+      "code": "NF-PTM-015",
+      "severity": "error",
+      "exit": 1,
+      "message": "实例化生成的生产单未通过原有 nf-production-order/1 校验，拒绝落盘",
+      "fix": "检查模板 recipe/targets/gates/fixed_params 与 schema；修复模板后重试"
     }
   ]
 }

@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-12-18T19:30:00+08:00",
+  "created_by": "human:alice",
+  "fixed_params": {
+    "audience": "kids",
+    "tone": "warm"
+  },
+  "gates": [
+    {
+      "id": "preflight",
+      "mode": "block"
+    }
+  ],
+  "goal": "给孩子的温暖故事",
+  "history": [
+    {
+      "action": "captured",
+      "at": "2026-12-18T19:30:00+08:00",
+      "by": "human:alice",
+      "detail": "from po_src-0001 r1 state=released",
+      "version": 1
+    }
+  ],
+  "id": "pt_demo-0000000000000001",
+  "locked_at": null,
+  "locked_by": null,
+  "name": "儿童故事长文模板",
+  "previous_version": null,
+  "recipe": {
+    "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "id": "rcp_story",
+    "version": "1.2.0"
+  },
+  "schema": "nf-production-template/1",
+  "slots": [
+    {
+      "name": "brief",
+      "required": true,
+      "source_field": "inputs.brief",
+      "type": "file"
+    },
+    {
+      "default": "无额外备注",
+      "name": "notes",
+      "required": false,
+      "source_field": "inputs.notes",
+      "type": "text"
+    }
+  ],
+  "source": {
+    "order_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "order_id": "po_src-0001",
+    "state_at_capture": "released"
+  },
+  "status": "published",
+  "targets": [
+    {
+      "form": "longform",
+      "format": "docx",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "template_digest": "f6602e18a2c4348507585a91eb44c78b59a5f618cf525c0a03a07ad5e820ae05",
+  "updated_at": "2026-12-18T19:30:00+08:00",
+  "updated_by": "human:alice",
+  "version": 1
+}
