@@ -1,0 +1,757 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/slot-candidates/nf-slot-candidate-show.schema.json",
+  "title": "NF 槽位多候选只读展示（nf-slot-candidate-show/1）",
+  "description": "只读 show：完整候选集合 set + 同一维度并排比较 comparison；show_digest 确定；不写文件。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set_id",
+    "set_digest",
+    "set",
+    "comparison",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-candidate-show/1"
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^scs_[0-9a-f]{16}$"
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "set": {
+      "$ref": "#/$defs/set"
+    },
+    "comparison": {
+      "$ref": "#/$defs/comparison"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "object_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "object_ref": {
+          "$ref": "#/$defs/object_ref"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "task_id"
+          ]
+        },
+        {
+          "required": [
+            "slot_id"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "object_ref"
+          ]
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "passed"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "asset",
+            "input",
+            "ai_task",
+            "manual"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "asset",
+                  "input",
+                  "ai_task"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "digest"
+            ]
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "source",
+        "value",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "value": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 128,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 200000
+            }
+          },
+          "additionalProperties": true
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "checks": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "candidate_digest",
+        "by",
+        "at",
+        "reason",
+        "previous",
+        "selection_digest"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "source_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "resolved",
+        "declared_digest",
+        "resolved_digest",
+        "matches",
+        "note"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "mismatch",
+            "declared",
+            "unverified",
+            "missing_ref"
+          ]
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "declared_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "resolved_digest": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "matches": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "checks_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "passed",
+        "failed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "selected",
+        "candidate_digest",
+        "value_digest",
+        "source",
+        "source_check",
+        "summary",
+        "text",
+        "length",
+        "word_count",
+        "value",
+        "notes",
+        "checks",
+        "checks_summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "selected": {
+          "type": "boolean"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "source_check": {
+          "$ref": "#/$defs/source_check"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "length": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "word_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "value": {
+          "type": "object"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
+        "checks_summary": {
+          "$ref": "#/$defs/checks_summary"
+        }
+      }
+    },
+    "diff_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "old": {},
+        "new": {}
+      }
+    },
+    "text_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "old_lines",
+        "new_lines"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "equal",
+            "replace",
+            "delete",
+            "insert"
+          ]
+        },
+        "old_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "new_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "pairwise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right",
+        "field_count",
+        "fields",
+        "text_diff"
+      ],
+      "properties": {
+        "left": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "right": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "field_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diff_field"
+          }
+        },
+        "text_diff": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text_diff"
+          }
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "set_id",
+        "set_digest",
+        "slot",
+        "candidate_count",
+        "selection_status",
+        "state",
+        "selected_candidate_id",
+        "no_scores",
+        "auto_select",
+        "dimensions",
+        "columns",
+        "differences",
+        "agreement_fields",
+        "comparison_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-slot-candidate-comparison/1"
+        },
+        "set_id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "set_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "candidate_count": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "selection_status": {
+          "enum": [
+            "unselected",
+            "selected"
+          ]
+        },
+        "state": {
+          "enum": [
+            "tie",
+            "selected"
+          ]
+        },
+        "selected_candidate_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "no_scores": {
+          "const": true
+        },
+        "auto_select": {
+          "const": false
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pairwise"
+          }
+        },
+        "agreement_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "comparison_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "set": {
+      "title": "NF 槽位多候选集合（nf-slot-candidate-set/1）",
+      "description": "V7-17：一个槽位绑定（真实 slot task / slot_id / path / object_ref）下并列多个候选（asset/input/ai_task/manual 来源，source 必填可追，非 manual 必带 digest）；每个候选带 value/summary/notes/checks；current_selection/history 为显式人工选择账本（未选前 current_selection=null, history=[], selection_status=unselected）；set_digest=sha256(canonical(set 去掉 set_digest))；id=scs_<digest({slot,candidates,created,by})[:16]>；不评分、不自动选最高分、不删其他候选。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "slot",
+        "candidates",
+        "current_selection",
+        "history",
+        "selection_status",
+        "created",
+        "by",
+        "set_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-slot-candidate-set/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        },
+        "current_selection": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/selection"
+            }
+          ]
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/selection"
+          }
+        },
+        "selection_status": {
+          "enum": [
+            "unselected",
+            "selected"
+          ]
+        },
+        "created": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "set_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

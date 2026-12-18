@@ -1,0 +1,53 @@
+[
+  {
+    "id": "sc_manual_a",
+    "label": "人工稿 D",
+    "source": {
+      "kind": "manual",
+      "ref": "human:editor:manual-draft-1",
+      "digest": "88f7949494bf14ec0d1a4904f9a3a36bc76141717e36f1f8c7090b43e45a9401"
+    },
+    "value": {
+      "text": "人工定稿：周三前确认直营渠道清单；预算按季度复核，口径以财务为准。"
+    },
+    "summary": "具名人工提交的定稿建议：明确财务口径。",
+    "notes": [
+      "manual 来源：human:editor 的人工草稿"
+    ],
+    "checks": [
+      {
+        "rule": "length_max_120",
+        "passed": true,
+        "detail": "长度在 120 字内"
+      },
+      {
+        "rule": "require_terms_财务",
+        "passed": true,
+        "detail": "含“财务”"
+      }
+    ]
+  },
+  {
+    "id": "sc_asset_b",
+    "label": "资产稿 E",
+    "source": {
+      "kind": "asset",
+      "ref": "assets/brief-b.md",
+      "digest": "83574eea6ff768673fe831f48159c04581f9a57c853718ad3e9bd9f29882ea43"
+    },
+    "value": {
+      "text": "备选资产稿：渠道清单以直营为主，预算按季度复核，周三前确认。\n"
+    },
+    "summary": "第二份资产稿：更短的直营口径备选。",
+    "notes": [
+      "直接引用 assets/brief-b.md"
+    ],
+    "checks": [
+      {
+        "rule": "length_max_120",
+        "passed": true,
+        "detail": "长度在 120 字内"
+      }
+    ]
+  }
+]

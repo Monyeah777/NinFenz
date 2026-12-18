@@ -64,6 +64,7 @@ from .commands import (
     debug_session_cmd,
     repair_cmd,
     recipe_change_impact_cmd,
+    slot_candidates_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4346,6 +4347,61 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("target", nargs="?", metavar="rci_...|preview.json|record.json|-", help="已落改记录 id、预览/记录 JSON 文件路径，或 -（stdin）")
     p.add_argument("--file", "--preview", dest="file", default=None, metavar="JSON", help="预览/记录 JSON 文件路径（与位置参数二选一）")
+
+    # ---------------------------------------------------------------- slot-candidates (V7-17)
+    scp = sub.add_parser("slot-candidates", help="V7-17 槽位多候选比较（nf-slot-candidate-set/1 + selection ledger）：一个槽位并列多来源候选（asset/input/ai_task/manual，source 必填可追）→ show/compare 同维度并排视图 + 逐对 old/new 差异 + 文本行 diff（不评分、不自动选最高；未选 state=tie）→ candidate-select 显式 confirm+human by+reason 只选一个并追加 selection（previous=旧 selection_digest，改选保留 history 旧选，其他候选不删）→ verify/history/list 只读；tamper→NF-SCS-003 exit 3；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-17 槽位多候选比较 nf-slot-candidate-set/1：create|add-candidates|compare|show|verify|history|list|candidate-select")
+    _add_json_flag(scp)
+    scp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（slot-candidate-sets/ slot-tasks/ assets/ inputs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    scsub = scp.add_subparsers(dest="slot_candidates_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(scsub, "create", "写 op：从草稿 {slot,candidates}（--file/位置参数草稿 JSON，或 --slot + --candidates）创建 nf-slot-candidate-set/1 到 <root>/slot-candidate-sets/<scs_id>.json；至少 2 个候选且至少 2 种来源 kind（asset/input/ai_task/manual）；source 必填 ref+digest（asset/input 的 ref 为 root 内真实文件且 digest=文件 bytes sha256；ai_task 必带 digest；manual digest 可选）；slot.task_id 若给必须绑定真实 <root>/slot-tasks/<st_id>.json；--by 必须具名人类；id=scs_<digest(seed)[:16]> 确定；同内容重复 create 幂等 already=true；非法输入零写", slot_candidates_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("draft_file", nargs="?", metavar="draft.json", help="草稿文件路径 {slot,candidates}（等同 --file；也可 - 读 stdin）")
+    p.add_argument("--file", "--draft", dest="file", default=None, metavar="FILE", help="草稿 JSON 文件路径（与位置参数二选一；- 为 stdin）")
+    p.add_argument("--slot", default=None, metavar="FILE|JSON", help="slot 对象（文件路径 / @file / 内联 JSON）；与 --candidates 同时给（替代草稿文件）")
+    p.add_argument("--candidates", default=None, metavar="FILE|JSON", help="候选数组（文件路径 / @file / 内联 JSON）；与 --slot 同时给")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="创建者具名人类（必填；机器/模型/自动身份拒绝 NF-SCS-006）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="创建者 human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--at", default=None, help="创建时间戳（缺省 UTC now；确定性测试可给固定值）")
+
+    p = leaf(scsub, "add-candidates", "写 op：向已有 set（scs_<16hex>）只追加候选（--candidates 单个对象/数组，文件/@file/内联 JSON）；不删旧候选、不改 current_selection/history、不改原来源；重复 candidate id 拒 NF-SCS-004 exit 3 零写；追加前先复算 set 完整性（tamper→NF-SCS-003 零写）；追加后重算 set_digest 并只重写该 set 文件", slot_candidates_cmd.cmd_add)
+    p.set_defaults(set=None)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("set", nargs="?", metavar="scs_...", help="候选集合 id（写操作只接受 set id，不接受外部文件）")
+    p.add_argument("--set", dest="set_opt", default=None, metavar="scs_...", help="候选集合 id（等同位置参数；二者给其一）")
+    p.add_argument("--candidates", required=True, metavar="FILE|JSON", help="要追加的候选对象或数组（文件路径 / @file / 内联 JSON）")
+
+    def _sc_read_args(pp):
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        pp.add_argument("target", nargs="?", metavar="scs_...|set.json|-", help="set id、set JSON 文件路径，或 -（stdin）")
+        pp.add_argument("--file", dest="file", default=None, metavar="JSON", help="set JSON 文件路径（与位置参数二选一；- 为 stdin）")
+        return pp
+
+    p = leaf(scsub, "compare", "只读零写：复算 set 完整性（tamper→NF-SCS-003 exit 3）→ nf-slot-candidate-comparison/1：同一维度 columns（label/source/source_check/summary/text/length/word_count/value/notes/checks/checks_summary/selected）；differences 逐对 old/new 字段差异 + text_diff 行级 diff；agreement_fields；no_scores=true/auto_select=false（不排名不评分）；未选 state=tie（并列未选），选中后 state=selected/selected_candidate_id；comparison_digest 确定；不写文件", slot_candidates_cmd.cmd_compare)
+    _sc_read_args(p)
+
+    p = leaf(scsub, "show", "只读零写：显示完整候选集合 + 同一维度并排比较视图（set 原样 + comparison）→ nf-slot-candidate-show/1；复算 set 完整性/tamper→NF-SCS-003；候选 value/source/notes/checks 可读，原来源文件只读校验；不评分不自动选最高", slot_candidates_cmd.cmd_show)
+    _sc_read_args(p)
+
+    p = leaf(scsub, "verify", "只读零写：复算 closed schema/set_digest/候选 id 唯一/selection_digest 与 previous 链/current=history 末条且 candidate_digest 匹配（tamper→NF-SCS-003 exit 3）→ nf-slot-candidate-verify/1；source_checks 如实列出（asset/input 对照真实文件 bytes sha256；ai_task/manual 仅声明）；source_mismatch_count 可见但不改候选", slot_candidates_cmd.cmd_verify)
+    _sc_read_args(p)
+
+    p = leaf(scsub, "history", "只读零写：选择历史（append-only）→ nf-slot-candidate-history/1：history 全部 selection 记录（旧选保留，previous 指向旧 selection_digest）+ entries（sequence/candidate_label/is_current/superseded_by）；未选时 history=[] 且明确 unselected/tie；history_digest 确定", slot_candidates_cmd.cmd_history)
+    _sc_read_args(p)
+
+    p = leaf(scsub, "list", "只读零写：扫 <root>/slot-candidate-sets/*.json → nf-slot-candidate-list/1 摘要（set_id/候选数/来源 kinds/selection_status/current/history_count/by/created/valid/invalid）；坏 JSON 或完整性失败列 invalid 带 code 不静默跳过；空 store 不建目录", slot_candidates_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(scsub, "candidate-select", "写 op：显式选定一个候选（别名 select）→ 必须 --confirm + 具名人类 --by/--by-json + 非空 --reason（缺→NF-SCS-006 exit 1 零写）+ candidate_id 必须存在于 set（不存在→NF-SCS-005 零写）；首次写 selection{candidate_id,candidate_digest,by human,at,reason,previous:null,selection_digest} 并置 current_selection/selection_status=selected；改选另一个追加新记录（previous=旧 selection_digest，history 保留旧选，current 更新，其他候选不删）；重选当前同一 id 幂等 already=true written=false changed=false；不自动选最高分", slot_candidates_cmd.cmd_select)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("set", nargs="?", metavar="scs_...", help="候选集合 id（写操作只接受 set id）")
+    p.add_argument("--set", dest="set_opt", default=None, metavar="scs_...", help="候选集合 id（等同位置参数）")
+    p.add_argument("--candidate", "--candidate-id", dest="candidate", required=True, metavar="sc_...", help="要选定的候选 id（必须存在于该 set）")
+    p.add_argument("--confirm", action="store_true", help="显式确认选择（缺→NF-SCS-006 exit 1 零写）")
+    p.add_argument("--reason", default=None, help="显式选择原因（非空；缺/空→NF-SCS-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类选择者（必填；机器/模型/自动身份拒绝 NF-SCS-006）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--at", default=None, help="选择时间戳（缺省 UTC now）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

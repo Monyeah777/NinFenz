@@ -1,0 +1,100 @@
+{
+  "slot": {
+    "task_id": "st_07f7576141ef3402",
+    "slot_id": "cards",
+    "path": "units.cards",
+    "object_ref": {
+      "kind": "card",
+      "id": "card_cover"
+    }
+  },
+  "candidates": [
+    {
+      "id": "sc_asset_a",
+      "label": "资产稿 A",
+      "source": {
+        "kind": "asset",
+        "ref": "assets/brief-a.md",
+        "digest": "36d9fb00ba29fdc19f5f056b8d164a17ef00aeb417812d6de268d443a977c559"
+      },
+      "value": {
+        "text": "# 槽位多候选比较 · 资产稿 A\n\n资产原文：周三发布前确认渠道清单与预算口径，保留资产出处。\n"
+      },
+      "summary": "来自资产原文：保留出处、语气正式，含完整预算口径。",
+      "notes": [
+        "直接引用 assets/brief-a.md，未改写来源文件",
+        "适合需要可追溯原文的版本"
+      ],
+      "checks": [
+        {
+          "rule": "length_max_120",
+          "passed": true,
+          "detail": "长度在 120 字内"
+        },
+        {
+          "rule": "has_source_ref",
+          "passed": true,
+          "detail": "source.ref 指向真实资产文件"
+        }
+      ]
+    },
+    {
+      "id": "sc_input_a",
+      "label": "输入稿 B",
+      "source": {
+        "kind": "input",
+        "ref": "inputs/source-notes.json",
+        "digest": "68e09d537f2222e19e462537fc50b3851cad5ffe4cf81b7141033907478de683"
+      },
+      "value": {
+        "text": "输入稿：周三前确认渠道清单；预算口径按季度复核，保留会议笔记来源。"
+      },
+      "summary": "来自输入笔记：会议记录改写为一句发布口径。",
+      "notes": [
+        "由 inputs/source-notes.json 两条笔记归纳",
+        "不含人工定稿的财务口径"
+      ],
+      "checks": [
+        {
+          "rule": "length_max_120",
+          "passed": true,
+          "detail": "长度在 120 字内"
+        },
+        {
+          "rule": "require_terms_预算口径",
+          "passed": false,
+          "detail": "候选文本中未出现连续词“预算口径”，需人工判断"
+        }
+      ]
+    },
+    {
+      "id": "sc_ai_a",
+      "label": "AI 任务稿 C",
+      "source": {
+        "kind": "ai_task",
+        "ref": "st_07f7576141ef3402",
+        "digest": "3eeab8444e2e0c3c499853e035813f5ded840263fbff0f4c414534054a318155"
+      },
+      "value": {
+        "text": "基于槽位任务生成的卡片稿：周三前确认直营渠道清单，并按季度复核预算口径。"
+      },
+      "summary": "来自槽位任务 st_07f7… 的输出：直营渠道清单 + 季度复核。",
+      "notes": [
+        "本轮不调用 AI；digest 为提交时声明的输出摘要",
+        "未被自动选中，仅供并排比较"
+      ],
+      "checks": [
+        {
+          "rule": "length_max_120",
+          "passed": true,
+          "detail": "长度在 120 字内"
+        },
+        {
+          "rule": "cites_known_refs",
+          "passed": true,
+          "detail": "引用槽位任务已知引用"
+        }
+      ]
+    }
+  ]
+}

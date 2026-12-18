@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/slot-candidates/nf-slot-candidate-list.schema.json",
+  "title": "NF 槽位多候选集合列表（nf-slot-candidate-list/1）",
+  "description": "只读 list：扫 <root>/slot-candidate-sets/*.json；坏文件/校验失败进 invalid 不静默跳过；空 store 不建目录；list_digest 确定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "invalid_count",
+    "records",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-candidate-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "set_id",
+          "path",
+          "set_digest",
+          "candidate_count",
+          "source_kinds",
+          "selection_status",
+          "current_candidate_id",
+          "history_count",
+          "created",
+          "by",
+          "valid"
+        ],
+        "properties": {
+          "set_id": {
+            "type": "string",
+            "pattern": "^scs_[0-9a-f]{16}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "set_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "source_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "selection_status": {
+            "enum": [
+              "unselected",
+              "selected"
+            ]
+          },
+          "current_candidate_id": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "history_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "by": {
+            "$ref": "#/$defs/human"
+          },
+          "valid": {
+            "const": true
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

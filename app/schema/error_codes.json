@@ -10300,6 +10300,48 @@
       "exit": 3,
       "message": "落改后自检/状态冲突：写入的新 recipe 字节或 digest 不符、旧 recipe 字节被改、记录写入后 receipt_digest 不符、或同 impact id 已存在不同内容记录",
       "fix": "fail-closed 报 issues；检查 <root>/recipes 与 <root>/recipe-change-impacts 的完整性并从可信备份恢复"
+    },
+    {
+      "code": "NF-SCS-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位多候选结构/closed schema 非法：缺必填字段、未知字段、坏 id/正则/类型或 engine 自检不符",
+      "fix": "按 app/schema/slot-candidates/*.schema.json 修复文档；不要手改 slot-candidate-sets/ 记录"
+    },
+    {
+      "code": "NF-SCS-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位多候选输入非法：slot 无绑定、候选少于 2 个、来源 kind 少于 2 种、source 缺 ref/digest、asset/input 来源不是 root 内真实文件或 digest 与文件 bytes sha256 不符、ai_task 缺 digest、candidate 值不可 canonical，或写操作参数非法（未写任何文件）",
+      "fix": "至少 2 个候选来自至少 2 种不同来源 kind（asset/input/ai_task/manual）；source.ref+digest 必填可追（asset/input 为 root 内真实文件字节 sha256）；值只用 canonical JSON（禁浮点）；未写任何文件"
+    },
+    {
+      "code": "NF-SCS-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "槽位多候选 tamper/摘要不自洽：候选/来源/selection/history/current/set_digest 任一被改，set_digest 或 selection_digest 复算不符，previous 链断，坏 JSON 或写入后自检不符（零写）",
+      "fix": "不要手改 slot-candidate-sets/；从可信备份恢复，或重新 create 新的候选集合；tamper 拒绝且不自动修复"
+    },
+    {
+      "code": "NF-SCS-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "槽位多候选 id 冲突：create 目标 set 路径已存在不同内容，或 add-candidates 的 candidate id 与已有候选/同批重复（拒绝覆盖、零写）",
+      "fix": "候选 id 必须唯一（同集合/同批）；不要复用已有 id；不自动覆盖或删除旧候选"
+    },
+    {
+      "code": "NF-SCS-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "槽位多候选目标不存在：set id 不在 <root>/slot-candidate-sets/、set/草稿/来源文件路径不存在、candidate_id 不在候选集合、或 slot.task_id 绑定的真实 slot task 不存在",
+      "fix": "检查 --root、set id/文件路径、--candidate、slot.task_id 以及 root 内来源文件；nf slot-candidates list 查看已有 set id"
+    },
+    {
+      "code": "NF-SCS-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "槽位多候选人工选择/创建门禁缺失：candidate-select 缺 --confirm，或 --by/--by-json 缺失/空/非具名人类（机器/模型/自动身份拒绝），或 --reason 为空/过长；create 缺 --by/--by-json；零写",
+      "fix": "candidate-select 必须 --confirm + 具名人类 --by <人>（或 --by-json {id,kind:'human',name}）+ 非空 --reason；create 必须 --by；未写任何文件"
     }
   ]
 }

@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/slot-candidates/nf-slot-candidate-history.schema.json",
+  "title": "NF 槽位多候选选择历史（nf-slot-candidate-history/1）",
+  "description": "只读 history：append-only 选择记录（旧选仍在 history，previous 指向旧 selection_digest）；entries 给出 sequence/candidate_label/is_current/superseded_by；history_digest 确定。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set_id",
+    "set_digest",
+    "selection_status",
+    "candidate_count",
+    "current_selection_id",
+    "current_selection",
+    "history",
+    "entries",
+    "history_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-candidate-history/1"
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^scs_[0-9a-f]{16}$"
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "selection_status": {
+      "enum": [
+        "unselected",
+        "selected"
+      ]
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "current_selection_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "current_selection": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/selection"
+        }
+      ]
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selection"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "selection_digest",
+          "candidate_id",
+          "candidate_label",
+          "candidate_present",
+          "is_current",
+          "superseded_by"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "selection_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "candidate_label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "candidate_present": {
+            "type": "boolean"
+          },
+          "is_current": {
+            "type": "boolean"
+          },
+          "superseded_by": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "history_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "candidate_digest",
+        "by",
+        "at",
+        "reason",
+        "previous",
+        "selection_digest"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

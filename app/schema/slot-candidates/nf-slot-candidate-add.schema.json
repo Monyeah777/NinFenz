@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/slot-candidates/nf-slot-candidate-add.schema.json",
+  "title": "NF 槽位多候选追加结果（nf-slot-candidate-add/1）",
+  "description": "add-candidates 结果：追加新候选（不删旧候选、不改 current_selection/history、不改原来源）；重复 candidate id 拒 NF-SCS-004 零写；set_digest 重算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "written",
+    "added_count",
+    "added_ids",
+    "set_id",
+    "old_set_digest",
+    "set_digest",
+    "selection_status",
+    "path",
+    "set"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-candidate-add/1"
+    },
+    "written": {
+      "const": true
+    },
+    "added_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "added_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^scs_[0-9a-f]{16}$"
+    },
+    "old_set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "selection_status": {
+      "enum": [
+        "unselected",
+        "selected"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "set": {
+      "$ref": "#/$defs/set"
+    }
+  },
+  "$defs": {
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "object_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^st_[0-9a-f]{16}$"
+        },
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "object_ref": {
+          "$ref": "#/$defs/object_ref"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "task_id"
+          ]
+        },
+        {
+          "required": [
+            "slot_id"
+          ]
+        },
+        {
+          "required": [
+            "path"
+          ]
+        },
+        {
+          "required": [
+            "object_ref"
+          ]
+        }
+      ]
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "passed"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "asset",
+            "input",
+            "ai_task",
+            "manual"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "asset",
+                  "input",
+                  "ai_task"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "digest"
+            ]
+          }
+        }
+      ]
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "source",
+        "value",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "value": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 128,
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 200000
+            }
+          },
+          "additionalProperties": true
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "checks": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "candidate_digest",
+        "by",
+        "at",
+        "reason",
+        "previous",
+        "selection_digest"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "set": {
+      "title": "NF 槽位多候选集合（nf-slot-candidate-set/1）",
+      "description": "V7-17：一个槽位绑定（真实 slot task / slot_id / path / object_ref）下并列多个候选（asset/input/ai_task/manual 来源，source 必填可追，非 manual 必带 digest）；每个候选带 value/summary/notes/checks；current_selection/history 为显式人工选择账本（未选前 current_selection=null, history=[], selection_status=unselected）；set_digest=sha256(canonical(set 去掉 set_digest))；id=scs_<digest({slot,candidates,created,by})[:16]>；不评分、不自动选最高分、不删其他候选。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "slot",
+        "candidates",
+        "current_selection",
+        "history",
+        "selection_status",
+        "created",
+        "by",
+        "set_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-slot-candidate-set/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/candidate"
+          }
+        },
+        "current_selection": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/selection"
+            }
+          ]
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/selection"
+          }
+        },
+        "selection_status": {
+          "enum": [
+            "unselected",
+            "selected"
+          ]
+        },
+        "created": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "set_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

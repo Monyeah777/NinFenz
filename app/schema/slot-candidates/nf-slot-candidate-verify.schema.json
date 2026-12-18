@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/slot-candidates/nf-slot-candidate-verify.schema.json",
+  "title": "NF 槽位多候选完整性验证（nf-slot-candidate-verify/1）",
+  "description": "只读 verify：closed schema、set_digest、候选 id 唯一、selection_digest/previous 链、current=history 末条且 candidate_digest 匹配；来源检查状态如实列出（asset/input 对照真实文件 bytes sha256）；完整性失败抛 NF-SCS-003 exit 3。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set_id",
+    "verified",
+    "issues",
+    "checks",
+    "candidate_count",
+    "selection_history_count",
+    "current_candidate_id",
+    "selection_status",
+    "source_checks",
+    "source_mismatch_count",
+    "set_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-candidate-verify/1"
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^scs_[0-9a-f]{16}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0,
+      "items": {
+        "type": "object"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_valid",
+        "set_digest",
+        "candidate_ids_unique",
+        "selection_digest_chain",
+        "current_matches_history",
+        "selections_point_to_candidates",
+        "history_order"
+      ],
+      "properties": {
+        "schema_valid": {
+          "type": "boolean"
+        },
+        "set_digest": {
+          "type": "boolean"
+        },
+        "candidate_ids_unique": {
+          "type": "boolean"
+        },
+        "selection_digest_chain": {
+          "type": "boolean"
+        },
+        "current_matches_history": {
+          "type": "boolean"
+        },
+        "selections_point_to_candidates": {
+          "type": "boolean"
+        },
+        "history_order": {
+          "type": "boolean"
+        }
+      }
+    },
+    "candidate_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "selection_history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_candidate_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "selection_status": {
+      "enum": [
+        "unselected",
+        "selected"
+      ]
+    },
+    "source_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "status",
+          "declared_digest",
+          "resolved_digest",
+          "matches"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "mismatch",
+              "declared",
+              "unverified",
+              "missing_ref"
+            ]
+          },
+          "declared_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "resolved_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "matches": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "source_mismatch_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
