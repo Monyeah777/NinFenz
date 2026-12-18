@@ -1,0 +1,44 @@
+{
+  "schema": "nf-constraint-report/1",
+  "passed": false,
+  "target": {
+    "kind": "output",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "violations": [
+    {
+      "code": "required_fields",
+      "rule_id": "image-alt",
+      "rule_kind": "required_fields",
+      "path": "report",
+      "message": "missing alt on blk-hero",
+      "details": {
+        "repair": {
+          "issue_id": "cr-alt",
+          "kind": "add_alt",
+          "pointer": "/blocks/0/alt",
+          "hint": {
+            "alt": "Report-mapped alt"
+          }
+        }
+      }
+    },
+    {
+      "code": "length",
+      "rule_id": "quote-limit",
+      "rule_kind": "length",
+      "path": "report",
+      "message": "too long",
+      "details": {
+        "repair": {
+          "issue_id": "cr-len",
+          "kind": "adjust_length",
+          "path": "$.blocks[4].text",
+          "hint": {
+            "max_length": 20
+          }
+        }
+      }
+    }
+  ]
+}

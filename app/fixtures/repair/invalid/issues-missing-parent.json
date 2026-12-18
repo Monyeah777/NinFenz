@@ -1,0 +1,9 @@
+[
+  {
+    "id": "i1",
+    "kind": "add_alt",
+    "code": "x",
+    "path": "/blocks/99/alt",
+    "message": "parent missing"
+  }
+]

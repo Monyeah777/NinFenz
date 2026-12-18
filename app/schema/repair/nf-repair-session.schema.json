@@ -1,0 +1,620 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repair/nf-repair-session.schema.json",
+  "title": "NF 自动修复会话（nf-repair-session/1）",
+  "description": "V7-15：plan 生成的 closed 会话。target.path 为目标绝对路径，target.digest 为原始目标 canonical digest；snapshot 是原始目标对象快照，original_sha256 为快照原始字节 sha256（保存于 <root>/repair-sessions/snapshots/<id>.orig.json，供 undo）；current_digest 为当前目标 canonical digest；candidates 内嵌 nf-repair-candidate/1；issues 是归一化后的修复 issue（含可选 hint）；history 逐条 generated/accepted/rejected/applied/undone，含 at/by/reason/candidate/preview/receipt/target digests；revision = 1 + 非 generated 事件数；session_digest=sha256(canonical(去掉 session_digest))。closed schema。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "created_at",
+    "created_by",
+    "target",
+    "issues",
+    "snapshot",
+    "original_sha256",
+    "candidates",
+    "current_digest",
+    "history",
+    "session_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repair-session/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rps_[a-z0-9][a-z0-9_-]{3,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "snapshot": {
+      "type": "object"
+    },
+    "original_sha256": {
+      "$ref": "#/$defs/hex"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/candidate"
+      }
+    },
+    "current_digest": {
+      "$ref": "#/$defs/hex"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/history_entry"
+      }
+    },
+    "session_digest": {
+      "$ref": "#/$defs/hex"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "code",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "issue_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "set"
+          ]
+        },
+        "value": {}
+      }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "detail",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "explicit_hint",
+            "object_title",
+            "object_caption",
+            "filename",
+            "existing_id",
+            "object_max_length",
+            "issue_max_length",
+            "object_default",
+            "none"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "diff_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "replace",
+            "none"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/(?:[^~]|~[01])+(?:/(?:[^~]|~[01])+)*$"
+        },
+        "before": {},
+        "after": {}
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after",
+        "diff",
+        "diff_digest",
+        "before_digest",
+        "after_digest"
+      ],
+      "properties": {
+        "before": {},
+        "after": {},
+        "diff": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/diff_entry"
+          }
+        },
+        "diff_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "by",
+        "reason",
+        "target_before_digest",
+        "target_after_digest",
+        "value_digest",
+        "snapshot_path",
+        "snapshot_sha256",
+        "receipt_digest"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "target_after_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "value_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "snapshot_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_sha256": {
+          "$ref": "#/$defs/hex"
+        },
+        "receipt_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "session_id",
+        "issue_ref",
+        "kind",
+        "target_path",
+        "operation",
+        "why",
+        "basis",
+        "preview",
+        "state",
+        "receipt",
+        "rejection"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^rpc_[0-9a-f]{16}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^rps_[a-z0-9][a-z0-9_-]{3,63}$"
+        },
+        "issue_ref": {
+          "$ref": "#/$defs/issue_ref"
+        },
+        "kind": {
+          "enum": [
+            "add_alt",
+            "fix_link",
+            "adjust_length",
+            "fill_required"
+          ]
+        },
+        "target_path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "preview": {
+          "$ref": "#/$defs/preview"
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "rejected",
+            "applied",
+            "unapplicable"
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/receipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rejection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rejection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "applied"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "$ref": "#/$defs/receipt"
+              },
+              "rejection": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "receipt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "rejected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rejection": {
+                "$ref": "#/$defs/rejection"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "rejection": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "code",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+        },
+        "kind": {
+          "enum": [
+            "add_alt",
+            "fix_link",
+            "adjust_length",
+            "fill_required"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "hint": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "alt": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "target_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "max_length": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "value": {
+              "not": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "at",
+        "by",
+        "action",
+        "candidate_id",
+        "reason",
+        "target_digest_before",
+        "target_digest_after",
+        "candidate_digest",
+        "preview_digest",
+        "receipt_digest",
+        "note"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "enum": [
+            "generated",
+            "accepted",
+            "rejected",
+            "applied",
+            "undone"
+          ]
+        },
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_digest_before": {
+          "$ref": "#/$defs/hex"
+        },
+        "target_digest_after": {
+          "$ref": "#/$defs/hex"
+        },
+        "candidate_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "preview_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^/(?:[^~]|~[01])+(?:/(?:[^~]|~[01])+)*$"
+    }
+  }
+}

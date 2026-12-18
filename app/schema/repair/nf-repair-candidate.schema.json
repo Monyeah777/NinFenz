@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repair/nf-repair-candidate.schema.json",
+  "title": "NF 自动修复候选（nf-repair-candidate/1）",
+  "description": "V7-15：单个可解释修复候选。target_path 是 RFC6901 JSON Pointer（目标文档内唯一改动点）；operation.op=add 仅当目标字段缺失（fill_required/缺 alt），set 仅替换已存在值；why/basis 说明可解释来源；preview.before/after 是 target_path 处的值（缺失为 null），preview.diff 为该点的最小变更（unapplicable 时为空数组），before_digest/after_digest/diff_digest 均可复算；state applied 必有 receipt（target before/after digest+value_digest+快照），rejected 必有 rejection（at/by/reason）；unapplicable 不可接受。closed schema。",
+  "$ref": "#/$defs/candidate",
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issue_id",
+        "code",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "issue_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "value"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "set"
+          ]
+        },
+        "value": {}
+      }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "detail",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "explicit_hint",
+            "object_title",
+            "object_caption",
+            "filename",
+            "existing_id",
+            "object_max_length",
+            "issue_max_length",
+            "object_default",
+            "none"
+          ]
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "diff_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "replace",
+            "none"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/(?:[^~]|~[01])+(?:/(?:[^~]|~[01])+)*$"
+        },
+        "before": {},
+        "after": {}
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after",
+        "diff",
+        "diff_digest",
+        "before_digest",
+        "after_digest"
+      ],
+      "properties": {
+        "before": {},
+        "after": {},
+        "diff": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/diff_entry"
+          }
+        },
+        "diff_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "by",
+        "reason",
+        "target_before_digest",
+        "target_after_digest",
+        "value_digest",
+        "snapshot_path",
+        "snapshot_sha256",
+        "receipt_digest"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "target_after_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "value_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "snapshot_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_sha256": {
+          "$ref": "#/$defs/hex"
+        },
+        "receipt_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "session_id",
+        "issue_ref",
+        "kind",
+        "target_path",
+        "operation",
+        "why",
+        "basis",
+        "preview",
+        "state",
+        "receipt",
+        "rejection"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^rpc_[0-9a-f]{16}$"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^rps_[a-z0-9][a-z0-9_-]{3,63}$"
+        },
+        "issue_ref": {
+          "$ref": "#/$defs/issue_ref"
+        },
+        "kind": {
+          "enum": [
+            "add_alt",
+            "fix_link",
+            "adjust_length",
+            "fill_required"
+          ]
+        },
+        "target_path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "operation": {
+          "$ref": "#/$defs/operation"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "preview": {
+          "$ref": "#/$defs/preview"
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "accepted",
+            "rejected",
+            "applied",
+            "unapplicable"
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/receipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rejection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/rejection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "applied"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "$ref": "#/$defs/receipt"
+              },
+              "rejection": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "receipt": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "rejected"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rejection": {
+                "$ref": "#/$defs/rejection"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "rejection": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^/(?:[^~]|~[01])+(?:/(?:[^~]|~[01])+)*$"
+    }
+  }
+}

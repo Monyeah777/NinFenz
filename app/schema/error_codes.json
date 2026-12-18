@@ -10174,6 +10174,76 @@
       "exit": 3,
       "message": "调试会话终态或状态不允许该操作：completed 不能再 step/skip/abort（可 edit --at 重走，可 show/verify）；aborted 为终端不能 step/skip/edit/abort；非 active 不能 abort",
       "fix": "show 查看状态；要重走用 edit（仅 active/completed）；新调试用 start 开新会话"
+    },
+    {
+      "code": "NF-RPR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "修复会话/候选结构非法：违反 nf-repair-session/1 或 nf-repair-candidate/1 closed schema（缺必填/多余字段/坏 id/坏 pointer/坏 digest 格式）",
+      "fix": "用 nf repair show/verify 看 path；会话文件应只由 nf repair plan/accept/reject/undo 生成"
+    },
+    {
+      "code": "NF-RPR-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "修复输入或语义非法：坏 issue kind/path/hint、重复 issue id、目标不是 JSON 对象、无可修复目标字段、候选/预览与快照重算不一致、verify 语义检查失败",
+      "fix": "检查 issues 的 kind/path/hint 是否与目标文档匹配；verify 报告 issues[] 给出 path 与修复建议；不手工改会话"
+    },
+    {
+      "code": "NF-RPR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "修复会话/候选 tamper 或快照损坏：session_digest 不符、会话坏 JSON、原快照缺失/字节摘要不符、候选核心被改",
+      "fix": "不要手改 repair-sessions；从可信副本恢复，重新 nf repair plan 生成新会话"
+    },
+    {
+      "code": "NF-RPR-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标文档 stale：目标文件缺失/不可解析，或其 canonical digest 与会话 current_digest 不符（被外部改动）",
+      "fix": "先确认目标当前内容；需要修复请用当前目标重新 nf repair plan 生成新会话，不要继续旧会话的 accept/reject"
+    },
+    {
+      "code": "NF-RPR-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "修复会话、候选或目标文件不存在（ref/--file 缺失或 id 不在 store）",
+      "fix": "nf repair list 查看已有会话 id；检查 --root 与目标路径"
+    },
+    {
+      "code": "NF-RPR-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数/确认非法：缺 --confirm、reject 缺非空 --reason、ref 与 --file 冲突、坏 JSON/坏 --id/--by/--at、--expect-revision 非整数",
+      "fix": "写命令加 --confirm；reject 加 --reason；传合法 JSON 与参数；未写任何文件"
+    },
+    {
+      "code": "NF-RPR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "会话 id 冲突：同 id 已存在且 target digest/issues 不同，拒绝覆盖",
+      "fix": "换一个 --id，或不传 --id 让默认 rps_<digest16> 生成新会话"
+    },
+    {
+      "code": "NF-RPR-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "候选状态冲突：unapplicable/rejected 候选不能 accept；applied 候选不能 reject；unapplicable 不能 reject；没有可 undo 的 applied 候选",
+      "fix": "用 nf repair show 看候选 state；仅 proposed 可 accept/reject；applied 可 undo 恢复为 proposed"
+    },
+    {
+      "code": "NF-RPR-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "并发/陈旧 revision：--expect-revision 与会话当前 revision 不符",
+      "fix": "先 nf repair show 读取最新 revision，再用新值重试"
+    },
+    {
+      "code": "NF-RPR-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "应用/回退自检失败：应用后除 target_path 外还有字段变化、或值不等于 preview.after、或 undo 恢复字节摘要不符",
+      "fix": "fail-closed 未写目标；报告 issues；重新 plan 生成候选，不要手改会话或目标"
     }
   ]
 }

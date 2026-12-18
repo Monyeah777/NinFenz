@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repair/nf-repair-verify.schema.json",
+  "title": "NF 自动修复会话校验报告（nf-repair-verify/1）",
+  "description": "V7-15：verify 强校验结果。checks 逐面 true/false；issues 列语义问题 code/path/reason/fix；tamper→NF-RPR-003 exit 3；target stale→NF-RPR-004 exit 3；语义→NF-RPR-002 exit 1；结构→NF-RPR-001 exit 1。verify_digest=sha256(canonical(报告去掉 verify_digest))。closed schema。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "session_id",
+    "checks",
+    "issues",
+    "candidates_checked",
+    "applied_checked",
+    "current_digest",
+    "session_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repair-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "digest",
+        "target_freshness",
+        "candidates",
+        "previews",
+        "history",
+        "receipts",
+        "states"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "digest": {
+          "type": "boolean"
+        },
+        "target_freshness": {
+          "type": "boolean"
+        },
+        "candidates": {
+          "type": "boolean"
+        },
+        "previews": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "receipts": {
+          "type": "boolean"
+        },
+        "states": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "candidates_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "applied_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_digest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "session_digest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hex"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

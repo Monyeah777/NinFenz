@@ -1,0 +1,12 @@
+{
+  "schema": "nf-constraint-report/1",
+  "violations": [
+    {
+      "code": "forbidden_terms",
+      "rule_id": "r",
+      "path": "report",
+      "message": "no pointer mapping",
+      "details": null
+    }
+  ]
+}

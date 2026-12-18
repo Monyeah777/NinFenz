@@ -1,0 +1,16 @@
+[
+  {
+    "id": "i1",
+    "kind": "add_alt",
+    "code": "x",
+    "path": "/blocks/0/alt",
+    "message": "a"
+  },
+  {
+    "id": "i1",
+    "kind": "add_alt",
+    "code": "x",
+    "path": "/blocks/1/alt",
+    "message": "b"
+  }
+]

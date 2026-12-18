@@ -1,0 +1,122 @@
+{
+  "schema": "nf-repair-issues/1",
+  "issues": [
+    {
+      "id": "issue-title",
+      "kind": "add_alt",
+      "code": "missing_alt",
+      "path": "/blocks/0/alt",
+      "message": "image blk-hero missing alt"
+    },
+    {
+      "id": "issue-caption",
+      "kind": "add_alt",
+      "code": "missing_alt",
+      "path": "/blocks/1/alt",
+      "message": "image blk-photo missing alt"
+    },
+    {
+      "id": "issue-filename",
+      "kind": "add_alt",
+      "code": "missing_alt",
+      "path": "/blocks/2/alt",
+      "message": "image blk-logo missing alt"
+    },
+    {
+      "id": "issue-bare",
+      "kind": "add_alt",
+      "code": "missing_alt",
+      "path": "/blocks/3/alt",
+      "message": "image blk-bare missing alt"
+    },
+    {
+      "id": "issue-long",
+      "kind": "adjust_length",
+      "code": "too_long",
+      "path": "$.blocks[4].text",
+      "message": "text exceeds max_length 30"
+    },
+    {
+      "id": "issue-hint-max",
+      "kind": "adjust_length",
+      "code": "too_long",
+      "path": "/blocks/5/text",
+      "message": "text exceeds hint max_length 24",
+      "hint": {
+        "max_length": 24
+      }
+    },
+    {
+      "id": "issue-nomax",
+      "kind": "adjust_length",
+      "code": "too_long",
+      "path": "/blocks/13/text",
+      "message": "text too long but no limit declared"
+    },
+    {
+      "id": "issue-link",
+      "kind": "fix_link",
+      "code": "broken_link",
+      "path": "/blocks/6/href",
+      "message": "link fragment blk-heroo not found"
+    },
+    {
+      "id": "issue-link-none",
+      "kind": "fix_link",
+      "code": "broken_link",
+      "path": "/blocks/7/href",
+      "message": "link fragment nowhere-xyz not found"
+    },
+    {
+      "id": "issue-link-hint",
+      "kind": "fix_link",
+      "code": "broken_link",
+      "path": "/blocks/11/href",
+      "message": "explicit target id hint",
+      "hint": {
+        "target_id": "blk-logo"
+      }
+    },
+    {
+      "id": "issue-fill-default",
+      "kind": "fill_required",
+      "code": "required_missing",
+      "path": "/blocks/8/status",
+      "message": "required status missing"
+    },
+    {
+      "id": "issue-fill-none",
+      "kind": "fill_required",
+      "code": "required_missing",
+      "path": "/blocks/9/owner",
+      "message": "required owner missing without default"
+    },
+    {
+      "id": "issue-fill-root",
+      "kind": "fill_required",
+      "code": "required_missing",
+      "path": "/language",
+      "message": "root required language missing"
+    },
+    {
+      "id": "issue-hint-alt",
+      "kind": "add_alt",
+      "code": "missing_alt",
+      "path": "/blocks/10/alt",
+      "message": "image alt explicitly supplied",
+      "hint": {
+        "alt": "Explicit human-supplied alt"
+      }
+    },
+    {
+      "id": "issue-hint-value",
+      "kind": "fill_required",
+      "code": "required_missing",
+      "path": "/blocks/12/owner",
+      "message": "owner explicitly suggested",
+      "hint": {
+        "value": "unassigned"
+      }
+    }
+  ]
+}

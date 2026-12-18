@@ -1,0 +1,99 @@
+{
+  "id": "doc-repair-demo",
+  "title": "Repair demo document",
+  "defaults": {
+    "language": "zh-CN"
+  },
+  "sentinel": {
+    "keep": "unchanged",
+    "nested": [
+      1,
+      2,
+      3
+    ]
+  },
+  "blocks": [
+    {
+      "id": "blk-hero",
+      "type": "image",
+      "src": "assets/hero-banner.png",
+      "title": "Hero banner",
+      "caption": "top"
+    },
+    {
+      "id": "blk-photo",
+      "type": "image",
+      "src": "photos/team_offsite.jpg",
+      "caption": "Team offsite 2026"
+    },
+    {
+      "id": "blk-logo",
+      "type": "image",
+      "src": "assets/nf-logo.svg"
+    },
+    {
+      "id": "blk-bare",
+      "type": "image"
+    },
+    {
+      "id": "blk-quote",
+      "type": "text",
+      "text": "NinFenz 自动修复候选只改目标字段，保留其他所有内容不变，并且先预览再应用，确保有据可查。",
+      "max_length": 30
+    },
+    {
+      "id": "blk-note",
+      "type": "text",
+      "text": "这段说明文字没有声明长度上限，因此修复引擎不能猜测上限，也不能偷偷裁剪它，只能如实标记为不可修复并交给人工决定。"
+    },
+    {
+      "id": "blk-link",
+      "type": "link",
+      "href": "#blk-heroo",
+      "label": "hero"
+    },
+    {
+      "id": "blk-link2",
+      "type": "link",
+      "href": "#nowhere-xyz",
+      "label": "nowhere"
+    },
+    {
+      "id": "blk-summary",
+      "type": "section",
+      "defaults": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "blk-task",
+      "type": "section",
+      "title": "Task"
+    },
+    {
+      "id": "blk-hint",
+      "type": "image",
+      "src": "assets/hint.png",
+      "caption": "ignored caption"
+    },
+    {
+      "id": "blk-link3",
+      "type": "link",
+      "href": "#bad-ref"
+    },
+    {
+      "id": "blk-task2",
+      "type": "section",
+      "title": "Task2"
+    },
+    {
+      "id": "blk-nomax",
+      "type": "text",
+      "text": "这段说明文字没有声明长度上限，因此修复引擎不能猜测上限，也不能偷偷裁剪它，只能如实标记为不可修复并交给人工决定。"
+    }
+  ],
+  "meta": {
+    "note": "sentinel string should never change",
+    "count": 7
+  }
+}

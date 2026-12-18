@@ -1,0 +1,12 @@
+[
+  {
+    "id": "i1",
+    "kind": "adjust_length",
+    "code": "x",
+    "path": "/blocks/4/text",
+    "message": "a",
+    "hint": {
+      "max_length": 0
+    }
+  }
+]

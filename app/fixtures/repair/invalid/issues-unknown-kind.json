@@ -1,0 +1,9 @@
+[
+  {
+    "id": "i1",
+    "kind": "rewrite_everything",
+    "code": "x",
+    "path": "/blocks/0/alt",
+    "message": "bad kind"
+  }
+]
