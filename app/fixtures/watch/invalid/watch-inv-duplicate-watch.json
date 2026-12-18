@@ -1,0 +1,55 @@
+{
+  "action": "mark_pending",
+  "activity": [],
+  "baseline": {
+    "input_file:inputs/brief.md": {
+      "dataset_id": null,
+      "digest": "929a79127bbd6ae35050588a484d767900c75ec068904311265487fadb316086",
+      "kind": "input_file",
+      "path": "inputs/brief.md",
+      "ref": null,
+      "source": "input_file:inputs/brief.md",
+      "state": "present"
+    },
+    "template:pt_demo-0000000000000001": {
+      "dataset_id": null,
+      "digest": "f6602e18a2c4348507585a91eb44c78b59a5f618cf525c0a03a07ad5e820ae05",
+      "kind": "template",
+      "path": null,
+      "ref": "pt_demo-0000000000000001",
+      "source": "template:pt_demo-0000000000000001",
+      "state": "present"
+    }
+  },
+  "created_at": "2026-12-18T20:40:00+08:00",
+  "created_by": "human:alice",
+  "id": "wt_fx-0000000000000001",
+  "last_event_ids": [],
+  "last_scanned_at": null,
+  "name": "brief-watch",
+  "pause_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "scan_count": 0,
+  "schema": "nf-watch/1",
+  "updated_at": "2026-12-18T20:40:00+08:00",
+  "watch_digest": "324b75767957c261b71a12847682d18803b74256996f9f1e107e98d43feb28bb",
+  "watches": [
+    {
+      "kind": "input_file",
+      "path": "inputs/brief.md",
+      "ref": null
+    },
+    {
+      "kind": "template",
+      "path": null,
+      "ref": "pt_demo-0000000000000001"
+    },
+    {
+      "kind": "input_file",
+      "path": "inputs/brief.md",
+      "ref": null
+    }
+  ]
+}

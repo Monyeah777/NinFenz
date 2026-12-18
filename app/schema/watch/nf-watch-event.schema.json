@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/watch/nf-watch-event.schema.json",
+  "title": "NF 触发式重跑事件（nf-watch-event/1）— 一个 source 的实际变化 → 相关订单与动作结果（可追、可复算摘要）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "type",
+    "watch_id",
+    "watch_name",
+    "watch_action",
+    "source",
+    "source_kind",
+    "old_digest",
+    "new_digest",
+    "old_state",
+    "new_state",
+    "triggered",
+    "at",
+    "by",
+    "event_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-watch-event/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^we_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "type": {
+      "const": "nf.watch.triggered/v1"
+    },
+    "watch_id": {
+      "type": "string",
+      "pattern": "^wt_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "watch_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "watch_action": {
+      "enum": [
+        "mark_pending",
+        "auto_rerun"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_kind": {
+      "enum": [
+        "input_file",
+        "template",
+        "dataset",
+        "order_param"
+      ]
+    },
+    "old_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "new_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "old_state": {
+      "enum": [
+        "present",
+        "missing"
+      ]
+    },
+    "new_state": {
+      "enum": [
+        "present",
+        "missing"
+      ]
+    },
+    "triggered": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/triggered"
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "triggered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "reason",
+        "action",
+        "new_order_id",
+        "state",
+        "pending",
+        "protected_reason",
+        "evidence"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "enum": [
+            "pending_rerun",
+            "new_draft"
+          ]
+        },
+        "new_order_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "released",
+            "closed",
+            "archived"
+          ]
+        },
+        "pending": {
+          "type": "boolean"
+        },
+        "protected_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

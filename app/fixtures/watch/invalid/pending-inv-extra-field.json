@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "action": "pending_rerun",
+      "at": "2026-12-18T20:45:00+08:00",
+      "by": "user",
+      "event_id": "we_fx-0000000000000001",
+      "new_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "old_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "protected_reason": null,
+      "reason": "input_ref:brief@inputs/brief.md",
+      "source": "input_file:inputs/brief.md",
+      "watch_id": "wt_fx-0000000000000001"
+    }
+  ],
+  "extra": 1,
+  "order_id": "po_fx-input-0001",
+  "pending_digest": "903c200c5904963f856fe9ef89dd11ec5d02aa6a005c2ca2e5c98e81b6d5ea20",
+  "schema": "nf-watch-pending/1",
+  "updated_at": "2026-12-18T20:45:00+08:00"
+}

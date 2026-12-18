@@ -1,0 +1,31 @@
+{
+  "action": "mark_pending",
+  "activity": [],
+  "baseline": {},
+  "created_at": "2026-12-18T20:40:00+08:00",
+  "created_by": "human:alice",
+  "id": "wt_fx-0000000000000001",
+  "last_event_ids": [],
+  "last_scanned_at": null,
+  "name": "brief-watch",
+  "pause_reason": null,
+  "paused": false,
+  "paused_at": null,
+  "paused_by": null,
+  "scan_count": 0,
+  "schema": "nf-watch/1",
+  "updated_at": "2026-12-18T20:40:00+08:00",
+  "watch_digest": "459579a84a76079480ccfeb48cd101988be3900f5ccc758516560b4c7edaf3b2",
+  "watches": [
+    {
+      "kind": "bogus",
+      "path": "inputs/brief.md",
+      "ref": null
+    },
+    {
+      "kind": "template",
+      "path": null,
+      "ref": "pt_demo-0000000000000001"
+    }
+  ]
+}

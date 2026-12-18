@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-18T20:45:00+08:00",
+  "by": "user",
+  "event_digest": "d01a1cda3f71facee5004a79ecae72e7f7adf842b1b497c95d34331a64732317",
+  "extra_field": true,
+  "id": "we_fx-0000000000000001",
+  "new_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "new_state": "present",
+  "old_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "old_state": "present",
+  "schema": "nf-watch-event/1",
+  "source": "input_file:inputs/brief.md",
+  "source_kind": "input_file",
+  "triggered": [
+    {
+      "action": "pending_rerun",
+      "evidence": "inputs[0].uri='inputs/brief.md' (slot=brief)",
+      "new_order_id": null,
+      "order_id": "po_fx-input-0001",
+      "pending": true,
+      "protected_reason": null,
+      "reason": "input_ref:brief@inputs/brief.md",
+      "state": "draft"
+    },
+    {
+      "action": "pending_rerun",
+      "evidence": "inputs[0].uri='inputs/brief.md' (slot=brief)",
+      "new_order_id": null,
+      "order_id": "po_fx-released-01",
+      "pending": true,
+      "protected_reason": "protected:state=released",
+      "reason": "input_ref:brief@inputs/brief.md",
+      "state": "released"
+    }
+  ],
+  "type": "nf.watch.triggered/v1",
+  "watch_action": "mark_pending",
+  "watch_id": "wt_fx-0000000000000001",
+  "watch_name": "brief-watch"
+}

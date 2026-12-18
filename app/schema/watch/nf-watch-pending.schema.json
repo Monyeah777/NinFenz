@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/watch/nf-watch-pending.schema.json",
+  "title": "NF 触发式重跑待重跑标记（nf-watch-pending/1）— 每单一个 append-only 标记文件，不改订单字节",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_id",
+    "entries",
+    "updated_at",
+    "pending_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-watch-pending/1"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "watch_id",
+          "event_id",
+          "source",
+          "reason",
+          "action",
+          "at",
+          "by",
+          "old_digest",
+          "new_digest",
+          "protected_reason"
+        ],
+        "properties": {
+          "watch_id": {
+            "type": "string",
+            "pattern": "^wt_[a-z0-9][a-z0-9-]{1,62}$"
+          },
+          "event_id": {
+            "type": "string",
+            "pattern": "^we_[a-z0-9][a-z0-9-]{1,62}$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "const": "pending_rerun"
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "old_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "new_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "protected_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pending_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

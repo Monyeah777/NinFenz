@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/watch/nf-watch.schema.json",
+  "title": "NF 触发式重跑规则（nf-watch/1）— 声明看哪些 source、动作 mark_pending|auto_rerun、baseline digest、pause 状态与摘要",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "action",
+    "watches",
+    "baseline",
+    "paused",
+    "paused_at",
+    "paused_by",
+    "pause_reason",
+    "activity",
+    "created_at",
+    "updated_at",
+    "created_by",
+    "last_scanned_at",
+    "scan_count",
+    "last_event_ids",
+    "watch_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-watch/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wt_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "action": {
+      "enum": [
+        "mark_pending",
+        "auto_rerun"
+      ]
+    },
+    "watches": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/watchSpec"
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/baselineEntry"
+      }
+    },
+    "paused": {
+      "type": "boolean"
+    },
+    "paused_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paused_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pause_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "activity": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/activityEntry"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "last_scanned_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "scan_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_event_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^we_[a-z0-9][a-z0-9-]{1,62}$"
+      }
+    },
+    "watch_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "watchSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "input_file",
+            "template",
+            "dataset",
+            "order_param"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "baselineEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "kind",
+        "path",
+        "ref",
+        "digest",
+        "state",
+        "dataset_id"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "input_file",
+            "template",
+            "dataset",
+            "order_param"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "present",
+            "missing"
+          ]
+        },
+        "dataset_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^ds_[a-z0-9]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "activityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "at",
+        "by",
+        "reason"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "paused",
+            "resumed"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

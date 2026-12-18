@@ -9458,6 +9458,76 @@
       "exit": 1,
       "message": "--from 指向的是支线草稿订单（active/discarded 支线），不是主线；只允许从初始/当前/曾被采纳的历史主线订单派生",
       "fix": "从 nf order-branch list 的 main_pointers.current_main_order_id（或 initial_main_order_id / adopted-superseded 支线订单）派生新支线；失败零写"
+    },
+    {
+      "code": "NF-WCH-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "watch 规则/事件结构或语义非法（schema 额外字段、baseline 与 watches 不一致、paused 字段与 activity 不一致、triggered 动作与 new_order_id/pending 不一致、old==new 等）",
+      "fix": "按 app/schema/watch/ 下的闭合 schema 与 nf watch show/event-show 的 issues[].path 修复；不要手改 watch/watch-events 文件"
+    },
+    {
+      "code": "NF-WCH-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "watch 规则或事件不存在（wt_/we_ id 合法但文件缺失）",
+      "fix": "用 nf watch list / nf watch events 查看已有 id；从可信备份恢复"
+    },
+    {
+      "code": "NF-WCH-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "watch_digest/event_digest 不符、坏 JSON 或文件名与 id 不符（被改/损坏）；tamper fail-closed",
+      "fix": "不要手改 watches/ 或 watch-events/ 文件；从可信备份恢复；用 nf watch show / event-show 定位"
+    },
+    {
+      "code": "NF-WCH-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "watch id 已存在或写锁被占用",
+      "fix": "换 --id；或等另一个写入者结束；确认是残留锁后再处理该 .lock；失败零写"
+    },
+    {
+      "code": "NF-WCH-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "受 watch 的 source 缺失/不可读/无效（input 文件、模板、数据集/槽位、订单或参数）或模板校验失败",
+      "fix": "确认受 watch 的输入文件、production-template 最新版本、dataset/dataset-slot、order 存在且合法；或先创建/修复 source 再 watch add；scan 失败不更新 baseline"
+    },
+    {
+      "code": "NF-WCH-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作缺少 --confirm，或 pause/resume 缺少非空 --reason / 具名 --by",
+      "fix": "add/scan 加 --confirm；pause/resume 加 --confirm --reason <非空> --by <具名>；失败零写"
+    },
+    {
+      "code": "NF-WCH-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "watch 参数非法（空 name、未知 action、空 watches、非法 wt_/we_/po_ id、--at 空、过滤参数非法、--watches 不是数组等）",
+      "fix": "按 nf watch --help 给合法参数；action 用 mark_pending|auto_rerun；--watch 形如 kind:value"
+    },
+    {
+      "code": "NF-WCH-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "auto_rerun 派生的新 draft 未通过 nf-production-order/1 校验或无法 canonical（父单不合法/不可复制字段）",
+      "fix": "先用 nf order check <po_id> 修复父单字段（inputs/recipe/targets/parameters）；scan 失败零写且不更新 baseline"
+    },
+    {
+      "code": "NF-WCH-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "watch source 规格非法（未知 kind、input_file 为绝对路径/逃出数据根/空路径、template 非 pt_ id、dataset ref 非法、order_param 非 po_ id）",
+      "fix": "input_file 给数据根内相对路径；template 给 pt_...；dataset 给 ds_<16hex> 或 slot:<槽位名>；order_param 给 po_...；未知 kind 不用"
+    },
+    {
+      "code": "NF-WCH-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "watch-pending 标记摘要不符/坏 JSON/文件名与 order_id 不符（被改/损坏）；tamper fail-closed",
+      "fix": "不要手改 watch-pending/ 文件；从可信备份恢复；用 nf watch pending 定位 invalid[]"
     }
   ]
 }
