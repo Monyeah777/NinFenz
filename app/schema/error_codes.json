@@ -10567,5 +10567,61 @@
       "message": "失败诊断 id 冲突：同一 fd id 的诊断文件已存在但内容不同（旧版本或手工改动）",
       "fix": "不覆盖已有诊断记录；用 verify 查看现状，或对当前失败会话重新 diagnose 生成新 id；未写任何文件"
     }
+    ,
+    {
+      "code": "NF-HL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "人话日志输入/参数非法：未知 --kind、--limit 非 >=1 整数、verify 目标参数混用/缺目标、内部自检失败",
+      "fix": "用 nf human-log show --help 查看合法 kind/参数；不编造 kind 或数量"
+    }
+    ,
+    {
+      "code": "NF-HL-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "人话日志来源不可用：生产单/调试会话未通过自身 schema/语义或引用 path+pointer+digest 无法解析，不伪造条目",
+      "fix": "先修复来源（nf order check / nf debug-session verify）；来源坏了不生成人话日志"
+    }
+    ,
+    {
+      "code": "NF-HL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "人话日志/诊断包 tamper：human_log_digest/id/counts/copy_text 复算不符、manifest/manifest_digest/文件 sha256/文件集合/README parity 被改、仍含未脱敏敏感值或引用 digest 不符",
+      "fix": "不要手改人话日志/诊断包；重新用 nf human-log show 保存快照或 export 生成；拒绝且不自动修复"
+    }
+    ,
+    {
+      "code": "NF-HL-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "人话日志 stale：来源 timeline digest 或调试会话文件字节/源计划已变化或缺失，记录不再对应当前事实",
+      "fix": "对当前来源重新运行 nf human-log show 生成新人话日志（新 id/digest）；旧快照保留为 stale 证据，不自动修复"
+    }
+    ,
+    {
+      "code": "NF-HL-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "人话日志目标不存在：来源 id 非法/生产单或调试会话不存在、快照文件不存在、诊断包不存在",
+      "fix": "检查 --root；nf human-log list 查看可用来源；确认 --file/--pack 路径"
+    }
+    ,
+    {
+      "code": "NF-HL-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "人话日志 export 写闸/--out 不安全：缺 --confirm、缺/空 --out、--out 位于来源数据根内、已存在拒绝覆盖、写入失败或含 .. 穿越",
+      "fix": "给一个数据根之外的新目录或 .zip 路径并显式加 --confirm；已有包用 verify --pack 校验；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-HL-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "人话日志引用/诊断包路径越界或不安全：ref path 非相对安全 POSIX、绝对路径/盘符/..、symlink 或 zip 成员路径穿越",
+      "fix": "拒绝该校验；重新 show/export 生成干净输出；不要把诊断包/引用指向来源根之外"
+    }
   ]
 }

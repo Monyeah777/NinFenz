@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-human-log-show.schema.json",
+  "title": "nf-human-log-show/1 · show 视图：人话日志原样 + 可选 --expand 技术细节解析（已脱敏）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "human_log_digest",
+    "document",
+    "expand",
+    "expanded",
+    "checks",
+    "refs_checked",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-human-log-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^hlg_[0-9a-f]{16}$"
+    },
+    "human_log_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "document": {
+      "type": "object"
+    },
+    "expand": {
+      "type": "boolean"
+    },
+    "expanded": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/expanded_entry"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "refs_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expanded_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "refs"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/expanded_ref"
+          }
+        }
+      }
+    },
+    "expanded_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "kind",
+        "path",
+        "pointer",
+        "digest",
+        "code",
+        "message",
+        "verified",
+        "resolved"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "primary",
+            "related"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "type": "string"
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "resolved": {}
+      }
+    }
+  }
+}

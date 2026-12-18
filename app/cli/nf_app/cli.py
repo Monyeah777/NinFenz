@@ -69,6 +69,7 @@ from .commands import (
     run_replay_cmd,
     recipe_standoff_cmd,
     failure_diagnosis_cmd,
+    human_log_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4572,6 +4573,41 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _fd_leaf("verify", "只读零写：强校验 nf-failure-diagnosis/1——closed schema/diagnosis_digest/id 确定性派生/source 文件 sha256 与 digest 一致（变化→stale 004）/来源 debug 会话 debug_digest+源计划新鲜度/按当前来源重新构建诊断逐字段一致/context+suggestions+retry 一致/copy_text 重算 parity/每个 object_ref 实际解析到 debug_session 的 session/step/error/inputs/params/slot_values/history JSON Pointer；任一不符 tamper→NF-FD-003 或 stale→NF-FD-004 exit 3 零写、不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", failure_diagnosis_cmd.cmd_verify)
     p.add_argument("diagnosis_id", metavar="fd_...", help="诊断 id（fd_<16hex>）")
+
+    # ---------------------------------------------------------------- human-log (V7-22)
+    hlp = sub.add_parser("human-log", help="V7-22 人话日志（nf-human-log/1）：从真实来源（V7-10 order timeline 的真实订单事件 / V7-14 debug session 的真实 history）只读生成一条事件一句人话 {seq,at,who,kind,what,used[],next?,details_ref,related_refs[]}——何时/谁/做了什么/用了哪些对象/基于真实状态的下一步；对象/时间/人取自真实记录（缺→null，不编造）；details_ref 带 path+JSON Pointer+canonical digest 可展开可复算（show --expand）；默认对人读输出脱敏（Authorization/Bearer/api_key/token/password/secret/查询串敏感值/敏感键→***），源文件只读不改；human_log_digest/id 确定性可复算；export --out <新目录|.zip> --confirm 写诊断包 manifest+log.json+README.md(+source-summary) 逐文件 sha256+manifest_digest，verify 支持 live/快照/--pack，tamper→NF-HL-003、stale→NF-HL-004、越界→NF-HL-007；纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-22 人话日志 nf-human-log/1：show|export|verify|list（默认人话、可展开细节、可导出诊断包、不泄密钥）")
+    _add_json_flag(hlp)
+    hlp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、debug-sessions/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    hlsub = hlp.add_subparsers(dest="human_log_cmd", required=True, parser_class=NfParser)
+
+    def _hl_leaf(name: str, help_text: str, func):
+        pp = leaf(hlsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _hl_leaf("show", "只读零写：show <po_...|dbg_...> [--kind <k>]... [--limit N] [--expand|--details] [--copy] → nf-human-log-show/1 {schema,id,human_log_digest,document(nf-human-log/1),expand,expanded[{seq,refs[{role,kind,path,pointer,digest,code,message,verified,resolved}]}],checks,refs_checked,show_digest}；默认 human 输出简洁人话（每条：何时·谁·做了什么·用了哪些对象·下一步），--expand 才展开原始技术 details（path#pointer+digest+code/message+已脱敏的 source 对象），--copy 只输出 copy_text；--kind 可重复/逗号分隔（timeline kind + debug_*），--limit N 在 kind 过滤后保留最近 N 条并重排 seq；来源变化则 digest/id 变；来源坏/缺→NF-HL-005/002；纯 Python", human_log_cmd.cmd_show)
+    p.add_argument("target", metavar="po_...|dbg_...", help="真实来源 id：po_... 生产单（V7-10 timeline）或 dbg_... 调试会话（V7-14 history）")
+    p.add_argument("--kind", action="append", default=None, metavar="KIND", help="只看某类事件（可重复或逗号分隔）；例如 --kind run --kind delivered")
+    p.add_argument("--limit", type=int, default=None, metavar="N", help="只保留最近 N 条（kind 过滤后从后取，seq 1 基重排）")
+    p.add_argument("--expand", "--details", dest="expand", action="store_true", help="展开每条原始技术细节（details_ref/related_refs 的 path+pointer+digest 解析，resolved 已脱敏）")
+    p.add_argument("--copy", action="store_true", help="human 模式只输出 copy_text（已脱敏，不含技术细节）")
+
+    p = _hl_leaf("export", "写（必须 --confirm + 显式 --out）：把当前来源的人话日志导出为只读诊断包 —— <out>/ 或 <out>.zip 含 manifest.json + log.json + README.md (+ --with-source-summary 的 source-summary.json)；每文件 sha256/bytes、manifest_digest、pack_id 可复算；manifest.redactions 报告 count/report/leak_scan(findings=0)；默认已脱敏，pack 任何文本残留敏感值则拒绝导出；--out 必须是数据根之外的新目录/.zip（已存在/在 root 内/含 .. → NF-HL-006 零写），不覆盖、不改源；写后立即 --pack 自验，verified=true；结果 nf-human-log-export/1", human_log_cmd.cmd_export)
+    p.add_argument("target", metavar="po_...|dbg_...", help="真实来源 id（po_... 生产单 / dbg_... 调试会话）")
+    p.add_argument("--out", default=None, metavar="DIR|ZIP", help="新输出目录或 .zip 路径（必须在来源数据根之外且不存在）")
+    p.add_argument("--kind", action="append", default=None, metavar="KIND", help="导出前只看某类事件（同 show --kind）")
+    p.add_argument("--limit", type=int, default=None, metavar="N", help="只导出最近 N 条（同 show --limit）")
+    p.add_argument("--with-source-summary", action="store_true", help="额外写 source-summary.json（来源摘要/过滤/条目 what+next/来源 issues，已脱敏）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写诊断包到 --out（缺→NF-HL-006 零写）")
+
+    p = _hl_leaf("verify", "只读零写强校验：verify <po_...|dbg_...> [--kind/--limit]（live 重新生成并对照）| verify --file <log.json>（快照自洽+与当前来源重算对照：来源变/缺→NF-HL-004 stale，快照被改→NF-HL-003）| verify --pack <目录|zip>（自包含：manifest schema/manifest_digest/逐文件 sha256+bytes/文件集合/log.json 的 human_log_digest+copy_text+脱敏残留扫描/README parity/manifest↔log 一致/路径穿越与 symlink→NF-HL-007）→ nf-human-log-verify/1 {schema,verified:true,issues:[],id,mode:live|snapshot|pack,human_log_digest,source_digest,entries_checked,refs_checked,redaction_count,checks{全 true},verify_digest}；任一不符 fail-closed 零写、不自动修复", human_log_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="po_...|dbg_...|log.json", help="来源 id（live）或人话日志快照 .json 路径")
+    p.add_argument("--file", default=None, metavar="log.json", help="人话日志快照 JSON（nf human-log show --json 的 document）")
+    p.add_argument("--pack", default=None, metavar="DIR|ZIP", help="export 生成的诊断包目录或 .zip")
+    p.add_argument("--kind", action="append", default=None, metavar="KIND", help="仅 live verify 的 kind 过滤")
+    p.add_argument("--limit", type=int, default=None, metavar="N", help="仅 live verify 的最近 N 条过滤")
+
+    p = _hl_leaf("list", "只读零写：扫 <root>/orders/po_*.json 与 <root>/debug-sessions/dbg_*.json 列出可用真实来源（订单 id+标题[脱敏]/调试会话 id+status）→ nf-human-log-list/1 {schema,orders,sessions,count,list_digest}；空 root 返回空列表且不建目录", human_log_cmd.cmd_list)
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

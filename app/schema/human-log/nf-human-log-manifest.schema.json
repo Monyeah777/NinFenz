@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-human-log-manifest.schema.json",
+  "title": "nf-human-log-manifest/1 · 诊断包 manifest：逐文件 sha256/bytes + manifest_digest + redactions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "pack_id",
+    "human_log_digest",
+    "log_id",
+    "source",
+    "files",
+    "redactions",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-human-log-manifest/1"
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^hlp_[0-9a-f]{16}$"
+    },
+    "human_log_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "log_id": {
+      "type": "string",
+      "pattern": "^hlg_[0-9a-f]{16}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "order_timeline",
+            "debug_session"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "role",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "human_log",
+              "readme",
+              "source_summary",
+              "other"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "redactions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "report",
+        "leak_scan"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "report": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/redaction"
+          }
+        },
+        "leak_scan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checked",
+            "files_scanned",
+            "findings"
+          ],
+          "properties": {
+            "checked": {
+              "const": true
+            },
+            "files_scanned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "findings": {
+              "const": 0
+            }
+          }
+        }
+      }
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "pattern",
+        "replacement"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pattern": {
+          "enum": [
+            "authorization",
+            "bearer",
+            "api_key",
+            "token",
+            "password",
+            "secret",
+            "cookie",
+            "credential",
+            "sensitive_key",
+            "url_userinfo"
+          ]
+        },
+        "replacement": {
+          "const": "***"
+        }
+      }
+    }
+  }
+}
