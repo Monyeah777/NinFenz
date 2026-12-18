@@ -1,0 +1,28 @@
+{
+  "template": {
+    "schema": "nf-tbd-template/1",
+    "id": "tpl_release_note",
+    "body": "版本 {{version}}\n\n变更：{{changes}}\n影响：{{impact}}\n\n负责人：{{owner}}",
+    "slots": [
+      {
+        "name": "version",
+        "required": true
+      },
+      {
+        "name": "changes",
+        "required": true
+      },
+      {
+        "name": "impact",
+        "required": false
+      },
+      {
+        "name": "owner",
+        "required": true
+      }
+    ]
+  },
+  "values": {
+    "version": "v1.2.0"
+  }
+}

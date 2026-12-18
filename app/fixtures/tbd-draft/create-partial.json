@@ -1,0 +1,8 @@
+{
+  "template": {
+    "ref": "tbd-templates/welcome.json"
+  },
+  "values": {
+    "topic": "空槽草稿（TBD）"
+  }
+}

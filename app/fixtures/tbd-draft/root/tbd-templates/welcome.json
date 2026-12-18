@@ -1,0 +1,19 @@
+{
+  "schema": "nf-tbd-template/1",
+  "id": "tpl_welcome",
+  "body": "你好 {{name}}：\n\n主题：{{topic}}\n\n（备注：{{signoff}}）\n",
+  "slots": [
+    {
+      "name": "name",
+      "required": true
+    },
+    {
+      "name": "topic",
+      "required": true
+    },
+    {
+      "name": "signoff",
+      "required": false
+    }
+  ]
+}

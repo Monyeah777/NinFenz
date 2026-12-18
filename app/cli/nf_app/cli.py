@@ -65,6 +65,7 @@ from .commands import (
     repair_cmd,
     recipe_change_impact_cmd,
     slot_candidates_cmd,
+    tbd_draft_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4402,6 +4403,68 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类选择者（必填；机器/模型/自动身份拒绝 NF-SCS-006）")
     p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
     p.add_argument("--at", default=None, help="选择时间戳（缺省 UTC now）")
+
+    # ---------------------------------------------------------------- tbd-draft (V7-18)
+    tbp = sub.add_parser("tbd-draft", help="V7-18 空槽草稿（TBD，nf-tbd-draft/1）：从 nf-tbd-template/1 模板 + 部分值创建草稿——未填槽 state=tbd/value=null/placeholder='[TBD:<slot>]' 在 rendered_text 明文可见，draft=true/status=draft，缺槽列入 missing_slots；空字符串/纯空白/含 [TBD: 的值拒绝（不能伪装 filled）。gate：任一 tbd 或未 finalize → deliverable=false/blocked=true + missing_slots/reason/fix；全部 filled 后仍需显式 finalize（--confirm + 具名人类 --by + 非空 --reason）→ draft=false/status=finalized 才 deliverable=true，并附 V7-08 delivery-receipt 清单（manifest_interface_checked 真实核对，不签发回执）。fill 一次一槽、增量只重渲染该槽 token（其余槽值/渲染段不变，返回 incremental 证据），revision+1/history 追加；reopen 回 draft 保留历史；tamper→NF-TBD-003 exit 3。纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-18 空槽草稿（TBD）nf-tbd-draft/1：create|show|fill|gate|finalize|reopen|verify")
+    _add_json_flag(tbp)
+    tbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（tbd-drafts/ tbd-templates/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    tbsub = tbp.add_subparsers(dest="tbd_draft_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(tbsub, "create", "写 op：从草稿 {template,values?}（--file/位置参数 draft.json，或 --template + --values）创建 nf-tbd-draft/1 到 <root>/tbd-drafts/<tbd_id>.json + <id>.rendered.txt；template 可为内联 nf-tbd-template/1 {id,body,slots[{name,required}]} 或 {ref: root 相对模板文件}；未给值/值为 null 的槽 state=tbd、value=null、placeholder=[TBD:<slot>] 且渲染稿明文可见；空字符串/纯空白/含 [TBD: 或坏值/未知槽/模板非法一律拒（NF-TBD-001/002，零写）；--by 必须具名人类（NF-TBD-006）；id=tbd_<digest(seed)[:16]> 确定；同内容重复 create 幂等 already=true 不重写，异内容同 id → NF-TBD-008；返回 action 结果（slots/rendered_text/gate）", tbd_draft_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("draft_file", nargs="?", metavar="draft.json", help="草稿 {template,values?} 文件路径（等同 --file；也可 - 读 stdin）")
+    p.add_argument("--file", "--draft", dest="file", default=None, metavar="FILE", help="草稿 JSON 文件路径（与位置参数二选一；- 为 stdin）")
+    p.add_argument("--template", default=None, metavar="FILE|JSON", help="模板：内联 JSON / {ref: root 相对路径} / 文件路径 / @file（替代草稿文件，可与 --values 配）")
+    p.add_argument("--values", default=None, metavar="FILE|JSON", help="部分值 {槽名: 非空字符串|null}（文件路径 / @file / 内联 JSON；省略=全部 TBD）；配 --template 用")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="创建者具名人类（必填；机器/模型/自动身份拒绝 NF-TBD-006）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="创建者 human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--at", default=None, help="创建时间戳（缺省 UTC now；确定性/幂等测试可给固定值）")
+
+    def _tbd_read_args(pp):
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        pp.add_argument("target", nargs="?", metavar="tbd_...|draft.json|-", help="draft id、草稿 JSON 文件路径，或 -（stdin）")
+        pp.add_argument("--file", dest="file", default=None, metavar="JSON", help="草稿 JSON 文件路径（与位置参数二选一；- 为 stdin）")
+        return pp
+
+    p = leaf(tbsub, "show", "只读零写：复算完整性（closed schema/draft_digest/模板/槽状态/渲染复算/历史链/渲染产物；tamper→NF-TBD-003 exit 3）→ nf-tbd-draft-show/1 {draft_id,draft_digest,revision,document(nf-tbd-draft/1),gate(nf-tbd-draft-gate/1),verify(nf-tbd-draft-verify/1),show_digest}；TBD 占位在 rendered_text 明文可见、draft 标记/缺槽/历史可读；支持 id / 文件 / --file / -", tbd_draft_cmd.cmd_show)
+    _tbd_read_args(p)
+
+    p = leaf(tbsub, "gate", "只读零写：复算完整性 → 交付门 nf-tbd-draft-gate/1 {draft_id,draft_digest,revision,draft,status,deliverable,blocked,missing_slots,required_missing,optional_missing,reason,fix,delivery_manifest,delivery_receipt,gate_digest}；任一 state=tbd 或 draft=true（含全部 filled 但未显式 finalize）→ deliverable=false/blocked=true + 原因/修复；仅 finalized+draft=false+missing=[] → deliverable=true，附 delivery_manifest（V7-08 delivery_receipt 清单解析器按真实 .rendered.txt bytes 核对 manifest_interface_checked=true；gate 只读不签发回执 receipt_issued=false）", tbd_draft_cmd.cmd_gate)
+    _tbd_read_args(p)
+
+    p = leaf(tbsub, "verify", "只读零写：复算 closed schema/Schema 语义/template.digest/slots 与 missing_slots 一致/rendered_text 与 rendered_digest 重算/draft↔status 一致/history entry_digest+previous 链+每步槽值与渲染重算/draft_digest/渲染产物 .rendered.txt 字节 → nf-tbd-draft-verify/1 {verified,issues:[],checks,rendered_artifact,verify_digest}；任一不符→NF-TBD-003 exit 3 不自动修复；坏 JSON/额外字段同样拒绝", tbd_draft_cmd.cmd_verify)
+    _tbd_read_args(p)
+
+    p = leaf(tbsub, "fill", "写 op：只填/改一个槽（--slot 必须模板已定义，--value 必须非空真实字符串；空/纯空白/含 [TBD: → NF-TBD-002 零写；未知槽/坏值→NF-TBD-001；未知 id→NF-TBD-007）→ 仅重渲染该槽 token，其余槽值/渲染段字节不变（返回 incremental 证据：changes 列出各变化 render segment 的 before→after、literal_segments_unchanged/non_target_slots_unchanged=true、slots/rendered digest before→after）；state→filled、missing_slots 更新、revision+1、history 追加 fill（slot/old_value/new_value）；同值重填幂等 already=true 不写；finalized 后须先 reopen（否则 NF-TBD-005 零写）；tamper→NF-TBD-003", tbd_draft_cmd.cmd_fill)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("draft_id", nargs="?", metavar="tbd_...", help="草稿 id（写操作只接受 store 中的 id）")
+    p.add_argument("--id", dest="id_opt", default=None, metavar="tbd_...", help="草稿 id（等同位置参数）")
+    p.add_argument("--slot", required=True, metavar="NAME", help="要填/改的单个槽名（模板已定义）")
+    p.add_argument("--value", required=True, metavar="TEXT", help="非空真实文本值（空/纯空白/含 [TBD: 拒；数值等非字符串经 CLI 均为字符串）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="操作者具名人类（必填；机器/模型/自动身份拒绝 NF-TBD-006）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--reason", default=None, help="可选原因（<=500 字符）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
+
+    p = leaf(tbsub, "finalize", "写 op：显式收尾（真实改名 draft-finalize）→ 必须 --confirm + 具名人类 --by/--by-json + 非空 --reason（缺→NF-TBD-006 exit 1 零写）；复算完整性后若仍有任一 state=tbd 空槽→NF-TBD-004 exit 3 零写（不把草稿标成品）；已 finalized 且无缺槽→幂等 already=true 不写；成功→draft=false/status=finalized/missing=[]/revision+1/history 追加 finalize（保留全部旧历史与槽值/rendered_text 不变）；gate 此后 deliverable=true 并给 delivery_manifest", tbd_draft_cmd.cmd_finalize)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("draft_id", nargs="?", metavar="tbd_...", help="草稿 id（写操作只接受 store 中的 id）")
+    p.add_argument("--id", dest="id_opt", default=None, metavar="tbd_...", help="草稿 id（等同位置参数）")
+    p.add_argument("--confirm", action="store_true", help="显式确认收尾（缺→NF-TBD-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类收尾者（必填；机器/模型/自动身份拒）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象（与 --by 二选一）")
+    p.add_argument("--reason", default=None, help="显式收尾原因（非空；缺/空→NF-TBD-006 零写）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
+
+    p = leaf(tbsub, "reopen", "写 op：把 finalized 稿件重新打开为 draft（必须 --confirm + 具名人类 --by/--by-json + 非空 --reason，缺→NF-TBD-006 零写）；仅 status=finalized 可 reopen（已是 draft→NF-TBD-005 零写）；成功→draft=true/status=draft/revision+1/history 追加 reopen，旧历史全部保留、槽值/rendered_text 不变，gate 重新 blocked（需再次显式 finalize）；之后可 fill 改值再 finalize", tbd_draft_cmd.cmd_reopen)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("draft_id", nargs="?", metavar="tbd_...", help="草稿 id（写操作只接受 store 中的 id）")
+    p.add_argument("--id", dest="id_opt", default=None, metavar="tbd_...", help="草稿 id（等同位置参数）")
+    p.add_argument("--confirm", action="store_true", help="显式确认重新打开（缺→NF-TBD-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类操作者（必填；机器/模型/自动身份拒）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象（与 --by 二选一）")
+    p.add_argument("--reason", default=None, help="显式 reopen 原因（非空；缺/空→NF-TBD-006 零写）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

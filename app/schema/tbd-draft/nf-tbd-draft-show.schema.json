@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-tbd-draft-show/1",
+  "title": "nf-tbd-draft-show/1 空槽草稿只读展示（document=nf-tbd-draft/1 + gate=nf-tbd-draft-gate/1 + verify=nf-tbd-draft-verify/1 + show_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "draft_id",
+    "draft_digest",
+    "revision",
+    "document",
+    "gate",
+    "verify",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-tbd-draft-show/1"
+    },
+    "draft_id": {
+      "type": "string",
+      "pattern": "^tbd_[0-9a-f]{16}$"
+    },
+    "draft_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "document": {
+      "type": "object"
+    },
+    "gate": {
+      "type": "object"
+    },
+    "verify": {
+      "type": "object"
+    },
+    "show_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

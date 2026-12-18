@@ -10342,6 +10342,62 @@
       "exit": 1,
       "message": "槽位多候选人工选择/创建门禁缺失：candidate-select 缺 --confirm，或 --by/--by-json 缺失/空/非具名人类（机器/模型/自动身份拒绝），或 --reason 为空/过长；create 缺 --by/--by-json；零写",
       "fix": "candidate-select 必须 --confirm + 具名人类 --by <人>（或 --by-json {id,kind:'human',name}）+ 非空 --reason；create 必须 --by；未写任何文件"
+    },
+    {
+      "code": "NF-TBD-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "空槽草稿结构/输入非法：closed schema 不符、缺必填字段、额外字段、模板 id/body/slots 非法（占位符未定义/槽未出现/畸形占位符）、未知槽、坏值类型、槽名非法、draft id 形态非法或自检不符（未写任何文件）",
+      "fix": "按 app/schema/tbd-draft/*.schema.json 与 nf tbd-draft --help 修复输入：模板需 id/body/slots，body 只含 {{slot_name}} 且每个定义槽都必须出现；values 只接受模板已定义槽；坏值/未知槽/额外字段一律拒绝（未写任何文件）"
+    },
+    {
+      "code": "NF-TBD-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "空槽值伪装被拒：槽值不能是空字符串/纯空白，也不能含保留的 TBD 标记字面 '[TBD:'；空槽必须省略或显式 null 并保持 state=tbd/placeholder=[TBD:<slot>]（未写任何文件）",
+      "fix": "空槽必须保持 state=tbd（值省略或 null）；空字符串/纯空白/含保留字面 '[TBD:' 的值不能作为 filled 值，请给真实非空文本（未写任何文件）"
+    },
+    {
+      "code": "NF-TBD-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "空槽草稿 tamper/摘要不自洽：draft_digest、template.digest、rendered_digest、history entry_digest/previous 链、槽状态/缺槽列表/渲染复算、文档槽值与历史重算任一不符，渲染产物 .rendered.txt 被改或缺失，坏 JSON/额外字段（零写、不自动修复）",
+      "fix": "不要手改 <root>/tbd-drafts/ 中的 JSON 与 .rendered.txt；从可信备份恢复或重新 create；tamper 拒绝且零写、不自动修复"
+    },
+    {
+      "code": "NF-TBD-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "空槽未填满禁止 finalize：仍有 state=tbd 空槽时 finalize 被交付门拦截（不把草稿标成品、不写任何文件）",
+      "fix": "先用 nf tbd-draft fill <id> --slot <name> --value <非空值> --by <具名人类> 补槽；全部 filled 后再显式 nf tbd-draft finalize <id> --confirm --by <具名人类> --reason <原因>；未写任何文件"
+    },
+    {
+      "code": "NF-TBD-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "空槽草稿状态转换非法：已 finalized 稿件直接 fill/改值被拒（须先 reopen）；非 finalized（已是 draft）稿件 reopen 被拒（未写任何文件）",
+      "fix": "finalized 稿件改值/补槽前必须先 nf tbd-draft reopen <id> --confirm --by <具名人类> --reason <原因>；只有 finalized 稿件可以 reopen；先 nf tbd-draft show <id> 查看状态；未写任何文件"
+    },
+    {
+      "code": "NF-TBD-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "空槽草稿人工门禁缺失/非人类 principal：finalize/reopen 缺 --confirm 或缺/空 --reason 或缺 --by/--by-json，create/fill 缺 --by，或 by 不是具名人类（机器/模型/自动身份拒绝）；零写",
+      "fix": "finalize/reopen 必须 --confirm + 具名人类 --by <人>（或 --by-json {id,kind:'human',name}）+ 非空 --reason；create/fill 必须具名人类 --by；机器/模型/自动身份拒绝；未写任何文件"
+    },
+    {
+      "code": "NF-TBD-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "空槽草稿目标不存在：draft id 不在 <root>/tbd-drafts/、草稿/模板 ref/模板文件/渲染产物/文件路径不存在或不可读",
+      "fix": "检查 --root、draft id（tbd_<16hex>）/文件路径/模板 ref；nf tbd-draft show <id> 或 create 新草稿；未写任何文件"
+    },
+    {
+      "code": "NF-TBD-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "空槽草稿 id 冲突：create 目标 <root>/tbd-drafts/<id>.json 已存在且内容不同（拒绝覆盖、零写）",
+      "fix": "换 --at 或重新 create 得到新 id；不要复用或手改 store 文件；不覆盖已有草稿"
     }
   ]
 }

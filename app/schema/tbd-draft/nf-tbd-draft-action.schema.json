@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-tbd-draft-action/1",
+  "title": "nf-tbd-draft-action/1 空槽草稿写动作结果（create|fill|finalize|reopen；already/written/changed；incremental 证据；gate 报告）；closed",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "already",
+    "written",
+    "changed",
+    "draft_id",
+    "revision",
+    "previous_revision",
+    "previous_draft_digest",
+    "draft_digest",
+    "rendered_digest",
+    "rendered_text",
+    "draft",
+    "status",
+    "missing_slots",
+    "slots",
+    "changed_slots",
+    "reason",
+    "path",
+    "rendered_path",
+    "by",
+    "at",
+    "incremental",
+    "gate"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-tbd-draft-action/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "fill",
+        "finalize",
+        "reopen"
+      ]
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "draft_id": {
+      "type": "string",
+      "pattern": "^tbd_[0-9a-f]{16}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "previous_revision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "previous_draft_digest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/hex64"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "draft_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "rendered_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "rendered_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200000
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "finalized"
+      ]
+    },
+    "missing_slots": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+      }
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "required",
+          "value",
+          "state",
+          "placeholder"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "state": {
+            "enum": [
+              "tbd",
+              "filled"
+            ]
+          },
+          "placeholder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "tbd"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                },
+                "placeholder": {
+                  "type": "string",
+                  "pattern": "^\\[TBD:[A-Za-z_][A-Za-z0-9_.-]{0,39}\\]$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "filled"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "placeholder": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "changed_slots": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+      }
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^tbd-drafts/tbd_[0-9a-f]{16}\\.json$"
+    },
+    "rendered_path": {
+      "type": "string",
+      "pattern": "^tbd-drafts/tbd_[0-9a-f]{16}\\.rendered\\.txt$"
+    },
+    "by": {
+      "$ref": "#/$defs/human"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "incremental": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target_slot",
+            "changed_slots",
+            "unchanged_slots",
+            "literal_segments",
+            "literal_segments_unchanged",
+            "non_target_slots_unchanged",
+            "changed_render_segments",
+            "unchanged_render_segments",
+            "changes_truncated",
+            "changes",
+            "slots_digest_before",
+            "slots_digest_after",
+            "rendered_digest_before",
+            "rendered_digest_after"
+          ],
+          "properties": {
+            "target_slot": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+            },
+            "changed_slots": {
+              "type": "array",
+              "maxItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+              }
+            },
+            "unchanged_slots": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+              }
+            },
+            "literal_segments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "literal_segments_unchanged": {
+              "const": true
+            },
+            "non_target_slots_unchanged": {
+              "const": true
+            },
+            "changed_render_segments": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unchanged_render_segments": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changes_truncated": {
+              "type": "boolean"
+            },
+            "changes": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "segment",
+                  "slot",
+                  "before",
+                  "after"
+                ],
+                "properties": {
+                  "segment": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "slot": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "before": {
+                    "type": "string",
+                    "maxLength": 4000
+                  },
+                  "after": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                }
+              }
+            },
+            "slots_digest_before": {
+              "$ref": "#/$defs/hex64"
+            },
+            "slots_digest_after": {
+              "$ref": "#/$defs/hex64"
+            },
+            "rendered_digest_before": {
+              "$ref": "#/$defs/hex64"
+            },
+            "rendered_digest_after": {
+              "$ref": "#/$defs/hex64"
+            }
+          }
+        }
+      ]
+    },
+    "gate": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    }
+  }
+}

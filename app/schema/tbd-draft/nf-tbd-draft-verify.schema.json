@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-tbd-draft-verify/1",
+  "title": "nf-tbd-draft-verify/1 空槽草稿只读完整性校验（closed schema/draft_digest/模板/槽状态/渲染复算/历史链/渲染产物）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "draft_id",
+    "verified",
+    "issues",
+    "checks",
+    "draft_digest",
+    "rendered_digest",
+    "revision",
+    "draft",
+    "status",
+    "missing_slots",
+    "history_count",
+    "rendered_artifact",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-tbd-draft-verify/1"
+    },
+    "draft_id": {
+      "type": "string",
+      "pattern": "^tbd_[0-9a-f]{16}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_valid",
+        "draft_id",
+        "template",
+        "slots_state",
+        "missing_slots",
+        "rendered_text",
+        "rendered_digest",
+        "draft_status",
+        "history_chain",
+        "draft_digest",
+        "rendered_artifact"
+      ],
+      "properties": {
+        "schema_valid": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "draft_id": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "template": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "slots_state": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "missing_slots": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rendered_text": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rendered_digest": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "draft_status": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "history_chain": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "draft_digest": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rendered_artifact": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "draft_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "rendered_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "finalized"
+      ]
+    },
+    "missing_slots": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,39}$"
+      }
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "rendered_artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checked",
+        "path",
+        "exists",
+        "digest_matches",
+        "bytes"
+      ],
+      "properties": {
+        "checked": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        },
+        "exists": {
+          "type": "boolean"
+        },
+        "digest_matches": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
