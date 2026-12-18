@@ -39621,6 +39621,194 @@
           "zip_sha256": "a2d255e2a92bf89798c3940ad542111188430007f8448904eb2e72b7fb2fd739"
         }
       }
+    ],
+    "assembly-view-submit-task": [
+      {
+        "name": "assembly-view-submit-task-real",
+        "input": {
+          "root": "$TMP/root",
+          "order_id": "po_wsb-0001",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "confirm": true,
+          "reason": "V6-62 golden: submit task for result.md node",
+          "by": "v6-62-golden",
+          "at": "2026-12-18T14:50:00+08:00"
+        },
+        "output": {
+          "action": "submit-task",
+          "already": false,
+          "changed": true,
+          "link": {
+            "by": "v6-62-golden",
+            "created_at": "2026-12-18T14:50:00+08:00",
+            "id": "avl_b1d6a877712285d9",
+            "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
+            "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+            "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+            "node_kind": "artifact",
+            "order_digest": "da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645",
+            "order_id": "po_wsb-0001",
+            "reason": "V6-62 golden: submit task for result.md node",
+            "schema": "nf-assembly-view-link/1",
+            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+            "task_id": "tc_a31f7d2e42afd045",
+            "task_kind": "export",
+            "task_status": "queued",
+            "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
+            "view_id": "av_e4956be21a9a8b1b"
+          },
+          "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
+          "link_id": "avl_b1d6a877712285d9",
+          "link_path": "assembly-view/links/tc_a31f7d2e42afd045.json",
+          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "ok": true,
+          "order_id": "po_wsb-0001",
+          "schema": "nf-assembly-view-operation/1",
+          "task": {
+            "artifacts": [],
+            "attempt": 1,
+            "cancel_requested": false,
+            "created_at": "2026-12-18T14:50:00+08:00",
+            "error": null,
+            "id": "tc_a31f7d2e42afd045",
+            "kind": "export",
+            "logs": [
+              {
+                "at": "2026-12-18T14:50:00+08:00",
+                "level": "info",
+                "message": "task submitted via cli: kind=export title=装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
+                "seq": 0
+              }
+            ],
+            "progress": {
+              "current": 0,
+              "message": "已排队，等待 run",
+              "percent": 0,
+              "total": 4
+            },
+            "request": {
+              "content": "{\"node_digest\":\"921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1\",\"node_id\":\"artifact:runs/po_wsb-0001/r1-01/result.md\",\"node_kind\":\"artifact\",\"node_path\":\"runs/po_wsb-0001/r1-01/result.md\",\"node_state\":\"available\",\"order_digest\":\"da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645\",\"order_id\":\"po_wsb-0001\",\"schema\":\"nf-assembly-view-task-request/1\",\"title\":\"装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md\"}",
+              "kind": "export",
+              "pace_ms": 0,
+              "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md"
+            },
+            "request_digest": "87826e0cc60b85a7408a594e40bbc7ecbb1c5323a45ab22f0da1fb2d52f3e3ba",
+            "retry_key": null,
+            "retry_of": null,
+            "schema": "nf-task-center/1",
+            "status": "queued",
+            "steps": [
+              {
+                "index": 0,
+                "name": "read-input",
+                "status": "pending"
+              },
+              {
+                "index": 1,
+                "name": "render-export",
+                "status": "pending"
+              },
+              {
+                "index": 2,
+                "name": "write-artifact",
+                "status": "pending"
+              },
+              {
+                "index": 3,
+                "name": "finalize",
+                "status": "pending"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+            "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
+            "updated_at": "2026-12-18T14:50:00+08:00"
+          },
+          "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+          "task_id": "tc_a31f7d2e42afd045",
+          "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
+          "view_id": "av_e4956be21a9a8b1b"
+        }
+      }
+    ],
+    "assembly-view-execute": [
+      {
+        "name": "assembly-view-execute-real",
+        "input": {
+          "root": "$TMP/root",
+          "order_id": "po_wsb-0001",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "confirm": true,
+          "reason": "V6-62 golden: export artifact via human gate",
+          "by": "v6-62-golden",
+          "at": "2026-12-18T14:50:00+08:00"
+        },
+        "output": {
+          "action": "execute",
+          "already": false,
+          "changed": true,
+          "gate_action": "export",
+          "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
+          "gate_record": {
+            "action": "export",
+            "action_digest": "8c6d4d39d05fa8e9599bfb986af09a3a8c6fc2b2fc204313e297e68d0f0fe2ce",
+            "already": false,
+            "at": "2026-12-18T14:50:00+08:00",
+            "by": "v6-62-golden",
+            "confirmations": [
+              {
+                "confirmation_id": "hc_377cba823868a86a",
+                "confirmations": [
+                  {
+                    "at": "2026-12-18T14:50:00+08:00",
+                    "batch_id": null,
+                    "confirmation_digest": "377cba823868a86a7dc7670425593ab889c952e45936d1696fa5d16ba3e00f1f",
+                    "confirmation_id": "hc_377cba823868a86a",
+                    "method": "single",
+                    "path": "human-confirmations/hc_377cba823868a86a.json",
+                    "principal": {
+                      "id": "human:alice",
+                      "kind": "human",
+                      "name": "Alice",
+                      "role": "editor"
+                    },
+                    "reason": "V6-62 golden human review of artifact"
+                  }
+                ],
+                "legacy": null,
+                "non_ai": false,
+                "subject": {
+                  "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+                  "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+                  "kind": "artifact",
+                  "path": "runs/po_wsb-0001/r1-01/result.md"
+                }
+              }
+            ],
+            "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
+            "id": "hga_8c6d4d39d05fa8e9",
+            "reason": "V6-62 golden: export artifact via human gate",
+            "schema": "nf-human-gate-action/1",
+            "subjects": [
+              {
+                "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+                "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+                "kind": "artifact",
+                "path": "runs/po_wsb-0001/r1-01/result.md"
+              }
+            ]
+          },
+          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "ok": true,
+          "order_id": "po_wsb-0001",
+          "record_id": "hga_8c6d4d39d05fa8e9",
+          "schema": "nf-assembly-view-operation/1",
+          "view_digest": "548939e7f96b709da5ed2a62a9907b05adfc466f314ba225a68ae27bfb020aaf",
+          "view_id": "av_548939e7f96b709d"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

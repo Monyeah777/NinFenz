@@ -1,6 +1,6 @@
 """生成物 · 请勿手改；生成：python scripts/nf_capabilities.py --write。"""
 REGISTRY_VERSION = 'cap-reg-2026-12-18.12'
-REGISTRY_DIGEST = 'c578a776f223548622b76b7b1d20f7d88fc1b507eab1014ce65eec500a410d1e'
+REGISTRY_DIGEST = 'ee5838660dee2a8a08544c3ffa3d1022417ec7e9fba17d7d151aca4910ca3793'
 CAPABILITIES = [{'name': 'action-apply',
   'title': 'action-apply',
   'summary': 'action-apply（`root`, `action_id`, `confirm`: bool, `session_id?`, `by?`, `at?`）',
