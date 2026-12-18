@@ -10455,5 +10455,69 @@
       "message": "运行重放路径越界/不安全：--run 或记录中的 parent/child/official run_path 不在 <root>/runs 或 <root>/replayed-runs 内、含 .. /盘符/symlink、或不是 root 相对 POSIX 路径；拒绝（未写任何文件）",
       "fix": "只从 --root 下的 runs/ 读取真实源目录，child/promotion 只写 --root 内的 store；不要用外部绝对路径或 symlink；未写任何文件"
     }
+    ,
+    {
+      "code": "NF-RSO-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "多做法对照输入/结构非法：draft 非对象/未知字段/alt id 或 label 非法、坏 JSON、坏 --at、内部自检",
+      "fix": "按 app/schema/recipe-standoff/*.schema.json 与 nf recipe-standoff --help 给 draft {order_id?,alternatives:[{id,label,run,recipe}]}；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "多做法对照语义门禁：备选 <2、alt id 重复、同一 run 重复、备选来自不同订单、base inputs 不同、缺 run/recipe 来源、来源 run 非 completed 或 plan 非法",
+      "fix": "同一订单且同一 base inputs 下给 >=2 个不同备选（不同 run + 有效 recipe）；每个备选须真实 completed nf-run/1 或 V7-19 child run；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "多做法对照记录被改或摘要不自洽：standoff_digest/id/alternative/comparison/row/source_ref/selection/history 与来源重算不符或 pointer 不能解析（tamper）",
+      "fix": "不要手改 recipe-standoffs/ 中的 JSON；从可信副本恢复或重新 create；tamper 拒绝且零写、不自动修复"
+    }
+    ,
+    {
+      "code": "NF-RSO-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "多做法对照来源已变化或缺失（stale）：备选 run 目录/bundle digest 变了或缺失，recipe 文件 digest 变了或缺失",
+      "fix": "来源 run/recipe 相对 create 时 digest 已变；先基于当前来源重新 create；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "多做法对照目标不存在：standoff id 非法或找不到、alternative id 不存在、run 找不到、recipe 找不到",
+      "fix": "检查 --root 与 id；nf recipe-standoff list 查看已有 standoff；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "多做法对照人工门禁缺失：create/select 缺 --confirm、缺/空 --reason、缺 --by/--by-json、by.kind != human 或机器/模型/自动身份",
+      "fix": "nf recipe-standoff select <rso_...> --alt <alt_id> --confirm --by <具名人类> --reason <非空>（create 也需 --by）；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "多做法对照 id/路径冲突：同 standoff id 已存在但内容不同、recipe 同 id/version 有不同 digest 冲突副本、run 引用匹配多个目录",
+      "fix": "换显式路径/载荷；不要覆盖已有 standoff 或 recipe；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-RSO-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "多做法对照路径越界/不安全：run/recipe/source_ref 路径不是 root 相对 POSIX 路径或不在 runs/、replayed-runs/、recipes/ 内，含 ..、盘符或 symlink",
+      "fix": "只引用 --root 下 runs/、replayed-runs/、recipes/ 内的真实文件，不给外部绝对路径或 symlink；未写任何文件"
+    }
   ]
 }

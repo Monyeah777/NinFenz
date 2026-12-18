@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-standoff/nf-recipe-standoff-select/1.schema.json",
+  "title": "nf-recipe-standoff-select/1",
+  "description": "V7-20 select 结果：显式 confirm+reason+具名人类 by 后记录 selection 并追加 history（previous 链）；重选同 id 幂等 already=true；其他备选全部保留。closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "written",
+    "changed",
+    "already",
+    "id",
+    "standoff_digest",
+    "alt_id",
+    "alt_digest",
+    "previous",
+    "selection",
+    "history_count",
+    "alternative_count",
+    "other_alternatives_count",
+    "selection_status",
+    "path",
+    "standoff"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-standoff-select/1"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rso_[0-9a-f]{16}$"
+    },
+    "standoff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "alt_id": {
+      "type": "string"
+    },
+    "alt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "previous": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alt_id",
+        "alt_digest",
+        "by",
+        "at",
+        "reason",
+        "previous",
+        "selection_digest"
+      ],
+      "properties": {
+        "alt_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "alt_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "kind": {
+              "const": "human"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "previous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "selection_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "alternative_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "other_alternatives_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "selection_status": {
+      "const": "selected"
+    },
+    "path": {
+      "type": "string"
+    },
+    "standoff": {
+      "type": "object"
+    }
+  }
+}

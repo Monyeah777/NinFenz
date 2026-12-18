@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-standoff/nf-recipe-standoff-compare/1.schema.json",
+  "title": "nf-recipe-standoff-compare/1",
+  "description": "V7-20 compare 只读并排对照视图：columns/rows 与记录 comparison 同源同序；只摆事实 scoring=false/ranking=false；无分数/排名/自动选优。closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "order_id",
+    "standoff_digest",
+    "columns",
+    "rows",
+    "row_count",
+    "equal_count",
+    "different_count",
+    "unresolved_count",
+    "scoring",
+    "ranking",
+    "selection_status",
+    "selected_alt_id",
+    "selection",
+    "comparison_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-standoff-compare/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rso_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "standoff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "dimension",
+          "values",
+          "equal",
+          "source_refs",
+          "status"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dimension": {
+            "enum": [
+              "meta",
+              "recipe",
+              "run",
+              "step",
+              "output"
+            ]
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": true,
+            "minProperties": 2
+          },
+          "equal": {
+            "type": "boolean"
+          },
+          "diff": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "changed_alts"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "value"
+                  },
+                  "changed_alts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "pairs"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "text"
+                  },
+                  "pairs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "left",
+                        "right",
+                        "blocks"
+                      ],
+                      "properties": {
+                        "left": {
+                          "type": "string"
+                        },
+                        "right": {
+                          "type": "string"
+                        },
+                        "blocks": {
+                          "type": "array",
+                          "minItems": 1,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "op",
+                              "old_lines",
+                              "new_lines"
+                            ],
+                            "properties": {
+                              "op": {
+                                "enum": [
+                                  "replace",
+                                  "delete",
+                                  "insert"
+                                ]
+                              },
+                              "old_lines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "new_lines": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "present_alts",
+                  "missing_alts"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "missing"
+                  },
+                  "present_alts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "missing_alts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "unresolved_alts"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unresolved"
+                  },
+                  "unresolved_alts": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "alt",
+                "run_id",
+                "step",
+                "path",
+                "pointer",
+                "file_digest",
+                "value_digest"
+              ],
+              "properties": {
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "step": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pointer": {
+                  "type": "string"
+                },
+                "file_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "value_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "unresolved"
+            ]
+          }
+        }
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "equal_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "different_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unresolved_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scoring": {
+      "const": false
+    },
+    "ranking": {
+      "const": false
+    },
+    "selection_status": {
+      "enum": [
+        "selected",
+        "unselected"
+      ]
+    },
+    "selected_alt_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alt_id",
+            "alt_digest",
+            "by",
+            "at",
+            "reason",
+            "previous",
+            "selection_digest"
+          ],
+          "properties": {
+            "alt_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32
+            },
+            "alt_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "by": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "kind": {
+                  "const": "human"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "role": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                }
+              }
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "previous": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              ]
+            },
+            "selection_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "comparison_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

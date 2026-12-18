@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-standoff/nf-recipe-standoff-create/1.schema.json",
+  "title": "nf-recipe-standoff-create/1",
+  "description": "V7-20 create 结果：从真实 run/recipe 来源核验摘要并生成 nf-recipe-standoff/1；同内容重复 create 幂等 already=true。closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "already",
+    "written",
+    "changed",
+    "id",
+    "standoff_digest",
+    "path",
+    "order_id",
+    "base_inputs_digest",
+    "alternative_count",
+    "alternative_ids",
+    "columns",
+    "row_count",
+    "equal_count",
+    "different_count",
+    "unresolved_count",
+    "scoring",
+    "ranking",
+    "selection_status",
+    "selected_alt_id",
+    "history_count",
+    "standoff"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-standoff-create/1"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rso_[0-9a-f]{16}$"
+    },
+    "standoff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "base_inputs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "alternative_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "alternative_ids": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string"
+      }
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string"
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "equal_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "different_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unresolved_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scoring": {
+      "const": false
+    },
+    "ranking": {
+      "const": false
+    },
+    "selection_status": {
+      "enum": [
+        "selected",
+        "unselected"
+      ]
+    },
+    "selected_alt_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "standoff": {
+      "type": "object"
+    }
+  }
+}

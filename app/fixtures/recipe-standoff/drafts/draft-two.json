@@ -1,0 +1,1 @@
+{"alternatives":[{"id":"alt_a","label":"做法 A：批处理","recipe":"rcp-standoff-a@1.0.0","run":"runs/po_standoff-demo/r1"},{"id":"alt_b","label":"做法 B：流水线校对","recipe":"rcp-standoff-b@1.0.0","run":"runs/po_standoff-demo/r2"}],"order_id":"po_standoff-demo"}

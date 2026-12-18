@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-standoff/nf-recipe-standoff-verify/1.schema.json",
+  "title": "nf-recipe-standoff-verify/1",
+  "description": "V7-20 verify 只读强校验结果：重算记录/备选/来源 bundle/recipe/comparison/source_refs/selection 链全部通过才返回 verified=true。closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "verified",
+    "issues",
+    "checks",
+    "standoff_digest",
+    "order_id",
+    "base_inputs_digest",
+    "alternative_count",
+    "comparison_record_digest",
+    "selection_digest",
+    "history_count",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-standoff-verify/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rso_[0-9a-f]{16}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "standoff_digest",
+        "id",
+        "scoring_false",
+        "ranking_false",
+        "run_sources",
+        "recipe_sources",
+        "steps",
+        "outputs_digest",
+        "comparison",
+        "source_refs",
+        "selection_history"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "standoff_digest": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "boolean"
+        },
+        "scoring_false": {
+          "type": "boolean"
+        },
+        "ranking_false": {
+          "type": "boolean"
+        },
+        "run_sources": {
+          "type": "boolean"
+        },
+        "recipe_sources": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "boolean"
+        },
+        "outputs_digest": {
+          "type": "boolean"
+        },
+        "comparison": {
+          "type": "boolean"
+        },
+        "source_refs": {
+          "type": "boolean"
+        },
+        "selection_history": {
+          "type": "boolean"
+        }
+      }
+    },
+    "standoff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "base_inputs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "alternative_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "comparison_record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "selection_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

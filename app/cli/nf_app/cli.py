@@ -67,6 +67,7 @@ from .commands import (
     slot_candidates_cmd,
     tbd_draft_cmd,
     run_replay_cmd,
+    recipe_standoff_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4508,6 +4509,44 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _rr_leaf("verify", "只读零写：强校验 nf-run-replay-verify/1——schema/replay_digest/parent bundle digest/parent run+plan+artifacts+provenance/child bundle digest/child lineage(parent_run_id,parent_run_digest,change,replay_id)/child plan+inputs/child artifacts 按 artifact_for 重算/child result/result/ outputs_digest/artifacts manifest/lineage/child_bundle_files(no extra)/official pointer/promotions；任一不符→NF-RRP-003 或 004 exit 3 零写、不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", run_replay_cmd.cmd_verify)
     p.add_argument("replay_id", metavar="rrp_...", help="replay id")
+
+    # ---------------------------------------------------------------- recipe-standoff (V7-20)
+    rso = sub.add_parser("recipe-standoff", help="V7-20 多做法并排对照（nf-recipe-standoff/1）：同一订单同一 base inputs 的 >=2 套做法/运行结果并排对照步骤与输出（只摆事实 scoring=false/ranking=false，不评分不排名不自动选优）；每行（含 equal）带可回查 source_refs；显式 select（confirm+具名人类 by+reason）记录 selection 并追加 history/previous，其他备选保留；tamper→NF-RSO-003、stale→NF-RSO-004；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-20 多做法并排对照 nf-recipe-standoff/1：create|show|list|compare|select|verify")
+    _add_json_flag(rso)
+    rso.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（runs/ replayed-runs/ recipes/ recipe-standoffs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    rsosub = rso.add_subparsers(dest="recipe_standoff_cmd", required=True, parser_class=NfParser)
+
+    def _rso_leaf(name: str, help_text: str, func):
+        pp = leaf(rsosub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rso_leaf("create", "写 op：从 draft {order_id?,alternatives:[{id,label,run,recipe}]}（位置参数 draft.json / --file / - stdin）读 >=2 个同订单同 base inputs 的备选：run 须 <root>/runs 下 completed nf-run/1 或 V7-19 <root>/replayed-runs 下 nf-run-replay-child/1（全量复算 run_digest/plan/inputs/artifact_for/outputs/provenance/bundle digest）；recipe 须 <root>/recipes 下真实 nf-recipe/1（id@version、id、recipes/...json 或 {id,version}）；核验摘要后逐步骤/输出/元数据对齐生成 comparison（每行含 equal 行均带 source_refs 可回查；只摆事实 scoring=false/ranking=false，不评分不排名不自动选）；id=rso_<确定性16hex> 写入 <root>/recipe-standoffs/<id>.json；同内容重复 create 幂等 already=true；不同单/重复 alt/同 run 重复/base inputs 不同/缺来源拒绝零写", recipe_standoff_cmd.cmd_create)
+    p.add_argument("draft_file", nargs="?", metavar="draft.json", help="draft 文件路径 {order_id?,alternatives:[{id,label,run,recipe}]}；也可用 --file；- 读 stdin")
+    p.add_argument("--file", "--draft", dest="file", default=None, metavar="FILE", help="draft JSON 文件路径（与位置参数二选一；- 为 stdin）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="创建者具名人类（必填；缺/机器身份→NF-RSO-006 零写）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--at", default=None, help="创建时间戳（缺省 UTC now；确定性测试可给固定值）")
+
+    p = _rso_leaf("show", "只读零写：完整核验后显示 standoff（记录原样 + verify 结果）→ nf-recipe-standoff-show/1；tamper→NF-RSO-003，来源 stale→NF-RSO-004，缺失→NF-RSO-005", recipe_standoff_cmd.cmd_show)
+    p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
+
+    p = _rso_leaf("list", "只读零写：扫 <root>/recipe-standoffs/*.json 列摘要（id/order/columns/rows/different/selection_status/selected_alt/history/by/at）；每个记录做完整校验，坏文件/stale/tamper 进 invalid 带 code 不静默跳过；空 store 不建目录", recipe_standoff_cmd.cmd_list)
+
+    p = _rso_leaf("compare", "只读零写：复算核验后输出并排对照视图 nf-recipe-standoff-compare/1：columns（按 draft 顺序稳定）+ rows（逐元数据/recipe/run/步骤字段/输出）；每行 values per alt、equal、diff（value/text/missing/unresolved）、status、source_refs（alt/run_id/step/path/pointer/file_digest/value_digest）；明确 scoring=false/ranking=false 无分数无排名无最高分；不自动选择", recipe_standoff_cmd.cmd_compare)
+    p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
+
+    p = _rso_leaf("select", "写 op（显式选一套）：必须 --confirm + 具名人类 --by/--by-json + 非空 --reason（缺/空/机器身份→NF-RSO-006 exit 1 零写）；alt 必须存在于 alternatives（不存在→NF-RSO-005 零写）；先完整核验（tamper 003/stale 004 零写）；追加 selection{alt_id,alt_digest,by human,at,reason,previous:null|旧 selection_digest,selection_digest} 与 history；重选当前同一 alt 幂等 already=true written=false changed=false 字节不变；改选另一 alt 追加新记录（previous 链、旧选保留、其他备选全部保留）；不自动选优", recipe_standoff_cmd.cmd_select)
+    p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
+    p.add_argument("--alt", "--alt-id", dest="alt_id", required=True, metavar="ALT_ID", help="要选定的备选 id（必须存在于该 standoff 的 alternatives）")
+    p.add_argument("--confirm", action="store_true", help="显式确认选择（缺→NF-RSO-006 exit 1 零写）")
+    p.add_argument("--reason", default=None, help="显式选择原因（非空；缺/空→NF-RSO-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类选择者（必填；机器/模型/自动身份拒绝 NF-RSO-006）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--at", default=None, help="选择时间戳（缺省 UTC now；确定性测试可给固定值）")
+
+    p = _rso_leaf("verify", "只读零写：强校验 nf-recipe-standoff/1——closed schema/standoff_digest/id 派生/scoring=false/ranking=false/alternatives 与当前 run(bundle digest+全量重算)+recipe 一致/comparison 逐行重算一致/每个 source_ref 实际解析(file_digest+pointer+value_digest)/selection 与 history(previous 链+alt 在 alternatives+alt_digest+human by)/scoring/ranking；任一不符 tamper→NF-RSO-003 或 stale→NF-RSO-004 exit 3 零写不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", recipe_standoff_cmd.cmd_verify)
+    p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

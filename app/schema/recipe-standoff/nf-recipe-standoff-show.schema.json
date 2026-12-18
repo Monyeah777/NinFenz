@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-standoff/nf-recipe-standoff-show/1.schema.json",
+  "title": "nf-recipe-standoff-show/1",
+  "description": "V7-20 show 只读输出：完整 standoff 记录 + verify 结果；standoff 内部另由 nf-recipe-standoff/1 closed schema 独立校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "standoff_digest",
+    "standoff",
+    "verify",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-standoff-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rso_[0-9a-f]{16}$"
+    },
+    "standoff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "standoff": {
+      "type": "object"
+    },
+    "verify": {
+      "type": "object"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
