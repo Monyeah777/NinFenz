@@ -8786,6 +8786,27 @@
       "exit": 2,
       "message": "适配器包/输入文件不可读、非 UTF-8、非法 JSON、超限或含浮点不能 canonical 摘要",
       "fix": "按 error.message 修正文件路径/JSON 语法/大小；CSV 文本作为 JSON 字符串传入"
+    },
+    {
+      "code": "NF-CIDX-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "能力索引过期/被篡改/与当前 registry 或源例子不一致（verify/--check 失败）",
+      "fix": "运行 python scripts/nf_capability_index.py --write 一键重生成后重跑 verify；不要手改 app/capability-index.json / 生成区"
+    },
+    {
+      "code": "NF-CIDX-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "能力索引输入不可读或不合法（registry 坏、registry_digest 不符、index 缺失/非法 JSON、仓库根不存在）",
+      "fix": "按 error.message/path 修复 app/capability-registry.json 或 app/capability-index.json；修复后运行 --write"
+    },
+    {
+      "code": "NF-CIDX-003",
+      "severity": "error",
+      "exit": 2,
+      "message": "能力索引查询参数非法或查无此 op（op 名非法、域非法、搜索词为空、limit 越界、op 不在索引）",
+      "fix": "用 nf capability-index search <关键词> 查合法 op；op 名匹配 ^[a-z][a-z0-9-]{1,63}$；limit 1..200"
     }
   ]
 }

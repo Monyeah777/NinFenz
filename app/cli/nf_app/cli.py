@@ -42,6 +42,7 @@ from .commands import (
     assembly_view_cmd,
     compat_cmd,
     adapter_cmd,
+    capability_index_cmd,
     my_action_cmd,
     protection_lock_cmd,
     reading_set_cmd,
@@ -3703,6 +3704,23 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--id", required=True, help="adapter id")
     p.add_argument("--confirm", action="store_true", help="显式确认删除（缺→NF-ADP-010 exit 3 零写）")
+
+    # ---------------------------------------------------------------- capability-index (V6-65)
+    cip = sub.add_parser("capability-index", help="V6-65 能力索引（nf-capability-index/1）：从 app/capability-registry.json 自动生成的全量机器可读索引 + 可跑例子 + digest；show/search/verify 只读（verify 发现 registry 变化/索引被改/新增 op 未重生成）；重建用 python scripts/nf_capability_index.py --write")
+    _add_json_flag(cip)
+    cip.add_argument("--repo", default=argparse.SUPPRESS, help="仓库根（含 app/capability-registry.json 与 app/capability-index.json；缺省 cwd 或本仓库）")
+    cisub = cip.add_subparsers(dest="capability_index_cmd", required=True, parser_class=NfParser)
+    p = leaf(cisub, "show", "只读：显示能力索引摘要/域目录/ops（--op <name> 单个 op；--domain <d> 域；--summary 只摘要）", capability_index_cmd.cmd_show)
+    p.add_argument("--repo", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--op", help="只显示该 op（name 必须匹配 ^[a-z][a-z0-9-]{1,63}$）")
+    p.add_argument("--domain", help="只显示该域（op 名首段，如 capability/agent/action）")
+    p.add_argument("--summary", action="store_true", help="--json 时只返回摘要/域目录，不返回全量 ops")
+    p = leaf(cisub, "search", "只读：在能力索引里按关键词搜索 op（name/title/summary/capability/domain/kind；空格分隔=AND）；返回 name/kind/read_write/domain/description/example 指针", capability_index_cmd.cmd_search)
+    p.add_argument("--repo", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("query", help="搜索关键词（非空）")
+    p.add_argument("--limit", type=int, default=20, help="最多返回条数（1..200，默认 20）")
+    p = leaf(cisub, "verify", "只读：验证能力索引 schema/index_digest/逐 op digest/与当前 registry 一致性/llms.txt 与 AGENT_START 生成区摘要；过期或被改→NF-CIDX-001 exit 1（result=report 带 issues[code,path,message,fix]）", capability_index_cmd.cmd_verify)
+    p.add_argument("--repo", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     return parser
 

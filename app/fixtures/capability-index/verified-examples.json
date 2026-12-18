@@ -1,0 +1,6979 @@
+{
+ "count": 51,
+ "examples": {
+  "agent-report-v2": {
+   "example_name": "agent-report-v2-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "9ddff2558c371b52da74c71e732db4bcd877b9c125f483948ae5c05efff3ee03",
+   "input": {
+    "draft": {
+     "blocks": [
+      {
+       "id": "b_01",
+       "level": 1,
+       "text": "# 标题",
+       "type": "heading"
+      },
+      {
+       "id": "b_02",
+       "text": "正文内容。",
+       "type": "paragraph"
+      }
+     ],
+     "digest": "7ea82b8ab0508e6710b9300c17811964fb24dca84125e33a135928a7aeddc37e",
+     "id": "d_08f6de816c0c",
+     "lang": "zh",
+     "schema": "nf-draft/1",
+     "title": "Golden Draft",
+     "versions": []
+    }
+   },
+   "input_digest": "5b25b86fda72af622020a0c6f95d43eb5fa6af6dc52de6f5f8621e982d9e2cba",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "5b25b86fda72af622020a0c6f95d43eb5fa6af6dc52de6f5f8621e982d9e2cba"
+  },
+  "audit-append": {
+   "example_name": "audit-append-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "a32d1cee6b97eff5201bff38dab28a23887ca894d3104dd64b3b87d822c65a72",
+   "input": {
+    "action": "build",
+    "actor": "test",
+    "at": "2026-01-01T00:00:00Z",
+    "subject_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "input_digest": "039971cf78372e50bf86974a06e664c6aaa36e1bcc3a0ec42cb6023aac0d7046",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "039971cf78372e50bf86974a06e664c6aaa36e1bcc3a0ec42cb6023aac0d7046"
+  },
+  "block-incremental": {
+   "example_name": "block-incremental-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "f6e6b75dbe6bbdd0388838aae23cf139182add7afa9acecb1e384deecf9735b9",
+   "input": {
+    "old_blocks": [
+     {
+      "bytes": 16,
+      "hash": "2b71b83636ad7b07ef37c0f05803df0796e676044fe8436e8a6f5df61a2fecce",
+      "id": "b0001",
+      "render_sha256": "c57aa390cfea67571fa7224ace5ab39500f02bb78a206ce42fb5eebb57ba5c10",
+      "type": "heading"
+     },
+     {
+      "bytes": 95,
+      "hash": "12db5aaa41d812f33a71b51821ed32d853f042e807c417f736e03143889c3b96",
+      "id": "b0002",
+      "render_sha256": "8f597ff80671d03c5726534b556054e7b85b9794de0fd746939bcbee1b8ec03b",
+      "type": "paragraph"
+     },
+     {
+      "bytes": 11,
+      "hash": "53077597125a2557c9cd9cae947101517830c158ebd636d5db0f2787eef8a488",
+      "id": "b0003",
+      "render_sha256": "0a42a033af37ddecbc09c4e38ddeecafd568386b213de0f554bcbc7b600093db",
+      "type": "heading"
+     },
+     {
+      "bytes": 69,
+      "hash": "631c6a12c0ae654f91d920ada6802e8c9b6601a071705915cfe6e5ccf730711c",
+      "id": "b0004",
+      "render_sha256": "c235535928a651bd4d95d37703f80f4d4101ed385d40616c3862e8e51bf39c5d",
+      "type": "table"
+     },
+     {
+      "bytes": 64,
+      "hash": "8265fb131020b611a75456e4b7214b74c023bb55284427f13398fa49bf9a34f5",
+      "id": "b0014",
+      "render_sha256": "c1f3df1b65d32b6b63f507054a4f2fdf4dd804427b6d66fc12a592aaca3105c9",
+      "type": "list"
+     },
+     {
+      "bytes": 26,
+      "hash": "ed987e6955c43fe0f8b9ec71e40f79cca27c146bfa9b6d913f66dff8ab944b09",
+      "id": "b0017",
+      "render_sha256": "4e9602ce62e413c980400956b3ba9480ec6a3c46088d198ec6150b840f6f75a4",
+      "type": "figure"
+     },
+     {
+      "bytes": 56,
+      "hash": "d5b17159786cb8fca6075e8d43776a43d38fc952c48719104dd2847aac8ae06d",
+      "id": "b0018",
+      "render_sha256": "4749df195741a45329b918601a178b2669aa8444dcaa463c929bc3b31af29866",
+      "type": "footnote"
+     }
+    ],
+    "sdir": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "header": "h2",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "heading"
+      },
+      {
+       "block": "b0004",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 4,
+       "role": "table"
+      },
+      {
+       "block": "b0005",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 5,
+       "role": "row"
+      },
+      {
+       "block": "b0006",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 6,
+       "role": "cell"
+      },
+      {
+       "block": "b0007",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 7,
+       "role": "cell"
+      },
+      {
+       "block": "b0008",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 8,
+       "role": "row"
+      },
+      {
+       "block": "b0009",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 9,
+       "role": "cell"
+      },
+      {
+       "block": "b0010",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 10,
+       "role": "cell"
+      },
+      {
+       "block": "b0011",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 11,
+       "role": "row"
+      },
+      {
+       "block": "b0012",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 12,
+       "role": "cell"
+      },
+      {
+       "block": "b0013",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 13,
+       "role": "cell"
+      },
+      {
+       "block": "b0014",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 14,
+       "role": "list"
+      },
+      {
+       "block": "b0015",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 15,
+       "role": "listitem"
+      },
+      {
+       "block": "b0016",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 16,
+       "role": "listitem"
+      },
+      {
+       "alt": "边境地图",
+       "block": "b0017",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 17,
+       "role": "img"
+      },
+      {
+       "block": "b0018",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 18,
+       "role": "doc-footnote"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "雨夜边境",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "49a6e8a550d0061e02ca0b143864810dcec69a7828400b5477088bb449f22733",
+           "id": "b0002",
+           "text": "雨夜的边境小镇，主角必须在一点辰内找到落脚点。见 [后文](#地图)。 block-edit",
+           "type": "paragraph"
+          },
+          {
+           "attrs": {
+            "anchor": "地图",
+            "level": 2
+           },
+           "children": [
+            {
+             "attrs": {
+              "columns": 2,
+              "header": true
+             },
+             "children": [
+              {
+               "attrs": {
+                "header": true
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 0
+                 },
+                 "hash": "3b094d7414acf48fad89aba2764e9b824ad4bc761b05931a1efc7e89636d9716",
+                 "id": "b0006",
+                 "text": "地点",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 0
+                 },
+                 "hash": "ba4cbd40a676579ba9aed175a01ca04a913104d7f919f053e0b7b9605f8e5b86",
+                 "id": "b0007",
+                 "text": "风险",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "db8d77e6e813221918ceca887b076daa090627300ccb2afad0f23418e7d67a0b",
+               "id": "b0005",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 1
+                 },
+                 "hash": "48a168ea7ca569e8dfb668d84be40356e84fd4d9c9a0fb1a769a15b198ab20e0",
+                 "id": "b0009",
+                 "text": "北门",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 1
+                 },
+                 "hash": "c950dfccba092ad543aa49e970e43d2b26d0d1972c16ea505ed7b1ed848d7f03",
+                 "id": "b0010",
+                 "text": "高",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "03b6c508525a085d68ac953913158b036ba94475909ab4a0af17d65d0a8ebd5e",
+               "id": "b0008",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 2
+                 },
+                 "hash": "5153f3f4c50823a04bc9026a6c6b1b3d07db99c3a0d4ea9663bc379a34ca8592",
+                 "id": "b0012",
+                 "text": "旅店",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 2
+                 },
+                 "hash": "75f6d7fdb5e0d8980dbc238467df4417ebf50cb00ef826c68d56fc3da9d1fd97",
+                 "id": "b0013",
+                 "text": "低",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "3c9b50f6bac98868e8187fccd262289c5a43f614d85aadbe36663f82999cd383",
+               "id": "b0011",
+               "text": "",
+               "type": "table_row"
+              }
+             ],
+             "hash": "a81bfd8056f9251303495c342f2b8e341966a5b5b7a0471dedc55987dca0c4e5",
+             "id": "b0004",
+             "text": "",
+             "type": "table"
+            },
+            {
+             "attrs": {
+              "ordered": false
+             },
+             "children": [
+              {
+               "attrs": {
+                "ordered": false
+               },
+               "hash": "4be927ccc85490d238c9174fd8f74fa4e21e58a6727a792f153c76cd99b3435d",
+               "id": "b0015",
+               "text": "灯灭之前，别回头。",
+               "type": "list_item"
+              },
+              {
+               "attrs": {
+                "ordered": false
+               },
+               "hash": "807956f7eb5e03bc51c090b6770c5b297d58f65541ec2be80e94407157b89ce1",
+               "id": "b0016",
+               "text": "不要相信戴面具的人。",
+               "type": "list_item"
+              }
+             ],
+             "hash": "295bbf78ba12a047ce038eeb02f1152451c13481e377a8421558425bc657b54e",
+             "id": "b0014",
+             "text": "",
+             "type": "list"
+            },
+            {
+             "attrs": {
+              "src": "map.png"
+             },
+             "hash": "5c6445f92ac08cbc122b9c3696adbb8a7020cc963360ce6cf348dca32e236934",
+             "id": "b0017",
+             "text": "边境地图",
+             "type": "figure"
+            },
+            {
+             "attrs": {
+              "label": "1"
+             },
+             "hash": "6a1e8af060e39813381ace7ec95e7b1a3897e157b7d86277b92db5f64eafe76d",
+             "id": "b0018",
+             "text": "地图来自旧档案，坐标可能有偏差。",
+             "type": "footnote"
+            }
+           ],
+           "hash": "b7444d4ba3b4982fc859770ab2bd855cc3df7e9062def81c0032dfede404d669",
+           "id": "b0003",
+           "text": "地图",
+           "type": "heading"
+          }
+         ],
+         "hash": "03ccb607316daebcc9a9d84e806bd87d5b1a8908e4f95580c64ba755c9283fe0",
+         "id": "b0001",
+         "text": "雨夜边境",
+         "type": "heading"
+        }
+       ],
+       "hash": "b931dc4446098ea247bde01aad4f0dbe4d809f79da15e713e5696028152f62b6",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "雨夜边境"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0004",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0005",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0006",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0007",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0008",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0009",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0010",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0011",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0012",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0013",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0014",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0015",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0016",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0017",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0018",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      },
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0003"
+      },
+      {
+       "from": "b0002",
+       "kind": "crossref",
+       "to": "b0003"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 332
+      }
+     ]
+    }
+   },
+   "input_digest": "77c0baf25639dce5a09a2d482321633c9f7be661061492cb94a5b58e6cd113d9",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "77c0baf25639dce5a09a2d482321633c9f7be661061492cb94a5b58e6cd113d9"
+  },
+  "build-incremental": {
+   "example_name": "build-incremental-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "1e437401b8cfebb4cd2d5aa8c5848cf116875df978b0017b6c8fe76a292b7b0c",
+   "input": {
+    "new_graph": {
+     "edges": [
+      {
+       "from": "in:0",
+       "port": "sdir",
+       "to": "t:0"
+      },
+      {
+       "from": "t:0",
+       "port": "artifact",
+       "to": "o:0"
+      }
+     ],
+     "environment": {
+      "core_version": "0.1.0",
+      "fixed_mtime": "1980-01-01T00:00:00Z",
+      "font_hashes": [],
+      "locale": "zh",
+      "schema_version": "nf-sdir/1+nf-build-graph/1"
+     },
+     "nodes": [
+      {
+       "cache_key": "795ba23659f42b8d258322f425d258986aa48beaf99826c7199f31f17ced5daf",
+       "id": "in:0",
+       "input_hashes": [
+        "e531c767bd1736a6baa818fb87d068e94658bc969f20e75fcebf3161808891f5"
+       ],
+       "kind": "input",
+       "op": "sdir"
+      },
+      {
+       "cache_key": "8d0e4deb8c777b6ea8f33c78f244404ecbd44b18f5e082a28bfc4722a9296d92",
+       "id": "t:0",
+       "input_hashes": [
+        "e531c767bd1736a6baa818fb87d068e94658bc969f20e75fcebf3161808891f5",
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "kind": "transform",
+       "op": "render:md",
+       "params": {
+        "format": "md",
+        "path": "a.md",
+        "profile": "default"
+       }
+      },
+      {
+       "cache_key": "ad26bbac65de7f766c14db78eef6ce70c21a3219cd36f0d92b8ea8d6701f6931",
+       "id": "o:0",
+       "input_hashes": [
+        "8d0e4deb8c777b6ea8f33c78f244404ecbd44b18f5e082a28bfc4722a9296d92"
+       ],
+       "kind": "output",
+       "op": "write"
+      }
+     ],
+     "outputs": [
+      {
+       "bytes": 0,
+       "format": "md",
+       "node": "o:0",
+       "path": "a.md",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+     ],
+     "plan_sha": "e531c767bd1736a6baa818fb87d068e94658bc969f20e75fcebf3161808891f5",
+     "schema": "nf-build-graph/1"
+    },
+    "old_graph": {
+     "edges": [
+      {
+       "from": "in:0",
+       "port": "sdir",
+       "to": "t:0"
+      },
+      {
+       "from": "t:0",
+       "port": "artifact",
+       "to": "o:0"
+      }
+     ],
+     "environment": {
+      "core_version": "0.1.0",
+      "fixed_mtime": "1980-01-01T00:00:00Z",
+      "font_hashes": [],
+      "locale": "zh",
+      "schema_version": "nf-sdir/1+nf-build-graph/1"
+     },
+     "nodes": [
+      {
+       "cache_key": "c04fae90998b1bdcc04b5e9124efd1e30e60bf554f74cc13c7f84e34fa26eb63",
+       "id": "in:0",
+       "input_hashes": [
+        "82af3951a0cad20ff4abdcacb1481e716ad677448b79b404ca14755ceee72ab2"
+       ],
+       "kind": "input",
+       "op": "sdir"
+      },
+      {
+       "cache_key": "26edf87a0c1ad1da35141b53222b886c12a2addd2c5a4498559d9c279b68a52e",
+       "id": "t:0",
+       "input_hashes": [
+        "82af3951a0cad20ff4abdcacb1481e716ad677448b79b404ca14755ceee72ab2",
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "kind": "transform",
+       "op": "render:md",
+       "params": {
+        "format": "md",
+        "path": "a.md",
+        "profile": "default"
+       }
+      },
+      {
+       "cache_key": "570cc032da6621605b13507da1fa372eb82300692e40ae5b8631be4de2798830",
+       "id": "o:0",
+       "input_hashes": [
+        "26edf87a0c1ad1da35141b53222b886c12a2addd2c5a4498559d9c279b68a52e"
+       ],
+       "kind": "output",
+       "op": "write"
+      }
+     ],
+     "outputs": [
+      {
+       "bytes": 0,
+       "format": "md",
+       "node": "o:0",
+       "path": "a.md",
+       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+     ],
+     "plan_sha": "82af3951a0cad20ff4abdcacb1481e716ad677448b79b404ca14755ceee72ab2",
+     "schema": "nf-build-graph/1"
+    },
+    "out_dir": "$TMP\\test_build_is_byte_determinist0\\build"
+   },
+   "input_digest": "dd4c6aba6918ee6b86fc7d44532b012e4754ea61449398ef19b32427c22afdab",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "dd4c6aba6918ee6b86fc7d44532b012e4754ea61449398ef19b32427c22afdab"
+  },
+  "build-journal": {
+   "example_name": "build-journal-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "dec82cba6a20fa26d5b10eea08e1ba5064e6f3aca120793ccbcc45cfe171addb",
+   "input": {
+    "journal": {
+     "artifacts": [],
+     "nodes": [],
+     "plan_sha": "1111111111111111111111111111111111111111111111111111111111111111",
+     "run_id": "0000000000000000000000000000000000000000000000000000000000000000",
+     "schema": "nf-build/1",
+     "skipped": [],
+     "verdict": "unverified"
+    }
+   },
+   "input_digest": "39ab0cd4758bf8ffa37559d7b3bdddd6f7e084236c3ddc95d447bfe7b87a29ba",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "39ab0cd4758bf8ffa37559d7b3bdddd6f7e084236c3ddc95d447bfe7b87a29ba"
+  },
+  "canonical": {
+   "example_name": "canonical-basic",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "5e9a5b5873b7d86f8e2b20dc3ef4b33ae8c36147f9dce6a1475911aa1f13d56f",
+   "input": {
+    "value": {
+     "a": 1
+    }
+   },
+   "input_digest": "9e0302afa6a4de884fdbbf98adcf74a934a196376dbe6a8b5ecc0a9ed5cb7c98",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "9e0302afa6a4de884fdbbf98adcf74a934a196376dbe6a8b5ecc0a9ed5cb7c98"
+  },
+  "capability-get": {
+   "example_name": "capability-get-assemble-run",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "3b7c5bbef2dd2011ced1e7ef7a194dec781b5618971df37a65c8e8cc1207a7f3",
+   "input": {
+    "name": "assemble-run"
+   },
+   "input_digest": "e71083fcad84ab8a0a9756a0e1d0418c9450a7b934016017e88e696a20843fd2",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "e71083fcad84ab8a0a9756a0e1d0418c9450a7b934016017e88e696a20843fd2"
+  },
+  "capability-list": {
+   "example_name": "capability-list-all",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "0b340ff741a6953dd368b6e6e42f4276572f04fe9210b9d430fe2e0a50836002",
+   "input": {},
+   "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "capability-registry": {
+   "example_name": "capability-registry-all",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "46bb68a78a07b2a5d71319a22f764039e6641bab222d03db38fb7bb78ebb2f48",
+   "input": {},
+   "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+  },
+  "ccos-build-task": {
+   "example_name": "ccos-build-task-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "64fa673d8a43bb673d7a5f650c04de97dffe0d1196ac7491e32b60db2dbc1eec",
+   "input": {
+    "budget": {
+     "max_chars": 4000,
+     "max_seconds": 600,
+     "max_tokens": 1000
+    },
+    "created_at": "2026-11-15T00:00:00Z",
+    "project": {
+     "history": [
+      {
+       "at": "2026-11-15T00:00:00Z",
+       "digest": "fb5d4de04cef576e6aa05be4a1c8ea18f116ce126b8240897c4fe68871f457df",
+       "op": "refs:refresh"
+      },
+      {
+       "at": "2026-12-15T15:09:12Z",
+       "digest": "503591d1166656ad50cc7e843a46dd51fb1d91d651242fb4990e3fe362ba69e5",
+       "op": "assemble"
+      },
+      {
+       "at": "2026-12-15T15:09:13Z",
+       "digest": "47535602c357bf1b096cb3ae550dd19a153d6163f1939067d16f05a1b389b9c8",
+       "op": "assemble"
+      },
+      {
+       "at": "2026-12-15T15:09:16Z",
+       "digest": "47535602c357bf1b096cb3ae550dd19a153d6163f1939067d16f05a1b389b9c8",
+       "op": "assemble"
+      },
+      {
+       "at": "2026-12-15T15:09:18Z",
+       "digest": "47535602c357bf1b096cb3ae550dd19a153d6163f1939067d16f05a1b389b9c8",
+       "op": "validate:L0"
+      },
+      {
+       "at": "2026-12-15T15:09:21Z",
+       "digest": "d5170d14534bce4bf1f9a3fa8ccea7bb0032cf6a797be2205c3a9560651c73f0",
+       "op": "export"
+      }
+     ],
+     "id": "demo-project",
+     "refs": {
+      "assembly": {
+       "digest": "2d27cbe62e0de14652add9ff768c9578e1ed8557c6e4904dd47aa479083ded96",
+       "id": "demo-pipeline",
+       "path": "out/plan.nfplan.json",
+       "sha256": "24cb69e7384ea580f4d4b462f4fe04e2c4156d1bd799dde7d7412bf6188c00ae",
+       "version": "1.0.0"
+      },
+      "base_pack": {
+       "id": "demo-pack",
+       "tree": "5733df140694e9244a752c7aabf542391d0e0db8c03d20076103e9057f5aaf49",
+       "version": "1.0.0"
+      },
+      "graph": {
+       "digest": "f616031b7e53299d573480fe9656d685fcd203d84e30341887cdb9da250ce077",
+       "id": "demo-pipeline",
+       "path": "authoring/pipeline/main.nfg.json",
+       "sha256": "f616031b7e53299d573480fe9656d685fcd203d84e30341887cdb9da250ce077",
+       "version": "1.0.0"
+      },
+      "protocol": {
+       "digest": "60b7f22b931a3d0f11b5ca6e52e89b20634cda0e9bc211ec1e70b9521b2fd3ea",
+       "id": "demo-protocol",
+       "version": "1.0.0"
+      },
+      "spec": {
+       "digest": "2353246453564756426aed548398a1eeea048c7339153f95c375e110ab4c7f4f",
+       "id": "demo-spec",
+       "path": "authoring/spec/main.nfspec.json",
+       "sha256": "2353246453564756426aed548398a1eeea048c7339153f95c375e110ab4c7f4f",
+       "version": "1.0.0"
+      }
+     },
+     "review": {
+      "state": "none"
+     },
+     "schema": "nf-project/1",
+     "status": "exported",
+     "title": "首闭环演示项目"
+    },
+    "task_id": "first-loop-0001"
+   },
+   "input_digest": "94197a9ccd2ff2df12792b47f051d0711e338e2c765272e8caa31b88248f4652",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "94197a9ccd2ff2df12792b47f051d0711e338e2c765272e8caa31b88248f4652"
+  },
+  "ccos-import-result": {
+   "example_name": "ccos-import-result-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "8f481ed5d7fbccf11e079bb0f12dec37a257ad7c0dfed744023631da3299a271",
+   "input": {
+    "result": {
+     "artifacts": [
+      {
+       "bytes": 203,
+       "mime": "text/markdown",
+       "name": "result.md",
+       "path": "artifacts/result.md",
+       "sha256": "ac85e681975225b46c95416f6a315395e3d403f3a030e04baf514e2864bff3ee"
+      }
+     ],
+     "evidence": [
+      {
+       "digest": "29379351796c948bf2ad3b29474620ca390c773eb71bd7619cc239c89ee444d7",
+       "kind": "log",
+       "ref": "evidence/run.log"
+      }
+     ],
+     "human_review": {
+      "required": true,
+      "state": "pending"
+     },
+     "provenance": {
+      "engine": "ccos-sim",
+      "finished_at": "2026-11-15T00:05:00Z",
+      "model": "sim",
+      "started_at": "2026-11-15T00:00:00Z"
+     },
+     "report": {
+      "issues": [],
+      "summary": "按规范完成"
+     },
+     "schema": "ccos-result/1",
+     "status": "succeeded",
+     "task_digest": "64fa673d8a43bb673d7a5f650c04de97dffe0d1196ac7491e32b60db2dbc1eec",
+     "task_id": "first-loop-0001"
+    },
+    "task": {
+     "acceptance": [],
+     "budget": {
+      "max_chars": 4000,
+      "max_seconds": 600,
+      "max_tokens": 1000
+     },
+     "constraints": [],
+     "created_at": "2026-11-15T00:00:00Z",
+     "id": "first-loop-0001",
+     "inputs": [],
+     "md_spec": {
+      "digest": "2353246453564756426aed548398a1eeea048c7339153f95c375e110ab4c7f4f",
+      "id": "demo-spec",
+      "version": "1.0.0"
+     },
+     "pack": {
+      "id": "demo-pack",
+      "tree": "5733df140694e9244a752c7aabf542391d0e0db8c03d20076103e9057f5aaf49",
+      "version": "1.0.0"
+     },
+     "pipeline": {
+      "digest": "2d27cbe62e0de14652add9ff768c9578e1ed8557c6e4904dd47aa479083ded96",
+      "id": "demo-pipeline",
+      "version": "1.0.0"
+     },
+     "policy": {
+      "network": false,
+      "secrets": "ccos-only",
+      "tools": [
+       "assemble",
+       "export"
+      ]
+     },
+     "protocol": {
+      "digest": "60b7f22b931a3d0f11b5ca6e52e89b20634cda0e9bc211ec1e70b9521b2fd3ea",
+      "id": "demo-protocol",
+      "version": "1.0.0"
+     },
+     "provenance": {
+      "app_version": "0.1.0",
+      "project_digest": "c864fe648682aad98ea027b96626a1abbc11c3dade940b2b28404434c8fd7e0c",
+      "project_id": "demo-project"
+     },
+     "schema": "ccos-task/1",
+     "variables": {}
+    }
+   },
+   "input_digest": "297afce9338b60709654aa8539ecf17c7328a44c5b120418a9e25de3c25e7085",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "297afce9338b60709654aa8539ecf17c7328a44c5b120418a9e25de3c25e7085"
+  },
+  "claim-add": {
+   "example_name": "claim-add-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "6fc8acbc242d78cea9771b45355a4cb3d680851ea7c34e410b538f0372dce752",
+   "input": {
+    "claim": {
+     "evidence_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+     "id": "c1",
+     "source": "test",
+     "statement": "s",
+     "status": "verified"
+    },
+    "created_at": "2026-01-01T00:00:00Z",
+    "ledger_id": "demo"
+   },
+   "input_digest": "43efcfdbf9e592e1b89074bff823a73ae6b72870603c9ee5db79c3a8387192db",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "43efcfdbf9e592e1b89074bff823a73ae6b72870603c9ee5db79c3a8387192db"
+  },
+  "diff-accept": {
+   "example_name": "diff-accept-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "beb02c2d7ff1628eec0a3625d516719288b1f9d7250ac2734d1605dd638e426d",
+   "input": {
+    "at": "2026-12-18T01:00:02+08:00",
+    "by": "tester",
+    "confirm": true,
+    "id": "ad_5383b02660246fbe",
+    "reason": "V6-43 fixture: accept r2 as delivered",
+    "root": "$TMP/root",
+    "side": "to"
+   },
+   "input_digest": "bca89c7adcff22e71d74d9913f07bbe2d0829510a3207e0b59175793c25e332d",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/assembly-diff/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "659fc236bb289338e8af4c922d9b077d42901d88ed6c036652efd5d08b76a181"
+  },
+  "diff-save": {
+   "example_name": "diff-save-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "068c99563b0204c34e01b22adfa76c02072e809a296145df428e63ab859f73e5",
+   "input": {
+    "at": "2026-12-18T01:00:01+08:00",
+    "by": "tester",
+    "confirm": true,
+    "reason": "V6-43 fixture: run r1 -> r2 diff",
+    "report": {
+     "align": {
+      "key": "section_heading+block_lcs",
+      "note": "markdown 先按标题文本 hash 归 section，再在 section 内对块做 Myers 对齐：等块锚定，间隙内 removed/added 同位数配对为 changed，余下为 added/removed",
+      "strategy": "section_block",
+      "unit_kind": "block"
+     },
+     "changes": [
+      {
+       "after": {
+        "digest": "8cf9eaac37ae98268dd847ba08e58cc70de6f228418eb01fb30e81ca1c4a5d2c",
+        "fields": {},
+        "key": "h_1574f9b8/b0",
+        "kind": "block",
+        "ordinal": 1,
+        "source_refs": [
+         {
+          "artifact": "runs/po_demo/r2/result.md",
+          "end": 17,
+          "fragment_id": "frag_first",
+          "kind": "run_fragment",
+          "locator": "utf16:8-17",
+          "path": "runs/po_demo/r2/provenance.json",
+          "quote": "第一段改过的文本。",
+          "ref": "frag_first",
+          "start": 8,
+          "text_digest": "28223f9a57faf4cb919a1cfc348938542f7b634845ab73338cd7651531a03d88"
+         },
+         {
+          "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+          "kind": "run_output",
+          "locator": "lines:3-3",
+          "path": "runs/po_demo/r2/result.md",
+          "ref": "runs/po_demo/r2"
+         }
+        ],
+        "text": "第一段改过的文本。"
+       },
+       "before": {
+        "digest": "047751826fa65831fe8ef7a3b1b08b41272265d6a27f921fa43ecb9ccbf96bfd",
+        "fields": {},
+        "key": "h_1574f9b8/b0",
+        "kind": "block",
+        "ordinal": 1,
+        "source_refs": [
+         {
+          "artifact": "runs/po_demo/r1/result.md",
+          "end": 16,
+          "fragment_id": "frag_first",
+          "kind": "run_fragment",
+          "locator": "utf16:8-16",
+          "path": "runs/po_demo/r1/provenance.json",
+          "quote": "第一段原有文本。",
+          "ref": "frag_first",
+          "start": 8,
+          "text_digest": "46de93f9ca3e551fb21b64e74eeb3f0fc9a1c790c2a5d832ed0074bd3d2356eb"
+         },
+         {
+          "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+          "kind": "run_output",
+          "locator": "lines:3-3",
+          "path": "runs/po_demo/r1/result.md",
+          "ref": "runs/po_demo/r1"
+         }
+        ],
+        "text": "第一段原有文本。"
+       },
+       "id": "chg_a07445c8168708cb",
+       "kind": "block",
+       "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+         {
+          "a_count": 1,
+          "a_start": 1,
+          "b_count": 1,
+          "b_start": 1,
+          "lines": [
+           {
+            "op": "-",
+            "text": "第一段原有文本。"
+           },
+           {
+            "op": "+",
+            "text": "第一段改过的文本。"
+           }
+          ]
+         }
+        ],
+        "stats": {
+         "added": 1,
+         "equal": 0,
+         "removed": 1
+        }
+       },
+       "path": "sections/h_1574f9b8/blocks/0",
+       "state": "changed"
+      },
+      {
+       "after": {
+        "digest": "80749aa462a0bc27399376860ed61c647ce8dbb04281a31ff9dd855615f782f4",
+        "fields": {},
+        "key": "h_1574f9b8/b1",
+        "kind": "block",
+        "ordinal": 2,
+        "source_refs": [
+         {
+          "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+          "kind": "run_output",
+          "locator": "lines:5-5",
+          "path": "runs/po_demo/r2/result.md",
+          "ref": "runs/po_demo/r2"
+         }
+        ],
+        "text": "新增段落。"
+       },
+       "before": null,
+       "id": "chg_1c3aa483a4cce02b",
+       "kind": "block",
+       "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+         {
+          "a_count": 0,
+          "a_start": 0,
+          "b_count": 1,
+          "b_start": 1,
+          "lines": [
+           {
+            "op": "+",
+            "text": "新增段落。"
+           }
+          ]
+         }
+        ],
+        "stats": {
+         "added": 1,
+         "equal": 0,
+         "removed": 0
+        }
+       },
+       "path": "sections/h_1574f9b8/blocks/1",
+       "state": "added"
+      },
+      {
+       "after": null,
+       "before": {
+        "digest": "1c1227a6e8888c3a7d1166df996ae6e4578d032eebbd5697587c76e5176f7819",
+        "fields": {},
+        "key": "h_1574f9b8/b2",
+        "kind": "block",
+        "ordinal": 3,
+        "source_refs": [
+         {
+          "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+          "kind": "run_output",
+          "locator": "lines:7-7",
+          "path": "runs/po_demo/r1/result.md",
+          "ref": "runs/po_demo/r1"
+         }
+        ],
+        "text": "将被删除的段落。"
+       },
+       "id": "chg_f654628a95dda853",
+       "kind": "block",
+       "line_diff": {
+        "algorithm": "myers",
+        "context": 3,
+        "exact": true,
+        "hunks": [
+         {
+          "a_count": 1,
+          "a_start": 1,
+          "b_count": 0,
+          "b_start": 0,
+          "lines": [
+           {
+            "op": "-",
+            "text": "将被删除的段落。"
+           }
+          ]
+         }
+        ],
+        "stats": {
+         "added": 0,
+         "equal": 0,
+         "removed": 1
+        }
+       },
+       "path": "sections/h_1574f9b8/blocks/2",
+       "state": "removed"
+      }
+     ],
+     "created_at": "2026-12-18T01:00:00+08:00",
+     "id": "ad_5383b02660246fbe",
+     "inputs": {
+      "from": {
+       "artifact_digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+       "digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+       "form": "longform",
+       "kind": "run",
+       "ref": "runs/po_demo/r1",
+       "source": {
+        "artifact": "runs/po_demo/r1/result.md",
+        "artifact_digest": "ff773b30bd9f068bdb3f1774c0315b8519da3d4ec3397df508ebbf115997a25e",
+        "order_id": "po_demo",
+        "provenance": "runs/po_demo/r1/provenance.json",
+        "run_dir": "runs/po_demo/r1",
+        "run_id": "run_r1"
+       },
+       "units": 6
+      },
+      "to": {
+       "artifact_digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+       "digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+       "form": "longform",
+       "kind": "run",
+       "ref": "runs/po_demo/r2",
+       "source": {
+        "artifact": "runs/po_demo/r2/result.md",
+        "artifact_digest": "2be3cc3dca91f4d2d13e880c3d61d38c058f4111dfba4370e3245c4f8ebaa11a",
+        "order_id": "po_demo",
+        "provenance": "runs/po_demo/r2/provenance.json",
+        "run_dir": "runs/po_demo/r2",
+        "run_id": "run_r2"
+       },
+       "units": 6
+      }
+     },
+     "metrics": {
+      "elapsed_ms": 0
+     },
+     "report_digest": "5383b02660246fbe24c7b9223d2c86aa31840490e86d145aab0a29c396f600ac",
+     "schema": "nf-assembly-diff/1",
+     "summary": {
+      "added": 1,
+      "changed": 1,
+      "changed_kinds": {
+       "assembly": 0,
+       "block": 3,
+       "card": 0,
+       "qa": 0,
+       "section": 0
+      },
+      "first_change": "sections/h_1574f9b8/blocks/0",
+      "identical": false,
+      "line_stats": {
+       "added": 2,
+       "equal": 0,
+       "removed": 2
+      },
+      "removed": 1,
+      "total_changes": 3,
+      "units_from": 6,
+      "units_to": 6
+     }
+    },
+    "root": "$TMP/root"
+   },
+   "input_digest": "f9be1182f0371e73ed150777842a992d15049290d78f4edd9953b84466855323",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/assembly-diff/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "a0aac93d4a1abcf631b850fca7579439150ef41a6dec59e20738dc905160bf53"
+  },
+  "evidence-keygen": {
+   "example_name": "evidence-keygen-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "75aa73c8f7a6637d0e80d9393114222ae2c17538a9dd4fd2dde22f98d02fd63f",
+   "input": {
+    "seed": "0101010101010101010101010101010101010101010101010101010101010101"
+   },
+   "input_digest": "f155925263e0abf82f31e49cb7248d27ffe4e9e2982a820d36b7399d2b08aac7",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "f155925263e0abf82f31e49cb7248d27ffe4e9e2982a820d36b7399d2b08aac7"
+  },
+  "extension-apply": {
+   "example_name": "extension-apply-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "806018a24603d701014f36ca02a40877d4e92bdad02287d431dd4b2234ac00d6",
+   "input": {
+    "manifest": {
+     "capabilities": [
+      "theme"
+     ],
+     "compat": {
+      "min_app_version": "0.2.0",
+      "schema_version": "nf-extension/1"
+     },
+     "config": {
+      "accent": "#123456"
+     },
+     "id": "theme-a",
+     "schema": "nf-extension/1",
+     "type": "theme"
+    },
+    "strict": false
+   },
+   "input_digest": "f452b360beaabfbb3bebcf6eda57e2115d70f69b303dd8b013246f242b95e990",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "f452b360beaabfbb3bebcf6eda57e2115d70f69b303dd8b013246f242b95e990"
+  },
+  "graph-compile": {
+   "example_name": "graph-compile-sample",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "be143e1c8b452c050700ca4fd9f0e2b839db680191338f94f1e5cfcef3faa781",
+   "input": {
+    "graph": {
+     "edges": [
+      {
+       "from": "N01",
+       "from_port": "text",
+       "id": "E01",
+       "to": "N02",
+       "to_port": "text",
+       "type": "data"
+      },
+      {
+       "from": "N02",
+       "from_port": "outline",
+       "id": "E02",
+       "to": "N03",
+       "to_port": "outline",
+       "type": "data"
+      },
+      {
+       "from": "N03",
+       "from_port": "draft",
+       "id": "E03",
+       "to": "N04",
+       "to_port": "draft",
+       "type": "data"
+      },
+      {
+       "from": "N04",
+       "from_port": "final",
+       "id": "E04",
+       "to": "N05",
+       "to_port": "final",
+       "type": "data"
+      }
+     ],
+     "id": "demo-pipeline",
+     "mode": "pro",
+     "nodes": [
+      {
+       "id": "N01",
+       "kind": "stage",
+       "ports": {
+        "in": [],
+        "out": [
+         "text"
+        ]
+       },
+       "title": "输入"
+      },
+      {
+       "id": "N02",
+       "kind": "module",
+       "module_ref": {
+        "id": "mod-outline",
+        "version": "1.0.0"
+       },
+       "ports": {
+        "in": [
+         "text"
+        ],
+        "out": [
+         "outline"
+        ]
+       },
+       "title": "大纲"
+      },
+      {
+       "id": "N03",
+       "kind": "stage",
+       "ports": {
+        "in": [
+         "outline"
+        ],
+        "out": [
+         "draft"
+        ]
+       },
+       "title": "起草"
+      },
+      {
+       "id": "N04",
+       "kind": "module",
+       "module_ref": {
+        "id": "mod-polish",
+        "version": "1.0.0"
+       },
+       "ports": {
+        "in": [
+         "draft"
+        ],
+        "out": [
+         "final"
+        ]
+       },
+       "title": "润色"
+      },
+      {
+       "id": "N05",
+       "kind": "gate",
+       "ports": {
+        "in": [
+         "final"
+        ],
+        "out": [
+         "checked"
+        ]
+       },
+       "title": "质检"
+      }
+     ],
+     "params": {
+      "tone": "冷静"
+     },
+     "schema": "nf-pipeline-graph/1",
+     "settings": {
+      "budget": {
+       "max_chars": 12000,
+       "max_tokens": 4000
+      },
+      "required_stages": [
+       "N01",
+       "N03"
+      ],
+      "seed": 42
+     },
+     "title": "示例管线",
+     "version": "1.0.0",
+     "weights": {
+      "N01": 30,
+      "N02": 40,
+      "N04": 70
+     }
+    },
+    "spec": {
+     "acceptance": [
+      {
+       "description": "开篇必须有主题句与读者设定",
+       "id": "A-01",
+       "severity": "error"
+      },
+      {
+       "description": "正文不超预算",
+       "id": "A-02",
+       "severity": "warn"
+      }
+     ],
+     "constraints": [],
+     "domain": "写作",
+     "heading_level": 2,
+     "id": "demo-spec",
+     "references": [
+      {
+       "digest": "c5a51872718454769ea5d9a61a3734fffe15ae988a46e33c348545589810a86f",
+       "kind": "protocol",
+       "ref": "demo-protocol"
+      }
+     ],
+     "schema": "nf-md-spec/1",
+     "sections": [
+      {
+       "id": "SEC-01",
+       "order": 1,
+       "required": true,
+       "slots": [
+        "SLT-01",
+        "SLT-02"
+       ],
+       "title": "开篇"
+      },
+      {
+       "id": "SEC-02",
+       "order": 2,
+       "required": true,
+       "slots": [
+        "SLT-03"
+       ],
+       "title": "正文"
+      },
+      {
+       "id": "SEC-03",
+       "order": 3,
+       "required": false,
+       "slots": [
+        "SLT-04"
+       ],
+       "title": "收束"
+      }
+     ],
+     "slots": [
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 200,
+        "max_tokens": 100
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 200
+        },
+        {
+         "op": "non_empty"
+        }
+       ],
+       "examples": [
+        "灯灭之前，别回头。"
+       ],
+       "id": "SLT-01",
+       "kind": "text",
+       "name": "主题句",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 100,
+        "max_tokens": 50
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 100
+        }
+       ],
+       "examples": [],
+       "id": "SLT-02",
+       "kind": "text",
+       "name": "读者设定",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-02"
+       ],
+       "budget": {
+        "max_chars": 2000,
+        "max_tokens": 800
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 2000
+        }
+       ],
+       "examples": [],
+       "id": "SLT-03",
+       "kind": "text",
+       "name": "正文段落",
+       "required": true,
+       "section": "SEC-02"
+      },
+      {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 500,
+        "max_tokens": 200
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 500
+        }
+       ],
+       "examples": [],
+       "id": "SLT-04",
+       "kind": "text",
+       "name": "补充",
+       "required": false,
+       "section": "SEC-03"
+      }
+     ],
+     "title": "示例开篇规范",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "51d42aeae80153ebfb0a837f8e690a9cefa6005e68123eb5a18ac08e17d81bae",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "51d42aeae80153ebfb0a837f8e690a9cefa6005e68123eb5a18ac08e17d81bae"
+  },
+  "graph-validate": {
+   "example_name": "graph-validate-sample",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "025300134bea5bd10229e7acc8c05825cb5c8d003444fdf72e0ddef56dde6fff",
+   "input": {
+    "graph": {
+     "edges": [
+      {
+       "from": "N01",
+       "from_port": "text",
+       "id": "E01",
+       "to": "N02",
+       "to_port": "text",
+       "type": "data"
+      },
+      {
+       "from": "N02",
+       "from_port": "outline",
+       "id": "E02",
+       "to": "N03",
+       "to_port": "outline",
+       "type": "data"
+      },
+      {
+       "from": "N03",
+       "from_port": "draft",
+       "id": "E03",
+       "to": "N04",
+       "to_port": "draft",
+       "type": "data"
+      },
+      {
+       "from": "N04",
+       "from_port": "final",
+       "id": "E04",
+       "to": "N05",
+       "to_port": "final",
+       "type": "data"
+      }
+     ],
+     "id": "demo-pipeline",
+     "mode": "pro",
+     "nodes": [
+      {
+       "id": "N01",
+       "kind": "stage",
+       "ports": {
+        "in": [],
+        "out": [
+         "text"
+        ]
+       },
+       "title": "输入"
+      },
+      {
+       "id": "N02",
+       "kind": "module",
+       "module_ref": {
+        "id": "mod-outline",
+        "version": "1.0.0"
+       },
+       "ports": {
+        "in": [
+         "text"
+        ],
+        "out": [
+         "outline"
+        ]
+       },
+       "title": "大纲"
+      },
+      {
+       "id": "N03",
+       "kind": "stage",
+       "ports": {
+        "in": [
+         "outline"
+        ],
+        "out": [
+         "draft"
+        ]
+       },
+       "title": "起草"
+      },
+      {
+       "id": "N04",
+       "kind": "module",
+       "module_ref": {
+        "id": "mod-polish",
+        "version": "1.0.0"
+       },
+       "ports": {
+        "in": [
+         "draft"
+        ],
+        "out": [
+         "final"
+        ]
+       },
+       "title": "润色"
+      },
+      {
+       "id": "N05",
+       "kind": "gate",
+       "ports": {
+        "in": [
+         "final"
+        ],
+        "out": [
+         "checked"
+        ]
+       },
+       "title": "质检"
+      }
+     ],
+     "params": {
+      "tone": "冷静"
+     },
+     "schema": "nf-pipeline-graph/1",
+     "settings": {
+      "budget": {
+       "max_chars": 12000,
+       "max_tokens": 4000
+      },
+      "required_stages": [
+       "N01",
+       "N03"
+      ],
+      "seed": 42
+     },
+     "title": "示例管线",
+     "version": "1.0.0",
+     "weights": {
+      "N01": 30,
+      "N02": 40,
+      "N04": 70
+     }
+    }
+   },
+   "input_digest": "d22811ceee49681be9fd4ce63daeecec28d31cd7e4fc8e1ed588f3e305e0e7b7",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "d22811ceee49681be9fd4ce63daeecec28d31cd7e4fc8e1ed588f3e305e0e7b7"
+  },
+  "import-sniff": {
+   "example_name": "import-sniff-import-sniff",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "f48de4d55581aae3fc23102003b22f16a07c8c3af788268857ee96823f76dc93",
+   "input": {
+    "file": "app/fixtures/golden/fixtures/import/sample.md",
+    "name": "sample.md"
+   },
+   "input_digest": "31d27d94817c5fa0659b5f29cde45bdd91bd0e9cdc9ffdd93e340af00262eddd",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "31d27d94817c5fa0659b5f29cde45bdd91bd0e9cdc9ffdd93e340af00262eddd"
+  },
+  "layout-import": {
+   "example_name": "layout-import-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "e00cdc825ef2daa8d671918c868d5ec16ea3d3b2c001f47ae2c2e1bcc2b581f3",
+   "input": {
+    "created_at": "2026-01-01T00:00:00Z",
+    "lang": "en",
+    "pages": [
+     {
+      "height": 792,
+      "number": 1,
+      "width": 612,
+      "words": [
+       {
+        "h": 18,
+        "text": "Title",
+        "w": 60,
+        "x": 50,
+        "y": 60
+       },
+       {
+        "h": 10,
+        "text": "Hello",
+        "w": 40,
+        "x": 50,
+        "y": 110
+       },
+       {
+        "h": 10,
+        "text": "world",
+        "w": 40,
+        "x": 95,
+        "y": 110
+       },
+       {
+        "h": 9,
+        "text": "Place",
+        "w": 40,
+        "x": 50,
+        "y": 200
+       },
+       {
+        "h": 9,
+        "text": "Risk",
+        "w": 30,
+        "x": 200,
+        "y": 200
+       },
+       {
+        "h": 9,
+        "text": "Inn",
+        "w": 25,
+        "x": 50,
+        "y": 212
+       },
+       {
+        "h": 9,
+        "text": "Low",
+        "w": 25,
+        "x": 200,
+        "y": 212
+       },
+       {
+        "h": 8,
+        "text": "[1]",
+        "w": 15,
+        "x": 50,
+        "y": 700
+       },
+       {
+        "h": 8,
+        "text": "note",
+        "w": 30,
+        "x": 70,
+        "y": 700
+       }
+      ]
+     }
+    ],
+    "source": {
+     "bytes_sha": "0000000000000000000000000000000000000000000000000000000000000000",
+     "mime": "application/pdf",
+     "name": "x.pdf",
+     "size": 100
+    }
+   },
+   "input_digest": "f98d4a94cfac58075789f025c0f99c99371c994db89fbeb1187f606c66a46d79",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "f98d4a94cfac58075789f025c0f99c99371c994db89fbeb1187f606c66a46d79"
+  },
+  "map-suggest": {
+   "example_name": "map-suggest-sample-md",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "6bd7c97f7cbf127f33e03229a9ea7be55527fa06715416300d1b4f36391418c3",
+   "input": {
+    "import": {
+     "assets": [],
+     "detected": {
+      "candidates": [
+       {
+        "confidence": 85,
+        "format": "markdown"
+       },
+       {
+        "confidence": 55,
+        "format": "text"
+       }
+      ],
+      "confidence": 85,
+      "format": "markdown"
+     },
+     "schema": "nf-import/1",
+     "source": {
+      "kind": "file",
+      "name": "sample.md",
+      "sha256": "b66de165f6e3aaa7042e1f88fefec6585272635586ec4c7b3dc3f56e9e6c2bb2",
+      "size": 349
+     },
+     "structure": {
+      "code_blocks": [
+       {
+        "lang": "markdown",
+        "lines": 1
+       }
+      ],
+      "headings": [
+       {
+        "level": 1,
+        "line": 1,
+        "text": "旧样本生存开篇（示例导入）"
+       },
+       {
+        "level": 2,
+        "line": 3,
+        "text": "场景"
+       },
+       {
+        "level": 2,
+        "line": 7,
+        "text": "结构"
+       },
+       {
+        "level": 2,
+        "line": 13,
+        "text": "示例"
+       }
+      ],
+      "paragraphs": 2,
+      "tables": [
+       {
+        "columns": 2,
+        "rows": 2
+       }
+      ]
+     },
+     "suggested": {
+      "mappings": [],
+      "unmapped": []
+     },
+     "text": "# 旧样本生存开篇（示例导入）\n\n## 场景\n\n雨夜的边境小镇，主角必须在一个时辰内找到落脚点。\n\n## 结构\n\n1. 开头：环境压力\n2. 中段：选择与代价\n3. 结尾：留下钩子\n\n## 示例\n\n```markdown\n> 引用：灯灭之前，别回头。\n```\n\n| 项 | 值 |\n|---|---|\n| 语气 | 冷静 |\n| 节奏 | 中速 |\n",
+     "text_digest": "b66de165f6e3aaa7042e1f88fefec6585272635586ec4c7b3dc3f56e9e6c2bb2",
+     "warnings": []
+    },
+    "spec": {
+     "acceptance": [
+      {
+       "description": "开篇必须有主题句与读者设定",
+       "id": "A-01",
+       "severity": "error"
+      },
+      {
+       "description": "正文不超预算",
+       "id": "A-02",
+       "severity": "warn"
+      }
+     ],
+     "constraints": [],
+     "domain": "写作",
+     "heading_level": 2,
+     "id": "demo-spec",
+     "references": [
+      {
+       "digest": "c5a51872718454769ea5d9a61a3734fffe15ae988a46e33c348545589810a86f",
+       "kind": "protocol",
+       "ref": "demo-protocol"
+      }
+     ],
+     "schema": "nf-md-spec/1",
+     "sections": [
+      {
+       "id": "SEC-01",
+       "order": 1,
+       "required": true,
+       "slots": [
+        "SLT-01",
+        "SLT-02"
+       ],
+       "title": "开篇"
+      },
+      {
+       "id": "SEC-02",
+       "order": 2,
+       "required": true,
+       "slots": [
+        "SLT-03"
+       ],
+       "title": "正文"
+      },
+      {
+       "id": "SEC-03",
+       "order": 3,
+       "required": false,
+       "slots": [
+        "SLT-04"
+       ],
+       "title": "收束"
+      }
+     ],
+     "slots": [
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 200,
+        "max_tokens": 100
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 200
+        },
+        {
+         "op": "non_empty"
+        }
+       ],
+       "examples": [
+        "灯灭之前，别回头。"
+       ],
+       "id": "SLT-01",
+       "kind": "text",
+       "name": "主题句",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 100,
+        "max_tokens": 50
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 100
+        }
+       ],
+       "examples": [],
+       "id": "SLT-02",
+       "kind": "text",
+       "name": "读者设定",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-02"
+       ],
+       "budget": {
+        "max_chars": 2000,
+        "max_tokens": 800
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 2000
+        }
+       ],
+       "examples": [],
+       "id": "SLT-03",
+       "kind": "text",
+       "name": "正文段落",
+       "required": true,
+       "section": "SEC-02"
+      },
+      {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 500,
+        "max_tokens": 200
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 500
+        }
+       ],
+       "examples": [],
+       "id": "SLT-04",
+       "kind": "text",
+       "name": "补充",
+       "required": false,
+       "section": "SEC-03"
+      }
+     ],
+     "title": "示例开篇规范",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "3aeed73e3dc9274925ed36ac64d1dab95da2aca948fd29c861bcacb3f07be131",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "3aeed73e3dc9274925ed36ac64d1dab95da2aca948fd29c861bcacb3f07be131"
+  },
+  "migrate-apply": {
+   "example_name": "migrate-apply-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "dee48091b7ef1ec2fa84362bd4a8b0655fc40fd74768965ac96b6a672792cffa",
+   "input": {
+    "confirm": true,
+    "created_at": "2026-01-01T00:00:00Z",
+    "doc": {
+     "blocks": [
+      {
+       "id": "b1",
+       "text": "hello",
+       "type": "paragraph"
+      }
+     ],
+     "meta": {
+      "sources": [],
+      "title": "T"
+     },
+     "schema": "nf-doc/1"
+    },
+    "plan": {
+     "from_schema": "nf-doc/1",
+     "losses": [],
+     "reversible": false,
+     "schema": "nf-migration/1",
+     "steps": [
+      {
+       "from": "nf-doc/1",
+       "id": "sdir-doc-adapter",
+       "kind": "sdir-doc-adapter",
+       "reversible": false,
+       "to": "nf-sdir/1"
+      }
+     ],
+     "to_schema": "nf-sdir/1"
+    }
+   },
+   "input_digest": "d730210354f20d5df813e51b3b0fc83915077cce88d6d9f4318d84bc96d6a9de",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "d730210354f20d5df813e51b3b0fc83915077cce88d6d9f4318d84bc96d6a9de"
+  },
+  "pack-diff": {
+   "example_name": "pack-diff-sample-pack-to-v2",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "da07efc410b63467bb6db67d6019e9b7d46e2ecd94e69b3f750954bf0fb7575b",
+   "input": {
+    "new_root": "app/fixtures/sample-pack-v2",
+    "old_root": "app/fixtures/sample-pack"
+   },
+   "input_digest": "e1e0ef3a650ad9bd48a3b3152b5148313cabcebd9eb27306c2c08b1729e0f98d",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "e1e0ef3a650ad9bd48a3b3152b5148313cabcebd9eb27306c2c08b1729e0f98d"
+  },
+  "pack-hash": {
+   "example_name": "pack-hash-sample-pack",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "5b28f5b46265b89d8abe5aabd2382895d1eb5f711d22e5c6722287a0c98f486f",
+   "input": {
+    "root": "app/fixtures/sample-pack"
+   },
+   "input_digest": "82b4ca0d9a92bad08d42a8d8730868f5e8d8777dce81d8a37ceed1cede1a3e4f",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "82b4ca0d9a92bad08d42a8d8730868f5e8d8777dce81d8a37ceed1cede1a3e4f"
+  },
+  "pack-verify": {
+   "example_name": "pack-verify-sample-pack",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "b4d411c086cb40847f8aa44296f894b74a14f9d60ff781abdb77c5940180f253",
+   "input": {
+    "root": "app/fixtures/sample-pack"
+   },
+   "input_digest": "82b4ca0d9a92bad08d42a8d8730868f5e8d8777dce81d8a37ceed1cede1a3e4f",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "82b4ca0d9a92bad08d42a8d8730868f5e8d8777dce81d8a37ceed1cede1a3e4f"
+  },
+  "portable-export": {
+   "example_name": "portable-export-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "a02df05f2f8bec6ff2cc19a551730bb9fe44afa2ee8cd00447bf45af0a31d760",
+   "input": {
+    "created_at": "2026-01-01T00:00:00Z",
+    "packs": [],
+    "prefs": {},
+    "projects": []
+   },
+   "input_digest": "22bef465e72135c9579864b740bc0a72a9c943fa0baf521d53d63f9d102cf812",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "22bef465e72135c9579864b740bc0a72a9c943fa0baf521d53d63f9d102cf812"
+  },
+  "portable-import": {
+   "example_name": "portable-import-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "5a70a6f22a46569be75f46dab7c79c7623a47d07a9640609e78de503927fb10f",
+   "input": {
+    "portable": {
+     "audit": null,
+     "created_at": "2026-01-01T00:00:00Z",
+     "manifest_sha256": "9d84c7909916f1e773310c1ab78545873b3aed18588a0ad983d5723e6d9a4577",
+     "packs": [],
+     "prefs": {},
+     "projects": [],
+     "schema": "nf-portable/1",
+     "trust": null
+    }
+   },
+   "input_digest": "65f3d058c94984bebc070a902459184552cb2ee1d1e1e6f42ae8e8dbe07c5dcf",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "65f3d058c94984bebc070a902459184552cb2ee1d1e1e6f42ae8e8dbe07c5dcf"
+  },
+  "preset-apply": {
+   "example_name": "preset-apply-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "6c2862832797697faf14d9fdb072c82333cf1df961678c6a4f0dd7b5393ec94c",
+   "input": {
+    "prefs": {
+     "theme_mode": "LIGHT"
+    },
+    "preset": {
+     "id": "accessible",
+     "name": "A",
+     "schema": "nf-preset/1",
+     "settings": {
+      "profile": "accessible",
+      "theme": "SYSTEM"
+     },
+     "version": 1
+    }
+   },
+   "input_digest": "116929921699b48176e8f6e40513fd99df877c5e3f88ab1060a2531fd849dc34",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "116929921699b48176e8f6e40513fd99df877c5e3f88ab1060a2531fd849dc34"
+  },
+  "project-validate": {
+   "example_name": "project-validate-draft",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "01ca0d7dd5696a577304ee36bddbbab65827f42df5505c228833c57faf335068",
+   "input": {
+    "project": {
+     "history": [],
+     "id": "golden-project",
+     "refs": {
+      "base_pack": {
+       "id": "demo-pack",
+       "tree": "5733df140694e9244a752c7aabf542391d0e0db8c03d20076103e9057f5aaf49",
+       "version": "1.0.0"
+      },
+      "graph": {
+       "digest": "62fdb39d9cd32c0bdfd9c1adcd05ceb64ec2c54d07e5bb948cbcbc6b6d84d429",
+       "id": "demo-pipeline",
+       "path": "pack/pipeline/main.nfg.json",
+       "sha256": "62fdb39d9cd32c0bdfd9c1adcd05ceb64ec2c54d07e5bb948cbcbc6b6d84d429",
+       "version": "1.0.0"
+      },
+      "spec": {
+       "digest": "7e265bb4c336c1af3e03cdc292e7e723d506c16c8793b658e772c791a59f63c8",
+       "id": "demo-spec",
+       "path": "pack/spec/main.nfspec.json",
+       "sha256": "7e265bb4c336c1af3e03cdc292e7e723d506c16c8793b658e772c791a59f63c8",
+       "version": "1.0.0"
+      }
+     },
+     "review": {
+      "state": "none"
+     },
+     "schema": "nf-project/1",
+     "status": "draft",
+     "title": "golden"
+    }
+   },
+   "input_digest": "7f880cb0f75d33dfcf5668d96bbf96101dff649b6aa60c30975841377e115097",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "7f880cb0f75d33dfcf5668d96bbf96101dff649b6aa60c30975841377e115097"
+  },
+  "protocol-render": {
+   "example_name": "protocol-render-sample",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "33bc5ede34654a1ea2899077fc96d8ef92e7ed8d2dae0a996175a7ef713eb58b",
+   "input": {
+    "pack": {
+     "clauses": [
+      {
+       "enabled": true,
+       "fields": [
+        "F-001"
+       ],
+       "id": "C-001",
+       "level": "MUST",
+       "source": {
+        "anchor": "§主题",
+        "path": "01_核心协议.md"
+       },
+       "text": "开篇必须给出可验证的主题句：{{F-001}}",
+       "title": "主题句先行"
+      },
+      {
+       "enabled": true,
+       "fields": [
+        "F-002"
+       ],
+       "id": "C-002",
+       "level": "SHOULD",
+       "text": "全文语气保持{{F-002}}，禁止夸张广告语。",
+       "title": "语气克制"
+      },
+      {
+       "enabled": false,
+       "fields": [
+        "F-003"
+       ],
+       "id": "C-003",
+       "level": "SHOULD",
+       "text": "引用素材时给出可追溯标识：{{F-003}}",
+       "title": "引用可追溯"
+      }
+     ],
+     "compat": {
+      "app_min": "0.1.0",
+      "protocol_max": 1,
+      "protocol_min": 1
+     },
+     "examples": [
+      {
+       "body": "灯灭之前，别回头。",
+       "id": "EX-01",
+       "keywords": [
+        "旧样本",
+        "生存"
+       ],
+       "title": "雨夜开篇"
+      }
+     ],
+     "fields": [
+      {
+       "clause": "C-001",
+       "id": "F-001",
+       "label": "主题句",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "clause": "C-002",
+       "default": "冷静",
+       "id": "F-002",
+       "label": "语气",
+       "options": [
+        "冷静",
+        "温和",
+        "犀利"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      {
+       "clause": "C-003",
+       "id": "F-003",
+       "label": "素材标识",
+       "required": false,
+       "type": "text"
+      }
+     ],
+     "id": "demo-protocol",
+     "migrations": [],
+     "proto_version": 1,
+     "rules": [
+      {
+       "expr": {
+        "field": "F-001",
+        "op": "exists"
+       },
+       "fix": "补 F-001",
+       "id": "R-001",
+       "message": "主题句必填",
+       "severity": "error"
+      },
+      {
+       "expr": {
+        "field": "F-002",
+        "op": "in",
+        "value": [
+         "冷静",
+         "温和",
+         "犀利"
+        ]
+       },
+       "fix": "选用白名单语气",
+       "id": "R-002",
+       "message": "语气需在白名单内",
+       "severity": "warn"
+      }
+     ],
+     "schema": "nf-protocol-pack/1",
+     "title": "示例写作协议",
+     "version": "1.0.0"
+    },
+    "values": {
+     "F-001": "灯灭之前别回头",
+     "F-002": "冷静"
+    }
+   },
+   "input_digest": "5707da49a0ab79bc59e8e33c829d2b1a0f8dd62f0e5f4c4302dfbd2e6a276436",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "5707da49a0ab79bc59e8e33c829d2b1a0f8dd62f0e5f4c4302dfbd2e6a276436"
+  },
+  "protocol-validate": {
+   "example_name": "protocol-validate-sample",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "bdfba6a5f4fc2d908f1b6c2c4242543215d7436c16abe22625acf8ca50eb0eac",
+   "input": {
+    "pack": {
+     "clauses": [
+      {
+       "enabled": true,
+       "fields": [
+        "F-001"
+       ],
+       "id": "C-001",
+       "level": "MUST",
+       "source": {
+        "anchor": "§主题",
+        "path": "01_核心协议.md"
+       },
+       "text": "开篇必须给出可验证的主题句：{{F-001}}",
+       "title": "主题句先行"
+      },
+      {
+       "enabled": true,
+       "fields": [
+        "F-002"
+       ],
+       "id": "C-002",
+       "level": "SHOULD",
+       "text": "全文语气保持{{F-002}}，禁止夸张广告语。",
+       "title": "语气克制"
+      },
+      {
+       "enabled": false,
+       "fields": [
+        "F-003"
+       ],
+       "id": "C-003",
+       "level": "SHOULD",
+       "text": "引用素材时给出可追溯标识：{{F-003}}",
+       "title": "引用可追溯"
+      }
+     ],
+     "compat": {
+      "app_min": "0.1.0",
+      "protocol_max": 1,
+      "protocol_min": 1
+     },
+     "examples": [
+      {
+       "body": "灯灭之前，别回头。",
+       "id": "EX-01",
+       "keywords": [
+        "旧样本",
+        "生存"
+       ],
+       "title": "雨夜开篇"
+      }
+     ],
+     "fields": [
+      {
+       "clause": "C-001",
+       "id": "F-001",
+       "label": "主题句",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "clause": "C-002",
+       "default": "冷静",
+       "id": "F-002",
+       "label": "语气",
+       "options": [
+        "冷静",
+        "温和",
+        "犀利"
+       ],
+       "required": true,
+       "type": "enum"
+      },
+      {
+       "clause": "C-003",
+       "id": "F-003",
+       "label": "素材标识",
+       "required": false,
+       "type": "text"
+      }
+     ],
+     "id": "demo-protocol",
+     "migrations": [],
+     "proto_version": 1,
+     "rules": [
+      {
+       "expr": {
+        "field": "F-001",
+        "op": "exists"
+       },
+       "fix": "补 F-001",
+       "id": "R-001",
+       "message": "主题句必填",
+       "severity": "error"
+      },
+      {
+       "expr": {
+        "field": "F-002",
+        "op": "in",
+        "value": [
+         "冷静",
+         "温和",
+         "犀利"
+        ]
+       },
+       "fix": "选用白名单语气",
+       "id": "R-002",
+       "message": "语气需在白名单内",
+       "severity": "warn"
+      }
+     ],
+     "schema": "nf-protocol-pack/1",
+     "title": "示例写作协议",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "4c5daaa6180895ce036419ef3145ff89e09b837ef0675b9a8c9cb75ca0a7a634",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "4c5daaa6180895ce036419ef3145ff89e09b837ef0675b9a8c9cb75ca0a7a634"
+  },
+  "regression-report-save": {
+   "example_name": "regression-report-save-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "3e201dbf30c8ed5e3fe1ef9c617a4c27f03de59dd7634401e7677c4915b1ba18",
+   "input": {
+    "at": "2026-12-18T00:00:00+08:00",
+    "by": "fixture",
+    "confirm": true,
+    "reason": "V6-42 golden capture: save report fixture",
+    "report": {
+     "cases": [
+      {
+       "actual": {
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "digest_path": "$",
+        "error": null,
+        "executed": true,
+        "exit": 0,
+        "value_present": true
+       },
+       "assertions": [
+        {
+         "actual": 0,
+         "expected": 0,
+         "kind": "exit",
+         "op": "eq",
+         "path": "$.expected.exit",
+         "state": "pass"
+        },
+        {
+         "actual": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+         "digest_path": "$",
+         "expected": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+         "kind": "digest",
+         "op": "eq",
+         "path": "$.expected.digest",
+         "state": "pass"
+        },
+        {
+         "actual": true,
+         "expected": true,
+         "index": 0,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.passed",
+         "present": true,
+         "state": "pass"
+        },
+        {
+         "actual": true,
+         "expected": true,
+         "index": 1,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.open.valid",
+         "present": true,
+         "state": "pass"
+        },
+        {
+         "actual": true,
+         "expected": true,
+         "index": 2,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.form_check.passed",
+         "present": true,
+         "state": "pass"
+        },
+        {
+         "actual": "can_build",
+         "expected": "can_build",
+         "index": 3,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.can_build.verdict",
+         "present": true,
+         "state": "pass"
+        },
+        {
+         "actual": true,
+         "expected": true,
+         "index": 4,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.export.passed",
+         "present": true,
+         "state": "pass"
+        },
+        {
+         "actual": true,
+         "expected": true,
+         "index": 5,
+         "kind": "assertion",
+         "op": "eq",
+         "path": "$.stale.is_current",
+         "present": true,
+         "state": "pass"
+        }
+       ],
+       "case_id": "case_cards_verify",
+       "diff": null,
+       "expected": {
+        "assertions": [
+         {
+          "op": "eq",
+          "path": "$.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.open.valid",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.form_check.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.can_build.verdict",
+          "value": "can_build"
+         },
+         {
+          "op": "eq",
+          "path": "$.export.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.stale.is_current",
+          "value": true
+         }
+        ],
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "exit": 0
+       },
+       "first_diff": null,
+       "issues": [],
+       "kind": "form-sample",
+       "selection": {
+        "case_id": "case_cards_verify",
+        "matched": [],
+        "reason": "all",
+        "selected": true
+       },
+       "status": "pass"
+      }
+     ],
+     "created_at": "2026-12-18T00:00:00+08:00",
+     "id": "rr_83299cdc0cfe44c0",
+     "metrics": {
+      "cases": [
+       {
+        "case_id": "case_cards_verify",
+        "elapsed_ms": 13
+       }
+      ],
+      "elapsed_ms": 15
+     },
+     "pack_id": "nf-forms-golden",
+     "pack_version": "1.0.0",
+     "recipe_id": null,
+     "recipe_version": null,
+     "report_digest": "83299cdc0cfe44c062ddb9adf62bdd44bceebdf4cd16d7a71067720975775279",
+     "schema": "nf-regression-report/1",
+     "selection": {
+      "affected": [
+       "case_cards_verify"
+      ],
+      "case_ids_filter": [],
+      "cases": [
+       {
+        "case_id": "case_cards_verify",
+        "matched": [],
+        "reason": "all",
+        "selected": true
+       }
+      ],
+      "changed": [],
+      "matched_changed": [],
+      "mode": "all",
+      "policy": "uncovered_cases_rerun",
+      "unaffected": [],
+      "unknown": []
+     },
+     "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+     "suite_id": "rs_fixture_minimal",
+     "suite_source": {
+      "kind": "inline"
+     },
+     "suite_version": "1.0.0",
+     "summary": {
+      "assertions_failed": 0,
+      "assertions_total": 8,
+      "errors": 0,
+      "executed": 1,
+      "failed": 0,
+      "passed": 1,
+      "selected": 1,
+      "skipped": 0,
+      "total": 1,
+      "verdict": "passed"
+     },
+     "timeout_ms": null,
+     "warnings": []
+    },
+    "root": "$TMP/root"
+   },
+   "input_digest": "eeddb15fd0d3a79878f587b42f2df920e563493967baf33be4ca0d25747786ac",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/regression/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "f76683e8d20befc5cecaf31802aa74ad35770c0084466e1cf89cd30a324b284e"
+  },
+  "regression-suite-save": {
+   "example_name": "regression-suite-save-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "54a4921ce2c8e923090d32bd957443081da3a77bc5cd82a911339813c8c4ca8d",
+   "input": {
+    "at": "2026-12-18T00:00:00+08:00",
+    "by": "fixture",
+    "confirm": true,
+    "reason": "V6-42 golden capture: save suite fixture",
+    "root": "$TMP/root",
+    "suite": {
+     "cases": [
+      {
+       "covers": [
+        "form:cards",
+        "sample:sample_cards_cost_cards",
+        "asset:cost_summary"
+       ],
+       "expected": {
+        "assertions": [
+         {
+          "op": "eq",
+          "path": "$.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.open.valid",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.form_check.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.can_build.verdict",
+          "value": "can_build"
+         },
+         {
+          "op": "eq",
+          "path": "$.export.passed",
+          "value": true
+         },
+         {
+          "op": "eq",
+          "path": "$.stale.is_current",
+          "value": true
+         }
+        ],
+        "digest": "88d1ed271a4c90bb4fc72dc3a790b9a4073a5d2c13c4ded68b4212ee68a7d515",
+        "exit": 0
+       },
+       "id": "case_cards_verify",
+       "input": {
+        "args": {
+         "id": "sample_cards_cost_cards"
+        },
+        "files": [
+         {
+          "digest": "b69db1f596f35d6c5306fe1b2aa9cc7e91ca161936c823bf82c8458e1fdfa35c",
+          "kind": "sample",
+          "path": "inputs/sample_cards_cost_cards.json",
+          "slot": "sample"
+         }
+        ],
+        "op": "form-sample-verify"
+       },
+       "input_digest": "69c94327f669aa9a66de5e31317504c17d0252bd14ebc42b1424d5552d045c44",
+       "kind": "form-sample",
+       "title": "sample_cards_cost_cards 真实 form-sample-verify（can-build + 临时导出逐字节比对）"
+      }
+     ],
+     "id": "rs_fixture_minimal",
+     "pack_id": "nf-forms-golden",
+     "pack_version": "1.0.0",
+     "schema": "nf-regression-suite/1",
+     "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
+     "title": "fixture minimal",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "4c53887d60dca667a01d9fe00371b02bcbb9a8d5f8a784605f0e1cfda0276d86",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/regression/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "e976c8ce15dc73ec347e4246201222324f11041306632d72830bbb822f62db55"
+  },
+  "sdir-export": {
+   "example_name": "sdir-export-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "f122fae3400ea95e0a2c1b239bed15e49339816462534bb9b1517744fa41060c",
+   "input": {
+    "sdir": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "header": "h2",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 2,
+       "role": "heading"
+      },
+      {
+       "block": "b0003",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 3,
+       "role": "table"
+      },
+      {
+       "block": "b0004",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 4,
+       "role": "row"
+      },
+      {
+       "block": "b0005",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 5,
+       "role": "cell"
+      },
+      {
+       "block": "b0006",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 6,
+       "role": "cell"
+      },
+      {
+       "block": "b0007",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 7,
+       "role": "row"
+      },
+      {
+       "block": "b0008",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 8,
+       "role": "cell"
+      },
+      {
+       "block": "b0009",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 9,
+       "role": "cell"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "t",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {
+            "anchor": "a",
+            "level": 2
+           },
+           "children": [
+            {
+             "attrs": {
+              "columns": 2,
+              "header": true
+             },
+             "children": [
+              {
+               "attrs": {
+                "header": true
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 0
+                 },
+                 "hash": "38440e2c1cca51efa7eb51c17ffea0c0fa78d0786d84e87bc8895446f4ec686b",
+                 "id": "b0005",
+                 "text": "K",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 0
+                 },
+                 "hash": "4c0bcec35b19252f97236d12bcab8b9cdc9d8d9b7e5e285b2363f62c71287ecd",
+                 "id": "b0006",
+                 "text": "V",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "4a1a38cf5a8a933237796b7ddb5bf4fd5068795b4dd85ebc887afad4a51c8552",
+               "id": "b0004",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 1
+                 },
+                 "hash": "cd6cff29f4338663fcae30f1ad34dec2da3f2e78156549833071f528a4beba4f",
+                 "id": "b0008",
+                 "text": "a",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 1
+                 },
+                 "hash": "47a6f96651024396bbc5263396f3507fd6f091672e9d0d556b2ed110dda754ff",
+                 "id": "b0009",
+                 "text": "1",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "07ca33931f739f6b89328ad06bbe96deaaf4ce4598245618381483d968b92960",
+               "id": "b0007",
+               "text": "",
+               "type": "table_row"
+              }
+             ],
+             "hash": "523559d44d8527ac78f3bdf555dbcfd0d386cbb3fdc9eb10ebf2e6d160ebc280",
+             "id": "b0003",
+             "text": "",
+             "type": "table"
+            }
+           ],
+           "hash": "bec6c1d638e54e7c8ead44077e9a3b54157ec6112a6a2d825fb60ffd6039d86d",
+           "id": "b0002",
+           "text": "A",
+           "type": "heading"
+          }
+         ],
+         "hash": "bb76376c4d3908c59cfb77e13cdb0b42dc5b104ffe1e3a1d11f56e9aaff58857",
+         "id": "b0001",
+         "text": "T",
+         "type": "heading"
+        }
+       ],
+       "hash": "4d2e99416fc981165dd4ad272f9b3f07a8c1c3b761e8d7b8c3fe13b703d0cfb1",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "en",
+      "source_format": "markdown",
+      "title": "T"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0004",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0005",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0006",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0007",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0008",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0009",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      },
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0002"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "source.md",
+       "size": 41
+      }
+     ]
+    }
+   },
+   "input_digest": "b135c7af6fc3519477c19dfc1bdfcb0fe6448ef4fbb52699626597f64f6a3a2c",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "b135c7af6fc3519477c19dfc1bdfcb0fe6448ef4fbb52699626597f64f6a3a2c"
+  },
+  "sdir-fuse": {
+   "example_name": "sdir-fuse-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "5da547fb21dd520e1070120ee8211191a3eb0218f69aa3b0d6e503d6f64244aa",
+   "input": {
+    "sources": [
+     {
+      "accessibility": [
+       {
+        "block": "b0000",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 0,
+        "role": "document"
+       },
+       {
+        "block": "b0001",
+        "header": "h1",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 1,
+        "role": "heading"
+       },
+       {
+        "block": "b0002",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 2,
+        "role": "paragraph"
+       },
+       {
+        "block": "b0003",
+        "header": "h2",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 3,
+        "role": "heading"
+       },
+       {
+        "block": "b0004",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 4,
+        "role": "table"
+       },
+       {
+        "block": "b0005",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 5,
+        "role": "row"
+       },
+       {
+        "block": "b0006",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 6,
+        "role": "cell"
+       },
+       {
+        "block": "b0007",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 7,
+        "role": "cell"
+       },
+       {
+        "block": "b0008",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 8,
+        "role": "row"
+       },
+       {
+        "block": "b0009",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 9,
+        "role": "cell"
+       },
+       {
+        "block": "b0010",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 10,
+        "role": "cell"
+       },
+       {
+        "block": "b0011",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 11,
+        "role": "row"
+       },
+       {
+        "block": "b0012",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 12,
+        "role": "cell"
+       },
+       {
+        "block": "b0013",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 13,
+        "role": "cell"
+       },
+       {
+        "block": "b0014",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 14,
+        "role": "list"
+       },
+       {
+        "block": "b0015",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 15,
+        "role": "listitem"
+       },
+       {
+        "block": "b0016",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 16,
+        "role": "listitem"
+       },
+       {
+        "alt": "边境地图",
+        "block": "b0017",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 17,
+        "role": "img"
+       },
+       {
+        "block": "b0018",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 18,
+        "role": "doc-footnote"
+       }
+      ],
+      "blocks": [
+       {
+        "attrs": {},
+        "children": [
+         {
+          "attrs": {
+           "anchor": "雨夜边境",
+           "level": 1
+          },
+          "children": [
+           {
+            "attrs": {},
+            "hash": "beefdfd14b945d8d75f6e63573cf73c2d28b004ed0d3a9cd58adea921a460c6a",
+            "id": "b0002",
+            "text": "雨夜的边境小镇，主角必须在一点辰内找到落脚点。见 [后文](#地图)。",
+            "type": "paragraph"
+           },
+           {
+            "attrs": {
+             "anchor": "地图",
+             "level": 2
+            },
+            "children": [
+             {
+              "attrs": {
+               "columns": 2,
+               "header": true
+              },
+              "children": [
+               {
+                "attrs": {
+                 "header": true
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 0
+                  },
+                  "hash": "3b094d7414acf48fad89aba2764e9b824ad4bc761b05931a1efc7e89636d9716",
+                  "id": "b0006",
+                  "text": "地点",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 0
+                  },
+                  "hash": "ba4cbd40a676579ba9aed175a01ca04a913104d7f919f053e0b7b9605f8e5b86",
+                  "id": "b0007",
+                  "text": "风险",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "db8d77e6e813221918ceca887b076daa090627300ccb2afad0f23418e7d67a0b",
+                "id": "b0005",
+                "text": "",
+                "type": "table_row"
+               },
+               {
+                "attrs": {
+                 "header": false
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 1
+                  },
+                  "hash": "48a168ea7ca569e8dfb668d84be40356e84fd4d9c9a0fb1a769a15b198ab20e0",
+                  "id": "b0009",
+                  "text": "北门",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 1
+                  },
+                  "hash": "c950dfccba092ad543aa49e970e43d2b26d0d1972c16ea505ed7b1ed848d7f03",
+                  "id": "b0010",
+                  "text": "高",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "03b6c508525a085d68ac953913158b036ba94475909ab4a0af17d65d0a8ebd5e",
+                "id": "b0008",
+                "text": "",
+                "type": "table_row"
+               },
+               {
+                "attrs": {
+                 "header": false
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 2
+                  },
+                  "hash": "5153f3f4c50823a04bc9026a6c6b1b3d07db99c3a0d4ea9663bc379a34ca8592",
+                  "id": "b0012",
+                  "text": "旅店",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 2
+                  },
+                  "hash": "75f6d7fdb5e0d8980dbc238467df4417ebf50cb00ef826c68d56fc3da9d1fd97",
+                  "id": "b0013",
+                  "text": "低",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "3c9b50f6bac98868e8187fccd262289c5a43f614d85aadbe36663f82999cd383",
+                "id": "b0011",
+                "text": "",
+                "type": "table_row"
+               }
+              ],
+              "hash": "a81bfd8056f9251303495c342f2b8e341966a5b5b7a0471dedc55987dca0c4e5",
+              "id": "b0004",
+              "text": "",
+              "type": "table"
+             },
+             {
+              "attrs": {
+               "ordered": false
+              },
+              "children": [
+               {
+                "attrs": {
+                 "ordered": false
+                },
+                "hash": "4be927ccc85490d238c9174fd8f74fa4e21e58a6727a792f153c76cd99b3435d",
+                "id": "b0015",
+                "text": "灯灭之前，别回头。",
+                "type": "list_item"
+               },
+               {
+                "attrs": {
+                 "ordered": false
+                },
+                "hash": "807956f7eb5e03bc51c090b6770c5b297d58f65541ec2be80e94407157b89ce1",
+                "id": "b0016",
+                "text": "不要相信戴面具的人。",
+                "type": "list_item"
+               }
+              ],
+              "hash": "295bbf78ba12a047ce038eeb02f1152451c13481e377a8421558425bc657b54e",
+              "id": "b0014",
+              "text": "",
+              "type": "list"
+             },
+             {
+              "attrs": {
+               "src": "map.png"
+              },
+              "hash": "5c6445f92ac08cbc122b9c3696adbb8a7020cc963360ce6cf348dca32e236934",
+              "id": "b0017",
+              "text": "边境地图",
+              "type": "figure"
+             },
+             {
+              "attrs": {
+               "label": "1"
+              },
+              "hash": "6a1e8af060e39813381ace7ec95e7b1a3897e157b7d86277b92db5f64eafe76d",
+              "id": "b0018",
+              "text": "地图来自旧档案，坐标可能有偏差。",
+              "type": "footnote"
+             }
+            ],
+            "hash": "b7444d4ba3b4982fc859770ab2bd855cc3df7e9062def81c0032dfede404d669",
+            "id": "b0003",
+            "text": "地图",
+            "type": "heading"
+           }
+          ],
+          "hash": "ee5875a036d9174af932551564c53a65ccace1b8fe9ed73d5e33d164594c808b",
+          "id": "b0001",
+          "text": "雨夜边境",
+          "type": "heading"
+         }
+        ],
+        "hash": "646e863659f8d03069ec0940f8b7cc7a493ac10c04c1f0a0616e2d565fd4fc35",
+        "id": "b0000",
+        "text": "",
+        "type": "document"
+       }
+      ],
+      "meta": {
+       "created_at": "2026-01-01T00:00:00Z",
+       "generator": "nf-app-core/sdir-import/1",
+       "lang": "zh",
+       "source_format": "markdown",
+       "title": "雨夜边境"
+      },
+      "provenance": [
+       {
+        "block": "b0000",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0001",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0002",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0003",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0004",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0005",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0006",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0007",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0008",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0009",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0010",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0011",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0012",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0013",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0014",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0015",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0016",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0017",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0018",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       }
+      ],
+      "relations": [
+       {
+        "from": "b0000",
+        "kind": "toc",
+        "to": "b0001"
+       },
+       {
+        "from": "b0000",
+        "kind": "toc",
+        "to": "b0003"
+       },
+       {
+        "from": "b0002",
+        "kind": "crossref",
+        "to": "b0003"
+       }
+      ],
+      "schema": "nf-sdir/1",
+      "sources": [
+       {
+        "bytes_sha": "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7",
+        "id": "s1",
+        "mime": "text/markdown",
+        "name": "doc.md",
+        "size": 332
+       }
+      ]
+     },
+     {
+      "accessibility": [
+       {
+        "block": "b0000",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 0,
+        "role": "document"
+       },
+       {
+        "block": "b0001",
+        "header": "h1",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 1,
+        "role": "heading"
+       },
+       {
+        "block": "b0002",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 2,
+        "role": "paragraph"
+       },
+       {
+        "block": "b0003",
+        "header": "h2",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 3,
+        "role": "heading"
+       },
+       {
+        "block": "b0004",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 4,
+        "role": "table"
+       },
+       {
+        "block": "b0005",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 5,
+        "role": "row"
+       },
+       {
+        "block": "b0006",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 6,
+        "role": "cell"
+       },
+       {
+        "block": "b0007",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 7,
+        "role": "cell"
+       },
+       {
+        "block": "b0008",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 8,
+        "role": "row"
+       },
+       {
+        "block": "b0009",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 9,
+        "role": "cell"
+       },
+       {
+        "block": "b0010",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 10,
+        "role": "cell"
+       },
+       {
+        "block": "b0011",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 11,
+        "role": "row"
+       },
+       {
+        "block": "b0012",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 12,
+        "role": "cell"
+       },
+       {
+        "block": "b0013",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 13,
+        "role": "cell"
+       },
+       {
+        "block": "b0014",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 14,
+        "role": "list"
+       },
+       {
+        "block": "b0015",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 15,
+        "role": "listitem"
+       },
+       {
+        "block": "b0016",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 16,
+        "role": "listitem"
+       },
+       {
+        "alt": "边境地图",
+        "block": "b0017",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 17,
+        "role": "img"
+       },
+       {
+        "block": "b0018",
+        "lang": "zh",
+        "missing": [],
+        "reading_order": 18,
+        "role": "doc-footnote"
+       }
+      ],
+      "blocks": [
+       {
+        "attrs": {},
+        "children": [
+         {
+          "attrs": {
+           "anchor": "雨夜边境",
+           "level": 1
+          },
+          "children": [
+           {
+            "attrs": {},
+            "hash": "beefdfd14b945d8d75f6e63573cf73c2d28b004ed0d3a9cd58adea921a460c6a",
+            "id": "b0002",
+            "text": "雨夜的边境小镇，主角必须在一点辰内找到落脚点。见 [后文](#地图)。",
+            "type": "paragraph"
+           },
+           {
+            "attrs": {
+             "anchor": "地图",
+             "level": 2
+            },
+            "children": [
+             {
+              "attrs": {
+               "columns": 2,
+               "header": true
+              },
+              "children": [
+               {
+                "attrs": {
+                 "header": true
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 0
+                  },
+                  "hash": "3b094d7414acf48fad89aba2764e9b824ad4bc761b05931a1efc7e89636d9716",
+                  "id": "b0006",
+                  "text": "地点",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 0
+                  },
+                  "hash": "ba4cbd40a676579ba9aed175a01ca04a913104d7f919f053e0b7b9605f8e5b86",
+                  "id": "b0007",
+                  "text": "风险",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "db8d77e6e813221918ceca887b076daa090627300ccb2afad0f23418e7d67a0b",
+                "id": "b0005",
+                "text": "",
+                "type": "table_row"
+               },
+               {
+                "attrs": {
+                 "header": false
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 1
+                  },
+                  "hash": "48a168ea7ca569e8dfb668d84be40356e84fd4d9c9a0fb1a769a15b198ab20e0",
+                  "id": "b0009",
+                  "text": "北门",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 1
+                  },
+                  "hash": "c950dfccba092ad543aa49e970e43d2b26d0d1972c16ea505ed7b1ed848d7f03",
+                  "id": "b0010",
+                  "text": "高",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "03b6c508525a085d68ac953913158b036ba94475909ab4a0af17d65d0a8ebd5e",
+                "id": "b0008",
+                "text": "",
+                "type": "table_row"
+               },
+               {
+                "attrs": {
+                 "header": false
+                },
+                "children": [
+                 {
+                  "attrs": {
+                   "col": 0,
+                   "row": 2
+                  },
+                  "hash": "5153f3f4c50823a04bc9026a6c6b1b3d07db99c3a0d4ea9663bc379a34ca8592",
+                  "id": "b0012",
+                  "text": "旅店",
+                  "type": "table_cell"
+                 },
+                 {
+                  "attrs": {
+                   "col": 1,
+                   "row": 2
+                  },
+                  "hash": "75f6d7fdb5e0d8980dbc238467df4417ebf50cb00ef826c68d56fc3da9d1fd97",
+                  "id": "b0013",
+                  "text": "低",
+                  "type": "table_cell"
+                 }
+                ],
+                "hash": "3c9b50f6bac98868e8187fccd262289c5a43f614d85aadbe36663f82999cd383",
+                "id": "b0011",
+                "text": "",
+                "type": "table_row"
+               }
+              ],
+              "hash": "a81bfd8056f9251303495c342f2b8e341966a5b5b7a0471dedc55987dca0c4e5",
+              "id": "b0004",
+              "text": "",
+              "type": "table"
+             },
+             {
+              "attrs": {
+               "ordered": false
+              },
+              "children": [
+               {
+                "attrs": {
+                 "ordered": false
+                },
+                "hash": "4be927ccc85490d238c9174fd8f74fa4e21e58a6727a792f153c76cd99b3435d",
+                "id": "b0015",
+                "text": "灯灭之前，别回头。",
+                "type": "list_item"
+               },
+               {
+                "attrs": {
+                 "ordered": false
+                },
+                "hash": "807956f7eb5e03bc51c090b6770c5b297d58f65541ec2be80e94407157b89ce1",
+                "id": "b0016",
+                "text": "不要相信戴面具的人。",
+                "type": "list_item"
+               }
+              ],
+              "hash": "295bbf78ba12a047ce038eeb02f1152451c13481e377a8421558425bc657b54e",
+              "id": "b0014",
+              "text": "",
+              "type": "list"
+             },
+             {
+              "attrs": {
+               "src": "map.png"
+              },
+              "hash": "5c6445f92ac08cbc122b9c3696adbb8a7020cc963360ce6cf348dca32e236934",
+              "id": "b0017",
+              "text": "边境地图",
+              "type": "figure"
+             },
+             {
+              "attrs": {
+               "label": "1"
+              },
+              "hash": "6a1e8af060e39813381ace7ec95e7b1a3897e157b7d86277b92db5f64eafe76d",
+              "id": "b0018",
+              "text": "地图来自旧档案，坐标可能有偏差。",
+              "type": "footnote"
+             }
+            ],
+            "hash": "b7444d4ba3b4982fc859770ab2bd855cc3df7e9062def81c0032dfede404d669",
+            "id": "b0003",
+            "text": "地图",
+            "type": "heading"
+           }
+          ],
+          "hash": "ee5875a036d9174af932551564c53a65ccace1b8fe9ed73d5e33d164594c808b",
+          "id": "b0001",
+          "text": "雨夜边境",
+          "type": "heading"
+         }
+        ],
+        "hash": "646e863659f8d03069ec0940f8b7cc7a493ac10c04c1f0a0616e2d565fd4fc35",
+        "id": "b0000",
+        "text": "",
+        "type": "document"
+       }
+      ],
+      "meta": {
+       "created_at": "2026-01-01T00:00:00Z",
+       "generator": "nf-app-core/sdir-import/1",
+       "lang": "zh",
+       "source_format": "markdown",
+       "title": "雨夜边境"
+      },
+      "provenance": [
+       {
+        "block": "b0000",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0001",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0002",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0003",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0004",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0005",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0006",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0007",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0008",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0009",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0010",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0011",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0012",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0013",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0014",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0015",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0016",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0017",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       },
+       {
+        "block": "b0018",
+        "input_hashes": [
+         "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+        ],
+        "page": 1,
+        "source_id": "s1",
+        "transform": [
+         "sdir-import/1",
+         "markdown-parse/1"
+        ]
+       }
+      ],
+      "relations": [
+       {
+        "from": "b0000",
+        "kind": "toc",
+        "to": "b0001"
+       },
+       {
+        "from": "b0000",
+        "kind": "toc",
+        "to": "b0003"
+       },
+       {
+        "from": "b0002",
+        "kind": "crossref",
+        "to": "b0003"
+       }
+      ],
+      "schema": "nf-sdir/1",
+      "sources": [
+       {
+        "bytes_sha": "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7",
+        "id": "s1",
+        "mime": "text/markdown",
+        "name": "doc.md",
+        "size": 332
+       }
+      ]
+     }
+    ]
+   },
+   "input_digest": "1f01eac829025346a29cdd4d9d02926f72fa34fb69c8d957601c56487ad8b74e",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "1f01eac829025346a29cdd4d9d02926f72fa34fb69c8d957601c56487ad8b74e"
+  },
+  "sdir-import": {
+   "example_name": "sdir-import-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "82af3951a0cad20ff4abdcacb1481e716ad677448b79b404ca14755ceee72ab2",
+   "input": {
+    "created_at": "2026-01-01T00:00:00Z",
+    "lang": "zh",
+    "markdown": "# 雨夜边境\n\n雨夜的边境小镇，主角必须在一点辰内找到落脚点。见 [后文](#地图)。\n\n## 地图\n\n| 地点 | 风险 |\n|---|---|\n| 北门 | 高 |\n| 旅店 | 低 |\n\n- 灯灭之前，别回头。\n- 不要相信戴面具的人。\n\n![边境地图](map.png)\n\n[^1]: 地图来自旧档案，坐标可能有偏差。\n",
+    "source": {
+     "mime": "text/markdown",
+     "name": "doc.md"
+    }
+   },
+   "input_digest": "df6a537770a2e4c29f17d3e7755c37a0e449d3a713c16f05d86738df53261d5e",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "df6a537770a2e4c29f17d3e7755c37a0e449d3a713c16f05d86738df53261d5e"
+  },
+  "sdir-load": {
+   "example_name": "sdir-load-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "e52490f313e332bc3b4d0e101a26949ba48c870f9bdbd643e037eefe1e0538a0",
+   "input": {
+    "sdir": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "header": "h2",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 2,
+       "role": "heading"
+      },
+      {
+       "block": "b0003",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 3,
+       "role": "table"
+      },
+      {
+       "block": "b0004",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 4,
+       "role": "row"
+      },
+      {
+       "block": "b0005",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 5,
+       "role": "cell"
+      },
+      {
+       "block": "b0006",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 6,
+       "role": "cell"
+      },
+      {
+       "block": "b0007",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 7,
+       "role": "row"
+      },
+      {
+       "block": "b0008",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 8,
+       "role": "cell"
+      },
+      {
+       "block": "b0009",
+       "lang": "en",
+       "missing": [],
+       "reading_order": 9,
+       "role": "cell"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "t",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {
+            "anchor": "a",
+            "level": 2
+           },
+           "children": [
+            {
+             "attrs": {
+              "columns": 2,
+              "header": true
+             },
+             "children": [
+              {
+               "attrs": {
+                "header": true
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 0
+                 },
+                 "hash": "38440e2c1cca51efa7eb51c17ffea0c0fa78d0786d84e87bc8895446f4ec686b",
+                 "id": "b0005",
+                 "text": "K",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 0
+                 },
+                 "hash": "4c0bcec35b19252f97236d12bcab8b9cdc9d8d9b7e5e285b2363f62c71287ecd",
+                 "id": "b0006",
+                 "text": "V",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "4a1a38cf5a8a933237796b7ddb5bf4fd5068795b4dd85ebc887afad4a51c8552",
+               "id": "b0004",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 1
+                 },
+                 "hash": "cd6cff29f4338663fcae30f1ad34dec2da3f2e78156549833071f528a4beba4f",
+                 "id": "b0008",
+                 "text": "a",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 1
+                 },
+                 "hash": "47a6f96651024396bbc5263396f3507fd6f091672e9d0d556b2ed110dda754ff",
+                 "id": "b0009",
+                 "text": "1",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "07ca33931f739f6b89328ad06bbe96deaaf4ce4598245618381483d968b92960",
+               "id": "b0007",
+               "text": "",
+               "type": "table_row"
+              }
+             ],
+             "hash": "523559d44d8527ac78f3bdf555dbcfd0d386cbb3fdc9eb10ebf2e6d160ebc280",
+             "id": "b0003",
+             "text": "",
+             "type": "table"
+            }
+           ],
+           "hash": "bec6c1d638e54e7c8ead44077e9a3b54157ec6112a6a2d825fb60ffd6039d86d",
+           "id": "b0002",
+           "text": "A",
+           "type": "heading"
+          }
+         ],
+         "hash": "bb76376c4d3908c59cfb77e13cdb0b42dc5b104ffe1e3a1d11f56e9aaff58857",
+         "id": "b0001",
+         "text": "T",
+         "type": "heading"
+        }
+       ],
+       "hash": "4d2e99416fc981165dd4ad272f9b3f07a8c1c3b761e8d7b8c3fe13b703d0cfb1",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "en",
+      "source_format": "markdown",
+      "title": "T"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0004",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0005",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0006",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0007",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0008",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0009",
+       "input_hashes": [
+        "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      },
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0002"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "ba784fa4724fb0d9b460195ca803375bb313276f4606b7848df282d54141f112",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "source.md",
+       "size": 41
+      }
+     ]
+    }
+   },
+   "input_digest": "b135c7af6fc3519477c19dfc1bdfcb0fe6448ef4fbb52699626597f64f6a3a2c",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "b135c7af6fc3519477c19dfc1bdfcb0fe6448ef4fbb52699626597f64f6a3a2c"
+  },
+  "sdir-merge": {
+   "example_name": "sdir-merge-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "14f37b1229419477a3a87fb170a778ad739cfd9339dea757740329658da13d25",
+   "input": {
+    "base": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "paragraph"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "t",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "e2b980ff6fa184b5aee75ab6d9b8066f07e19e4680df406c0c5abb97e7b91203",
+           "id": "b0002",
+           "text": "A",
+           "type": "paragraph"
+          },
+          {
+           "attrs": {},
+           "hash": "cb08be447cd9490dd63abd418536fe2d18cd636c624c12554257e61a559eaf30",
+           "id": "b0003",
+           "text": "B",
+           "type": "paragraph"
+          }
+         ],
+         "hash": "f928ab624133dc466f300f91ee64c2373795ad52e5468fc9dae458a19ca7d8af",
+         "id": "b0001",
+         "text": "T",
+         "type": "heading"
+        }
+       ],
+       "hash": "ab5f8b30937e7f7df3ed3055a444e406d3a5e46ce052f2732314b14c4718a61c",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "T"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "fafc4e8a038f34db0926ffd320d6d5ddea76ff7b03a841906315b95ba1154768"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "fafc4e8a038f34db0926ffd320d6d5ddea76ff7b03a841906315b95ba1154768"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "fafc4e8a038f34db0926ffd320d6d5ddea76ff7b03a841906315b95ba1154768"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "fafc4e8a038f34db0926ffd320d6d5ddea76ff7b03a841906315b95ba1154768"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "fafc4e8a038f34db0926ffd320d6d5ddea76ff7b03a841906315b95ba1154768",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 10
+      }
+     ]
+    },
+    "ours": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "paragraph"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "t",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "878217dbf1063c321eb2814dc7f85bd1ef234ece5f552afe8ce0777ea6ef7d6c",
+           "id": "b0002",
+           "text": "A ours",
+           "type": "paragraph"
+          },
+          {
+           "attrs": {},
+           "hash": "cb08be447cd9490dd63abd418536fe2d18cd636c624c12554257e61a559eaf30",
+           "id": "b0003",
+           "text": "B",
+           "type": "paragraph"
+          }
+         ],
+         "hash": "dae159f75e9e318112ab3dd6d93d197aa06e100c2c123b5fc0c9d4d060da4a27",
+         "id": "b0001",
+         "text": "T",
+         "type": "heading"
+        }
+       ],
+       "hash": "1810978458e674da90a53e28aba658c73431cff9e1c644de1681e7fb2a0b383e",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "T"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "64ec6dd103209ba1d3c77c9b51e62a9eb1a619d0dafb8e599afd62712e69d618"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "64ec6dd103209ba1d3c77c9b51e62a9eb1a619d0dafb8e599afd62712e69d618"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "64ec6dd103209ba1d3c77c9b51e62a9eb1a619d0dafb8e599afd62712e69d618"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "64ec6dd103209ba1d3c77c9b51e62a9eb1a619d0dafb8e599afd62712e69d618"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "64ec6dd103209ba1d3c77c9b51e62a9eb1a619d0dafb8e599afd62712e69d618",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 15
+      }
+     ]
+    },
+    "theirs": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "paragraph"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "t",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "e2b980ff6fa184b5aee75ab6d9b8066f07e19e4680df406c0c5abb97e7b91203",
+           "id": "b0002",
+           "text": "A",
+           "type": "paragraph"
+          },
+          {
+           "attrs": {},
+           "hash": "a2aadf16efdfdcdb4cc81211194c0861f5c127f7ce32759ad3cabd0e65f43b8e",
+           "id": "b0003",
+           "text": "B theirs",
+           "type": "paragraph"
+          }
+         ],
+         "hash": "5bdcdf47a519a1c315c6a6e3f48644d933f8b92a950af7b35eb0d11d64e71f05",
+         "id": "b0001",
+         "text": "T",
+         "type": "heading"
+        }
+       ],
+       "hash": "69935f89c04fcfb231de5d2b65451bda82c9931fc7a306a9c7815121dbefb810",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "T"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "97e03fe624c98c0902f583ff12179fe6f51615564ea54029044b75ade927654f"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "97e03fe624c98c0902f583ff12179fe6f51615564ea54029044b75ade927654f"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "97e03fe624c98c0902f583ff12179fe6f51615564ea54029044b75ade927654f"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "97e03fe624c98c0902f583ff12179fe6f51615564ea54029044b75ade927654f"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "97e03fe624c98c0902f583ff12179fe6f51615564ea54029044b75ade927654f",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 17
+      }
+     ]
+    }
+   },
+   "input_digest": "262b55fe3483711d290a2853241b97fe0d78ee23ad77d8aed36cd183b1869079",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "262b55fe3483711d290a2853241b97fe0d78ee23ad77d8aed36cd183b1869079"
+  },
+  "sdir-repair": {
+   "example_name": "sdir-repair-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "3581b4cc1f66455ff96bf85e4ef01a0cfa64cd51736ef68c5a43de3d2189e67e",
+   "input": {
+    "sdir": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "header": "h2",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "heading"
+      },
+      {
+       "block": "b0004",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 4,
+       "role": "table"
+      },
+      {
+       "block": "b0005",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 5,
+       "role": "row"
+      },
+      {
+       "block": "b0006",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 6,
+       "role": "cell"
+      },
+      {
+       "block": "b0007",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 7,
+       "role": "cell"
+      },
+      {
+       "block": "b0008",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 8,
+       "role": "row"
+      },
+      {
+       "block": "b0009",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 9,
+       "role": "cell"
+      },
+      {
+       "block": "b0010",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 10,
+       "role": "cell"
+      },
+      {
+       "block": "b0011",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 11,
+       "role": "row"
+      },
+      {
+       "block": "b0012",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 12,
+       "role": "cell"
+      },
+      {
+       "block": "b0013",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 13,
+       "role": "cell"
+      },
+      {
+       "block": "b0014",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 14,
+       "role": "list"
+      },
+      {
+       "block": "b0015",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 15,
+       "role": "listitem"
+      },
+      {
+       "block": "b0016",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 16,
+       "role": "listitem"
+      },
+      {
+       "alt": "边境地图",
+       "block": "b0017",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 17,
+       "role": "img"
+      },
+      {
+       "block": "b0018",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 18,
+       "role": "doc-footnote"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "雨夜边境",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "beefdfd14b945d8d75f6e63573cf73c2d28b004ed0d3a9cd58adea921a460c6a",
+           "id": "b0002",
+           "text": "雨夜的边境小镇，主角必须在一点辰内找到落脚点。见 [后文](#地图)。",
+           "type": "paragraph"
+          },
+          {
+           "attrs": {
+            "anchor": "地图",
+            "level": 2
+           },
+           "children": [
+            {
+             "attrs": {
+              "columns": 2,
+              "header": true
+             },
+             "children": [
+              {
+               "attrs": {
+                "header": true
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 0
+                 },
+                 "hash": "3b094d7414acf48fad89aba2764e9b824ad4bc761b05931a1efc7e89636d9716",
+                 "id": "b0006",
+                 "text": "地点",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 0
+                 },
+                 "hash": "ba4cbd40a676579ba9aed175a01ca04a913104d7f919f053e0b7b9605f8e5b86",
+                 "id": "b0007",
+                 "text": "风险",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "db8d77e6e813221918ceca887b076daa090627300ccb2afad0f23418e7d67a0b",
+               "id": "b0005",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 1
+                 },
+                 "hash": "48a168ea7ca569e8dfb668d84be40356e84fd4d9c9a0fb1a769a15b198ab20e0",
+                 "id": "b0009",
+                 "text": "北门",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 1
+                 },
+                 "hash": "c950dfccba092ad543aa49e970e43d2b26d0d1972c16ea505ed7b1ed848d7f03",
+                 "id": "b0010",
+                 "text": "高",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "03b6c508525a085d68ac953913158b036ba94475909ab4a0af17d65d0a8ebd5e",
+               "id": "b0008",
+               "text": "",
+               "type": "table_row"
+              },
+              {
+               "attrs": {
+                "header": false
+               },
+               "children": [
+                {
+                 "attrs": {
+                  "col": 0,
+                  "row": 2
+                 },
+                 "hash": "5153f3f4c50823a04bc9026a6c6b1b3d07db99c3a0d4ea9663bc379a34ca8592",
+                 "id": "b0012",
+                 "text": "旅店",
+                 "type": "table_cell"
+                },
+                {
+                 "attrs": {
+                  "col": 1,
+                  "row": 2
+                 },
+                 "hash": "75f6d7fdb5e0d8980dbc238467df4417ebf50cb00ef826c68d56fc3da9d1fd97",
+                 "id": "b0013",
+                 "text": "低",
+                 "type": "table_cell"
+                }
+               ],
+               "hash": "3c9b50f6bac98868e8187fccd262289c5a43f614d85aadbe36663f82999cd383",
+               "id": "b0011",
+               "text": "",
+               "type": "table_row"
+              }
+             ],
+             "hash": "a81bfd8056f9251303495c342f2b8e341966a5b5b7a0471dedc55987dca0c4e5",
+             "id": "b0004",
+             "text": "",
+             "type": "table"
+            },
+            {
+             "attrs": {
+              "ordered": false
+             },
+             "children": [
+              {
+               "attrs": {
+                "ordered": false
+               },
+               "hash": "4be927ccc85490d238c9174fd8f74fa4e21e58a6727a792f153c76cd99b3435d",
+               "id": "b0015",
+               "text": "灯灭之前，别回头。",
+               "type": "list_item"
+              },
+              {
+               "attrs": {
+                "ordered": false
+               },
+               "hash": "807956f7eb5e03bc51c090b6770c5b297d58f65541ec2be80e94407157b89ce1",
+               "id": "b0016",
+               "text": "不要相信戴面具的人。",
+               "type": "list_item"
+              }
+             ],
+             "hash": "295bbf78ba12a047ce038eeb02f1152451c13481e377a8421558425bc657b54e",
+             "id": "b0014",
+             "text": "",
+             "type": "list"
+            },
+            {
+             "attrs": {
+              "src": "map.png"
+             },
+             "hash": "5c6445f92ac08cbc122b9c3696adbb8a7020cc963360ce6cf348dca32e236934",
+             "id": "b0017",
+             "text": "边境地图",
+             "type": "figure"
+            },
+            {
+             "attrs": {
+              "label": "1"
+             },
+             "hash": "6a1e8af060e39813381ace7ec95e7b1a3897e157b7d86277b92db5f64eafe76d",
+             "id": "b0018",
+             "text": "地图来自旧档案，坐标可能有偏差。",
+             "type": "footnote"
+            }
+           ],
+           "hash": "b7444d4ba3b4982fc859770ab2bd855cc3df7e9062def81c0032dfede404d669",
+           "id": "b0003",
+           "text": "地图",
+           "type": "heading"
+          }
+         ],
+         "hash": "ee5875a036d9174af932551564c53a65ccace1b8fe9ed73d5e33d164594c808b",
+         "id": "b0001",
+         "text": "雨夜边境",
+         "type": "heading"
+        }
+       ],
+       "hash": "646e863659f8d03069ec0940f8b7cc7a493ac10c04c1f0a0616e2d565fd4fc35",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "雨夜边境"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0004",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0005",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0006",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0007",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0008",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0009",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0010",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0011",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0012",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0013",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0014",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0015",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0016",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0017",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0018",
+       "input_hashes": [
+        "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      },
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0003"
+      },
+      {
+       "from": "b0002",
+       "kind": "crossref",
+       "to": "b0003"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "0003b7a795b26844c7910524580347311e2170371f936afbc8c40ebc7b224ca7",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 332
+      }
+     ]
+    }
+   },
+   "input_digest": "2f0edf1eb708e7af141845fb001ebe5c703ed622070e239b1798b9dd048ce1df",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "2f0edf1eb708e7af141845fb001ebe5c703ed622070e239b1798b9dd048ce1df"
+  },
+  "slot-task-accept": {
+   "example_name": "slot-task-accept-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "66855b0caaa176ad38b245b74893ad04c747df20180b6e9e979dfa22e0a7141e",
+   "input": {
+    "at": "2026-12-18T01:55:00+08:00",
+    "by": "v6-45-golden",
+    "confirm": true,
+    "model": {
+     "name": "golden-model",
+     "provider": "fixture"
+    },
+    "output": {
+     "ref": "card_cost_1",
+     "tags": [
+      "cost"
+     ],
+     "text": "批处理把单件处理成本降低 32% [src_cost]"
+    },
+    "reason": "V6-45 fixture: accept valid cards output",
+    "root": "$TMP/root",
+    "task_id": "st_07f7576141ef3402"
+   },
+   "input_digest": "0e6ce80411903b6ee73b97f061fa65229e21fc642a7d6deeab34c88cbbf39d9d",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/slot-tasks/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "c9bd22c4284934bdf656476ee6196fdccaa16870bec8dd95ab6672f3dc4225da"
+  },
+  "slot-task-create": {
+   "example_name": "slot-task-create-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "8a8970beefe3193eb94f91598be942e8c35174349ee2b66c582e9e7547041a69",
+   "input": {
+    "at": "2026-12-18T01:50:00+08:00",
+    "by": "v6-45-golden",
+    "confirm": true,
+    "reason": "V6-45 fixture: create cards slot task",
+    "root": "$TMP/root",
+    "task": {
+     "acceptance": [
+      {
+       "fields": [
+        "text",
+        "ref"
+       ],
+       "id": "has_text",
+       "kind": "schema_required",
+       "path": "$"
+      },
+      {
+       "id": "cites_known",
+       "kind": "cites_known_refs",
+       "path": "$.text"
+      },
+      {
+       "id": "not_empty",
+       "kind": "non_empty",
+       "path": "$.text"
+      }
+     ],
+     "constraints": [
+      {
+       "id": "len_text",
+       "kind": "length_max",
+       "path": "$.text",
+       "value": 120
+      },
+      {
+       "id": "len_min",
+       "kind": "length_min",
+       "path": "$.text",
+       "value": 8
+      },
+      {
+       "id": "no_filler",
+       "kind": "forbid_terms",
+       "path": "$.text",
+       "terms": [
+        "TODO",
+        "待补"
+       ]
+      },
+      {
+       "id": "cite_src",
+       "kind": "must_cite",
+       "path": "$.text",
+       "refs": [
+        "src_cost"
+       ]
+      }
+     ],
+     "context_refs": [
+      {
+       "digest": "a8b0def1391df5e585f08128d863ccd5b2d7b0bbef75baed93db4e6a061a0718",
+       "id": "cards",
+       "kind": "form"
+      }
+     ],
+     "input_refs": [
+      {
+       "digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
+       "id": "tmpl_cards_start",
+       "kind": "template"
+      },
+      {
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "id": "src_cost",
+       "kind": "source"
+      }
+     ],
+     "output_schema": {
+      "additionalProperties": false,
+      "properties": {
+       "ref": {
+        "pattern": "^[a-z0-9_]+$",
+        "type": "string"
+       },
+       "tags": {
+        "items": {
+         "minLength": 1,
+         "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 0,
+        "type": "array",
+        "uniqueItems": true
+       },
+       "text": {
+        "maxLength": 120,
+        "minLength": 8,
+        "type": "string"
+       }
+      },
+      "required": [
+       "text",
+       "ref"
+      ],
+      "type": "object"
+     },
+     "schema": "nf-slot-task/1",
+     "slot": {
+      "form_id": "cards",
+      "path": "units.cards",
+      "template_id": "tmpl_cards_start",
+      "unit_id": "cards"
+     },
+     "title": "卡片正文要点（V6-45 fixture）"
+    }
+   },
+   "input_digest": "bd7ae2d75b3ccd62c4192e12285c8d898258f86b644a471a9d0d3fe924c131d6",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/slot-tasks/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "46146064b540f534d4a3aaedbf7ac6c341ac675090eebcad0cdd5534487c0f01"
+  },
+  "source-add": {
+   "example_name": "source-add-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "6025e8c0ef5457474cce076daede271303f34bd9ce04603ae4ef1e4496e5b974",
+   "input": {
+    "text": "第二段来源摘录。",
+    "title": "来源二"
+   },
+   "input_digest": "63a6a012ab748eac662388c12a901532bae26c37baa72a4759b8eb7c4c2ad28e",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "63a6a012ab748eac662388c12a901532bae26c37baa72a4759b8eb7c4c2ad28e"
+  },
+  "source-chain-build": {
+   "example_name": "source-chain-build-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "091d1e006ab9cbca914cfc5121556653d58fe214d42bdd17f06cd533353af215",
+   "input": {
+    "sources": [
+     {
+      "excerpt": "第一段来源摘录。",
+      "fetched_at": 0,
+      "id": "src-4c444863529d",
+      "schema": "nf-source/1",
+      "sha256": "4c444863529ddec767229f05d3749277186b0ae700ab9058188c0c7578671492",
+      "status": "unverified",
+      "title": "来源一"
+     },
+     {
+      "excerpt": "第二段来源摘录。",
+      "fetched_at": 0,
+      "id": "src-d114959a8ef8",
+      "schema": "nf-source/1",
+      "sha256": "d114959a8ef8c351ef3705e70dd4d9feeaccfa69fa4c7c4f605951f992c32d9a",
+      "status": "unverified",
+      "title": "来源二"
+     }
+    ]
+   },
+   "input_digest": "3d8ae47b99f00aac8902c0ef7b915b7f6ac138c69f0ad44ecfd191e9853f180c",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "3d8ae47b99f00aac8902c0ef7b915b7f6ac138c69f0ad44ecfd191e9853f180c"
+  },
+  "spec-validate": {
+   "example_name": "spec-validate-sample",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "d9ea97fc7803b98571beb423ba9f5e96a5324dc6de46568711dd0cec55bdf666",
+   "input": {
+    "spec": {
+     "acceptance": [
+      {
+       "description": "开篇必须有主题句与读者设定",
+       "id": "A-01",
+       "severity": "error"
+      },
+      {
+       "description": "正文不超预算",
+       "id": "A-02",
+       "severity": "warn"
+      }
+     ],
+     "constraints": [],
+     "domain": "写作",
+     "heading_level": 2,
+     "id": "demo-spec",
+     "references": [
+      {
+       "digest": "c5a51872718454769ea5d9a61a3734fffe15ae988a46e33c348545589810a86f",
+       "kind": "protocol",
+       "ref": "demo-protocol"
+      }
+     ],
+     "schema": "nf-md-spec/1",
+     "sections": [
+      {
+       "id": "SEC-01",
+       "order": 1,
+       "required": true,
+       "slots": [
+        "SLT-01",
+        "SLT-02"
+       ],
+       "title": "开篇"
+      },
+      {
+       "id": "SEC-02",
+       "order": 2,
+       "required": true,
+       "slots": [
+        "SLT-03"
+       ],
+       "title": "正文"
+      },
+      {
+       "id": "SEC-03",
+       "order": 3,
+       "required": false,
+       "slots": [
+        "SLT-04"
+       ],
+       "title": "收束"
+      }
+     ],
+     "slots": [
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 200,
+        "max_tokens": 100
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 200
+        },
+        {
+         "op": "non_empty"
+        }
+       ],
+       "examples": [
+        "灯灭之前，别回头。"
+       ],
+       "id": "SLT-01",
+       "kind": "text",
+       "name": "主题句",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 100,
+        "max_tokens": 50
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 100
+        }
+       ],
+       "examples": [],
+       "id": "SLT-02",
+       "kind": "text",
+       "name": "读者设定",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [
+        "A-02"
+       ],
+       "budget": {
+        "max_chars": 2000,
+        "max_tokens": 800
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 2000
+        }
+       ],
+       "examples": [],
+       "id": "SLT-03",
+       "kind": "text",
+       "name": "正文段落",
+       "required": true,
+       "section": "SEC-02"
+      },
+      {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 500,
+        "max_tokens": 200
+       },
+       "constraints": [
+        {
+         "op": "max_chars",
+         "value": 500
+        }
+       ],
+       "examples": [],
+       "id": "SLT-04",
+       "kind": "text",
+       "name": "补充",
+       "required": false,
+       "section": "SEC-03"
+      }
+     ],
+     "title": "示例开篇规范",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "bb6c11534b71d83eb059b3d481da529bdc072630853961da32fa75f0ff8b2c93",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "bb6c11534b71d83eb059b3d481da529bdc072630853961da32fa75f0ff8b2c93"
+  },
+  "template-migrate": {
+   "example_name": "template-migrate-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "6063a95d07dfc652e56302057b1e941fe3d6ea270a3c74491bee223165f88e6a",
+   "input": {
+    "sdir": {
+     "accessibility": [
+      {
+       "block": "b0000",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 0,
+       "role": "document"
+      },
+      {
+       "block": "b0001",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 1,
+       "role": "heading"
+      },
+      {
+       "block": "b0002",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 2,
+       "role": "paragraph"
+      },
+      {
+       "block": "b0003",
+       "header": "h1",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 3,
+       "role": "heading"
+      },
+      {
+       "block": "b0004",
+       "lang": "zh",
+       "missing": [],
+       "reading_order": 4,
+       "role": "paragraph"
+      }
+     ],
+     "blocks": [
+      {
+       "attrs": {},
+       "children": [
+        {
+         "attrs": {
+          "anchor": "a",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "3169c2dc1ef3bc07991ac86b81d3082cc5932995a7149d3e166527e88705d548",
+           "id": "b0002",
+           "text": "a",
+           "type": "paragraph"
+          }
+         ],
+         "hash": "322740cc992a9dac38be6cac61d13cbeb3facefad53f92edf1fa866285fce619",
+         "id": "b0001",
+         "text": "A",
+         "type": "heading"
+        },
+        {
+         "attrs": {
+          "anchor": "c",
+          "level": 1
+         },
+         "children": [
+          {
+           "attrs": {},
+           "hash": "578d40b6207a63742456d7feca08333b44d924b43c4e4ef1cdb32c11550d0b63",
+           "id": "b0004",
+           "text": "c",
+           "type": "paragraph"
+          }
+         ],
+         "hash": "c1b260f842b301ca903a5d9974867a0c87ffaf92b76c2a1b63bdf9e0559443fb",
+         "id": "b0003",
+         "text": "C",
+         "type": "heading"
+        }
+       ],
+       "hash": "08ae68cece4034b6e9d302a29120d89adeee17ae180df325f594af2afcac5e8b",
+       "id": "b0000",
+       "text": "",
+       "type": "document"
+      }
+     ],
+     "meta": {
+      "created_at": "2026-01-01T00:00:00Z",
+      "generator": "nf-app-core/sdir-import/1",
+      "lang": "zh",
+      "source_format": "markdown",
+      "title": "A"
+     },
+     "provenance": [
+      {
+       "block": "b0000",
+       "input_hashes": [
+        "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0001",
+       "input_hashes": [
+        "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0002",
+       "input_hashes": [
+        "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0003",
+       "input_hashes": [
+        "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      },
+      {
+       "block": "b0004",
+       "input_hashes": [
+        "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf"
+       ],
+       "page": 1,
+       "source_id": "s1",
+       "transform": [
+        "sdir-import/1",
+        "markdown-parse/1"
+       ]
+      }
+     ],
+     "relations": [
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0001"
+      },
+      {
+       "from": "b0000",
+       "kind": "toc",
+       "to": "b0003"
+      }
+     ],
+     "schema": "nf-sdir/1",
+     "sources": [
+      {
+       "bytes_sha": "e0b43fea409518c42fa23354d63ccaaa98010c01f13ca11a02606829819f58cf",
+       "id": "s1",
+       "mime": "text/markdown",
+       "name": "doc.md",
+       "size": 15
+      }
+     ]
+    },
+    "template": {
+     "docs": 3,
+     "headings": [
+      {
+       "level": 1,
+       "path": "A",
+       "support": 3
+      },
+      {
+       "level": 1,
+       "path": "B",
+       "support": 3
+      },
+      {
+       "level": 1,
+       "path": "C",
+       "support": 3
+      }
+     ],
+     "id": "induced",
+     "min_support": 1,
+     "schema": "nf-template-induction/1",
+     "slots": [
+      {
+       "id": "S001",
+       "kind": "section",
+       "level": 1,
+       "path": "A",
+       "required": true,
+       "support": 3
+      },
+      {
+       "id": "S002",
+       "kind": "section",
+       "level": 1,
+       "path": "B",
+       "required": true,
+       "support": 3
+      },
+      {
+       "id": "S003",
+       "kind": "section",
+       "level": 1,
+       "path": "C",
+       "required": true,
+       "support": 3
+      }
+     ],
+     "summary": {
+      "required": 3,
+      "slots": 3
+     }
+    }
+   },
+   "input_digest": "d839fc9d29a542cc98630942a21bcb4026da35e9e5aad170b9646738ec6b9c17",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "d839fc9d29a542cc98630942a21bcb4026da35e9e5aad170b9646738ec6b9c17"
+  },
+  "trust-root-add": {
+   "example_name": "trust-root-add-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "0031178fa2f5ccf52afd85353d1bab898b002f5084902aa0c4d0478e3ac08b77",
+   "input": {
+    "root": {
+     "alg": "ed25519",
+     "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+     "id": "r1",
+     "not_after": "2030-01-01",
+     "not_before": "2026-01-01",
+     "public_key": "1111111111111111111111111111111111111111111111111111111111111111",
+     "status": "active"
+    }
+   },
+   "input_digest": "21a0d1f36069077e7098eb699d03156da49113a8fba53948c27bb423859ee639",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "21a0d1f36069077e7098eb699d03156da49113a8fba53948c27bb423859ee639"
+  },
+  "trust-root-revoke": {
+   "example_name": "trust-root-revoke-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "f1fc337ae5f9826a80c94da36f0b36552c1c7c7b401cd4535fd456112078cd3f",
+   "input": {
+    "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+    "trust": {
+     "revoked": [],
+     "roots": [
+      {
+       "alg": "ed25519",
+       "fingerprint": "02d449a31fbb267c8f352e9968a79e3e5fc95c1bbeaa502fd6454ebde5a4bedc",
+       "id": "r1",
+       "not_after": "2030-01-01",
+       "not_before": "2026-01-01",
+       "public_key": "1111111111111111111111111111111111111111111111111111111111111111",
+       "status": "active"
+      }
+     ],
+     "schema": "nf-trust-root/1"
+    }
+   },
+   "input_digest": "7b05ad2c66c0ec1912750fb3be99fd3f6247f7a56c67919db8dfbf0d8ac036a7",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "7b05ad2c66c0ec1912750fb3be99fd3f6247f7a56c67919db8dfbf0d8ac036a7"
+  },
+  "trust-root-rotate": {
+   "example_name": "trust-root-rotate-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "11a29a3d9e363d4478b4d969de299d6dc38f1b1b713612f9aeeea7b6f3abff2c",
+   "input": {
+    "old_id": "root1",
+    "root": {
+     "alg": "ed25519",
+     "fingerprint": "34750f98bd59fcfc946da45aaabe933be154a4b5094e1c4abf42866505f3c97e",
+     "id": "root2",
+     "not_after": "2030-01-01T00:00:00Z",
+     "not_before": "2026-01-01T00:00:00Z",
+     "public_key": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+     "status": "active"
+    },
+    "trust": {
+     "revoked": [],
+     "roots": [
+      {
+       "alg": "ed25519",
+       "fingerprint": "0000000000000000000000000000000000000000000000000000000000000000",
+       "id": "root1",
+       "not_after": "2030-01-01T00:00:00Z",
+       "not_before": "2026-01-01T00:00:00Z",
+       "public_key": "0000000000000000000000000000000000000000000000000000000000000000",
+       "status": "active"
+      }
+     ],
+     "schema": "nf-trust-root/1"
+    }
+   },
+   "input_digest": "b519d7288e8b5f1cae10223cea81fdcc0b735fa4588bbbb8e9379533f8bb241d",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "b519d7288e8b5f1cae10223cea81fdcc0b735fa4588bbbb8e9379533f8bb241d"
+  },
+  "validate": {
+   "example_name": "validate-validate-l0",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "f7b60f575b82d0789130855699a4de46af801e90236ef56f709302907566592d",
+   "input": {
+    "level": "L0",
+    "markdown": "## 开场\n\n法师\n\n塔\n\n## 正文\n\n```text\n正文内容。\n```\n",
+    "plan": {
+     "assets": [],
+     "digest": "a8817c09b4d2ea86c1ecc9d26635005787213dfa144149345c37d17df2f58a39",
+     "fallback": {
+      "max_retries": 0,
+      "on_failure": "abort"
+     },
+     "modules": [
+      {
+       "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "id": "mod-setting",
+       "version": "1.0.0"
+      },
+      {
+       "id": "mod-writing"
+      },
+      {
+       "id": "mod-polish"
+      }
+     ],
+     "output": {
+      "form": "md",
+      "path": "result.md"
+     },
+     "pipeline": {
+      "digest": "7271b7dac1eb397000aebcedd7ddb0633fa337531b545feba0e47ede9fc89f1c",
+      "id": "demo-graph",
+      "version": "1.0.0"
+     },
+     "schema": "nf-assembly-plan/1",
+     "settings": {
+      "seed": 7
+     },
+     "slots": [
+      "SLT-01",
+      "SLT-02",
+      "SLT-03"
+     ],
+     "steps": [
+      {
+       "id": "S01",
+       "inputs": [
+        "o"
+       ],
+       "module": "mod-setting",
+       "node": "N02",
+       "outputs": [
+        "o"
+       ],
+       "stage": "N01",
+       "weight": 30
+      },
+      {
+       "id": "S02",
+       "inputs": [
+        "o"
+       ],
+       "module": "mod-writing",
+       "node": "N04",
+       "outputs": [
+        "o"
+       ],
+       "stage": "N03",
+       "weight": 60
+      },
+      {
+       "id": "S03",
+       "inputs": [
+        "o"
+       ],
+       "module": "mod-polish",
+       "node": "N05",
+       "outputs": [
+        "o"
+       ],
+       "stage": "N03",
+       "weight": 40
+      }
+     ]
+    },
+    "spec": {
+     "acceptance": [
+      {
+       "description": "角色名非空",
+       "id": "A-01",
+       "severity": "error"
+      }
+     ],
+     "constraints": [],
+     "domain": "demo",
+     "heading_level": 2,
+     "id": "demo-spec",
+     "references": [
+      {
+       "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "kind": "protocol",
+       "ref": "demo-proto"
+      }
+     ],
+     "schema": "nf-md-spec/1",
+     "sections": [
+      {
+       "id": "SEC-01",
+       "order": 1,
+       "required": true,
+       "slots": [
+        "SLT-01",
+        "SLT-02"
+       ],
+       "title": "开场"
+      },
+      {
+       "id": "SEC-02",
+       "order": 2,
+       "required": true,
+       "slots": [
+        "SLT-03"
+       ],
+       "title": "正文"
+      }
+     ],
+     "slots": [
+      {
+       "acceptance": [
+        "A-01"
+       ],
+       "budget": {
+        "max_chars": 200
+       },
+       "constraints": [
+        {
+         "op": "min_chars",
+         "value": 1
+        }
+       ],
+       "examples": [],
+       "id": "SLT-01",
+       "kind": "text",
+       "name": "角色",
+       "required": true,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 200
+       },
+       "constraints": [],
+       "examples": [],
+       "id": "SLT-02",
+       "kind": "text",
+       "name": "地点",
+       "required": false,
+       "section": "SEC-01"
+      },
+      {
+       "acceptance": [],
+       "budget": {
+        "max_chars": 2000
+       },
+       "constraints": [
+        {
+         "op": "non_empty"
+        }
+       ],
+       "examples": [],
+       "id": "SLT-03",
+       "kind": "code",
+       "lang": "text",
+       "name": "正文",
+       "required": true,
+       "section": "SEC-02"
+      }
+     ],
+     "title": "演示规范",
+     "version": "1.0.0"
+    }
+   },
+   "input_digest": "53e8b082e927d2f1ea28cb745354a29f3ebbca48f61c241a3692681f81bb6cbb",
+   "setup": {},
+   "source": "registry",
+   "source_input_digest": "53e8b082e927d2f1ea28cb745354a29f3ebbca48f61c241a3692681f81bb6cbb"
+  },
+  "var-freeze": {
+   "example_name": "var-freeze-real",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "57e331499ca8c4fb9b38170a99668755ab4dba975a99c5d16030ab3fcfd48c00",
+   "input": {
+    "at": "2026-12-18T00:30:00+08:00",
+    "by": "v6-44-golden",
+    "confirm": true,
+    "reason": "V6-44 fixture: freeze today/stamp/sample_id",
+    "root": "$TMP/root",
+    "variables": [
+     {
+      "kind": "date",
+      "name": "today",
+      "timezone": "Asia/Shanghai",
+      "used_by": [
+       {
+        "artifact": "result.md",
+        "path": "sections[0].slots[0]",
+        "slot": "SLT-01"
+       }
+      ]
+     },
+     {
+      "kind": "time",
+      "name": "stamp",
+      "timezone": "UTC"
+     },
+     {
+      "kind": "random",
+      "name": "sample_id",
+      "seed": "v6-44-fixture-seed"
+     }
+    ]
+   },
+   "input_digest": "5e31a37f6cc38883dc716b3d6cc54d409cfe657f7c63c08975f350c78647dfae",
+   "setup": {
+    "copy_fixture": {
+     "from": "app/fixtures/runtime-variables/root",
+     "to": "$TMP/root"
+    }
+   },
+   "source": "captured-golden",
+   "source_input_digest": "c5ce4f8bc47ec4d0ed78b82b8a63cf445069236b79bc46b49a4f803151ee275f"
+  },
+  "workbench-assemble-v2": {
+   "example_name": "workbench-assemble-v2-golden",
+   "expect_exit": 0,
+   "expect_ok": true,
+   "expected_digest": "0bc4110251e68a590c2911aeebd09cdb5512a4521638b488012cba33230b4610",
+   "input": {
+    "draft": {
+     "blocks": [
+      {
+       "id": "b_01",
+       "level": 1,
+       "text": "# 标题",
+       "type": "heading"
+      },
+      {
+       "id": "b_02",
+       "text": "正文内容。",
+       "type": "paragraph"
+      }
+     ],
+     "digest": "7ea82b8ab0508e6710b9300c17811964fb24dca84125e33a135928a7aeddc37e",
+     "id": "d_08f6de816c0c",
+     "lang": "zh",
+     "schema": "nf-draft/1",
+     "title": "Golden Draft",
+     "versions": []
+    }
+   },
+   "input_digest": "5b25b86fda72af622020a0c6f95d43eb5fa6af6dc52de6f5f8621e982d9e2cba",
+   "setup": {},
+   "source": "captured-golden",
+   "source_input_digest": "5b25b86fda72af622020a0c6f95d43eb5fa6af6dc52de6f5f8621e982d9e2cba"
+  }
+ },
+ "note": "V6-65 验证过的可跑例子捕获：只读例 cwd=仓库根、$TMP→临时目录；写例 cwd=临时沙箱（不写仓库），setup.copy_fixture.from 先复制到 $TMP/root；nf_app.core.call(op, input) 后 result 递归还原为 $TMP/$REPO 并取 canonical sha256 == expected_digest。连续两次实跑同 digest 才收录；抽样非全 op。由 python scripts/nf_capability_index.py --capture-examples 生成。",
+ "runner": "nf_app.core.call",
+ "schema": "nf-capability-index-examples/1"
+}

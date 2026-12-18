@@ -1,0 +1,554 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/capability-index/nf-capability-index.schema.json",
+  "title": "NF 能力索引（nf-capability-index/1，V6-65 自动生成）",
+  "description": "从 app/capability-registry.json 自动生成的全量机器可读能力索引。index_digest = sha256(canonical_bytes(文档去掉 index_digest、index_id 与生成区摘要字段 llms.region_sha256/region_lines/region_bytes、agent_start.region_sha256))；index_id = ci_<index_digest[:16]>。生成区（llms.txt / AGENT_START.md）含 index_digest 但不反向参与 index_digest。无时间戳，确定性。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "index_id",
+    "index_digest",
+    "generator",
+    "generated_from",
+    "counts",
+    "llms",
+    "agent_start",
+    "groups",
+    "ops"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-capability-index/1"
+    },
+    "index_id": {
+      "type": "string",
+      "pattern": "^ci_[0-9a-f]{16}$"
+    },
+    "index_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "generator": {
+      "type": "object",
+      "required": [
+        "path",
+        "module",
+        "version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generated_from": {
+      "type": "object",
+      "required": [
+        "registry",
+        "golden",
+        "examples",
+        "schema"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "registry": {
+          "type": "object",
+          "required": [
+            "path",
+            "schema",
+            "version",
+            "entries",
+            "digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "schema": {
+              "const": "nf-capability-registry/1"
+            },
+            "version": {
+              "type": "string"
+            },
+            "entries": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "golden": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "examples": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256",
+            "schema",
+            "count"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "schema": {
+              "const": "nf-capability-index-examples/1"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "schema": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ops",
+        "read",
+        "write",
+        "groups",
+        "examples",
+        "read_examples",
+        "write_examples",
+        "examples_missing",
+        "ops_without_example"
+      ],
+      "properties": {
+        "ops": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "write": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "groups": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "examples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "read_examples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "write_examples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "examples_missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ops_without_example": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "llms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "marker",
+        "begin",
+        "end",
+        "region_sha256",
+        "region_lines",
+        "region_bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "marker": {
+          "type": "string"
+        },
+        "begin": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "region_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "region_lines": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "region_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "agent_start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "marker",
+        "region_sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "marker": {
+          "type": "string"
+        },
+        "region_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "count",
+          "read",
+          "write",
+          "ops"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "read": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "write": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ops": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "title",
+          "kind",
+          "read_write",
+          "domain",
+          "description",
+          "summary",
+          "capability",
+          "side_effect",
+          "consent_required",
+          "status",
+          "deprecated",
+          "annotations",
+          "input_schema",
+          "example",
+          "example_status",
+          "digest",
+          "llms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "read_write": {
+            "enum": [
+              "read",
+              "write"
+            ]
+          },
+          "domain": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "side_effect": {
+            "type": "string"
+          },
+          "consent_required": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "deprecated": {
+            "type": "boolean"
+          },
+          "annotations": {
+            "type": "object"
+          },
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "sha256",
+              "required",
+              "property_count",
+              "properties"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "required": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "property_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "properties": {
+                "type": "object"
+              }
+            }
+          },
+          "example": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "op",
+                  "kind",
+                  "example_name",
+                  "source",
+                  "input",
+                  "input_digest",
+                  "expect_ok",
+                  "expect_exit",
+                  "expected_digest",
+                  "normalize",
+                  "runner",
+                  "setup"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "op": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "read",
+                      "write"
+                    ]
+                  },
+                  "example_name": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "captured-golden",
+                      "registry"
+                    ]
+                  },
+                  "input": {
+                    "type": "object"
+                  },
+                  "input_digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "expect_ok": {
+                    "const": true
+                  },
+                  "expect_exit": {
+                    "const": 0
+                  },
+                  "expected_digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "normalize": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "runner": {
+                    "type": "string"
+                  },
+                  "setup": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "copy_fixture": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "from",
+                          "to"
+                        ],
+                        "properties": {
+                          "from": {
+                            "type": "string",
+                            "pattern": "^app/fixtures/[A-Za-z0-9_./-]+$"
+                          },
+                          "to": {
+                            "const": "$TMP/root"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "example_status": {
+            "enum": [
+              "verified",
+              "not_included",
+              "missing"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "llms": {
+            "type": "object",
+            "required": [
+              "path",
+              "anchor",
+              "marker"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "anchor": {
+                "type": "string"
+              },
+              "marker": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
