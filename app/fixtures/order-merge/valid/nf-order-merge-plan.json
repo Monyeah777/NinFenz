@@ -1,0 +1,71 @@
+{
+  "base": null,
+  "changes": [
+    {
+      "field": "intent",
+      "left": "左单目标",
+      "left_present": true,
+      "path": "$.intent",
+      "right": "右单目标",
+      "right_present": true,
+      "state": "conflict"
+    },
+    {
+      "field": "parameters",
+      "left": {
+        "audience": "kids",
+        "rounds": 2
+      },
+      "left_present": true,
+      "path": "$.parameters",
+      "right": {
+        "audience": "kids",
+        "rounds": 1
+      },
+      "right_present": true,
+      "state": "conflict"
+    },
+    {
+      "field": "tags",
+      "left": null,
+      "left_present": false,
+      "path": "$.tags",
+      "right": [
+        "v1",
+        "right"
+      ],
+      "right_present": true,
+      "state": "only_right"
+    }
+  ],
+  "conflicts": [
+    "$.intent",
+    "$.parameters"
+  ],
+  "id": "omp_4c9d5a712bb95ca8",
+  "left": {
+    "digest": "6321a2a0cd400d07b202c2ffca225f35f4c8e68ac832c978316994b31a49e1a7",
+    "order_id": "po_fx-left"
+  },
+  "plan_digest": "036c4f311f21c5c3c9f69f254eadbec6468852dffc635ffeee9607c23472c1e8",
+  "right": {
+    "digest": "5b551dc04c08f5f2a4cf604be712e5050f02e48c94dfc515d87a2973a988a391",
+    "order_id": "po_fx-right"
+  },
+  "schema": "nf-order-merge-plan/1",
+  "summary": {
+    "auto_mergeable": 1,
+    "conflict": 2,
+    "only_left": 0,
+    "only_right": 1,
+    "total": 3,
+    "unchanged": 5
+  },
+  "unchanged_fields": [
+    "title",
+    "inputs",
+    "recipe",
+    "targets",
+    "gates"
+  ]
+}

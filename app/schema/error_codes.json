@@ -9528,6 +9528,83 @@
       "exit": 3,
       "message": "watch-pending 标记摘要不符/坏 JSON/文件名与 order_id 不符（被改/损坏）；tamper fail-closed",
       "fix": "不要手改 watch-pending/ 文件；从可信备份恢复；用 nf watch pending 定位 invalid[]"
+    },
+    {
+      "code": "NF-OMG-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单合并计划/回执结构或语义非法（闭合 schema 不符、summary/conflicts/unchanged_fields 不一致、plan_digest/id 派生不符、base 字段或缺）",
+      "fix": "按 issues[].path/fix 修复；不要手改 <root>/order-merges/ 文件；用 nf order-merge plan 重新生成计划、apply 生成回执"
+    },
+    {
+      "code": "NF-OMG-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "合并计划或回执不存在（om_/omp_ id 合法但文件缺失）",
+      "fix": "用 nf order-merge list 查看已有合并；计划只在 apply 时持久化，先 nf order-merge plan 再 apply"
+    },
+    {
+      "code": "NF-OMG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "plan_digest/receipt_digest 不符、坏 JSON 或文件名与 id 不符（计划/回执被篡改）；tamper fail-closed",
+      "fix": "不要手改 <root>/order-merges/ 下计划或回执；从可信备份恢复；用 nf order-merge show/verify 定位"
+    },
+    {
+      "code": "NF-OMG-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法或订单不存在（--left/--right/--base 引用）",
+      "fix": "用 nf order list 查看已有 po_... 订单 id"
+    },
+    {
+      "code": "NF-OMG-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "被合并/被引用的生产单不是合法 JSON、未通过原有 nf-production-order/1 校验或不可 canonical",
+      "fix": "先用 nf order check <po_id> 修复该订单；坏单不参与合并，零写"
+    },
+    {
+      "code": "NF-OMG-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "合并冲突选择非法：缺失/未解决、未知路径、重复键、类型错、形状非法，或 manual 值套用后过不了 order-check（零写、未建新单）",
+      "fix": "按 result.unresolved/missing/unknown/invalid/duplicate 为每个 conflict path 给 \"left\"、\"right\" 或 {\"manual\": <整字段新值>}；--choices 用无重复键 JSON；修正后重跑 apply"
+    },
+    {
+      "code": "NF-OMG-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "合并写门拒绝：缺少显式 --confirm，或 --by 空白/--at 非法（零写、未建新单）",
+      "fix": "加 --confirm 与具名 --by（非空，如 human:alice，省略默认 user）；--at 省略或给非空 ISO8601；失败零写"
+    },
+    {
+      "code": "NF-OMG-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "身份或写入冲突：merge id / merged order id 已存在、新 merged id 等于父单，或写锁被占用",
+      "fix": "换 --id / --order-id 或省略自动生成；merged 必须是全新 po_；等另一写入者结束；确认是残留锁后再处理 .write.lock；失败零写"
+    },
+    {
+      "code": "NF-OMG-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "order-merge 参数非法（--base 与 --no-base 同给、--id/--order-id 格式错、show 引用非法等）",
+      "fix": "按 nf order-merge --help 给合法参数；--base 与 --no-base 互斥；id 形如 om_... / omp_... / po_..."
+    },
+    {
+      "code": "NF-OMG-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "计划与回执交叉不一致（plan_digest/plan_id、left/right/base id 或 digest、choices 与 conflicts 集合、auto_fields 不符）或合并时计划已漂移",
+      "fix": "不要手改/拼接计划或回执；重新 nf order-merge plan 查看最新差异，再 apply（零写）"
+    },
+    {
+      "code": "NF-OMG-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "已持久化的合并订单缺失、不是合法 JSON、未通过 order-check 或不可 canonical（verify 不通过）",
+      "fix": "从可信备份恢复该 merged order；或用 nf order check <po_id> 定位；verify 不可通过"
     }
   ]
 }

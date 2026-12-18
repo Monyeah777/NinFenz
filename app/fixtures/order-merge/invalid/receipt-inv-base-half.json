@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-18T21:00:00+08:00",
+  "auto_fields": [
+    "$.tags"
+  ],
+  "base_digest": null,
+  "base_order_id": "po_fx-left",
+  "by": "human:alice",
+  "choices": {
+    "$.intent": "left",
+    "$.parameters": {
+      "manual": {
+        "audience": "teens",
+        "note": "manual",
+        "rounds": 2
+      }
+    }
+  },
+  "left_digest": "6321a2a0cd400d07b202c2ffca225f35f4c8e68ac832c978316994b31a49e1a7",
+  "left_order_id": "po_fx-left",
+  "merge_id": "om_fx-00000000000001",
+  "merged_order_digest": "5325bc17693848922b35f851713d8cb2cd17ff9453454b6c2062f02e01170208",
+  "merged_order_id": "po_fx-merged",
+  "plan_digest": "036c4f311f21c5c3c9f69f254eadbec6468852dffc635ffeee9607c23472c1e8",
+  "plan_id": "omp_4c9d5a712bb95ca8",
+  "receipt_digest": "2c3e767cf1b8432304ac58c38afaa1cac5db01b78c9d248e4232211b05b292ad",
+  "right_digest": "5b551dc04c08f5f2a4cf604be712e5050f02e48c94dfc515d87a2973a988a391",
+  "right_order_id": "po_fx-right",
+  "schema": "nf-order-merge-receipt/1"
+}

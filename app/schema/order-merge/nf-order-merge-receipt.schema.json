@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-merge/nf-order-merge-receipt.schema.json",
+  "title": "NF 生产单合并回执（nf-order-merge-receipt/1）",
+  "description": "合并成功回执：绑定 plan_digest、左右/基准摘要、逐项 conflict choices、全新 merged_order id/digest 与 at/by；receipt_digest = sha256(canonical(receipt 去掉 receipt_digest)) 防篡改。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "merge_id",
+    "plan_id",
+    "plan_digest",
+    "left_order_id",
+    "left_digest",
+    "right_order_id",
+    "right_digest",
+    "base_order_id",
+    "base_digest",
+    "choices",
+    "auto_fields",
+    "merged_order_id",
+    "merged_order_digest",
+    "at",
+    "by",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-merge-receipt/1"
+    },
+    "merge_id": {
+      "type": "string",
+      "pattern": "^om_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^omp_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "left_order_id": {
+      "$ref": "#/$defs/orderId"
+    },
+    "left_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "right_order_id": {
+      "$ref": "#/$defs/orderId"
+    },
+    "right_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "base_order_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/orderId"
+        }
+      ]
+    },
+    "base_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "choices": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "$.title",
+          "$.intent",
+          "$.inputs",
+          "$.recipe",
+          "$.parameters",
+          "$.targets",
+          "$.gates",
+          "$.tags"
+        ]
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "manual"
+            ],
+            "properties": {
+              "manual": {}
+            }
+          }
+        ]
+      }
+    },
+    "auto_fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "$.title",
+          "$.intent",
+          "$.inputs",
+          "$.recipe",
+          "$.parameters",
+          "$.targets",
+          "$.gates",
+          "$.tags"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "merged_order_id": {
+      "$ref": "#/$defs/orderId"
+    },
+    "merged_order_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orderId": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    }
+  }
+}

@@ -53,6 +53,7 @@ from .commands import (
     order_batch_cmd,
     order_branch_cmd,
     watch_cmd,
+    order_merge_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3909,6 +3910,38 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(wps, "pending", "只读：列 watch-pending 标记（nf-watch-pending-list/1），可按 --order po_... 过滤；每单 append-only entries（watch_id/event_id/source/reason/action/at/by/old_digest/new_digest/protected_reason），pending_digest tamper→invalid[] NF-WCH-010", watch_cmd.cmd_pending)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--order", help="按订单 id（po_...）过滤")
+
+    # ---------------------------------------------------------------- order-merge (V7-06)
+    omp = sub.add_parser("order-merge", help="V7-06 生产单合并（nf-order-merge-plan/1 + nf-order-merge-receipt/1）：plan 只读字段级 diff/冲突明示（两路或 --base/V7-02 系列 LCA 三路）；apply 必须每个 conflict 在 --choices 显式逐项选择（缺失/未知/重复/类型错→NF-OMG-006 零写零新单），成功创建全新 merged draft（新 po_ id/revision=1/state=draft/runs=[]），父母单字节与 digest 永不变，持久化计划+回执并可由 show/list/verify 追溯；plan_digest/receipt_digest tamper fail-closed。纯 Python CLI，未接 Rust op/MCP")
+    _add_json_flag(omp)
+    omp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、order-merges/、production-series/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    oms = omp.add_subparsers(dest="order_merge_cmd", required=True, parser_class=NfParser)
+    p = leaf(oms, "plan", "只读零写：比较两张真实 nf-production-order/1 订单的 8 个可复用字段（title/intent/inputs/recipe/parameters/targets/gates/tags），输出 nf-order-merge-plan/1（changes[]{path,field,state:only_left|only_right|conflict,left/right/base,left_present/right_present/base_present}、conflicts[]、unchanged_fields、summary、plan_digest、确定性 omp_ id）；相同字段省略；两路时仅单边存在→only_left/only_right，两边都有不同值→conflict；传 --base po_... 做三路（单边改 auto，两边改成不同值 conflict）；未传 --base 且两单同属一个 V7-02 系列时自动取系列祖先 LCA 作为 base（source=series_lca），--no-base 强制两路；不写任何文件", order_merge_cmd.cmd_plan)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--left", required=True, help="左侧生产单 id（po_...；diff 基准）")
+    p.add_argument("--right", required=True, help="右侧生产单 id（po_...；对比对象）")
+    p.add_argument("--base", help="可选共同 base 订单 id（po_...；显式三路判定）")
+    p.add_argument("--no-base", action="store_true", help="禁用 V7-02 系列祖先自动 base（强制两路 diff）")
+    p = leaf(oms, "apply", "写（--confirm）：按当前订单复算同一 plan（确定性），必须对每个 conflict 在 --choices 中逐项显式选择 path→\"left\"|\"right\"|{\"manual\":<整字段新值>}；缺失/未知/重复键/类型错/manual 套用后过不了 order-check 一律 NF-OMG-006 exit 1，result 给 unresolved/missing/unknown/invalid/duplicate，零写零新单；单边 auto 字段按规则自动取；成功后创建全新 nf-production-order/1 draft（新 po_ id/revision=1/state=draft/runs=[]/release_digest=null，history 记 created+merged，含 merge_id/plan_digest/父母 id+digest/choices/auto_fields），持久化 <root>/order-merges/plans/<omp_id>.json 与 <root>/order-merges/<om_id>.json 回执（receipt_digest）；left/right/base 订单字节与 digest 永不改写；缺 --confirm/空白 --by→NF-OMG-007 exit 3；id 已存在/锁占用→NF-OMG-008；--choices 支持内联 JSON/@文件/-（stdin）/存在的 .json 路径", order_merge_cmd.cmd_apply)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--left", required=True, help="左侧生产单 id（po_...）")
+    p.add_argument("--right", required=True, help="右侧生产单 id（po_...）")
+    p.add_argument("--base", help="可选共同 base 订单 id（po_...；必须与 plan 时一致）")
+    p.add_argument("--no-base", action="store_true", help="禁用 V7-02 系列祖先自动 base（必须与 plan 时一致）")
+    p.add_argument("--choices", help='conflict 逐项显式选择 JSON object：{"$.intent":"left"|"right"|{"manual":<整字段新值>}}；支持内联 JSON、@文件、-（stdin）或存在的 .json 路径；无冲突可省略')
+    p.add_argument("--order-id", dest="order_id", help="新 merged 订单 id（po_...；省略自动生成 po_<UTC>-<6hex>；不得等于父单）")
+    p.add_argument("--id", dest="merge_id", help="合并回执 id（om_...；省略自动生成 om_<16hex>）")
+    p.add_argument("--by", help="合并操作人（进入回执 by 与 merged history actor；省略默认 user；显式空白→NF-OMG-007）")
+    p.add_argument("--at", help="ISO8601 时间（可选；确定性测试用）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（会新建 merged 订单、计划与回执；缺→NF-OMG-007 exit 3 零写）")
+    p = leaf(oms, "show", "只读：传 om_... 显示合并回执+计划+实时血缘（nf-order-merge-show/1）：完整 receipt/plan、receipt_digest/plan_digest 复算、choices/auto_fields、left/right/base 当前订单是否有效/unchanged、merged 订单 exists/valid/state/revision/current_digest/digest_matches_created、plan_current_match（用当前父母单复算计划摘要）、checks、verified、path；传 omp_... 显示已持久化计划（nf-order-merge-plan-show/1）；receipt_digest/plan_digest 不符、坏 JSON、文件名与 id 不符→NF-OMG-003 exit 3 fail-closed；计划与回执交叉不一致→NF-OMG-010；不存在→NF-OMG-002", order_merge_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", metavar="om_...|omp_...", help="合并回执 id 或已持久化计划 id")
+    p = leaf(oms, "list", "只读：列出 <root>/order-merges/om_*.json 合并回执摘要（merge_id/plan/merged_order/left+right+base id+digest/choices/auto_fields/at/by/receipt_digest/path）；每条回执同时校验其计划摘要与交叉一致性；坏/被改回执或计划进 invalid[]{file,error{code,message,fix}} 不静默跳过；list_digest 确定性；空列表 total=0", order_merge_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(oms, "verify", "只读验证：回执/计划摘要复算、交叉一致性、choices 与 conflicts 一一对应、父母单当前 digest 与记录一致且当前计划复算一致、merged 订单存在且通过 order-check；通过→nf-order-merge-verify/1 verified=true + checks；已合法 release 的 merged 单仍 verified=true（lifecycle_changed_since_merge=true，merged_order_current_digest 与记录不同仅表示继续走了既有生命周期）；receipt/plan 被改→NF-OMG-003；交叉不一致/父母单漂移→NF-OMG-010；merged 缺失/无效→NF-OMG-011；不存在→NF-OMG-002", order_merge_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("merge_id", metavar="om_...", help="合并回执 id")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

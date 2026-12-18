@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-merge/nf-order-merge-plan.schema.json",
+  "title": "NF 生产单合并计划（nf-order-merge-plan/1）",
+  "description": "两单/三单字段级合并计划；只读零写。changes 只列不同字段（相同字段在 unchanged_fields），conflicts 列出必须显式选择的 path；两边不同值绝不静默选边。plan_digest = sha256(canonical(plan 去掉 plan_digest))；id = omp_<去掉 plan_digest/id 的 canonical digest 前16位>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "left",
+    "right",
+    "base",
+    "changes",
+    "conflicts",
+    "unchanged_fields",
+    "summary",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-merge-plan/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^omp_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "left": {
+      "$ref": "#/$defs/orderRef"
+    },
+    "right": {
+      "$ref": "#/$defs/orderRef"
+    },
+    "base": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/baseRef"
+        }
+      ]
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "$.title",
+          "$.intent",
+          "$.inputs",
+          "$.recipe",
+          "$.parameters",
+          "$.targets",
+          "$.gates",
+          "$.tags"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "unchanged_fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "title",
+          "intent",
+          "inputs",
+          "recipe",
+          "parameters",
+          "targets",
+          "gates",
+          "tags"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "plan_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orderId": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "orderRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "digest"
+      ],
+      "properties": {
+        "order_id": {
+          "$ref": "#/$defs/orderId"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "baseRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "digest",
+        "source"
+      ],
+      "properties": {
+        "order_id": {
+          "$ref": "#/$defs/orderId"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "source": {
+          "enum": [
+            "explicit",
+            "series_lca"
+          ]
+        }
+      }
+    },
+    "fieldPath": {
+      "type": "string",
+      "enum": [
+        "$.title",
+        "$.intent",
+        "$.inputs",
+        "$.recipe",
+        "$.parameters",
+        "$.targets",
+        "$.gates",
+        "$.tags"
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "field",
+        "state",
+        "left",
+        "right",
+        "left_present",
+        "right_present"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/fieldPath"
+        },
+        "field": {
+          "enum": [
+            "title",
+            "intent",
+            "inputs",
+            "recipe",
+            "parameters",
+            "targets",
+            "gates",
+            "tags"
+          ]
+        },
+        "state": {
+          "enum": [
+            "same",
+            "only_left",
+            "only_right",
+            "conflict"
+          ]
+        },
+        "left": {},
+        "right": {},
+        "base": {},
+        "left_present": {
+          "type": "boolean"
+        },
+        "right_present": {
+          "type": "boolean"
+        },
+        "base_present": {
+          "type": "boolean"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "conflict",
+        "only_left",
+        "only_right",
+        "auto_mergeable",
+        "unchanged"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflict": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "only_left": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "only_right": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "auto_mergeable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unchanged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
