@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay-show.schema.json",
+  "title": "NF 重放详情（nf-run-replay-show/1）",
+  "description": "V7-19 show：只读完整核验后返回 document(nf-run-replay/1)、parent/child 校验态、child run 文档、lineage、official 指针状态、promotions 记录与 verify 结果；show_digest=digest(result 去掉 show_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "replay_id",
+    "document",
+    "parent",
+    "child",
+    "change",
+    "lineage",
+    "official",
+    "promotions",
+    "verify",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-replay-show/1"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "document": {
+      "type": "object"
+    },
+    "parent": {
+      "type": "object"
+    },
+    "child": {
+      "type": "object"
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "param"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "old": {},
+        "new": {}
+      },
+      "description": "exactly one change: slot path $.slot_values.<slot> old/new strings; param path $.steps[<idx>].params.<key> old exact source value, new different"
+    },
+    "lineage": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "official": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is_official",
+        "scope",
+        "pointer"
+      ],
+      "properties": {
+        "is_official": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "pointer": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "promotions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "verify": {
+      "type": "object"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

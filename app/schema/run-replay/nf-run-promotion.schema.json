@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-promotion.schema.json",
+  "title": "NF 运行重放提升记录（nf-run-promotion/1）",
+  "description": "V7-19：显式 confirm + 具名人类 by + 非空 reason 才能把 replay child 升为正式 official 指针；append-only 保留旧记录；promotion_digest=sha256(canonical(record 去掉 promotion_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "replay_id",
+    "previous_run_id",
+    "new_run_id",
+    "by",
+    "at",
+    "reason",
+    "promotion_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-promotion/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rpm_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "previous_run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "new_run_id": {
+      "type": "string",
+      "pattern": "^rr_[0-9a-f]{16}$"
+    },
+    "by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "promotion_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

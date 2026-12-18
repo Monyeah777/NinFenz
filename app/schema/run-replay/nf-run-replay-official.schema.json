@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay-official.schema.json",
+  "title": "NF 正式运行指针（nf-official-run/1）",
+  "description": "V7-19：<root>/official-runs/<scope>.json；scope=order_id 或 parent run_id；只由显式 promote 写入；history append-only，旧 promotion 记录/旧 run 保留可查；official_digest=sha256(canonical(pointer 去掉 official_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "run_id",
+    "run_path",
+    "run_digest",
+    "replay_id",
+    "replay_digest",
+    "promotion_id",
+    "previous_run_id",
+    "by",
+    "at",
+    "reason",
+    "history",
+    "official_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-official-run/1"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^rr_[0-9a-f]{16}$"
+    },
+    "run_path": {
+      "type": "string",
+      "pattern": "^replayed-runs/rr_[0-9a-f]{16}$"
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "promotion_id": {
+      "type": "string",
+      "pattern": "^rpm_[0-9a-f]{16}$"
+    },
+    "previous_run_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "promotion_id",
+          "replay_id",
+          "new_run_id",
+          "previous_run_id",
+          "at"
+        ],
+        "properties": {
+          "promotion_id": {
+            "type": "string",
+            "pattern": "^rpm_[0-9a-f]{16}$"
+          },
+          "replay_id": {
+            "type": "string",
+            "pattern": "^rrp_[0-9a-f]{16}$"
+          },
+          "new_run_id": {
+            "type": "string",
+            "pattern": "^rr_[0-9a-f]{16}$"
+          },
+          "previous_run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "official_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

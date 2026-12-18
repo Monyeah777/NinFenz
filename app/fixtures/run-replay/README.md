@@ -1,0 +1,1 @@
+V7-19 运行重放 fixture：`root/runs/po_replay-demo/r1` 是真实 nf-run/1 目录形态（run.json + plan.json + rebuild-source/inputs.json + result.md + provenance.json + Sxx/artifact.json + .journal）。复制 `root` 到临时目录作为 --root；原 runs/ 只读。

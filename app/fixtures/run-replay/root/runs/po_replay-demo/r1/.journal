@@ -1,0 +1,3 @@
+{"event":"run","mode":"all","plan_digest":"8eff1a5b1e010fca6e6ba1cb7063c8e1435015c1543e6d9aa90a8a6e13788ba1","seq":0}
+{"artifact_digest":"a980080b63b4ab65fa7f17486cb0264f0c2e72c7f8fec0a641a6e0e2430522b8","event":"step","seq":1,"step":"S01"}
+{"artifact_digest":"e0bca42661e4e2ccf9c0fde96937728df15bbbc21788cc7efa15aeba1611b59e","event":"step","seq":2,"step":"S02"}

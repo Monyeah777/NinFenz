@@ -10398,6 +10398,62 @@
       "exit": 3,
       "message": "空槽草稿 id 冲突：create 目标 <root>/tbd-drafts/<id>.json 已存在且内容不同（拒绝覆盖、零写）",
       "fix": "换 --at 或重新 create 得到新 id；不要复用或手改 store 文件；不覆盖已有草稿"
+    },
+    {
+      "code": "NF-RRP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行重放输入/结构非法：change 非单个 {kind,path,old,new}、bad JSON/浮点、非 canonical、--at/--by/--reason/--parent-digest 参数非法、--change 与 flags 混用，或内部自检未过 closed schema（未写任何文件）",
+      "fix": "按 app/schema/run-replay/*.schema.json 与 nf run-replay --help 修复输入：一次只允许一个 change（slot|param），JSON 禁浮点/重复键；未写任何文件"
+    },
+    {
+      "code": "NF-RRP-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行重放 one-change 门禁/源不可重放：多 change（changes/多余字段）、非法/越界 path、old 与源当前值不符、no-op(old=new)、slot 空值/非字符串、未知槽、源 run 非 completed nf-run/1、缺 plan/inputs、plan 含 gate/非法步骤；拒绝重放（未写任何文件）",
+      "fix": "一次 replay 只改一处：slot 用 path=$.slot_values.<槽> 且 old 严格等于源 inputs 当前值、new 不同非空；param 用 path=$.steps[<idx>].params.<key> 且 old 等于源 plan 当前值；从 completed run 重放；未写任何文件"
+    },
+    {
+      "code": "NF-RRP-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "运行重放 tamper/摘要不自洽：replay_digest、child.digest、child bundle 文件集合/字节、child run.json/run_digest、plan_digest、inputs_digest、artifact_for 重算、result.md、outputs_digest、artifacts 清单、lineage、parent 内部摘要（run.plan_digest/plan.digest/artifact/provenance）、diff_digest、official/promotion 摘要或 --parent-digest 不符；拒绝且零写、不自动修复",
+      "fix": "不要手改 <root>/run-replays、replayed-runs、run-promotions、official-runs 或源 runs 内文件；从可信备份恢复或重新 replay/promote；tamper 拒绝且零写、不自动修复"
+    },
+    {
+      "code": "NF-RRP-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "运行重放 stale：源 run 目录相对重放时记录的 parent.digest 已变化（任何文件改动/增删），或 promote 时当前 official 指针指向的 run 摘要已变化/目录缺失；旧 replay 不再可信，禁止 show/diff/verify/promote 继续放行（未写任何文件）",
+      "fix": "基于当前源 run 重新 nf run-replay replay 生成新 replay；不要拿旧 replay 做 promote；未写任何文件"
+    },
+    {
+      "code": "NF-RRP-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "运行重放目标不存在/id 非法：--run 在 <root>/runs 下找不到、replay id（rrp_<16hex>）/promotion id（rpm_<16hex>）/official 指针/文件或 promote 依赖的 promotion 记录不存在或不可读",
+      "fix": "检查 --root、run_id 或 runs/... 路径、nf run-replay list 输出；只接受 store 中的 rrp_ id（未写任何文件）"
+    },
+    {
+      "code": "NF-RRP-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行重放 promote 人工门禁缺失：缺显式 --confirm、缺/空 --reason、缺 --by/--by-json、by.kind!='human' 或机器/模型/自动身份 principal；提升为正式必须具名人类显式批准（未写任何文件）",
+      "fix": "nf run-replay promote <rrp_...> --confirm --by <具名人类> --reason <非空原因>（或 --by-json {id,kind:'human',name,role?}）；未写任何文件"
+    },
+    {
+      "code": "NF-RRP-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "运行重放 id/路径冲突：同 replay id 已存在但 parent/change/child 内容不同，child 目录已存在但摘要与期望不同，或 --run 匹配到多个 run 目录；拒绝覆盖（未写任何文件）",
+      "fix": "换显式 runs/... 路径定位源 run；不要手改 store；冲突记录/目录不覆盖、不删除；未写任何文件"
+    },
+    {
+      "code": "NF-RRP-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "运行重放路径越界/不安全：--run 或记录中的 parent/child/official run_path 不在 <root>/runs 或 <root>/replayed-runs 内、含 .. /盘符/symlink、或不是 root 相对 POSIX 路径；拒绝（未写任何文件）",
+      "fix": "只从 --root 下的 runs/ 读取真实源目录，child/promotion 只写 --root 内的 store；不要用外部绝对路径或 symlink；未写任何文件"
     }
   ]
 }

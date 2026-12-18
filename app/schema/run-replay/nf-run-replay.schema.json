@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay.schema.json",
+  "title": "NF 运行重放记录（nf-run-replay/1）",
+  "description": "V7-19：从真实已有 nf-run/1 + 关联 plan.json 只改一处（slot|param）重放；parent.digest 是源 run 目录全部文件 bytes sha256 的 bundle digest；child 是 replayed-runs/<run_id>/ 下的确定性投影；原 run 只读。replay_digest=sha256(canonical(record 去掉 replay_digest))，closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "parent",
+    "change",
+    "child",
+    "lineage",
+    "at",
+    "by",
+    "replay_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-replay/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^runs/"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "param"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "old": {},
+        "new": {}
+      },
+      "description": "exactly one change: slot path $.slot_values.<slot> old/new strings; param path $.steps[<idx>].params.<key> old exact source value, new different"
+    },
+    "child": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "path",
+        "digest",
+        "outputs_digest",
+        "status",
+        "artifacts"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "pattern": "^rr_[0-9a-f]{16}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^replayed-runs/rr_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outputs_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "completed"
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "digest",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "lineage": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

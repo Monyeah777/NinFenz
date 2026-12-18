@@ -66,6 +66,7 @@ from .commands import (
     recipe_change_impact_cmd,
     slot_candidates_cmd,
     tbd_draft_cmd,
+    run_replay_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4465,6 +4466,48 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象（与 --by 二选一）")
     p.add_argument("--reason", default=None, help="显式 reopen 原因（非空；缺/空→NF-TBD-006 零写）")
     p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
+
+    # ---------------------------------------------------------------- run-replay (V7-19)
+    rrp = sub.add_parser("run-replay", help="V7-19 运行重放（改一处再跑，nf-run-replay/1）：从真实已有 run（runs/ 下 nf-run/1 + 关联 plan.json + 槽位输入）只改一处 slot/param；校验 parent digest、exactly-one change、old 严格等于源当前值；用 V7-14/Rust 同源 artifact_for/step_inputs_digest 公式生成全新 child run（replayed-runs/<rr_...>/，带 parent_run_id/parent_run_digest/change/replay_id，原 run 与 artifacts 字节始终不变）；只读 diff old/new 输出/槽值字段/步骤摘要；promote 须 --confirm + 具名人类 --by(+--by-json) + 非空 --reason，写 append-only promotion 记录与 official-runs/<scope>.json 正式指针，旧 run/旧 promotion 保留可查，重复 promote 幂等，stale/tamper fail-closed；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-19 运行重放 nf-run-replay/1：replay|show|list|diff|promote|verify")
+    _add_json_flag(rrp)
+    rrp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（runs/ run-replays/ replayed-runs/ run-promotions/ official-runs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    rrsub = rrp.add_subparsers(dest="run_replay_cmd", required=True, parser_class=NfParser)
+
+    def _rr_leaf(name: str, help_text: str, func):
+        pp = leaf(rrsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rr_leaf("replay", "写 op：从真实已有 run 只改一处创建重放 → <root>/run-replays/<rrp_...>.json + <root>/replayed-runs/<rr_...>/；--run <run_id|runs/...> 定位源（只读 <root>/runs 内 nf-run/1 completed，关联 plan.json 与 inputs.json/rebuild-source/inputs.json、result.md、Sxx/artifact.json、provenance 全部复算校验）；change 仅 {kind,path,old,new}：kind=slot 时 path=$.slot_values.<槽> old/new 须字符串且 old 严格等于源当前值（new 不同、非空），kind=param 时 path=$.steps[<idx>].params.<key> old 须严格等于源当前值；多 change/坏路径/旧值不符/no-op/digest 不符/gate 步/缺输入→NF-RRP-002/003 零写；成功新 replay id=rrp_<16hex> 确定性、child run id=rr_<16hex> 全新、child.run.json 带 parent_run_id/parent_run_digest/parent_path/replay_id/change；每步 artifact=debug_session.artifact_for(child plan_digest, effective step)（slot 仅注入消费槽步骤的 resolved inputs_digest，未消费步骤不变）；child result.md=源 result 的 old→new 确定性替换（occurrences 记录）；源 run 目录与 artifacts 字节始终不改；同 parent+change 重复 replay 幂等 already=true", run_replay_cmd.cmd_replay)
+    p.add_argument("--run", required=True, metavar="RUN_ID|PATH", help="源 run：<root>/runs 下的 run_id 或 runs/... 相对路径/绝对路径（须在 root/runs 内）")
+    p.add_argument("--change", default=None, metavar="FILE|JSON", help="单个 change 对象 {kind,path,old,new}（文件、@file 或内联 JSON）；与 --kind/--path/--old/--new 二选一")
+    p.add_argument("--kind", choices=["slot", "param"], help="change 类型（配 --path/--old/--new）")
+    p.add_argument("--path", default=None, metavar="PATH", help="change path：$.slot_values.<槽> 或 $.steps[<idx>].params.<key>")
+    p.add_argument("--old", default=None, metavar="JSON|TEXT", help="旧值：严格 JSON（字符串用双引号/字符串字面量）或原始文本；须严格等于源当前值")
+    p.add_argument("--new", default=None, metavar="JSON|TEXT", help="新值：严格 JSON 或原始文本；必须与 old 不同")
+    p.add_argument("--parent-digest", dest="parent_digest", default=None, metavar="HEX64", help="可选：期望的源 run bundle digest；与真实源不符→NF-RRP-003 零写")
+    p.add_argument("--by", default=None, metavar="NAME", help="replay 操作者（可选，缺省 user；字符串 <=120）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now；确定性测试用）")
+
+    p = _rr_leaf("show", "只读零写：完整核验后显示 replay（document/change/parent/child 父链与 change/lineage/official 指针状态/promotions/verify）；tamper→NF-RRP-003，源 stale→NF-RRP-004，缺失→NF-RRP-005；校验任一失败不自动修复", run_replay_cmd.cmd_show)
+    p.add_argument("replay_id", metavar="rrp_...", help="replay id（rrp_<16hex>）")
+
+    p = _rr_leaf("list", "只读零写：扫 <root>/run-replays/*.json 与 <root>/official-runs/*.json 列摘要（id/parent_run_id/child_run_id/change/at/by/replay_digest；official scope/run_id/replay_id/promotion_id/previous_run_id/history_count）；每个 replay 都做完整校验，坏文件/stale/tamper 进 invalid* 带 code 不静默跳过；空 store 不建目录；--order 过滤", run_replay_cmd.cmd_list)
+    p.add_argument("--order", default=None, metavar="ORDER_ID", help="可选：只列该 order_id 的 replay 与 official 指针")
+
+    p = _rr_leaf("diff", "只读零写：新旧差异 nf-run-replay-diff/1：slot_changes/param_changes 给 path/old/new；outputs.result 给 old/new digest、changed、occurrences 与非 equal 文本块 text_diff（old_lines/new_lines）；outputs.steps.changed 只列受影响步骤的字段 path/old/new，unchanged_count 只计数不列；old/new outputs_digest；diff_digest 可复算；tamper/stale 拒绝", run_replay_cmd.cmd_diff)
+    p.add_argument("replay_id", metavar="rrp_...", help="replay id")
+
+    p = _rr_leaf("promote", "写 op（显式正式提升）：必须 --confirm + 具名人类 --by <人> 或 --by-json {id,kind:'human',name,role?} + 非空 --reason（缺/空/机器身份→NF-RRP-006 零写，门禁先于读）；先完整校验 replay/child 与源 parent.digest 未 stale，再核现有 official 指向的 run 未变；写 <root>/run-promotions/<rpm_...>.json（append-only）+ <root>/official-runs/<scope>.json 正式指针（scope=order_id 或 parent run_id；history 追加、旧 promotion/旧 run 保留）；同 replay 已是当前 official 重复 promote 幂等 already=true 不写；promote 另一 replay→previous_run_id=旧 official、旧 promotion 保留；改回旧 replay 追加新记录；stale/tamper 拒绝零写", run_replay_cmd.cmd_promote)
+    p.add_argument("replay_id", metavar="rrp_...", help="replay id")
+    p.add_argument("--confirm", action="store_true", help="显式确认提升为正式（缺→NF-RRP-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类批准者（必填；机器/模型/自动身份拒）")
+    p.add_argument("--by-json", dest="by_json", default=None, metavar="JSON", help="human principal 对象 {id,kind:'human',name,role?}（与 --by 二选一）")
+    p.add_argument("--reason", default=None, help="显式提升原因（非空；缺/空→NF-RRP-006 零写）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
+
+    p = _rr_leaf("verify", "只读零写：强校验 nf-run-replay-verify/1——schema/replay_digest/parent bundle digest/parent run+plan+artifacts+provenance/child bundle digest/child lineage(parent_run_id,parent_run_digest,change,replay_id)/child plan+inputs/child artifacts 按 artifact_for 重算/child result/result/ outputs_digest/artifacts manifest/lineage/child_bundle_files(no extra)/official pointer/promotions；任一不符→NF-RRP-003 或 004 exit 3 零写、不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", run_replay_cmd.cmd_verify)
+    p.add_argument("replay_id", metavar="rrp_...", help="replay id")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

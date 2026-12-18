@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay-list.schema.json",
+  "title": "NF 重放列表与正式指针（nf-run-replay-list/1）",
+  "description": "V7-19 list：扫 run-replays/ 与 official-runs/；坏文件/校验失败/stale 进 invalid* 带 code，不静默跳过；空 store 不建目录；list_digest=digest(result 去掉 list_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "replays",
+    "invalid",
+    "officials",
+    "invalid_officials",
+    "count",
+    "invalid_count",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-replay-list/1"
+    },
+    "replays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "parent_run_id",
+          "child_run_id",
+          "change",
+          "status",
+          "at",
+          "by",
+          "replay_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rrp_[0-9a-f]{16}$"
+          },
+          "order_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "parent_run_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "child_run_id": {
+            "type": "string",
+            "pattern": "^rr_[0-9a-f]{16}$"
+          },
+          "change": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "path",
+              "old",
+              "new"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "slot",
+                  "param"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "old": {},
+              "new": {}
+            },
+            "description": "exactly one change: slot path $.slot_values.<slot> old/new strings; param path $.steps[<idx>].params.<key> old exact source value, new different"
+          },
+          "status": {
+            "const": "completed"
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "replay_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RRP-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "officials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "run_id",
+          "run_path",
+          "run_digest",
+          "replay_id",
+          "promotion_id",
+          "previous_run_id",
+          "by",
+          "at",
+          "reason",
+          "history_count",
+          "official_digest"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "run_id": {
+            "type": "string"
+          },
+          "run_path": {
+            "type": "string"
+          },
+          "run_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "replay_id": {
+            "type": "string"
+          },
+          "promotion_id": {
+            "type": "string"
+          },
+          "previous_run_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "type": "object"
+          },
+          "at": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "history_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "official_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "invalid_officials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-RRP-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

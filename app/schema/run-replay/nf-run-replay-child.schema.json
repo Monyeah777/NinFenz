@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay-child.schema.json",
+  "title": "NF 重放子运行（nf-run-replay-child/1）",
+  "description": "V7-19 child run：全新 run_id，带 parent_run_id/parent_run_digest/parent_path/replay_id/change；plan_digest=digest(child plan.json)；每步 artifact 由 V7-14 debug_session.artifact_for(child plan_digest, effective step) 产出并落 Sxx/artifact.json；run_digest 剔除自身后 canonical digest；outputs.outputs_digest=digest({result: sha256(result.md bytes), steps:{sid: artifact_digest}})。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "parent_run_id",
+    "parent_run_digest",
+    "parent_path",
+    "replay_id",
+    "change",
+    "mode",
+    "status",
+    "plan_digest",
+    "inputs_digest",
+    "steps",
+    "outputs",
+    "changes_applied",
+    "run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-replay-child/1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^rr_[0-9a-f]{16}$"
+    },
+    "parent_run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "parent_run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parent_path": {
+      "type": "string",
+      "pattern": "^runs/"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "slot",
+            "param"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "old": {},
+        "new": {}
+      },
+      "description": "exactly one change: slot path $.slot_values.<slot> old/new strings; param path $.steps[<idx>].params.<key> old exact source value, new different"
+    },
+    "mode": {
+      "const": "all"
+    },
+    "status": {
+      "enum": [
+        "completed"
+      ]
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "node",
+          "executor",
+          "status",
+          "inputs_digest",
+          "params_digest",
+          "artifact",
+          "artifact_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S[0-9]{2,4}$"
+          },
+          "node": {
+            "type": "string"
+          },
+          "executor": {
+            "enum": [
+              "module",
+              "operation"
+            ]
+          },
+          "status": {
+            "const": "done"
+          },
+          "inputs_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "params_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "artifact": {
+            "type": "string",
+            "pattern": "^S[0-9]{2,4}/artifact\\.json$"
+          },
+          "artifact_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "result",
+        "result_digest",
+        "outputs_digest"
+      ],
+      "properties": {
+        "result": {
+          "const": "result.md"
+        },
+        "result_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "outputs_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "changes_applied": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "kind",
+        "path",
+        "occurrences"
+      ],
+      "properties": {
+        "count": {
+          "const": 1
+        },
+        "kind": {
+          "enum": [
+            "slot",
+            "param"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

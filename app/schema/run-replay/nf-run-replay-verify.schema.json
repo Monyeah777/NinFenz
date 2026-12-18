@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/run-replay/nf-run-replay-verify.schema.json",
+  "title": "NF 重放校验（nf-run-replay-verify/1）",
+  "description": "V7-19 verify：重算 replay_digest、parent bundle、artifact_for、child bundle/outputs_digest/result、diff_digest、official/promotion；任何不符抛 NF-RRP-003/004，不自动修复；verify_digest=digest(result 去掉 verify_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "replay_id",
+    "verified",
+    "issues",
+    "checks",
+    "replay_digest",
+    "parent_digest",
+    "child_digest",
+    "outputs_digest",
+    "diff_digest",
+    "promotions_checked",
+    "is_official",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-run-replay-verify/1"
+    },
+    "replay_id": {
+      "type": "string",
+      "pattern": "^rrp_[0-9a-f]{16}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "replay_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "parent_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "child_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "outputs_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "diff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "promotions_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "is_official": {
+      "type": "boolean"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
