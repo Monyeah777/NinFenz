@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "fe6710c27747799391bfa3904a0c4b418c44d34879430ed2d323c84adc140332"
+  "region_sha256": "c438cc313dd76e89e4bf255e2012f41847e904ecbb7d7a5aa01d49a92c730f06"
  },
  "counts": {
   "examples": 51,
@@ -20,7 +20,7 @@
    "count": 51,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "37c8ae68a5e4e07214cf62eeb275f4d5da7749f21f594fb262d4dc542b68887b"
+   "sha256": "7f74dfa7e8bf1a19c32763ceebbbf0461ce192cacab6311a91a42073a4bb92c4"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
@@ -1499,8 +1499,8 @@
    "write": 0
   }
  ],
- "index_digest": "428a4f396c2e73ac51df8ae67c4842da9d24944822ed6619a91ca8637c710651",
- "index_id": "ci_428a4f396c2e73ac",
+ "index_digest": "28308fcee1970125fd6f1efc78e12573ee288746f64ca4068af93ab2d115876e",
+ "index_id": "ci_28308fcee1970125",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -1508,7 +1508,7 @@
   "path": "llms.txt",
   "region_bytes": 2855,
   "region_lines": 13,
-  "region_sha256": "8cc3b64a51f088e8c91edf4e8b3f59b150dd93fd74709d8c4bace159bc1a6278"
+  "region_sha256": "32753237329da95f495da7a063ca2765472b7c3466810fc5eaeb9807d8160687"
  },
  "ops": [
   {

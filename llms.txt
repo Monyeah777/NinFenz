@@ -126,7 +126,7 @@
 
 > 本区由 `scripts/nf_capability_index.py --write` 从 `app/capability-registry.json` 自动生成；禁手改。
 - 源：`app/capability-registry.json`（nf-capability-registry/1）· version=cap-reg-2026-12-18.12 · entries=590 · registry_digest=ee5838660dee2a8a08544c3ffa3d1022417ec7e9fba17d7d151aca4910ca3793
-- 索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_428a4f396c2e73ac · index_digest=428a4f396c2e73ac51df8ae67c4842da9d24944822ed6619a91ca8637c710651
+- 索引：`app/capability-index.json`（nf-capability-index/1）· index_id=ci_28308fcee1970125 · index_digest=28308fcee1970125fd6f1efc78e12573ee288746f64ca4068af93ab2d115876e
 - schema：`app/schema/capability-index/nf-capability-index.schema.json`
 - 重建/校验：`python scripts/nf_capability_index.py --write` · `--check` · `--verify`；CLI 只读面：`nf capability-index show|search|verify`。
 - 取用：按 `ops[].name` 取 `input_schema.required/properties` 与 `example`；example.input 里 `$TMP` → 临时 root（`$REPO` → 仓库根），用 `nf_app.core.call(op, input)` 实跑；result 递归把临时 root 还原为 `$TMP` 后 canonical sha256 == `example.expected_digest`。无 example 的 op 为 `example: null`（未抽样，不声称可跑）。

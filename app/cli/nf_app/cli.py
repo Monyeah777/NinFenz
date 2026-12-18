@@ -42,6 +42,7 @@ from .commands import (
     assembly_view_cmd,
     compat_cmd,
     adapter_cmd,
+    plugin_permissions_cmd,
     capability_index_cmd,
     my_action_cmd,
     protection_lock_cmd,
@@ -3721,6 +3722,42 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=20, help="最多返回条数（1..200，默认 20）")
     p = leaf(cisub, "verify", "只读：验证能力索引 schema/index_digest/逐 op digest/与当前 registry 一致性/llms.txt 与 AGENT_START 生成区摘要；过期或被改→NF-CIDX-001 exit 1（result=report 带 issues[code,path,message,fix]）", capability_index_cmd.cmd_verify)
     p.add_argument("--repo", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- plugin-permissions (V6-66)
+    ppm = sub.add_parser("plugin-permissions", help="V6-66 插件权限清单（nf-plugin-manifest/1）：manifest 声明 read/write/exec/network 权限（缺省 [] 默认全拒）；validate 闭合校验+digest+路径报错；save 写 <root>/plugins/<id>.json（须 --confirm）；list/show 查看权限（空显式 []）；check 统一 guard（路径 canonicalize root 内且匹配白名单/traversal·目录·越界拒；exec 精确 command+args 不许 shell；network 精确 host:port；allow 给 matched_rule，deny 给 reason/fix，allow+deny 都写 plugin-audit）；audit 查询；verify 校验 append-only 链（tamper/断链拒）")
+    _add_json_flag(ppm)
+    ppm.add_argument("--root", default=argparse.SUPPRESS, help="数据根（含 <root>/plugins/<id>.json 与 <root>/plugin-audit/events.jsonl；缺省 cwd）")
+    ppmsub = ppm.add_subparsers(dest="plugin_permissions_cmd", required=True, parser_class=NfParser)
+    p = leaf(ppmsub, "validate", "只读：校验一份 nf-plugin-manifest/1（--file）：闭合字段/未知权限类别/坏 pattern/'*' 全盘/绝对/traversal/坏 exec·network/semver/default_policy/digest；错误 NF-PLGM-001/003/004 带 path+fix；返回归一化 manifest（permissions 四类显式，exec.args 缺省 []）", plugin_permissions_cmd.cmd_validate)
+    p.add_argument("--file", required=True, help="manifest JSON 路径（nf-plugin-manifest/1）")
+    p = leaf(ppmsub, "save", "写操作（须 --confirm）：读 --file → 校验/归一化/算 manifest_digest → 写 <root>/plugins/<id>.json（确定性原子写、同摘要幂等 already=true）；缺 --confirm→NF-PLGM-010 exit 3 零写；id 正则白名单禁止路径穿越", plugin_permissions_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", required=True, help="manifest JSON 路径（可无 manifest_digest，save 会计算并写入）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写清单（缺→NF-PLGM-010 exit 3 零写）")
+    p = leaf(ppmsub, "list", "只读：扫 <root>/plugins/*.json 列出全部插件权限（valid 给出 read/write/exec/network 四类显式数组含 []；invalid 不静默跳过，列 code/path/message/fix）→ nf-plugin-permission-list/1", plugin_permissions_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(ppmsub, "show", "只读：显示单个插件清单与权限（id 白名单；未知→NF-PLGM-002；坏清单→NF-PLGM-001/003）；permissions 四类显式（空=[]）；返回 normalized manifest+digest", plugin_permissions_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="插件 id（^[a-z0-9][a-z0-9_.-]{0,63}$）")
+    p = leaf(ppmsub, "check", "统一 guard（写操作：每次判定都 append 审计，须 --confirm）：--action read|write 目标 canonicalize 后必须 root 内且匹配清单白名单（traversal/绝对越界/目录/非普通文件拒）；exec 目标为 argv JSON 数组，必须精确匹配某条 {command,args}（不经过 shell）；network 必须精确 host:port；allow 返回 matched_rule；deny→NF-PLGM-020 exit 3（result=decision 带 manifest_digest/action/target/reason_code/reason/fix/matched_rule/audit_seq）；未知插件/缺清单/坏清单/未知 action 均 deny+留痕；审计链坏→NF-PLGM-030 fail-closed", plugin_permissions_cmd.cmd_check)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--plugin", required=True, help="插件 id")
+    p.add_argument("--action", required=True, help="权限动作：read | write | exec | network（未知 action 由 guard deny+留痕，不做静默放行）")
+    p.add_argument("--target", help="目标：read/write 为 root 相对或 root 内绝对文件路径；network 为精确 host:port；exec 也可用 --argv")
+    p.add_argument("--argv", help="exec 专用：argv JSON 字符串数组，如 '[\"python\",\"tools/x.py\"]'（精确匹配，不经过 shell）")
+    p.add_argument("--confirm", action="store_true", help="显式确认追加本次审计记录（缺→NF-PLGM-010 exit 3 零写、不判 allow）")
+    p.add_argument("--by", default="", help="操作人/调用方标签（写入 decision/audit，缺省 cli）")
+    p.add_argument("--at", default="", help="时间（ISO8601，可选；缺省当前 UTC）")
+    p = leaf(ppmsub, "audit", "只读：校验审计链后列出/查看 plugin-audit 记录（--seq N 单条；--plugin/--action/--decision 过滤；--limit/--offset 分页；链坏/被改→NF-PLGM-030 拒绝读取；参数非法/查无 seq→NF-PLGM-040）→ nf-plugin-audit-list/1", plugin_permissions_cmd.cmd_audit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--plugin", help="只显示该插件 id 的记录")
+    p.add_argument("--action", help="只显示该 action 的记录（read/write/exec/network 等）")
+    p.add_argument("--decision", help="allow|deny 过滤")
+    p.add_argument("--seq", type=int, help="按 seq 查看单条记录")
+    p.add_argument("--limit", type=int, default=0, help="最多返回条数（0=全部，默认 0）")
+    p.add_argument("--offset", type=int, default=0, help="偏移（默认 0）")
+    p = leaf(ppmsub, "verify", "只读：全量校验 <root>/plugin-audit/events.jsonl 链（seq 连续/prev_digest 链接/record_digest 复算/闭合形状）；ok→verify_digest；被改/断链/坏记录→NF-PLGM-030 exit 1（result=report 带 issues[line,seq,code,path,message,fix]）", plugin_permissions_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     return parser
 

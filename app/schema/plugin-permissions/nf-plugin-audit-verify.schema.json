@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-plugin-audit-verify/1",
+  "title": "nf-plugin-audit-verify/1 — 插件权限审计链校验报告",
+  "description": "V6-66：nf plugin-permissions verify 的报告。issues 逐条给 line/seq/code/path/message/fix；codes：AUDIT_BAD_JSON、AUDIT_BAD_UTF8、AUDIT_BAD_RECORD、AUDIT_SEQ_GAP、AUDIT_CHAIN_BREAK、AUDIT_DIGEST_MISMATCH、AUDIT_TRUNCATED、AUDIT_UNREADABLE。ok=false 时 CLI 抛 NF-PLGM-030（result=report）。verify_digest=sha256(canonical(report 去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "audit_path",
+    "ok",
+    "records",
+    "head_digest",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-audit-verify/1"
+    },
+    "audit_path": {
+      "type": "string"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "records": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "head_digest": {
+      "type": "string"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "line",
+          "seq",
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "line": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "seq": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

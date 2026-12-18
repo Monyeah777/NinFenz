@@ -1,0 +1,13 @@
+{
+  "schema": "nf-plugin-manifest/1",
+  "id": "plg_reader",
+  "name": "Reader Plugin",
+  "version": "1.2.3",
+  "permissions": {
+    "read": [
+      "inputs/**"
+    ]
+  },
+  "default_policy": "deny_by_default",
+  "manifest_digest": "b14d189ccc3f501edff7cd813e5a741d8bd7950002d998a3f43d08377fc1688f"
+}

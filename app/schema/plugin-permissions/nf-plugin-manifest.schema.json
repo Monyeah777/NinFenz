@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-plugin-manifest/1",
+  "title": "nf-plugin-manifest/1 — 插件权限清单（默认最小权限 deny_by_default）",
+  "description": "V6-66：插件声明 read/write 路径 glob、exec 精确 {command,args}、network 精确 host:port；闭合字段（additionalProperties=false）。缺 permissions 或某类缺省 = 该类 [] = 默认全拒；'*'/'**'/'*/*' 全盘通配、绝对路径、盘符、反斜杠、.. traversal 一律非法（语义校验见 nf_app.plugin_permissions.validate_manifest，错误码 NF-PLGM-001/003/004 带 path）。manifest_digest=sha256(canonical(归一化后 manifest 去掉 manifest_digest))：归一化=缺省 permissions 展开 read/write/exec/network 四类 []，exec.args 缺省 []。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "default_policy",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-manifest/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+      "description": "插件 id（小写字母/数字开头；也是 <root>/plugins/<id>.json 文件名）"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "description": "严格 SemVer 2.0.0"
+    },
+    "kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "四类权限；缺 permissions=四类全 []（全拒合法）。未知权限类别拒绝。",
+      "properties": {
+        "read": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pathPattern"
+          }
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pathPattern"
+          }
+        },
+        "exec": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execRule"
+          }
+        },
+        "network": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/networkRule"
+          }
+        }
+      }
+    },
+    "default_policy": {
+      "const": "deny_by_default",
+      "description": "唯一允许的默认策略：deny_by_default"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical(归一化 manifest 去掉 manifest_digest))；不符→NF-PLGM-003"
+    }
+  },
+  "$defs": {
+    "pathPattern": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[^<>:\"|]+$",
+      "not": {
+        "pattern": "^[*/?]+(?:/[*/?]+)*$"
+      },
+      "description": "root 相对 POSIX 路径/glob（如 inputs/**、docs/*.md）；禁止绝对/盘符/反斜杠/.. traversal/全盘通配"
+    },
+    "execRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+/-]*$",
+          "description": "精确命令 token；不允许空白/shell 元字符/通配"
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "description": "精确 argv 参数；缺省等价 []（不允许追加参数）"
+        }
+      }
+    },
+    "networkRule": {
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^(?:\\[[0-9A-Fa-f:]+\\]|[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?):(?:[1-9][0-9]{0,4})$",
+      "description": "精确 host:port（端口 1..65535；host 归一化小写；支持 [IPv6]:port；禁止通配/子域规则/URL scheme/路径）"
+    }
+  }
+}

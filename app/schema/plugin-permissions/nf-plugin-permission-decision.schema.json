@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-plugin-permission-decision/1",
+  "title": "nf-plugin-permission-decision/1 — 插件权限 guard 判定（allow/deny 同形）",
+  "description": "V6-66：plugin-permission-check 的判定。decision_digest=sha256(canonical(decision 去掉 decision_digest/audit_seq/audit_record_digest))。allow 也有 matched_rule（如 read:inputs/**、write:outputs/**、exec:[\"python\",\"tools/x.py\"]、network:127.0.0.1:11434）；deny 带 reason_code/reason/fix 与所需权限（action+target）/manifest_digest（缺清单时 null）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plugin_id",
+    "manifest_digest",
+    "action",
+    "target",
+    "target_argv",
+    "canonical_target",
+    "decision",
+    "matched_rule",
+    "reason_code",
+    "reason",
+    "fix",
+    "at",
+    "by",
+    "audit_seq",
+    "audit_record_digest",
+    "decision_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-permission-decision/1"
+    },
+    "plugin_id": {
+      "type": "string"
+    },
+    "manifest_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "target_argv": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "canonical_target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "matched_rule": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "fix": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "audit_seq": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "audit_record_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decision_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

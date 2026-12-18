@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-plugin-audit-record/1",
+  "title": "nf-plugin-audit-record/1 — plugin-audit/events.jsonl 链式审计记录",
+  "description": "V6-66：每次 plugin-permission-check（allow 与 deny）追加一行 canonical JSON。seq 从 1 连续；prev_digest=上一条 record_digest（首条=64 个 0）；record_digest=sha256(canonical(record 去掉 record_digest))。plugin 为 plugin_id 的别名；被改/断链/坏形状→NF-PLGM-030。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "seq",
+    "prev_digest",
+    "plugin",
+    "plugin_id",
+    "manifest_digest",
+    "action",
+    "target",
+    "target_argv",
+    "decision",
+    "matched_rule",
+    "reason_code",
+    "reason",
+    "fix",
+    "by",
+    "at",
+    "decision_digest",
+    "record_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-audit-record/1"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prev_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "plugin": {
+      "type": "string"
+    },
+    "plugin_id": {
+      "type": "string"
+    },
+    "manifest_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "target_argv": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny"
+      ]
+    },
+    "matched_rule": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "fix": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string"
+    },
+    "decision_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

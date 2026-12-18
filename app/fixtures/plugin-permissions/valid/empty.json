@@ -1,0 +1,8 @@
+{
+  "schema": "nf-plugin-manifest/1",
+  "id": "plg_empty",
+  "name": "Empty Permissions Plugin",
+  "version": "0.1.0",
+  "default_policy": "deny_by_default",
+  "manifest_digest": "d48c60bb126a74c1f283746e51fd8bb05fc804e00a23c89528f0184976390f84"
+}

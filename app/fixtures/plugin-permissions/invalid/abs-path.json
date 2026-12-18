@@ -1,0 +1,13 @@
+{
+  "schema": "nf-plugin-manifest/1",
+  "id": "plg_bad",
+  "name": "Bad",
+  "version": "1.0.0",
+  "default_policy": "deny_by_default",
+  "manifest_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "permissions": {
+    "read": [
+      "/etc/passwd"
+    ]
+  }
+}

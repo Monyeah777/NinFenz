@@ -1,0 +1,94 @@
+{
+  "schema": "nf-plugin-permissions-fixtures/1",
+  "valid": {
+    "full": {
+      "id": "plg_demo",
+      "manifest_digest": "d60c51247e5dbd5a6ab53d603e88c3f2865b504839cd82826d7ea8639b61bc89",
+      "permissions": {
+        "read": [
+          "inputs/**",
+          "docs/*.md"
+        ],
+        "write": [
+          "outputs/**"
+        ],
+        "exec": [
+          {
+            "command": "python",
+            "args": [
+              "tools/x.py"
+            ]
+          },
+          {
+            "command": "echo",
+            "args": []
+          }
+        ],
+        "network": [
+          "127.0.0.1:11434",
+          "api.example.com:443"
+        ]
+      }
+    },
+    "empty": {
+      "id": "plg_empty",
+      "manifest_digest": "d48c60bb126a74c1f283746e51fd8bb05fc804e00a23c89528f0184976390f84",
+      "permissions": {
+        "read": [],
+        "write": [],
+        "exec": [],
+        "network": []
+      }
+    },
+    "readonly": {
+      "id": "plg_reader",
+      "manifest_digest": "b14d189ccc3f501edff7cd813e5a741d8bd7950002d998a3f43d08377fc1688f",
+      "permissions": {
+        "read": [
+          "inputs/**"
+        ],
+        "write": [],
+        "exec": [],
+        "network": []
+      }
+    }
+  },
+  "invalid": {
+    "extra-field.json": {
+      "code": "NF-PLGM-001",
+      "path": "$.extra"
+    },
+    "wildcard.json": {
+      "code": "NF-PLGM-004",
+      "path": "$.permissions.read[0]"
+    },
+    "traversal.json": {
+      "code": "NF-PLGM-004",
+      "path": "$.permissions.read[0]"
+    },
+    "abs-path.json": {
+      "code": "NF-PLGM-004",
+      "path": "$.permissions.read[0]"
+    },
+    "bad-exec.json": {
+      "code": "NF-PLGM-004",
+      "path": "$.permissions.exec[0].command"
+    },
+    "bad-network.json": {
+      "code": "NF-PLGM-004",
+      "path": "$.permissions.network[0]"
+    },
+    "permissions-unknown.json": {
+      "code": "NF-PLGM-001",
+      "path": "$.permissions.admin"
+    },
+    "missing-id.json": {
+      "code": "NF-PLGM-001",
+      "path": "$.id"
+    },
+    "bad-digest.json": {
+      "code": "NF-PLGM-003",
+      "path": "$.manifest_digest"
+    }
+  }
+}

@@ -8807,6 +8807,69 @@
       "exit": 2,
       "message": "能力索引查询参数非法或查无此 op（op 名非法、域非法、搜索词为空、limit 越界、op 不在索引）",
       "fix": "用 nf capability-index search <关键词> 查合法 op；op 名匹配 ^[a-z][a-z0-9-]{1,63}$；limit 1..200"
+    },
+    {
+      "code": "NF-PLGM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "插件权限清单（nf-plugin-manifest/1）结构/语义非法：不是合法 JSON 对象、含未知字段/未知权限类别、缺必填字段、坏 semver/default_policy/id、exec args 非法或清单超限",
+      "fix": "按 error.path 修正清单字段：只允许闭合字段与 read/write/exec/network；required=schema,id,name,version,default_policy,manifest_digest；用 nf plugin-permissions validate --file <manifest> 复核"
+    },
+    {
+      "code": "NF-PLGM-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "插件权限清单/输入文件不存在、不可读、id 非法或保存清单写入失败",
+      "fix": "确认 --root/--file/--id 与文件权限；未知插件先用 nf plugin-permissions list 查看；用 save --confirm 写入 <root>/plugins/<id>.json"
+    },
+    {
+      "code": "NF-PLGM-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "插件清单 manifest_digest 不符：清单内容被改或摘要过期",
+      "fix": "不要手改已声明摘要的清单；用 nf plugin-permissions validate --file <manifest> 复算摘要并重新 save；check 遇 digest 不符一律 deny"
+    },
+    {
+      "code": "NF-PLGM-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "权限声明 pattern 非法：read/write 绝对路径/盘符/反斜杠/traversal/全盘通配 '*'；exec command 含空白/shell 元字符/通配；network 不是精确 host:port（端口 1..65535，禁通配/子域规则/URL）",
+      "fix": "按 error.path 收窄：read/write 写 root 相对 glob（如 inputs/**，不允许 *、**、*/*）；exec 写精确 {command,args}（args 缺省=[]）；network 写精确 host:port"
+    },
+    {
+      "code": "NF-PLGM-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "缺少显式 --confirm：save 写清单 / check 追加审计记录属于写操作，缺省零写零审计",
+      "fix": "确认清单内容、目标 --root 与本次 check 后加 --confirm 重跑；缺 --confirm 时不写清单、不写审计、不判 allow"
+    },
+    {
+      "code": "NF-PLGM-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "插件权限 guard 拒绝（deny）：未声明权限/缺清单/坏清单或摘要不符/未知插件或 action/路径越界·traversal·目录·非普通文件/exec 非精确命令参数/network 非精确 host:port；已写 deny 审计（除非审计链坏）",
+      "fix": "按 error.fix 与 result（nf-plugin-permission-decision/1：action/target/manifest_digest/reason_code/reason/fix/matched_rule/audit_seq）处理：如确需授权，在清单对应 permissions 类别增加最小规则并 --confirm 重新 save；否则不要访问目标"
+    },
+    {
+      "code": "NF-PLGM-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "插件权限审计链校验失败：记录被改（record_digest 不符）、prev_digest 断链、seq 不连续、坏 JSON/形状/未知字段或末行截断；verify 报 issues，audit 拒绝读取，check fail-closed 不写入且不判 allow",
+      "fix": "按 error.result（verify report）的 issues[line,seq,code,path,message,fix] 定位；从可信备份恢复 <root>/plugin-audit/events.jsonl；审计只追加不可改，不要手改/删除/重排记录"
+    },
+    {
+      "code": "NF-PLGM-031",
+      "severity": "error",
+      "exit": 2,
+      "message": "插件权限审计文件不可读/不可追加/IO 失败（权限、磁盘、canonical 序列化）",
+      "fix": "检查 --root 与 <root>/plugin-audit/ 目录写权限与磁盘空间；审计写不进去时 check fail-closed 不判 allow"
+    },
+    {
+      "code": "NF-PLGM-040",
+      "severity": "error",
+      "exit": 2,
+      "message": "plugin-permissions 查询/check 参数非法：audit 的 --decision/--seq/--action/--plugin/--limit/--offset 非法或查无 seq；check 缺 --target/--argv 或 --argv 用于非 exec",
+      "fix": "按 error.message 修正参数；audit 用 --decision allow|deny、--seq ≥1、--limit/--offset 非负；check read/write/network 用 --target，exec 用 --argv '<JSON 字符串数组>'"
     }
   ]
 }

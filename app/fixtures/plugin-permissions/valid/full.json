@@ -1,0 +1,34 @@
+{
+  "schema": "nf-plugin-manifest/1",
+  "id": "plg_demo",
+  "name": "Demo Plugin",
+  "version": "1.0.0",
+  "kind": "tool",
+  "description": "V6-66 fixture：声明四类权限的插件",
+  "default_policy": "deny_by_default",
+  "permissions": {
+    "read": [
+      "inputs/**",
+      "docs/*.md"
+    ],
+    "write": [
+      "outputs/**"
+    ],
+    "exec": [
+      {
+        "command": "python",
+        "args": [
+          "tools/x.py"
+        ]
+      },
+      {
+        "command": "echo"
+      }
+    ],
+    "network": [
+      "127.0.0.1:11434",
+      "api.example.com:443"
+    ]
+  },
+  "manifest_digest": "d60c51247e5dbd5a6ab53d603e88c3f2865b504839cd82826d7ea8639b61bc89"
+}
