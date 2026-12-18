@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/conditional-route/nf-conditional-route-show.schema.json",
+  "title": "nf-conditional-route-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "source",
+    "route",
+    "route_digest",
+    "recomputed_digest",
+    "valid",
+    "issues",
+    "validation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-conditional-route-show/1"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "store",
+            "file"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "route": {
+      "type": "object"
+    },
+    "route_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-CR-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "validation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

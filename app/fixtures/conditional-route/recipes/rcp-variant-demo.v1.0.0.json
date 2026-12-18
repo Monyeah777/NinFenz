@@ -1,0 +1,57 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-variant-demo",
+  "version": "1.0.0",
+  "title": "起稿演示做法",
+  "form": "longform",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "graph": {
+      "id": "rcp-variant-demo-graph",
+      "version": "1.0.0",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "spec": {
+      "id": "rcp-variant-demo-spec",
+      "version": "1.0.0",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  },
+  "output_presets": [
+    "md-default",
+    "brief"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "brief"
+    ],
+    "properties": {
+      "brief": {
+        "type": "string",
+        "title": "要点"
+      },
+      "tone": {
+        "type": "string",
+        "enum": [
+          "formal",
+          "friendly"
+        ],
+        "default": "formal"
+      },
+      "depth": {
+        "type": "string",
+        "enum": [
+          "short",
+          "deep"
+        ],
+        "default": "short"
+      }
+    }
+  }
+}

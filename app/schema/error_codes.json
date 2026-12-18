@@ -10040,5 +10040,77 @@
       "message": "history 语义非法：seq 不连续、首条不是 created、base/overrides 前后状态链接断裂、adopted 未改变 base、kept_pin 改了 base/overrides、reverted 后 overrides 非空、最后一条与当前 base/overrides 不一致",
       "fix": "history 是 append-only 留痕：不要手改/删除旧记录；从可信备份恢复，或重新 create 变体；只能通过 decide/revert 追加经过校验的记录"
     }
+    ,
+    {
+      "code": "NF-CR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "条件路由结构非法：route 文档不满足 closed schema（缺必填字段/多余字段/坏 id/空 rules/空 all|any/坏条件节点/坏 choose/坏 route_digest 格式）或 JSON 非法",
+      "fix": "按 issues path 与 app/schema/conditional-route/nf-conditional-route.schema.json 修复；条件节点只用 {all:[...]}/{any:[...]}/{not:...}/{field,op,value}；重新用 sha256(canonical(route 去掉 route_digest)) 计算 route_digest"
+    }
+    ,
+    {
+      "code": "NF-CR-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "条件路由语义非法：rule id/order 重复、未知 field/op、operator 与字段类型不匹配、条件矛盾或不可达、choose 目标 recipe 不存在/版本不存在/recipe_digest 不符、recipe_version/recipe_digest 缺少 recipe_id",
+      "fix": "按 issues[].path 与 reason/fix 修正规则；field 只允许 language/length/domain/has_data 或 custom.<name>；choose 的 recipe 引用必须指向 <root>/recipes 中真实 nf-recipe/1；validate 预检后再 save"
+    }
+    ,
+    {
+      "code": "NF-CR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "route_digest 不符：声明摘要与 sha256(canonical(route 去掉 route_digest)) 复算不一致（route 被改或未重算摘要，tamper）",
+      "fix": "不要手改已存 route；用 canonical 复算 route_digest 后重新 save（新 id）；用 nf conditional-route verify <id> 复核"
+    }
+    ,
+    {
+      "code": "NF-CR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "facts 或试跑 cases 非法：facts 不是对象、未知事实字段、内置字段类型错（language/domain 需字符串、length 需非负整数、has_data 需布尔）、自定义事实非标量；cases 缺 name/facts/expected_choice 或 expected_choice 形状非法",
+      "fix": "facts 只给 language/length/domain/has_data 与 custom.<name> 标量；cases 每项 {name,facts,expected_choice}；按 issues[].path / fix 修正"
+    }
+    ,
+    {
+      "code": "NF-CR-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "条件路由目标不存在：store 中无该 cr_... route、--file 路径不存在、或位置参数既非文件也非合法 route id",
+      "fix": "用 nf conditional-route list 查看已保存 route；检查 --file 路径；先 save 合法 route"
+    }
+    ,
+    {
+      "code": "NF-CR-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数/确认非法：save 缺 --confirm；目标 ref 与 --file 同时给或都没给；--json 参数/--facts-json/--facts-file/--cases 解析失败或同时缺/多给；目标既非文件也非合法 id；未写任何文件",
+      "fix": "按 --help 给出合法参数；save 需 --confirm 且只给 route.json 或 --file；evaluate 只给 --facts-json 或 --facts-file 之一；facts/cases 用合法 JSON 或 @file.json"
+    }
+    ,
+    {
+      "code": "NF-CR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "条件路由 id 已存在且内容不同：拒绝覆盖旧 route（零写）",
+      "fix": "不要覆盖旧 route；换新 route id（或新规则/新名称生成新 id）并重算 route_digest 后 save；同 id 同内容幂等 already"
+    }
+    ,
+    {
+      "code": "NF-CR-008",
+      "severity": "error",
+      "exit": 2,
+      "message": "条件路由无匹配且 default 为 null：no_match，不选择任何分支（不静默选第一条）；result 携带完整 decision/trace",
+      "fix": "给 route 配置 default 兜底（choose 目标），或补齐/放宽 rules 使该 facts 至少命中一条；用 evaluate 查看 trace 与未命中原因"
+    }
+    ,
+    {
+      "code": "NF-CR-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "条件路由试跑未通过：cases 中至少一例 actual_choice/rule_id/default_used/no_match 与 expected_choice 不符（含期望分支但实际 no_match）；result 携带逐例 pass/fail 报告与 trace",
+      "fix": "查看 report.cases[].expected_choice、actual_choice、mismatch_path、trace；修规则或用例后重跑 nf conditional-route test"
+    }
   ]
 }

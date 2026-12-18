@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/conditional-route/nf-conditional-route-decision.schema.json",
+  "title": "nf-conditional-route-decision/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "status",
+    "route_id",
+    "route_version",
+    "route_digest",
+    "facts",
+    "facts_digest",
+    "chosen",
+    "resolved_target",
+    "matched_rule_id",
+    "matched",
+    "default_used",
+    "no_match",
+    "reason",
+    "trace",
+    "rules_total",
+    "rules_evaluated",
+    "not_evaluated_rule_ids",
+    "decision_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-conditional-route-decision/1"
+    },
+    "status": {
+      "enum": [
+        "matched",
+        "default",
+        "no_match"
+      ]
+    },
+    "route_id": {
+      "type": "string"
+    },
+    "route_version": {
+      "type": "integer"
+    },
+    "route_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "facts": {
+      "type": "object"
+    },
+    "facts_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chosen": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "branch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "recipe_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "recipe_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+            },
+            "recipe_digest": {
+              "$ref": "#/$defs/hex64"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "branch"
+              ]
+            },
+            {
+              "required": [
+                "recipe_id"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolved_target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recipe_id",
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "recipe_id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "matched_rule_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "matched": {
+      "type": "boolean"
+    },
+    "default_used": {
+      "type": "boolean"
+    },
+    "no_match": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_id",
+          "rule_order",
+          "matched",
+          "reason",
+          "condition_results",
+          "condition_tree"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string"
+          },
+          "rule_order": {
+            "type": "integer"
+          },
+          "matched": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "path",
+                "field",
+                "op",
+                "matched",
+                "reason",
+                "fact_present"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "compare"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "field": {
+                  "type": "string"
+                },
+                "op": {
+                  "type": "string"
+                },
+                "matched": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "fact_present": {
+                  "type": "boolean"
+                },
+                "fact_value": {
+                  "type": [
+                    "string",
+                    "integer",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": [
+                          "string",
+                          "integer",
+                          "boolean"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "condition_tree": {
+            "$ref": "#/$defs/conditionNode"
+          }
+        }
+      }
+    },
+    "rules_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rules_evaluated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "not_evaluated_rule_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-CR-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "conditionNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "field",
+            "op",
+            "matched",
+            "reason",
+            "fact_present"
+          ],
+          "properties": {
+            "kind": {
+              "const": "compare"
+            },
+            "path": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            },
+            "op": {
+              "type": "string"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fact_present": {
+              "type": "boolean"
+            },
+            "fact_value": {
+              "type": [
+                "string",
+                "integer",
+                "boolean",
+                "null"
+              ]
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": [
+                      "string",
+                      "integer",
+                      "boolean"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path",
+            "matched",
+            "reason",
+            "results"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "all",
+                "any",
+                "not"
+              ]
+            },
+            "path": {
+              "type": "string"
+            },
+            "matched": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "results": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/conditionNode"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "traceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "rule_order",
+        "matched",
+        "reason",
+        "condition_results",
+        "condition_tree"
+      ],
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        },
+        "rule_order": {
+          "type": "integer"
+        },
+        "matched": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "condition_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "path",
+              "field",
+              "op",
+              "matched",
+              "reason",
+              "fact_present"
+            ],
+            "properties": {
+              "kind": {
+                "const": "compare"
+              },
+              "path": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "op": {
+                "type": "string"
+              },
+              "matched": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fact_present": {
+                "type": "boolean"
+              },
+              "fact_value": {
+                "type": [
+                  "string",
+                  "integer",
+                  "boolean",
+                  "null"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": [
+                        "string",
+                        "integer",
+                        "boolean"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "condition_tree": {
+          "$ref": "#/$defs/conditionNode"
+        }
+      }
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-CR-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "choose": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipe_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "recipe_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "branch"
+          ]
+        },
+        {
+          "required": [
+            "recipe_id"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "cases": [
+    {
+      "expected_choice": "tiny-en",
+      "facts": {
+        "language": "en",
+        "length": 50
+      },
+      "name": "短英文命中"
+    },
+    {
+      "expected_choice": "tone-route",
+      "facts": {
+        "custom.tone": "formal",
+        "domain": "general",
+        "language": "fr",
+        "length": 500
+      },
+      "name": "自定义语气命中 any"
+    },
+    {
+      "expected_choice": "tone-route",
+      "facts": {
+        "domain": "legal-review",
+        "language": "fr",
+        "length": 500
+      },
+      "name": "domain contains 命中 any"
+    },
+    {
+      "expected_choice": "no_match",
+      "facts": {
+        "custom.tone": "casual",
+        "domain": "general",
+        "language": "fr",
+        "length": 500
+      },
+      "name": "漏分支明确 no_match"
+    }
+  ]
+}

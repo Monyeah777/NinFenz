@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "expected_choice": "tiny-en",
+      "facts": {
+        "language": "en",
+        "length": 50
+      },
+      "name": "短英文命中"
+    },
+    {
+      "expected_choice": "tiny-en",
+      "facts": {
+        "custom.tone": "casual",
+        "domain": "general",
+        "language": "fr",
+        "length": 500
+      },
+      "name": "漏分支误期望分支"
+    }
+  ]
+}

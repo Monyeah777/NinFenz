@@ -1,0 +1,77 @@
+{
+  "by": "v713",
+  "created": "2026-12-19T00:10:00+08:00",
+  "default": {
+    "branch": "long-default",
+    "recipe_id": "rcp-variant-demo"
+  },
+  "description": "短英文→short-en；法律领域且有数据→legal-data；无数据→collect-data；其余→default long-default",
+  "id": "cr_language_route",
+  "name": "语言/长度/领域/有无数据演示路由",
+  "route_digest": "902ccccf2cba552be7c82550d5cc6e656710e38c14e698db308aa0309725c7c3",
+  "rules": [
+    {
+      "choose": {
+        "branch": "short-en",
+        "recipe_digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc",
+        "recipe_id": "rcp-variant-demo",
+        "recipe_version": "1.0.0"
+      },
+      "id": "short-en",
+      "order": 10,
+      "when": {
+        "all": [
+          {
+            "field": "length",
+            "op": "gt",
+            "value": 100
+          },
+          {
+            "field": "length",
+            "op": "lt",
+            "value": 50
+          }
+        ]
+      }
+    },
+    {
+      "choose": {
+        "branch": "legal-data",
+        "recipe_id": "rcp-variant-other",
+        "recipe_version": "1.0.0"
+      },
+      "id": "legal-domain",
+      "order": 20,
+      "when": {
+        "all": [
+          {
+            "field": "domain",
+            "op": "eq",
+            "value": "legal"
+          },
+          {
+            "field": "has_data",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      }
+    },
+    {
+      "choose": {
+        "branch": "collect-data"
+      },
+      "id": "no-data",
+      "order": 30,
+      "when": {
+        "not": {
+          "field": "has_data",
+          "op": "eq",
+          "value": true
+        }
+      }
+    }
+  ],
+  "schema": "nf-conditional-route/1",
+  "version": 1
+}

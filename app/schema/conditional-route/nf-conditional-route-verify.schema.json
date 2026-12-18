@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/conditional-route/nf-conditional-route-verify.schema.json",
+  "title": "nf-conditional-route-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "route_id",
+    "route_digest",
+    "recomputed_digest",
+    "checks",
+    "issues",
+    "rules_checked",
+    "recipes_checked",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-conditional-route-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "route_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "route_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "digest",
+        "rules",
+        "conditions",
+        "choose",
+        "default"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "digest": {
+          "type": "boolean"
+        },
+        "rules": {
+          "type": "boolean"
+        },
+        "conditions": {
+          "type": "boolean"
+        },
+        "choose": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-CR-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rules_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recipes_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

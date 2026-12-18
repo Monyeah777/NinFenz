@@ -60,6 +60,7 @@ from .commands import (
     order_timeline_cmd,
     recipe_composition_cmd,
     recipe_variant_cmd,
+    conditional_route_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4167,6 +4168,42 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("ref", nargs="?", metavar="rv_...|variant.json", help="变体 id 或 JSON 文件路径")
     p.add_argument("--file", help="变体 JSON 文件路径")
+
+    # ---------------------------------------------------------------- conditional-route (V7-13)
+    crp = sub.add_parser("conditional-route", help="V7-13 条件路由（nf-conditional-route/1）：可配有序 rules（when 条件 AST：all/any/not + 字段比较 eq/ne/in/not_in/gt/gte/lt/lte/contains/exists，facts 含 language/length/domain/has_data/custom.*）→ choose 目标（branch 和/或真实 recipe_id+可选 version/digest）；按 order 升序首个匹配；trace 逐条显示 matched/reason/condition_results；无命中用 default 兜底，否则明确 no_match 失败（NF-CR-008）；test 按 cases expected_choice 逐例 pass/fail；validate 报未知 field/op/类型错/矛盾/不可达/坏 choose 的 path+fix；save 需 --confirm、坏零写、同 id 同内容幂等、不同内容拒绝覆盖；tamper route_digest 不符 NF-CR-003；只读 evaluate/test/validate/show/list/verify 零写；只决定目标不执行。纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-13 条件路由 nf-conditional-route/1：save|list|show|validate|evaluate|test|verify；按语言/长度/领域/有无数据选分支并解释；default 或明确 no_match")
+    _add_json_flag(crp)
+    crp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（recipes/、conditional-routes/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    crpsub = crp.add_subparsers(dest="conditional_route_cmd", required=True, parser_class=NfParser)
+    p = leaf(crpsub, "save", "写（--confirm）：把合法 nf-conditional-route/1 存到 <root>/conditional-routes/<id>.json；closed schema + 语义 + route_digest + choose 真实 recipe 引用全部通过才写；非法按首个 issue code 拒绝并零写（不建目录/不写文件）；同 id 同内容幂等 already（written=false），同 id 不同内容 NF-CR-007 拒绝覆盖", conditional_route_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="route.json", help="route JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径（与位置参数二选一）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 conditional-routes store（缺 → NF-CR-006 零写）")
+    p = leaf(crpsub, "list", "只读零写：列 <root>/conditional-routes/*.json 摘要（id/name/version/rules_count/route_digest/valid/issue_count/codes/path）+ list_digest；坏文件显示 invalid 不静默跳过", conditional_route_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(crpsub, "show", "只读零写：显示保存的 route（<id> 或 --file route.json）；route_digest 不符 → NF-CR-003 tamper exit 3；语义问题在 valid/issues 可见", conditional_route_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="cr_...|route.json", help="route id 或 JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径")
+    p = leaf(crpsub, "validate", "只读零写：closed schema + 语义校验（rule id/order 唯一、未知 field/op、operator 字段类型、空 all/any、条件矛盾、不可达同 when、choose recipe 存在/版本/digest、default）→ nf-conditional-route-validation/1 {valid,issues[{code,path,reason,fix}],summary,validation_digest}；invalid 按首 issue code 拒绝（result 带完整 issues）；未知 field/op/类型错/矛盾/坏 choose → NF-CR-002 path/fix", conditional_route_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="cr_...|route.json", help="route id 或 JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径")
+    p = leaf(crpsub, "evaluate", "只读零写：对 facts（language/length/domain/has_data/custom.*）按 order 升序求值 → nf-conditional-route-decision/1 {status:matched|default|no_match,chosen,resolved_target,matched_rule_id,matched,default_used,no_match,reason,trace[{rule_id,rule_order,matched,reason,condition_results[],condition_tree}],decision_digest}；首个匹配即选中；无命中且有 default → default_used=true；无命中且 default=null → NF-CR-008 exit 2 明确 no_match 失败（result 带完整 trace，不静默选第一条）", conditional_route_cmd.cmd_evaluate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="cr_...|route.json", help="route id 或 JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径")
+    p.add_argument("--facts-json", default=None, help="事实 JSON 对象字符串或 @file.json")
+    p.add_argument("--facts-file", default=None, help="事实 JSON 对象文件路径（与 --facts-json 二选一）")
+    p = leaf(crpsub, "test", "只读零写试跑：cases[{name,facts,expected_choice}]（--cases JSON 或 @file/cases.json）逐例求值 → nf-conditional-route-test-report/1 {total,passed,failed,all_passed,failed_cases,cases[{passed,expected_choice,actual_choice,actual_rule_id,default_used,no_match,status,reason,mismatch_path,trace}],report_digest}；漏分支用例 actual=no_match 判 fail（不选第一）；任一 fail → NF-CR-009 exit 1（result 带报告）", conditional_route_cmd.cmd_test)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="cr_...|route.json", help="route id 或 JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径")
+    p.add_argument("--cases", required=True, help="cases JSON 数组或 {cases:[...]}；内联、@file.json 或文件路径")
+    p = leaf(crpsub, "verify", "只读强校验：nf-conditional-route-verify/1 {verified,checks{schema,digest,rules,conditions,choose,default},issues,rules_checked,recipes_checked,verify_digest}；复算 route_digest、rule id/order、条件语义、choose recipe 存在/digest 与 default；摘要被改 NF-CR-003 exit 3；结构 NF-CR-001；语义 NF-CR-002", conditional_route_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="cr_...|route.json", help="route id 或 JSON 文件路径")
+    p.add_argument("--file", help="route JSON 文件路径")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

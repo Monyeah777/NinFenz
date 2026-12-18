@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "expected_choice": "short-en",
+      "facts": {
+        "domain": "general",
+        "has_data": true,
+        "language": "en",
+        "length": 300
+      },
+      "name": "短英文"
+    },
+    {
+      "expected_choice": "legal-data",
+      "facts": {
+        "domain": "legal",
+        "has_data": true,
+        "language": "zh",
+        "length": 5000
+      },
+      "name": "法律领域有数据"
+    },
+    {
+      "expected_choice": {
+        "branch": "long-default",
+        "default_used": true,
+        "no_match": false,
+        "rule_id": null
+      },
+      "facts": {
+        "domain": "medical",
+        "has_data": true,
+        "language": "zh",
+        "length": 5000
+      },
+      "name": "医疗领域长文走默认"
+    },
+    {
+      "expected_choice": {
+        "branch": "collect-data",
+        "default_used": false,
+        "rule_id": "no-data"
+      },
+      "facts": {
+        "domain": "general",
+        "has_data": false,
+        "language": "zh",
+        "length": 50
+      },
+      "name": "无数据命中收集"
+    }
+  ]
+}

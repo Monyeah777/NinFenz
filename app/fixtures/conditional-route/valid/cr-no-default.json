@@ -1,0 +1,57 @@
+{
+  "by": "v713",
+  "created": "2026-12-19T00:10:00+08:00",
+  "default": null,
+  "id": "cr_no_default",
+  "name": "无兜底演示路由",
+  "route_digest": "6667828898e8ddf8d0f220aa0fb14fd9752d67054b570d8ed98c288f4a7d7f16",
+  "rules": [
+    {
+      "choose": {
+        "branch": "tiny-en"
+      },
+      "id": "tiny-en",
+      "order": 1,
+      "when": {
+        "all": [
+          {
+            "field": "language",
+            "op": "eq",
+            "value": "en"
+          },
+          {
+            "field": "length",
+            "op": "lt",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "choose": {
+        "branch": "tone-route"
+      },
+      "id": "tone-route",
+      "order": 2,
+      "when": {
+        "any": [
+          {
+            "field": "custom.tone",
+            "op": "in",
+            "value": [
+              "formal",
+              "friendly"
+            ]
+          },
+          {
+            "field": "domain",
+            "op": "contains",
+            "value": "legal"
+          }
+        ]
+      }
+    }
+  ],
+  "schema": "nf-conditional-route/1",
+  "version": 1
+}
