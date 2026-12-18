@@ -75,6 +75,7 @@ from .commands import (
     content_branch_cmd,
     refactor_cmd,
     saved_view_cmd,
+    live_lint_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4908,6 +4909,36 @@ def build_parser() -> argparse.ArgumentParser:
     p = _sv_leaf("resolve", "只读零写：resolve <nf://view-item/<id>|view-items/<id>.json|id> [--pointer $]；按结果里的 object_ref/path 解析当前真实 item，校验 item closed/canonical 并返回实际 item 内容、path、pointer($)、digest(sha256 文件字节)、dataset_digest → nf-view-resolve/1；未知 item→NF-SV-002；非法 ref/pointer→NF-SV-001；坏 dataset→005", saved_view_cmd.cmd_resolve)
     p.add_argument("target", metavar="OBJECT_REF", help="nf://view-item/<id>、view-items/<id>.json 或 <id>")
     p.add_argument("--pointer", default="$", metavar="PTR", help="结果 pointer（只支持 $：整个 item 文档根）")
+
+    # ---------------------------------------------------------------- live-lint (V7-28)
+    llp = sub.add_parser("live-lint", help="V7-28 实时结构提示（live lint）：nf-live-lint/1 + nf-live-ruleset/1 + nf-live-doc/1：对 live-lint-docs/<id>.json 即时检查 schema/必填/块类型/image alt/xref 断链/规范词；每条 issue 带 rule_id/severity/path/pointer/range?/message/why/fix?/doc_ref；error 才阻断保存 can_save=false/save_blocked_by，warn/info 只提醒；explain 规则/issue 完整说明+例子；resolve 按 doc_ref/pointer 点击定位到文档块/字段；check/explain/rules/verify/resolve 全部只读零写；verify --result 校验 digest/id/counts 自洽 + 当前 doc/ruleset 摘要（变了→stale NF-LL-003；篡改→NF-LL-004）；纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-28 实时结构提示（live lint）：check|explain|rules|verify|resolve（结构/必填/alt/xref/规范词逐处 range+fix、error 阻断 warn 不阻断、悬停 explain、点击 resolve、stale/tamper fail-closed）")
+    _add_json_flag(llp)
+    llp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 live-lint-docs/、live-lint-rules/ruleset.json；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    llsub = llp.add_subparsers(dest="live_lint_cmd", required=True, parser_class=NfParser)
+
+    def _ll_leaf(name: str, help_text: str, func):
+        pp = leaf(llsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _ll_leaf("check", "只读零写：check <DOC> [--all] [--limit N]；DOC 为 doc id / live-lint-docs/<id>.json / nf://live-lint-doc/<id>（或存在的 JSON 文件路径）；读当前 live-lint-docs/<id>.json 与 live-lint-rules/ruleset.json 即时检查（不保存结果）：非法 JSON→doc-json error；doc 根 schema/id/title/blocks、块 id/type/text/attrs 必填与未知字段→error 带 pointer；title 空→title-empty；blocks 空→blocks-empty；未知 block 类型→invalid-block-type；image 无/空 alt→image-alt；xref 无 target→required-field，target 不存在（同文档块 id/live-lint-docs 文档 id）→broken-xref；block 正文每处 deprecated term（如 登陆→登录、帐号→账号、单击→点击）→preferred-term warn + 精确 range(line/column/end_line/end_column 基于原始磁盘文本)+fix.suggestion+why；每条 issue 有 id/rule_id/severity/path/pointer/range?/message/why/fix?/doc_ref(nf://live-lint-doc/<id>#<pointer>)；counts{error,warn,info}；只有 error 使 can_save=false 且 save_blocked_by=排序去重 rule_id 列表；warn/info→can_save=true；report id=lint_<16hex>，digest=digest(去 digest)，返回 nf-live-lint/1。人读默认摘要+计数+前 --limit(默认3) 条 issue+剩余数量提示，--all 展开全部（JSON 始终全量 issues 不刷屏）", live_lint_cmd.cmd_check)
+    p.add_argument("doc", metavar="DOC", help="文档 id（如 guide）、live-lint-docs/<id>.json、nf://live-lint-doc/<id> 或已存在的 JSON 文件路径")
+    p.add_argument("--all", dest="show_all", action="store_true", help="人读输出展开全部 issue（默认只显示前 --limit 条 + 摘要计数）")
+    p.add_argument("--limit", type=int, default=3, metavar="N", help="人读默认显示的 issue 条数（默认 3；--all 忽略）")
+
+    p = _ll_leaf("rules", "只读零写：rules 读取当前 live-lint-rules/ruleset.json 并逐条校验 closed/必填/唯一/覆盖全部规则 id，返回 nf-live-lint-rules/1 {ruleset{id,version,digest},rules[{id,title,description,why,severity,blocking,category,examples[{bad,good}]}],terms[{term,preferred,why}],count,rules_digest}；规则集缺失→NF-LL-002；结构非法→NF-LL-001", live_lint_cmd.cmd_rules)
+
+    p = _ll_leaf("explain", "只读零写：explain <rule_id|iss_...> [--result <JSON|FILE|->]；规则 id → 规则标题/完整说明/why/例子/success/severity/blocking/是否阻断（nf-live-lint-explain/1）；issue id → 规则说明 + 该 issue 现场（path/pointer/range/message/why/fix/doc_ref）优先从 --result 取（先校验 closed/digest/id/counts 自洽，篡改→NF-LL-004），不给 --result 时扫描当前全部 live-lint-docs（不保存）；未知规则/issue→NF-LL-002；当前规则集缺失/非法→NF-LL-002/001", live_lint_cmd.cmd_explain)
+    p.add_argument("target", metavar="TARGET", help="规则 id（如 preferred-term）或 issue id（iss_<16hex>）")
+    p.add_argument("--result", default=None, metavar="JSON|FILE", help="此前 check 的 nf-live-lint/1（内联 JSON / 文件 / - 读 stdin）；用于 explain issue 并避免扫全部文档")
+
+    p = _ll_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--result <JSON|FILE|->]；无 --result：扫当前 live-lint-docs/*.json（或只验 TARGET）按当前 ruleset 重算并给 reports 摘要 + counts{docs,errors,warnings,infos} + verify_digest → nf-live-lint-verify/1；给 --result：先校验 report closed/字段类型/issue/path/doc_ref/range/fix/counts 与 issues 一致/can_save/save_blocked_by/digest 复算/id 派生（不符→NF-LL-004 tamper exit3），再核对当前文档 digest 与 ruleset digest（文档或规则集自 check 后已变→NF-LL-003 stale exit3），最后重算 report.digest（同源摘要仍不符→NF-LL-004 tamper）；TARGET 只允许与 --result 同一文档（不同→NF-LL-001）；通过→verified:true + checks + result{id,digest,doc_id,can_save}；缺失文档/ruleset→NF-LL-002；坏 --result JSON→NF-LL-001；不自动修复", live_lint_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：限定某个文档 id/路径；或与 --result 一起校验同一文档")
+    p.add_argument("--result", default=None, metavar="JSON|FILE", help="此前 check 的 nf-live-lint/1（内联 JSON / 文件 / - 读 stdin）")
+
+    p = _ll_leaf("resolve", "只读零写：resolve <nf://live-lint-doc/<id>#<pointer>|doc_ref 或 doc id> [--pointer P]；按 doc_ref 片段或 --pointer（根为 /，其余 /blocks/2/text 形式）在真实文档 JSON 上遍历并解引用（~1→/、~0→~、数组下标）；返回 nf-live-lint-resolve/1 {resolved:true,doc_ref,doc_id,path,pointer,digest(文件 sha256),value,block?{index,id,type},resolve_digest}；指针落在 /blocks/<i>/… 时回传 block 的 index/id/type 供点击定位；非法 ref/pointer→NF-LL-001；文档/指针/下标不存在→NF-LL-002", live_lint_cmd.cmd_resolve)
+    p.add_argument("ref", metavar="DOC_REF", help="nf://live-lint-doc/<doc_id>#<pointer>、live-lint-docs/<id>.json 或 <doc_id>")
+    p.add_argument("--pointer", default=None, metavar="PTR", help="可选 JSON pointer（根为 /，如 /blocks/2/text）；与 doc_ref 片段同时给出必须一致")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

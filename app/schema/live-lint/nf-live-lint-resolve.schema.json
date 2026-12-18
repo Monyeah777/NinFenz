@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-live-lint-resolve/1 doc_ref/pointer 点击定位（closed）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "resolved",
+    "doc_ref",
+    "doc_id",
+    "path",
+    "pointer",
+    "digest",
+    "value",
+    "resolve_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-live-lint-resolve/1"
+    },
+    "resolved": {
+      "const": true
+    },
+    "doc_ref": {
+      "type": "string",
+      "pattern": "^nf://live-lint-doc/[a-z][a-z0-9_-]{0,63}#/.*$"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^/.*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "value": {},
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "resolve_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

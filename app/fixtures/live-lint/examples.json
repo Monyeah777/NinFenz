@@ -1,0 +1,52 @@
+{
+  "ruleset": {
+    "id": "docs-basic",
+    "version": 1,
+    "digest": "28b34a545cdb78cdb2bf3c44b73ba306cb080baaade4cbc60eab598fae3d484e"
+  },
+  "docs": {
+    "guide": {
+      "id": "lint_8fef4702fe1c0ba8",
+      "digest": "6db87eb0aab445c0c95d2523a511876f3bec33a5c8f9a556752fd0f7a3f408f1",
+      "counts": {
+        "error": 0,
+        "warn": 0,
+        "info": 0
+      },
+      "can_save": true,
+      "save_blocked_by": [],
+      "issues": 0
+    },
+    "login": {
+      "id": "lint_eb23ccd37d77b052",
+      "digest": "0fffa5fbb3c3a37c3760cd25e3a602363932978a0c4887055411d08e8af931e1",
+      "counts": {
+        "error": 0,
+        "warn": 0,
+        "info": 0
+      },
+      "can_save": true,
+      "save_blocked_by": [],
+      "issues": 0
+    },
+    "problem": {
+      "id": "lint_fdad2d4c9174c014",
+      "digest": "eafb1773b88023840197a03cf1ee4259d637cca3f787c78a236134eefc40270a",
+      "counts": {
+        "error": 7,
+        "warn": 3,
+        "info": 0
+      },
+      "can_save": false,
+      "save_blocked_by": [
+        "broken-xref",
+        "image-alt",
+        "invalid-block-type",
+        "required-field",
+        "title-empty",
+        "unknown-field"
+      ],
+      "issues": 10
+    }
+  }
+}

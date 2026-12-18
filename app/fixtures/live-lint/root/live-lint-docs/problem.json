@@ -1,0 +1,49 @@
+{
+  "schema": "nf-live-doc/1",
+  "id": "problem",
+  "title": "",
+  "revision": 2,
+  "blocks": [
+    {
+      "id": "b_no_text",
+      "type": "paragraph"
+    },
+    {
+      "id": "b_bad_type",
+      "type": "video",
+      "text": "演示视频"
+    },
+    {
+      "id": "b_shot",
+      "type": "image",
+      "text": "界面截图"
+    },
+    {
+      "id": "b_see",
+      "type": "xref",
+      "text": "参见不存在的章节。",
+      "attrs": {
+        "target": "missing-section"
+      }
+    },
+    {
+      "id": "b_terms",
+      "type": "paragraph",
+      "text": "请先登陆系统，登陆后单击“保存”。"
+    },
+    {
+      "id": "b_extra",
+      "type": "paragraph",
+      "text": "多余字段示例。",
+      "owner": "nobody"
+    },
+    {
+      "id": "b_attrs",
+      "type": "image",
+      "text": "另一张截图",
+      "attrs": {
+        "alt": "   "
+      }
+    }
+  ]
+}

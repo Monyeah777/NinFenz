@@ -1,0 +1,42 @@
+{
+  "schema": "nf-live-doc/1",
+  "id": "guide",
+  "title": "安装指南",
+  "revision": 1,
+  "blocks": [
+    {
+      "id": "b_heading",
+      "type": "heading",
+      "text": "安装与登录"
+    },
+    {
+      "id": "b_intro",
+      "type": "paragraph",
+      "text": "运行安装命令完成部署，然后登录控制台。"
+    },
+    {
+      "id": "b_shot",
+      "type": "image",
+      "text": "安装完成界面",
+      "attrs": {
+        "alt": "安装完成后显示的控制台首页截图"
+      }
+    },
+    {
+      "id": "b_see",
+      "type": "xref",
+      "text": "登录步骤参见登录说明文档。",
+      "attrs": {
+        "target": "login"
+      }
+    },
+    {
+      "id": "b_local",
+      "type": "xref",
+      "text": "回到安装与登录标题。",
+      "attrs": {
+        "target": "b_heading"
+      }
+    }
+  ]
+}

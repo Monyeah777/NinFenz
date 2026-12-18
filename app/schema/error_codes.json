@@ -10857,6 +10857,34 @@
       "exit": 3,
       "message": "saved-view tamper/存储被篡改：saved-views/*.json 非 canonical/非 closed/view_digest 与内容不符/id 派生不符/文件名与 id 不符/query 非规范形；view-sidebar.json 非 closed/非 canonical/sidebar_digest 不符/pinned 重复或指向不存在视图；view-items/*.json 非 canonical/非 closed nf-view-item/1/字段类型错/文件名与 id 不符/重复 id/坏 JSON；传入 --result 非 closed、result_digest 不符、total!=len(items) 或 object_ref/path/pointer 自相矛盾。",
       "fix": "不要手改 saved-views/、view-sidebar.json、view-items/ 或传入的结果对象；从可信副本恢复或重新 create/run；fail-closed 零写、不自动修复"
+    },
+    {
+      "code": "NF-LL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "live-lint 输入/结构非法：规则集非 closed/缺规则/重复规则 id/terms 或 block_types 非法；--result 坏 JSON 或非对象；doc_ref/pointer 非法；--limit<0；--result 与 TARGET 不同文档；文档非法 JSON 无法 resolve",
+      "fix": "按 nf live-lint --help 与 rules 查看规则集结构；--result 传 check 的完整输出；pointer 以 / 开头（根为 /）；规则集见 live-lint-rules/ruleset.json"
+    },
+    {
+      "code": "NF-LL-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "live-lint 目标不存在：文档 id/路径不在 live-lint-docs/、live-lint-rules/ruleset.json 缺失、explain 的规则 id 或 issue id 未知、resolve 的指针/数组下标不存在",
+      "fix": "核对 --root、文档 id（nf live-lint verify 可列出全部当前文档摘要）、规则 id（nf live-lint rules）；issue id 先 check 再用 explain --result；pointer 必须解析到文档现有字段"
+    },
+    {
+      "code": "NF-LL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "live-lint stale/过期：verify --result 的 doc.digest 与当前 live-lint-docs/<id>.json 字节摘要不符（文档自上次 check 后已修改），或 ruleset.digest/id/version 与当前 live-lint-rules/ruleset.json 不符（规则集自上次 check 后已变化）",
+      "fix": "重新运行 nf live-lint check 取最新结果；旧结果仅作历史证据；不自动修复"
+    },
+    {
+      "code": "NF-LL-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "live-lint tamper/结果被篡改：传入的 nf-live-lint/1 非 closed、字段类型/issue.pointer/doc_ref/range/fix 非法、counts 与 issues 不一致、can_save/save_blocked_by 与 error 不一致、digest 复算不符、id 派生不符；或同源重算 digest 与传入不符（伪造/改字段后自签）；或 issue.rule_id 不在当前规则集",
+      "fix": "不要手改 lint 结果；重新运行 nf live-lint check；verify 只校验不修复"
     }
   ]
 }

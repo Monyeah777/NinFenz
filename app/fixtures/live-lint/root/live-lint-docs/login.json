@@ -1,0 +1,12 @@
+{
+  "schema": "nf-live-doc/1",
+  "id": "login",
+  "title": "登录说明",
+  "blocks": [
+    {
+      "id": "b_login",
+      "type": "paragraph",
+      "text": "输入账号和密码后点击“登录”。"
+    }
+  ]
+}
