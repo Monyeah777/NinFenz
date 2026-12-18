@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-variant/nf-recipe-variant-decision.schema.json",
+  "title": "NF 做法变体显式决定/回落报告（nf-recipe-variant-decision/1）",
+  "description": "decide（adopt 逐冲突选择 keep_variant|take_base / keep_pin 保持旧 pin）与 revert（清 overrides 回落基础）的显式留痕报告：必须 --confirm --reason --by；未解决冲突零写；旧 history/旧 decision 保留在变体 history 中。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "variant_id",
+    "decision_id",
+    "action",
+    "status",
+    "at",
+    "by",
+    "reason",
+    "base_before",
+    "base_after",
+    "overrides_before",
+    "overrides_after",
+    "removed_overrides",
+    "choices",
+    "conflict_paths",
+    "variant_digest_before",
+    "variant_digest_after",
+    "effective_digest_before",
+    "effective_digest_after",
+    "history_seq",
+    "written",
+    "fallback_to_base",
+    "decision_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-variant-decision/1"
+    },
+    "variant_id": {
+      "type": "string"
+    },
+    "decision_id": {
+      "type": "string",
+      "pattern": "^dec_[0-9a-f]{12}$"
+    },
+    "action": {
+      "enum": [
+        "adopt",
+        "keep_pin",
+        "revert"
+      ]
+    },
+    "status": {
+      "enum": [
+        "adopted",
+        "pinned_kept",
+        "reverted"
+      ]
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_before": {
+      "$ref": "#/$defs/baseRef"
+    },
+    "base_after": {
+      "$ref": "#/$defs/baseRef"
+    },
+    "overrides_before": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pointer"
+      }
+    },
+    "overrides_after": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pointer"
+      }
+    },
+    "removed_overrides": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pointer"
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/choice"
+      }
+    },
+    "conflict_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pointer"
+      }
+    },
+    "variant_digest_before": {
+      "$ref": "#/$defs/hex64"
+    },
+    "variant_digest_after": {
+      "$ref": "#/$defs/hex64"
+    },
+    "effective_digest_before": {
+      "$ref": "#/$defs/hex64"
+    },
+    "effective_digest_after": {
+      "$ref": "#/$defs/hex64"
+    },
+    "history_seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "fallback_to_base": {
+      "type": "boolean"
+    },
+    "decision_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(/(?:[^/~]|~[01])+)+$",
+      "maxLength": 1024
+    },
+    "recipeId": {
+      "type": "string",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "recipeVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "baseRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "recipe_id": {
+          "$ref": "#/$defs/recipeId"
+        },
+        "version": {
+          "$ref": "#/$defs/recipeVersion"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "choice"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "choice": {
+          "enum": [
+            "keep_variant",
+            "take_base"
+          ]
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed",
+            "type_changed"
+          ]
+        },
+        "old": {},
+        "new": {}
+      }
+    }
+  }
+}

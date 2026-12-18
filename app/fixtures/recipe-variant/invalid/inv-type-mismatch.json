@@ -1,0 +1,35 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_inv-type-mismatch",
+  "name": "类型不符",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {
+    "/title": 123
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "/title"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "eab1928e49fa0e74a67a8890ed40f3d507a075c4e3e7ba275c86a722fba0e1f0"
+}

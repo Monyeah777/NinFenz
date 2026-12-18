@@ -1,0 +1,35 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_inv-bad-base",
+  "name": "坏 base 版本",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "9.9.9",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "overrides": {
+    "/prompt": "x"
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "9.9.9",
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "/prompt"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "92f1661a248cb18edcb93f9ae5aa75a1476c5854d8cc325060a3bfbb02f8d9e7"
+}

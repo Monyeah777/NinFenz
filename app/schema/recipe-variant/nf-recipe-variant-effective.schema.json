@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-variant/nf-recipe-variant-effective.schema.json",
+  "title": "NF 做法变体有效视图（nf-recipe-variant-effective/1）",
+  "description": "只读派生：pinned base recipe + overrides 套用后的 effective_recipe（完整 nf-recipe/1 视图，不写盘/不改 base）；effective_digest=sha256(canonical(effective_recipe))；空 overrides 时 equals_base=true 且 effective_digest==base.digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "variant_id",
+    "variant_name",
+    "variant_digest",
+    "base",
+    "base_recipe_digest",
+    "overrides",
+    "override_paths",
+    "applied",
+    "effective_recipe",
+    "effective_digest",
+    "equals_base",
+    "source",
+    "effective_report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-variant-effective/1"
+    },
+    "variant_id": {
+      "type": "string"
+    },
+    "variant_name": {
+      "type": "string"
+    },
+    "variant_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "base": {
+      "$ref": "#/$defs/baseRef"
+    },
+    "base_recipe_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "overrides": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/pointer"
+      },
+      "additionalProperties": true
+    },
+    "override_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pointer"
+      }
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "old",
+          "new"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/pointer"
+          },
+          "old": {},
+          "new": {}
+        }
+      }
+    },
+    "effective_recipe": {
+      "type": "object"
+    },
+    "effective_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "equals_base": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "store",
+            "file",
+            "doc"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "effective_report_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(/(?:[^/~]|~[01])+)+$",
+      "maxLength": 1024
+    },
+    "recipeId": {
+      "type": "string",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "recipeVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "baseRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "recipe_id": {
+          "$ref": "#/$defs/recipeId"
+        },
+        "version": {
+          "$ref": "#/$defs/recipeVersion"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "choice"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "choice": {
+          "enum": [
+            "keep_variant",
+            "take_base"
+          ]
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed",
+            "type_changed"
+          ]
+        },
+        "old": {},
+        "new": {}
+      }
+    }
+  }
+}

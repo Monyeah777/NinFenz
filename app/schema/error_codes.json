@@ -9969,6 +9969,76 @@
       "exit": 3,
       "message": "做法组合 id 已存在且内容不同：拒绝覆盖旧组合（零写）",
       "fix": "不要覆盖旧组合；换新 id（或新版本新 id）重算 composition_digest 后再 save"
+    },
+    {
+      "code": "NF-RV-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法变体结构非法：坏 JSON 结构/缺必填字段/多余字段/坏 variant id 或 JSON Pointer（overrides 键）/history 条目不满足 closed schema",
+      "fix": "按 issues path 与 app/schema/recipe-variant/nf-recipe-variant.schema.json 修复；overrides 键必须是 RFC6901 JSON Pointer（/title、/parameter_schema/properties/tone/default）；不要手改结构后跳过校验"
+    },
+    {
+      "code": "NF-RV-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法变体语义非法：override 路径不存在于 base recipe / override 值类型与 base 不符 / 覆盖不可变身份字段 /schema /id /version / 套用后 effective 不满足 nf-recipe/1 / create 的 base recipe 或版本不存在",
+      "fix": "按 issues path 修正 overrides（只覆盖 base 已存在位置、同类型整值替换、不改 /schema /id /version、套用后仍是合法 nf-recipe/1）或 --from/--version；失败零写"
+    },
+    {
+      "code": "NF-RV-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "variant_digest 不符：声明摘要与 canonical(变体去掉 variant_digest) 复算不一致，或已保存变体/快照被改（tamper）",
+      "fix": "不要手改已存变体；从可信输出重新 create，或通过 decide/revert 产生带 history 的新摘要；用 nf recipe-variant verify <id> 复核"
+    },
+    {
+      "code": "NF-RV-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "钉住的 base recipe 不可用/被改：recipe id 或 pinned version 不在 recipe store / store 文件不满足 nf-recipe/1 / 同 id+version 冲突 / 钉住 base digest 与 store 真实文件 canonical digest 不符",
+      "fix": "先审查 <root>/recipes 中该 base recipe 是否被意外修改/移动；恢复原文件，或发布新版本后用 nf recipe-variant decide <id> --action adopt --choices ... --confirm --reason ... --by ... 显式接受新 base；不要静默吞掉 pin 不符"
+    },
+    {
+      "code": "NF-RV-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "冲突决定不完整/不可行：choices 未覆盖全部 conflicts、choices 指向非冲突路径或值不是 keep_variant|take_base、选择的 keep_variant 在新 base 上无法套用（路径被移除/类型变化）",
+      "fix": "先看 nf recipe-variant impact <id> 的 conflicts[].path；对每个冲突显式给 keep_variant（保留 override）或 take_base（采用新 base 值并移除该 override）；未解决一律零写"
+    },
+    {
+      "code": "NF-RV-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数/确认非法：create/decide/revert 缺 --confirm，decide/revert 缺 --reason/--by，--action 非法，--overrides/--choices 不是合法 JSON 对象，keep_pin 带了 choices，目标参数缺失或 decide/revert 给了 --file；未写任何文件",
+      "fix": "按 nf recipe-variant <cmd> --help；写操作必须 --confirm --reason <原因> --by <决定人>；--overrides/--choices 给 JSON 对象/字符串或 @file.json；decide/revert 只接受 store 中 rv_... 变体 id"
+    },
+    {
+      "code": "NF-RV-007",
+      "severity": "error",
+      "exit": 2,
+      "message": "做法变体目标不存在：变体 id 非法/不在 <root>/recipe-variants/、--file 或 .json 文件不存在",
+      "fix": "用 nf recipe-variant list 查看已保存变体；检查 --file 路径；先 nf recipe-variant create ... --confirm"
+    },
+    {
+      "code": "NF-RV-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "做法变体 id 已存在且内容不同：拒绝覆盖旧变体（零写）",
+      "fix": "不要覆盖旧变体；换新 id（省略 --id 自动生成，或显式新 rv_...）重新 create；旧变体用 decide/revert 显式演进并留 history"
+    },
+    {
+      "code": "NF-RV-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "无待决定的基础升级（decide 时 base 已是 store 最新版本）或无需回落（revert 时 overrides 已为空，有效已=base）；未写任何文件",
+      "fix": "用 nf recipe-variant impact <id> 查看是否有升级、effective <id> 查看当前有效；没有可决定/可回落的事就不调用写命令"
+    },
+    {
+      "code": "NF-RV-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "history 语义非法：seq 不连续、首条不是 created、base/overrides 前后状态链接断裂、adopted 未改变 base、kept_pin 改了 base/overrides、reverted 后 overrides 非空、最后一条与当前 base/overrides 不一致",
+      "fix": "history 是 append-only 留痕：不要手改/删除旧记录；从可信备份恢复，或重新 create 变体；只能通过 decide/revert 追加经过校验的记录"
     }
   ]
 }

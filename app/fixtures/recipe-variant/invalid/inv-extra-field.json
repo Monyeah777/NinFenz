@@ -1,0 +1,36 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_inv-extra-field",
+  "name": "坏结构：多余字段",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {
+    "/title": "x"
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "/title"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "74172324c09f95333d86f20d650d9dfe7d07650b786a304422393d577f04aeb4",
+  "extra": 1
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_demo-zero",
+  "name": "起稿演示零覆盖变体",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {},
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "ae27fcc70080d653c0e62b4ec29ff12da7227aefa6b3306ffcd11d0f0fe0436f"
+}

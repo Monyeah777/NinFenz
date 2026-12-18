@@ -1,0 +1,38 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-variant-other",
+  "version": "1.0.0",
+  "title": "另一个基线做法",
+  "form": "report",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "graph": {
+      "id": "rcp-variant-other-graph",
+      "version": "1.0.0",
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666"
+    },
+    "spec": {
+      "id": "rcp-variant-other-spec",
+      "version": "1.0.0",
+      "digest": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  },
+  "output_presets": [
+    "report-default"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [],
+    "properties": {
+      "audience": {
+        "type": "string",
+        "default": "general"
+      }
+    }
+  }
+}

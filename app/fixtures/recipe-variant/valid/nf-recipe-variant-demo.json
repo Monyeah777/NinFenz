@@ -1,0 +1,44 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_demo-title",
+  "name": "起稿演示变体（标题/语气/输出预设覆盖）",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {
+    "/title": "变体：起稿演示（标题覆盖）",
+    "/parameter_schema/properties/tone/default": "friendly",
+    "/output_presets": [
+      "md-default",
+      "brief",
+      "variant-pack"
+    ]
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "/output_presets",
+        "/parameter_schema/properties/tone/default",
+        "/title"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "notes": "仅覆盖标题、默认语气与输出预设；其余继承 rcp-variant-demo@1.0.0",
+  "variant_digest": "cde9fe08952fffe923a1a32c53342cea0dc853a842eb00bbfdca1a764782723c"
+}

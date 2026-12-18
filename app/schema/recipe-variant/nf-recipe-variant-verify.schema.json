@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-variant/nf-recipe-variant-verify.schema.json",
+  "title": "NF 做法变体校验报告（nf-recipe-variant-verify/1）",
+  "description": "verify 复核：schema、variant_digest 复算、history 链接（seq/前后状态）、钉住 base digest 对 store 真实 recipe canonical digest、overrides 套用、effective 满足 nf-recipe/1；任一失败 fail-closed 并携带报告。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "variant_id",
+    "variant_digest",
+    "recomputed_digest",
+    "pinned_base",
+    "checks",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-variant-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "variant_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "variant_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pinned_base": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/baseRef"
+        }
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "digest",
+        "history",
+        "base_pin",
+        "overrides",
+        "effective_recipe"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "digest": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "base_pin": {
+          "type": "boolean"
+        },
+        "overrides": {
+          "type": "boolean"
+        },
+        "effective_recipe": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^(/(?:[^/~]|~[01])+)+$",
+      "maxLength": 1024
+    },
+    "recipeId": {
+      "type": "string",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "recipeVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "baseRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "recipe_id": {
+          "$ref": "#/$defs/recipeId"
+        },
+        "version": {
+          "$ref": "#/$defs/recipeVersion"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "choice"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "choice": {
+          "enum": [
+            "keep_variant",
+            "take_base"
+          ]
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "kind"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/pointer"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "removed",
+            "changed",
+            "type_changed"
+          ]
+        },
+        "old": {},
+        "new": {}
+      }
+    }
+  }
+}

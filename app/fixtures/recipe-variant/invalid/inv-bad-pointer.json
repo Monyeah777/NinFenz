@@ -1,0 +1,35 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_inv-bad-pointer",
+  "name": "坏 pointer",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {
+    "title": "x"
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "title"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "0fece5be4ac2bf305d09b11d28da1ce484368626f9184f7ae75a0150032bd9b0"
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "nf-recipe-variant/1",
+  "id": "rv_inv-bad-output-presets",
+  "name": "空输出预设",
+  "base": {
+    "recipe_id": "rcp-variant-demo",
+    "version": "1.0.0",
+    "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+  },
+  "overrides": {
+    "/output_presets": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T23:30:00+08:00",
+      "by": "fixture",
+      "action": "created",
+      "reason": "V7-12 夹具",
+      "base_before": null,
+      "base_after": {
+        "recipe_id": "rcp-variant-demo",
+        "version": "1.0.0",
+        "digest": "6822050aed54a7855a6d054858f621399e40e112f7f00c5af7b16fbdd39726dc"
+      },
+      "overrides_before": [],
+      "overrides_after": [
+        "/output_presets"
+      ],
+      "choices": [],
+      "variant_digest_before": null
+    }
+  ],
+  "variant_digest": "78784501c96fc81ce26a528d5e6d671029b2baa101fd0d1bf40758e2cedfdf6e"
+}
