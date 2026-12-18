@@ -1,0 +1,23 @@
+{
+  "adoptions": [
+    {
+      "adopted_at": "2026-12-18T20:10:00+08:00",
+      "adopted_by": "human:alice",
+      "adoption_digest": "b9a0bffe47eb81518f71533f849921ab027e975ff63467e3f3dbada156043bb6",
+      "branch_id": "obr_b-001",
+      "from_main_order_id": "po_main-0001",
+      "reason": "试跑更好",
+      "seq": 1,
+      "to_main_order_id": "po_branch-0001"
+    }
+  ],
+  "branch_ids": [],
+  "branchset_digest": "51bda48d8c8d2b3a7d69a32e9871e88298936c8709b2a3bff8f08e6e1c3e9268",
+  "created_at": "2026-12-18T20:05:00+08:00",
+  "current_main_branch_id": "obr_b-001",
+  "current_main_order_id": "po_branch-0001",
+  "initial_main_order_id": "po_main-0001",
+  "main_order_id": "po_main-0001",
+  "schema": "nf-order-branchset/1",
+  "updated_at": "2026-12-18T20:10:00+08:00"
+}

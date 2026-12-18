@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-branch/nf-order-branch.schema.json",
+  "title": "NF 生产单分支 what-if（nf-order-branch/1）",
+  "description": "一条支线的当前记录：从主线订单 parent_order_id 复制可复用字段并整字段套用 overrides，生成全新独立 draft 订单 branch_order_id；base_digest 是派生时父单 canonical sha256 快照；delta 只记录可复用字段相对父单的实际变化路径。state=active（候选，主线不变）→ adopted（被采纳为主，且是台账 current_main_branch_id）/ superseded（曾被采纳、被后来的采纳替换）/ discarded（未采纳被丢弃）；任何状态转换都不改写旧主线订单文件。branch_digest = sha256(canonical(记录去掉 branch_digest))，被改即 fail-closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "id", "main_order_id", "parent_order_id", "branch_order_id", "branch_index", "state",
+    "overrides", "base_digest", "base_revision", "branch_order_digest", "delta",
+    "created_at", "created_by",
+    "adopted_at", "adopted_by", "adopt_reason", "adoption_seq", "adoption_digest",
+    "superseded_at", "superseded_by", "superseded_reason",
+    "discarded_at", "discarded_by", "discard_reason",
+    "branch_digest"
+  ],
+  "properties": {
+    "schema": { "const": "nf-order-branch/1" },
+    "id": { "$ref": "#/$defs/branch_id" },
+    "main_order_id": { "$ref": "#/$defs/order_id" },
+    "parent_order_id": { "$ref": "#/$defs/order_id" },
+    "branch_order_id": { "$ref": "#/$defs/order_id" },
+    "branch_index": { "type": "integer", "minimum": 1, "description": "同一主线集内支线创建序（1..N 连续）" },
+    "state": { "enum": ["active", "adopted", "discarded", "superseded"] },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "归一化后的整字段替换值（键为订单字段名，goal→intent、params→parameters 已归一）。",
+      "properties": {
+        "title": {}, "intent": {}, "inputs": {}, "recipe": {},
+        "parameters": {}, "targets": {}, "gates": {}, "tags": {}
+      }
+    },
+    "base_digest": { "$ref": "#/$defs/digest" },
+    "base_revision": { "type": "integer", "minimum": 1 },
+    "branch_order_digest": { "$ref": "#/$defs/digest" },
+    "delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["override_fields", "changed_paths", "change_count"],
+      "properties": {
+        "override_fields": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["title", "intent", "inputs", "recipe", "parameters", "targets", "gates", "tags"] }
+        },
+        "changed_paths": {
+          "type": "array", "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_]*|\\[[0-9]+\\])+$" }
+        },
+        "change_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "created_at": { "type": "string", "minLength": 1 },
+    "created_by": { "type": "string", "minLength": 1 },
+    "adopted_at": { "type": ["string", "null"], "minLength": 1 },
+    "adopted_by": { "type": ["string", "null"], "minLength": 1 },
+    "adopt_reason": { "type": ["string", "null"], "minLength": 1 },
+    "adoption_seq": { "type": ["integer", "null"], "minimum": 1 },
+    "adoption_digest": { "anyOf": [ { "$ref": "#/$defs/digest" }, { "type": "null" } ] },
+    "superseded_at": { "type": ["string", "null"], "minLength": 1 },
+    "superseded_by": { "type": ["string", "null"], "minLength": 1 },
+    "superseded_reason": { "type": ["string", "null"], "minLength": 1 },
+    "discarded_at": { "type": ["string", "null"], "minLength": 1 },
+    "discarded_by": { "type": ["string", "null"], "minLength": 1 },
+    "discard_reason": { "type": ["string", "null"], "minLength": 1 },
+    "branch_digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "order_id": { "type": "string", "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$" },
+    "branch_id": { "type": "string", "pattern": "^obr_[a-z0-9][a-z0-9-]{1,62}$" }
+  }
+}

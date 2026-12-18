@@ -1,0 +1,45 @@
+{
+  "adopt_reason": "试跑更好",
+  "adopted_at": "2026-12-18T20:10:00+08:00",
+  "adopted_by": null,
+  "adoption_digest": "b9a0bffe47eb81518f71533f849921ab027e975ff63467e3f3dbada156043bb6",
+  "adoption_seq": 1,
+  "base_digest": "21be7bf5e22ba01c0dbd70fd7b1652618d488cc9d7f543f8206c84ba2a086fa7",
+  "base_revision": 1,
+  "branch_digest": "6e52c76764e40e8260eaaefa9becdb8cda280896d624cbd7f3bf99d93897b367",
+  "branch_index": 1,
+  "branch_order_digest": "e6cd97f08630c23a85b0fc647256684b8e76a4a3a76325148b37f4f817bae95f",
+  "branch_order_id": "po_branch-0001",
+  "created_at": "2026-12-18T20:05:00+08:00",
+  "created_by": "human:alice",
+  "delta": {
+    "change_count": 4,
+    "changed_paths": [
+      "$.intent",
+      "$.parameters.audience",
+      "$.parameters.rounds",
+      "$.parameters.tone"
+    ],
+    "override_fields": [
+      "intent",
+      "parameters"
+    ]
+  },
+  "discard_reason": null,
+  "discarded_at": null,
+  "discarded_by": null,
+  "id": "obr_b-001",
+  "main_order_id": "po_main-0001",
+  "overrides": {
+    "intent": "支线目标",
+    "parameters": {
+      "tone": "formal"
+    }
+  },
+  "parent_order_id": "po_main-0001",
+  "schema": "nf-order-branch/1",
+  "state": "adopted",
+  "superseded_at": null,
+  "superseded_by": null,
+  "superseded_reason": null
+}

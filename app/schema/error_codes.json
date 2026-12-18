@@ -9367,6 +9367,97 @@
       "exit": 2,
       "message": "查询/导出参数非法：--format 非 csv|json、--status 非 all|succeeded|failed|queued、--out 为空或目录、未知源表格式",
       "fix": "按 --help 给合法 --format/--status，--out 给独立文件路径；源表格式用 --format csv|json 指定"
+    },
+    {
+      "code": "NF-OBR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单支线/主线台账结构或语义非法（schema 字段/状态一致性/override_fields/changed_paths/adoption 链/编号连续性）",
+      "fix": "按 issues[].path/fix 修复；不要手改支线/台账文件；用 nf order-branch show/list 查看"
+    },
+    {
+      "code": "NF-OBR-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "支线或主线台账不存在/引用订单不在任何分支血缘",
+      "fix": "用 nf order-branch list 查看已有 obr_... 支线与 main_pointers；或先 nf order-branch create 从主线派生"
+    },
+    {
+      "code": "NF-OBR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "支线 branch_digest / 台账 branchset_digest / adoption_digest 不符、坏 JSON 或文件名与 id 不符（tamper）",
+      "fix": "从可信备份恢复；不要手改 branch/adoption/台账或摘要；坏的 .json 不要改名冒充好记录"
+    },
+    {
+      "code": "NF-OBR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "引用的生产单坏/不是合法 JSON/过不了原有 nf-production-order/1 校验",
+      "fix": "先按 path 用 nf order check 修好该单；分支不接受坏单"
+    },
+    {
+      "code": "NF-OBR-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法或生产单不存在（--from / branch_order / base / 引用订单）",
+      "fix": "用 nf order list 查看已有 po_... 生产单 id；--from 给主线订单 po_..."
+    },
+    {
+      "code": "NF-OBR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写门禁：缺 --confirm，或 adopt/discard 缺非空 --reason / 具名 --by",
+      "fix": "create 加 --confirm；adopt/discard 加 --confirm --reason <非空原因> --by <具名操作人>；失败零写"
+    },
+    {
+      "code": "NF-OBR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "身份/写入冲突：支线 id 已存在、新 order id 已存在、写锁被占用",
+      "fix": "换 --id / --order-id；等另一个写入者完成；确认是残留锁后再删 .write.lock"
+    },
+    {
+      "code": "NF-OBR-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "--overrides 非法：非 JSON object/未知键/别名冲突/不可 canonical（浮点等）/套用后过不了 order-check",
+      "fix": "按 issues[].path/fix 修 overrides（整字段替换；键 inputs/recipe/parameters|params/goal|intent/targets/gates/title/tags）；失败零写"
+    },
+    {
+      "code": "NF-OBR-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "支线状态转换不允许：采纳 discarded 支线、丢弃 adopted/superseded 的主线支线",
+      "fix": "只采纳 active/superseded（或当前 adopted=already 幂等）；只丢弃 active 支线；主线订单不可丢弃/删除"
+    },
+    {
+      "code": "NF-OBR-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "id/查询参数非法：obr_.../po_... 格式错、--state 非 active|adopted|discarded|superseded、空引用、--reason 过长、--at 为空",
+      "fix": "按 --help 给合法参数；支线 id 形如 obr_<...>、订单 id 形如 po_<...>"
+    },
+    {
+      "code": "NF-OBR-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "血缘/台账交叉不一致：采纳记录与支线 state/adoption_* 字段不符、缺台账、支线编号不连续、current_main 指针不指向 adopted 支线、状态与 adoptions 不对应",
+      "fix": "从可信备份恢复支线/台账；不要手改 adoptions[]/state/指针；必要时用 lineage 定位"
+    },
+    {
+      "code": "NF-OBR-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "支线记录字段与外部事实不符（保留码：支线订单摘要/来源校验失败）",
+      "fix": "用 nf order-branch show/lineage 查 branch_order_digest/base_digest 与实时订单；从可信备份恢复"
+    },
+    {
+      "code": "NF-OBR-013",
+      "severity": "error",
+      "exit": 1,
+      "message": "--from 指向的是支线草稿订单（active/discarded 支线），不是主线；只允许从初始/当前/曾被采纳的历史主线订单派生",
+      "fix": "从 nf order-branch list 的 main_pointers.current_main_order_id（或 initial_main_order_id / adopted-superseded 支线订单）派生新支线；失败零写"
     }
   ]
 }

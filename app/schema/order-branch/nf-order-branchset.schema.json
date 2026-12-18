@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-branch/nf-order-branchset.schema.json",
+  "title": "NF 主线指针 / 采纳台账（nf-order-branchset/1）",
+  "description": "每个初始主线订单一份台账（<root>/order-branches/sets/<main_order_id>.json）：main_order_id=initial_main_order_id 是血缘根；current_main_order_id/current_main_branch_id 是指向当前主线的指针（尚无采纳时指向初始主线且 branch=null）；adoptions[] 只追加采纳记录（seq=1..N，from=上一任 main，to=支线订单，adoption_digest=sha256(canonical(payload))）。旧主线订单文件从不被改写/删除。branchset_digest = sha256(canonical(记录去掉 branchset_digest))；任一采纳记录/指针被改即 fail-closed。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "main_order_id", "initial_main_order_id", "current_main_order_id",
+    "current_main_branch_id", "adoptions", "branch_ids", "created_at", "updated_at", "branchset_digest"
+  ],
+  "properties": {
+    "schema": { "const": "nf-order-branchset/1" },
+    "main_order_id": { "$ref": "#/$defs/order_id" },
+    "initial_main_order_id": { "$ref": "#/$defs/order_id" },
+    "current_main_order_id": { "$ref": "#/$defs/order_id" },
+    "current_main_branch_id": {
+      "anyOf": [ { "$ref": "#/$defs/branch_id" }, { "type": "null" } ]
+    },
+    "adoptions": { "type": "array", "maxItems": 10000, "items": { "$ref": "#/$defs/adoption" } },
+    "branch_ids": { "type": "array", "minItems": 1, "maxItems": 10000, "uniqueItems": true, "description": "append-only 成员表：按 branch_index 1..N 列出本主线集创建过的全部支线 id（含已丢弃/被替代的）；缺/多/换序即与磁盘支线交叉不一致。", "items": { "$ref": "#/$defs/branch_id" } },
+    "created_at": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "minLength": 1 },
+    "branchset_digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "order_id": { "type": "string", "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$" },
+    "branch_id": { "type": "string", "pattern": "^obr_[a-z0-9][a-z0-9-]{1,62}$" },
+    "adoption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "branch_id", "from_main_order_id", "to_main_order_id", "adopted_at", "adopted_by", "reason", "adoption_digest"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "branch_id": { "$ref": "#/$defs/branch_id" },
+        "from_main_order_id": { "$ref": "#/$defs/order_id" },
+        "to_main_order_id": { "$ref": "#/$defs/order_id" },
+        "adopted_at": { "type": "string", "minLength": 1 },
+        "adopted_by": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "adoption_digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}
