@@ -72,6 +72,7 @@ from .commands import (
     human_log_cmd,
     param_snippet_cmd,
     shared_block_cmd,
+    content_branch_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4738,6 +4739,82 @@ def build_parser() -> argparse.ArgumentParser:
     p = _sb_leaf("verify", "只读零写 fail-closed：verify [<sbl_..|title|sbu_..|sbn_..>] [--current]；全量/按块/按 use/按通知重算存储：块 closed/digest/id/history/versions 字节与链、use closed/digest/块/pinned 版本/target 定位与 target_digest、通知 closed/digest/块版本/use 引用/registry；tamper→NF-SB-006 exit 3；target 文件字节已变→NF-SB-003 stale exit 3；缺失→NF-SB-002 exit 2；verify --current 还要求每个已更新（rev>1）且有 latest 引用的块有覆盖当前 revision+registry 的通知，否则→NF-SB-007 stale exit 3；不自动修复 → nf-shared-block-verify/1", shared_block_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或块 id/title、use id、通知 id")
     p.add_argument("--current", action="store_true", help="要求通知覆盖当前 revision+当前引用注册表（不满足→NF-SB-007 exit 3 零写）")
+
+    # ---------------------------------------------------------------- content-branch (V7-25)
+    cbp = sub.add_parser("content-branch", help="V7-25 内容分叉与合并（nf-content-doc/1 + nf-content-branch/1 + nf-content-merge-preview/1 + nf-content-merge-receipt/1 + nf-content-merge-undo/1）：真实文档 blocks（id/type/text/attrs）→ 从基线快照创建支线 → 支线 update（--confirm、--revision 乐观锁、history）→ merge-preview 三路 base/ours/theirs 自动合非重叠块/字段、同块/字段两侧不同值→冲突（baseline/changes/conflicts/auto_merges，只读零写，确定 preview_digest）→ merge-apply 必须 --confirm + --by + --reason + 每个冲突 path 的 choices accept_theirs|keep_ours（缺失/未知/非法→NF-CBM-004 零写；写新 revision + receipt，branch 标 merged，base/其他支线不改，旧版本保留）→ merge-undo 精确恢复合并前文档字节（receipt/undo 记录/归档合并版本保留；重复/过期/冲突→NF-CBM-003 零写）→ verify tamper/stale。纯 Python CLI/模块；未接 Rust op/MCP/Studio", description="V7-25 内容分叉与合并（nf-content-doc/1 + nf-content-branch/1 + nf-content-merge-preview/1 + nf-content-merge-receipt/1）：doc-create|doc-update|doc-show|create|update|show|merge-preview|merge-apply|merge-show|undo|list|verify（三路块/字段级冲突、逐冲突 choices、receipt、undo、tamper/stale）")
+    _add_json_flag(cbp)
+    cbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 content-docs/、content-branches/、content-merges/、content-merge-undos/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    cbsub = cbp.add_subparsers(dest="content_branch_cmd", required=True, parser_class=NfParser)
+
+    def _cbm_leaf(name: str, help_text: str, func):
+        pp = leaf(cbsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _cbm_leaf("doc-create", "写（同内容幂等）：doc-create --file <doc.json|-> 仅接受 {schema?,id?,title,blocks[{id,type,text,attrs?}]}；id 缺省 doc_<digest(title,blocks)[:16]>；写 content-docs/<id>.json canonical + content-docs/versions/<id>/v1.json；同 id 异内容→NF-CBM-004 零写 → nf-content-doc-create/1", content_branch_cmd.cmd_doc_create)
+    p.add_argument("--file", required=True, metavar="JSON", help="文档 JSON {title,blocks}（- 读 stdin）")
+    p.add_argument("--by", default=None, metavar="WHO", help="首版 history.by（默认 user）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="首版 history.at（缺省当前 UTC；确定性测试可传固定值）")
+
+    p = _cbm_leaf("doc-update", "写（必须 --confirm；可选 --revision 乐观锁）：doc-update <doc_id|title> --file <patch.json> [--revision N] --confirm [--by WHO] [--reason R] [--at T]；patch 只接受 {title?,blocks?}（blocks 为完整新列表）；--revision 不符→NF-CBM-003 零写；同内容幂等 already=true；有变化 revision+1 追加 history 并保留旧版本 v<N>.json；mainline 改动不改任何支线 base_snapshot → nf-content-doc-update/1", content_branch_cmd.cmd_doc_update)
+    p.add_argument("target", metavar="DOC", help="doc_<16hex> 或文档 title")
+    p.add_argument("--file", required=True, metavar="JSON", help="patch JSON {title?,blocks?}（- 读 stdin）")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="期望当前 revision（不符→stale NF-CBM-003 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入新 revision（缺→NF-CBM-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="本次 history.by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="本次 history.reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="本次 history.at（缺省当前 UTC）")
+
+    p = _cbm_leaf("doc-show", "只读零写：doc-show <doc_id|title> [--revision N] 完整校验文档当前记录 + 版本链（canonical/closed/id/doc_digest/content_digest/history/版本字节）→ nf-content-doc-show/1 {doc,requested_revision,current_revision,history,versions,checks,show_digest}；--revision N 查保留的基线/旧版本", content_branch_cmd.cmd_doc_show)
+    p.add_argument("target", metavar="DOC", help="doc_<16hex> 或文档 title")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="查看指定版本（1..current）")
+
+    p = _cbm_leaf("create", "写（重复 branch 一律拒绝）：create <doc_id|title> [--name NAME] [--branch-id brc_...] [--by WHO] [--at T]；从文档当前 revision 的真实内容复制 base_snapshot + base_digest，working=base，status=open，history[0]；id 缺省 brc_<digest(doc_id,base_digest,name)[:16]>；重复 id/name→NF-CBM-004 零写；base 文档/版本不改 → nf-content-branch-create/1", content_branch_cmd.cmd_create)
+    p.add_argument("--doc", required=True, metavar="DOC", help="基线文档 doc_<16hex> 或 title")
+    p.add_argument("--name", default="main", metavar="NAME", help="支线名（1..80 字符；参与 id 派生；默认 main）")
+    p.add_argument("--branch-id", dest="branch_id", default=None, metavar="brc_...", help="显式支线 id（缺省按 doc+base_digest+name 派生）")
+    p.add_argument("--by", default=None, metavar="WHO", help="created_by/history.by（默认 user）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="created_at/history.at（缺省当前 UTC）")
+
+    p = _cbm_leaf("update", "写（必须 --confirm；可选 --revision 乐观锁）：update <brc_id|name> --file <patch.json> [--revision N] --confirm [--by WHO] [--reason R] [--at T]；仅 open 支线；patch 只接受 {title?,blocks?}；--revision 不符/非 open→NF-CBM-003 零写；同内容幂等不涨版；有变化 revision+1 追加 history（digest/previous_digest/by/at/changed/reason），working_digest 更新；base_snapshot 与其他支线不变 → nf-content-branch-update/1", content_branch_cmd.cmd_update)
+    p.add_argument("target", metavar="BRANCH", help="brc_<16hex> 或支线 name")
+    p.add_argument("--file", required=True, metavar="JSON", help="patch JSON {title?,blocks?}（- 读 stdin）")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="期望当前 working revision（不符→stale NF-CBM-003 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入支线（缺→NF-CBM-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="本次 history.by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="本次 history.reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="本次 history.at（缺省当前 UTC）")
+
+    p = _cbm_leaf("show", "只读零写：show <brc_id|name> 完整校验支线（closed/branch_digest/id/working_digest/history/base_snapshot 与文档基线版本一致）→ nf-content-branch-show/1 {branch,base_snapshot,base_digest,working,working_digest,history,current_doc_revision,current_doc_content_digest,status,merge_id,checks,show_digest}", content_branch_cmd.cmd_show)
+    p.add_argument("target", metavar="BRANCH", help="brc_<16hex> 或支线 name")
+
+    p = _cbm_leaf("merge-preview", "只读零写：merge-preview <brc_id|name>；base=branch.base_snapshot、ours=branch.working、theirs=当前主线文档；三路块/字段级合并：单边改动/不重叠块自动合（auto_merges，含 title/type/text/attrs 字段），同块/字段两侧改成不同值→conflicts（path/block_id/kind=field|delete_modify/base/ours/theirs）；changes 列全部路径差异；输出含 base/ours/theirs 快照与 digests、summary、确定 preview_digest → nf-content-merge-preview/1；不写任何文件；merged/preview 不可用→003 零写", content_branch_cmd.cmd_preview)
+    p.add_argument("target", metavar="BRANCH", help="brc_<16hex> 或支线 name")
+
+    p = _cbm_leaf("merge-apply", "写（必须 --confirm + --by + --reason + 完整 --choices）：merge-apply <brc_id|name> [--preview <preview.json|preview_digest|->] --choices <{path:accept_theirs|keep_ours}|@file|-> --confirm --by WHO --reason R [--at T]；缺失/未知/非法 choices、缺 confirm/by/reason→NF-CBM-004 零写；--preview 被改→NF-CBM-005，preview_digest 过期→NF-CBM-003；按 choices 逐 path 生成合并内容（auto_merges 保留），写新 doc revision（history 追加 merge_id）、receipt content-merges/<mrg_id>.json（merged_doc/choices/by/at/reason/base/ours/theirs/result digests/preview）、支线标 merged；父母/base/其他支线不改，旧版本保留；重复合并→003 零写 → nf-content-merge-apply/1", content_branch_cmd.cmd_apply)
+    p.add_argument("target", metavar="BRANCH", help="brc_<16hex> 或支线 name")
+    p.add_argument("--preview", default=None, metavar="JSON|HEX|FILE", help="合并预览 JSON 对象/文件（- 读 stdin）或 64 位 preview_digest；给定时校验摘要并按当前状态判过期")
+    p.add_argument("--choices", required=True, metavar="JSON|FILE", help="冲突 path→accept_theirs|keep_ours 的 JSON 映射（- 读 stdin；内联 JSON 或文件）")
+    p.add_argument("--confirm", action="store_true", help="显式确认合并写入（缺→NF-CBM-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="必填：批准/执行本次合并的人（缺→NF-CBM-004 零写）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="必填：本次合并理由（缺→NF-CBM-004 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="合并时间（缺省当前 UTC；两副本确定性可传固定值）")
+
+    p = _cbm_leaf("merge-show", "只读零写：merge-show <mrg_id> 校验回执/支线/当前文档并给出 status=applied|undone、receipt、undo、current；合并后文档又被改写为不一致状态→NF-CBM-003 stale；tamper→NF-CBM-005 → nf-content-merge-show/1", content_branch_cmd.cmd_merge_show)
+    p.add_argument("target", metavar="mrg_...", help="合并回执 id")
+
+    p = _cbm_leaf("undo", "写（必须 --confirm）：undo <mrg_id> --confirm [--by WHO] [--reason R] [--at T] [--expect-receipt-digest HEX]；仅当当前文档精确等于该合并写入的 merged_doc 时允许，恢复合并前文档当前文件精确字节（revision 回退），合并版本归档到 content-docs/versions/<doc>/undone/<mrg_id>.json，写 content-merge-undos/<mrg_id>.json，receipt/支线/旧版本保留可追；已撤销（重复）或合并后又有编辑/新合并→NF-CBM-003 零写；tamper→005 → nf-content-merge-undo-result/1", content_branch_cmd.cmd_undo)
+    p.add_argument("target", metavar="mrg_...", help="合并回执 id")
+    p.add_argument("--confirm", action="store_true", help="显式确认撤销合并（缺→NF-CBM-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="undo.by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="undo.reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="undo.at（缺省当前 UTC）")
+    p.add_argument("--expect-receipt-digest", dest="expect_receipt_digest", default=None, metavar="HEX", help="期望回执 receipt_digest（不符→stale NF-CBM-003 零写）")
+
+    p = _cbm_leaf("list", "只读零写：list 扫 docs/branches/merges/undos 逐条校验（坏对象进 invalid 带 code/message，不静默跳过）→ nf-content-branch-list/1 {docs,branches,merges,undos,invalid,counts,list_digest}；空 root 返回空列表且不建目录", content_branch_cmd.cmd_list)
+
+    p = _cbm_leaf("verify", "只读零写 fail-closed：verify [<doc_..|brc_..|mrg_..|title/name>]；全量校验 docs/version 链、branches 基线快照与文档基线版本、receipt（preview_digest/changes/conflicts/auto_merges 三路复算、choices 对应、merge_id 派生、merged_doc/result_digest、receipt_digest）、undos/归档版本与当前文档状态；tamper→NF-CBM-005 exit 3；合并后状态被改成非其后代→NF-CBM-003 stale exit 3；缺失→002；通过→nf-content-branch-verify/1 {verified:true,scope,counts,checks,verify_digest}；不自动修复", content_branch_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或 doc/brc/mrg id 或文档 title/支线 name")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-content-branch-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "docs",
+    "branches",
+    "merges",
+    "undos",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-content-branch-list/1"
+    },
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "doc_digest",
+          "content_digest",
+          "versions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^doc_[0-9a-f]{16}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "doc_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "versions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "doc_id",
+          "base_digest",
+          "working_digest",
+          "revision",
+          "status",
+          "merge_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^brc_[0-9a-f]{16}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^doc_[0-9a-f]{16}$"
+          },
+          "base_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "working_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "open",
+              "merged"
+            ]
+          },
+          "merge_id": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^mrg_[0-9a-f]{16}$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "merge_id",
+          "branch_id",
+          "doc_id",
+          "base_digest",
+          "ours_digest",
+          "theirs_digest",
+          "result_digest",
+          "preview_digest",
+          "receipt_digest",
+          "merged_revision",
+          "by",
+          "at",
+          "reason",
+          "status",
+          "undo_digest"
+        ],
+        "properties": {
+          "merge_id": {
+            "type": "string",
+            "pattern": "^mrg_[0-9a-f]{16}$"
+          },
+          "branch_id": {
+            "type": "string",
+            "pattern": "^brc_[0-9a-f]{16}$"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^doc_[0-9a-f]{16}$"
+          },
+          "base_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "ours_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "theirs_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "result_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "preview_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "receipt_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "merged_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "status": {
+            "enum": [
+              "applied",
+              "undone"
+            ]
+          },
+          "undo_digest": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "undos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "merge_id",
+          "doc_id",
+          "restored_revision",
+          "restored_doc_digest",
+          "undo_digest",
+          "archived_version"
+        ],
+        "properties": {
+          "merge_id": {
+            "type": "string",
+            "pattern": "^mrg_[0-9a-f]{16}$"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^doc_[0-9a-f]{16}$"
+          },
+          "restored_revision": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "restored_doc_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "undo_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archived_version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "file",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "doc",
+              "branch",
+              "merge",
+              "undo"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs",
+        "branches",
+        "merges",
+        "undos",
+        "invalid"
+      ],
+      "properties": {
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "branches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "merges": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    }
+  }
+}

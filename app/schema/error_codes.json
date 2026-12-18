@@ -10752,6 +10752,41 @@
       "exit": 3,
       "message": "共享块通知 stale/覆盖缺口：通知引用的 use 已不存在或 use_digest 已变化（通知不再对应当前引用注册表）；或 verify --current 发现某块（rev>1 且有 latest 引用）当前 revision+当前 registry 尚无覆盖它的通知；或 verify <通知> --current 时该通知不是当前 revision/当前 registry 的通知；零写",
       "fix": "重新运行 nf shared-block notify <块> --confirm 为当前 revision+当前引用注册表生成新通知（旧通知保留为历史证据）；用 nf shared-block notifications <块> 看 coverage.notified/notification_id 与 pending；不要手改通知；本次零写"
+    },
+    {
+      "code": "NF-CBM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "内容分叉/合并输入或结构非法：doc-create/update patch/branch update patch 字段错（只允许 title/blocks；块 id/type/text/attrs 非法、重复 block id、空 blocks、未知字段、浮点/非 canonical）；--by/--at/--reason 格式错；--choices 非对象/非字符串键值；--preview 类型错；doc/branch id 或 name 非法/重名引用歧义；内部自检",
+      "fix": "按 nf content-branch --help 与 app/schema/content-branch/*.schema.json 修正输入；blocks 为 1..200 个 {id,type,text[,attrs]}，id 唯一、type/text 非空；本次未写任何文件"
+    },
+    {
+      "code": "NF-CBM-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "内容分叉/合并目标不存在：文档 doc id/title 未创建、支线 brc id/name 不存在、指定 doc revision 不存在、merge id 回执不存在、verify 目标未知",
+      "fix": "检查 --root；nf content-branch list / doc-show / show 查看已有文档、支线、回执与版本；需要先 doc-create/create 创建基线/支线；本次零写"
+    },
+    {
+      "code": "NF-CBM-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "内容分叉/合并 stale：doc-update/update --revision 与当前 revision 不符；支线已 merged 或非 open 不能 preview/update/重复合并；merge-apply 的 preview/preview_digest 已过期；合并后文档又变化导致 undo 过期/冲突；重复 merge-undo（已撤销）；verify/merge-show 发现回执结果不再是当前文档或其历史版本（stale）；零写",
+      "fix": "先 nf content-branch doc-show/show 或 merge-preview 看当前 revision 与 preview_digest，再基于最新状态重做；过期 undo 不允许强制回滚（先核对现有版本）；旧回执/撤销记录保留为证据；本次零写"
+    },
+    {
+      "code": "NF-CBM-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "内容分叉/合并写闸/冲突/重复拒绝：doc-update/update/merge-apply/merge-undo 缺 --confirm；merge-apply 缺 --by 或 --reason；choices 未逐项覆盖全部冲突 path/含未知 path/值非 accept_theirs|keep_ours；同 id 文档已存在且内容不同；重复 branch id（创建支线一律拒绝覆盖）；零写",
+      "fix": "写操作显式加 --confirm，merge-apply 加 --by/--reason；对 preview.conflicts 每个 path 恰给一个 accept_theirs 或 keep_ours；重复 branch 换 name 或 --branch-id；本次未写任何文件"
+    },
+    {
+      "code": "NF-CBM-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "内容分叉/合并 tamper/存储被篡改：content-docs/current/versions（非 canonical/closed、id/文件名、doc_digest/content_digest、history/版本链字节、版本缺失/多余/归档不符）、content-branches（base_snapshot/base_digest 与文档基线版本不符、working_digest/history/branch_digest）、content-merges 回执（receipt_digest/preview_digest、changes/conflicts/auto_merges 三路复算、choices 与 conflicts、merged_doc/result_digest）、content-merge-undos 撤销记录、--preview 传入的预览对象被改",
+      "fix": "不要手改 content-docs/、content-branches/、content-merges/、content-merge-undos/ 下文件或 preview 对象；从可信副本恢复，或重新创建/更新；fail-closed 零写、不自动修复"
     }
   ]
 }

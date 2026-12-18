@@ -1,0 +1,206 @@
+{
+  "schema": "nf-content-merge-preview/1",
+  "doc_id": "doc_05deb11d876a0d1d",
+  "branch_id": "brc_5461d77b375766a1",
+  "base_revision": 1,
+  "ours_revision": 2,
+  "theirs_revision": 2,
+  "base_digest": "235daf4c120ddb78e4720eb7a9123b031c194bba03c0c0f0ede4e6fb8c0560cc",
+  "ours_digest": "082ab64478c340ce0db3da0255c34cdcedbce188ab503ba13da2b675d10bc6f8",
+  "theirs_digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a",
+  "base_snapshot": {
+    "blocks": [
+      {
+        "attrs": {
+          "level": "1"
+        },
+        "id": "b1",
+        "text": "发布说明",
+        "type": "heading"
+      },
+      {
+        "id": "b2",
+        "text": "基线第二段",
+        "type": "para"
+      },
+      {
+        "id": "b3",
+        "text": "基线第三段",
+        "type": "para"
+      }
+    ],
+    "title": "V7-25 内容示例"
+  },
+  "ours_snapshot": {
+    "blocks": [
+      {
+        "attrs": {
+          "level": "2"
+        },
+        "id": "b1",
+        "text": "发布说明",
+        "type": "heading"
+      },
+      {
+        "id": "b2",
+        "text": "支线第二段",
+        "type": "para"
+      },
+      {
+        "id": "b3",
+        "text": "基线第三段",
+        "type": "para"
+      },
+      {
+        "id": "b4",
+        "text": "支线新增段落",
+        "type": "note"
+      }
+    ],
+    "title": "V7-25 内容示例"
+  },
+  "theirs_snapshot": {
+    "title": "V7-25 内容示例",
+    "blocks": [
+      {
+        "attrs": {
+          "level": "3"
+        },
+        "id": "b1",
+        "text": "发布说明",
+        "type": "heading"
+      },
+      {
+        "id": "b2",
+        "text": "主线第二段",
+        "type": "para"
+      },
+      {
+        "id": "b3",
+        "text": "主线第三段（已修订）",
+        "type": "para"
+      },
+      {
+        "id": "b5",
+        "text": "主线新增引文",
+        "type": "quote"
+      }
+    ]
+  },
+  "changes": [
+    {
+      "path": "blocks/b1/attrs/level",
+      "block_id": "b1",
+      "kind": "modified",
+      "base": "1",
+      "ours": "2",
+      "theirs": "3",
+      "ours_changed": true,
+      "theirs_changed": true
+    },
+    {
+      "path": "blocks/b2/text",
+      "block_id": "b2",
+      "kind": "modified",
+      "base": "基线第二段",
+      "ours": "支线第二段",
+      "theirs": "主线第二段",
+      "ours_changed": true,
+      "theirs_changed": true
+    },
+    {
+      "path": "blocks/b3/text",
+      "block_id": "b3",
+      "kind": "modified",
+      "base": "基线第三段",
+      "ours": "基线第三段",
+      "theirs": "主线第三段（已修订）",
+      "ours_changed": false,
+      "theirs_changed": true
+    },
+    {
+      "path": "blocks/b4",
+      "block_id": "b4",
+      "kind": "added",
+      "base": null,
+      "ours": {
+        "id": "b4",
+        "text": "支线新增段落",
+        "type": "note"
+      },
+      "theirs": null,
+      "ours_changed": true,
+      "theirs_changed": false
+    },
+    {
+      "path": "blocks/b5",
+      "block_id": "b5",
+      "kind": "added",
+      "base": null,
+      "ours": null,
+      "theirs": {
+        "id": "b5",
+        "text": "主线新增引文",
+        "type": "quote"
+      },
+      "ours_changed": false,
+      "theirs_changed": true
+    }
+  ],
+  "conflicts": [
+    {
+      "path": "blocks/b1/attrs/level",
+      "block_id": "b1",
+      "kind": "field",
+      "base": "1",
+      "ours": "2",
+      "theirs": "3"
+    },
+    {
+      "path": "blocks/b2/text",
+      "block_id": "b2",
+      "kind": "field",
+      "base": "基线第二段",
+      "ours": "支线第二段",
+      "theirs": "主线第二段"
+    }
+  ],
+  "auto_merges": [
+    {
+      "path": "blocks/b3/text",
+      "block_id": "b3",
+      "kind": "modified",
+      "source": "theirs",
+      "value": "主线第三段（已修订）"
+    },
+    {
+      "path": "blocks/b4",
+      "block_id": "b4",
+      "kind": "added",
+      "source": "ours",
+      "value": {
+        "id": "b4",
+        "text": "支线新增段落",
+        "type": "note"
+      }
+    },
+    {
+      "path": "blocks/b5",
+      "block_id": "b5",
+      "kind": "added",
+      "source": "theirs",
+      "value": {
+        "id": "b5",
+        "text": "主线新增引文",
+        "type": "quote"
+      }
+    }
+  ],
+  "summary": {
+    "changes": 5,
+    "conflicts": 2,
+    "auto_merges": 3,
+    "resolution_required": true
+  },
+  "preview_digest": "3cac5e43bb5744bf74a3e29d3d1ff4d8dd9be31eafeee271383ec276d78fb350"
+}

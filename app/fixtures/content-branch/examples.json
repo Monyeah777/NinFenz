@@ -1,0 +1,173 @@
+{
+  "doc": {
+    "title": "V7-25 内容示例",
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "text": "发布说明",
+        "attrs": {
+          "level": "1"
+        }
+      },
+      {
+        "id": "b2",
+        "type": "para",
+        "text": "基线第二段"
+      },
+      {
+        "id": "b3",
+        "type": "para",
+        "text": "基线第三段"
+      }
+    ]
+  },
+  "branch": {
+    "name": "feature",
+    "by": "bob",
+    "at": "2026-12-19T04:01:00Z"
+  },
+  "branch_patch": {
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "text": "发布说明",
+        "attrs": {
+          "level": "2"
+        }
+      },
+      {
+        "id": "b2",
+        "type": "para",
+        "text": "支线第二段"
+      },
+      {
+        "id": "b3",
+        "type": "para",
+        "text": "基线第三段"
+      },
+      {
+        "id": "b4",
+        "type": "note",
+        "text": "支线新增段落"
+      }
+    ]
+  },
+  "main_patch": {
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "text": "发布说明",
+        "attrs": {
+          "level": "3"
+        }
+      },
+      {
+        "id": "b2",
+        "type": "para",
+        "text": "主线第二段"
+      },
+      {
+        "id": "b3",
+        "type": "para",
+        "text": "主线第三段（已修订）"
+      },
+      {
+        "id": "b5",
+        "type": "quote",
+        "text": "主线新增引文"
+      }
+    ]
+  },
+  "choices": {
+    "blocks/b1/attrs/level": "keep_ours",
+    "blocks/b2/text": "accept_theirs"
+  },
+  "at": {
+    "doc_create": "2026-12-19T04:00:00Z",
+    "branch_create": "2026-12-19T04:01:00Z",
+    "branch_update": "2026-12-19T04:02:00Z",
+    "doc_update": "2026-12-19T04:03:00Z",
+    "apply": "2026-12-19T04:04:00Z",
+    "undo": "2026-12-19T04:05:00Z"
+  },
+  "expected": {
+    "doc_id": "doc_05deb11d876a0d1d",
+    "branch_id": "brc_5461d77b375766a1",
+    "base_revision": 1,
+    "base_digest": "235daf4c120ddb78e4720eb7a9123b031c194bba03c0c0f0ede4e6fb8c0560cc",
+    "ours_digest": "082ab64478c340ce0db3da0255c34cdcedbce188ab503ba13da2b675d10bc6f8",
+    "theirs_digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a",
+    "preview_digest": "3cac5e43bb5744bf74a3e29d3d1ff4d8dd9be31eafeee271383ec276d78fb350",
+    "conflict_paths": [
+      "blocks/b1/attrs/level",
+      "blocks/b2/text"
+    ],
+    "auto_paths": [
+      "blocks/b3/text",
+      "blocks/b4",
+      "blocks/b5"
+    ],
+    "change_paths": [
+      "blocks/b1/attrs/level",
+      "blocks/b2/text",
+      "blocks/b3/text",
+      "blocks/b4",
+      "blocks/b5"
+    ],
+    "merge_id": "mrg_b8d39e105ba0c49c",
+    "merged_blocks": [
+      {
+        "id": "b1",
+        "type": "heading",
+        "text": "发布说明",
+        "attrs": {
+          "level": "2"
+        }
+      },
+      {
+        "id": "b2",
+        "type": "para",
+        "text": "主线第二段"
+      },
+      {
+        "id": "b3",
+        "type": "para",
+        "text": "主线第三段（已修订）"
+      },
+      {
+        "id": "b4",
+        "type": "note",
+        "text": "支线新增段落"
+      },
+      {
+        "id": "b5",
+        "type": "quote",
+        "text": "主线新增引文"
+      }
+    ],
+    "merged_revision": 3,
+    "result_digest": "bc361990d75d47a860efa293706f7bd3afd9680386e5d9c9cc2092a3643e50e6",
+    "receipt_digest": "5c174405403443ed2b1b3278cfce61bdbde7298a7d3723065140bed9f186949d",
+    "restored_revision": 2,
+    "restored_doc_digest": "4ac1f7dfea805258c51f66216f8b22a1d79ee24a1ed1ca17beb98ec9a744bbc2",
+    "restored_file_sha256": "05f9e900e819116eba21dae80226ad39a18713c16f58c61add84930265acac0e",
+    "undo_digest": "deb1c274bcf1f1e1d586eef85dc5f0cb863e5cd97d0a8ac83a78c12930d7311c",
+    "fixture_verify_counts": {
+      "docs": 1,
+      "versions": 2,
+      "branches": 1,
+      "merges": 0,
+      "undos": 0
+    },
+    "after_undo_verify_counts": {
+      "docs": 1,
+      "versions": 2,
+      "branches": 1,
+      "merges": 1,
+      "undos": 1
+    }
+  }
+}
