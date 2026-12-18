@@ -10111,6 +10111,69 @@
       "exit": 1,
       "message": "条件路由试跑未通过：cases 中至少一例 actual_choice/rule_id/default_used/no_match 与 expected_choice 不符（含期望分支但实际 no_match）；result 携带逐例 pass/fail 报告与 trace",
       "fix": "查看 report.cases[].expected_choice、actual_choice、mismatch_path、trace；修规则或用例后重跑 nf conditional-route test"
+    },
+    {
+      "code": "NF-DBG-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "调试会话/源计划结构非法：closed schema 不满足、坏 JSON、坏 id、坏字段类型/多余键、浮点等不可 canonical 值（start 零写）",
+      "fix": "按 app/schema/debug-session/nf-debug-session.schema.json 或 nf-assembly-plan/2 修复 path；只读 verify 的 issues 会逐条列出"
+    },
+    {
+      "code": "NF-DBG-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "调试会话语义非法：源计划未过 nf-assembly-plan/2 校验、gate 步/未知 executor/重复 step id/paragraph|slot 粒度不支持、未知槽位、edit 越界或越过 cursor 或没有改动、status/cursor/attempt/history/slot_values 不变量不符",
+      "fix": "按 path/reason 修计划或编辑参数；debug session 只能由 debug-session 命令推进，不手改"
+    },
+    {
+      "code": "NF-DBG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "调试会话 debug_digest 不符 / 会话文件坏 JSON（tamper）：记录摘要 ≠ 复算摘要",
+      "fix": "不要手改会话文件；用 verify 复核并从干净快照重来（源改动也会令旧会话 stale）"
+    },
+    {
+      "code": "NF-DBG-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "调试会话源计划 stale：source.path 文件缺失/被改/不可 canonical，canonical digest ≠ source.digest（或内嵌 source.plan 摘要不符）",
+      "fix": "用当前计划重新 nf debug-session start --id 新id 开新会话；旧会话不能继续 step/skip/edit/show/verify"
+    },
+    {
+      "code": "NF-DBG-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "调试会话或源计划文件不存在",
+      "fix": "检查 id、--file 或 plan.json 路径；start 产生 <root>/debug-sessions/<id>.json"
+    },
+    {
+      "code": "NF-DBG-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数/用法非法：缺 --confirm、缺或互斥会话 ref 与 --file、非法 id、坏 --inputs/--params/--slot JSON、skip --reason 为空或过长、edit 没给任何改动",
+      "fix": "按 help 修正参数；缺 --confirm 或参数校验失败一律零写"
+    },
+    {
+      "code": "NF-DBG-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "调试步骤前置条件不满足：step.inputs 的槽未在 slot_values 绑定或不可解析；该步已记为 failed（attempt 递增、inputs 快照与 error 保留在会话/history），result 携带会话",
+      "fix": "用 nf debug-session edit <id> --slot <槽名>=<JSON> 绑定输入后重走，或 skip 跳过；start 时也可 --inputs"
+    },
+    {
+      "code": "NF-DBG-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "调试会话并发/陈旧：--expect-revision 与当前 revision 不符，或同 id 锁被另一个操作占用（stale cursor）",
+      "fix": "先 nf debug-session show 看最新 revision/cursor，再用新 revision 重试；不要并发推进同一会话"
+    },
+    {
+      "code": "NF-DBG-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "调试会话终态或状态不允许该操作：completed 不能再 step/skip/abort（可 edit --at 重走，可 show/verify）；aborted 为终端不能 step/skip/edit/abort；非 active 不能 abort",
+      "fix": "show 查看状态；要重走用 edit（仅 active/completed）；新调试用 start 开新会话"
     }
   ]
 }

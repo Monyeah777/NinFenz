@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/debug-session/nf-debug-session-verify.schema.json",
+  "title": "NF 调试会话强校验报告（nf-debug-session-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "verified",
+    "checks",
+    "issues",
+    "steps_checked",
+    "attempts_checked",
+    "session_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-debug-session-verify/1"
+    },
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "digest",
+        "source",
+        "cursor_status",
+        "steps",
+        "digests",
+        "artifacts",
+        "slots",
+        "history"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "digest": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "boolean"
+        },
+        "cursor_status": {
+          "type": "boolean"
+        },
+        "steps": {
+          "type": "boolean"
+        },
+        "digests": {
+          "type": "boolean"
+        },
+        "artifacts": {
+          "type": "boolean"
+        },
+        "slots": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "steps_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attempts_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "session_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

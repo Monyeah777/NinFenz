@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/debug-session/nf-debug-session.schema.json",
+  "title": "NF 调试会话（nf-debug-session/1）——逐步执行/调试装配",
+  "description": "从真实 nf-assembly-plan/2 步骤定义创建；只写 <root>/debug-sessions/；source.plan 快照 + canonical digest 钉住；debug_digest=sha256(canonical(会话去掉 debug_digest))。纯 Python CLI V7-14。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "revision",
+    "status",
+    "cursor",
+    "source",
+    "steps",
+    "slot_values",
+    "history",
+    "debug_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-debug-session/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dbg_[a-z0-9][a-z0-9_-]{3,63}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "active",
+        "completed",
+        "aborted"
+      ]
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "slot_values": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/cell"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/history"
+      }
+    },
+    "debug_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "schema",
+        "digest",
+        "path",
+        "inputs",
+        "plan"
+      ],
+      "properties": {
+        "kind": {
+          "const": "assembly_plan"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schema": {
+          "const": "nf-assembly-plan/2"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": true,
+          "required": [
+            "schema",
+            "steps"
+          ],
+          "properties": {
+            "schema": {
+              "const": "nf-assembly-plan/2"
+            },
+            "steps": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "step_id",
+        "name",
+        "executor",
+        "node",
+        "module",
+        "status",
+        "attempt",
+        "params",
+        "inputs",
+        "inputs_digest",
+        "outputs",
+        "outputs_digest",
+        "error",
+        "skip_reason"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "step_id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2,4}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executor": {
+          "enum": [
+            "module",
+            "operation",
+            "gate"
+          ]
+        },
+        "node": {
+          "type": "string",
+          "pattern": "^N[0-9]{2,3}$"
+        },
+        "module": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "done",
+            "skipped",
+            "failed"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "params": {
+          "type": "object"
+        },
+        "inputs": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "inputs_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "outputs": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "outputs_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        },
+        "skip_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "bound",
+        "value",
+        "source",
+        "from_step",
+        "from_output",
+        "artifact_digest",
+        "value_digest"
+      ],
+      "properties": {
+        "slot": {
+          "type": "string",
+          "pattern": "^SLT-[0-9]{2,5}$"
+        },
+        "bound": {
+          "type": "boolean"
+        },
+        "value": {},
+        "source": {
+          "enum": [
+            "unbound",
+            "input",
+            "edit",
+            "step"
+          ]
+        },
+        "from_step": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from_output": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "artifact_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "value_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "action",
+        "step_index",
+        "step_id",
+        "attempt",
+        "from_status",
+        "to_status",
+        "revision",
+        "inputs_digest",
+        "outputs_digest",
+        "outputs",
+        "error",
+        "skip_reason",
+        "edit",
+        "note"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "enum": [
+            "start",
+            "step",
+            "skip",
+            "edit",
+            "abort"
+          ]
+        },
+        "step_index": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "step_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "from_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inputs_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "outputs_digest": {
+          "$ref": "#/$defs/nullable_digest"
+        },
+        "outputs": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        },
+        "skip_reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "edit": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

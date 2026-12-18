@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/debug-session/nf-debug-session-show.schema.json",
+  "title": "NF 调试会话只读视图（nf-debug-session-show/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session_id",
+    "revision",
+    "status",
+    "cursor",
+    "source",
+    "steps",
+    "slot_values",
+    "current",
+    "next_step",
+    "last_output",
+    "progress",
+    "history",
+    "debug_digest",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-debug-session-show/1"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "status": {
+      "enum": [
+        "active",
+        "completed",
+        "aborted"
+      ]
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "schema",
+        "digest",
+        "path",
+        "inputs"
+      ],
+      "properties": {
+        "kind": {
+          "const": "assembly_plan"
+        },
+        "id": {
+          "type": "string"
+        },
+        "schema": {
+          "const": "nf-assembly-plan/2"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "object"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "step_id",
+          "name",
+          "executor",
+          "node",
+          "module",
+          "status",
+          "attempt",
+          "params",
+          "inputs",
+          "inputs_digest",
+          "outputs",
+          "outputs_digest",
+          "error",
+          "skip_reason"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer"
+          },
+          "step_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "executor": {
+            "enum": [
+              "module",
+              "operation",
+              "gate"
+            ]
+          },
+          "node": {
+            "type": "string"
+          },
+          "module": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "done",
+              "skipped",
+              "failed"
+            ]
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "params": {
+            "type": "object"
+          },
+          "inputs": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "inputs_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "outputs": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "outputs_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object"
+              }
+            ]
+          },
+          "skip_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "slot_values": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "current": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "index",
+            "step_id",
+            "name",
+            "executor",
+            "status",
+            "attempt"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "step_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "executor": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "attempt": {
+              "type": "integer"
+            }
+          }
+        }
+      ]
+    },
+    "next_step": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "index",
+            "step_id",
+            "name",
+            "executor",
+            "status",
+            "attempt",
+            "retry"
+          ],
+          "properties": {
+            "index": {
+              "type": "integer"
+            },
+            "step_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "executor": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "attempt": {
+              "type": "integer"
+            },
+            "retry": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "last_output": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "step_index",
+            "step_id",
+            "attempt",
+            "inputs_digest",
+            "outputs_digest",
+            "outputs"
+          ],
+          "properties": {
+            "step_index": {
+              "type": "integer"
+            },
+            "step_id": {
+              "type": "string"
+            },
+            "attempt": {
+              "type": "integer"
+            },
+            "inputs_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "outputs_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "outputs": {
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "done",
+        "skipped",
+        "failed",
+        "pending"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "debug_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema": "nf-assembly-plan/2",
+  "pipeline": {
+    "id": "pipe-debug-demo",
+    "version": "1.0.0",
+    "digest": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+  },
+  "steps": [
+    {
+      "id": "S01",
+      "node": "N02",
+      "stage": "N01",
+      "module": "mod-outline",
+      "executor": "module",
+      "weight": 40,
+      "inputs": [
+        "SLT-01"
+      ],
+      "outputs": [
+        "SLT-02"
+      ],
+      "params": {
+        "tone": "冷静"
+      },
+      "effects": [
+        {
+          "kind": "none"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "node": "N03",
+      "stage": "N02",
+      "executor": "magic",
+      "weight": 35,
+      "inputs": [
+        "SLT-02"
+      ],
+      "outputs": [
+        "SLT-03"
+      ],
+      "params": {
+        "style": "concise"
+      },
+      "effects": [
+        {
+          "kind": "none"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "node": "N04",
+      "stage": "N03",
+      "module": "mod-render",
+      "executor": "module",
+      "weight": 25,
+      "inputs": [
+        "SLT-03"
+      ],
+      "outputs": [
+        "SLT-04"
+      ],
+      "params": {
+        "format": "md"
+      },
+      "effects": [
+        {
+          "kind": "none"
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod-outline",
+      "version": "1.0.0",
+      "digest": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+    },
+    {
+      "id": "mod-render",
+      "version": "1.0.0",
+      "digest": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+    }
+  ],
+  "assets": [],
+  "slots": [
+    "SLT-01",
+    "SLT-02",
+    "SLT-03",
+    "SLT-04"
+  ],
+  "output": {
+    "form": "md",
+    "path": "result.md"
+  },
+  "fallback": {
+    "on_failure": "abort",
+    "max_retries": 0
+  },
+  "settings": {
+    "seed": 42
+  },
+  "provenance": {
+    "graph_digest": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+    "parent_digest": "",
+    "revision": 0,
+    "author": "ai"
+  },
+  "digest": "e1e9284f9166fcec66c81a208bbe4270d1aa7211c96c3c17edfcf9c31cbe9bfb"
+}
