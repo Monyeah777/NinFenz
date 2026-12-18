@@ -44,6 +44,7 @@ from .commands import (
     adapter_cmd,
     plugin_permissions_cmd,
     external_command_cmd,
+    domain_pack_test_cmd,
     capability_index_cmd,
     my_action_cmd,
     protection_lock_cmd,
@@ -450,6 +451,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(pack_sub, "rollback", "从本地备份回滚（摘要不符 → NF-PCK-010 exit 2）", pack_cmd.cmd_pack_rollback)
     p.add_argument("--backup", required=True, help="备份目录（含 nf-backup.json）")
     p.add_argument("--target", required=True, help="回滚目标目录（必须与备份记录一致）")
+    p = leaf(pack_sub, "test", "V6-68 域包契约测试（只读，目录或 zip）：pack.json=nf-domain-pack-draft/1 草案记录 + 可选 contract.json=nf-domain-pack-contract/1；跑 schema/样例/断言/可达性/引用/兼容，逐项 pass|fail|skip + location/reason/fix + report_digest；失败 NF-DPT-001 exit 1（result=report）", domain_pack_test_cmd.cmd_test)
+    p.add_argument("target", help="域包目录或 .zip（与向导同判据：V6-17 domain_pack_wizard + nf-domain-pack-draft/sample schema + V6-63 compat.negotiate）")
+    p.add_argument("--profile", default=None, help="可选消费方 profile（nf-consumer-profile/1 JSON）；缺省内置 nf-pack-test/1（spec 1.x + 三项内置能力）")
+    p = leaf(pack_sub, "verify-report", "只读：校验一份 nf-domain-pack-test-report/1（schema + report_digest 复算 + summary/ok/唯一 id/失败必带 fix）；不符 NF-DPT-005 exit 1", domain_pack_test_cmd.cmd_verify_report)
+    p.add_argument("--file", required=True, help="已保存的 nf-domain-pack-test-report/1 JSON 文件")
 
     # ---------------------------------------------------------------- ccos
     ccos = sub.add_parser("ccos", help="CCOS 交接：task / import-result / review（人审恒必需）")

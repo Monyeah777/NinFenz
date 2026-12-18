@@ -1,0 +1,75 @@
+{
+  "assertions": [
+    {
+      "file": "samples/sample_01.json",
+      "fix": "在样例 outputs.items 写入至少 1 条口径条目",
+      "id": "sample-items-nonempty",
+      "message": "样例 outputs.items 至少 1 条",
+      "op": "min_length",
+      "path": "$.outputs.items",
+      "value": 1
+    },
+    {
+      "file": "samples/sample_01.json",
+      "id": "sample-pack-echo",
+      "op": "equals",
+      "path": "$.pack",
+      "value": "测试甲域包"
+    },
+    {
+      "file": "samples/sample_01.json",
+      "id": "sample-module-declared",
+      "op": "in",
+      "path": "$.module",
+      "value": [
+        "测试甲域:M01",
+        "测试甲域:M02"
+      ]
+    },
+    {
+      "file": "samples/sample_01.json",
+      "id": "sample-request-present",
+      "op": "matches",
+      "path": "$.inputs.request",
+      "value": "^按本域口径"
+    },
+    {
+      "file": "samples/sample_01.json",
+      "id": "sample-events-nonempty",
+      "op": "min_length",
+      "path": "$.events",
+      "value": 1
+    }
+  ],
+  "compat": {
+    "requires": [
+      {
+        "name": "nf.domain-pack",
+        "range": ">=1.0.0"
+      },
+      {
+        "name": "nf.capability-index",
+        "range": ">=1.0.0"
+      },
+      {
+        "name": "optional-telemetry",
+        "optional": true,
+        "range": ">=1.0.0",
+        "reason": "可选能力只给 warning，不阻塞"
+      }
+    ],
+    "spec_version": "1.0.0"
+  },
+  "description": "作者自备契约声明：样例断言 + 所需 op/capability + 兼容要求",
+  "reachability": {
+    "capabilities": [
+      "edit",
+      "pack"
+    ],
+    "ops": [
+      "domain-pack-validate",
+      "domain-pack-check"
+    ]
+  },
+  "schema": "nf-domain-pack-contract/1"
+}

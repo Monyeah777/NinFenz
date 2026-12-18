@@ -9031,6 +9031,41 @@
       "exit": 2,
       "message": "外部命令存储写入失败（清单/启用状态/run 记录）：--root 不可写、磁盘或临时文件替换失败",
       "fix": "检查 --root 与子目录写权限、磁盘空间后重试；预检拒绝不产生写入"
+    },
+    {
+      "code": "NF-DPT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "域包契约测试失败（nf-domain-pack-test-report/1 ok=false）：一个或多个 check 为 fail；报告在 result",
+      "fix": "按 result.checks[] 中 status=fail 的 location(file/path)/message/fix/expected/actual 逐项修复后重跑 nf pack test"
+    },
+    {
+      "code": "NF-DPT-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "域包契约测试输入不可读/不存在/类型不支持（仅目录或 .zip）或 zip 损坏",
+      "fix": "给存在的域包目录或合法 .zip；不改输入包、不联网、不安装"
+    },
+    {
+      "code": "NF-DPT-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "域包输入安全边界违规：符号链接/zip 条目绝对路径、反斜杠、..、重复或不安全条目/加密/超大清单",
+      "fix": "只打包相对 POSIX 路径的普通文件；去掉符号链接/重复/加密条目；pack.json 仅放清单（不解压不跟随链接）"
+    },
+    {
+      "code": "NF-DPT-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "nf pack test 的 --profile 消费方 profile 不可读/非 JSON/不满足 nf-consumer-profile/1",
+      "fix": "给合法 nf-consumer-profile/1（可与 nf compat negotiate --profile 同格式）；或省略 --profile 用内置 nf-pack-test/1"
+    },
+    {
+      "code": "NF-DPT-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "已保存的测试报告校验失败：schema 不符、report_digest 被改、summary/ok 与 checks 不一致或失败缺 fix",
+      "fix": "用 nf pack test 重新生成报告；不要手改 report_digest/summary/checks；按 issues[].path/fix 修正"
     }
   ]
 }
