@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/failure-diagnosis/nf-failure-diagnosis-show.schema.json",
+  "title": "NF 失败诊断 show 视图（nf-failure-diagnosis-show/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "diagnosis_digest",
+    "diagnosis",
+    "copy_text",
+    "verify",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-failure-diagnosis-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fd_[0-9a-f]{16}$"
+    },
+    "diagnosis_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "diagnosis": {
+      "type": "object"
+    },
+    "copy_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verified",
+        "checks",
+        "verify_digest"
+      ],
+      "properties": {
+        "verified": {
+          "const": true
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "verify_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

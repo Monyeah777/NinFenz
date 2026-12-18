@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/failure-diagnosis/nf-failure-diagnosis.schema.json",
+  "title": "NF 失败诊断（nf-failure-diagnosis/1）——从真实失败步骤提取可复制/可重试/可定位的诊断单",
+  "description": "从 V7-14 nf-debug-session/1 的 failed 步骤只读构建：failed_step、failure{class:missing_input|invalid_schema|invalid_input|timeout|unknown}、当时 inputs/params/slots 快照、基于真实 code/message 的 suggestions、object_refs（debug_session:<id>#<JSON Pointer>）、copy_text、retry（只生成命令不自动执行）、diagnosis_digest。closed schema。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "source",
+    "failed_step",
+    "failure",
+    "context",
+    "suggestions",
+    "object_refs",
+    "copy_text",
+    "retry",
+    "diagnosis_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-failure-diagnosis/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fd_[0-9a-f]{16}$"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "failed_step": {
+      "$ref": "#/$defs/failed_step"
+    },
+    "failure": {
+      "$ref": "#/$defs/failure"
+    },
+    "context": {
+      "$ref": "#/$defs/context"
+    },
+    "suggestions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/suggestion"
+      }
+    },
+    "object_refs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/object_ref"
+      }
+    },
+    "copy_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "retry": {
+      "$ref": "#/$defs/retry"
+    },
+    "diagnosis_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nullable_slot": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^SLT-[0-9]{2,5}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "digest",
+        "session_digest",
+        "revision"
+      ],
+      "properties": {
+        "kind": {
+          "const": "debug_session"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dbg_[a-z0-9][a-z0-9_-]{3,63}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^debug-sessions/dbg_[a-z0-9][a-z0-9_-]{3,63}\\.json$"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "session_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "failed_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "index",
+        "name",
+        "attempt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S[0-9]{2,4}$"
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "class",
+        "class_basis",
+        "missing",
+        "expected",
+        "actual",
+        "path",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "enum": [
+            "missing_input",
+            "invalid_schema",
+            "invalid_input",
+            "timeout",
+            "unknown"
+          ]
+        },
+        "class_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^SLT-[0-9]{2,5}$"
+          }
+        },
+        "expected": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actual": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "params",
+        "slots",
+        "missing_slots",
+        "inputs_digest",
+        "params_digest",
+        "slots_digest"
+      ],
+      "properties": {
+        "inputs": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "params": {
+          "type": "object"
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "bound",
+              "value",
+              "source",
+              "from_step",
+              "from_output",
+              "value_digest"
+            ],
+            "properties": {
+              "bound": {
+                "type": "boolean"
+              },
+              "value": {},
+              "source": {
+                "enum": [
+                  "unbound",
+                  "input",
+                  "edit",
+                  "step"
+                ]
+              },
+              "from_step": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^S[0-9]{2,4}$"
+              },
+              "from_output": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value_digest": {
+                "$ref": "#/$defs/nullable_digest"
+              }
+            }
+          }
+        },
+        "missing_slots": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^SLT-[0-9]{2,5}$"
+          }
+        },
+        "inputs_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "params_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "slots_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "description",
+        "command",
+        "available",
+        "why"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^s[0-9]{1,2}$"
+        },
+        "kind": {
+          "enum": [
+            "provide_slot",
+            "fix_schema",
+            "fix_input",
+            "retry",
+            "reduce_scope",
+            "inspect"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "why": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "object_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "ref",
+        "path",
+        "pointer"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^debug_session:dbg_[a-z0-9][a-z0-9_-]{3,63}#(?:/.*)?$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^debug-sessions/dbg_[a-z0-9][a-z0-9_-]{3,63}\\.json$"
+        },
+        "pointer": {
+          "type": "string"
+        }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "available",
+        "command",
+        "reason"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

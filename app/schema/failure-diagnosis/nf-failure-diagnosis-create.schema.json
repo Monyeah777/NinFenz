@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/failure-diagnosis/nf-failure-diagnosis-create.schema.json",
+  "title": "NF 失败诊断 diagnose 结果（nf-failure-diagnosis-create/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "already",
+    "written",
+    "changed",
+    "path",
+    "diagnosis",
+    "diagnosis_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-failure-diagnosis-create/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fd_[0-9a-f]{16}$"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^failure-diagnoses/fd_[0-9a-f]{16}\\.json$"
+    },
+    "diagnosis": {
+      "type": "object"
+    },
+    "diagnosis_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -10519,5 +10519,53 @@
       "message": "多做法对照路径越界/不安全：run/recipe/source_ref 路径不是 root 相对 POSIX 路径或不在 runs/、replayed-runs/、recipes/ 内，含 ..、盘符或 symlink",
       "fix": "只引用 --root 下 runs/、replayed-runs/、recipes/ 内的真实文件，不给外部绝对路径或 symlink；未写任何文件"
     }
+    ,
+    {
+      "code": "NF-FD-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "失败诊断输入/参数/schema 非法：diagnose 缺 --session 或 id 格式错、list/show/verify 参数错、内部自检不过",
+      "fix": "按 nf failure-diagnose --help：diagnose --session <dbg_...> / show <fd_...> / list / verify <fd_...>；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-FD-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "失败诊断源不可诊断：调试会话没有 status=failed 的步骤（非失败源/已完成）、failed 步骤缺 error{code,message} 或 step.inputs 快照、非 debug_session 源（本版本 nf-run/1 无 failed 状态，未支持 run/gate）",
+      "fix": "只对含真实 failed 步骤且带 error 与 inputs 快照的 nf-debug-session/1 诊断；不编造失败；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-FD-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "失败诊断 tamper：诊断记录 closed schema/diagnosis_digest 不符，或重签后与按当前来源重算不一致、copy_text/object_ref 不一致，或来源调试会话结构/debug_digest 无效/坏 JSON",
+      "fix": "不要手改诊断或会话文件；从干净来源重新 diagnose；拒绝且零写、不自动修复"
+    }
+    ,
+    {
+      "code": "NF-FD-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "失败诊断 stale：来源调试会话文件 bytes 相对记录 source.digest 已变化或缺失，或其源计划已变化/缺失（诊断不自动重算）",
+      "fix": "对当前失败会话重新运行 nf failure-diagnose diagnose --session <dbg_...>（产生新 fd id）；旧诊断保留为 stale 证据，不自动修复；未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-FD-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "失败诊断目标不存在：诊断 id 非法或 failure-diagnoses/<fd_...>.json 不存在，或 --session 指定的 debug 会话不存在",
+      "fix": "检查 --root；nf failure-diagnose list 查看已有诊断；nf debug-session show <dbg_...> 确认会话"
+    }
+    ,
+    {
+      "code": "NF-FD-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "失败诊断 id 冲突：同一 fd id 的诊断文件已存在但内容不同（旧版本或手工改动）",
+      "fix": "不覆盖已有诊断记录；用 verify 查看现状，或对当前失败会话重新 diagnose 生成新 id；未写任何文件"
+    }
   ]
 }

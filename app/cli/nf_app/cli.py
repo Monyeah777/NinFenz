@@ -68,6 +68,7 @@ from .commands import (
     tbd_draft_cmd,
     run_replay_cmd,
     recipe_standoff_cmd,
+    failure_diagnosis_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4547,6 +4548,30 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _rso_leaf("verify", "只读零写：强校验 nf-recipe-standoff/1——closed schema/standoff_digest/id 派生/scoring=false/ranking=false/alternatives 与当前 run(bundle digest+全量重算)+recipe 一致/comparison 逐行重算一致/每个 source_ref 实际解析(file_digest+pointer+value_digest)/selection 与 history(previous 链+alt 在 alternatives+alt_digest+human by)/scoring/ranking；任一不符 tamper→NF-RSO-003 或 stale→NF-RSO-004 exit 3 零写不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", recipe_standoff_cmd.cmd_verify)
     p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
+
+    # ---------------------------------------------------------------- failure-diagnose (V7-21)
+    fdp = sub.add_parser("failure-diagnose", help="V7-21 失败诊断（nf-failure-diagnosis/1）：从真实 V7-14 debug_session 的 failed 步骤只读提取 failed_step/failure{class,missing,expected,actual,path}/当时 inputs+params+slots 快照/基于真实 code+message 的 suggestions/object_refs（debug_session:<id>#<pointer> 可解析）/copy_text/retry（只生成命令不自动执行）；分类只依据记录，证据不足→unknown 不编造；来源改/缺失→stale NF-FD-004，诊断或来源 tamper→NF-FD-003；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-21 失败诊断 nf-failure-diagnosis/1：diagnose|show|list|verify")
+    _add_json_flag(fdp)
+    fdp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（debug-sessions/ 与 failure-diagnoses/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    fdsub = fdp.add_subparsers(dest="failure_diagnose_cmd", required=True, parser_class=NfParser)
+
+    def _fd_leaf(name: str, help_text: str, func):
+        pp = leaf(fdsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _fd_leaf("diagnose", "写 op（只新增诊断文件）：--session <dbg_...> 读 <root>/debug-sessions/<id>.json 真实失败会话（严格 JSON/closed schema/debug_digest/源计划新鲜度全过；无 failed 步骤→NF-FD-002 拒绝；缺失→005；坏源/tamper→003；stale→004）；提取 failed_step{id,index,name,attempt}、failure{code,message,class:missing_input|invalid_schema|invalid_input|timeout|unknown,class_basis,missing[],expected,actual,path,fix}、context{当时 inputs 快照/params/slots 全量快照及 digest}、suggestions（missing_input→补槽 edit 命令；invalid_*→按记录 path/期望修正；timeout→重试+缩小；unknown→只读查看+不编造）、object_refs、copy_text、retry；id=fd_<确定性16hex> 写 <root>/failure-diagnoses/<id>.json（canonical）；同源重复 diagnose 幂等 already=true；同 id 异内容→NF-FD-006 拒绝覆盖；不改源、不执行 retry；--copy 只输出可复制文本", failure_diagnosis_cmd.cmd_diagnose)
+    p.add_argument("--session", "--session-id", dest="session_id", required=True, metavar="dbg_...", help="真实 V7-14 debug 会话 id（<root>/debug-sessions/<id>.json，须含 status=failed 步骤）")
+    p.add_argument("--copy", action="store_true", help="human 模式只输出 copy_text（便于复制）")
+
+    p = _fd_leaf("show", "只读零写：完整核验（closed schema/diagnosis_digest/id/source digest/按来源重算/copy_text/object_refs）后显示 nf-failure-diagnosis-show/1 {id,diagnosis_digest,diagnosis 原样,copy_text,verify,show_digest}；tamper→NF-FD-003 exit 3，来源 stale/缺失→NF-FD-004 exit 3，诊断不存在→NF-FD-005 exit 2；--copy 只输出 copy_text", failure_diagnosis_cmd.cmd_show)
+    p.add_argument("diagnosis_id", metavar="fd_...", help="诊断 id（fd_<16hex>）")
+    p.add_argument("--copy", action="store_true", help="human 模式只输出 copy_text（便于复制）")
+
+    p = _fd_leaf("list", "只读零写：扫 <root>/failure-diagnoses/*.json 列摘要（source/step/failure class+code/retry/suggestions_count/digest）；每个记录完整核验，坏文件/tamper/stale 进 invalid 带 code 不静默跳过；空 store 不建目录", failure_diagnosis_cmd.cmd_list)
+
+    p = _fd_leaf("verify", "只读零写：强校验 nf-failure-diagnosis/1——closed schema/diagnosis_digest/id 确定性派生/source 文件 sha256 与 digest 一致（变化→stale 004）/来源 debug 会话 debug_digest+源计划新鲜度/按当前来源重新构建诊断逐字段一致/context+suggestions+retry 一致/copy_text 重算 parity/每个 object_ref 实际解析到 debug_session 的 session/step/error/inputs/params/slot_values/history JSON Pointer；任一不符 tamper→NF-FD-003 或 stale→NF-FD-004 exit 3 零写、不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", failure_diagnosis_cmd.cmd_verify)
+    p.add_argument("diagnosis_id", metavar="fd_...", help="诊断 id（fd_<16hex>）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

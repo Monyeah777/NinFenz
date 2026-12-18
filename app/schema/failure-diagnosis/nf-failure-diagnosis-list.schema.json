@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/failure-diagnosis/nf-failure-diagnosis-list.schema.json",
+  "title": "NF 失败诊断 list 视图（nf-failure-diagnosis-list/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "diagnoses",
+    "invalid",
+    "count",
+    "invalid_count",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-failure-diagnosis-list/1"
+    },
+    "diagnoses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source_kind",
+          "source_id",
+          "source_path",
+          "failed_step_id",
+          "failed_step_index",
+          "failure_class",
+          "failure_code",
+          "retry_available",
+          "suggestions_count",
+          "diagnosis_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^fd_[0-9a-f]{16}$"
+          },
+          "source_kind": {
+            "const": "debug_session"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^dbg_[a-z0-9][a-z0-9_-]{3,63}$"
+          },
+          "source_path": {
+            "type": "string",
+            "pattern": "^debug-sessions/dbg_[a-z0-9][a-z0-9_-]{3,63}\\.json$"
+          },
+          "failed_step_id": {
+            "type": "string",
+            "pattern": "^S[0-9]{2,4}$"
+          },
+          "failed_step_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failure_class": {
+            "enum": [
+              "missing_input",
+              "invalid_schema",
+              "invalid_input",
+              "timeout",
+              "unknown"
+            ]
+          },
+          "failure_code": {
+            "type": "string",
+            "pattern": "^NF-[A-Z]+-[0-9]{3}$"
+          },
+          "retry_available": {
+            "type": "boolean"
+          },
+          "suggestions_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "diagnosis_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-FD-[0-9]{3}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

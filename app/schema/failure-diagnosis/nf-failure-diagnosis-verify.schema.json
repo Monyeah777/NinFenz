@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/failure-diagnosis/nf-failure-diagnosis-verify.schema.json",
+  "title": "NF 失败诊断 verify 结果（nf-failure-diagnosis-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "verified",
+    "issues",
+    "checks",
+    "diagnosis_digest",
+    "source_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-failure-diagnosis-verify/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fd_[0-9a-f]{16}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "diagnosis_digest",
+        "id",
+        "source_digest",
+        "source_diagnosable",
+        "rederived",
+        "copy_text",
+        "context_snapshot",
+        "suggestions",
+        "retry",
+        "object_refs"
+      ],
+      "properties": {
+        "schema": {
+          "const": true
+        },
+        "diagnosis_digest": {
+          "const": true
+        },
+        "id": {
+          "const": true
+        },
+        "source_digest": {
+          "const": true
+        },
+        "source_diagnosable": {
+          "const": true
+        },
+        "rederived": {
+          "const": true
+        },
+        "copy_text": {
+          "const": true
+        },
+        "context_snapshot": {
+          "const": true
+        },
+        "suggestions": {
+          "const": true
+        },
+        "retry": {
+          "const": true
+        },
+        "object_refs": {
+          "const": true
+        }
+      }
+    },
+    "diagnosis_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
