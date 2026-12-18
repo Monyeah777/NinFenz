@@ -1,0 +1,115 @@
+{
+  "branch_adopted": false,
+  "changes": [
+    {
+      "field": "history",
+      "kind": "added",
+      "new": {
+        "action": "revised",
+        "actor": "human:alice",
+        "at": "2026-12-18T21:30:00+08:00",
+        "detail": "revision 1 → 2",
+        "revision": 2
+      },
+      "old": null,
+      "path": "$.history[3]"
+    },
+    {
+      "field": "history",
+      "kind": "added",
+      "new": {
+        "action": "edited",
+        "actor": "human:alice",
+        "at": "2026-12-18T21:31:00+08:00",
+        "detail": "fields: parameters,title",
+        "revision": 2
+      },
+      "old": null,
+      "path": "$.history[4]"
+    },
+    {
+      "field": "parameters",
+      "kind": "changed",
+      "new": "adults",
+      "old": "kids",
+      "path": "$.parameters.audience"
+    },
+    {
+      "field": "parameters",
+      "kind": "changed",
+      "new": 2,
+      "old": 1,
+      "path": "$.parameters.rounds"
+    },
+    {
+      "field": "parent_revision",
+      "kind": "added",
+      "new": 1,
+      "old": null,
+      "path": "$.parent_revision"
+    },
+    {
+      "field": "release_digest",
+      "kind": "changed",
+      "new": null,
+      "old": "1ee157c9ecd2e9de43f42ef723a8d1cba4768886ab6c69a2dd71547a11bfe73c",
+      "path": "$.release_digest"
+    },
+    {
+      "field": "revision",
+      "kind": "changed",
+      "new": 2,
+      "old": 1,
+      "path": "$.revision"
+    },
+    {
+      "field": "state",
+      "kind": "changed",
+      "new": "draft",
+      "old": "released",
+      "path": "$.state"
+    },
+    {
+      "field": "title",
+      "kind": "changed",
+      "new": "交付样例单 v2",
+      "old": "交付样例单",
+      "path": "$.title"
+    },
+    {
+      "field": "updated_at",
+      "kind": "changed",
+      "new": "2026-12-18T21:31:00+08:00",
+      "old": "2026-12-18T21:01:00+08:00",
+      "path": "$.updated_at"
+    }
+  ],
+  "changes_count": 10,
+  "current_order_digest": "6d40b2dfd20ff9739dd223e652225d75255990470901f50d877dd01f10c800f4",
+  "current_order_id": "po_fixture-0001",
+  "current_order_revision": 2,
+  "current_order_state": "draft",
+  "explain": "最新交付回执 dr_4c78c0f844e9e4cf（seq 2）绑定订单 po_fixture-0001 revision=1 digest=f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a；当前稿 po_fixture-0001 revision=2 digest=6d40b2dfd20ff9739dd223e652225d75255990470901f50d877dd01f10c800f4 已变化：10 处字段差异（changes[] 从交付版 → 当前稿）——stale，请审阅后重新交付",
+  "latest_receipt": {
+    "delivered_at": "2026-12-18T21:20:00+08:00",
+    "delivered_by": {
+      "id": "human:bob",
+      "kind": "human",
+      "name": "Bob"
+    },
+    "files_count": 2,
+    "files_digest": "024938ebae7859c41d84724a081b51a008ed01ce1d39b04f42af1e7f3c52418f",
+    "id": "dr_4c78c0f844e9e4cf",
+    "order_digest": "f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a",
+    "order_id": "po_fixture-0001",
+    "order_revision": 1,
+    "order_state_at_delivery": "released",
+    "redelivery_of": "dr_38b827543d3749f1",
+    "seq": 2
+  },
+  "order_id": "po_fixture-0001",
+  "schema": "nf-delivery-status/1",
+  "stale": true,
+  "state": "stale",
+  "up_to_date": false
+}

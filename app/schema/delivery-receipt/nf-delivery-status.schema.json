@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/delivery-receipt/nf-delivery-status.schema.json",
+  "title": "nf-delivery-status/1 — 最新交付回执与当前稿对照（up_to_date|stale|not_delivered + 字段 diff）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_id",
+    "current_order_id",
+    "current_order_digest",
+    "current_order_revision",
+    "current_order_state",
+    "branch_adopted",
+    "latest_receipt",
+    "state",
+    "up_to_date",
+    "stale",
+    "changes",
+    "changes_count",
+    "explain"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-status/1"
+    },
+    "order_id": {
+      "$ref": "#/$defs/order_id"
+    },
+    "current_order_id": {
+      "$ref": "#/$defs/order_id"
+    },
+    "current_order_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "current_order_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "current_order_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "branch_adopted": {
+      "type": "boolean"
+    },
+    "latest_receipt": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "seq",
+            "order_id",
+            "order_digest",
+            "order_revision",
+            "order_state_at_delivery",
+            "delivered_at",
+            "delivered_by",
+            "files_digest",
+            "files_count",
+            "redelivery_of"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "order_digest": {
+              "$ref": "#/$defs/hex64"
+            },
+            "order_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "order_state_at_delivery": {
+              "enum": [
+                "released",
+                "closed"
+              ]
+            },
+            "delivered_at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "delivered_by": {
+              "$ref": "#/$defs/principal"
+            },
+            "files_digest": {
+              "$ref": "#/$defs/hex64"
+            },
+            "files_count": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "redelivery_of": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/receipt_id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "up_to_date",
+        "stale",
+        "not_delivered"
+      ]
+    },
+    "up_to_date": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "old",
+          "new"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "changed",
+              "added",
+              "removed"
+            ]
+          },
+          "old": {},
+          "new": {}
+        }
+      }
+    },
+    "changes_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "explain": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^dr_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

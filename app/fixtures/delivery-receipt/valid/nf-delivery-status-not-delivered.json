@@ -1,0 +1,16 @@
+{
+  "branch_adopted": false,
+  "changes": [],
+  "changes_count": 0,
+  "current_order_digest": "07baa01f4df6003bc0354d050792befa8804ea11c9713d4538fb5c545f5088ab",
+  "current_order_id": "po_fixture-empty-0001",
+  "current_order_revision": 1,
+  "current_order_state": "released",
+  "explain": "生产单 po_fixture-empty-0001（当前稿 po_fixture-empty-0001 revision=1 digest=07baa01f4df6003bc0354d050792befa8804ea11c9713d4538fb5c545f5088ab）还没有交付回执：not_delivered，不把未交付稿当已交付；用 nf delivery-receipt deliver 交付",
+  "latest_receipt": null,
+  "order_id": "po_fixture-empty-0001",
+  "schema": "nf-delivery-status/1",
+  "stale": false,
+  "state": "not_delivered",
+  "up_to_date": false
+}

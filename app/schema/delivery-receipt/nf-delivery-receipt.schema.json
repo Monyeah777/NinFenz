@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/delivery-receipt/nf-delivery-receipt.schema.json",
+  "title": "nf-delivery-receipt/1 — 交付回执（绑定生产单版本与交付文件摘要，append-only）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "seq",
+    "order_id",
+    "order_digest",
+    "order_revision",
+    "order_state_at_delivery",
+    "order_snapshot",
+    "files",
+    "files_digest",
+    "source_root",
+    "delivered_at",
+    "delivered_by",
+    "reason",
+    "receiver",
+    "note",
+    "redelivery_of",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-receipt/1"
+    },
+    "id": {
+      "$ref": "#/$defs/receipt_id"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "order_id": {
+      "$ref": "#/$defs/order_id"
+    },
+    "order_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "order_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "order_state_at_delivery": {
+      "enum": [
+        "released",
+        "closed"
+      ]
+    },
+    "order_snapshot": {
+      "type": "object",
+      "required": [
+        "id",
+        "revision",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/order_id"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "files_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "delivered_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "delivered_by": {
+      "$ref": "#/$defs/principal"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "receiver": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "redelivery_of": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/receipt_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "receipt_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^dr_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "branch_adopted": false,
+  "changes": [],
+  "changes_count": 0,
+  "current_order_digest": "f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a",
+  "current_order_id": "po_fixture-0001",
+  "current_order_revision": 1,
+  "current_order_state": "released",
+  "explain": "当前稿（订单 po_fixture-0001 revision=1 digest=f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a）已由最新回执 dr_4c78c0f844e9e4cf（seq 2，2026-12-18T21:20:00+08:00 by Bob）交付：up_to_date",
+  "extra": 1,
+  "latest_receipt": {
+    "delivered_at": "2026-12-18T21:20:00+08:00",
+    "delivered_by": {
+      "id": "human:bob",
+      "kind": "human",
+      "name": "Bob"
+    },
+    "files_count": 2,
+    "files_digest": "024938ebae7859c41d84724a081b51a008ed01ce1d39b04f42af1e7f3c52418f",
+    "id": "dr_4c78c0f844e9e4cf",
+    "order_digest": "f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a",
+    "order_id": "po_fixture-0001",
+    "order_revision": 1,
+    "order_state_at_delivery": "released",
+    "redelivery_of": "dr_38b827543d3749f1",
+    "seq": 2
+  },
+  "order_id": "po_fixture-0001",
+  "schema": "nf-delivery-status/1",
+  "stale": false,
+  "state": "up_to_date",
+  "up_to_date": true
+}

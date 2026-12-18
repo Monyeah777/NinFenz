@@ -1,0 +1,104 @@
+{
+  "delivered_at": "2026-12-18T21:10:00+08:00",
+  "delivered_by": {
+    "id": "human:alice",
+    "kind": "human",
+    "name": "Alice",
+    "role": "release_manager"
+  },
+  "files": [
+    {
+      "bytes": 15,
+      "digest": "1084fa1233b0119ea8fa9fb5b7b6673fef56bad66df7dfb2e0e8b9a6844418f4",
+      "path": "notes.txt"
+    },
+    {
+      "bytes": 16,
+      "digest": "c65477db7a0a85a419a4511f0cec724937482ac85bf8b38019d43bb1e547d3b4",
+      "path": "report.md"
+    }
+  ],
+  "files_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "id": "dr_38b827543d3749f1",
+  "note": "fixture initial",
+  "order_digest": "f836775b44ad157c24a9d07e3104d5a320cb74dbe078db18c54f49abda31c10a",
+  "order_id": "po_fixture-0001",
+  "order_revision": 1,
+  "order_snapshot": {
+    "created_at": "2026-12-18T21:00:00+08:00",
+    "gates": [
+      {
+        "id": "preflight",
+        "mode": "block"
+      }
+    ],
+    "history": [
+      {
+        "action": "created",
+        "actor": "user",
+        "at": "2026-12-18T21:00:00+08:00",
+        "detail": "",
+        "revision": 1
+      },
+      {
+        "action": "edited",
+        "actor": "human:alice",
+        "at": "2026-12-18T21:00:00+08:00",
+        "detail": "fields: gates,inputs,intent,parameters,recipe,tags,targets,title",
+        "revision": 1
+      },
+      {
+        "action": "released",
+        "actor": "human:alice",
+        "at": "2026-12-18T21:01:00+08:00",
+        "detail": "revision 1",
+        "revision": 1
+      }
+    ],
+    "id": "po_fixture-0001",
+    "inputs": [
+      {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "file",
+        "slot": "brief",
+        "uri": "inputs/a.md"
+      }
+    ],
+    "intent": "fixture deliverable baseline",
+    "parameters": {
+      "audience": "kids",
+      "rounds": 1
+    },
+    "recipe": {
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "id": "rcp_story",
+      "version": "1.2.0"
+    },
+    "release_digest": "1ee157c9ecd2e9de43f42ef723a8d1cba4768886ab6c69a2dd71547a11bfe73c",
+    "revision": 1,
+    "runs": [],
+    "schema": "nf-production-order/1",
+    "state": "released",
+    "tags": [
+      "v1"
+    ],
+    "targets": [
+      {
+        "form": "longform",
+        "format": "docx",
+        "profile": "default",
+        "required": true
+      }
+    ],
+    "title": "交付样例单",
+    "updated_at": "2026-12-18T21:01:00+08:00"
+  },
+  "order_state_at_delivery": "released",
+  "reason": "fixture 初始交付",
+  "receipt_digest": "f6886f0a33f3000cb5a4cd77400640940e52b58e6b40a649ef47ee3bab9408c9",
+  "receiver": "客户样例",
+  "redelivery_of": null,
+  "schema": "nf-delivery-receipt/1",
+  "seq": 1,
+  "source_root": "C:\\Users\\mon_7\\AppData\\Local\\Temp\\nfdr-fx-4h1dobi0\\deliverables"
+}

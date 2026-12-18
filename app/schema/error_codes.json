@@ -9696,6 +9696,83 @@
       "exit": 3,
       "message": "冻结记录链损坏：previous_freeze_id/digest 断链或不符、缺失旧记录、分叉/环、同一订单多个 active 或 active 后仍有记录",
       "fix": "不要手改 previous_freeze_id/digest 或复制/删除记录；从可信备份恢复整条 order-freezes/<po>/ 链"
+    },
+    {
+      "code": "NF-DLR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "交付回执结构/语义非法（字段缺失/类型错/order_snapshot 头不一致/files 未排序/重复 path/非空约束等）",
+      "fix": "按 app/schema/delivery-receipt/nf-delivery-receipt.schema.json 与 nf delivery-receipt --help 修复；不要手改 delivery-receipts/ 回执"
+    },
+    {
+      "code": "NF-DLR-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "交付回执不存在（dr_... 未找到或该订单还没有回执）",
+      "fix": "用 nf delivery-receipt list 查看已有 dr_... 回执；无回执用 nf delivery-receipt status <po_...> 看 not_delivered"
+    },
+    {
+      "code": "NF-DLR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付回执被改/损坏（receipt_digest/files_digest/order_snapshot 与 order_digest 不符、坏 JSON、文件名或目录不符）或回执链损坏（seq 不连续、redelivery_of 断链/指向更晚或摘要不符）",
+      "fix": "不要手改/删除/移动/重排 delivery-receipts/<order_id>/ 回执；从可信备份恢复整条链；损坏无法恢复时保留现场并重新交付/重发并排查"
+    },
+    {
+      "code": "NF-DLR-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法/不存在/坏 JSON",
+      "fix": "用 nf order list 查看已有 po_... 生产单 id；不要改名冒充生产单"
+    },
+    {
+      "code": "NF-DLR-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单不可交付（state 不是 released|closed；未通过 nf-production-order/1 校验；不可 canonical）",
+      "fix": "先走既有 nf order release / close 生命周期到 released|closed（draft 继续编辑或派生）；先按 nf order check 修好该单"
+    },
+    {
+      "code": "NF-DLR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付/重发确认门拒绝：缺 --confirm、缺非空 --reason、缺具名人类 --by 或机器身份、--at 为空、receiver/note 非法或过长",
+      "fix": "加 --confirm --reason <非空原因> --by human:<name> [--name <姓名>] [--role <角色>] [--at ISO]；失败零写"
+    },
+    {
+      "code": "NF-DLR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "回执写入冲突：回执 id 已存在、seq 在写入前冲突、写锁被占用、写入前订单或交付文件发生变化",
+      "fix": "不覆盖已有回执；换 --id 或省略自动生成；等写锁释放/文件稳定后重新执行 deliver/redeliver；失败零写"
+    },
+    {
+      "code": "NF-DLR-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "交付文件校验失败：--dir/--manifest 缺失、目录为空、文件缺失、清单 digest/bytes 与真实文件不符、路径越界/重复，或 verify/重发时实际文件已被改/缺失与回执摘要不符",
+      "fix": "恢复被改/缺失文件到回执 files[].digest/bytes 所述内容，或从真实文件重新生成清单并交付新版本；重发不改旧回执/文件/订单；失败零写"
+    },
+    {
+      "code": "NF-DLR-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "订单绑定被破坏：当前生产单不存在/坏 JSON/未过 order-check；同一 revision 内内容被改写（非 allowed drift）；revision 回退；合法 revise 后的历史 revision 快照与回执 order_digest 不符",
+      "fix": "从可信订单备份恢复；按合法 nf order revise/edit/release/close/archive 生命周期推进；历史 orders/revisions/<order_id>/r<rev>.json 必须等于交付时 digest"
+    },
+    {
+      "code": "NF-DLR-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "V7-04 分支台账不一致/不可读，无法安全判定当前主线稿（不做猜测）",
+      "fix": "先按 nf order-branch list/tree/lineage 修复台账；只读操作不写"
+    },
+    {
+      "code": "NF-DLR-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数非法：引用不是 dr_.../po_...、--dir 与 --manifest 同时给或都没给、manifest 非数组/含未知字段、缺 --base-dir、清单 digest/bytes/role 类型非法、回执/订单 id 或 --at 格式非法",
+      "fix": "按 nf delivery-receipt --help 给合法参数：deliver <po_...> --dir <目录> 或 --manifest <[path,digest?,bytes?,role?]> [--base-dir <目录>]；--id 形如 dr_..."
     }
   ]
 }
