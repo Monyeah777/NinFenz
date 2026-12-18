@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "block",
+    "revision",
+    "previous_revision",
+    "previous_digest",
+    "changed",
+    "changes",
+    "already",
+    "written",
+    "path",
+    "block_digest",
+    "latest_use_ids",
+    "pinned_use_ids",
+    "update_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-shared-block-update/1"
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "title",
+        "body",
+        "revision",
+        "digest",
+        "history"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-shared-block/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "revision",
+              "previous_digest",
+              "by",
+              "at",
+              "changed",
+              "reason"
+            ],
+            "properties": {
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "previous_digest": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                ]
+              },
+              "by": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "changed": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "enum": [
+                    "body"
+                  ]
+                }
+              },
+              "reason": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "changes": {
+      "type": "array",
+      "maxItems": 1,
+      "items": {
+        "enum": [
+          "body"
+        ]
+      }
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "block_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "latest_use_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sbu_[0-9a-f]{16}$"
+      }
+    },
+    "pinned_use_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sbu_[0-9a-f]{16}$"
+      }
+    },
+    "update_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

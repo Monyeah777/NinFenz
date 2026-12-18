@@ -1,0 +1,76 @@
+{
+  "schema": "nf-shared-block-fixture-examples/1",
+  "root": "app/fixtures/shared-block/root",
+  "block": {
+    "title": "品牌声明",
+    "body": "【品牌声明 v1】本稿由品牌中心统一维护：对外使用「星图」品牌名，主色为靛蓝，署名统一为「星图内容中心」。"
+  },
+  "block_v2": {
+    "body": "【品牌声明 v2】本稿由品牌中心统一维护：对外使用「星图」品牌名，主色为靛蓝，署名统一为「星图内容中心」。对外稿件须标注「示例内容，仅用于演示」。"
+  },
+  "block_v3": {
+    "body": "【品牌声明 v3】本稿由品牌中心统一维护：对外使用「星图」品牌名，主色为靛蓝，署名统一为「星图内容中心」。对外稿件须标注「示例内容，仅用于演示（v3 修订）」。"
+  },
+  "uses": [
+    {
+      "key": "latest_order",
+      "mode": "latest",
+      "kind": "order",
+      "target_id": "po_v724-001",
+      "path": "orders/po_v724-001.json",
+      "pointer": "/intent",
+      "by": "human:alice",
+      "at": "2026-12-15T03:01:00Z"
+    },
+    {
+      "key": "latest_doc_text",
+      "mode": "latest",
+      "kind": "document",
+      "target_id": "doc_sop_v724",
+      "path": "docs/sop-v724.md",
+      "pointer": "line:3",
+      "by": "human:bob",
+      "at": "2026-12-15T03:02:00Z"
+    },
+    {
+      "key": "pinned_order",
+      "mode": "pinned",
+      "pinned_revision": 1,
+      "kind": "order",
+      "target_id": "po_v724-002",
+      "path": "orders/po_v724-002.json",
+      "pointer": "/intent",
+      "by": "human:carol",
+      "at": "2026-12-15T03:03:00Z"
+    },
+    {
+      "key": "pinned_doc_json",
+      "mode": "pinned",
+      "pinned_revision": 1,
+      "kind": "document",
+      "target_id": "doc_brand_guide_v724",
+      "path": "docs/brand-guide-v724.json",
+      "pointer": "/sections/0/text",
+      "by": "human:alice",
+      "at": "2026-12-15T03:04:00Z"
+    }
+  ],
+  "create_by": "human:alice",
+  "create_at": "2026-12-15T03:00:00Z",
+  "update_by": "human:alice",
+  "update_at": "2026-12-15T03:10:00Z",
+  "update_reason": "补充对外稿件标注要求",
+  "notify_by": "human:alice",
+  "notify_at": "2026-12-15T03:11:00Z",
+  "notify_reason": "通知 latest 引用方复核 pinned 引用方无需变更",
+  "extra_latest_use": {
+    "key": "later_latest_order",
+    "mode": "latest",
+    "kind": "order",
+    "target_id": "po_v724-001",
+    "path": "orders/po_v724-001.json",
+    "pointer": "/title",
+    "by": "human:dave",
+    "at": "2026-12-15T03:20:00Z"
+  }
+}

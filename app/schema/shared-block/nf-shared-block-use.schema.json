@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "block_id",
+    "mode",
+    "pinned_revision",
+    "pinned_digest",
+    "target",
+    "target_digest",
+    "created_by",
+    "at",
+    "use_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-shared-block-use/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbu_[0-9a-f]{16}$"
+    },
+    "block_id": {
+      "type": "string",
+      "pattern": "^sbl_[0-9a-f]{16}$"
+    },
+    "mode": {
+      "enum": [
+        "latest",
+        "pinned"
+      ]
+    },
+    "pinned_revision": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "integer",
+          "minimum": 1
+        }
+      ]
+    },
+    "pinned_digest": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "pointer"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "document",
+            "order"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "pointer": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200
+        }
+      }
+    },
+    "target_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "use_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "latest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "pinned_revision": {
+            "type": "null"
+          },
+          "pinned_digest": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "pinned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "pinned_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pinned_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  ]
+}

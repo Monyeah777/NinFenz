@@ -1,0 +1,89 @@
+{
+  "created_at": "2026-12-19T02:00:00+08:00",
+  "gates": [
+    {
+      "id": "preflight",
+      "mode": "block"
+    }
+  ],
+  "history": [
+    {
+      "action": "created",
+      "actor": "user",
+      "at": "2026-12-19T02:00:00+08:00",
+      "detail": "初始草稿",
+      "revision": 1
+    },
+    {
+      "action": "edited",
+      "actor": "alice",
+      "at": "2026-12-19T02:01:00+08:00",
+      "detail": "fields: parameters",
+      "revision": 1
+    },
+    {
+      "action": "released",
+      "actor": "alice",
+      "at": "2026-12-19T02:02:00+08:00",
+      "detail": "revision 1",
+      "revision": 1
+    },
+    {
+      "action": "run_recorded",
+      "actor": "ci",
+      "at": "2026-12-19T02:03:00+08:00",
+      "detail": "runs/po_humanlog-demo/run-a",
+      "revision": 1
+    },
+    {
+      "action": "run_failed",
+      "actor": "ci",
+      "at": "2026-12-19T02:04:00+08:00",
+      "detail": "module timeout after 30s",
+      "revision": 1
+    }
+  ],
+  "id": "po_v724-002",
+  "inputs": [
+    {
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "kind": "file",
+      "slot": "brief",
+      "uri": "inputs/a.md"
+    }
+  ],
+  "intent": "订单说明：本单排版引用共享库《品牌声明》/对外声明；共享块更新不自动改写本订单文件",
+  "parameters": {
+    "audience": "kids",
+    "rounds": 3
+  },
+  "recipe": {
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "id": "rcp_story",
+    "version": "1.2.0"
+  },
+  "release_digest": "56545cacdef5a8ab7986324c925b724999add6682b655a43dc3c6a485de84b48",
+  "revision": 1,
+  "runs": [
+    {
+      "revision": 1,
+      "run_dir": "runs/po_humanlog-demo/run-a",
+      "run_id": "aaaaaaaaaaaaaaaa"
+    }
+  ],
+  "schema": "nf-production-order/1",
+  "state": "released",
+  "tags": [
+    "hl"
+  ],
+  "targets": [
+    {
+      "form": "longform",
+      "format": "docx",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "跨文档共享块演示单 B",
+  "updated_at": "2026-12-19T02:02:00+08:00"
+}

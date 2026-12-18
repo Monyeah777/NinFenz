@@ -10703,5 +10703,55 @@
       "message": "带参片段写闸/冲突/受控 --out 拒绝：update/export/insert 缺 --confirm；同名 create 异内容；update 目标版本文件已存在；export/insert --out 缺失或不在受控目录（须为 snippet-exports/ 或 snippet-inserts/ 下相对 POSIX 路径，禁止绝对/盘符/../反斜杠/符号链接/越界）；--out 已存在且内容不同拒绝覆盖",
       "fix": "写操作显式加 --confirm；改名用 update 而非同级 create；--out 用受控目录下新的相对路径（简单名自动加前缀）；已有导出用 verify 校验，旧快照/旧插入不覆盖；本次未写任何文件"
     }
+    ,
+    {
+      "code": "NF-SB-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "共享块输入/结构/目标定位非法：create/update --file 字段错（create 仅 schema/title/body；update patch 仅 {body}，title 不可改）；title/body/by/at/reason 非法；--mode 非 latest|pinned；target 形状错/路径非 root 内安全相对 POSIX（绝对/盘符/../反斜杠/空段/symlink）/pointer 无法解析/目标 JSON 根 id 不符；use 冲突字段（latest 带 --revision）；内部自检",
+      "fix": "按 nf shared-block --help 与 app/schema/shared-block/*.schema.json 修正；target.path 用 root 内相对 POSIX 路径，order/JSON 文档用 JSON Pointer（'' 或 '/...'）且文件根 id 必须等于 target-id，文本文档用 line:<N>；本次未写任何文件"
+    }    ,
+    {
+      "code": "NF-SB-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "共享块目标不存在：block id/title 未创建；use id/通知 id 不存在；块的指定 revision 不存在（含 pinned --revision 超出当前版本）；use 登记的 target 文件不存在；verify 目标未知",
+      "fix": "检查 --root；nf shared-block list / refs <块> / notifications 查看已有对象与版本；需要先 create 共享块/登记 use；本次零写"
+    }    ,
+    {
+      "code": "NF-SB-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "共享块目标内容 stale：已登记 use 的 target 文件字节（target_digest）与登记时不再一致，或目标文件已缺失；记录本身不改不自动修复",
+      "fix": "目标内容已变化：核对目标文件，用当前内容重新登记新 use（新 use id/时间），或恢复目标文件到登记时内容；旧 use 保留为 stale 证据；如仅需解除引用，不改旧 use；本次零写"
+    }    ,
+    {
+      "code": "NF-SB-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "共享块写闸/冲突：create/update/use/notify 缺 --confirm；同 title 块已存在且 body 不同；重复 use（同 use id 或同 block+target+mode+pinned_revision 身份已登记）；零写",
+      "fix": "写操作显式加 --confirm；改正文用 update <块> --file {\"body\":\"...\"} --confirm；同一引用身份不要重复登记（不同引用方/模式请不同 target 或用 --mode pinned 不同 --revision）；本次未写任何文件"
+    }    ,
+    {
+      "code": "NF-SB-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "共享块 stale revision：update --revision 与块当前 revision 不符（乐观锁冲突）；notify --revision 不是当前 revision；零写",
+      "fix": "先 nf shared-block show <块> 看当前 revision 再提交；旧版本仍可用 show --revision 读取；notify 只针对当前 revision；本次零写"
+    }    ,
+    {
+      "code": "NF-SB-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "共享块 tamper/存储被篡改：shared-blocks/current/versions 或 shared-block-uses/ 或 shared-block-notifications/ 记录非 canonical/closed 破坏/digest/id/history/版本链不符/版本文件缺失或与 current 字节不一致/多余文件/文件名与 id 不一致/use 的 pinned_digest 与版本不符/target 路径越界或 symlink 或存根 pointer 不符/通知与块版本或 use 记录不一致；list 把坏文件列 invalid",
+      "fix": "不要手改 shared-blocks/、shared-block-uses/、shared-block-notifications/ 下文件；从可信副本恢复，或重新 create/update/use/notify；fail-closed 零写、不自动修复"
+    }    ,
+    {
+      "code": "NF-SB-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "共享块通知 stale/覆盖缺口：通知引用的 use 已不存在或 use_digest 已变化（通知不再对应当前引用注册表）；或 verify --current 发现某块（rev>1 且有 latest 引用）当前 revision+当前 registry 尚无覆盖它的通知；或 verify <通知> --current 时该通知不是当前 revision/当前 registry 的通知；零写",
+      "fix": "重新运行 nf shared-block notify <块> --confirm 为当前 revision+当前引用注册表生成新通知（旧通知保留为历史证据）；用 nf shared-block notifications <块> 看 coverage.notified/notification_id 与 pending；不要手改通知；本次零写"
+    }
   ]
 }

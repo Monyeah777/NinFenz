@@ -71,6 +71,7 @@ from .commands import (
     failure_diagnosis_cmd,
     human_log_cmd,
     param_snippet_cmd,
+    shared_block_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4669,6 +4670,74 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _ps_leaf("references", "只读零写：references <id|name> 扫描库中所有片段（逐条校验，坏文件进 invalid）→ nf-param-snippet-references/1 {target,children[{snippet_id,name,revision,snippet_digest,exists}],missing_children,direct_parents[{snippet_id,name,revision,snippet_digest}],transitive_parents,invalid,count,references_digest}；用于看一处改会波及哪些父/引用者（父只存引用不复制正文）", param_snippet_cmd.cmd_references)
     p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+
+    # ---------------------------------------------------------------- shared-block (V7-24)
+    shb = sub.add_parser("shared-block", help="V7-24 跨文档共享块（nf-shared-block/1 + use registry + notifications）：共享库块（id/title/body/revision/digest/history/versions）可被多个文档/订单以 use 引用；use 绑定 id、target{kind document|order,id,path,pointer}（登记时真实解析目标文件定位并记 target_digest）、mode latest|pinned（跟最新/锁版本 pinned_revision+pinned_digest）、created_by/at、use_digest；update --confirm（可选 --revision 乐观锁）追加新 revision、旧版本/history 保留；latest use 解析新版本、pinned use 仍解析旧版本；refs 列出全部引用方（doc/order/mode/当前解析 revision）；notify --confirm 生成不可变通知事件（受影响 latest uses old->new、pinned unaffected、at/by/reason/registry_digest；同 block+new_revision+registry 幂等）；目标文档/订单绝不自动改写；tamper/stale fail-closed。纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-24 跨文档共享块 nf-shared-block/1：create|update|show|list|use|refs|resolve|notify|notifications|notification|verify（共享块、多文档/订单引用、latest/pinned、变更通知与影响、tamper/stale）")
+    _add_json_flag(shb)
+    shb.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 shared-blocks/、shared-block-uses/、shared-block-notifications/ 与真实目标文档/订单；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    shbsub = shb.add_subparsers(dest="shared_block_cmd", required=True, parser_class=NfParser)
+
+    def _sb_leaf(name: str, help_text: str, func):
+        pp = leaf(shbsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _sb_leaf("create", "写（同 title+body 幂等）：create --file <block.json|-> 仅接受 {schema?,title,body}；id=sbl_<digest({kind:'nf-shared-block/1',title})[:16]>；写 shared-blocks/<id>.json canonical + shared-blocks/versions/<id>/v1.json；同 title 异 body→NF-SB-004 零写 → nf-shared-block-create/1", shared_block_cmd.cmd_create)
+    p.add_argument("--file", required=True, metavar="JSON", help="共享块输入 JSON {title,body[,schema]}（- 读 stdin）")
+    p.add_argument("--by", default=None, metavar="WHO", help="首版 history.by（默认 user）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="首版 history.at（缺省当前 UTC；两副本确定性可传固定值）")
+
+    p = _sb_leaf("update", "写（必须 --confirm；可选 --revision 乐观锁）：update <id|title> --file <patch.json> [--revision N] --confirm [--by WHO] [--reason R] [--at T]；patch 仅接受 {body}（title/id 不可改）；--revision 不符→NF-SB-005 零写；同 body 幂等 already=true 不涨版；有变化 revision+1 追加 history（revision/previous_digest/by/at/changed/reason），旧版本文件保留；改前先完整校验 uses/targets；不修改任何目标文档/订单 → nf-shared-block-update/1", shared_block_cmd.cmd_update)
+    p.add_argument("target", metavar="BLOCK", help="sbl_<16hex> 或块 title")
+    p.add_argument("--file", required=True, metavar="JSON", help="patch JSON：{body}（- 读 stdin）")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="期望当前 revision（不符→stale NF-SB-005 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入新版本（缺→NF-SB-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="本次 history.by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="本次 history.reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="本次 history.at（缺省当前 UTC）")
+
+    p = _sb_leaf("show", "只读零写：show <id|title> [--revision N] 完整校验块存储（closed/digest/id/history/versions 字节一致）→ nf-shared-block-show/1 {block,requested_revision,current_revision,history,versions,checks,use_count,show_digest}；--revision N 取保留的旧版本", shared_block_cmd.cmd_show)
+    p.add_argument("target", metavar="BLOCK", help="sbl_<16hex> 或块 title")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="查看指定旧版本（1..current）")
+
+    p = _sb_leaf("list", "只读零写：list 扫 shared-blocks/*.json 逐条完整校验并统计 uses/notifications；坏/被改文件进 invalid（带 code/message，不静默跳过）；空 root 返回空列表且不建目录 → nf-shared-block-list/1", shared_block_cmd.cmd_list)
+
+    p = _sb_leaf("use", "写（必须 --confirm）：use <block> --kind document|order --target-id ID --path <root 内相对路径> --pointer <JSON Pointer|line:N> [--mode latest|pinned] [--revision N] [--use-id sbu_...] [--by WHO] [--at T] --confirm；登记前真实解析目标文件/pointer 并核 id 与 target_digest；mode=latest 跟最新；mode=pinned 锁 revision（缺省当前 revision，pinned_digest 取该版 digest）；未知块/缺目标文件→NF-SB-002；pointer/id 不符→NF-SB-001；重复 use id 或同身份重复→NF-SB-004；不改块/目标 → nf-shared-block-use-create/1", shared_block_cmd.cmd_use)
+    p.add_argument("target", metavar="BLOCK", help="sbl_<16hex> 或块 title")
+    p.add_argument("--mode", default="latest", metavar="latest|pinned", help="latest=跟最新（默认）；pinned=锁 --revision（缺省当前版本）")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="pinned 锁定的 revision（latest 不接受）")
+    p.add_argument("--kind", required=True, metavar="document|order", help="引用方目标类型（order 必须 JSON + JSON Pointer；document 可 JSON Pointer 或 line:N）")
+    p.add_argument("--target-id", dest="target_id", required=True, metavar="ID", help="引用方目标 id（order 文件根 id / document 根 id；文本文档为逻辑 id）")
+    p.add_argument("--path", required=True, metavar="REL", help="目标真实文件（root 内相对安全 POSIX 路径，无 ..、无反斜杠、无 symlink）")
+    p.add_argument("--pointer", default="", metavar="PTR", help="JSON Pointer（'' 或 '/...'，order 必须）或文本文档 line:<N>")
+    p.add_argument("--use-id", dest="use_id", default=None, metavar="sbu_...", help="显式 use id（缺省由块+target+mode+pinned_revision 派生；重复拒绝）")
+    p.add_argument("--confirm", action="store_true", help="显式确认登记 use（缺→NF-SB-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="created_by（默认 user）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="登记时间 at（缺省当前 UTC）")
+
+    p = _sb_leaf("refs", "只读零写：refs <id|title> 列出全部真实引用方 → nf-shared-block-refs/1 {block,uses[{use_id,use_digest,mode,pinned_revision,target,target_verified,created_by,at,resolved_revision,resolved_digest,resolved_title,resolved_body,is_current,up_to_date}],count,latest_count,pinned_count,notification_coverage,refs_digest}；每个 use 校验 target 仍与登记 digest 一致（变→NF-SB-003 stale）；一处改后看各引用方当前解析 revision", shared_block_cmd.cmd_refs)
+    p.add_argument("target", metavar="BLOCK", help="sbl_<16hex> 或块 title")
+
+    p = _sb_leaf("resolve", "只读零写：resolve <sbu_...> 解析单个 use：latest 取块当前 revision，pinned 取 pinned_revision 旧版（pinned_digest 校验）；校验 target 仍与 target_digest 一致；→ nf-shared-block-resolve/1 {use,requested,resolved{block_id,revision,digest,title,body,is_current,version_source},target{...,verified},checks,resolve_digest}", shared_block_cmd.cmd_resolve)
+    p.add_argument("use_id", metavar="sbu_...", help="use id")
+
+    p = _sb_leaf("notify", "写（必须 --confirm；同 block+new_revision+registry_digest 幂等）：notify <id|title> [--revision N] --confirm [--by WHO] [--reason R] [--at T]；校验块/全部 uses/targets 后生成不可变通知 shared-block-notifications/<sbn_id>.json：受影响 latest uses old_revision/old_digest -> new_revision/new_digest（repointed）、pinned uses 原版本原 digest（unchanged_pinned/affected=false）；--revision 非当前→NF-SB-005；不写目标文档/订单 → nf-shared-block-notify/1 {notification,path,written,already,impact{affected,unaffected,...},notification_digest,notify_digest}", shared_block_cmd.cmd_notify)
+    p.add_argument("target", metavar="BLOCK", help="sbl_<16hex> 或块 title")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="期望当前 revision（不是当前→stale NF-SB-005 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写通知事件（缺→NF-SB-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="通知 by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="通知 reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="通知 at（缺省当前 UTC）")
+
+    p = _sb_leaf("notifications", "只读零写：notifications [<block>] 列出通知事件与各块当前 revision/registry 的 coverage（notified=true 表示已有一个覆盖当前 revision+当前引用注册表的通知；否则是证据缺口）→ nf-shared-block-notifications/1 {block_id,notifications[...],coverage[...],count,invalid,list_digest}", shared_block_cmd.cmd_notifications)
+    p.add_argument("target", nargs="?", default=None, metavar="BLOCK", help="只看某个块（sbl_ 或 title）的通知与 coverage；缺省全部")
+
+    p = _sb_leaf("notification", "只读零写：notification <sbn_...> 显示单条通知并校验：自身 closed/digest/id、块版本/版本链、所列 use 当前 use_digest 与条目（缺失/变化→NF-SB-007 stale；记录被改→NF-SB-006）；给出 current_revision/registry_current/coverage_notification_id/stale_reasons 供查证据 → nf-shared-block-notification-show/1", shared_block_cmd.cmd_notification)
+    p.add_argument("notification_id", metavar="sbn_...", help="通知 id")
+
+    p = _sb_leaf("verify", "只读零写 fail-closed：verify [<sbl_..|title|sbu_..|sbn_..>] [--current]；全量/按块/按 use/按通知重算存储：块 closed/digest/id/history/versions 字节与链、use closed/digest/块/pinned 版本/target 定位与 target_digest、通知 closed/digest/块版本/use 引用/registry；tamper→NF-SB-006 exit 3；target 文件字节已变→NF-SB-003 stale exit 3；缺失→NF-SB-002 exit 2；verify --current 还要求每个已更新（rev>1）且有 latest 引用的块有覆盖当前 revision+registry 的通知，否则→NF-SB-007 stale exit 3；不自动修复 → nf-shared-block-verify/1", shared_block_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或块 id/title、use id、通知 id")
+    p.add_argument("--current", action="store_true", help="要求通知覆盖当前 revision+当前引用注册表（不满足→NF-SB-007 exit 3 零写）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

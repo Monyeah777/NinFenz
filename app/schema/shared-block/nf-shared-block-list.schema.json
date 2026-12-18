@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "blocks",
+    "invalid",
+    "count",
+    "invalid_count",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-shared-block-list/1"
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "digest",
+          "use_count",
+          "latest_count",
+          "pinned_count",
+          "notification_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sbl_[0-9a-f]{16}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "use_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latest_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pinned_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notification_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-SB-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

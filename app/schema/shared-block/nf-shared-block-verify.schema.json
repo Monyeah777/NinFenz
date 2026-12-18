@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "target",
+    "current_required",
+    "checks",
+    "counts",
+    "blocks",
+    "uses",
+    "notifications",
+    "pending_notifications",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-shared-block-verify/1"
+    },
+    "verified": {
+      "const": true
+    },
+    "scope": {
+      "enum": [
+        "store",
+        "block",
+        "use",
+        "notification"
+      ]
+    },
+    "target": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      ]
+    },
+    "current_required": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "versions",
+        "uses",
+        "targets_current",
+        "notifications",
+        "notifications_current"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "boolean"
+        },
+        "versions": {
+          "type": "boolean"
+        },
+        "uses": {
+          "type": "boolean"
+        },
+        "targets_current": {
+          "type": "boolean"
+        },
+        "notifications": {
+          "type": "boolean"
+        },
+        "notifications_current": {
+          "type": "boolean"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blocks",
+        "versions",
+        "uses",
+        "notifications",
+        "targets"
+      ],
+      "properties": {
+        "blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "versions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "uses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notifications": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targets": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "digest",
+          "use_count",
+          "latest_count",
+          "pinned_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sbl_[0-9a-f]{16}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "use_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "latest_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pinned_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "block_id",
+          "mode",
+          "resolved_revision",
+          "resolved_digest",
+          "target_verified"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sbu_[0-9a-f]{16}$"
+          },
+          "block_id": {
+            "type": "string",
+            "pattern": "^sbl_[0-9a-f]{16}$"
+          },
+          "mode": {
+            "enum": [
+              "latest",
+              "pinned"
+            ]
+          },
+          "resolved_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resolved_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "target_verified": {
+            "const": true
+          }
+        }
+      }
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "block_id",
+          "new_revision",
+          "notification_digest",
+          "is_current_revision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sbn_[0-9a-f]{16}$"
+          },
+          "block_id": {
+            "type": "string",
+            "pattern": "^sbl_[0-9a-f]{16}$"
+          },
+          "new_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "notification_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "is_current_revision": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "pending_notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "block_id",
+          "revision",
+          "registry_digest"
+        ],
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "pattern": "^sbl_[0-9a-f]{16}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "registry_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

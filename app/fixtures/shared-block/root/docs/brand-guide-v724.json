@@ -1,0 +1,16 @@
+{
+  "schema": "nf-document/1",
+  "id": "doc_brand_guide_v724",
+  "title": "品牌手册（共享块演示文档）",
+  "lang": "zh-CN",
+  "sections": [
+    {
+      "heading": "品牌声明",
+      "text": "此处引用共享库《品牌声明》，由引用方按 latest 或 pinned 解析后取用；本文档文件自身不内嵌正文。"
+    },
+    {
+      "heading": "使用说明",
+      "text": "文档只登记引用，不复制共享块正文；改共享库一处，看 refs 引用方。"
+    }
+  ]
+}
