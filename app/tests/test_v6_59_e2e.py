@@ -243,7 +243,7 @@ def test_01_schema_fixtures_errors_registry_docs_studio_generators():
             _js(stem, _load(p))
         for p in invalids:
             assert list(jsonschema.Draft202012Validator(schema).iter_errors(_load(p))), p
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 380
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     codes = {c["code"]: c for c in _load(SCHEMA_DIR / "error_codes.json")["codes"]}
     for code in ["NF-WSB-001", "NF-WSB-002", "NF-WSB-003", "NF-WSB-004", "NF-WSB-005", "NF-WSB-006", "NF-WSB-007",
                  "NF-WSB-010", "NF-WSB-011", "NF-WSB-012", "NF-WSB-013", "NF-WSB-014", "NF-WSB-015", "NF-WSB-016",
@@ -921,7 +921,7 @@ def test_14_regression_generators_surface_matrix_plan_and_existing_tests():
     cov = env2["result"]
     assert cov["ops_total"] == 590 and cov["by_surface"]["studio"]["present"] == 91
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 380
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     for stem in BUNDLE_SCHEMAS:
         assert (SCHEMA_DIR / f"{stem}.schema.json").is_file()
     for t in ("test_v6_39_e2e.py", "test_v6_40_e2e.py", "test_v6_42_e2e.py", "test_v6_53_e2e.py"):

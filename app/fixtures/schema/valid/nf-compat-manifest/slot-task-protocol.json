@@ -1,0 +1,20 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "protocol",
+  "id": "slot-task-protocol",
+  "name": "槽位任务协议",
+  "spec_version": "2.1.0",
+  "requires": [
+    {
+      "name": "slot-task",
+      "range": ">=1.0.0 <2.0.0"
+    }
+  ],
+  "payload": {
+    "protocol": "protocol/slot_task.json",
+    "fields": [
+      "slot",
+      "kind"
+    ]
+  }
+}

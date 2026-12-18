@@ -1,0 +1,23 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "plugin",
+  "id": "studio-plugin",
+  "name": "Studio 装配插件",
+  "spec_version": "1.2.0",
+  "requires": [
+    {
+      "name": "slot-task",
+      "range": ">=1.0.0 <2.0.0"
+    },
+    {
+      "name": "telemetry",
+      "range": ">=1.0.0 <2.0.0",
+      "optional": true,
+      "reason": "可选遥测；缺了只 warning"
+    }
+  ],
+  "payload": {
+    "entry": "assembly_view",
+    "panel": "compat"
+  }
+}

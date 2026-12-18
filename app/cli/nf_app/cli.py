@@ -40,6 +40,7 @@ from .commands import (
     task_center_cmd,
     workspace_bundle_cmd,
     assembly_view_cmd,
+    compat_cmd,
     my_action_cmd,
     protection_lock_cmd,
     reading_set_cmd,
@@ -3638,6 +3639,38 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--path", help="单条变更路径（配 --before-file/--after-file）")
     p.add_argument("--before-file", dest="before_file", help="变更前 UTF-8 文本文件")
     p.add_argument("--after-file", dest="after_file", help="变更后 UTF-8 文本文件")
+
+
+    # ---------------------------------------------------------------- compat (V6-63)
+    cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")
+    _add_json_flag(cp)
+    cp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio/task 数据根（含 compat/manifests、compat/profile.json；缺省 cwd）")
+    cpsub = cp.add_subparsers(dest="compat_cmd", required=True, parser_class=NfParser)
+    p = leaf(cpsub, "manifest", "只读：校验并归一化一份 nf-compat-manifest/1（--file）：kind/id/name/spec_version/requires/adapters；非法 semver/未知字段→NF-CMP-001/003 带 path；manifest_digest 不符→NF-CMP-005；无 spec_version 旧清单→legacy/1.0.0 + LEGACY_MANIFEST warning（原文保留 payload）", compat_cmd.cmd_manifest)
+    p.add_argument("--file", required=True, help="清单 JSON 路径（nf-compat-manifest/1 或旧版无 spec_version 清单）")
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(cpsub, "list", "只读：扫 <root>/compat/manifests/*.json 列出清单摘要；有 profile（--profile 或 <root>/compat/profile.json）时逐条给 verdict/load_allowed/reasons/warnings；确定性 list_digest → nf-compat-list/1", compat_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--profile", help="消费方 profile 路径（缺省 <root>/compat/profile.json）")
+    p = leaf(cpsub, "show", "只读：显示单清单（--file <path> 或 --id <id> --root <r>）：requires/adapters/payload_digest/manifest_digest/legacy/warnings；未知 id→NF-CMP-004，id 含路径字符拒绝", compat_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", help="清单 JSON 路径")
+    p.add_argument("--id", help="<root>/compat/manifests/ 内清单 id（安全文件名，不允许 / ..）")
+    p = leaf(cpsub, "negotiate", "只读：清单 × 消费方 profile → nf-compat-result/1：verdict=compatible|adapt|incompatible（compatible/adapt 才 load_allowed）；逐条 reasons{code,message,requirement,actual,fix,blocking}/missing/optional_missing/unsupported/adaptations/warnings/checks + digest；optional missing→warning 不 block；未知 major 不自动 adapt", compat_cmd.cmd_negotiate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", help="清单 JSON 路径")
+    p.add_argument("--id", help="<root>/compat/manifests/ 内清单 id")
+    p.add_argument("--profile", help="消费方 profile 路径（缺省 <root>/compat/profile.json）")
+    p = leaf(cpsub, "load-gate", "只读门禁：= negotiate + gate{decision:allow|blocked, loaded:false, payload_returned:false, explanation}；incompatible→load_allowed=false/blocked 零加载零动作并给可读 reason/fix；allow 仅表示可加载、本判定不执行不回传 payload；--record 写 <root>/compat/gate-receipts/<digest16>.json 必须 --confirm + 非空 --reason（缺→NF-CMP-006 exit 3 零写）", compat_cmd.cmd_load_gate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", help="清单 JSON 路径")
+    p.add_argument("--id", help="<root>/compat/manifests/ 内清单 id")
+    p.add_argument("--profile", help="消费方 profile 路径（缺省 <root>/compat/profile.json）")
+    p.add_argument("--record", action="store_true", help="写门禁回执到 root/compat/gate-receipts/（须 --confirm --reason）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写回执（缺→NF-CMP-006 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写回执原因（非空；空→NF-CMP-006 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（回执）")
+    p.add_argument("--at", help="ISO8601 时间（回执，可选）")
 
     return parser
 

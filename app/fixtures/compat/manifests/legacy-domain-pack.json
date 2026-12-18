@@ -1,0 +1,14 @@
+{
+  "name": "旧版域包清单（无 spec_version）",
+  "schema": "nf-domain-pack-draft/1",
+  "requires": [
+    "export-render >=1.0.0"
+  ],
+  "payload": {
+    "domain": "legacy-run-record",
+    "slots": [
+      "run-id"
+    ]
+  },
+  "id": "legacy-domain-pack"
+}

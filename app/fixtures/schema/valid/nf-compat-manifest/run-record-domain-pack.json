@@ -1,0 +1,20 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "domain_pack",
+  "id": "run-record-domain-pack",
+  "name": "运行记录域包",
+  "spec_version": "1.4.0",
+  "requires": [
+    {
+      "name": "export-render",
+      "range": ">=1.0.0 <2.0.0"
+    }
+  ],
+  "payload": {
+    "domain": "run-record",
+    "slots": [
+      "run-id",
+      "artifact"
+    ]
+  }
+}

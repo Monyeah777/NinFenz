@@ -6761,6 +6761,48 @@
       "codes": [
         "NF-AV-001"
       ]
+    },
+    "invalid/nf-compat-manifest/inv-unknown-field.json": {
+      "schema": "nf-compat-manifest",
+      "violated": "additionalProperties=false：清单含未知字段 extra",
+      "codes": [
+        "NF-CMPAT-001"
+      ]
+    },
+    "invalid/nf-compat-manifest/inv-bad-spec-version.json": {
+      "schema": "nf-compat-manifest",
+      "violated": "spec_version 必须匹配 SemVer 2.0.0 MAJOR.MINOR.PATCH pattern（2.1 缺 patch）",
+      "codes": [
+        "NF-CMPAT-003"
+      ]
+    },
+    "invalid/nf-consumer-profile/inv-legacy-read-missing.json": {
+      "schema": "nf-consumer-profile",
+      "violated": "required 缺 legacy_read（必须显式布尔）",
+      "codes": [
+        "NF-CMPAT-002"
+      ]
+    },
+    "invalid/nf-compat-result/inv-bad-verdict.json": {
+      "schema": "nf-compat-result",
+      "violated": "verdict 必须 enum compatible|adapt|incompatible，maybe 非法",
+      "codes": [
+        "NF-CMPAT-001"
+      ]
+    },
+    "invalid/nf-consumer-profile/inv-capability-not-string.json": {
+      "schema": "nf-consumer-profile",
+      "violated": "capabilities 值为能力 name→range 字符串，整数 2 非法",
+      "codes": [
+        "NF-CMPAT-002"
+      ]
+    },
+    "invalid/nf-compat-result/inv-missing-digest.json": {
+      "schema": "nf-compat-result",
+      "violated": "required 缺 result_digest（协商结果必须有确定性 digest）",
+      "codes": [
+        "NF-CMPAT-001"
+      ]
     }
   }
 }

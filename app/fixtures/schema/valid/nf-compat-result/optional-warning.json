@@ -1,0 +1,56 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "studio-plugin",
+  "kind": "plugin",
+  "spec_version": "1.2.0",
+  "effective_spec_version": "1.2.0",
+  "consumer_id": "nf-core-3",
+  "manifest_digest": "68ef2cd9e286cba53b45ed7b860d87187effc0cc8dfc2c693ec7217f9c75ce9a",
+  "consumer_digest": "af06cc6f3fd8ab349f7aaa7aa072ddd7259c43f7fff93437ca1cb9e025cfe534",
+  "verdict": "compatible",
+  "compatible": true,
+  "load_allowed": true,
+  "legacy": false,
+  "payload_digest": "c8042d753464c5616090c38583a479a0640f6bc78154f5b4e015bafb3b2398eb",
+  "reasons": [
+    {
+      "code": "COMPATIBLE",
+      "message": "清单 studio-plugin@1.2.0 与消费方 nf-core-3 兼容（supported_spec >=1.0.0 <3.0.0；2 条 requires 均满足）",
+      "fix": "无需修复",
+      "blocking": false,
+      "requirement": "spec ∈ >=1.0.0 <3.0.0",
+      "actual": "1.2.0"
+    }
+  ],
+  "missing": [],
+  "optional_missing": [
+    "telemetry"
+  ],
+  "unsupported": [],
+  "adaptations": [],
+  "warnings": [
+    {
+      "code": "OPTIONAL_CAPABILITY_MISSING",
+      "message": "可选能力 telemetry 未提供（需要 >=1.0.0 <2.0.0）；不阻塞加载",
+      "fix": "如需该可选能力，由消费方提供 telemetry；否则可忽略"
+    }
+  ],
+  "checks": [
+    {
+      "id": "spec_range",
+      "ok": true,
+      "detail": "spec_version 1.2.0 ∈ supported_spec >=1.0.0 <3.0.0 = True"
+    },
+    {
+      "id": "requires:slot-task",
+      "ok": true,
+      "detail": "satisfied: >=1.0.0 <2.0.0 ∩ >=1.0.0 <2.0.0 ≠ ∅"
+    },
+    {
+      "id": "requires:telemetry",
+      "ok": true,
+      "detail": "optional missing → warning only"
+    }
+  ],
+  "result_digest": "f831a7b9ee84c183c906c20f30bc9ee90829ee9b2ca32f788a5da476da94bd6c"
+}

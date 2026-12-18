@@ -1,0 +1,54 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "legacy-v1-protocol",
+  "kind": "protocol",
+  "spec_version": "1.0.0",
+  "effective_spec_version": "2.0.0",
+  "consumer_id": "nf-core-2-only",
+  "manifest_digest": "ae4c7aafb323dc21321f43070b37d149a16ba5632c5c7bacd9695c395d862b40",
+  "consumer_digest": "785f621be51e4184e3e10bcb7158eb6b110607e52dd3fdf8d008e8f495a2b913",
+  "verdict": "adapt",
+  "compatible": true,
+  "load_allowed": true,
+  "legacy": false,
+  "payload_digest": "b2348761d18ba36d8a8624487925836f0fe0758a93a7b2ba4aa5aba7cfc63c23",
+  "reasons": [
+    {
+      "code": "SPEC_ADAPTED",
+      "message": "spec 1.0.0 不在 supported_spec >=2.0.0 <3.0.0；经显式 adapter v1to2 迁移到 2.0.0（payload 保留并按声明并入默认字段）",
+      "fix": "无需修复；消费方已显式允许 v1to2",
+      "blocking": false,
+      "requirement": "spec ∈ >=2.0.0 <3.0.0",
+      "actual": "1.0.0"
+    }
+  ],
+  "missing": [],
+  "optional_missing": [],
+  "unsupported": [],
+  "adaptations": [
+    {
+      "adapter_id": "v1to2",
+      "from_spec_version": "1.0.0",
+      "to_spec_version": "2.0.0",
+      "description": "v1→v2：补默认字段 migrated_from 并规范 requires",
+      "added_requires": [],
+      "payload_transformed": true,
+      "target_manifest_digest": "aad13d8f43807ae4f343fcca8fdb37b995639c459d97ff201717cce076d8bf3d",
+      "target_valid": true
+    }
+  ],
+  "warnings": [],
+  "checks": [
+    {
+      "id": "spec_range",
+      "ok": false,
+      "detail": "spec_version 1.0.0 ∈ supported_spec >=2.0.0 <3.0.0 = False"
+    },
+    {
+      "id": "adapter_target",
+      "ok": true,
+      "detail": "adapter v1to2 target 2.0.0 valid; requires satisfied"
+    }
+  ],
+  "result_digest": "c7ff0633aef5cf42a902f778d13037cdcb680b504d90036597751bccf8ab77d3"
+}

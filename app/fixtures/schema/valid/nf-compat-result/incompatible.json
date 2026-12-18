@@ -1,0 +1,48 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "future-protocol-v3",
+  "kind": "protocol",
+  "spec_version": "3.0.0",
+  "effective_spec_version": "3.0.0",
+  "consumer_id": "nf-core-3",
+  "manifest_digest": "ea365156a1d5bd5315a6bfc54bbd6eda8710e1fc86a1bd631c0460c2014afac3",
+  "consumer_digest": "af06cc6f3fd8ab349f7aaa7aa072ddd7259c43f7fff93437ca1cb9e025cfe534",
+  "verdict": "incompatible",
+  "compatible": false,
+  "load_allowed": false,
+  "legacy": false,
+  "payload_digest": "755afb3985aab720b56a7585474700ca03dd10cc25191545c8bbac6455e5727b",
+  "reasons": [
+    {
+      "code": "SPEC_UNSUPPORTED",
+      "message": "spec_version 3.0.0 不在消费方 nf-core-3 的 supported_spec >=1.0.0 <3.0.0 内，且清单没有可用显式 adapter（未知/更高 major 不自动适配）",
+      "fix": "升级消费方 supported_spec；或由清单提供显式 adapter（from_major=3,to_major=4）且消费方 supports_adapters 允许；或降级清单 spec",
+      "blocking": true,
+      "requirement": "spec ∈ >=1.0.0 <3.0.0",
+      "actual": "3.0.0"
+    }
+  ],
+  "missing": [],
+  "optional_missing": [],
+  "unsupported": [],
+  "adaptations": [],
+  "warnings": [],
+  "checks": [
+    {
+      "id": "spec_range",
+      "ok": false,
+      "detail": "spec_version 3.0.0 ∈ supported_spec >=1.0.0 <3.0.0 = False"
+    },
+    {
+      "id": "spec_range",
+      "ok": false,
+      "detail": "spec_version 3.0.0 ∉ supported_spec >=1.0.0 <3.0.0, no allowed adapter"
+    },
+    {
+      "id": "requires:slot-task",
+      "ok": true,
+      "detail": "satisfied: >=1.0.0 <2.0.0 ∩ >=1.0.0 <2.0.0 ≠ ∅"
+    }
+  ],
+  "result_digest": "bb2d1bb69d2ce1627712568eb5e7e868288e4862780cd0a5406b24d84bcdab1f"
+}

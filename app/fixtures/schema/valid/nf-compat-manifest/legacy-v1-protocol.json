@@ -1,0 +1,31 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "protocol",
+  "id": "legacy-v1-protocol",
+  "name": "旧 v1 协议（有显式 v1to2 adapter）",
+  "spec_version": "1.0.0",
+  "requires": [
+    {
+      "name": "slot-task",
+      "range": ">=1.0.0 <2.0.0"
+    }
+  ],
+  "adapters": [
+    {
+      "id": "v1to2",
+      "from_major": 1,
+      "to_major": 2,
+      "to_spec_version": "2.0.0",
+      "description": "v1→v2：补默认字段 migrated_from 并规范 requires",
+      "add_payload": {
+        "migrated_from": "1.0.0"
+      }
+    }
+  ],
+  "payload": {
+    "protocol": "v1",
+    "fields": [
+      "slot"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-consumer-profile/1",
+  "title": "nf-consumer-profile/1 — 消费方支持的 spec 版本与能力范围",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "supported_spec",
+    "capabilities",
+    "legacy_read"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consumer-profile/1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "supported_spec": {
+      "type": "string",
+      "minLength": 1,
+      "description": "接受的清单 spec_version range（显式子集）"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "能力名 → 消费方支持版本 range"
+    },
+    "supports_adapters": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "显式允许的 adapter id；未列出不得 adapt"
+    },
+    "legacy_read": {
+      "type": "boolean",
+      "description": "显式 true 才允许旧版无 spec_version 清单按 legacy/1.0.0 只读；false 则拒绝"
+    },
+    "description": {
+      "type": "string"
+    }
+  }
+}

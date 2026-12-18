@@ -1,0 +1,43 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "slot-task-protocol",
+  "kind": "protocol",
+  "spec_version": "2.1.0",
+  "effective_spec_version": "2.1.0",
+  "consumer_id": "nf-core-3",
+  "manifest_digest": "38d627b274613de2ad566068bb0093f50f21ade93c2594509dc4c2eb5d64935a",
+  "consumer_digest": "af06cc6f3fd8ab349f7aaa7aa072ddd7259c43f7fff93437ca1cb9e025cfe534",
+  "verdict": "compatible",
+  "compatible": true,
+  "load_allowed": true,
+  "legacy": false,
+  "payload_digest": "e4db5215dea61d0aa4e8259853b387b9089158c0bfdadc45f8b31b89027ebc9d",
+  "reasons": [
+    {
+      "code": "COMPATIBLE",
+      "message": "清单 slot-task-protocol@2.1.0 与消费方 nf-core-3 兼容（supported_spec >=1.0.0 <3.0.0；1 条 requires 均满足）",
+      "fix": "无需修复",
+      "blocking": false,
+      "requirement": "spec ∈ >=1.0.0 <3.0.0",
+      "actual": "2.1.0"
+    }
+  ],
+  "missing": [],
+  "optional_missing": [],
+  "unsupported": [],
+  "adaptations": [],
+  "warnings": [],
+  "checks": [
+    {
+      "id": "spec_range",
+      "ok": true,
+      "detail": "spec_version 2.1.0 ∈ supported_spec >=1.0.0 <3.0.0 = True"
+    },
+    {
+      "id": "requires:slot-task",
+      "ok": true,
+      "detail": "satisfied: >=1.0.0 <2.0.0 ∩ >=1.0.0 <2.0.0 ≠ ∅"
+    }
+  ],
+  "result_digest": "2f6a64e85f0a755459d2f4c11a29d8b6ca8f3791f4cfa321c0deced718f0b783"
+}

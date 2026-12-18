@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compat-result/1",
+  "title": "nf-compat-result/1 — 版本与能力协商 / 门禁结果",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manifest_id",
+    "kind",
+    "spec_version",
+    "effective_spec_version",
+    "consumer_id",
+    "manifest_digest",
+    "consumer_digest",
+    "verdict",
+    "compatible",
+    "load_allowed",
+    "legacy",
+    "payload_digest",
+    "reasons",
+    "missing",
+    "optional_missing",
+    "unsupported",
+    "adaptations",
+    "warnings",
+    "checks",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compat-result/1"
+    },
+    "manifest_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "protocol",
+        "domain_pack",
+        "plugin"
+      ]
+    },
+    "spec_version": {
+      "type": "string"
+    },
+    "effective_spec_version": {
+      "type": "string"
+    },
+    "consumer_id": {
+      "type": "string"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "consumer_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verdict": {
+      "enum": [
+        "compatible",
+        "adapt",
+        "incompatible"
+      ]
+    },
+    "compatible": {
+      "type": "boolean"
+    },
+    "load_allowed": {
+      "type": "boolean"
+    },
+    "legacy": {
+      "type": "boolean"
+    },
+    "payload_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "fix",
+          "blocking"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "缺失的必需能力名"
+    },
+    "optional_missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "缺失的可选能力名（仅 warning）"
+    },
+    "unsupported": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "required",
+          "supported",
+          "optional"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "string"
+          },
+          "supported": {
+            "type": "string"
+          },
+          "optional": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "adaptations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adapter_id",
+          "from_spec_version",
+          "to_spec_version",
+          "description",
+          "added_requires",
+          "payload_transformed",
+          "target_manifest_digest",
+          "target_valid"
+        ],
+        "properties": {
+          "adapter_id": {
+            "type": "string"
+          },
+          "from_spec_version": {
+            "type": "string"
+          },
+          "to_spec_version": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "added_requires": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "payload_transformed": {
+            "type": "boolean"
+          },
+          "target_manifest_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "target_valid": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ok",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "load_allowed",
+        "loaded",
+        "payload_returned",
+        "explanation"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "allow",
+            "blocked"
+          ]
+        },
+        "load_allowed": {
+          "type": "boolean"
+        },
+        "loaded": {
+          "const": false,
+          "description": "门禁本身从不执行加载：恒 false"
+        },
+        "payload_returned": {
+          "const": false
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "recorded": {
+          "type": "boolean"
+        },
+        "receipt_path": {
+          "type": "string"
+        }
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical(result 去掉 result_digest 与 gate))"
+    }
+  }
+}

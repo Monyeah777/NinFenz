@@ -110,7 +110,7 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
         for p in invalids:
             bad = json.loads(p.read_text(encoding="utf-8"))
             assert list(jsonschema.Draft202012Validator(schema).iter_errors(bad)), f"{p.name} 未被拒"
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 380
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     codes = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
     for code in ("NF-TC-001", "NF-TC-002", "NF-TC-003", "NF-TC-004", "NF-TC-005", "NF-TC-006", "NF-TC-007", "NF-TC-010",
                  "NF-TC-011", "NF-TC-030", "NF-TC-031", "NF-TC-032", "NF-TC-101", "NF-TC-102", "NF-TC-103", "NF-TC-104"):

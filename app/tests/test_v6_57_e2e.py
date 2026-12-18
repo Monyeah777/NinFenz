@@ -65,7 +65,7 @@ def test_01_schema_fixtures_and_generator_check():
         sem_errs = sm.validate_doc(bad)
         assert schema_errs or sem_errs, "反样例未失败：%s" % p.name
     # 不新增 app/schema/*.schema.json：既有 14 处硬编码 365 与 V6-56 基线保持不动
-    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 380
+    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 383
     p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / "scripts" / "nf_surface_matrix.py"), "--check"],
                        cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stdout + p.stderr
@@ -386,7 +386,7 @@ def test_14_docs_generators_check_and_v656_baseline_preserved():
     assert doc["registry_digest"] == reg["registry_digest"] and len(reg["entries"]) == 590
     mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
     assert mcp["registry_digest"] == reg["registry_digest"] and len(mcp["tools"]) == 590
-    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 380
+    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 383
     assert (REPO / "app" / "tests" / "test_v6_56_e2e.py").is_file()
     names = {r["op"] for r in doc["ops"]}
     for op in ("human-confirm", "human-confirm-batch", "human-gate", "human-gate-apply", "draft-create", "assemble-run"):

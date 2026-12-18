@@ -1,0 +1,23 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "x",
+  "kind": "protocol",
+  "spec_version": "1.0.0",
+  "effective_spec_version": "1.0.0",
+  "consumer_id": "c",
+  "manifest_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "consumer_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "verdict": "maybe",
+  "compatible": true,
+  "load_allowed": true,
+  "legacy": false,
+  "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "reasons": [],
+  "missing": [],
+  "optional_missing": [],
+  "unsupported": [],
+  "adaptations": [],
+  "warnings": [],
+  "checks": [],
+  "result_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

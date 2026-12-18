@@ -163,7 +163,7 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
         for p in invalids:
             bad = json.loads(p.read_text(encoding="utf-8"))
             assert list(jsonschema.Draft202012Validator(schema).iter_errors(bad)), f"{p.name} 未被拒"
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 380
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     codes = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
     for code in PL_ERROR_CODES:
         assert code in codes and codes[code]["message"] and codes[code]["fix"], code

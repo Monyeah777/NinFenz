@@ -143,7 +143,7 @@ def _cli_err(*args: str) -> dict:
 
 def test_01_schema_fixtures_registry_docs_errors_studio_static():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 380, len(stems)
+    assert len(stems) == 383, len(stems)
     for name in NEW_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))

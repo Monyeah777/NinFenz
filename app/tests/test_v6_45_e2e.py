@@ -194,7 +194,7 @@ def _slot_digest(slot: dict) -> str:
 
 def test_q01_schema_fixtures_registry_docs_and_error_codes():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 380, len(stems)
+    assert len(stems) == 383, len(stems)
     for name in STASK_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))

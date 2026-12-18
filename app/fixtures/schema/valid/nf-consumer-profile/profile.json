@@ -1,0 +1,14 @@
+{
+  "schema": "nf-consumer-profile/1",
+  "id": "nf-core-3",
+  "description": "NF 核心 3（演示 / fixtures）",
+  "supported_spec": ">=1.0.0 <3.0.0",
+  "capabilities": {
+    "slot-task": ">=1.0.0 <2.0.0",
+    "export-render": ">=1.0.0 <3.0.0"
+  },
+  "supports_adapters": [
+    "v1to2"
+  ],
+  "legacy_read": true
+}

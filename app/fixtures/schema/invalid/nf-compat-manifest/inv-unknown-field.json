@@ -1,0 +1,8 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "protocol",
+  "id": "x",
+  "name": "x",
+  "spec_version": "1.0.0",
+  "extra": true
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "nf-consumer-profile/1",
+  "id": "x",
+  "supported_spec": ">=1.0.0",
+  "capabilities": {
+    "slot-task": 2
+  },
+  "legacy_read": true
+}

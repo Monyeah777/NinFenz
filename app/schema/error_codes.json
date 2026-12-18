@@ -1606,6 +1606,48 @@
       "fix": "检查 values 与模板语法"
     },
     {
+      "code": "NF-CMPAT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "兼容清单未通过结构/语义校验或不是合法 JSON（缺字段/未知字段/未知 schema 版本/重复 requires）",
+      "fix": "按报告 path 修 nf-compat-manifest/1；schema 必须为 nf-compat-manifest/1"
+    },
+    {
+      "code": "NF-CMPAT-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "消费方 profile 未通过校验（schema/id/supported_spec/capabilities/legacy_read 缺失或类型错）",
+      "fix": "按报告 path 修 nf-consumer-profile/1；legacy_read 必须显式布尔，capabilities 为 name→range"
+    },
+    {
+      "code": "NF-CMPAT-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "非法 semver 或 range（缺段/前导零/空标识符/不支持的运算符 ^ ~ x）",
+      "fix": "用 MAJOR.MINOR.PATCH[-prerelease][+build]；range 仅支持 > >= < <= = 精确版本/*，空白或逗号 AND，|| OR"
+    },
+    {
+      "code": "NF-CMPAT-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "兼容清单/profile 找不到或 id 非法（路径穿越、未知 id）",
+      "fix": "用 nf compat list --root <root> 查 id；清单放 <root>/compat/manifests/<id>.json，profile 放 <root>/compat/profile.json"
+    },
+    {
+      "code": "NF-CMPAT-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "manifest_digest 与清单规范化内容摘要不符（被篡改或过期）",
+      "fix": "重算 manifest_digest=sha256(canonical(manifest 去掉 manifest_digest))；用 nf compat manifest --file 校验收据"
+    },
+    {
+      "code": "NF-CMPAT-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "compat 写回执缺少显式同意（--confirm）或非空 --reason，或落点越出 root",
+      "fix": "加 --confirm --reason \"<原因>\"；回执只写 <root>/compat/gate-receipts/<digest16>.json；不加 --record 则纯只读"
+    },
+    {
       "code": "NF-CON-001",
       "severity": "error",
       "exit": 1,

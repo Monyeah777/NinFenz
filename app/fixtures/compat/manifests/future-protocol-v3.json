@@ -1,0 +1,16 @@
+{
+  "schema": "nf-compat-manifest/1",
+  "kind": "protocol",
+  "id": "future-protocol-v3",
+  "name": "未来 v3 协议",
+  "spec_version": "3.0.0",
+  "requires": [
+    {
+      "name": "slot-task",
+      "range": ">=1.0.0 <2.0.0"
+    }
+  ],
+  "payload": {
+    "protocol": "future-v3"
+  }
+}

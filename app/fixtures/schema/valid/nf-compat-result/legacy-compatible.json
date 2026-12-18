@@ -1,0 +1,54 @@
+{
+  "schema": "nf-compat-result/1",
+  "manifest_id": "legacy-domain-pack",
+  "kind": "domain_pack",
+  "spec_version": "1.0.0",
+  "effective_spec_version": "1.0.0",
+  "consumer_id": "nf-core-3",
+  "manifest_digest": "0a021da07a99c48579e8822496d944689e30f9ad65fc82be835b4f1ee3572b99",
+  "consumer_digest": "af06cc6f3fd8ab349f7aaa7aa072ddd7259c43f7fff93437ca1cb9e025cfe534",
+  "verdict": "compatible",
+  "compatible": true,
+  "load_allowed": true,
+  "legacy": true,
+  "payload_digest": "0a021da07a99c48579e8822496d944689e30f9ad65fc82be835b4f1ee3572b99",
+  "reasons": [
+    {
+      "code": "COMPATIBLE",
+      "message": "清单 legacy-domain-pack@1.0.0 与消费方 nf-core-3 兼容（supported_spec >=1.0.0 <3.0.0；1 条 requires 均满足）",
+      "fix": "无需修复",
+      "blocking": false,
+      "requirement": "spec ∈ >=1.0.0 <3.0.0",
+      "actual": "1.0.0"
+    }
+  ],
+  "missing": [],
+  "optional_missing": [],
+  "unsupported": [],
+  "adaptations": [],
+  "warnings": [
+    {
+      "code": "LEGACY_MANIFEST",
+      "message": "旧版清单无 spec_version/schema=nf-compat-manifest/1：按 legacy/1.0.0 只读解析（原文保留在 payload）；不是原生兼容声明，不会静默视为兼容",
+      "fix": "为清单补 nf-compat-manifest/1 与 spec_version/requires/adapters；旧版仅支持只读"
+    }
+  ],
+  "checks": [
+    {
+      "id": "legacy_read",
+      "ok": true,
+      "detail": "旧版清单按 legacy/1.0.0 只读解析，带 LEGACY_MANIFEST warning"
+    },
+    {
+      "id": "spec_range",
+      "ok": true,
+      "detail": "spec_version 1.0.0 ∈ supported_spec >=1.0.0 <3.0.0 = True"
+    },
+    {
+      "id": "requires:export-render",
+      "ok": true,
+      "detail": "satisfied: >=1.0.0 ∩ >=1.0.0 <3.0.0 ≠ ∅"
+    }
+  ],
+  "result_digest": "a82c89831d536722e6e1345948e02e03356fe04766d4e30804d09de457b06459"
+}

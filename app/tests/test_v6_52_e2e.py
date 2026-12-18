@@ -336,7 +336,7 @@ def all_root(tmp_path_factory, core):
 
 def test_01_schema_fixtures_registry_error_codes_docs(core: Path):
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 380, len(stems)
+    assert len(stems) == 383, len(stems)
     vdir = FIX / "schema" / "valid"
     idir = FIX / "schema" / "invalid"
     expected = _load(idir / "EXPECTED.json")

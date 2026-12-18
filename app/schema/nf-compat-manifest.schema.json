@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compat-manifest/1",
+  "title": "nf-compat-manifest/1 — 协议/域包/插件兼容声明",
+  "description": "V6-63：每个 protocol | domain_pack | plugin 声明 kind/id/name、spec_version（SemVer 2.0.0）、requires[{name,range,optional,reason}]、可选 payload 与显式 adapters。闭合字段（additionalProperties=false）。无 spec_version 的旧清单不满足本 schema，由 nf compat 旧版只读解析器按 legacy/1.0.0 + warning 读。manifest_digest=sha256(canonical(去掉 manifest_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kind",
+    "id",
+    "name",
+    "spec_version"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compat-manifest/1"
+    },
+    "kind": {
+      "enum": [
+        "protocol",
+        "domain_pack",
+        "plugin"
+      ],
+      "description": "清单类别：协议 / 域包 / 插件"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spec_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "description": "SemVer 2.0.0 MAJOR.MINOR.PATCH[-prerelease][+build]"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirement"
+      }
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/adapter"
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "载荷（不透明 JSON 对象）；协商/门禁只给 payload_digest，不静默执行"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical(manifest 去掉 manifest_digest))；存在则不符即 NF-CMPAT-005"
+    }
+  },
+  "$defs": {
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "range"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1,
+          "description": "显式 range 子集：比较器 > >= < <= = 精确版本/*；空白或逗号 AND；|| OR；不支持 ^ ~ x"
+        },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "true：缺失/不支持只 warning 不阻塞"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_major",
+        "to_major",
+        "description"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+        },
+        "from_major": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_major": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_spec_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+        },
+        "add_requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        },
+        "add_payload": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
