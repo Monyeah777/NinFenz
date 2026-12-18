@@ -1,0 +1,8 @@
+{
+  "task_id": "ccos-demo-001",
+  "title": "CCOS 本地受控任务",
+  "objective": "导出任务载荷供受控执行",
+  "inputs": [
+    "import.json"
+  ]
+}

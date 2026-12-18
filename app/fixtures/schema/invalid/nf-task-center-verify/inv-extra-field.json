@@ -1,0 +1,21 @@
+{
+  "artifacts": [
+    {
+      "actual_digest": "bdf5f48dbe824c09ce0e253f7c4dcbc64e8dded15b6930652d942dc3c7731c50",
+      "digest": "bdf5f48dbe824c09ce0e253f7c4dcbc64e8dded15b6930652d942dc3c7731c50",
+      "exists": true,
+      "ok": true,
+      "path": "task-center/artifacts/tc_0e7ae50d2804e666/imported.json"
+    }
+  ],
+  "events_checked": 10,
+  "events_ok": true,
+  "issues": [],
+  "ok": true,
+  "recomputed_task_digest": "c153f75cb7625f4502fb02a95fcab65331d0368dcbcf88b9533398e9fd82a880",
+  "schema": "nf-task-center-verify/1",
+  "task_digest": "c153f75cb7625f4502fb02a95fcab65331d0368dcbcf88b9533398e9fd82a880",
+  "task_id": "tc_0e7ae50d2804e666",
+  "verify_digest": "ee77d8b8df6ca0a1445c8e2ca31862d9e2dd5d8768eb0bccd9271433ec25541e",
+  "extra_field": 0
+}

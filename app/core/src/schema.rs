@@ -319,6 +319,11 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-offline-task-package-verify",
     "nf-offline-task-package-export",
     "nf-offline-task-package-list",
+    "nf-task-center",
+    "nf-task-center-operation",
+    "nf-task-center-list",
+    "nf-task-center-log",
+    "nf-task-center-verify",
     "nf-reading-set",
     "nf-reading-route-index",
     "nf-reading-set-verify",
@@ -664,6 +669,11 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-offline-task-package-verify" => "../../schema/nf-offline-task-package-verify.schema.json",
             "nf-offline-task-package-export" => "../../schema/nf-offline-task-package-export.schema.json",
             "nf-offline-task-package-list" => "../../schema/nf-offline-task-package-list.schema.json",
+            "nf-task-center" => "../../schema/nf-task-center.schema.json",
+            "nf-task-center-operation" => "../../schema/nf-task-center-operation.schema.json",
+            "nf-task-center-list" => "../../schema/nf-task-center-list.schema.json",
+            "nf-task-center-log" => "../../schema/nf-task-center-log.schema.json",
+            "nf-task-center-verify" => "../../schema/nf-task-center-verify.schema.json",
             "nf-reading-set" => "../../schema/nf-reading-set.schema.json",
             "nf-reading-route-index" => "../../schema/nf-reading-route-index.schema.json",
             "nf-reading-set-verify" => "../../schema/nf-reading-set-verify.schema.json",
@@ -1929,6 +1939,26 @@ macro_rules! lazy_schema {
         "nf-offline-task-package-list" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-offline-task-package-list.schema.json")).expect(concat!("schema ", "nf-offline-task-package-list", " 非法 JSON"))))
+        },
+        "nf-task-center" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center.schema.json")).expect(concat!("schema ", "nf-task-center", " 非法 JSON"))))
+        },
+        "nf-task-center-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center-operation.schema.json")).expect(concat!("schema ", "nf-task-center-operation", " 非法 JSON"))))
+        },
+        "nf-task-center-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center-list.schema.json")).expect(concat!("schema ", "nf-task-center-list", " 非法 JSON"))))
+        },
+        "nf-task-center-log" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center-log.schema.json")).expect(concat!("schema ", "nf-task-center-log", " 非法 JSON"))))
+        },
+        "nf-task-center-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center-verify.schema.json")).expect(concat!("schema ", "nf-task-center-verify", " 非法 JSON"))))
         },
         "nf-reading-set" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();

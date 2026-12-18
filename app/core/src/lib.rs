@@ -94,6 +94,7 @@ pub mod provider_capability;
 pub mod local_model;
 pub mod ai_provenance;
 pub mod offline_task_package;
+pub mod task_center;
 pub mod reading_set;
 pub mod sdir;
 pub mod sdir_io;

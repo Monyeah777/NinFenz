@@ -1,0 +1,71 @@
+{
+  "action": "submit",
+  "already": false,
+  "cancelled": false,
+  "changed": true,
+  "ok": true,
+  "reason": null,
+  "receipt_digest": "40a15ebfbb077d958cf129c1b5a73371954fd832b74bc073de5682b3ab183567",
+  "refused": false,
+  "schema": "nf-task-center-operation/1",
+  "task": {
+    "artifacts": [],
+    "attempt": 1,
+    "cancel_requested": false,
+    "created_at": "2026-12-18T12:00:00+08:00",
+    "error": null,
+    "id": "tc_0e7ae50d2804e666",
+    "kind": "import",
+    "logs": [
+      {
+        "at": "2026-12-18T12:00:00+08:00",
+        "level": "info",
+        "message": "task submitted via cli: kind=import title=fixture import",
+        "seq": 0
+      }
+    ],
+    "progress": {
+      "current": 0,
+      "message": "已排队，等待 run",
+      "percent": 0,
+      "total": 4
+    },
+    "request": {
+      "content": "[{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}]",
+      "kind": "import",
+      "pace_ms": 0,
+      "title": "fixture import"
+    },
+    "request_digest": "0d94770966375b153fa4840da664e375d412036d77be811a0d09d85165b46a41",
+    "retry_key": null,
+    "retry_of": null,
+    "schema": "nf-task-center/1",
+    "status": "queued",
+    "steps": [
+      {
+        "index": 0,
+        "name": "read-input",
+        "status": "pending"
+      },
+      {
+        "index": 1,
+        "name": "normalize",
+        "status": "pending"
+      },
+      {
+        "index": 2,
+        "name": "write-artifact",
+        "status": "pending"
+      },
+      {
+        "index": 3,
+        "name": "finalize",
+        "status": "pending"
+      }
+    ],
+    "submitted_via": "cli",
+    "task_digest": "8b61b8609ea01c78aa8312081e6e2d7a9ad66390a39a25fce374d572241e193a",
+    "title": "fixture import",
+    "updated_at": "2026-12-18T12:00:00+08:00"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 597
+    "pro": 605
   },
   "daily": [
     {
@@ -9354,6 +9354,134 @@
         "library"
       ],
       "title": "素材标签"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-center-cancel",
+      "ops": [
+        "task-center-cancel"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-cancel"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-center-list",
+      "ops": [
+        "task-center-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-center-logs",
+      "ops": [
+        "task-center-logs"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-logs"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-center-retry",
+      "ops": [
+        "task-center-retry"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-retry"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-center-run",
+      "ops": [
+        "task-center-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-center-show",
+      "ops": [
+        "task-center-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "task-center-submit",
+      "ops": [
+        "task-center-submit"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-submit"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-center-verify",
+      "ops": [
+        "task-center-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-center-verify"
     },
     {
       "default": "ask",

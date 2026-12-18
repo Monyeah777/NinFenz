@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """V6-57 三面一致性矩阵生成器（nf-surface-consistency-matrix/1）。
 
-真源：app/capability-registry.json 的 entries（当前 561 op）。五面 presence 由真实面清单/源码扫描得出，
+真源：app/capability-registry.json 的 entries（当前 569 op）。五面 presence 由真实面清单/源码扫描得出，
 不手抄 op 名单：
   studio  = app/windows/src/**/*.cs 中 CoreClient.Call("<op>") 字面绑定（排除 obj/bin）
   cli     = app/agent-tools.json pro 工具同名 op 的 ops 映射（nf dev run --op 的 evaluate(pro) 放行依据）
@@ -32,7 +32,7 @@ SURFACE_META = [
     {"id": "studio", "name": "NF Studio（WinUI）",
      "semantics": "可执行接线：app/windows/src 下 *.cs（排除 obj/bin）存在 CoreClient.Call(\"<op>\") 字面调用；CommandPalettePage 经 CapabilityCatalog 只读展示全量注册表，不算执行接线。"},
     {"id": "cli", "name": "CLI（nf-app）",
-     "semantics": "可执行分派：nf dev run --op <op> 经 agent_policy.evaluate(pro) 放行（当前 561 op 读直接 ALLOW、写需 --approve；无 DENY）；依据 app/agent-tools.json pro 中同名工具的 ops 含该 op。CLI.md §3 登记只作附加 evidence。"},
+     "semantics": "可执行分派：nf dev run --op <op> 经 agent_policy.evaluate(pro) 放行（当前 569 op 读直接 ALLOW、写需 --approve；无 DENY）；依据 app/agent-tools.json pro 中同名工具的 ops 含该 op。CLI.md §3 登记只作附加 evidence。"},
     {"id": "mcp", "name": "MCP（nf serve --ops）",
      "semantics": "app/mcp-capability-tools.json 在 registry_digest 一致时导出为该 op 的 MCP 工具；运行时由 desktop/src/core/mcp_ops.py#_capability_tools 读取。"},
     {"id": "tui", "name": "TUI（nf-tui --capabilities）",

@@ -832,6 +832,129 @@
         }
       }
     ],
+    "ai-ledger-append": [
+      {
+        "input": {
+          "at": "2026-12-18T05:15:00+08:00",
+          "by": "v6-52",
+          "confirm": true,
+          "reason": "v6-52 fixture append",
+          "root": "$TMP/root",
+          "source_id": "cd_3727116cff70fb11",
+          "source_kind": "candidate"
+        },
+        "name": "ai-ledger-append-real",
+        "output": {
+          "added": true,
+          "already": false,
+          "append_digest": "4ef59a845a997bec935dda5518fbb7c5cb35c04b5fedeef12c7ad8b069343eb7",
+          "at": "2026-12-18T05:15:00+08:00",
+          "by": "v6-52",
+          "count": 1,
+          "entry_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+          "head_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
+          "ledger_digest": "50f551b3fd3fc13abafa38435e7653bf4afe96bd05651590097c5521b8753f6f",
+          "ok": true,
+          "reason": "v6-52 fixture append",
+          "record": {
+            "acceptance": {
+              "acceptance_digest": "765a859cd322e1c4713228c2a0be0b5c7a4e50374fee388b51cc65f9d6bd161a",
+              "accepted_at": "2026-12-18T02:01:00+08:00",
+              "accepted_by": "probe"
+            },
+            "action_ids": [],
+            "at": "2026-12-18T02:01:00+08:00",
+            "candidate_id": "cd_3727116cff70fb11",
+            "context_digest": "0242041efbc59186728bd433375c4e33945495839d2b140bd4d15594ec4d586d",
+            "context_manifest_id": null,
+            "id": "aip_91c8a0bdfb50bfc8",
+            "ledger_seq": 1,
+            "model": "model-a",
+            "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
+            "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+            "prompt_version": "candidate-origin/1:14868580b265ddb5ad3fadbf5a9ec2006214e116a26203e3b2b63625bc2c2883",
+            "provider": {
+              "card_digest": null,
+              "card_id": null,
+              "id": "acme",
+              "kind": "declared"
+            },
+            "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
+            "schema": "nf-ai-provenance/1",
+            "source": {
+              "id": "cd_3727116cff70fb11",
+              "kind": "candidate",
+              "path": "candidates/batches/cb_7509e56857c3dd05.json",
+              "record_digest": "765a859cd322e1c4713228c2a0be0b5c7a4e50374fee388b51cc65f9d6bd161a"
+            },
+            "subject": {
+              "digest_after": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
+              "digest_before": "48b60947929eeececcef213e8d32ff1be44b3fc53da67abc8bed56f1ec2f8c19",
+              "id": "drafts/article.md",
+              "kind": "document",
+              "path": "drafts/article.md"
+            },
+            "task_digest": null,
+            "task_id": null,
+            "usage": {
+              "completion_tokens": null,
+              "cost": null,
+              "prompt_tokens": null,
+              "source": "not_recorded",
+              "total_tokens": null,
+              "unit": "not_recorded"
+            }
+          },
+          "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
+          "record_id": "aip_91c8a0bdfb50bfc8",
+          "schema": "nf-ai-ledger-append/1",
+          "seq": 1
+        }
+      }
+    ],
+    "ai-ledger-export": [
+      {
+        "input": {
+          "at": "2026-12-18T05:11:00+08:00",
+          "by": "v6-52",
+          "confirm": true,
+          "format": "json",
+          "out": "$TMP/exports/ledger.json",
+          "reason": "v6-52 fixture export",
+          "root": "$TMP/root"
+        },
+        "name": "ai-ledger-export-real",
+        "output": {
+          "at": "2026-12-18T05:11:00+08:00",
+          "by": "v6-52",
+          "count": 2,
+          "export_digest": "1521a0d512cb71fc719e793a8bdcd12f57d7592e4759705ba9f05a79358b4e23",
+          "file": "exports/fx.json",
+          "file_sha256": "e381654e37a45252b0d07e0a1a0687dd004b48d21a46c7031b6240f5a06ea46d",
+          "filters": {
+            "action_id": null,
+            "candidate_id": null,
+            "digest": null,
+            "id": null,
+            "kind": null,
+            "path": null,
+            "path_prefix": null,
+            "task_id": null
+          },
+          "format": "json",
+          "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
+          "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
+          "manifest_digest": "24b4fc0736ca5e76c015b2b2630bb2d24658384c0c95815131310e5b3910add4",
+          "manifest_file": "exports/fx.json.manifest.json",
+          "reason": "fixture export",
+          "record_digests": [
+            "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
+            "bd588108b1ce253e04d3da5083f4f4b99988ea0b001c32e40241ece94f8b7672"
+          ],
+          "schema": "nf-ai-ledger-export-manifest/1"
+        }
+      }
+    ],
     "assemble": [
       {
         "input": {
@@ -12557,6 +12680,334 @@
         }
       }
     ],
+    "evidence-gap-link": [
+      {
+        "input": {
+          "at": "2026-12-18T05:50:00+08:00",
+          "by": "v6-55",
+          "candidate_id": "cd_71de6e467f4ccac3",
+          "claim_id": "claim-latency",
+          "confirm": true,
+          "gap_id": "gap_2",
+          "reason": "V6-55 fixture link",
+          "root": "$TMP/root"
+        },
+        "name": "evidence-gap-link-real",
+        "output": {
+          "action": "link",
+          "added": 1,
+          "already": false,
+          "assertion_id": "as_2",
+          "at": "2026-12-18T05:50:00+08:00",
+          "by": "v6-55",
+          "changed": true,
+          "claim_ref": {
+            "claim_id": "claim-latency",
+            "claim_status": "verified",
+            "error": null,
+            "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+            "ledger_id": "claims-main",
+            "ledger_path": "claim-ledgers/claims-main.json",
+            "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+            "raw": "claim-latency",
+            "reason": null,
+            "source": "bench:cost-2026",
+            "valid": true,
+            "via": "link"
+          },
+          "confirm": true,
+          "gap_count": 3,
+          "gap_id": "gap_2",
+          "link_count": 1,
+          "link_digest": "36ecf8e8adebddab0c959b15197417383a89b733a214021406e0e0811860d804",
+          "link_id": "egl_36ecf8e8adebddab",
+          "link_path": "evidence-gap-links/candidate-cd_71de6e467f4ccac3-a4581c5c80ee36bd.json",
+          "ok": true,
+          "reason": "V6-55 fixture link",
+          "receipt_digest": "cd81c0e7a96c8456e17085e8aa7b7c3c31d382eb04a95d69f0633476c3e0bfa8",
+          "report": {
+            "assertions": [
+              {
+                "citations": [
+                  "claim-cost"
+                ],
+                "claim_refs": [
+                  {
+                    "claim_id": "claim-cost",
+                    "claim_status": "verified",
+                    "error": null,
+                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+                    "ledger_id": "claims-main",
+                    "ledger_path": "claim-ledgers/claims-main.json",
+                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+                    "raw": "claim-cost",
+                    "reason": null,
+                    "source": "bench:cost-2026",
+                    "valid": true,
+                    "via": "citation"
+                  }
+                ],
+                "gap_id": null,
+                "id": "as_1",
+                "index": 0,
+                "kind": "number",
+                "line": 3,
+                "path": "$.output.text",
+                "reason": null,
+                "span": {
+                  "end": 38,
+                  "line": 3,
+                  "start": 10
+                },
+                "state": "supported",
+                "text": "成本下降 32% [claim:claim-cost]。"
+              },
+              {
+                "citations": [],
+                "claim_refs": [
+                  {
+                    "claim_id": "claim-latency",
+                    "claim_status": "verified",
+                    "error": null,
+                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+                    "ledger_id": "claims-main",
+                    "ledger_path": "claim-ledgers/claims-main.json",
+                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+                    "raw": "claims-main/claim-latency",
+                    "reason": null,
+                    "source": "bench:cost-2026",
+                    "valid": true,
+                    "via": "link"
+                  }
+                ],
+                "gap_id": null,
+                "id": "as_2",
+                "index": 1,
+                "kind": "assertion",
+                "line": 4,
+                "path": "$.output.text",
+                "reason": null,
+                "span": {
+                  "end": 48,
+                  "line": 4,
+                  "start": 39
+                },
+                "state": "supported",
+                "text": "没有来源的一句话。"
+              },
+              {
+                "citations": [
+                  "claim-unknown"
+                ],
+                "claim_refs": [
+                  {
+                    "claim_id": "claim-unknown",
+                    "claim_status": null,
+                    "error": "claim claim-unknown 不存在于任何 claim-ledgers/*.json（未知引用；不会当作已证实）",
+                    "evidence_sha256": null,
+                    "ledger_id": "",
+                    "ledger_path": null,
+                    "ledger_sha256": null,
+                    "raw": "claim-unknown",
+                    "reason": "claim_missing",
+                    "source": null,
+                    "valid": false,
+                    "via": "citation"
+                  }
+                ],
+                "gap_id": "gap_3",
+                "id": "as_3",
+                "index": 2,
+                "kind": "number",
+                "line": 5,
+                "path": "$.output.text",
+                "reason": "claim_missing",
+                "span": {
+                  "end": 78,
+                  "line": 5,
+                  "start": 49
+                },
+                "state": "invalid_evidence",
+                "text": "增长 5 倍 [claim:claim-unknown]。"
+              },
+              {
+                "citations": [
+                  "claims-main/claim-unverified"
+                ],
+                "claim_refs": [
+                  {
+                    "claim_id": "claim-unverified",
+                    "claim_status": "unverified",
+                    "error": "claim claim-unverified 状态为 unverified（需 verified；未核验/驳回的 claim 不是有效依据）",
+                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
+                    "ledger_id": "claims-main",
+                    "ledger_path": "claim-ledgers/claims-main.json",
+                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
+                    "raw": "claims-main/claim-unverified",
+                    "reason": "claim_missing",
+                    "source": "bench:cost-2026",
+                    "valid": false,
+                    "via": "citation"
+                  }
+                ],
+                "gap_id": "gap_4",
+                "id": "as_4",
+                "index": 3,
+                "kind": "assertion",
+                "line": 6,
+                "path": "$.output.text",
+                "reason": "claim_missing",
+                "span": {
+                  "end": 122,
+                  "line": 6,
+                  "start": 79
+                },
+                "state": "invalid_evidence",
+                "text": "未核验的句 [claim:claims-main/claim-unverified]。"
+              },
+              {
+                "citations": [],
+                "claim_refs": [],
+                "gap_id": "gap_5",
+                "id": "as_5",
+                "index": 4,
+                "kind": "number",
+                "line": 7,
+                "path": "$.output.text",
+                "reason": "no_source",
+                "span": {
+                  "end": 140,
+                  "line": 7,
+                  "start": 125
+                },
+                "state": "needs_evidence",
+                "text": "列表里的数字 99% 无来源。"
+              }
+            ],
+            "fix": "存在 3 处证据缺口（needs_evidence=1, invalid_evidence=2）：逐条按 gaps[].fix/fix_target 补来源或改引；全部 supported 前不得 accepted/confirmed",
+            "gaps": [
+              {
+                "assertion_id": "as_3",
+                "end_offset": 78,
+                "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
+                "fix_target": {
+                  "claim_ledgers_dir": "claim-ledgers",
+                  "evidence_dir": "claim-evidence",
+                  "kind": "evidence-gap-link",
+                  "line": 5,
+                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason>",
+                  "offset": 49,
+                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+                  "span": {
+                    "end": 78,
+                    "line": 5,
+                    "start": 49
+                  },
+                  "target_path": "drafts/article.md",
+                  "text_path": "$.output.text"
+                },
+                "id": "gap_3",
+                "line": 5,
+                "offset": 49,
+                "path": "$.output.text",
+                "reason": "claim_missing",
+                "text": "增长 5 倍 [claim:claim-unknown]。"
+              },
+              {
+                "assertion_id": "as_4",
+                "end_offset": 122,
+                "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
+                "fix_target": {
+                  "claim_ledgers_dir": "claim-ledgers",
+                  "evidence_dir": "claim-evidence",
+                  "kind": "evidence-gap-link",
+                  "line": 6,
+                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason>",
+                  "offset": 79,
+                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+                  "span": {
+                    "end": 122,
+                    "line": 6,
+                    "start": 79
+                  },
+                  "target_path": "drafts/article.md",
+                  "text_path": "$.output.text"
+                },
+                "id": "gap_4",
+                "line": 6,
+                "offset": 79,
+                "path": "$.output.text",
+                "reason": "claim_missing",
+                "text": "未核验的句 [claim:claims-main/claim-unverified]。"
+              },
+              {
+                "assertion_id": "as_5",
+                "end_offset": 140,
+                "fix": "补来源：在缺口句末加 [claim:<claim_id>]（claim 须 verified，且 claim-ledgers/<ledger_id>.json 与 claim-evidence/<evidence_sha256>.json 实链有效），或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason> 绑定真实 claim 后重检",
+                "fix_target": {
+                  "claim_ledgers_dir": "claim-ledgers",
+                  "evidence_dir": "claim-evidence",
+                  "kind": "evidence-gap-link",
+                  "line": 7,
+                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason>",
+                  "offset": 125,
+                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
+                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
+                  "span": {
+                    "end": 140,
+                    "line": 7,
+                    "start": 125
+                  },
+                  "target_path": "drafts/article.md",
+                  "text_path": "$.output.text"
+                },
+                "id": "gap_5",
+                "line": 7,
+                "offset": 125,
+                "path": "$.output.text",
+                "reason": "no_source",
+                "text": "列表里的数字 99% 无来源。"
+              }
+            ],
+            "id": "egr_aea355d96345869d",
+            "ok": false,
+            "report_digest": "aea355d96345869da186096260bff70cd1d9e4d690526ab05eaed2f0602c154f",
+            "schema": "nf-evidence-gap-report/1",
+            "status": "invalid_evidence",
+            "subject": {
+              "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
+              "id": "cd_71de6e467f4ccac3",
+              "kind": "candidate",
+              "path": "candidates/batches/cb_7dc80228d3156829.json",
+              "target_path": "drafts/article.md",
+              "text_path": "$.output.text"
+            },
+            "summary": {
+              "gaps": 3,
+              "invalid_evidence": 2,
+              "needs_evidence": 1,
+              "supported": 2,
+              "total": 5
+            }
+          },
+          "report_digest": "aea355d96345869da186096260bff70cd1d9e4d690526ab05eaed2f0602c154f",
+          "report_id": "egr_aea355d96345869d",
+          "report_path": "evidence-gap-reports/egr_aea355d96345869d.json",
+          "schema": "nf-evidence-gap-operation/1",
+          "status": "invalid_evidence",
+          "subject": {
+            "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
+            "id": "cd_71de6e467f4ccac3",
+            "kind": "candidate",
+            "path": "candidates/batches/cb_7dc80228d3156829.json",
+            "target_path": "drafts/article.md",
+            "text_path": "$.output.text"
+          }
+        }
+      }
+    ],
     "evidence-keygen": [
       {
         "input": {
@@ -14207,6 +14658,220 @@
           "template_digest": "5e6d80bad15f47a9ec4a982d2e1e0d63f24a1d35cb93da8eebe4a114dccf0e14",
           "template_id": "tmpl_cards_start",
           "template_version": "1.0.0"
+        }
+      }
+    ],
+    "human-confirm": [
+      {
+        "input": {
+          "at": "2026-12-18T05:58:00+08:00",
+          "confirm": true,
+          "principal": {
+            "id": "human:alice",
+            "kind": "human",
+            "name": "Alice",
+            "role": "editor"
+          },
+          "reason": "reviewed candidate against source",
+          "root": "$TMP/root",
+          "subject": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "cd_v656",
+            "kind": "candidate",
+            "path": "drafts/article.md"
+          }
+        },
+        "name": "human-confirm-real",
+        "output": {
+          "action": "confirm",
+          "already": false,
+          "at": "2026-12-18T05:58:00+08:00",
+          "batch_digest": null,
+          "batch_id": null,
+          "batch_path": null,
+          "changed": true,
+          "confirm": true,
+          "confirmation_ids": [
+            "hc_3d66c19884ac51e8"
+          ],
+          "confirmation_paths": [
+            "human-confirmations/hc_3d66c19884ac51e8.json"
+          ],
+          "count": 1,
+          "method": "single",
+          "ok": true,
+          "principal": {
+            "id": "human:alice",
+            "kind": "human",
+            "name": "Alice",
+            "role": "editor"
+          },
+          "reason": "reviewed candidate against source",
+          "receipt_digest": "0b6794ff2040dbcce0f00fb3a5735067e8ea67bc3f2b9607b39be112b7e73eab",
+          "schema": "nf-human-confirm-operation/1",
+          "subject": {
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "cd_v656",
+            "kind": "candidate",
+            "path": "drafts/article.md"
+          },
+          "subject_digests": [
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "subjects": [
+            {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "id": "cd_v656",
+              "kind": "candidate",
+              "path": "drafts/article.md"
+            }
+          ]
+        }
+      }
+    ],
+    "human-confirm-batch": [
+      {
+        "input": {
+          "at": "2026-12-18T05:58:00+08:00",
+          "confirm": true,
+          "principal": {
+            "id": "human:bob",
+            "kind": "human",
+            "name": "Bob",
+            "role": "approver"
+          },
+          "reason": "batch reviewed all items explicitly",
+          "root": "$TMP/root",
+          "subject_digests": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          ],
+          "subjects": [
+            {
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "id": "cd_v656_a",
+              "kind": "candidate"
+            },
+            {
+              "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "id": "cd_v656_b",
+              "kind": "candidate"
+            }
+          ]
+        },
+        "name": "human-confirm-batch-real",
+        "output": {
+          "action": "batch",
+          "already": false,
+          "at": "2026-12-18T05:58:00+08:00",
+          "batch_digest": "cba492bc7290f4c8424f7ae63199e945bb4636978ab6bc980887fb2dce18bcd6",
+          "batch_id": "hcb_cba492bc7290f4c8",
+          "batch_path": "human-confirmation-batches/hcb_cba492bc7290f4c8.json",
+          "changed": true,
+          "confirm": true,
+          "confirmation_ids": [
+            "hc_f05b5ed77c42fafb",
+            "hc_5587c0136bd4c725"
+          ],
+          "confirmation_paths": [
+            "human-confirmations/hc_f05b5ed77c42fafb.json",
+            "human-confirmations/hc_5587c0136bd4c725.json"
+          ],
+          "count": 2,
+          "method": "batch",
+          "ok": true,
+          "principal": {
+            "id": "human:bob",
+            "kind": "human",
+            "name": "Bob",
+            "role": "approver"
+          },
+          "reason": "batch reviewed all items explicitly",
+          "receipt_digest": "662c9a94ef9a9c7f6d396e11343d093a561c3c89289013a084899e83c8d73e6f",
+          "schema": "nf-human-confirm-operation/1",
+          "subject": null,
+          "subject_digests": [
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+          ],
+          "subjects": [
+            {
+              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "id": "cd_v656_a",
+              "kind": "candidate"
+            },
+            {
+              "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "id": "cd_v656_b",
+              "kind": "candidate"
+            }
+          ]
+        }
+      }
+    ],
+    "human-gate-apply": [
+      {
+        "input": {
+          "action": "deliver",
+          "at": "2026-12-18T05:58:00+08:00",
+          "by": "human:alice",
+          "confirm": true,
+          "reason": "deliver confirmed output",
+          "root": "$TMP/root",
+          "subject": {
+            "ai_origin": true,
+            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "id": "dlv_v656",
+            "kind": "deliverable"
+          }
+        },
+        "name": "human-gate-apply-real",
+        "output": {
+          "action": "deliver",
+          "action_digest": "ba63407a5a69536f827143c1d017dfa9967f41759e35cc382c3c4347330aba7c",
+          "already": false,
+          "at": "2026-12-18T05:58:00+08:00",
+          "by": "human:alice",
+          "confirmations": [
+            {
+              "confirmation_id": "hc_962ca440285e0324",
+              "confirmations": [
+                {
+                  "at": "2026-12-18T05:58:00+08:00",
+                  "batch_id": null,
+                  "confirmation_digest": "962ca440285e03241bbe2dba954224b4606f84ff76da4084982eed65d0ddc539",
+                  "confirmation_id": "hc_962ca440285e0324",
+                  "method": "single",
+                  "path": "human-confirmations/hc_962ca440285e0324.json",
+                  "principal": {
+                    "id": "human:alice",
+                    "kind": "human",
+                    "name": "Alice",
+                    "role": "editor"
+                  },
+                  "reason": "approved deliverable content"
+                }
+              ],
+              "legacy": null,
+              "non_ai": false,
+              "subject": {
+                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "id": "dlv_v656",
+                "kind": "deliverable"
+              }
+            }
+          ],
+          "gate_digest": "696739ea12431c19b499c36ad7f9f450f261956527942597e4f8c2407fa1543c",
+          "id": "hga_ba63407a5a69536f",
+          "reason": "deliver confirmed output",
+          "schema": "nf-human-gate-action/1",
+          "subjects": [
+            {
+              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "id": "dlv_v656",
+              "kind": "deliverable"
+            }
+          ]
         }
       }
     ],
@@ -18417,6 +19082,154 @@
           "path": "templates/demo/spec.json",
           "schema": "nf-length-operation/1",
           "template_path": "templates/demo/template.json"
+        }
+      }
+    ],
+    "local-model-run": [
+      {
+        "input": {
+          "at": "2026-12-18T04:02:00+08:00",
+          "by": "v6-51",
+          "call_id": "call_v651_fixture",
+          "confirm": true,
+          "provider_id": "local_stub",
+          "reason": "v6-51 fixture run",
+          "root": "$TMP/root",
+          "task_id": "st_2f5378da73d459a1"
+        },
+        "name": "local-model-run-real",
+        "output": {
+          "at": "2026-12-18T04:02:00+08:00",
+          "by": "v6-51",
+          "config_digest": "0c6daa79c63d4c4f4718eb7e9788f5442c699e8bab28e78b96cda1dd578c5a94",
+          "context_call_id": "call_v651_fixture",
+          "context_chars": 1159,
+          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+          "duration_ms": 54,
+          "mode": "command",
+          "model": "fixture-stub",
+          "network": {
+            "core_outbound": "none",
+            "external_network_used": false,
+            "policy": "local_only",
+            "transport": "command_stdio"
+          },
+          "output": {
+            "text": "本地模型验收通过 [inputs/brief.md] ctx=8e6d3952"
+          },
+          "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+          "provider_card_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
+          "provider_card_id": "local_fixture",
+          "provider_id": "local_stub",
+          "reason": "v6-51 fixture run",
+          "run_digest": "606b8acc3cbe528dfceaf64f7c54c8e4cf31c8b319a102ecdded86eea224bbf5",
+          "run_id": "lr_606b8acc3cbe528d",
+          "schema": "nf-local-run/1",
+          "status": "accepted",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1",
+          "usage": {
+            "context_chars": 1159,
+            "context_digest_seen": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+            "context_text_chars": 1159,
+            "env_forwarded": [],
+            "env_proxy_http": "<absent>",
+            "model_seen": "fixture-stub",
+            "network_calls": 0,
+            "output_chars": 50,
+            "secret_leak_canary_seen": false,
+            "stub_version": "1.0.0"
+          },
+          "validation": {
+            "checks": [
+              {
+                "id": "output_schema",
+                "kind": "schema",
+                "message": "output 满足 output_schema",
+                "path": "$",
+                "verdict": "pass"
+              },
+              {
+                "id": "len_text",
+                "kind": "length_max",
+                "message": "constraint len_text (length_max) 通过",
+                "path": "$.text",
+                "verdict": "pass"
+              },
+              {
+                "id": "cite_src",
+                "kind": "must_cite",
+                "message": "constraint cite_src (must_cite) 通过",
+                "path": "$.text",
+                "verdict": "pass"
+              },
+              {
+                "id": "has_text",
+                "kind": "schema_required",
+                "message": "acceptance has_text (schema_required) 通过",
+                "path": "$",
+                "verdict": "pass"
+              },
+              {
+                "id": "needs_phrase",
+                "kind": "contains",
+                "message": "acceptance needs_phrase (contains) 通过",
+                "path": "$.text",
+                "verdict": "pass"
+              }
+            ],
+            "issues": [],
+            "valid": true
+          }
+        }
+      }
+    ],
+    "local-provider-save": [
+      {
+        "input": {
+          "at": "2026-12-18T04:00:00+08:00",
+          "by": "v6-51",
+          "config": {
+            "args": [
+              "$TMP/root/stub_provider.py"
+            ],
+            "command": "python",
+            "env_allowlist": [
+              "HTTPS_PROXY",
+              "HTTP_PROXY"
+            ],
+            "id": "local_stub",
+            "mode": "command",
+            "model": "fixture-stub",
+            "name": "本地 stub（fixture）",
+            "network_policy": "local_only",
+            "provider_card_id": "local_fixture",
+            "schema": "nf-local-provider/1",
+            "timeout_ms": 5000
+          },
+          "confirm": true,
+          "reason": "v6-51 fixture",
+          "root": "$TMP/root"
+        },
+        "name": "local-provider-save-real",
+        "output": {
+          "args": [
+            "$TMP/root/stub_provider.py"
+          ],
+          "command": "python",
+          "config_digest": "6a79eec05d3118f937cd9f7e607eedf1aabbc151620f9d09e34ad37562077460",
+          "env_allowlist": [
+            "HTTPS_PROXY",
+            "HTTP_PROXY"
+          ],
+          "id": "local_stub",
+          "mode": "command",
+          "model": "fixture-stub",
+          "name": "本地 stub（fixture）",
+          "network_policy": "local_only",
+          "provider_card_id": "local_fixture",
+          "schema": "nf-local-provider/1",
+          "timeout_ms": 5000
         }
       }
     ],
@@ -23590,6 +24403,192 @@
             }
           },
           "title": "V6-27 quantity example"
+        }
+      }
+    ],
+    "reading-set-attach": [
+      {
+        "input": {
+          "at": "2026-12-18T05:01:00+08:00",
+          "by": "v6-54",
+          "confirm": true,
+          "reading_set_id": "rd_8536ef0bc4888a19",
+          "reason": "V6-54 fixture attach",
+          "root": "$TMP/root",
+          "task_id": "st_2f5378da73d459a1"
+        },
+        "name": "reading-set-attach-real",
+        "output": {
+          "action": "attach",
+          "already": false,
+          "at": "2026-12-18T05:01:00+08:00",
+          "attachment_digest": "84e7ad8eab95b689aae2a3c805b329dc772fc610305ac38011d914147a2b0860",
+          "attachment_path": "reading-set-attachments/st_2f5378da73d459a1.json",
+          "by": "v6-54",
+          "changed": true,
+          "confirm": true,
+          "ok": true,
+          "path": "reading-set-attachments/st_2f5378da73d459a1.json",
+          "previous_reading_set_id": null,
+          "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+          "reading_set_id": "rd_8536ef0bc4888a19",
+          "reason": "V6-54 fixture attach",
+          "receipt_digest": "d828ca5ec7fe04d97eae8ecd1bdddcc098ebfca2edd37fa9b8d06d4484e8bcad",
+          "schema": "nf-reading-set-operation/1",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1"
+        }
+      }
+    ],
+    "reading-set-save": [
+      {
+        "input": {
+          "at": "2026-12-18T05:01:00+08:00",
+          "by": "v6-54",
+          "confirm": true,
+          "reading_set": {
+            "at": "2026-12-18T05:00:00+08:00",
+            "by": "v6-54",
+            "id": "rd_8536ef0bc4888a19",
+            "items": [
+              {
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "id": "rd_input_0",
+                "kind": "document",
+                "path": "inputs/metrics.md",
+                "required": true,
+                "role": "input",
+                "source": "task.input_refs[0]",
+                "source_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "tokens": 10,
+                "why": "need:task.input_refs[0] → file inputs/metrics.md（role=input）"
+              },
+              {
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "id": "rd_context_0",
+                "kind": "document",
+                "path": "inputs/brief.md",
+                "required": true,
+                "role": "context",
+                "source": "task.context_refs[0]",
+                "source_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "tokens": 11,
+                "why": "need:task.context_refs[0] → file inputs/brief.md（role=context）"
+              },
+              {
+                "digest": "ca2a686382cb32882abded79eeb07277f34cd589f98460ae8fcbb788565ee5fa",
+                "id": "rd_agent_start",
+                "kind": "document",
+                "path": "docs/agent/AGENT_START.md",
+                "required": true,
+                "role": "guide",
+                "source": "reading-index:default:route:slot_cards_base",
+                "tokens": 653,
+                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/AGENT_START.md（role=guide）：cards 槽位装配前必读入口与路由说明"
+              },
+              {
+                "digest": "74f250be761c350fec38d77d053f297bc45a119c9afb0088f5a300378331bd68",
+                "id": "rd_routes",
+                "kind": "document",
+                "path": "docs/agent/ROUTES.md",
+                "required": true,
+                "role": "route",
+                "source": "reading-index:default:route:slot_cards_base",
+                "tokens": 1359,
+                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/ROUTES.md（role=route）：cards 槽位装配前必读入口与路由说明"
+              },
+              {
+                "digest": "7e3ac553b50d06aa5a22404ed91f16c39bd0547994d87f7ee876126af4012ebb",
+                "id": "rd_slot_guide",
+                "kind": "document",
+                "path": "guides/slot_task.md",
+                "required": true,
+                "role": "guide",
+                "source": "reading-index:default:route:slot_cards_base",
+                "tokens": 22,
+                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → guides/slot_task.md（role=guide）：cards 槽位装配前必读入口与路由说明"
+              }
+            ],
+            "matched_routes": [
+              "slot_cards_base"
+            ],
+            "needs": {
+              "capabilities": [],
+              "include_optional": true,
+              "route_ids": [],
+              "task_kind": "slot_task"
+            },
+            "optional": [
+              {
+                "digest": "a969188c84cc91fe7420311d9c835a73404d02080cd46a133785a2cfd565ff86",
+                "id": "rd_brief_template",
+                "kind": "asset",
+                "path": "assets/brief_template.md",
+                "required": false,
+                "role": "template",
+                "source": "reading-index:default:route:slot_cards_base",
+                "tokens": 11,
+                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → assets/brief_template.md（role=template）：cards 槽位装配前必读入口与路由说明"
+              }
+            ],
+            "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+            "route_index": {
+              "digest": "64d11656f4129e232d982d37110a6253aca7e496e1261f61eabb109d9f87b440",
+              "id": "default"
+            },
+            "schema": "nf-reading-set/1",
+            "skipped": [
+              {
+                "field": "input_refs[1]",
+                "id": "tmpl_cards_start",
+                "kind": "template",
+                "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
+                "reason": "non_file_ref_kind"
+              },
+              {
+                "field": "context_refs[1]",
+                "id": "cards",
+                "kind": "form",
+                "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
+                "reason": "non_file_ref_kind"
+              }
+            ],
+            "slot": {
+              "form_id": "cards",
+              "path": "units.cards",
+              "template_id": "tmpl_cards_start",
+              "unit_id": "cards"
+            },
+            "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+            "task_id": "st_2f5378da73d459a1",
+            "token_estimate": {
+              "method": "nf-char-ceil-div4",
+              "optional": 11,
+              "required": 2055,
+              "total": 2066,
+              "version": "1"
+            }
+          },
+          "reason": "V6-54 fixture save",
+          "root": "$TMP/root"
+        },
+        "name": "reading-set-save-real",
+        "output": {
+          "action": "save",
+          "already": false,
+          "at": "2026-12-18T05:01:00+08:00",
+          "by": "v6-54",
+          "changed": true,
+          "confirm": true,
+          "ok": true,
+          "path": "reading-sets/rd_8536ef0bc4888a19.json",
+          "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
+          "reading_set_id": "rd_8536ef0bc4888a19",
+          "reason": "V6-54 fixture save",
+          "receipt_digest": "9423a7cc293b018a0c254a61a8e545c59598ec7fb62f496b5244306bf34eef23",
+          "schema": "nf-reading-set-operation/1",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1"
         }
       }
     ],
@@ -36442,6 +37441,649 @@
         }
       }
     ],
+    "task-center-cancel": [
+      {
+        "input": {
+          "at": "2026-12-18T12:11:02+08:00",
+          "confirm": true,
+          "id": "tc_4e0d2c773b40d943",
+          "reason": "golden cancel",
+          "root": "$TMP\\root"
+        },
+        "name": "task-center-cancel-real",
+        "output": {
+          "action": "cancel",
+          "already": false,
+          "cancelled": true,
+          "changed": true,
+          "ok": true,
+          "reason": null,
+          "receipt_digest": "6f92140c3eb38fb113b98644e0859268fa1781bd22d7b8fadc774103a9984a0e",
+          "refused": false,
+          "schema": "nf-task-center-operation/1",
+          "task": {
+            "artifacts": [],
+            "attempt": 1,
+            "cancel_requested": true,
+            "created_at": "2026-12-18T12:11:00+08:00",
+            "error": null,
+            "id": "tc_4e0d2c773b40d943",
+            "kind": "ai",
+            "logs": [
+              {
+                "at": "2026-12-18T12:11:00+08:00",
+                "level": "info",
+                "message": "task submitted via cli: kind=ai title=golden cancel",
+                "seq": 0
+              },
+              {
+                "at": "2026-12-18T12:11:02+08:00",
+                "level": "warn",
+                "message": "cancel requested by local: golden cancel",
+                "seq": 1
+              }
+            ],
+            "progress": {
+              "current": 0,
+              "message": "已取消（已完成 0/4 步）",
+              "percent": 0,
+              "total": 4
+            },
+            "request": {
+              "content": "alpha beta gamma",
+              "kind": "ai",
+              "pace_ms": 0,
+              "title": "golden cancel"
+            },
+            "request_digest": "d04d114a4b34594bc12c2f347a2440039bd73f7b69b99170563f111220fc407c",
+            "retry_key": null,
+            "retry_of": null,
+            "schema": "nf-task-center/1",
+            "status": "cancelled",
+            "steps": [
+              {
+                "index": 0,
+                "name": "read-input",
+                "status": "pending"
+              },
+              {
+                "index": 1,
+                "name": "local-extract",
+                "status": "pending"
+              },
+              {
+                "index": 2,
+                "name": "write-artifact",
+                "status": "pending"
+              },
+              {
+                "index": 3,
+                "name": "finalize",
+                "status": "pending"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "8407499adcb3c1e21c8ac71eea09d597f174947b3f07c1c49d353814c657aca4",
+            "title": "golden cancel",
+            "updated_at": "2026-12-18T12:11:02+08:00"
+          }
+        }
+      }
+    ],
+    "task-center-retry": [
+      {
+        "input": {
+          "at": "2026-12-18T12:12:05+08:00",
+          "confirm": true,
+          "id": "tc_2c700ac54ebe274a",
+          "reason": "golden retry",
+          "retry_key": "golden-retry-1",
+          "root": "$TMP\\root"
+        },
+        "name": "task-center-retry-real",
+        "output": {
+          "action": "retry",
+          "already": false,
+          "cancelled": false,
+          "changed": true,
+          "ok": true,
+          "reason": null,
+          "receipt_digest": "cb9bcda34fade5c5ce6f780da8fb48633a5c53c3930607c3b35298483578a757",
+          "refused": false,
+          "schema": "nf-task-center-operation/1",
+          "task": {
+            "artifacts": [],
+            "attempt": 2,
+            "cancel_requested": false,
+            "created_at": "2026-12-18T12:12:05+08:00",
+            "error": null,
+            "id": "tc_0033cc1d4c4db8da",
+            "kind": "export",
+            "logs": [
+              {
+                "at": "2026-12-18T12:12:05+08:00",
+                "level": "info",
+                "message": "retry attempt 2 of tc_2c700ac54ebe274a (parent attempt 1) via cli; by local: golden retry",
+                "seq": 0
+              }
+            ],
+            "progress": {
+              "current": 0,
+              "message": "已排队（重试 attempt 2）",
+              "percent": 0,
+              "total": 4
+            },
+            "request": {
+              "input": "$TMP\\root\\missing.txt",
+              "kind": "export",
+              "pace_ms": 0,
+              "title": "golden fail"
+            },
+            "request_digest": "312b99b04817f54a96d8621352c69709a8a59b2b3b1720bb12b7c4ae3c1fd60c",
+            "retry_key": "golden-retry-1",
+            "retry_of": "tc_2c700ac54ebe274a",
+            "schema": "nf-task-center/1",
+            "status": "queued",
+            "steps": [
+              {
+                "index": 0,
+                "name": "read-input",
+                "status": "pending"
+              },
+              {
+                "index": 1,
+                "name": "render-export",
+                "status": "pending"
+              },
+              {
+                "index": 2,
+                "name": "write-artifact",
+                "status": "pending"
+              },
+              {
+                "index": 3,
+                "name": "finalize",
+                "status": "pending"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "e1848a81ae49c0b15e4bc7c9b3d1d2ace94cf0b8648918aa5854f9fe908f7bc1",
+            "title": "golden fail",
+            "updated_at": "2026-12-18T12:12:05+08:00"
+          }
+        }
+      }
+    ],
+    "task-center-run": [
+      {
+        "input": {
+          "at": "2026-12-18T12:10:05+08:00",
+          "confirm": true,
+          "id": "tc_c2c14301b6760e21",
+          "reason": "golden run",
+          "root": "$TMP\\root"
+        },
+        "name": "task-center-run-real",
+        "output": {
+          "action": "run",
+          "already": false,
+          "cancelled": false,
+          "changed": true,
+          "ok": true,
+          "reason": null,
+          "receipt_digest": "d74ac6b968ee4189520f506dd4157f1b1e8e4372bfd2a536596aeab16b2be677",
+          "refused": false,
+          "schema": "nf-task-center-operation/1",
+          "task": {
+            "artifacts": [
+              {
+                "bytes": 150,
+                "digest": "553d58af5a7ce7a6eac1a08a82246124acee68280a291c932678f46fe6dde67c",
+                "kind": "payload",
+                "label": "导入规范化结果",
+                "path": "task-center/artifacts/tc_c2c14301b6760e21/imported.json",
+                "step": 2
+              }
+            ],
+            "attempt": 1,
+            "cancel_requested": false,
+            "created_at": "2026-12-18T12:10:00+08:00",
+            "error": null,
+            "id": "tc_c2c14301b6760e21",
+            "kind": "import",
+            "logs": [
+              {
+                "at": "2026-12-18T12:10:00+08:00",
+                "level": "info",
+                "message": "task submitted via cli: kind=import title=golden import",
+                "seq": 0
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "task started (attempt 1, runner pid 76148)",
+                "seq": 1
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 1/4 started: read-input",
+                "seq": 2,
+                "step": 0
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 1/4 done: read-input (input read: 22 bytes sha256=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0)",
+                "seq": 3,
+                "step": 0
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 2/4 started: normalize",
+                "seq": 4,
+                "step": 1
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 2/4 done: normalize (normalized import: 2 record(s), source_digest=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0)",
+                "seq": 5,
+                "step": 1
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 3/4 started: write-artifact",
+                "seq": 6,
+                "step": 2
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 3/4 done: write-artifact (normalized import: 2 record(s), source_digest=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0; path=task-center/artifacts/tc_c2c14301b6760e21/imported.json sha256=553d58af5a7ce7a6eac1a08a82246124acee68280a291c932678f46fe6dde67c bytes=150)",
+                "seq": 7,
+                "step": 2
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 4/4 started: finalize",
+                "seq": 8,
+                "step": 3
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "step 4/4 done: finalize (1 artifact(s) verified by sha256)",
+                "seq": 9,
+                "step": 3
+              },
+              {
+                "at": "2026-12-18T12:10:05+08:00",
+                "level": "info",
+                "message": "task succeeded (attempt 1, 4 steps)",
+                "seq": 10
+              }
+            ],
+            "progress": {
+              "current": 4,
+              "message": "全部步骤完成",
+              "percent": 100,
+              "total": 4
+            },
+            "request": {
+              "content": "[{\"id\": 1}, {\"id\": 2}]",
+              "kind": "import",
+              "pace_ms": 0,
+              "title": "golden import"
+            },
+            "request_digest": "81b065b9a37e75b72058bd52ce9b974d014f91d9c8c8666aa5cb19a5d32c8838",
+            "retry_key": null,
+            "retry_of": null,
+            "schema": "nf-task-center/1",
+            "status": "succeeded",
+            "steps": [
+              {
+                "finished_at": "2026-12-18T12:10:05+08:00",
+                "index": 0,
+                "message": "input read: 22 bytes sha256=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0",
+                "name": "read-input",
+                "started_at": "2026-12-18T12:10:05+08:00",
+                "status": "done"
+              },
+              {
+                "finished_at": "2026-12-18T12:10:05+08:00",
+                "index": 1,
+                "message": "normalized import: 2 record(s), source_digest=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0",
+                "name": "normalize",
+                "started_at": "2026-12-18T12:10:05+08:00",
+                "status": "done"
+              },
+              {
+                "finished_at": "2026-12-18T12:10:05+08:00",
+                "index": 2,
+                "message": "normalized import: 2 record(s), source_digest=ebbba0e3c8e1580a2ded14c00d3df8938fae7f36614c4fc3f9dc72bd31bfd1d0; path=task-center/artifacts/tc_c2c14301b6760e21/imported.json sha256=553d58af5a7ce7a6eac1a08a82246124acee68280a291c932678f46fe6dde67c bytes=150",
+                "name": "write-artifact",
+                "started_at": "2026-12-18T12:10:05+08:00",
+                "status": "done"
+              },
+              {
+                "finished_at": "2026-12-18T12:10:05+08:00",
+                "index": 3,
+                "message": "1 artifact(s) verified by sha256",
+                "name": "finalize",
+                "started_at": "2026-12-18T12:10:05+08:00",
+                "status": "done"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "0f7aa7af6ee1f3372f9ae87cc95c4ebc509505237704d21ef822dcb66d0952d6",
+            "title": "golden import",
+            "updated_at": "2026-12-18T12:10:05+08:00"
+          }
+        }
+      }
+    ],
+    "task-center-submit": [
+      {
+        "input": {
+          "at": "2026-12-18T12:10:00+08:00",
+          "confirm": true,
+          "content": "[{\"id\": 1}, {\"id\": 2}]",
+          "kind": "import",
+          "reason": "golden submit",
+          "root": "$TMP/root",
+          "title": "golden import"
+        },
+        "name": "task-center-submit-real",
+        "output": {
+          "action": "submit",
+          "already": false,
+          "cancelled": false,
+          "changed": true,
+          "ok": true,
+          "reason": null,
+          "receipt_digest": "72cd60ccf061dbf6b2e45cfc5a9bcfd09cd2118450b2f3950f62f0ab37c96e44",
+          "refused": false,
+          "schema": "nf-task-center-operation/1",
+          "task": {
+            "artifacts": [],
+            "attempt": 1,
+            "cancel_requested": false,
+            "created_at": "2026-12-18T12:10:00+08:00",
+            "error": null,
+            "id": "tc_c2c14301b6760e21",
+            "kind": "import",
+            "logs": [
+              {
+                "at": "2026-12-18T12:10:00+08:00",
+                "level": "info",
+                "message": "task submitted via cli: kind=import title=golden import",
+                "seq": 0
+              }
+            ],
+            "progress": {
+              "current": 0,
+              "message": "已排队，等待 run",
+              "percent": 0,
+              "total": 4
+            },
+            "request": {
+              "content": "[{\"id\": 1}, {\"id\": 2}]",
+              "kind": "import",
+              "pace_ms": 0,
+              "title": "golden import"
+            },
+            "request_digest": "81b065b9a37e75b72058bd52ce9b974d014f91d9c8c8666aa5cb19a5d32c8838",
+            "retry_key": null,
+            "retry_of": null,
+            "schema": "nf-task-center/1",
+            "status": "queued",
+            "steps": [
+              {
+                "index": 0,
+                "name": "read-input",
+                "status": "pending"
+              },
+              {
+                "index": 1,
+                "name": "normalize",
+                "status": "pending"
+              },
+              {
+                "index": 2,
+                "name": "write-artifact",
+                "status": "pending"
+              },
+              {
+                "index": 3,
+                "name": "finalize",
+                "status": "pending"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "7c7d1afaa1156c2fceeb48d92fe6d990825254b8077bcc7f0f241b5adacb849c",
+            "title": "golden import",
+            "updated_at": "2026-12-18T12:10:00+08:00"
+          }
+        }
+      }
+    ],
+    "task-package-confirm": [
+      {
+        "input": {
+          "at": "2026-12-18T05:48:00+08:00",
+          "by": "v6-53-reviewer",
+          "confirm": true,
+          "reason": "v6-53 fixture human confirm",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "root": "$TMP/root_b"
+        },
+        "name": "task-package-confirm-real",
+        "output": {
+          "already": false,
+          "confirmation_path": "task-confirmations/otr_b8d0f6eb6d925931.json",
+          "human_confirm": {
+            "at": "2026-12-18T05:48:00+08:00",
+            "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
+            "confirmed_by": "v6-53-reviewer",
+            "reason": "v6-53 fixture human confirm"
+          },
+          "receipt_digest": "941c84bfba35599af46845df37a432a7c64dcbdc41d613324065f10b47451731",
+          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "schema": "nf-task-confirm-receipt/1",
+          "status": "confirmed"
+        }
+      }
+    ],
+    "task-package-export": [
+      {
+        "input": {
+          "at": "2026-12-18T05:45:00+08:00",
+          "by": "v6-53",
+          "call_id": "call_v653_fixture",
+          "confirm": true,
+          "reason": "v6-53 fixture export",
+          "root": "$TMP/root",
+          "task_id": "st_2f5378da73d459a1"
+        },
+        "name": "task-package-export-real",
+        "output": {
+          "already": false,
+          "at": "2026-12-18T05:45:00+08:00",
+          "by": "v6-53",
+          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+          "context_id": "ctx_8e6d395286758f11",
+          "export_digest": "96d4c84bd1d8b8d25426909f58c150b11fdf5155f4fb73ede75a0b3808e82a42",
+          "file_count": 6,
+          "input_count": 2,
+          "manifest": {
+            "by": "v6-53",
+            "context": {
+              "call_id": "call_v653_fixture",
+              "digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+              "id": "ctx_8e6d395286758f11",
+              "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+              "task_id": "st_2f5378da73d459a1",
+              "token_budget": 6000,
+              "tokens_used": 290
+            },
+            "created_at": "2026-12-18T05:45:00+08:00",
+            "files": [
+              {
+                "bytes": 6652,
+                "digest": "8caa08e895f4d75596143ffa49bfdd07779f049f947592b1ba755ff647a8de6f",
+                "path": "payload/context.json",
+                "role": "context"
+              },
+              {
+                "bytes": 1403,
+                "digest": "6b2a4e444be42a5e04d82f09c9c28a0a7ff4b7378a9ef138753a49b903d234a7",
+                "path": "payload/context.txt",
+                "role": "context_text"
+              },
+              {
+                "bytes": 114,
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "path": "payload/inputs/inputs_brief.md",
+                "role": "input"
+              },
+              {
+                "bytes": 75,
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "path": "payload/inputs/inputs_metrics.md",
+                "role": "input"
+              },
+              {
+                "bytes": 226,
+                "digest": "7f97da28dd9d7cc6d50ffca814ec7f3fd8c60f68498b4d3f85b2366e1733478d",
+                "path": "payload/profile.json",
+                "role": "profile"
+              },
+              {
+                "bytes": 1321,
+                "digest": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
+                "path": "payload/task.json",
+                "role": "task"
+              }
+            ],
+            "inputs": [
+              {
+                "bytes": 114,
+                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
+                "name": "inputs_brief.md",
+                "path": "payload/inputs/inputs_brief.md",
+                "ref": "inputs/brief.md"
+              },
+              {
+                "bytes": 75,
+                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
+                "name": "inputs_metrics.md",
+                "path": "payload/inputs/inputs_metrics.md",
+                "ref": "inputs/metrics.md"
+              }
+            ],
+            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+            "package_id": "otp_73456257eecf0fe2",
+            "payload": {
+              "context": "payload/context.json",
+              "context_text": "payload/context.txt",
+              "profile": "payload/profile.json",
+              "task": "payload/task.json"
+            },
+            "profile": {
+              "digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+              "id": "prof_f5e71e10118a3240",
+              "kind": "slot_task",
+              "name": "V6-51 本地模型槽位任务（离线 stub 验收）"
+            },
+            "provider_needs": null,
+            "schema": "nf-offline-task-package/1",
+            "task": {
+              "digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+              "id": "st_2f5378da73d459a1",
+              "title": "V6-51 本地模型槽位任务（离线 stub 验收）"
+            },
+            "version": "1.0.0"
+          },
+          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+          "package_id": "otp_73456257eecf0fe2",
+          "profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
+          "profile_id": "prof_f5e71e10118a3240",
+          "reason": "v6-53 fixture export",
+          "schema": "nf-offline-task-package-export/1",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1",
+          "zip_bytes": 5633,
+          "zip_path": "task-packages/otp_73456257eecf0fe2.zip",
+          "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
+        }
+      }
+    ],
+    "task-package-import-result": [
+      {
+        "input": {
+          "at": "2026-12-18T05:47:00+08:00",
+          "by": "v6-53",
+          "confirm": true,
+          "reason": "v6-53 fixture import",
+          "result": {
+            "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+            "context_id": "ctx_8e6d395286758f11",
+            "execution": {
+              "at": "2026-12-18T05:46:00+08:00",
+              "run_digest": "1a186b06929800b1f1e7fd514c44c37a75f7fd64ef9977a27c3e2359926484e5",
+              "run_id": "lr_1a186b06929800b1",
+              "source": "local-run"
+            },
+            "human_confirm": null,
+            "id": "otr_b8d0f6eb6d925931",
+            "model": "fixture-stub",
+            "output": {
+              "text": "本地模型验收通过 [inputs/brief.md] ctx=8e6d3952"
+            },
+            "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+            "package_id": "otp_73456257eecf0fe2",
+            "provider": "local_stub",
+            "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+            "schema": "nf-task-result/1",
+            "status": "completed",
+            "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+            "task_id": "st_2f5378da73d459a1",
+            "usage": {
+              "context_chars": 1159,
+              "output_chars": 50
+            }
+          },
+          "root": "$TMP/root_b",
+          "zip": "$TMP/root/task-packages/otp_73456257eecf0fe2.zip"
+        },
+        "name": "task-package-import-result-real",
+        "output": {
+          "accepted": true,
+          "already": false,
+          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
+          "context_id": "ctx_8e6d395286758f11",
+          "human_confirm": null,
+          "human_confirmed": false,
+          "import_digest": "7e452cf497cd1033db9e39be6e5e6b5b2c32689d69c686c54d66d60018967354",
+          "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
+          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
+          "package_id": "otp_73456257eecf0fe2",
+          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
+          "result_id": "otr_b8d0f6eb6d925931",
+          "result_path": "task-results/otr_b8d0f6eb6d925931.json",
+          "schema": "nf-task-result-import/1",
+          "status": "pending_confirmation",
+          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
+          "task_id": "st_2f5378da73d459a1"
+        }
+      }
+    ],
     "template-migrate": [
       {
         "input": {
@@ -37393,1218 +39035,6 @@
             "title": "Golden Draft",
             "version": "1.0.0"
           }
-        }
-      }
-    ],
-    "local-provider-save": [
-      {
-        "name": "local-provider-save-real",
-        "input": {
-          "root": "$TMP/root",
-          "config": {
-            "args": [
-              "$TMP/root/stub_provider.py"
-            ],
-            "command": "python",
-            "env_allowlist": [
-              "HTTPS_PROXY",
-              "HTTP_PROXY"
-            ],
-            "id": "local_stub",
-            "mode": "command",
-            "model": "fixture-stub",
-            "name": "本地 stub（fixture）",
-            "network_policy": "local_only",
-            "provider_card_id": "local_fixture",
-            "schema": "nf-local-provider/1",
-            "timeout_ms": 5000
-          },
-          "confirm": true,
-          "reason": "v6-51 fixture",
-          "by": "v6-51",
-          "at": "2026-12-18T04:00:00+08:00"
-        },
-        "output": {
-          "args": [
-            "$TMP/root/stub_provider.py"
-          ],
-          "command": "python",
-          "env_allowlist": [
-            "HTTPS_PROXY",
-            "HTTP_PROXY"
-          ],
-          "id": "local_stub",
-          "mode": "command",
-          "model": "fixture-stub",
-          "name": "本地 stub（fixture）",
-          "network_policy": "local_only",
-          "provider_card_id": "local_fixture",
-          "schema": "nf-local-provider/1",
-          "timeout_ms": 5000,
-          "config_digest": "6a79eec05d3118f937cd9f7e607eedf1aabbc151620f9d09e34ad37562077460"
-        }
-      }
-    ],
-    "local-model-run": [
-      {
-        "name": "local-model-run-real",
-        "input": {
-          "root": "$TMP/root",
-          "provider_id": "local_stub",
-          "task_id": "st_2f5378da73d459a1",
-          "call_id": "call_v651_fixture",
-          "confirm": true,
-          "reason": "v6-51 fixture run",
-          "by": "v6-51",
-          "at": "2026-12-18T04:02:00+08:00"
-        },
-        "output": {
-          "at": "2026-12-18T04:02:00+08:00",
-          "by": "v6-51",
-          "config_digest": "0c6daa79c63d4c4f4718eb7e9788f5442c699e8bab28e78b96cda1dd578c5a94",
-          "context_call_id": "call_v651_fixture",
-          "context_chars": 1159,
-          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-          "duration_ms": 54,
-          "mode": "command",
-          "model": "fixture-stub",
-          "network": {
-            "core_outbound": "none",
-            "external_network_used": false,
-            "policy": "local_only",
-            "transport": "command_stdio"
-          },
-          "output": {
-            "text": "本地模型验收通过 [inputs/brief.md] ctx=8e6d3952"
-          },
-          "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
-          "provider_card_digest": "73ab92140dfaafa76531159db37b731d00cb799c5a14ebd5d9cf4ccbe518aad4",
-          "provider_card_id": "local_fixture",
-          "provider_id": "local_stub",
-          "reason": "v6-51 fixture run",
-          "run_digest": "606b8acc3cbe528dfceaf64f7c54c8e4cf31c8b319a102ecdded86eea224bbf5",
-          "run_id": "lr_606b8acc3cbe528d",
-          "schema": "nf-local-run/1",
-          "status": "accepted",
-          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-          "task_id": "st_2f5378da73d459a1",
-          "usage": {
-            "context_chars": 1159,
-            "context_digest_seen": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-            "context_text_chars": 1159,
-            "env_forwarded": [],
-            "env_proxy_http": "<absent>",
-            "model_seen": "fixture-stub",
-            "network_calls": 0,
-            "output_chars": 50,
-            "secret_leak_canary_seen": false,
-            "stub_version": "1.0.0"
-          },
-          "validation": {
-            "checks": [
-              {
-                "id": "output_schema",
-                "kind": "schema",
-                "message": "output 满足 output_schema",
-                "path": "$",
-                "verdict": "pass"
-              },
-              {
-                "id": "len_text",
-                "kind": "length_max",
-                "message": "constraint len_text (length_max) 通过",
-                "path": "$.text",
-                "verdict": "pass"
-              },
-              {
-                "id": "cite_src",
-                "kind": "must_cite",
-                "message": "constraint cite_src (must_cite) 通过",
-                "path": "$.text",
-                "verdict": "pass"
-              },
-              {
-                "id": "has_text",
-                "kind": "schema_required",
-                "message": "acceptance has_text (schema_required) 通过",
-                "path": "$",
-                "verdict": "pass"
-              },
-              {
-                "id": "needs_phrase",
-                "kind": "contains",
-                "message": "acceptance needs_phrase (contains) 通过",
-                "path": "$.text",
-                "verdict": "pass"
-              }
-            ],
-            "issues": [],
-            "valid": true
-          }
-        }
-      }
-    ],
-    "ai-ledger-append": [
-      {
-        "name": "ai-ledger-append-real",
-        "input": {
-          "root": "$TMP/root",
-          "source_kind": "candidate",
-          "source_id": "cd_3727116cff70fb11",
-          "confirm": true,
-          "reason": "v6-52 fixture append",
-          "by": "v6-52",
-          "at": "2026-12-18T05:15:00+08:00"
-        },
-        "output": {
-          "added": true,
-          "already": false,
-          "append_digest": "4ef59a845a997bec935dda5518fbb7c5cb35c04b5fedeef12c7ad8b069343eb7",
-          "at": "2026-12-18T05:15:00+08:00",
-          "by": "v6-52",
-          "count": 1,
-          "entry_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
-          "head_digest": "b47a0bc80728e0abc7d0f33a8d6a597dd44f2f4935a9c77915cc47869ccff5e8",
-          "ledger_digest": "50f551b3fd3fc13abafa38435e7653bf4afe96bd05651590097c5521b8753f6f",
-          "ok": true,
-          "reason": "v6-52 fixture append",
-          "record": {
-            "acceptance": {
-              "acceptance_digest": "765a859cd322e1c4713228c2a0be0b5c7a4e50374fee388b51cc65f9d6bd161a",
-              "accepted_at": "2026-12-18T02:01:00+08:00",
-              "accepted_by": "probe"
-            },
-            "action_ids": [],
-            "at": "2026-12-18T02:01:00+08:00",
-            "candidate_id": "cd_3727116cff70fb11",
-            "context_digest": "0242041efbc59186728bd433375c4e33945495839d2b140bd4d15594ec4d586d",
-            "context_manifest_id": null,
-            "id": "aip_91c8a0bdfb50bfc8",
-            "ledger_seq": 1,
-            "model": "model-a",
-            "output_digest": "f893f05bc99985063b5d9512a96bc8a21c67d39b6312fe38e3c9893594d8196b",
-            "prev_digest": "0000000000000000000000000000000000000000000000000000000000000000",
-            "prompt_version": "candidate-origin/1:14868580b265ddb5ad3fadbf5a9ec2006214e116a26203e3b2b63625bc2c2883",
-            "provider": {
-              "card_digest": null,
-              "card_id": null,
-              "id": "acme",
-              "kind": "declared"
-            },
-            "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
-            "schema": "nf-ai-provenance/1",
-            "source": {
-              "id": "cd_3727116cff70fb11",
-              "kind": "candidate",
-              "path": "candidates/batches/cb_7509e56857c3dd05.json",
-              "record_digest": "765a859cd322e1c4713228c2a0be0b5c7a4e50374fee388b51cc65f9d6bd161a"
-            },
-            "subject": {
-              "digest_after": "032830e1e226e5cf68fd60d6df562ac22ebfe437a263dce447aa67a067d96415",
-              "digest_before": "48b60947929eeececcef213e8d32ff1be44b3fc53da67abc8bed56f1ec2f8c19",
-              "id": "drafts/article.md",
-              "kind": "document",
-              "path": "drafts/article.md"
-            },
-            "task_digest": null,
-            "task_id": null,
-            "usage": {
-              "completion_tokens": null,
-              "cost": null,
-              "prompt_tokens": null,
-              "source": "not_recorded",
-              "total_tokens": null,
-              "unit": "not_recorded"
-            }
-          },
-          "record_digest": "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
-          "record_id": "aip_91c8a0bdfb50bfc8",
-          "schema": "nf-ai-ledger-append/1",
-          "seq": 1
-        }
-      }
-    ],
-    "ai-ledger-export": [
-      {
-        "name": "ai-ledger-export-real",
-        "input": {
-          "root": "$TMP/root",
-          "out": "$TMP/exports/ledger.json",
-          "format": "json",
-          "confirm": true,
-          "reason": "v6-52 fixture export",
-          "by": "v6-52",
-          "at": "2026-12-18T05:11:00+08:00"
-        },
-        "output": {
-          "at": "2026-12-18T05:11:00+08:00",
-          "by": "v6-52",
-          "count": 2,
-          "export_digest": "1521a0d512cb71fc719e793a8bdcd12f57d7592e4759705ba9f05a79358b4e23",
-          "file": "exports/fx.json",
-          "file_sha256": "e381654e37a45252b0d07e0a1a0687dd004b48d21a46c7031b6240f5a06ea46d",
-          "filters": {
-            "action_id": null,
-            "candidate_id": null,
-            "digest": null,
-            "id": null,
-            "kind": null,
-            "path": null,
-            "path_prefix": null,
-            "task_id": null
-          },
-          "format": "json",
-          "head_digest": "e9deaa989a293f526ce8f97a7df8e415e7eff4d90864b33f3e5cc2322aaabc2f",
-          "ledger_digest": "27f876fa3d38f90ca3ff2fb8142758b8be47a3d5dd710b3e2a754bd1c7e7260d",
-          "manifest_digest": "24b4fc0736ca5e76c015b2b2630bb2d24658384c0c95815131310e5b3910add4",
-          "manifest_file": "exports/fx.json.manifest.json",
-          "reason": "fixture export",
-          "record_digests": [
-            "91c8a0bdfb50bfc8b257c61fc62f7a2e4baa4b22fa83294e02fc4d52a715e900",
-            "bd588108b1ce253e04d3da5083f4f4b99988ea0b001c32e40241ece94f8b7672"
-          ],
-          "schema": "nf-ai-ledger-export-manifest/1"
-        }
-      }
-    ],
-    "task-package-export": [
-      {
-        "name": "task-package-export-real",
-        "input": {
-          "root": "$TMP/root",
-          "task_id": "st_2f5378da73d459a1",
-          "call_id": "call_v653_fixture",
-          "confirm": true,
-          "reason": "v6-53 fixture export",
-          "by": "v6-53",
-          "at": "2026-12-18T05:45:00+08:00"
-        },
-        "output": {
-          "already": false,
-          "at": "2026-12-18T05:45:00+08:00",
-          "by": "v6-53",
-          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-          "context_id": "ctx_8e6d395286758f11",
-          "export_digest": "96d4c84bd1d8b8d25426909f58c150b11fdf5155f4fb73ede75a0b3808e82a42",
-          "file_count": 6,
-          "input_count": 2,
-          "manifest": {
-            "by": "v6-53",
-            "context": {
-              "call_id": "call_v653_fixture",
-              "digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-              "id": "ctx_8e6d395286758f11",
-              "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-              "task_id": "st_2f5378da73d459a1",
-              "token_budget": 6000,
-              "tokens_used": 290
-            },
-            "created_at": "2026-12-18T05:45:00+08:00",
-            "files": [
-              {
-                "bytes": 6652,
-                "digest": "8caa08e895f4d75596143ffa49bfdd07779f049f947592b1ba755ff647a8de6f",
-                "path": "payload/context.json",
-                "role": "context"
-              },
-              {
-                "bytes": 1403,
-                "digest": "6b2a4e444be42a5e04d82f09c9c28a0a7ff4b7378a9ef138753a49b903d234a7",
-                "path": "payload/context.txt",
-                "role": "context_text"
-              },
-              {
-                "bytes": 114,
-                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
-                "path": "payload/inputs/inputs_brief.md",
-                "role": "input"
-              },
-              {
-                "bytes": 75,
-                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
-                "path": "payload/inputs/inputs_metrics.md",
-                "role": "input"
-              },
-              {
-                "bytes": 226,
-                "digest": "7f97da28dd9d7cc6d50ffca814ec7f3fd8c60f68498b4d3f85b2366e1733478d",
-                "path": "payload/profile.json",
-                "role": "profile"
-              },
-              {
-                "bytes": 1321,
-                "digest": "0cdb0cb8cf69e24339851ae5a33312215b22c1762433da52f884e44d82d045fb",
-                "path": "payload/task.json",
-                "role": "task"
-              }
-            ],
-            "inputs": [
-              {
-                "bytes": 114,
-                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
-                "name": "inputs_brief.md",
-                "path": "payload/inputs/inputs_brief.md",
-                "ref": "inputs/brief.md"
-              },
-              {
-                "bytes": 75,
-                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
-                "name": "inputs_metrics.md",
-                "path": "payload/inputs/inputs_metrics.md",
-                "ref": "inputs/metrics.md"
-              }
-            ],
-            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
-            "package_id": "otp_73456257eecf0fe2",
-            "payload": {
-              "context": "payload/context.json",
-              "context_text": "payload/context.txt",
-              "profile": "payload/profile.json",
-              "task": "payload/task.json"
-            },
-            "profile": {
-              "digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
-              "id": "prof_f5e71e10118a3240",
-              "kind": "slot_task",
-              "name": "V6-51 本地模型槽位任务（离线 stub 验收）"
-            },
-            "provider_needs": null,
-            "schema": "nf-offline-task-package/1",
-            "task": {
-              "digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-              "id": "st_2f5378da73d459a1",
-              "title": "V6-51 本地模型槽位任务（离线 stub 验收）"
-            },
-            "version": "1.0.0"
-          },
-          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
-          "package_id": "otp_73456257eecf0fe2",
-          "profile_digest": "f5e71e10118a3240429880340ae93b548134f9995893a0075ed762a9fdad83d8",
-          "profile_id": "prof_f5e71e10118a3240",
-          "reason": "v6-53 fixture export",
-          "schema": "nf-offline-task-package-export/1",
-          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-          "task_id": "st_2f5378da73d459a1",
-          "zip_bytes": 5633,
-          "zip_path": "task-packages/otp_73456257eecf0fe2.zip",
-          "zip_sha256": "88fe6bb360f693a837da7b5893dba069d2b8cf454f0e0b3c373ee6c3804c983a"
-        }
-      }
-    ],
-    "task-package-import-result": [
-      {
-        "name": "task-package-import-result-real",
-        "input": {
-          "root": "$TMP/root_b",
-          "zip": "$TMP/root/task-packages/otp_73456257eecf0fe2.zip",
-          "result": {
-            "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-            "context_id": "ctx_8e6d395286758f11",
-            "execution": {
-              "at": "2026-12-18T05:46:00+08:00",
-              "run_digest": "1a186b06929800b1f1e7fd514c44c37a75f7fd64ef9977a27c3e2359926484e5",
-              "run_id": "lr_1a186b06929800b1",
-              "source": "local-run"
-            },
-            "human_confirm": null,
-            "id": "otr_b8d0f6eb6d925931",
-            "model": "fixture-stub",
-            "output": {
-              "text": "本地模型验收通过 [inputs/brief.md] ctx=8e6d3952"
-            },
-            "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
-            "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
-            "package_id": "otp_73456257eecf0fe2",
-            "provider": "local_stub",
-            "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
-            "schema": "nf-task-result/1",
-            "status": "completed",
-            "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-            "task_id": "st_2f5378da73d459a1",
-            "usage": {
-              "context_chars": 1159,
-              "output_chars": 50
-            }
-          },
-          "confirm": true,
-          "reason": "v6-53 fixture import",
-          "by": "v6-53",
-          "at": "2026-12-18T05:47:00+08:00"
-        },
-        "output": {
-          "accepted": true,
-          "already": false,
-          "context_digest": "8e6d395286758f11244a713547f1347181aa5bcc5a6c103fbf19cd7ef6d7c55b",
-          "context_id": "ctx_8e6d395286758f11",
-          "human_confirm": null,
-          "human_confirmed": false,
-          "import_digest": "7e452cf497cd1033db9e39be6e5e6b5b2c32689d69c686c54d66d60018967354",
-          "output_digest": "00554d719ec23c002550bd39b201a874971bfd263623e2b5143084b4ca18fcfa",
-          "package_digest": "73456257eecf0fe26156e78ca49ed8fbca04baa664f20804ce7f672a59f7ee7a",
-          "package_id": "otp_73456257eecf0fe2",
-          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
-          "result_id": "otr_b8d0f6eb6d925931",
-          "result_path": "task-results/otr_b8d0f6eb6d925931.json",
-          "schema": "nf-task-result-import/1",
-          "status": "pending_confirmation",
-          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-          "task_id": "st_2f5378da73d459a1"
-        }
-      }
-    ],
-    "task-package-confirm": [
-      {
-        "name": "task-package-confirm-real",
-        "input": {
-          "root": "$TMP/root_b",
-          "result_id": "otr_b8d0f6eb6d925931",
-          "by": "v6-53-reviewer",
-          "reason": "v6-53 fixture human confirm",
-          "confirm": true,
-          "at": "2026-12-18T05:48:00+08:00"
-        },
-        "output": {
-          "already": false,
-          "confirmation_path": "task-confirmations/otr_b8d0f6eb6d925931.json",
-          "human_confirm": {
-            "at": "2026-12-18T05:48:00+08:00",
-            "confirm_digest": "343592a70b5ec342c35d3fc087adffc799c81308a2cc712972de272e7c3e5494",
-            "confirmed_by": "v6-53-reviewer",
-            "reason": "v6-53 fixture human confirm"
-          },
-          "receipt_digest": "941c84bfba35599af46845df37a432a7c64dcbdc41d613324065f10b47451731",
-          "result_digest": "b8d0f6eb6d9259313e2f9e1f705661ea9a028af0b97e2cb6cd7b6473fb4607cc",
-          "result_id": "otr_b8d0f6eb6d925931",
-          "schema": "nf-task-confirm-receipt/1",
-          "status": "confirmed"
-        }
-      }
-    ],
-    "reading-set-save": [
-      {
-        "name": "reading-set-save-real",
-        "input": {
-          "root": "$TMP/root",
-          "reading_set": {
-            "at": "2026-12-18T05:00:00+08:00",
-            "by": "v6-54",
-            "id": "rd_8536ef0bc4888a19",
-            "items": [
-              {
-                "digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
-                "id": "rd_input_0",
-                "kind": "document",
-                "path": "inputs/metrics.md",
-                "required": true,
-                "role": "input",
-                "source": "task.input_refs[0]",
-                "source_digest": "214b38b3837d25f526dbbfb90f51bef041ab08dac035f74e30b1f5feb3d17554",
-                "tokens": 10,
-                "why": "need:task.input_refs[0] → file inputs/metrics.md（role=input）"
-              },
-              {
-                "digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
-                "id": "rd_context_0",
-                "kind": "document",
-                "path": "inputs/brief.md",
-                "required": true,
-                "role": "context",
-                "source": "task.context_refs[0]",
-                "source_digest": "7614cced47bc40e1b982a94bea6a984ceaa6e8fec60b947b6560cb2c3fe8901a",
-                "tokens": 11,
-                "why": "need:task.context_refs[0] → file inputs/brief.md（role=context）"
-              },
-              {
-                "digest": "ca2a686382cb32882abded79eeb07277f34cd589f98460ae8fcbb788565ee5fa",
-                "id": "rd_agent_start",
-                "kind": "document",
-                "path": "docs/agent/AGENT_START.md",
-                "required": true,
-                "role": "guide",
-                "source": "reading-index:default:route:slot_cards_base",
-                "tokens": 653,
-                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/AGENT_START.md（role=guide）：cards 槽位装配前必读入口与路由说明"
-              },
-              {
-                "digest": "74f250be761c350fec38d77d053f297bc45a119c9afb0088f5a300378331bd68",
-                "id": "rd_routes",
-                "kind": "document",
-                "path": "docs/agent/ROUTES.md",
-                "required": true,
-                "role": "route",
-                "source": "reading-index:default:route:slot_cards_base",
-                "tokens": 1359,
-                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → docs/agent/ROUTES.md（role=route）：cards 槽位装配前必读入口与路由说明"
-              },
-              {
-                "digest": "7e3ac553b50d06aa5a22404ed91f16c39bd0547994d87f7ee876126af4012ebb",
-                "id": "rd_slot_guide",
-                "kind": "document",
-                "path": "guides/slot_task.md",
-                "required": true,
-                "role": "guide",
-                "source": "reading-index:default:route:slot_cards_base",
-                "tokens": 22,
-                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → guides/slot_task.md（role=guide）：cards 槽位装配前必读入口与路由说明"
-              }
-            ],
-            "matched_routes": [
-              "slot_cards_base"
-            ],
-            "needs": {
-              "capabilities": [],
-              "include_optional": true,
-              "route_ids": [],
-              "task_kind": "slot_task"
-            },
-            "optional": [
-              {
-                "digest": "a969188c84cc91fe7420311d9c835a73404d02080cd46a133785a2cfd565ff86",
-                "id": "rd_brief_template",
-                "kind": "asset",
-                "path": "assets/brief_template.md",
-                "required": false,
-                "role": "template",
-                "source": "reading-index:default:route:slot_cards_base",
-                "tokens": 11,
-                "why": "need:route slot_cards_base（when:task_kind=slot_task,form_id=cards,unit_id=cards） → assets/brief_template.md（role=template）：cards 槽位装配前必读入口与路由说明"
-              }
-            ],
-            "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
-            "route_index": {
-              "digest": "64d11656f4129e232d982d37110a6253aca7e496e1261f61eabb109d9f87b440",
-              "id": "default"
-            },
-            "schema": "nf-reading-set/1",
-            "skipped": [
-              {
-                "field": "input_refs[1]",
-                "id": "tmpl_cards_start",
-                "kind": "template",
-                "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
-                "reason": "non_file_ref_kind"
-              },
-              {
-                "field": "context_refs[1]",
-                "id": "cards",
-                "kind": "form",
-                "message": "非 file 引用不直接物化为读集项；由槽位/路由索引声明其读面",
-                "reason": "non_file_ref_kind"
-              }
-            ],
-            "slot": {
-              "form_id": "cards",
-              "path": "units.cards",
-              "template_id": "tmpl_cards_start",
-              "unit_id": "cards"
-            },
-            "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-            "task_id": "st_2f5378da73d459a1",
-            "token_estimate": {
-              "method": "nf-char-ceil-div4",
-              "optional": 11,
-              "required": 2055,
-              "total": 2066,
-              "version": "1"
-            }
-          },
-          "confirm": true,
-          "reason": "V6-54 fixture save",
-          "by": "v6-54",
-          "at": "2026-12-18T05:01:00+08:00"
-        },
-        "output": {
-          "action": "save",
-          "already": false,
-          "at": "2026-12-18T05:01:00+08:00",
-          "by": "v6-54",
-          "changed": true,
-          "confirm": true,
-          "ok": true,
-          "path": "reading-sets/rd_8536ef0bc4888a19.json",
-          "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
-          "reading_set_id": "rd_8536ef0bc4888a19",
-          "reason": "V6-54 fixture save",
-          "receipt_digest": "9423a7cc293b018a0c254a61a8e545c59598ec7fb62f496b5244306bf34eef23",
-          "schema": "nf-reading-set-operation/1",
-          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-          "task_id": "st_2f5378da73d459a1"
-        }
-      }
-    ],
-    "reading-set-attach": [
-      {
-        "name": "reading-set-attach-real",
-        "input": {
-          "root": "$TMP/root",
-          "task_id": "st_2f5378da73d459a1",
-          "reading_set_id": "rd_8536ef0bc4888a19",
-          "confirm": true,
-          "reason": "V6-54 fixture attach",
-          "by": "v6-54",
-          "at": "2026-12-18T05:01:00+08:00"
-        },
-        "output": {
-          "action": "attach",
-          "already": false,
-          "at": "2026-12-18T05:01:00+08:00",
-          "attachment_digest": "84e7ad8eab95b689aae2a3c805b329dc772fc610305ac38011d914147a2b0860",
-          "attachment_path": "reading-set-attachments/st_2f5378da73d459a1.json",
-          "by": "v6-54",
-          "changed": true,
-          "confirm": true,
-          "ok": true,
-          "path": "reading-set-attachments/st_2f5378da73d459a1.json",
-          "previous_reading_set_id": null,
-          "reading_set_digest": "8536ef0bc4888a1980d7486e64ef894604d3ee6d7f21d46c46e8bd1cc867a7ef",
-          "reading_set_id": "rd_8536ef0bc4888a19",
-          "reason": "V6-54 fixture attach",
-          "receipt_digest": "d828ca5ec7fe04d97eae8ecd1bdddcc098ebfca2edd37fa9b8d06d4484e8bcad",
-          "schema": "nf-reading-set-operation/1",
-          "task_digest": "2f5378da73d459a1b2f7c2405e48d11a0f572270f1d2d52af410f549c39030bf",
-          "task_id": "st_2f5378da73d459a1"
-        }
-      }
-    ],
-    "evidence-gap-link": [
-      {
-        "name": "evidence-gap-link-real",
-        "input": {
-          "root": "$TMP/root",
-          "candidate_id": "cd_71de6e467f4ccac3",
-          "gap_id": "gap_2",
-          "claim_id": "claim-latency",
-          "confirm": true,
-          "reason": "V6-55 fixture link",
-          "at": "2026-12-18T05:50:00+08:00",
-          "by": "v6-55"
-        },
-        "output": {
-          "action": "link",
-          "added": 1,
-          "already": false,
-          "assertion_id": "as_2",
-          "at": "2026-12-18T05:50:00+08:00",
-          "by": "v6-55",
-          "changed": true,
-          "claim_ref": {
-            "claim_id": "claim-latency",
-            "claim_status": "verified",
-            "error": null,
-            "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
-            "ledger_id": "claims-main",
-            "ledger_path": "claim-ledgers/claims-main.json",
-            "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
-            "raw": "claim-latency",
-            "reason": null,
-            "source": "bench:cost-2026",
-            "valid": true,
-            "via": "link"
-          },
-          "confirm": true,
-          "gap_count": 3,
-          "gap_id": "gap_2",
-          "link_count": 1,
-          "link_digest": "36ecf8e8adebddab0c959b15197417383a89b733a214021406e0e0811860d804",
-          "link_id": "egl_36ecf8e8adebddab",
-          "link_path": "evidence-gap-links/candidate-cd_71de6e467f4ccac3-a4581c5c80ee36bd.json",
-          "ok": true,
-          "reason": "V6-55 fixture link",
-          "receipt_digest": "cd81c0e7a96c8456e17085e8aa7b7c3c31d382eb04a95d69f0633476c3e0bfa8",
-          "report": {
-            "assertions": [
-              {
-                "citations": [
-                  "claim-cost"
-                ],
-                "claim_refs": [
-                  {
-                    "claim_id": "claim-cost",
-                    "claim_status": "verified",
-                    "error": null,
-                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
-                    "ledger_id": "claims-main",
-                    "ledger_path": "claim-ledgers/claims-main.json",
-                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
-                    "raw": "claim-cost",
-                    "reason": null,
-                    "source": "bench:cost-2026",
-                    "valid": true,
-                    "via": "citation"
-                  }
-                ],
-                "gap_id": null,
-                "id": "as_1",
-                "index": 0,
-                "kind": "number",
-                "line": 3,
-                "path": "$.output.text",
-                "reason": null,
-                "span": {
-                  "end": 38,
-                  "line": 3,
-                  "start": 10
-                },
-                "state": "supported",
-                "text": "成本下降 32% [claim:claim-cost]。"
-              },
-              {
-                "citations": [],
-                "claim_refs": [
-                  {
-                    "claim_id": "claim-latency",
-                    "claim_status": "verified",
-                    "error": null,
-                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
-                    "ledger_id": "claims-main",
-                    "ledger_path": "claim-ledgers/claims-main.json",
-                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
-                    "raw": "claims-main/claim-latency",
-                    "reason": null,
-                    "source": "bench:cost-2026",
-                    "valid": true,
-                    "via": "link"
-                  }
-                ],
-                "gap_id": null,
-                "id": "as_2",
-                "index": 1,
-                "kind": "assertion",
-                "line": 4,
-                "path": "$.output.text",
-                "reason": null,
-                "span": {
-                  "end": 48,
-                  "line": 4,
-                  "start": 39
-                },
-                "state": "supported",
-                "text": "没有来源的一句话。"
-              },
-              {
-                "citations": [
-                  "claim-unknown"
-                ],
-                "claim_refs": [
-                  {
-                    "claim_id": "claim-unknown",
-                    "claim_status": null,
-                    "error": "claim claim-unknown 不存在于任何 claim-ledgers/*.json（未知引用；不会当作已证实）",
-                    "evidence_sha256": null,
-                    "ledger_id": "",
-                    "ledger_path": null,
-                    "ledger_sha256": null,
-                    "raw": "claim-unknown",
-                    "reason": "claim_missing",
-                    "source": null,
-                    "valid": false,
-                    "via": "citation"
-                  }
-                ],
-                "gap_id": "gap_3",
-                "id": "as_3",
-                "index": 2,
-                "kind": "number",
-                "line": 5,
-                "path": "$.output.text",
-                "reason": "claim_missing",
-                "span": {
-                  "end": 78,
-                  "line": 5,
-                  "start": 49
-                },
-                "state": "invalid_evidence",
-                "text": "增长 5 倍 [claim:claim-unknown]。"
-              },
-              {
-                "citations": [
-                  "claims-main/claim-unverified"
-                ],
-                "claim_refs": [
-                  {
-                    "claim_id": "claim-unverified",
-                    "claim_status": "unverified",
-                    "error": "claim claim-unverified 状态为 unverified（需 verified；未核验/驳回的 claim 不是有效依据）",
-                    "evidence_sha256": "2fe0c3efce049f79bd84cdbe1c0174c1dbd1278a6edf8d8e179dd4ae9a7e75ff",
-                    "ledger_id": "claims-main",
-                    "ledger_path": "claim-ledgers/claims-main.json",
-                    "ledger_sha256": "c82d17c2d074375a5732294d26544dfdab846aeecc6d8c5e1b4d2c61165a4beb",
-                    "raw": "claims-main/claim-unverified",
-                    "reason": "claim_missing",
-                    "source": "bench:cost-2026",
-                    "valid": false,
-                    "via": "citation"
-                  }
-                ],
-                "gap_id": "gap_4",
-                "id": "as_4",
-                "index": 3,
-                "kind": "assertion",
-                "line": 6,
-                "path": "$.output.text",
-                "reason": "claim_missing",
-                "span": {
-                  "end": 122,
-                  "line": 6,
-                  "start": 79
-                },
-                "state": "invalid_evidence",
-                "text": "未核验的句 [claim:claims-main/claim-unverified]。"
-              },
-              {
-                "citations": [],
-                "claim_refs": [],
-                "gap_id": "gap_5",
-                "id": "as_5",
-                "index": 4,
-                "kind": "number",
-                "line": 7,
-                "path": "$.output.text",
-                "reason": "no_source",
-                "span": {
-                  "end": 140,
-                  "line": 7,
-                  "start": 125
-                },
-                "state": "needs_evidence",
-                "text": "列表里的数字 99% 无来源。"
-              }
-            ],
-            "fix": "存在 3 处证据缺口（needs_evidence=1, invalid_evidence=2）：逐条按 gaps[].fix/fix_target 补来源或改引；全部 supported 前不得 accepted/confirmed",
-            "gaps": [
-              {
-                "assertion_id": "as_3",
-                "end_offset": 78,
-                "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
-                "fix_target": {
-                  "claim_ledgers_dir": "claim-ledgers",
-                  "evidence_dir": "claim-evidence",
-                  "kind": "evidence-gap-link",
-                  "line": 5,
-                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_3 --claim-id <claim_id> --confirm --reason <reason>",
-                  "offset": 49,
-                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
-                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
-                  "span": {
-                    "end": 78,
-                    "line": 5,
-                    "start": 49
-                  },
-                  "target_path": "drafts/article.md",
-                  "text_path": "$.output.text"
-                },
-                "id": "gap_3",
-                "line": 5,
-                "offset": 49,
-                "path": "$.output.text",
-                "reason": "claim_missing",
-                "text": "增长 5 倍 [claim:claim-unknown]。"
-              },
-              {
-                "assertion_id": "as_4",
-                "end_offset": 122,
-                "fix": "修正引用：该句引用的 claim/ledger/evidence 链无效（claim_missing）；补真实 verified claim 与 claim-evidence 后重新 audit，或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason> 绑定到另一条有效 claim",
-                "fix_target": {
-                  "claim_ledgers_dir": "claim-ledgers",
-                  "evidence_dir": "claim-evidence",
-                  "kind": "evidence-gap-link",
-                  "line": 6,
-                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_4 --claim-id <claim_id> --confirm --reason <reason>",
-                  "offset": 79,
-                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
-                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
-                  "span": {
-                    "end": 122,
-                    "line": 6,
-                    "start": 79
-                  },
-                  "target_path": "drafts/article.md",
-                  "text_path": "$.output.text"
-                },
-                "id": "gap_4",
-                "line": 6,
-                "offset": 79,
-                "path": "$.output.text",
-                "reason": "claim_missing",
-                "text": "未核验的句 [claim:claims-main/claim-unverified]。"
-              },
-              {
-                "assertion_id": "as_5",
-                "end_offset": 140,
-                "fix": "补来源：在缺口句末加 [claim:<claim_id>]（claim 须 verified，且 claim-ledgers/<ledger_id>.json 与 claim-evidence/<evidence_sha256>.json 实链有效），或 nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason> 绑定真实 claim 后重检",
-                "fix_target": {
-                  "claim_ledgers_dir": "claim-ledgers",
-                  "evidence_dir": "claim-evidence",
-                  "kind": "evidence-gap-link",
-                  "line": 7,
-                  "link_cmd": "nf evidence-gap link --root <root> --candidate-id cd_71de6e467f4ccac3 --gap-id gap_5 --claim-id <claim_id> --confirm --reason <reason>",
-                  "offset": 125,
-                  "recheck_cmd": "nf evidence-gap audit --root <root> --candidate-id cd_71de6e467f4ccac3",
-                  "record_path": "candidates/batches/cb_7dc80228d3156829.json",
-                  "span": {
-                    "end": 140,
-                    "line": 7,
-                    "start": 125
-                  },
-                  "target_path": "drafts/article.md",
-                  "text_path": "$.output.text"
-                },
-                "id": "gap_5",
-                "line": 7,
-                "offset": 125,
-                "path": "$.output.text",
-                "reason": "no_source",
-                "text": "列表里的数字 99% 无来源。"
-              }
-            ],
-            "id": "egr_aea355d96345869d",
-            "ok": false,
-            "report_digest": "aea355d96345869da186096260bff70cd1d9e4d690526ab05eaed2f0602c154f",
-            "schema": "nf-evidence-gap-report/1",
-            "status": "invalid_evidence",
-            "subject": {
-              "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
-              "id": "cd_71de6e467f4ccac3",
-              "kind": "candidate",
-              "path": "candidates/batches/cb_7dc80228d3156829.json",
-              "target_path": "drafts/article.md",
-              "text_path": "$.output.text"
-            },
-            "summary": {
-              "gaps": 3,
-              "invalid_evidence": 2,
-              "needs_evidence": 1,
-              "supported": 2,
-              "total": 5
-            }
-          },
-          "report_digest": "aea355d96345869da186096260bff70cd1d9e4d690526ab05eaed2f0602c154f",
-          "report_id": "egr_aea355d96345869d",
-          "report_path": "evidence-gap-reports/egr_aea355d96345869d.json",
-          "schema": "nf-evidence-gap-operation/1",
-          "status": "invalid_evidence",
-          "subject": {
-            "digest": "a4581c5c80ee36bd2d5645cdf5bcaf49bc2edda41256c3e3fb7b6e728cb29379",
-            "id": "cd_71de6e467f4ccac3",
-            "kind": "candidate",
-            "path": "candidates/batches/cb_7dc80228d3156829.json",
-            "target_path": "drafts/article.md",
-            "text_path": "$.output.text"
-          }
-        }
-      }
-    ],
-    "human-confirm": [
-      {
-        "name": "human-confirm-real",
-        "input": {
-          "root": "$TMP/root",
-          "subject": {
-            "kind": "candidate",
-            "id": "cd_v656",
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "path": "drafts/article.md"
-          },
-          "principal": {
-            "id": "human:alice",
-            "kind": "human",
-            "name": "Alice",
-            "role": "editor"
-          },
-          "reason": "reviewed candidate against source",
-          "confirm": true,
-          "at": "2026-12-18T05:58:00+08:00"
-        },
-        "output": {
-          "action": "confirm",
-          "already": false,
-          "at": "2026-12-18T05:58:00+08:00",
-          "batch_digest": null,
-          "batch_id": null,
-          "batch_path": null,
-          "changed": true,
-          "confirm": true,
-          "confirmation_ids": [
-            "hc_3d66c19884ac51e8"
-          ],
-          "confirmation_paths": [
-            "human-confirmations/hc_3d66c19884ac51e8.json"
-          ],
-          "count": 1,
-          "method": "single",
-          "ok": true,
-          "principal": {
-            "id": "human:alice",
-            "kind": "human",
-            "name": "Alice",
-            "role": "editor"
-          },
-          "reason": "reviewed candidate against source",
-          "receipt_digest": "0b6794ff2040dbcce0f00fb3a5735067e8ea67bc3f2b9607b39be112b7e73eab",
-          "schema": "nf-human-confirm-operation/1",
-          "subject": {
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "id": "cd_v656",
-            "kind": "candidate",
-            "path": "drafts/article.md"
-          },
-          "subject_digests": [
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-          ],
-          "subjects": [
-            {
-              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "id": "cd_v656",
-              "kind": "candidate",
-              "path": "drafts/article.md"
-            }
-          ]
-        }
-      }
-    ],
-    "human-confirm-batch": [
-      {
-        "name": "human-confirm-batch-real",
-        "input": {
-          "root": "$TMP/root",
-          "subjects": [
-            {
-              "kind": "candidate",
-              "id": "cd_v656_a",
-              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            },
-            {
-              "kind": "candidate",
-              "id": "cd_v656_b",
-              "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-            }
-          ],
-          "subject_digests": [
-            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-          ],
-          "principal": {
-            "id": "human:bob",
-            "kind": "human",
-            "name": "Bob",
-            "role": "approver"
-          },
-          "reason": "batch reviewed all items explicitly",
-          "confirm": true,
-          "at": "2026-12-18T05:58:00+08:00"
-        },
-        "output": {
-          "action": "batch",
-          "already": false,
-          "at": "2026-12-18T05:58:00+08:00",
-          "batch_digest": "cba492bc7290f4c8424f7ae63199e945bb4636978ab6bc980887fb2dce18bcd6",
-          "batch_id": "hcb_cba492bc7290f4c8",
-          "batch_path": "human-confirmation-batches/hcb_cba492bc7290f4c8.json",
-          "changed": true,
-          "confirm": true,
-          "confirmation_ids": [
-            "hc_f05b5ed77c42fafb",
-            "hc_5587c0136bd4c725"
-          ],
-          "confirmation_paths": [
-            "human-confirmations/hc_f05b5ed77c42fafb.json",
-            "human-confirmations/hc_5587c0136bd4c725.json"
-          ],
-          "count": 2,
-          "method": "batch",
-          "ok": true,
-          "principal": {
-            "id": "human:bob",
-            "kind": "human",
-            "name": "Bob",
-            "role": "approver"
-          },
-          "reason": "batch reviewed all items explicitly",
-          "receipt_digest": "662c9a94ef9a9c7f6d396e11343d093a561c3c89289013a084899e83c8d73e6f",
-          "schema": "nf-human-confirm-operation/1",
-          "subject": null,
-          "subject_digests": [
-            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-          ],
-          "subjects": [
-            {
-              "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-              "id": "cd_v656_a",
-              "kind": "candidate"
-            },
-            {
-              "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-              "id": "cd_v656_b",
-              "kind": "candidate"
-            }
-          ]
-        }
-      }
-    ],
-    "human-gate-apply": [
-      {
-        "name": "human-gate-apply-real",
-        "input": {
-          "root": "$TMP/root",
-          "action": "deliver",
-          "subject": {
-            "kind": "deliverable",
-            "id": "dlv_v656",
-            "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "ai_origin": true
-          },
-          "reason": "deliver confirmed output",
-          "confirm": true,
-          "by": "human:alice",
-          "at": "2026-12-18T05:58:00+08:00"
-        },
-        "output": {
-          "action": "deliver",
-          "action_digest": "ba63407a5a69536f827143c1d017dfa9967f41759e35cc382c3c4347330aba7c",
-          "already": false,
-          "at": "2026-12-18T05:58:00+08:00",
-          "by": "human:alice",
-          "confirmations": [
-            {
-              "confirmation_id": "hc_962ca440285e0324",
-              "confirmations": [
-                {
-                  "at": "2026-12-18T05:58:00+08:00",
-                  "batch_id": null,
-                  "confirmation_digest": "962ca440285e03241bbe2dba954224b4606f84ff76da4084982eed65d0ddc539",
-                  "confirmation_id": "hc_962ca440285e0324",
-                  "method": "single",
-                  "path": "human-confirmations/hc_962ca440285e0324.json",
-                  "principal": {
-                    "id": "human:alice",
-                    "kind": "human",
-                    "name": "Alice",
-                    "role": "editor"
-                  },
-                  "reason": "approved deliverable content"
-                }
-              ],
-              "legacy": null,
-              "non_ai": false,
-              "subject": {
-                "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-                "id": "dlv_v656",
-                "kind": "deliverable"
-              }
-            }
-          ],
-          "gate_digest": "696739ea12431c19b499c36ad7f9f450f261956527942597e4f8c2407fa1543c",
-          "id": "hga_ba63407a5a69536f",
-          "reason": "deliver confirmed output",
-          "schema": "nf-human-gate-action/1",
-          "subjects": [
-            {
-              "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-              "id": "dlv_v656",
-              "kind": "deliverable"
-            }
-          ]
         }
       }
     ]

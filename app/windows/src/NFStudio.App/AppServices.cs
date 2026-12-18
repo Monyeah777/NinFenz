@@ -59,6 +59,7 @@ public static class AppServices
     public static OfflineTaskPackageService? OfflineTaskPackage { get; private set; }
     public static ReadingSetService? ReadingSet { get; private set; }
     public static EvidenceGapService? EvidenceGap { get; private set; }
+    public static TaskCenterService? TaskCenter { get; private set; }
     public static HumanConfirmationService? HumanConfirm { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
@@ -181,6 +182,7 @@ public static class AppServices
         var offlineTaskPackage = new OfflineTaskPackageService(client, home);
         var readingSet = new ReadingSetService(client, home);
         var evidenceGap = new EvidenceGapService(client, home);
+        var taskCenter = new TaskCenterService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
         var projectionSpecs = new ProjectionSpecService(client, home);
@@ -229,6 +231,7 @@ public static class AppServices
         OfflineTaskPackage = offlineTaskPackage;
         ReadingSet = readingSet;
         EvidenceGap = evidenceGap;
+        TaskCenter = taskCenter;
         var humanConfirm = new HumanConfirmationService(client, home);
         HumanConfirm = humanConfirm;
         Regression = regression;

@@ -371,6 +371,153 @@
       "schema": "nf-ai-doc",
       "violated": "缺必填 slots"
     },
+    "invalid/nf-ai-history/inv-bad-list-digest.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema"
+    },
+    "invalid/nf-ai-history/inv-bad-selection-kind.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema"
+    },
+    "invalid/nf-ai-history/inv-missing-records.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-history",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema"
+    },
+    "invalid/nf-ai-ledger-append/inv-bad-append-digest.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-ledger-append",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema"
+    },
+    "invalid/nf-ai-ledger-append/inv-missing-record.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-ledger-append",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema"
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-bad-format.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema"
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-bad-manifest-digest.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema"
+    },
+    "invalid/nf-ai-ledger-export-manifest/inv-missing-file-sha.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export-manifest",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema"
+    },
+    "invalid/nf-ai-ledger-export/inv-bad-count-type.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema"
+    },
+    "invalid/nf-ai-ledger-export/inv-bad-format.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema"
+    },
+    "invalid/nf-ai-ledger-export/inv-missing-records.json": {
+      "codes": [
+        "NF-AIL-012"
+      ],
+      "schema": "nf-ai-ledger-export",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema"
+    },
+    "invalid/nf-ai-ledger-verify/inv-bad-ok-type.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema"
+    },
+    "invalid/nf-ai-ledger-verify/inv-bad-verify-digest.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema"
+    },
+    "invalid/nf-ai-ledger-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger-verify",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema"
+    },
+    "invalid/nf-ai-ledger/inv-bad-ledger-digest.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema"
+    },
+    "invalid/nf-ai-ledger/inv-entry-missing-record.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema"
+    },
+    "invalid/nf-ai-ledger/inv-missing-entries.json": {
+      "codes": [
+        "NF-AIL-004"
+      ],
+      "schema": "nf-ai-ledger",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema"
+    },
+    "invalid/nf-ai-provenance/inv-bad-record-digest.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema"
+    },
+    "invalid/nf-ai-provenance/inv-bad-usage-source.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema"
+    },
+    "invalid/nf-ai-provenance/inv-extra-field.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema"
+    },
+    "invalid/nf-ai-provenance/inv-missing-subject.json": {
+      "codes": [
+        "NF-AIL-002"
+      ],
+      "schema": "nf-ai-provenance",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema"
+    },
     "invalid/nf-ai-run/inv-secret.json": {
       "codes": [
         "NF-AI-001"
@@ -384,6 +531,27 @@
       ],
       "schema": "nf-ai-run",
       "violated": "status 不在 queued/running/partial/done/failed/cancelled"
+    },
+    "invalid/nf-ai-trace/inv-bad-context-status.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema"
+    },
+    "invalid/nf-ai-trace/inv-empty-items.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema"
+    },
+    "invalid/nf-ai-trace/inv-missing-items.json": {
+      "codes": [
+        "NF-AIL-001"
+      ],
+      "schema": "nf-ai-trace",
+      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema"
     },
     "invalid/nf-app-platforms/inv-bad-schema.json": {
       "codes": [
@@ -2212,6 +2380,97 @@
       "schema": "nf-eval",
       "violated": "tasks 至少 1 个"
     },
+    "invalid/nf-evidence-gap-link/inv-bad-claim-status.json": {
+      "codes": [
+        "NF-EG-031"
+      ],
+      "schema": "nf-evidence-gap-link",
+      "violated": "links[].claim_status 必须为 verified（只有 verified claim 可被 link）"
+    },
+    "invalid/nf-evidence-gap-link/inv-bad-link-id.json": {
+      "codes": [
+        "NF-EG-023"
+      ],
+      "schema": "nf-evidence-gap-link",
+      "violated": "link_id 必须匹配 ^egl_[0-9a-f]{16}$"
+    },
+    "invalid/nf-evidence-gap-link/inv-missing-subject.json": {
+      "codes": [
+        "NF-EG-023"
+      ],
+      "schema": "nf-evidence-gap-link",
+      "violated": "required 缺 subject"
+    },
+    "invalid/nf-evidence-gap-list/inv-extra-field.json": {
+      "codes": [
+        "NF-EG-040"
+      ],
+      "schema": "nf-evidence-gap-list",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-evidence-gap-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-EG-040"
+      ],
+      "schema": "nf-evidence-gap-list",
+      "violated": "required 缺 list_digest"
+    },
+    "invalid/nf-evidence-gap-list/inv-negative-count.json": {
+      "codes": [
+        "NF-EG-040"
+      ],
+      "schema": "nf-evidence-gap-list",
+      "violated": "count minimum 0"
+    },
+    "invalid/nf-evidence-gap-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-operation",
+      "violated": "action 只能是 link"
+    },
+    "invalid/nf-evidence-gap-operation/inv-confirm-false.json": {
+      "codes": [
+        "NF-EG-012"
+      ],
+      "schema": "nf-evidence-gap-operation",
+      "violated": "confirm 必须 const true（写 op 必须显式 confirm）"
+    },
+    "invalid/nf-evidence-gap-operation/inv-missing-receipt-digest.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-operation",
+      "violated": "required 缺 receipt_digest"
+    },
+    "invalid/nf-evidence-gap-report/inv-bad-gap-reason.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-report",
+      "violated": "gaps[].reason 只允许 no_source|claim_missing|evidence_mismatch"
+    },
+    "invalid/nf-evidence-gap-report/inv-bad-state.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-report",
+      "violated": "assertions[].state 只允许 supported|needs_evidence|invalid_evidence（confirmed 不是审计状态）"
+    },
+    "invalid/nf-evidence-gap-report/inv-extra-field.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-report",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-evidence-gap-report/inv-missing-digest.json": {
+      "codes": [
+        "NF-EG-060"
+      ],
+      "schema": "nf-evidence-gap-report",
+      "violated": "required 缺 report_digest"
+    },
     "invalid/nf-evidence/bad-artifact-sha.json": {
       "codes": [
         "NF-EVD-001"
@@ -2407,6 +2666,160 @@
       ],
       "schema": "nf-handoff",
       "violated": "required/const/type/pattern/minItems"
+    },
+    "invalid/nf-human-confirm-operation/inv-confirm-false.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-operation",
+      "violated": "confirm const true（必须显式确认）"
+    },
+    "invalid/nf-human-confirm-operation/inv-empty-confirmation-ids.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-operation",
+      "violated": "confirmation_ids minItems 1"
+    },
+    "invalid/nf-human-confirm-operation/inv-missing-receipt-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-operation",
+      "violated": "required 缺 receipt_digest"
+    },
+    "invalid/nf-human-confirm-verify/inv-bad-issue.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-verify",
+      "violated": "issues[] 必须带 code/path/message"
+    },
+    "invalid/nf-human-confirm-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-verify",
+      "violated": "required 缺 verify_digest"
+    },
+    "invalid/nf-human-confirm-verify/inv-ok-string.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirm-verify",
+      "violated": "ok 必须是 boolean"
+    },
+    "invalid/nf-human-confirmation-batch/inv-empty-reason.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-batch",
+      "violated": "reason minLength 1"
+    },
+    "invalid/nf-human-confirmation-batch/inv-empty-subjects.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-batch",
+      "violated": "subjects minItems 1（空批量不算确认）"
+    },
+    "invalid/nf-human-confirmation-batch/inv-missing-batch-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-batch",
+      "violated": "required 缺 batch_digest"
+    },
+    "invalid/nf-human-confirmation-list/inv-bad-ok-type.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-list",
+      "violated": "ok 必须是 boolean"
+    },
+    "invalid/nf-human-confirmation-list/inv-extra-field.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-list",
+      "violated": "additionalProperties false 不接受未知字段"
+    },
+    "invalid/nf-human-confirmation-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation-list",
+      "violated": "required 缺 list_digest"
+    },
+    "invalid/nf-human-confirmation/inv-bad-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation",
+      "violated": "subject.digest 必须 64hex"
+    },
+    "invalid/nf-human-confirmation/inv-empty-reason.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation",
+      "violated": "reason minLength 1（空 reason 不算确认）"
+    },
+    "invalid/nf-human-confirmation/inv-machine-principal.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation",
+      "violated": "principal.kind 只能 human（模型/机器身份不是人）"
+    },
+    "invalid/nf-human-confirmation/inv-missing-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-confirmation",
+      "violated": "required 缺 subject.digest"
+    },
+    "invalid/nf-human-gate-action/inv-bad-action.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate-action",
+      "violated": "action 只允许 export|deliver|mark-reviewed"
+    },
+    "invalid/nf-human-gate-action/inv-empty-subjects.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate-action",
+      "violated": "subjects minItems 1"
+    },
+    "invalid/nf-human-gate-action/inv-missing-action-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate-action",
+      "violated": "required 缺 action_digest"
+    },
+    "invalid/nf-human-gate/inv-bad-decision.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate",
+      "violated": "decision 只允许 allow|blocked"
+    },
+    "invalid/nf-human-gate/inv-bad-state.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate",
+      "violated": "subjects[].state 只允许 confirmed|missing|non_ai|invalid_confirmation"
+    },
+    "invalid/nf-human-gate/inv-missing-gate-digest.json": {
+      "codes": [
+        "NF-HC-060"
+      ],
+      "schema": "nf-human-gate",
+      "violated": "required 缺 gate_digest"
     },
     "invalid/nf-iade-annotation/inv-bad-schema.json": {
       "codes": [
@@ -2898,6 +3311,111 @@
       "schema": "nf-library",
       "violated": "required/const/type/pattern/minItems"
     },
+    "invalid/nf-local-check/inv-missing-check-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-check",
+      "violated": "required check_digest"
+    },
+    "invalid/nf-local-check/inv-ok-false.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-check",
+      "violated": "ok const true"
+    },
+    "invalid/nf-local-provider-list/inv-bad-count-type.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-provider-list",
+      "violated": "count 必须是 integer"
+    },
+    "invalid/nf-local-provider-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-provider-list",
+      "violated": "required list_digest"
+    },
+    "invalid/nf-local-provider/inv-missing-command.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "mode=command 必须含 command"
+    },
+    "invalid/nf-local-provider/inv-network-policy-online.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "network_policy const local_only"
+    },
+    "invalid/nf-local-provider/inv-remote-endpoint.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "mode=ollama_http endpoint 只能是 localhost/127.0.0.1/[::1]（拒绝远端 URL）"
+    },
+    "invalid/nf-local-provider/inv-secret-field.json": {
+      "codes": [
+        "NF-LMP-002"
+      ],
+      "schema": "nf-local-provider",
+      "violated": "additionalProperties false 拒绝 api_key 密钥字段"
+    },
+    "invalid/nf-local-run-list/inv-bad-runs-type.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-list",
+      "violated": "runs 必须是 array"
+    },
+    "invalid/nf-local-run-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-list",
+      "violated": "required list_digest"
+    },
+    "invalid/nf-local-run-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-verify",
+      "violated": "source 枚举 stored|inline"
+    },
+    "invalid/nf-local-run-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run-verify",
+      "violated": "required issues"
+    },
+    "invalid/nf-local-run/inv-missing-task-digest.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "required task_digest"
+    },
+    "invalid/nf-local-run/inv-network-policy-online.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "network.policy const local_only"
+    },
+    "invalid/nf-local-run/inv-validation-issues-nonempty.json": {
+      "codes": [
+        "NF-LMP-050"
+      ],
+      "schema": "nf-local-run",
+      "violated": "validation.issues maxItems 0"
+    },
     "invalid/nf-macro/inv-action.json": {
       "codes": [
         "NF-MAC-001"
@@ -3156,6 +3674,111 @@
       ],
       "schema": "nf-object-type",
       "violated": "required 缺 fields"
+    },
+    "invalid/nf-offline-task-package-export/inv-already-string.json": {
+      "codes": [
+        "NF-OTP-010"
+      ],
+      "schema": "nf-offline-task-package-export",
+      "violated": "already must be boolean"
+    },
+    "invalid/nf-offline-task-package-export/inv-missing-export-digest.json": {
+      "codes": [
+        "NF-OTP-010"
+      ],
+      "schema": "nf-offline-task-package-export",
+      "violated": "required export_digest missing"
+    },
+    "invalid/nf-offline-task-package-export/inv-zero-zip-bytes.json": {
+      "codes": [
+        "NF-OTP-010"
+      ],
+      "schema": "nf-offline-task-package-export",
+      "violated": "zip_bytes minimum 1"
+    },
+    "invalid/nf-offline-task-package-inspect/inv-bad-entry-role.json": {
+      "codes": [
+        "NF-OTP-026"
+      ],
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "entries[].role must be string|null"
+    },
+    "invalid/nf-offline-task-package-inspect/inv-missing-summary.json": {
+      "codes": [
+        "NF-OTP-026"
+      ],
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "required summary missing"
+    },
+    "invalid/nf-offline-task-package-inspect/inv-ok-false.json": {
+      "codes": [
+        "NF-OTP-026"
+      ],
+      "schema": "nf-offline-task-package-inspect",
+      "violated": "ok const true"
+    },
+    "invalid/nf-offline-task-package-list/inv-bad-code-pattern.json": {
+      "codes": [
+        "NF-OTP-020"
+      ],
+      "schema": "nf-offline-task-package-list",
+      "violated": "invalid[].code must match ^NF-OTP-[0-9]{3}$"
+    },
+    "invalid/nf-offline-task-package-list/inv-count-string.json": {
+      "codes": [
+        "NF-OTP-020"
+      ],
+      "schema": "nf-offline-task-package-list",
+      "violated": "count must be integer"
+    },
+    "invalid/nf-offline-task-package-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-OTP-020"
+      ],
+      "schema": "nf-offline-task-package-list",
+      "violated": "required invalid missing"
+    },
+    "invalid/nf-offline-task-package-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-OTP-021"
+      ],
+      "schema": "nf-offline-task-package-verify",
+      "violated": "source enum file|stored"
+    },
+    "invalid/nf-offline-task-package-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-OTP-021"
+      ],
+      "schema": "nf-offline-task-package-verify",
+      "violated": "required issues missing"
+    },
+    "invalid/nf-offline-task-package-verify/inv-ok-string.json": {
+      "codes": [
+        "NF-OTP-021"
+      ],
+      "schema": "nf-offline-task-package-verify",
+      "violated": "ok must be boolean"
+    },
+    "invalid/nf-offline-task-package/inv-bad-package-digest.json": {
+      "codes": [
+        "NF-OTP-021"
+      ],
+      "schema": "nf-offline-task-package",
+      "violated": "package_digest 必须 64 位小写 hex（非 hex 被 pattern 拒）"
+    },
+    "invalid/nf-offline-task-package/inv-extra-field.json": {
+      "codes": [
+        "NF-OTP-026"
+      ],
+      "schema": "nf-offline-task-package",
+      "violated": "additionalProperties=false rejects unknown eval field"
+    },
+    "invalid/nf-offline-task-package/inv-missing-inputs.json": {
+      "codes": [
+        "NF-OTP-026"
+      ],
+      "schema": "nf-offline-task-package",
+      "violated": "required inputs missing"
     },
     "invalid/nf-order-proposal/inv-bad-digest-source-and-missing-assumptions.json": {
       "codes": [
@@ -4017,6 +4640,146 @@
       ],
       "schema": "nf-reader",
       "violated": "toc.level maximum 6"
+    },
+    "invalid/nf-reading-route-index/inv-missing-path.json": {
+      "codes": [
+        "NF-RDS-017"
+      ],
+      "schema": "nf-reading-route-index",
+      "violated": "routes[].items[] required 缺 path"
+    },
+    "invalid/nf-reading-route-index/inv-when-extra.json": {
+      "codes": [
+        "NF-RDS-017"
+      ],
+      "schema": "nf-reading-route-index",
+      "violated": "when additionalProperties=false 不接受 bogus"
+    },
+    "invalid/nf-reading-set-attachment/inv-bad-task-id.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-attachment",
+      "violated": "task_id 必须匹配 ^st_[0-9a-f]{16}$"
+    },
+    "invalid/nf-reading-set-attachment/inv-missing-attachment-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-attachment",
+      "violated": "required 缺 attachment_digest"
+    },
+    "invalid/nf-reading-set-cites/inv-bad-citation-status.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-cites",
+      "violated": "citations[].status 必须为 valid|unknown|not_included"
+    },
+    "invalid/nf-reading-set-cites/inv-missing-cites-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-cites",
+      "violated": "required 缺 cites_digest"
+    },
+    "invalid/nf-reading-set-gate/inv-allowed-string.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-gate",
+      "violated": "allowed 必须为 boolean"
+    },
+    "invalid/nf-reading-set-gate/inv-bad-status.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-gate",
+      "violated": "status 必须为 allowed|blocked"
+    },
+    "invalid/nf-reading-set-gate/inv-missing-gate-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-gate",
+      "violated": "required 缺 gate_digest"
+    },
+    "invalid/nf-reading-set-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-list",
+      "violated": "required 缺 list_digest"
+    },
+    "invalid/nf-reading-set-list/inv-negative-count.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-list",
+      "violated": "count minimum 0"
+    },
+    "invalid/nf-reading-set-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-operation",
+      "violated": "action 必须为 save|attach"
+    },
+    "invalid/nf-reading-set-operation/inv-confirm-false.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-operation",
+      "violated": "confirm 必须为 const true"
+    },
+    "invalid/nf-reading-set-operation/inv-missing-receipt-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-operation",
+      "violated": "required 缺 receipt_digest"
+    },
+    "invalid/nf-reading-set-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-verify",
+      "violated": "source 必须为 inline|stored"
+    },
+    "invalid/nf-reading-set-verify/inv-missing-verify-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set-verify",
+      "violated": "required 缺 verify_digest"
+    },
+    "invalid/nf-reading-set/inv-abs-path.json": {
+      "codes": [
+        "NF-RDS-016"
+      ],
+      "schema": "nf-reading-set",
+      "violated": "items[].path pattern 拒绝绝对路径/反斜杠/冒号"
+    },
+    "invalid/nf-reading-set/inv-bad-kind.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set",
+      "violated": "items[].kind 必须为 document|asset|constraint|evidence"
+    },
+    "invalid/nf-reading-set/inv-extra-field.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-reading-set/inv-missing-digest.json": {
+      "codes": [
+        "NF-RDS-030"
+      ],
+      "schema": "nf-reading-set",
+      "violated": "required 缺 reading_set_digest"
     },
     "invalid/nf-rebuild-report-list/inv-bad-invalid-code.json": {
       "codes": [
@@ -5250,6 +6013,223 @@
       "schema": "nf-sync-state",
       "violated": "project_id required"
     },
+    "invalid/nf-task-center-list/inv-extra-field.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center-list",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-task-center-list/inv-negative-count.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center-list",
+      "violated": "count minimum=0"
+    },
+    "invalid/nf-task-center-log/inv-bad-level.json": {
+      "codes": [
+        "NF-TC-001"
+      ],
+      "schema": "nf-task-center-log",
+      "violated": "level enum 只能 null|info|warn|error"
+    },
+    "invalid/nf-task-center-log/inv-missing-logs.json": {
+      "codes": [
+        "NF-TC-001"
+      ],
+      "schema": "nf-task-center-log",
+      "violated": "required 缺 logs"
+    },
+    "invalid/nf-task-center-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-TC-001"
+      ],
+      "schema": "nf-task-center-operation",
+      "violated": "action enum 不含 pause"
+    },
+    "invalid/nf-task-center-operation/inv-missing-task.json": {
+      "codes": [
+        "NF-TC-001"
+      ],
+      "schema": "nf-task-center-operation",
+      "violated": "required 缺 task"
+    },
+    "invalid/nf-task-center-verify/inv-bad-ok-type.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center-verify",
+      "violated": "ok 必须是 boolean 不是 string"
+    },
+    "invalid/nf-task-center-verify/inv-extra-field.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center-verify",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-task-center/inv-bad-status.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center",
+      "violated": "status enum 不含 paused"
+    },
+    "invalid/nf-task-center/inv-digest-not-hex.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center",
+      "violated": "task_digest 必须 64 位小写 hex"
+    },
+    "invalid/nf-task-center/inv-extra-field.json": {
+      "codes": [
+        "NF-TC-030"
+      ],
+      "schema": "nf-task-center",
+      "violated": "additionalProperties=false 不接受 extra_field"
+    },
+    "invalid/nf-task-confirm-receipt/inv-human-confirm-null.json": {
+      "codes": [
+        "NF-OTP-051"
+      ],
+      "schema": "nf-task-confirm-receipt",
+      "violated": "human_confirm must be object"
+    },
+    "invalid/nf-task-confirm-receipt/inv-missing-receipt-digest.json": {
+      "codes": [
+        "NF-OTP-051"
+      ],
+      "schema": "nf-task-confirm-receipt",
+      "violated": "required receipt_digest missing"
+    },
+    "invalid/nf-task-confirm-receipt/inv-status-not-confirmed.json": {
+      "codes": [
+        "NF-OTP-051"
+      ],
+      "schema": "nf-task-confirm-receipt",
+      "violated": "status const confirmed"
+    },
+    "invalid/nf-task-confirmation/inv-bad-result-id.json": {
+      "codes": [
+        "NF-OTP-051"
+      ],
+      "schema": "nf-task-confirmation",
+      "violated": "result_id must match ^otr_[0-9a-f]{16}$"
+    },
+    "invalid/nf-task-confirmation/inv-empty-reason.json": {
+      "codes": [
+        "NF-OTP-052"
+      ],
+      "schema": "nf-task-confirmation",
+      "violated": "reason minLength 1"
+    },
+    "invalid/nf-task-confirmation/inv-missing-confirm-digest.json": {
+      "codes": [
+        "NF-OTP-051"
+      ],
+      "schema": "nf-task-confirmation",
+      "violated": "required confirm_digest missing"
+    },
+    "invalid/nf-task-profile/inv-bad-id.json": {
+      "codes": [
+        "NF-OTP-030"
+      ],
+      "schema": "nf-task-profile",
+      "violated": "id must match ^prof_[0-9a-f]{16}$"
+    },
+    "invalid/nf-task-profile/inv-extra-field.json": {
+      "codes": [
+        "NF-OTP-001"
+      ],
+      "schema": "nf-task-profile",
+      "violated": "additionalProperties=false rejects api_key (profile 不含密钥)"
+    },
+    "invalid/nf-task-result-import/inv-accepted-false.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-import",
+      "violated": "accepted const true"
+    },
+    "invalid/nf-task-result-import/inv-missing-result-path.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-import",
+      "violated": "required result_path missing"
+    },
+    "invalid/nf-task-result-import/inv-status-completed.json": {
+      "codes": [
+        "NF-OTP-050"
+      ],
+      "schema": "nf-task-result-import",
+      "violated": "status enum pending_confirmation|confirmed (import must normalize)"
+    },
+    "invalid/nf-task-result-list/inv-bad-status.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-list",
+      "violated": "results[].status enum pending_confirmation|confirmed"
+    },
+    "invalid/nf-task-result-list/inv-missing-list-digest.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-list",
+      "violated": "required list_digest missing"
+    },
+    "invalid/nf-task-result-list/inv-negative-count.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-list",
+      "violated": "count minimum 0"
+    },
+    "invalid/nf-task-result-verify/inv-bad-source.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-verify",
+      "violated": "source enum stored|inline"
+    },
+    "invalid/nf-task-result-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-verify",
+      "violated": "required issues missing"
+    },
+    "invalid/nf-task-result-verify/inv-ok-string.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result-verify",
+      "violated": "ok must be boolean"
+    },
+    "invalid/nf-task-result/inv-bad-result-digest.json": {
+      "codes": [
+        "NF-OTP-040"
+      ],
+      "schema": "nf-task-result",
+      "violated": "result_digest must be 64 lowercase hex"
+    },
+    "invalid/nf-task-result/inv-extra-field.json": {
+      "codes": [
+        "NF-OTP-050"
+      ],
+      "schema": "nf-task-result",
+      "violated": "additionalProperties=false rejects auto_confirm (machine cannot self-confirm)"
+    },
+    "invalid/nf-task-result/inv-machine-confirmed.json": {
+      "codes": [
+        "NF-OTP-050"
+      ],
+      "schema": "nf-task-result",
+      "violated": "status 不在 enum completed|pending_confirmation|confirmed；human_confirm 必须是 null 或对象（机器不能自确认）"
+    },
     "invalid/nf-template/inv-assets-missing-sha256.json": {
       "codes": [
         "NF-PCK-001"
@@ -5403,909 +6383,6 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
-    },
-    "invalid/nf-local-provider/inv-remote-endpoint.json": {
-      "codes": [
-        "NF-LMP-002"
-      ],
-      "schema": "nf-local-provider",
-      "violated": "mode=ollama_http endpoint 只能是 localhost/127.0.0.1/[::1]（拒绝远端 URL）"
-    },
-    "invalid/nf-local-provider/inv-secret-field.json": {
-      "codes": [
-        "NF-LMP-002"
-      ],
-      "schema": "nf-local-provider",
-      "violated": "additionalProperties false 拒绝 api_key 密钥字段"
-    },
-    "invalid/nf-local-provider/inv-missing-command.json": {
-      "codes": [
-        "NF-LMP-002"
-      ],
-      "schema": "nf-local-provider",
-      "violated": "mode=command 必须含 command"
-    },
-    "invalid/nf-local-provider/inv-network-policy-online.json": {
-      "codes": [
-        "NF-LMP-002"
-      ],
-      "schema": "nf-local-provider",
-      "violated": "network_policy const local_only"
-    },
-    "invalid/nf-local-provider-list/inv-missing-list-digest.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-provider-list",
-      "violated": "required list_digest"
-    },
-    "invalid/nf-local-provider-list/inv-bad-count-type.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-provider-list",
-      "violated": "count 必须是 integer"
-    },
-    "invalid/nf-local-check/inv-ok-false.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-check",
-      "violated": "ok const true"
-    },
-    "invalid/nf-local-check/inv-missing-check-digest.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-check",
-      "violated": "required check_digest"
-    },
-    "invalid/nf-local-run/inv-network-policy-online.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run",
-      "violated": "network.policy const local_only"
-    },
-    "invalid/nf-local-run/inv-validation-issues-nonempty.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run",
-      "violated": "validation.issues maxItems 0"
-    },
-    "invalid/nf-local-run/inv-missing-task-digest.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run",
-      "violated": "required task_digest"
-    },
-    "invalid/nf-local-run-list/inv-missing-list-digest.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run-list",
-      "violated": "required list_digest"
-    },
-    "invalid/nf-local-run-list/inv-bad-runs-type.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run-list",
-      "violated": "runs 必须是 array"
-    },
-    "invalid/nf-local-run-verify/inv-missing-issues.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run-verify",
-      "violated": "required issues"
-    },
-    "invalid/nf-local-run-verify/inv-bad-source.json": {
-      "codes": [
-        "NF-LMP-050"
-      ],
-      "schema": "nf-local-run-verify",
-      "violated": "source 枚举 stored|inline"
-    },
-    "invalid/nf-ai-provenance/inv-missing-subject.json": {
-      "schema": "nf-ai-provenance",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-provenance/inv-bad-record-digest.json": {
-      "schema": "nf-ai-provenance",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-provenance/inv-extra-field.json": {
-      "schema": "nf-ai-provenance",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-provenance/inv-bad-usage-source.json": {
-      "schema": "nf-ai-provenance",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-provenance closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-ledger/inv-missing-entries.json": {
-      "schema": "nf-ai-ledger",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger/inv-bad-ledger-digest.json": {
-      "schema": "nf-ai-ledger",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger/inv-entry-missing-record.json": {
-      "schema": "nf-ai-ledger",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger-append/inv-missing-record.json": {
-      "schema": "nf-ai-ledger-append",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-ledger-append/inv-bad-append-digest.json": {
-      "schema": "nf-ai-ledger-append",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-append closed schema",
-      "codes": [
-        "NF-AIL-002"
-      ]
-    },
-    "invalid/nf-ai-history/inv-missing-records.json": {
-      "schema": "nf-ai-history",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-history/inv-bad-selection-kind.json": {
-      "schema": "nf-ai-history",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-history/inv-bad-list-digest.json": {
-      "schema": "nf-ai-history",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-history closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-trace/inv-missing-items.json": {
-      "schema": "nf-ai-trace",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-trace/inv-empty-items.json": {
-      "schema": "nf-ai-trace",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-trace/inv-bad-context-status.json": {
-      "schema": "nf-ai-trace",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-trace closed schema",
-      "codes": [
-        "NF-AIL-001"
-      ]
-    },
-    "invalid/nf-ai-ledger-verify/inv-missing-issues.json": {
-      "schema": "nf-ai-ledger-verify",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger-verify/inv-bad-ok-type.json": {
-      "schema": "nf-ai-ledger-verify",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger-verify/inv-bad-verify-digest.json": {
-      "schema": "nf-ai-ledger-verify",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-verify closed schema",
-      "codes": [
-        "NF-AIL-004"
-      ]
-    },
-    "invalid/nf-ai-ledger-export/inv-missing-records.json": {
-      "schema": "nf-ai-ledger-export",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-ai-ledger-export/inv-bad-count-type.json": {
-      "schema": "nf-ai-ledger-export",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-ai-ledger-export/inv-bad-format.json": {
-      "schema": "nf-ai-ledger-export",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-ai-ledger-export-manifest/inv-missing-file-sha.json": {
-      "schema": "nf-ai-ledger-export-manifest",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-ai-ledger-export-manifest/inv-bad-format.json": {
-      "schema": "nf-ai-ledger-export-manifest",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-ai-ledger-export-manifest/inv-bad-manifest-digest.json": {
-      "schema": "nf-ai-ledger-export-manifest",
-      "violated": "V6-52 fixture: intentionally violates nf-ai-ledger-export-manifest closed schema",
-      "codes": [
-        "NF-AIL-012"
-      ]
-    },
-    "invalid/nf-task-profile/inv-bad-id.json": {
-      "schema": "nf-task-profile",
-      "violated": "id must match ^prof_[0-9a-f]{16}$",
-      "codes": [
-        "NF-OTP-030"
-      ]
-    },
-    "invalid/nf-task-profile/inv-extra-field.json": {
-      "schema": "nf-task-profile",
-      "violated": "additionalProperties=false rejects api_key (profile 不含密钥)",
-      "codes": [
-        "NF-OTP-001"
-      ]
-    },
-    "invalid/nf-offline-task-package/inv-bad-package-digest.json": {
-      "schema": "nf-offline-task-package",
-      "violated": "package_digest 必须 64 位小写 hex（非 hex 被 pattern 拒）",
-      "codes": [
-        "NF-OTP-021"
-      ]
-    },
-    "invalid/nf-offline-task-package/inv-missing-inputs.json": {
-      "schema": "nf-offline-task-package",
-      "violated": "required inputs missing",
-      "codes": [
-        "NF-OTP-026"
-      ]
-    },
-    "invalid/nf-offline-task-package/inv-extra-field.json": {
-      "schema": "nf-offline-task-package",
-      "violated": "additionalProperties=false rejects unknown eval field",
-      "codes": [
-        "NF-OTP-026"
-      ]
-    },
-    "invalid/nf-task-result/inv-machine-confirmed.json": {
-      "schema": "nf-task-result",
-      "violated": "status 不在 enum completed|pending_confirmation|confirmed；human_confirm 必须是 null 或对象（机器不能自确认）",
-      "codes": [
-        "NF-OTP-050"
-      ]
-    },
-    "invalid/nf-task-result/inv-bad-result-digest.json": {
-      "schema": "nf-task-result",
-      "violated": "result_digest must be 64 lowercase hex",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result/inv-extra-field.json": {
-      "schema": "nf-task-result",
-      "violated": "additionalProperties=false rejects auto_confirm (machine cannot self-confirm)",
-      "codes": [
-        "NF-OTP-050"
-      ]
-    },
-    "invalid/nf-task-confirmation/inv-missing-confirm-digest.json": {
-      "schema": "nf-task-confirmation",
-      "violated": "required confirm_digest missing",
-      "codes": [
-        "NF-OTP-051"
-      ]
-    },
-    "invalid/nf-task-confirmation/inv-empty-reason.json": {
-      "schema": "nf-task-confirmation",
-      "violated": "reason minLength 1",
-      "codes": [
-        "NF-OTP-052"
-      ]
-    },
-    "invalid/nf-task-confirmation/inv-bad-result-id.json": {
-      "schema": "nf-task-confirmation",
-      "violated": "result_id must match ^otr_[0-9a-f]{16}$",
-      "codes": [
-        "NF-OTP-051"
-      ]
-    },
-    "invalid/nf-task-confirm-receipt/inv-missing-receipt-digest.json": {
-      "schema": "nf-task-confirm-receipt",
-      "violated": "required receipt_digest missing",
-      "codes": [
-        "NF-OTP-051"
-      ]
-    },
-    "invalid/nf-task-confirm-receipt/inv-status-not-confirmed.json": {
-      "schema": "nf-task-confirm-receipt",
-      "violated": "status const confirmed",
-      "codes": [
-        "NF-OTP-051"
-      ]
-    },
-    "invalid/nf-task-confirm-receipt/inv-human-confirm-null.json": {
-      "schema": "nf-task-confirm-receipt",
-      "violated": "human_confirm must be object",
-      "codes": [
-        "NF-OTP-051"
-      ]
-    },
-    "invalid/nf-task-result-import/inv-accepted-false.json": {
-      "schema": "nf-task-result-import",
-      "violated": "accepted const true",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-import/inv-status-completed.json": {
-      "schema": "nf-task-result-import",
-      "violated": "status enum pending_confirmation|confirmed (import must normalize)",
-      "codes": [
-        "NF-OTP-050"
-      ]
-    },
-    "invalid/nf-task-result-import/inv-missing-result-path.json": {
-      "schema": "nf-task-result-import",
-      "violated": "required result_path missing",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-verify/inv-ok-string.json": {
-      "schema": "nf-task-result-verify",
-      "violated": "ok must be boolean",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-verify/inv-missing-issues.json": {
-      "schema": "nf-task-result-verify",
-      "violated": "required issues missing",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-verify/inv-bad-source.json": {
-      "schema": "nf-task-result-verify",
-      "violated": "source enum stored|inline",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-list/inv-negative-count.json": {
-      "schema": "nf-task-result-list",
-      "violated": "count minimum 0",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-list/inv-missing-list-digest.json": {
-      "schema": "nf-task-result-list",
-      "violated": "required list_digest missing",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-task-result-list/inv-bad-status.json": {
-      "schema": "nf-task-result-list",
-      "violated": "results[].status enum pending_confirmation|confirmed",
-      "codes": [
-        "NF-OTP-040"
-      ]
-    },
-    "invalid/nf-offline-task-package-inspect/inv-ok-false.json": {
-      "schema": "nf-offline-task-package-inspect",
-      "violated": "ok const true",
-      "codes": [
-        "NF-OTP-026"
-      ]
-    },
-    "invalid/nf-offline-task-package-inspect/inv-missing-summary.json": {
-      "schema": "nf-offline-task-package-inspect",
-      "violated": "required summary missing",
-      "codes": [
-        "NF-OTP-026"
-      ]
-    },
-    "invalid/nf-offline-task-package-inspect/inv-bad-entry-role.json": {
-      "schema": "nf-offline-task-package-inspect",
-      "violated": "entries[].role must be string|null",
-      "codes": [
-        "NF-OTP-026"
-      ]
-    },
-    "invalid/nf-offline-task-package-verify/inv-missing-issues.json": {
-      "schema": "nf-offline-task-package-verify",
-      "violated": "required issues missing",
-      "codes": [
-        "NF-OTP-021"
-      ]
-    },
-    "invalid/nf-offline-task-package-verify/inv-bad-source.json": {
-      "schema": "nf-offline-task-package-verify",
-      "violated": "source enum file|stored",
-      "codes": [
-        "NF-OTP-021"
-      ]
-    },
-    "invalid/nf-offline-task-package-verify/inv-ok-string.json": {
-      "schema": "nf-offline-task-package-verify",
-      "violated": "ok must be boolean",
-      "codes": [
-        "NF-OTP-021"
-      ]
-    },
-    "invalid/nf-offline-task-package-export/inv-missing-export-digest.json": {
-      "schema": "nf-offline-task-package-export",
-      "violated": "required export_digest missing",
-      "codes": [
-        "NF-OTP-010"
-      ]
-    },
-    "invalid/nf-offline-task-package-export/inv-zero-zip-bytes.json": {
-      "schema": "nf-offline-task-package-export",
-      "violated": "zip_bytes minimum 1",
-      "codes": [
-        "NF-OTP-010"
-      ]
-    },
-    "invalid/nf-offline-task-package-export/inv-already-string.json": {
-      "schema": "nf-offline-task-package-export",
-      "violated": "already must be boolean",
-      "codes": [
-        "NF-OTP-010"
-      ]
-    },
-    "invalid/nf-offline-task-package-list/inv-count-string.json": {
-      "schema": "nf-offline-task-package-list",
-      "violated": "count must be integer",
-      "codes": [
-        "NF-OTP-020"
-      ]
-    },
-    "invalid/nf-offline-task-package-list/inv-missing-invalid.json": {
-      "schema": "nf-offline-task-package-list",
-      "violated": "required invalid missing",
-      "codes": [
-        "NF-OTP-020"
-      ]
-    },
-    "invalid/nf-offline-task-package-list/inv-bad-code-pattern.json": {
-      "schema": "nf-offline-task-package-list",
-      "violated": "invalid[].code must match ^NF-OTP-[0-9]{3}$",
-      "codes": [
-        "NF-OTP-020"
-      ]
-    },
-    "invalid/nf-reading-set/inv-missing-digest.json": {
-      "schema": "nf-reading-set",
-      "violated": "required 缺 reading_set_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set/inv-extra-field.json": {
-      "schema": "nf-reading-set",
-      "violated": "additionalProperties=false 不接受 extra_field",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set/inv-bad-kind.json": {
-      "schema": "nf-reading-set",
-      "violated": "items[].kind 必须为 document|asset|constraint|evidence",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set/inv-abs-path.json": {
-      "schema": "nf-reading-set",
-      "violated": "items[].path pattern 拒绝绝对路径/反斜杠/冒号",
-      "codes": [
-        "NF-RDS-016"
-      ]
-    },
-    "invalid/nf-reading-route-index/inv-missing-path.json": {
-      "schema": "nf-reading-route-index",
-      "violated": "routes[].items[] required 缺 path",
-      "codes": [
-        "NF-RDS-017"
-      ]
-    },
-    "invalid/nf-reading-route-index/inv-when-extra.json": {
-      "schema": "nf-reading-route-index",
-      "violated": "when additionalProperties=false 不接受 bogus",
-      "codes": [
-        "NF-RDS-017"
-      ]
-    },
-    "invalid/nf-reading-set-verify/inv-missing-verify-digest.json": {
-      "schema": "nf-reading-set-verify",
-      "violated": "required 缺 verify_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-verify/inv-bad-source.json": {
-      "schema": "nf-reading-set-verify",
-      "violated": "source 必须为 inline|stored",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-gate/inv-missing-gate-digest.json": {
-      "schema": "nf-reading-set-gate",
-      "violated": "required 缺 gate_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-gate/inv-allowed-string.json": {
-      "schema": "nf-reading-set-gate",
-      "violated": "allowed 必须为 boolean",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-gate/inv-bad-status.json": {
-      "schema": "nf-reading-set-gate",
-      "violated": "status 必须为 allowed|blocked",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-cites/inv-missing-cites-digest.json": {
-      "schema": "nf-reading-set-cites",
-      "violated": "required 缺 cites_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-cites/inv-bad-citation-status.json": {
-      "schema": "nf-reading-set-cites",
-      "violated": "citations[].status 必须为 valid|unknown|not_included",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-list/inv-missing-list-digest.json": {
-      "schema": "nf-reading-set-list",
-      "violated": "required 缺 list_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-list/inv-negative-count.json": {
-      "schema": "nf-reading-set-list",
-      "violated": "count minimum 0",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-operation/inv-missing-receipt-digest.json": {
-      "schema": "nf-reading-set-operation",
-      "violated": "required 缺 receipt_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-operation/inv-bad-action.json": {
-      "schema": "nf-reading-set-operation",
-      "violated": "action 必须为 save|attach",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-operation/inv-confirm-false.json": {
-      "schema": "nf-reading-set-operation",
-      "violated": "confirm 必须为 const true",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-attachment/inv-missing-attachment-digest.json": {
-      "schema": "nf-reading-set-attachment",
-      "violated": "required 缺 attachment_digest",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-reading-set-attachment/inv-bad-task-id.json": {
-      "schema": "nf-reading-set-attachment",
-      "violated": "task_id 必须匹配 ^st_[0-9a-f]{16}$",
-      "codes": [
-        "NF-RDS-030"
-      ]
-    },
-    "invalid/nf-evidence-gap-report/inv-bad-state.json": {
-      "schema": "nf-evidence-gap-report",
-      "violated": "assertions[].state 只允许 supported|needs_evidence|invalid_evidence（confirmed 不是审计状态）",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-report/inv-missing-digest.json": {
-      "schema": "nf-evidence-gap-report",
-      "violated": "required 缺 report_digest",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-report/inv-bad-gap-reason.json": {
-      "schema": "nf-evidence-gap-report",
-      "violated": "gaps[].reason 只允许 no_source|claim_missing|evidence_mismatch",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-report/inv-extra-field.json": {
-      "schema": "nf-evidence-gap-report",
-      "violated": "additionalProperties=false 不接受 extra_field",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-link/inv-bad-link-id.json": {
-      "schema": "nf-evidence-gap-link",
-      "violated": "link_id 必须匹配 ^egl_[0-9a-f]{16}$",
-      "codes": [
-        "NF-EG-023"
-      ]
-    },
-    "invalid/nf-evidence-gap-link/inv-missing-subject.json": {
-      "schema": "nf-evidence-gap-link",
-      "violated": "required 缺 subject",
-      "codes": [
-        "NF-EG-023"
-      ]
-    },
-    "invalid/nf-evidence-gap-link/inv-bad-claim-status.json": {
-      "schema": "nf-evidence-gap-link",
-      "violated": "links[].claim_status 必须为 verified（只有 verified claim 可被 link）",
-      "codes": [
-        "NF-EG-031"
-      ]
-    },
-    "invalid/nf-evidence-gap-operation/inv-bad-action.json": {
-      "schema": "nf-evidence-gap-operation",
-      "violated": "action 只能是 link",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-operation/inv-missing-receipt-digest.json": {
-      "schema": "nf-evidence-gap-operation",
-      "violated": "required 缺 receipt_digest",
-      "codes": [
-        "NF-EG-060"
-      ]
-    },
-    "invalid/nf-evidence-gap-operation/inv-confirm-false.json": {
-      "schema": "nf-evidence-gap-operation",
-      "violated": "confirm 必须 const true（写 op 必须显式 confirm）",
-      "codes": [
-        "NF-EG-012"
-      ]
-    },
-    "invalid/nf-evidence-gap-list/inv-negative-count.json": {
-      "schema": "nf-evidence-gap-list",
-      "violated": "count minimum 0",
-      "codes": [
-        "NF-EG-040"
-      ]
-    },
-    "invalid/nf-evidence-gap-list/inv-missing-list-digest.json": {
-      "schema": "nf-evidence-gap-list",
-      "violated": "required 缺 list_digest",
-      "codes": [
-        "NF-EG-040"
-      ]
-    },
-    "invalid/nf-evidence-gap-list/inv-extra-field.json": {
-      "schema": "nf-evidence-gap-list",
-      "violated": "additionalProperties=false 不接受 extra_field",
-      "codes": [
-        "NF-EG-040"
-      ]
-    },
-    "invalid/nf-human-confirmation/inv-machine-principal.json": {
-      "schema": "nf-human-confirmation",
-      "violated": "principal.kind 只能 human（模型/机器身份不是人）",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation/inv-empty-reason.json": {
-      "schema": "nf-human-confirmation",
-      "violated": "reason minLength 1（空 reason 不算确认）",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation/inv-missing-digest.json": {
-      "schema": "nf-human-confirmation",
-      "violated": "required 缺 subject.digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation/inv-bad-digest.json": {
-      "schema": "nf-human-confirmation",
-      "violated": "subject.digest 必须 64hex",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-batch/inv-empty-subjects.json": {
-      "schema": "nf-human-confirmation-batch",
-      "violated": "subjects minItems 1（空批量不算确认）",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-batch/inv-missing-batch-digest.json": {
-      "schema": "nf-human-confirmation-batch",
-      "violated": "required 缺 batch_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-batch/inv-empty-reason.json": {
-      "schema": "nf-human-confirmation-batch",
-      "violated": "reason minLength 1",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-operation/inv-confirm-false.json": {
-      "schema": "nf-human-confirm-operation",
-      "violated": "confirm const true（必须显式确认）",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-operation/inv-missing-receipt-digest.json": {
-      "schema": "nf-human-confirm-operation",
-      "violated": "required 缺 receipt_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-operation/inv-empty-confirmation-ids.json": {
-      "schema": "nf-human-confirm-operation",
-      "violated": "confirmation_ids minItems 1",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-list/inv-missing-list-digest.json": {
-      "schema": "nf-human-confirmation-list",
-      "violated": "required 缺 list_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-list/inv-extra-field.json": {
-      "schema": "nf-human-confirmation-list",
-      "violated": "additionalProperties false 不接受未知字段",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirmation-list/inv-bad-ok-type.json": {
-      "schema": "nf-human-confirmation-list",
-      "violated": "ok 必须是 boolean",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-verify/inv-ok-string.json": {
-      "schema": "nf-human-confirm-verify",
-      "violated": "ok 必须是 boolean",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-verify/inv-missing-verify-digest.json": {
-      "schema": "nf-human-confirm-verify",
-      "violated": "required 缺 verify_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-confirm-verify/inv-bad-issue.json": {
-      "schema": "nf-human-confirm-verify",
-      "violated": "issues[] 必须带 code/path/message",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate/inv-bad-decision.json": {
-      "schema": "nf-human-gate",
-      "violated": "decision 只允许 allow|blocked",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate/inv-missing-gate-digest.json": {
-      "schema": "nf-human-gate",
-      "violated": "required 缺 gate_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate/inv-bad-state.json": {
-      "schema": "nf-human-gate",
-      "violated": "subjects[].state 只允许 confirmed|missing|non_ai|invalid_confirmation",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate-action/inv-bad-action.json": {
-      "schema": "nf-human-gate-action",
-      "violated": "action 只允许 export|deliver|mark-reviewed",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate-action/inv-missing-action-digest.json": {
-      "schema": "nf-human-gate-action",
-      "violated": "required 缺 action_digest",
-      "codes": [
-        "NF-HC-060"
-      ]
-    },
-    "invalid/nf-human-gate-action/inv-empty-subjects.json": {
-      "schema": "nf-human-gate-action",
-      "violated": "subjects minItems 1",
-      "codes": [
-        "NF-HC-060"
-      ]
     }
   }
 }

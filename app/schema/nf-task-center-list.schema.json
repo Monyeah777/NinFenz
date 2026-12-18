@@ -1,0 +1,171 @@
+{
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-center-list.schema.json",
+  "title": "NF 统一任务中心任务列表（nf-task-center-list/1）",
+  "description": "V6-58 task-center-list：扫 <root>/task-center/tasks/*.json，逐条复核 schema/task_digest/id；坏或被改的进 invalid 不静默跳过。filter{kind,status,submitted_via}（null 为不过滤）；total=通过复核的合法任务总数；count=过滤后条数；tasks[] 摘要含 id/kind/title/submitted_via/status/progress/attempt/retry_of/created_at/updated_at/task_digest；list_digest=sha256(canonical(report 去掉 list_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "filter",
+    "total",
+    "count",
+    "tasks",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-center-list/1"
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "status",
+        "submitted_via"
+      ],
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "submitted_via": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "submitted_via",
+          "status",
+          "progress",
+          "attempt",
+          "retry_of",
+          "created_at",
+          "updated_at",
+          "task_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "submitted_via": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "progress": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "current",
+              "total",
+              "percent",
+              "message"
+            ],
+            "properties": {
+              "current": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "percent": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "attempt": {
+            "type": "integer"
+          },
+          "retry_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "task_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

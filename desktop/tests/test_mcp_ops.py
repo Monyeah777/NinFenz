@@ -4249,3 +4249,106 @@ class TestHumanConfirmMcp(unittest.TestCase):
                 self.assertEqual(sh["principal"]["role"], "editor")
                 vr = _call(rt, "human-confirm-verify", {"root": str(root), "confirmation_id": cid})["result"]["structuredContent"]
                 self.assertTrue(vr["ok"])
+
+
+class TestTaskCenterMcp(unittest.TestCase):
+    """V6-58 统一任务中心 MCP：只读 show/list/logs/verify 免 consent；写 submit/run/cancel/retry 需
+    params._meta.consent=true + 会话 edit grant + confirm=true + reason（缺一零写）；
+    三面同一列表（submitted_via=mcp）；失败给 error/fix；retry 生成新 attempt。"""
+
+    def test_task_center_mcp_consent_grant_and_flow(self):
+        import subprocess
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        OPS = ("task-center-submit", "task-center-run", "task-center-cancel", "task-center-retry",
+               "task-center-show", "task-center-list", "task-center-logs", "task-center-verify")
+        for op in OPS:
+            self.assertIn(op, tools_now)
+        with tempfile.TemporaryDirectory(prefix="v658-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            content = json.dumps([{"id": 1}, {"id": 2}])
+            args = {"root": str(root), "kind": "import", "title": "mcp import", "content": content,
+                    "submitted_via": "mcp", "confirm": True, "reason": "mcp submit", "at": "2026-12-18T06:00:00+08:00"}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                li = _call(rt, "task-center-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 0)
+                denied = _call(rt, "task-center-submit", args)
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "task-center").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "task-center-submit", args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "task-center").exists())
+                noc = _call(rt, "task-center-submit", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-TC-004", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "task-center-submit", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-TC-005", json.dumps(nor.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "task-center").exists())
+                sub = _call(rt, "task-center-submit", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(sub["schema"], "nf-task-center-operation/1")
+                self.assertTrue(sub["ok"])
+                task = sub["task"]
+                tid = task["id"]
+                self.assertEqual(task["submitted_via"], "mcp")
+                self.assertEqual(task["status"], "queued")
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                sh = _call(rt, "task-center-show", {"root": str(root), "id": tid})["result"]["structuredContent"]
+                self.assertEqual(sh["task_digest"], task["task_digest"])
+                li = _call(rt, "task-center-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 1)
+                self.assertEqual(li["tasks"][0]["submitted_via"], "mcp")
+                self.assertEqual(li["tasks"][0]["task_digest"], task["task_digest"])
+                self.assertEqual(li["tasks"][0]["task_digest"], _call(rt, "task-center-show", {"root": str(root), "id": tid})["result"]["structuredContent"]["task_digest"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                run_args = {"root": str(root), "id": tid, "confirm": True, "reason": "mcp run",
+                            "at": "2026-12-18T06:00:05+08:00"}
+                noc = _call(rt, "task-center-run", {**run_args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-TC-004", json.dumps(noc.get("error"), ensure_ascii=False))
+                run = _call(rt, "task-center-run", run_args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(run["task"]["status"], "succeeded")
+                art = run["task"]["artifacts"][0]
+                self.assertTrue(art["path"].startswith("task-center/artifacts/" + tid + "/"))
+                self.assertEqual(len(art["digest"]), 64)
+                # 第二个任务：MCP cancel queued（consent+grant+confirm+reason）
+                sub2 = _call(rt, "task-center-submit", {**args, "kind": "ai", "title": "mcp cancel", "content": "hello mcp"}, meta={"consent": True})["result"]["structuredContent"]
+                tid2 = sub2["task"]["id"]
+                cancel = _call(rt, "task-center-cancel", {"root": str(root), "id": tid2, "confirm": True, "reason": "mcp cancel"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(cancel["cancelled"])
+                self.assertEqual(cancel["task"]["status"], "cancelled")
+                # 第三个任务：缺输入失败 → MCP retry 生成新 attempt（旧失败记录保留）
+                sub3 = _call(rt, "task-center-submit", {"root": str(root), "kind": "export", "title": "mcp retry", "input": str(root / "missing.txt"), "submitted_via": "mcp", "confirm": True, "reason": "mcp submit fail"}, meta={"consent": True})["result"]["structuredContent"]
+                tid3 = sub3["task"]["id"]
+                failed = _call(rt, "task-center-run", {"root": str(root), "id": tid3, "confirm": True, "reason": "mcp run fail"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(failed["task"]["status"], "failed")
+                self.assertEqual(failed["task"]["error"]["code"], "NF-TC-101")
+                self.assertTrue(failed["task"]["error"]["fix"])
+                retry = _call(rt, "task-center-retry", {"root": str(root), "id": tid3, "retry_key": "mcp-rk-1", "confirm": True, "reason": "mcp retry"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(retry["task"]["attempt"], 2)
+                self.assertEqual(retry["task"]["retry_of"], tid3)
+                self.assertNotEqual(retry["task"]["id"], tid3)
+                retry2 = _call(rt, "task-center-retry", {"root": str(root), "id": tid3, "retry_key": "mcp-rk-1", "confirm": True, "reason": "mcp retry again"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(retry2["already"])
+                self.assertEqual(retry2["task"]["id"], retry["task"]["id"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                ver = _call(rt, "task-center-verify", {"root": str(root), "id": tid})["result"]["structuredContent"]
+                self.assertTrue(ver["ok"])
+                logs = _call(rt, "task-center-logs", {"root": str(root), "id": tid, "limit": 2})["result"]["structuredContent"]
+                self.assertEqual(logs["count"], 2)
+                self.assertTrue(logs["truncated"])
+                li = _call(rt, "task-center-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 4)
+                self.assertEqual(li["invalid"], [])

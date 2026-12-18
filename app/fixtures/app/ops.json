@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "3ced2506d927846febd5e6c860762f15b3d2e414c89ff26a2231ed4bd855c595",
+  "source_sha256": "6c7e52848066891a6408b6066e2f2a8e4d0c70978f2a84e134d7ec7ca6639e1a",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1644,6 +1644,14 @@
     "start-show",
     "start-start",
     "sync-status",
+    "task-center-cancel",
+    "task-center-list",
+    "task-center-logs",
+    "task-center-retry",
+    "task-center-run",
+    "task-center-show",
+    "task-center-submit",
+    "task-center-verify",
     "task-package-confirm",
     "task-package-export",
     "task-package-import-result",
@@ -1891,9 +1899,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 561,
+    "total_ops": 569,
     "app_facing": 67,
-    "engine_only": 494,
+    "engine_only": 502,
     "desktop_static": 18,
     "cli_static": 249,
     "unknown_documented": 104

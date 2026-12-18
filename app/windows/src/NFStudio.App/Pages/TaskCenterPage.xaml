@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="NFStudio.App.Pages.TaskCenterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    KeyDown="OnPageKeyDown">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Padding="24" Spacing="10">
+            <TextBlock Text="统一任务中心（V6-58 · nf-task-center/1）：导入/装配/导出/CCOS/AI 所有受控长任务一个持久化台账；进度每步落盘、取消立即生效、失败给原因与修复、重试保留旧失败历史、完成后产物可跳 path+sha256、重启恢复、tamper fail-closed" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：统一任务中心返回" />
+                <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏统一任务中心帮助：操作键与只读/写说明" />
+            </StackPanel>
+            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/logs/verify 只读；submit/run/cancel/retry 是写操作需 confirm 与 reason" />
+            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：提交后点“列表”选中任务再“运行”；取消需勾选 confirm 并填原因，queued/running 立即 cancelled，succeeded/failed 拒绝且不改结果；失败任务点“重试”生成新 attempt（retry_of=父 id，旧记录保留）；产物条目显示 root 相对 path、sha256、bytes，选中后点“打开产物”可跳转；刷新列表/查看/校验均读同一持久化任务。WinUI 构建/UI smoke/读屏器未实机跑。" />
+
+            <TextBlock Text="1) 提交任务（写 op：task-center-submit，submitted_via=studio；kind=import|assemble|export|ccos|ai；input 与 content 二选一）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TitleBox" Width="150" PlaceholderText="标题（可省）" TabIndex="1" AutomationProperties.Name="任务标题输入框：可省，缺省 kind task" />
+                <ComboBox x:Name="KindBox" Width="120" SelectedIndex="0" TabIndex="2" AutomationProperties.Name="任务类型选择：import 导入规范化 assemble 装配 export 导出 ccos 本地载荷 ai 本地确定性草稿">
+                    <ComboBoxItem Content="import" />
+                    <ComboBoxItem Content="assemble" />
+                    <ComboBoxItem Content="export" />
+                    <ComboBoxItem Content="ccos" />
+                    <ComboBoxItem Content="ai" />
+                </ComboBox>
+                <TextBox x:Name="InputBox" Width="260" PlaceholderText="输入文件路径（绝对或相对数据根）" TabIndex="3" AutomationProperties.Name="输入文件路径输入框：与内联内容二选一" />
+                <TextBox x:Name="ContentBox" Width="240" PlaceholderText="内联输入内容（可省）" TabIndex="4" AutomationProperties.Name="内联输入内容输入框：与路径二选一" />
+                <TextBox x:Name="PaceBox" Width="80" PlaceholderText="pace ms" TabIndex="5" AutomationProperties.Name="每步节流毫秒输入框：可省，便于在进度期取消" />
+                <TextBox x:Name="IdempotencyBox" Width="140" PlaceholderText="幂等键（可省）" TabIndex="6" AutomationProperties.Name="提交幂等键输入框：可省；同键同请求不重复建任务" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="ReasonBox" Width="340" PlaceholderText="写操作原因（submit/run/cancel/retry 必填非空）" TabIndex="7" AutomationProperties.Name="写操作原因输入框：必填非空，否则核心报 NF-TC-005 零写" />
+                <CheckBox x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="8" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-TC-004 零写" />
+                <Button x:Name="SubmitButton" Content="提交任务（写 op）" Click="OnSubmit" AccessKey="S" TabIndex="9" AutomationProperties.Name="提交任务：task-center-submit 写 task-center/tasks 与 events，status queued" />
+                <Button x:Name="ListButton" Content="刷新统一列表" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="刷新统一任务列表：task-center-list 读磁盘全部合法任务，可按类型状态来源过滤，坏记录进 invalid" />
+                <TextBox x:Name="FilterStatusBox" Width="110" PlaceholderText="status 过滤" TabIndex="11" AutomationProperties.Name="状态过滤输入框：可省，queued running succeeded failed cancelled" />
+            </StackPanel>
+            <TextBlock x:Name="StatusText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="操作状态与任务当前状态：id status progress percent message attempt retry_of error code message fix" />
+            <ListBox x:Name="TasksList" Height="130" TabIndex="12" SelectionChanged="OnTaskSelected" AutomationProperties.Name="统一任务列表：每项显示 id kind submitted_via status 进度 percent message attempt retry_of；选中即填任务 id 并显示详情" />
+
+            <TextBlock Text="2) 任务操作（写 op：run/cancel/retry；需 confirm+reason；show/logs/verify 只读）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="TaskIdBox" Width="220" PlaceholderText="任务 id（tc_…16hex）" TabIndex="13" AutomationProperties.Name="任务编号输入框：tc 开头 16 位 hex；选中列表或提交后自动回填" />
+                <CheckBox x:Name="ResumeCheck" Content="resume 接管崩溃" TabIndex="14" AutomationProperties.Name="恢复复选框：接管崩溃遗留 run lock，已 done 步骤跳过，产物 sha256 匹配则跳过重写" />
+                <Button x:Name="RunButton" Content="运行 / 继续（写 op）" Click="OnRun" AccessKey="R" TabIndex="15" AutomationProperties.Name="运行任务：task-center-run 执行剩余步骤，每步落盘；取消后不再写产物；失败给 error 与 fix" />
+                <Button x:Name="CancelButton" Content="取消（写 op）" Click="OnCancel" AccessKey="C" TabIndex="16" AutomationProperties.Name="取消任务：task-center-cancel，queued 或 running 立即 cancelled，succeeded 或 failed 拒绝且不改结果" />
+                <TextBox x:Name="RetryKeyBox" Width="150" PlaceholderText="retry_key（可省）" TabIndex="17" AutomationProperties.Name="重试幂等键输入框：同父同键返回已有 attempt already=true" />
+                <Button x:Name="RetryButton" Content="重试（写 op）" Click="OnRetry" AccessKey="T" TabIndex="18" AutomationProperties.Name="重试失败任务：task-center-retry 生成新 attempt，retry_of 指父任务，旧失败记录与日志保留" />
+                <Button x:Name="ShowButton" Content="show 详情（只读）" Click="OnShow" AccessKey="W" TabIndex="19" AutomationProperties.Name="查看任务详情：task-center-show 复核 schema task_digest id，被改 fail-closed" />
+                <Button x:Name="LogsButton" Content="logs 日志（只读）" Click="OnLogs" AccessKey="G" TabIndex="20" AutomationProperties.Name="查看任务日志：task-center-logs 显示末尾日志切片 total count truncated log_digest" />
+                <Button x:Name="VerifyButton" Content="verify 复核（只读）" Click="OnVerify" AccessKey="V" TabIndex="21" AutomationProperties.Name="复核任务与产物：task-center-verify 检查 task_digest 产物 sha256 事件链，ok=false 给出 issues" />
+            </StackPanel>
+            <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复提示：code message fix path" />
+            <TextBlock x:Name="StepsText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="任务步骤与进度详情：每步 status started_at finished_at message；失败 error code message fix；进度 current total percent message" />
+
+            <TextBlock Text="3) 产物（完成后显示 root 相对 path、sha256 digest、bytes、label；选中后打开或复制路径；文件缺失或摘要不符由 verify 报 NF-TC-032）" FontWeight="Bold" TextWrapping="Wrap" />
+            <ListBox x:Name="ArtifactsList" Height="110" TabIndex="22" SelectionChanged="OnArtifactSelected" AutomationProperties.Name="任务产物列表：每项显示 kind、path、digest、bytes、label；选中后显示完整路径" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="ArtifactPathText" FontFamily="Consolas" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.Name="选中产物完整路径与 sha256" />
+                <Button x:Name="OpenArtifactButton" Content="打开选中产物" Click="OnOpenArtifact" AccessKey="O" TabIndex="23" AutomationProperties.Name="打开选中的任务产物：用默认程序打开 root 相对路径对应文件" />
+            </StackPanel>
+
+            <TextBlock Text="4) 日志（只读：logs 末尾 limit 条，可按 level 过滤；level 空/info/warn/error；limit 默认 200 上限 1000）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox x:Name="LevelBox" Width="100" PlaceholderText="level（可省）" TabIndex="24" AutomationProperties.Name="日志级别过滤输入框：可省 info warn error" />
+                <TextBox x:Name="LimitBox" Width="90" PlaceholderText="limit（200）" TabIndex="25" AutomationProperties.Name="日志条数上限输入框：1 到 1000 默认 200" />
+                <TextBlock x:Name="LogsSummaryText" FontFamily="Consolas" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="日志摘要：task_id status total count truncated log_digest" />
+            </StackPanel>
+            <ListBox x:Name="LogsList" Height="150" TabIndex="26" AutomationProperties.Name="任务日志列表：每项 seq at level message；失败步骤日志 error 含 code 与 fix" />
+        </StackPanel>
+    </ScrollViewer>
+</Page>

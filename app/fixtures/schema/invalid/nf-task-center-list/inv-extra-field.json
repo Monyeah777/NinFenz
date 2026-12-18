@@ -1,0 +1,33 @@
+{
+  "count": 1,
+  "filter": {
+    "kind": null,
+    "status": null,
+    "submitted_via": null
+  },
+  "invalid": [],
+  "list_digest": "e89840c9c8bd28f4cb61af81f87809f2e3f58be7df8601f514463a108d50794b",
+  "schema": "nf-task-center-list/1",
+  "tasks": [
+    {
+      "attempt": 1,
+      "created_at": "2026-12-18T12:00:00+08:00",
+      "id": "tc_0e7ae50d2804e666",
+      "kind": "import",
+      "progress": {
+        "current": 4,
+        "message": "全部步骤完成",
+        "percent": 100,
+        "total": 4
+      },
+      "retry_of": null,
+      "status": "succeeded",
+      "submitted_via": "cli",
+      "task_digest": "c153f75cb7625f4502fb02a95fcab65331d0368dcbcf88b9533398e9fd82a880",
+      "title": "fixture import",
+      "updated_at": "2026-12-18T12:00:05+08:00"
+    }
+  ],
+  "total": 1,
+  "extra_field": true
+}

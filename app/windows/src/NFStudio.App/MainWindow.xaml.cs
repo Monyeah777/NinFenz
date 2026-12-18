@@ -249,6 +249,7 @@ public sealed partial class MainWindow : Window
     private void OnOfflineTaskPackage(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(OfflineTaskPackagePage));
     private void OnReadingSet(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(ReadingSetPage));
     private void OnEvidenceGap(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(EvidenceGapPage));
+    private void OnTaskCenter(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(TaskCenterPage));
     private void OnHumanConfirm(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(HumanConfirmPage));
     private void OnVariables(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(VariablesPage));
     private void OnSlotTasks(object sender, RoutedEventArgs e) => ContentFrame.Navigate(typeof(SlotTasksPage));

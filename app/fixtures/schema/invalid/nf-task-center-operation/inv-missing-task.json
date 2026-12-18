@@ -1,0 +1,11 @@
+{
+  "action": "submit",
+  "already": false,
+  "cancelled": false,
+  "changed": true,
+  "ok": true,
+  "reason": null,
+  "receipt_digest": "40a15ebfbb077d958cf129c1b5a73371954fd832b74bc073de5682b3ab183567",
+  "refused": false,
+  "schema": "nf-task-center-operation/1"
+}

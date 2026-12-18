@@ -1,0 +1,62 @@
+{
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-center-operation.schema.json",
+  "title": "NF 统一任务中心写操作回执（nf-task-center-operation/1）",
+  "description": "V6-58 task-center-submit/run/resume/cancel/retry 回执。action=submit|run|resume|cancel|retry；ok；changed；already；cancelled；refused；reason（可为 null，refused 时给人读原因）；task 为最新任务记录；receipt_digest=sha256(canonical(receipt 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "changed",
+    "already",
+    "cancelled",
+    "refused",
+    "reason",
+    "task",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-center-operation/1"
+    },
+    "action": {
+      "enum": [
+        "submit",
+        "run",
+        "resume",
+        "cancel",
+        "retry"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "cancelled": {
+      "type": "boolean"
+    },
+    "refused": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "type": "object"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

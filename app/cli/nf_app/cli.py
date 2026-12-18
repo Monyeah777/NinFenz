@@ -37,6 +37,7 @@ from .commands import (
     local_model_cmd,
     ai_ledger_cmd,
     task_package_cmd,
+    task_center_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3380,6 +3381,71 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--change", help="change id（report.changes[].id）")
     p.add_argument("--change-path", dest="change_path", help="或按 change.path 选（如 sections/h_xxx/blocks/0）")
     p.add_argument("--side", choices=["both", "before", "after"], default="both", help="回源哪一侧（默认 both）")
+
+    # ---------------------------------------------------------------- task-center (V6-58)
+    tc = sub.add_parser("task-center", help="V6-58 统一任务中心（nf-task-center/1）：持久化任务台账 + 受控长任务 runner；kind import|assemble|export|ccos|ai；CLI/MCP/Studio 同一列表；进度每步持久化、取消立即生效、失败原因+重试 attempt、产物 path+sha256、重启恢复、tamper fail-closed")
+    _add_json_flag(tc)
+    tc.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（<root>/task-center/ 所在；缺省 cwd）")
+    tcsub = tc.add_subparsers(dest="task_center_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(tcsub, "submit", "写 op（--confirm --reason）：提交受控任务 kind=import|assemble|export|ccos|ai（--input FILE 绝对化后入请求，或 --content TEXT；--pace-ms 每步节流便于观察/取消；--idempotency-key 幂等防重）→ nf-task-center-operation/1（status=queued，progress/steps/logs 已落盘）", task_center_cmd.cmd_submit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--kind", required=True, choices=["import", "assemble", "export", "ccos", "ai"], help="任务类型：import=JSON 规范化；assemble=sections→markdown；export=UTF-8 文本→导出 JSON；ccos=本地 CCOS 载荷；ai=确定性本地抽取草稿（不调模型/不联网）")
+    p.add_argument("--title", help="任务标题（缺省 <kind> task）")
+    p.add_argument("--input", help="输入文件路径（相对当前目录解析为绝对路径；可先指向不存在的文件，run 时失败给 NF-TC-101，补文件后 retry）")
+    p.add_argument("--content", help="内联输入内容（与 --input 二选一）")
+    p.add_argument("--pace-ms", dest="pace_ms", type=int, help="每步完成后节流毫秒数（0..60000；取消在节流期立即生效）")
+    p.add_argument("--idempotency-key", dest="idempotency_key", help="幂等键：同键同请求返回原任务 already=true；同键异请求 NF-TC-010")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-TC-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写盘原因（非空；空→NF-TC-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 created_at/updated_at/事件）")
+
+    p = leaf(tcsub, "run", "写 op（--confirm --reason）：同步执行 queued/running 任务的剩余步骤并每步落盘；每步前后锁内检查取消标记（取消后不再写产物/不再推进）；succeeded 幂等不变；failed 用 retry；崩溃遗留 run lock 用 --resume 显式接管 → nf-task-center-operation/1（任务失败 exit 1 且 error 带 code/message/fix，result.task.error 同）", task_center_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
+    p.add_argument("--resume", action="store_true", help="接管崩溃遗留 run lock 并从未完成步骤继续（已 done 步骤跳过；已记录产物 sha256 匹配则跳过重写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-TC-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写盘原因（非空；空→NF-TC-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(tcsub, "show", "只读：按 id 读磁盘任务记录并复核 schema/task_digest/id（缺→NF-TC-002；被改/坏→NF-TC-003 fail-closed）→ nf-task-center/1（progress/steps/logs/error/artifacts/retry_of/attempt）", task_center_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
+
+    p = leaf(tcsub, "list", "只读：扫 <root>/task-center/tasks/*.json 全量统一列表（CLI/MCP/Studio 提交同列），可按 kind/status/submitted-via 过滤；坏/被改记录进 invalid 不静默跳过 → nf-task-center-list/1", task_center_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--kind", choices=["import", "assemble", "export", "ccos", "ai"], help="按 kind 过滤")
+    p.add_argument("--status", choices=["queued", "running", "succeeded", "failed", "cancelled"], help="按 status 过滤")
+    p.add_argument("--submitted-via", dest="submitted_via", choices=["cli", "mcp", "studio"], help="按来源面过滤")
+
+    p = leaf(tcsub, "logs", "只读：读任务日志切片（--level info|warn|error 过滤后取末尾 --limit 条，默认 200，上限 1000）→ nf-task-center-log/1（total/count/truncated/log_digest）", task_center_cmd.cmd_logs)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
+    p.add_argument("--limit", type=int, help="返回末尾条数（1..1000；默认 200）")
+    p.add_argument("--level", choices=["info", "warn", "error"], help="只返回该级别日志")
+
+    p = leaf(tcsub, "cancel", "写 op（--confirm --reason）：queued/running → 立即 cancelled（写取消标记+改记录并落盘；runner 下一步前/提交前见标记即停，不再写产物/不推进）；已 cancelled 幂等；succeeded/failed 拒绝且不改结果（refused=true, exit 1, result 带原任务）→ nf-task-center-operation/1", task_center_cmd.cmd_cancel)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-TC-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="取消原因（非空；空→NF-TC-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(tcsub, "retry", "写 op（--confirm --reason）：仅对 failed 任务生成新 attempt（新 tc_ id，retry_of=父 id，attempt=父+1，旧失败记录+日志原样保留）；同请求重跑；--retry-key 幂等返回已有 attempt；非 failed 拒绝且不改（refused=true, exit 1）→ nf-task-center-operation/1", task_center_cmd.cmd_retry)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="失败任务 id：tc_<16hex>")
+    p.add_argument("--retry-key", dest="retry_key", help="重试幂等键：同父同键返回已有 attempt（already=true）；缺省每次新建 attempt")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-TC-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="重试原因（非空；空→NF-TC-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(tcsub, "verify", "只读：复核 task_digest/schema/id、每个产物 path（root 相对）存在且 sha256==digest、事件链 seq/prev_digest/event_digest → nf-task-center-verify/1（ok=false 仍 exit 0 + issues；被改 fail 指出处）", task_center_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
 
     return parser
 

@@ -1,0 +1,109 @@
+{
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-center-log.schema.json",
+  "title": "NF 统一任务中心日志切片（nf-task-center-log/1）",
+  "description": "V6-58 task-center-logs：level 过滤后取末尾 limit 条；total=过滤后总数；count=返回条数；truncated=total>count；logs[]; task_digest 为该任务记录摘要；log_digest=sha256(canonical(report 去掉 log_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "status",
+    "level",
+    "total",
+    "count",
+    "logs",
+    "truncated",
+    "task_digest",
+    "log_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-center-log/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^tc_[0-9a-f]{16}$"
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "level": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "info",
+            "warn",
+            "error"
+          ]
+        }
+      ]
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "at",
+          "level",
+          "message"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "enum": [
+              "info",
+              "warn",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "log_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

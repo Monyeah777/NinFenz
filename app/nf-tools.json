@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 561,
-  "documented_count": 457,
+  "count": 569,
+  "documented_count": 465,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 370,
-    "fs_write": 191,
+    "none": 374,
+    "fs_write": 195,
     "unknown": 0
   },
   "ops": [
@@ -10342,6 +10342,171 @@
       ]
     },
     {
+      "name": "task-center-cancel",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "id",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `id`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-task-center-operation/1`（queued/running→立即 status=cancelled、写 cancel 标记与事件，cancelled=true changed=true；已 cancelled→already=true；succeeded/failed→ok=false refused=true cancelled=false 原结果不改）",
+      "exit": "写 op：缺 confirm→NF-TC-004、空 reason→NF-TC-005；任务不存在→NF-TC-002；被改→NF-TC-003；写盘失败→NF-TC-006",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-list",
+      "documented": true,
+      "request_fields": [
+        "kind",
+        "root",
+        "status",
+        "submitted_via"
+      ],
+      "request": "`root`, `kind?`, `status?`, `submitted_via?`",
+      "result": "`nf-task-center-list/1`（schema,filter{kind,status,submitted_via},total 合法任务数,count 过滤后数,tasks[] 摘要含 id/kind/title/submitted_via/status/progress/attempt/retry_of/created_at/updated_at/task_digest,invalid[{path,code,message}],list_digest；按 created_at,id 升序）",
+      "exit": "只读：过滤值非法→NF-TC-001；坏/被改任务进 invalid 不静默跳过；零写 root",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-logs",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "level",
+        "limit",
+        "root"
+      ],
+      "request": "`root`, `id`, `limit?`, `level?`",
+      "result": "`nf-task-center-log/1`（task_id,status,level,total 过滤后总数,count 返回数,logs[] 末尾 limit 条,truncated,task_digest,log_digest；level∈info/warn/error；limit 1..1000 默认 200）",
+      "exit": "只读：limit/level 非法→NF-TC-001；缺任务→NF-TC-002；被改→NF-TC-003",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-retry",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "id",
+        "reason",
+        "retry_key",
+        "root",
+        "submitted_via"
+      ],
+      "request": "`root`, `id`, `retry_key?`, `submitted_via?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-task-center-operation/1`（仅 failed 父任务→新 tc_ id，attempt=父+1，retry_of=父 id，旧父记录/日志不变；同 retry_key 幂等 already=true；非 failed→ok=false refused=true 原任务不改）",
+      "exit": "写 op：缺 confirm→NF-TC-004、空 reason→NF-TC-005；任务不存在→NF-TC-002；被改→NF-TC-003；父非 failed→NF-TC-011；写盘失败→NF-TC-006",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-run",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "id",
+        "reason",
+        "resume",
+        "root"
+      ],
+      "request": "`root`, `id`, `resume?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-task-center-operation/1`（action:run",
+      "exit": "resume；task 最新记录；每步 progress/steps/logs 落盘；失败 task.status=failed,error{code,message,fix,step}，succeeded 幂等 already=true；取消后 cancelled=true；崩溃遗留 run lock 用 resume 接管）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-task-center/1` 全量（复核 schema/task_digest/id 与文件名后返回；含 progress/steps/logs/error/attempt/retry_of/retry_key/artifacts/request/request_digest）",
+      "exit": "只读：缺任务→NF-TC-002；记录被改/坏 JSON/摘要不符→NF-TC-003（fail-closed）；id 非法→NF-TC-001",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-submit",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "content",
+        "idempotency_key",
+        "input",
+        "kind",
+        "pace_ms",
+        "reason",
+        "root",
+        "submitted_via",
+        "title"
+      ],
+      "request": "`root`, `kind`, `title?`, `input?` / `content?`, `pace_ms?`, `idempotency_key?`, `submitted_via?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-task-center-operation/1`（action:submit，task 为 nf-task-center/1 queued 记录，已写 tasks/events；同 idempotency_key 同请求 already=true，异请求 NF-TC-010）",
+      "exit": "写 op（fs_write+edit+consent）：缺 confirm→NF-TC-004、空 reason→NF-TC-005（exit 3 零写）；kind/input 非法→NF-TC-001（exit 2）；写盘失败→NF-TC-006（exit 3）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-center-verify",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-task-center-verify/1`（ok,task_id,task_digest,recomputed_task_digest,artifacts[{path,digest,exists,actual_digest,ok}],events_checked,events_ok,issues[{code,path,message,fix}],verify_digest；ok=false 仍 exit 0）",
+      "exit": "只读：缺任务→NF-TC-002；记录坏 JSON/非 object→NF-TC-003；被改/坏→issues NF-TC-030，事件链断/缺→NF-TC-031，产物缺失/被改/越界→NF-TC-032",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "task-package-confirm",
       "documented": true,
       "request_fields": [
@@ -10891,7 +11056,7 @@
       ]
     }
   ],
-  "registry_digest": "56940077cf1561b188f2492f9c32fbd821ff51dff5351f11804c4dd0642dc86a",
-  "registry_version": "cap-reg-2026-12-18.7",
-  "digest": "025e6600d7f13d2992aed8d666412736f9803fba342795de3e7fcda3ed5cac43"
+  "registry_digest": "066ef2e70ebd6515ee38ef569fcf53995e8e11ec40da81ba639332893b3fbbc4",
+  "registry_version": "cap-reg-2026-12-18.8",
+  "digest": "8c930a96253edc0c5ca448cd0855bd8122b34ed9cd699ea178a9401c930bd740"
 }

@@ -7878,6 +7878,125 @@
       "fix": "改用 DOCX 样式参考，逐条处理未映射"
     },
     {
+      "code": "NF-TC-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "task-center 请求/字段/ID 非法（root 缺失、kind/submitted_via/status/level/limit 非法、input 与 content 未二选一或路径越界）",
+      "fix": "按 CLI.md 第 54 节传合法 root + kind + (input|content)；任务 id 形如 tc_<16hex>"
+    },
+    {
+      "code": "NF-TC-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 任务不存在（<root>/task-center/tasks/<id>.json 未找到）",
+      "fix": "用 nf task-center list --root D 查看任务 id；确认 --root 与提交时一致"
+    },
+    {
+      "code": "NF-TC-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 任务记录被改/损坏/与 task_digest 或文件名不符（fail-closed）",
+      "fix": "不要手改 task-center/tasks/**；从 events 或重新 submit/retry 开始；被改记录不进入列表只进 invalid"
+    },
+    {
+      "code": "NF-TC-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 写操作被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写",
+      "fix": "显式同意后加 --confirm 并给 --reason（MCP 另需 consent=true + edit grant）"
+    },
+    {
+      "code": "NF-TC-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 写操作被拒绝：--reason 为空（写盘需显式原因）；零写",
+      "fix": "给非空 --reason 说明为什么提交/运行/取消/重试"
+    },
+    {
+      "code": "NF-TC-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 存储写盘或并发锁失败（目录/锁/事件/台账写入失败）",
+      "fix": "检查 --root 可写、磁盘空间与 task-center/control 陈旧锁；稍后重试"
+    },
+    {
+      "code": "NF-TC-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 任务已有运行中的 runner 持有 run lock（或状态锁等待超时）",
+      "fix": "等当前 run 结束；如进程已崩溃，用 nf task-center run --id ... --resume --confirm --reason 接管"
+    },
+    {
+      "code": "NF-TC-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 幂等键冲突：同一 idempotency_key/retry_key 对应不同请求或父任务",
+      "fix": "复用同一键时保持请求完全一致，或换新键"
+    },
+    {
+      "code": "NF-TC-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 操作未生效（被拒绝：任务已终态/非 failed 不可 retry/非可运行状态）",
+      "fix": "用 nf task-center show 看状态；失败任务用 retry 生成新 attempt；已完成或已取消任务无需再操作"
+    },
+    {
+      "code": "NF-TC-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center 复核通用 issue 码",
+      "fix": "按 issues[].path / fix 修复 task-center 文件"
+    },
+    {
+      "code": "NF-TC-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center verify：任务记录 schema 或 task_digest 不符（被改/损坏）",
+      "fix": "不要手改 task-center/tasks/**；用 events 追查或重新提交"
+    },
+    {
+      "code": "NF-TC-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center verify：事件链缺失或不连续（event_digest/prev_digest/seq 不符）",
+      "fix": "不要增删改 task-center/events/**；重新提交生成新任务"
+    },
+    {
+      "code": "NF-TC-032",
+      "severity": "error",
+      "exit": 1,
+      "message": "task-center verify：产物缺失/被改，或产物 path 越界（root 相对路径外）",
+      "fix": "重新运行未终态任务或 retry；不要移动/改 task-center/artifacts/**"
+    },
+    {
+      "code": "NF-TC-101",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 任务输入缺失/不可读（input 文件不存在或无法读取）",
+      "fix": "检查 --input 路径（相对 root 或绝对）或改用 --content；补好输入后 retry"
+    },
+    {
+      "code": "NF-TC-102",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 任务输入不符合该 kind 的契约（非 JSON/字段/类型/大小不合）",
+      "fix": "按 kind 契约给输入：import=JSON 数组或 {items:[object]}；assemble={title?,sections:[{heading,body}]}；export/ai=UTF-8 文本；ccos=JSON object"
+    },
+    {
+      "code": "NF-TC-103",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 产物写出失败（task-center/artifacts/** 无法写入或回读摘要不符）",
+      "fix": "检查 --root 下 task-center/artifacts 可写与磁盘空间后 retry"
+    },
+    {
+      "code": "NF-TC-104",
+      "severity": "error",
+      "exit": 3,
+      "message": "task-center 任务内部错误（finalize 时产物缺失或摘要不符）",
+      "fix": "用 nf task-center verify 复核产物；重试生成新 attempt"
+    },
+    {
       "code": "NF-TRUST-001",
       "severity": "error",
       "exit": 1,

@@ -1,0 +1,305 @@
+{
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-center.schema.json",
+  "title": "NF 统一任务中心任务记录（nf-task-center/1）",
+  "description": "V6-58 统一任务中心持久化任务记录，存 <root>/task-center/tasks/<id>.json；kind import|assemble|export|ccos|ai；submitted_via cli|mcp|studio；status queued|running|succeeded|failed|cancelled；progress{current,total,percent,message}；steps[]；logs[]；error{code,message,fix,step?}|null；attempt/retry_of/retry_key；artifacts[{kind,path,digest,label,step?,bytes?}]；request/request_digest；created_at/updated_at；task_digest=sha256(canonical(record 去掉 task_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "title",
+    "submitted_via",
+    "status",
+    "progress",
+    "steps",
+    "logs",
+    "error",
+    "attempt",
+    "retry_of",
+    "retry_key",
+    "artifacts",
+    "request",
+    "request_digest",
+    "cancel_requested",
+    "created_at",
+    "updated_at",
+    "task_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-center/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^tc_[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "import",
+        "assemble",
+        "export",
+        "ccos",
+        "ai"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "submitted_via": {
+      "enum": [
+        "cli",
+        "mcp",
+        "studio"
+      ]
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "total",
+        "percent",
+        "message"
+      ],
+      "properties": {
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "failed",
+              "skipped",
+              "cancelled"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "finished_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "logs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "at",
+          "level",
+          "message"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "level": {
+            "enum": [
+              "info",
+              "warn",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "error": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "fix"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^NF-TC-[0-9]{3}$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "retry_of": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^tc_[0-9a-f]{16}$"
+        }
+      ]
+    },
+    "retry_key": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      ]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path",
+          "digest",
+          "label"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "report",
+              "document",
+              "payload",
+              "file"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^task-center/artifacts/tc_[0-9a-f]{16}/[A-Za-z0-9._-]+$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "request": {
+      "type": "object"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "cancel_requested": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "r1",
+    "name": "alpha",
+    "qty": 2
+  },
+  {
+    "id": "r2",
+    "name": "beta",
+    "qty": 5
+  },
+  {
+    "id": "r3",
+    "name": "gamma",
+    "qty": 1
+  }
+]

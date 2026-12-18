@@ -1,0 +1,115 @@
+{
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-task-center-verify.schema.json",
+  "title": "NF 统一任务中心复核报告（nf-task-center-verify/1）",
+  "description": "V6-58 task-center-verify：复核 task_digest、schema、id/文件名、每个产物 path（root 相对）存在且 sha256==digest、事件文件链 seq/prev_digest/event_digest。ok=false 时仍 exit 0 并给 issues；verify_digest=sha256(canonical(report 去掉 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "ok",
+    "task_digest",
+    "recomputed_task_digest",
+    "artifacts",
+    "events_checked",
+    "events_ok",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-center-verify/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^tc_[0-9a-f]{16}$"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "task_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_task_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "digest",
+          "exists",
+          "actual_digest",
+          "ok"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "exists": {
+            "type": "boolean"
+          },
+          "actual_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "events_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "events_ok": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

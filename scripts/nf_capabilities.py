@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.7"
+VERSION = "cap-reg-2026-12-18.8"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -1498,6 +1498,77 @@ def _property_schema(name: str, spec: dict) -> dict:
                                   or "64" in ctx):
         schema["pattern"] = "^[0-9a-f]{64}$"
     return schema
+
+
+#: V6-58 统一任务中心（Rust task_center.rs；nf-task-center/1 + operation/list/log/verify）：字段按 core handler 实读。
+#: 读 4：show/list/logs/verify；写 4：submit/run/cancel/retry（fs_write + edit + consent + confirm + reason）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "task-center-submit": {
+        "required": ["root", "kind", "confirm", "reason"],
+        "anyOf": [{"required": ["input"]}, {"required": ["content"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "kind": {"type": "string", "enum": ["import", "assemble", "export", "ccos", "ai"]},
+            "title": {"type": "string"}, "input": {"type": "string"}, "content": {"type": "string"},
+            "pace_ms": {"type": "integer", "minimum": 0, "maximum": 60000},
+            "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128},
+            "submitted_via": {"type": "string", "enum": ["cli", "mcp", "studio"]},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "task-center-run": {
+        "required": ["root", "id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1},
+            "resume": {"type": "boolean"}, "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "task-center-cancel": {
+        "required": ["root", "id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "task-center-retry": {
+        "required": ["root", "id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1},
+            "retry_key": {"type": "string", "minLength": 1, "maxLength": 128},
+            "submitted_via": {"type": "string", "enum": ["cli", "mcp", "studio"]},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "task-center-show": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}},
+    },
+    "task-center-list": {
+        "required": ["root"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "kind": {"type": "string", "enum": ["import", "assemble", "export", "ccos", "ai"]},
+            "status": {"type": "string", "enum": ["queued", "running", "succeeded", "failed", "cancelled"]},
+            "submitted_via": {"type": "string", "enum": ["cli", "mcp", "studio"]},
+        },
+    },
+    "task-center-logs": {
+        "required": ["root", "id"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 1000},
+            "level": {"type": "string", "enum": ["info", "warn", "error"]},
+        },
+    },
+    "task-center-verify": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}},
+    },
+})
 
 
 def _input_schema(o: dict, doc: dict) -> dict:

@@ -1,0 +1,11 @@
+{
+  "count": 11,
+  "level": null,
+  "log_digest": "b634da03bacad9d7bb89c936b86ffa46759d03401ba49f0293da95411cb9b16e",
+  "schema": "nf-task-center-log/1",
+  "status": "succeeded",
+  "task_digest": "c153f75cb7625f4502fb02a95fcab65331d0368dcbcf88b9533398e9fd82a880",
+  "task_id": "tc_0e7ae50d2804e666",
+  "total": 11,
+  "truncated": false
+}

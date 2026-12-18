@@ -124,6 +124,8 @@ READ_OPS = frozenset({
     "ai-ledger-history", "ai-ledger-trace", "ai-ledger-verify",
     # V6-53 CCOS 离线任务包：只读 7（task-package-inspect/verify/list、task-package-run-result、task-package-result-show/verify/list 零写 root）；写 3（task-package-export 写 zip；task-package-import-result 存 task-results/<id>.json；task-package-confirm 写 task-confirmations/<id>.json + 结果 confirmed）见 WRITE_OPS。
     "task-package-inspect", "task-package-verify", "task-package-list", "task-package-run-result", "task-package-result-show", "task-package-result-verify", "task-package-result-list",
+    # V6-58 统一任务中心（nf-task-center/1）：只读 4（show/list/logs/verify 零写 root）；写面 submit/run/cancel/retry 见 WRITE_OPS。
+    "task-center-show", "task-center-list", "task-center-logs", "task-center-verify",
     # V6-54 最小读集路由（nf-reading-set/1）：只读 6（build/show/verify/list/gate/cites 零写 root）；写面 save/attach 见 WRITE_OPS。
     "reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list", "reading-set-gate", "reading-set-cites",
     # V6-55 证据缺口提示（nf-evidence-gap-report/1）：只读 3（audit/show/list 零写 root；audit 确定性报告）；写面 evidence-gap-link 见 WRITE_OPS。
@@ -255,6 +257,8 @@ WRITE_OPS = frozenset({
     "reading-set-save", "reading-set-attach",
     # V6-55 证据缺口提示写面：evidence-gap-link 把 gap 显式绑定真实 verified claim（实链校验）后写 <root>/evidence-gap-links/<kind>-<id>-<digest16>.json 并重检；fs_write + capability edit + consent + confirm + reason
     "evidence-gap-link",
+    # V6-58 统一任务中心写面：submit/run/cancel/retry 写 <root>/task-center/**（tasks/events/artifacts/control）；fs_write + capability edit + consent + confirm + reason
+    "task-center-submit", "task-center-run", "task-center-cancel", "task-center-retry",
     # V6-56 人工确认点写面：human-confirm 写单条 nf-human-confirmation/1；human-confirm-batch 显式列全每项写确认+批次；human-gate-apply 仅门 allow 写受保护动作回执；均 fs_write + capability edit + consent + confirm + reason
     "human-confirm", "human-confirm-batch", "human-gate-apply",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）

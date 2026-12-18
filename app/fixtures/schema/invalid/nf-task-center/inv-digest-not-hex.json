@@ -1,0 +1,149 @@
+{
+  "artifacts": [
+    {
+      "bytes": 179,
+      "digest": "bdf5f48dbe824c09ce0e253f7c4dcbc64e8dded15b6930652d942dc3c7731c50",
+      "kind": "payload",
+      "label": "导入规范化结果",
+      "path": "task-center/artifacts/tc_0e7ae50d2804e666/imported.json",
+      "step": 2
+    }
+  ],
+  "attempt": 1,
+  "cancel_requested": false,
+  "created_at": "2026-12-18T12:00:00+08:00",
+  "error": null,
+  "id": "tc_0e7ae50d2804e666",
+  "kind": "import",
+  "logs": [
+    {
+      "at": "2026-12-18T12:00:00+08:00",
+      "level": "info",
+      "message": "task submitted via cli: kind=import title=fixture import",
+      "seq": 0
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "task started (attempt 1, runner pid 85156)",
+      "seq": 1
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 1/4 started: read-input",
+      "seq": 2,
+      "step": 0
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 1/4 done: read-input (input read: 55 bytes sha256=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8)",
+      "seq": 3,
+      "step": 0
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 2/4 started: normalize",
+      "seq": 4,
+      "step": 1
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 2/4 done: normalize (normalized import: 2 record(s), source_digest=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8)",
+      "seq": 5,
+      "step": 1
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 3/4 started: write-artifact",
+      "seq": 6,
+      "step": 2
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 3/4 done: write-artifact (normalized import: 2 record(s), source_digest=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8; path=task-center/artifacts/tc_0e7ae50d2804e666/imported.json sha256=bdf5f48dbe824c09ce0e253f7c4dcbc64e8dded15b6930652d942dc3c7731c50 bytes=179)",
+      "seq": 7,
+      "step": 2
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 4/4 started: finalize",
+      "seq": 8,
+      "step": 3
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "step 4/4 done: finalize (1 artifact(s) verified by sha256)",
+      "seq": 9,
+      "step": 3
+    },
+    {
+      "at": "2026-12-18T12:00:05+08:00",
+      "level": "info",
+      "message": "task succeeded (attempt 1, 4 steps)",
+      "seq": 10
+    }
+  ],
+  "progress": {
+    "current": 4,
+    "message": "全部步骤完成",
+    "percent": 100,
+    "total": 4
+  },
+  "request": {
+    "content": "[{\"id\": 1, \"name\": \"alpha\"}, {\"id\": 2, \"name\": \"beta\"}]",
+    "kind": "import",
+    "pace_ms": 0,
+    "title": "fixture import"
+  },
+  "request_digest": "0d94770966375b153fa4840da664e375d412036d77be811a0d09d85165b46a41",
+  "retry_key": null,
+  "retry_of": null,
+  "schema": "nf-task-center/1",
+  "status": "succeeded",
+  "steps": [
+    {
+      "finished_at": "2026-12-18T12:00:05+08:00",
+      "index": 0,
+      "message": "input read: 55 bytes sha256=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8",
+      "name": "read-input",
+      "started_at": "2026-12-18T12:00:05+08:00",
+      "status": "done"
+    },
+    {
+      "finished_at": "2026-12-18T12:00:05+08:00",
+      "index": 1,
+      "message": "normalized import: 2 record(s), source_digest=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8",
+      "name": "normalize",
+      "started_at": "2026-12-18T12:00:05+08:00",
+      "status": "done"
+    },
+    {
+      "finished_at": "2026-12-18T12:00:05+08:00",
+      "index": 2,
+      "message": "normalized import: 2 record(s), source_digest=5dc1438de1275acc7da61a7f6213c5767933640eb687cc3ba315883a55cb02f8; path=task-center/artifacts/tc_0e7ae50d2804e666/imported.json sha256=bdf5f48dbe824c09ce0e253f7c4dcbc64e8dded15b6930652d942dc3c7731c50 bytes=179",
+      "name": "write-artifact",
+      "started_at": "2026-12-18T12:00:05+08:00",
+      "status": "done"
+    },
+    {
+      "finished_at": "2026-12-18T12:00:05+08:00",
+      "index": 3,
+      "message": "1 artifact(s) verified by sha256",
+      "name": "finalize",
+      "started_at": "2026-12-18T12:00:05+08:00",
+      "status": "done"
+    }
+  ],
+  "submitted_via": "cli",
+  "task_digest": "XYZ",
+  "title": "fixture import",
+  "updated_at": "2026-12-18T12:00:05+08:00"
+}
