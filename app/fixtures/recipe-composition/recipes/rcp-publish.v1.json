@@ -1,0 +1,40 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-publish",
+  "version": "1.0.0",
+  "title": "发布小做法",
+  "form": "longform",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "graph": {
+      "id": "rcp-publish-graph",
+      "version": "1.0.0",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "spec": {
+      "id": "rcp-publish-spec",
+      "version": "1.0.0",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  },
+  "output_presets": [
+    "md-default"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "final"
+    ],
+    "properties": {
+      "final": {
+        "type": "string",
+        "title": "定稿"
+      }
+    }
+  }
+}

@@ -58,6 +58,7 @@ from .commands import (
     delivery_receipt_cmd,
     order_handoff_cmd,
     order_timeline_cmd,
+    recipe_composition_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4080,6 +4081,39 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--kind", action="append", metavar="KIND", help="live verify 时按与 show 相同的 kind 过滤复算（--file 时不可给）")
     p.add_argument("--failed", action="store_true", help="live verify 时只复算失败事件（--file 时不可给）")
     p.add_argument("--delivered", action="store_true", help="live verify 时只复算交付事件（--file 时不可给）")
+
+    # ---------------------------------------------------------------- recipe-composition (V7-11)
+    rcp = sub.add_parser("recipe-composition", help="V7-11 做法组合器（nf-recipe-composition/1）：把真实 nf-recipe/1（id+version+canonical digest 钉住）当组件，声明组件输入/输出端口与连线；validate 合成前逐项报未知 recipe/version/digest 不符/未知端口/类型不匹配/必填输入未接/重复写入/自环/环/坏 schema，每项 path+reason+fix；expand 只读展平带 qualified_id 步骤+边+接口+recipe 派生元数据（不执行）；upgrades 对照 <root>/recipes store 最新版本/digest 提示 upgrade_available/old vs new/接口兼容影响（parameter_schema/output_presets/form 派生），不自动升级；verify 复算摘要+钉住 recipe digest；save 需 --confirm 且 invalid 零写。纯 Python CLI，未接 Rust op/MCP/Studio")
+    _add_json_flag(rcp)
+    rcp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（recipes/、recipe-compositions/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    rcpsub = rcp.add_subparsers(dest="recipe_composition_cmd", required=True, parser_class=NfParser)
+    p = leaf(rcpsub, "save", "写（--confirm）：校验合法的 nf-recipe-composition/1 存到 <root>/recipe-compositions/<id>.json；invalid 按首个 issue code 拒绝并零写（不建目录/不写文件）；同 id 同内容幂等 already，同 id 不同内容 NF-RCP-012 零写不覆盖", recipe_composition_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="composition.json", help="组合 JSON 文件路径（与 --file 二选一）")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 recipe-compositions store")
+    p = leaf(rcpsub, "list", "只读：列出 <root>/recipe-compositions/*.json 摘要（id/name/version/digest/components/edges/valid/issue_count/codes/path）+ list_digest；坏文件显示 invalid 不静默跳过", recipe_composition_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(rcpsub, "show", "只读：显示保存的组合（<id> 或 --file）；composition_digest 不符→NF-RCP-009 tamper exit 3；语义问题仍在 valid/issues 可见", recipe_composition_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p = leaf(rcpsub, "validate", "只读零写：schema + 语义接口校验 → nf-recipe-composition-validation/1 {valid,issues[{code,path,reason,fix}],summary,validation_digest}；未知 recipe/version NF-RCP-002、钉住 digest 不符 003、未知端口 004、类型不匹配 005、必填未接 006、重复写入 007、自环/环 008、摘要不符 009、坏 schema 001；invalid exit 1（results 仍带完整 issues）", recipe_composition_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p = leaf(rcpsub, "expand", "只读零写：合法组合展开成 nf-recipe-composition-expanded/1：steps[{qualified_id=<composition_id>.<step_id>,recipe{id,version,digest,title,form,output_presets,parameters},inputs,outputs,recipe_steps}]、edges（含 composition_input/component_output 种类）、inputs consumed_by、outputs 解析来源；executes=false 不执行；expanded_digest 稳定可复算；invalid→首 issue code", recipe_composition_cmd.cmd_expand)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p = leaf(rcpsub, "upgrades", "只读零写：对照 <root>/recipes store 最新版本 -> nf-recipe-composition-upgrades/1：每组件 status=ok|upgrade_available、pinned vs latest version/digest、interface{compatible,breaking,changes[{code,path,reason,impact,old?,new?}]}（从真实 parameter_schema/output_presets/form 派生，因 nf-recipe/1 无显式 ports/steps）；summary/up_to_date/auto_upgrade=false；不写/不自动升级组件或 recipe", recipe_composition_cmd.cmd_upgrades)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p = leaf(rcpsub, "verify", "只读强校验：重新校验 schema + composition_digest 复算 + 语义接口 + 每个组件钉住 recipe digest 对 store 真实文件 canonical digest → nf-recipe-composition-verify/1 {verified,checks,issues,pinned_recipes_checked,verify_digest}；摘要被改 NF-RCP-009 exit 3、钉住 recipe digest 不符 NF-RCP-003 exit 3、其余首 issue code", recipe_composition_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

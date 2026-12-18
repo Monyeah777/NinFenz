@@ -1,0 +1,56 @@
+{
+  "schema": "nf-recipe-composition/1",
+  "id": "rcpcomp-demo-single",
+  "name": "单组件直通（可选输入+暴露输出）",
+  "version": 1,
+  "inputs": [
+    {
+      "name": "seed",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "components": [
+    {
+      "step_id": "solo",
+      "recipe_id": "rcp-draft",
+      "recipe_version": "1.0.0",
+      "recipe_digest": "92d7a27af98a734756d34e42c15ca17d0187c222c61b6ca31a18770176f380ac",
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "draft",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "input": "seed"
+      },
+      "to": {
+        "step": "solo",
+        "port": "topic"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "draft",
+      "type": "string",
+      "from": {
+        "step": "solo",
+        "port": "draft"
+      }
+    }
+  ],
+  "composition_digest": "73f5f7f40789d6f2ada14c92714d19af53b58ea205ac33b7e4f15a14c2b55a3b"
+}

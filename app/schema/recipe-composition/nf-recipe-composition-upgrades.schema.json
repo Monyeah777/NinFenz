@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-composition/nf-recipe-composition-upgrades.schema.json",
+  "title": "NF 做法组合子做法升级提示（nf-recipe-composition-upgrades/1）",
+  "description": "对照当前 <root>/recipes store 的最新版本/digest。只读提示，不自动升级、不改组件钉住值、不改处方 recipe 文件。接口影响基于 nf-recipe/1 真实可用的 parameter_schema/output_presets/form 派生。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "composition_id",
+    "composition_version",
+    "composition_digest",
+    "components",
+    "summary",
+    "up_to_date",
+    "auto_upgrade",
+    "upgrades_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition-upgrades/1"
+    },
+    "composition_id": {
+      "type": "string"
+    },
+    "composition_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "composition_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "ok",
+        "upgrade_available",
+        "breaking",
+        "compatible"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "upgrade_available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "breaking": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compatible": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "up_to_date": {
+      "type": "boolean"
+    },
+    "auto_upgrade": {
+      "const": false
+    },
+    "upgrades_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "versionDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason",
+        "impact"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]+$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "impact": {
+          "enum": [
+            "breaking",
+            "compatible"
+          ]
+        },
+        "old": {},
+        "new": {}
+      }
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "compatible",
+        "breaking",
+        "changes"
+      ],
+      "properties": {
+        "basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "compatible": {
+          "type": "boolean"
+        },
+        "breaking": {
+          "type": "boolean"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "recipe_id",
+        "pinned",
+        "latest",
+        "status",
+        "upgrade_available",
+        "digest_changed",
+        "implementation_changed",
+        "interface"
+      ],
+      "properties": {
+        "step_id": {
+          "type": "string"
+        },
+        "recipe_id": {
+          "type": "string"
+        },
+        "pinned": {
+          "$ref": "#/$defs/versionDigest"
+        },
+        "latest": {
+          "$ref": "#/$defs/versionDigest"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "upgrade_available"
+          ]
+        },
+        "upgrade_available": {
+          "type": "boolean"
+        },
+        "digest_changed": {
+          "type": "boolean"
+        },
+        "implementation_changed": {
+          "type": "boolean"
+        },
+        "interface": {
+          "$ref": "#/$defs/interface"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-composition/nf-recipe-composition-expanded.schema.json",
+  "title": "NF 做法组合展开（nf-recipe-composition-expanded/1）",
+  "description": "只读展平：每个组件是一个带 qualified_id 的步骤；edges/interfaces 逐条可见；不执行任何做法。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "composition_id",
+    "composition_name",
+    "composition_version",
+    "composition_digest",
+    "steps",
+    "edges",
+    "inputs",
+    "outputs",
+    "recipe_interface_basis",
+    "executes",
+    "expanded_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition-expanded/1"
+    },
+    "composition_id": {
+      "type": "string"
+    },
+    "composition_name": {
+      "type": "string"
+    },
+    "composition_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "composition_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exposedInput"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/exposedOutput"
+      }
+    },
+    "recipe_interface_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "executes": {
+      "const": false
+    },
+    "expanded_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "number",
+            "integer",
+            "boolean",
+            "object",
+            "array",
+            "file"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "required"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest",
+        "title",
+        "form",
+        "output_presets",
+        "parameters"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "form": {
+          "type": "string"
+        },
+        "output_presets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        }
+      }
+    },
+    "recipeStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qualified_id"
+      ],
+      "properties": {
+        "qualified_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qualified_id",
+        "step_id",
+        "ordinal",
+        "path",
+        "recipe",
+        "inputs",
+        "outputs",
+        "recipe_steps",
+        "recipe_steps_source"
+      ],
+      "properties": {
+        "qualified_id": {
+          "type": "string"
+        },
+        "step_id": {
+          "type": "string"
+        },
+        "ordinal": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "recipe": {
+          "$ref": "#/$defs/recipe"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "recipe_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recipeStep"
+          }
+        },
+        "recipe_steps_source": {
+          "enum": [
+            "derived_from.steps",
+            "none"
+          ]
+        }
+      }
+    },
+    "componentFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "qualified_step",
+        "port"
+      ],
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "qualified_step": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        }
+      }
+    },
+    "inputFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input"
+      ],
+      "properties": {
+        "input": {
+          "type": "string"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edge_id",
+        "path",
+        "kind",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "edge_id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "component_output",
+            "composition_input"
+          ]
+        },
+        "from": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/componentFrom"
+            },
+            {
+              "$ref": "#/$defs/inputFrom"
+            }
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/componentFrom"
+        }
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "qualified_step",
+        "port"
+      ],
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "qualified_step": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        }
+      }
+    },
+    "exposedInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "required",
+        "consumed_by"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "description": {
+          "type": "string"
+        },
+        "consumed_by": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/consumer"
+          }
+        }
+      }
+    },
+    "outputFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "qualified_step",
+        "port",
+        "recipe_id",
+        "recipe_version"
+      ],
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "qualified_step": {
+          "type": "string"
+        },
+        "port": {
+          "type": "string"
+        },
+        "recipe_id": {
+          "type": "string"
+        },
+        "recipe_version": {
+          "type": "string"
+        }
+      }
+    },
+    "exposedOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "from"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "description": {
+          "type": "string"
+        },
+        "from": {
+          "$ref": "#/$defs/outputFrom"
+        }
+      }
+    }
+  }
+}

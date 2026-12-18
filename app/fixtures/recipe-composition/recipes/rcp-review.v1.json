@@ -1,0 +1,44 @@
+{
+  "schema": "nf-recipe/1",
+  "id": "rcp-review",
+  "version": "1.0.0",
+  "title": "审阅小做法",
+  "form": "report",
+  "refs": {
+    "pack": {
+      "id": "demo-pack",
+      "version": "1.0.0",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "graph": {
+      "id": "rcp-review-graph",
+      "version": "1.0.0",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "spec": {
+      "id": "rcp-review-spec",
+      "version": "1.0.0",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  },
+  "output_presets": [
+    "report-default"
+  ],
+  "parameter_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "draft"
+    ],
+    "properties": {
+      "draft": {
+        "type": "string",
+        "title": "待审稿件"
+      },
+      "depth": {
+        "type": "integer",
+        "default": 2
+      }
+    }
+  }
+}

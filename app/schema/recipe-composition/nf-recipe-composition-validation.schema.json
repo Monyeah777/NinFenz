@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-composition/nf-recipe-composition-validation.schema.json",
+  "title": "NF 做法组合校验报告（nf-recipe-composition-validation/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "valid",
+    "composition_id",
+    "composition_digest",
+    "issues",
+    "summary",
+    "validation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition-validation/1"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "composition_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "composition_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components",
+        "connections",
+        "recipes_checked",
+        "error_count",
+        "codes"
+      ],
+      "properties": {
+        "components": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recipes_checked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^NF-RCP-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    "validation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-RCP-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

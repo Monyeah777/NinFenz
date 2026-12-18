@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-composition/nf-recipe-composition-verify.schema.json",
+  "title": "NF 做法组合校验回执（nf-recipe-composition-verify/1）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "composition_id",
+    "composition_digest",
+    "recomputed_digest",
+    "pinned_recipes_checked",
+    "checks",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "composition_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "composition_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recomputed_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pinned_recipes_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "digest",
+        "semantics",
+        "pinned_recipes"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "digest": {
+          "type": "boolean"
+        },
+        "semantics": {
+          "type": "boolean"
+        },
+        "pinned_recipes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^NF-RCP-[0-9]{3}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

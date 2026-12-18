@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-composition/nf-recipe-composition.schema.json",
+  "title": "NF 做法组合（nf-recipe-composition/1）",
+  "description": "把小做法（真实 nf-recipe/1 id+version+canonical digest 钉住）当作组件，声明组件接口端口与连线。nf-recipe/1 本身没有 ports/steps 声明：组件端口/步骤是由本组合声明的契约，配方只被引用不复制、不改。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "inputs",
+    "components",
+    "connections",
+    "outputs",
+    "composition_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rcpcomp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/port"
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "connections": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/connection"
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/exposedOutput"
+      }
+    },
+    "composition_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "portName": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+    },
+    "stepId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+    },
+    "recipeId": {
+      "type": "string",
+      "pattern": "^rcp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "portType": {
+      "enum": [
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "object",
+        "array",
+        "file"
+      ]
+    },
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/portName"
+        },
+        "type": {
+          "$ref": "#/$defs/portType"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "schema": {
+          "type": "object",
+          "description": "可选 JSON Schema 片段提示（不参与类型兼容判定，只随组合保存）"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "recipe_id",
+        "recipe_version",
+        "recipe_digest",
+        "inputs",
+        "outputs"
+      ],
+      "properties": {
+        "step_id": {
+          "$ref": "#/$defs/stepId"
+        },
+        "recipe_id": {
+          "$ref": "#/$defs/recipeId"
+        },
+        "recipe_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "recipe_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/port"
+          }
+        }
+      }
+    },
+    "compSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "port"
+      ],
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/stepId"
+        },
+        "port": {
+          "$ref": "#/$defs/portName"
+        }
+      }
+    },
+    "externalInputSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input"
+      ],
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/portName"
+        }
+      }
+    },
+    "fromSource": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/compSource"
+        },
+        {
+          "$ref": "#/$defs/externalInputSource"
+        }
+      ]
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/fromSource"
+        },
+        "to": {
+          "$ref": "#/$defs/compSource"
+        }
+      }
+    },
+    "exposedOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "from"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/portName"
+        },
+        "type": {
+          "$ref": "#/$defs/portType"
+        },
+        "from": {
+          "$ref": "#/$defs/compSource"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "nf-recipe-composition/1",
+  "id": "rcpcomp-inv-cycle",
+  "name": "起稿→审阅→发布 演示组合",
+  "version": 1,
+  "description": "三个真实小做法（nf-recipe/1）声明端口并连线；组合只引用不复制、不改子做法。",
+  "inputs": [
+    {
+      "name": "brief",
+      "type": "string",
+      "required": true,
+      "description": "外部主题要点"
+    }
+  ],
+  "components": [
+    {
+      "step_id": "draft",
+      "recipe_id": "rcp-draft",
+      "recipe_version": "1.0.0",
+      "recipe_digest": "92d7a27af98a734756d34e42c15ca17d0187c222c61b6ca31a18770176f380ac",
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "draft",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "step_id": "review",
+      "recipe_id": "rcp-review",
+      "recipe_version": "1.0.0",
+      "recipe_digest": "388f26698e7d1f953e590278d633061b6d6019565c0557de7345759125d5ae44",
+      "inputs": [
+        {
+          "name": "draft",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "notes",
+          "type": "string",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reviewed",
+          "type": "string"
+        },
+        {
+          "name": "score",
+          "type": "number"
+        }
+      ]
+    },
+    {
+      "step_id": "publish",
+      "recipe_id": "rcp-publish",
+      "recipe_version": "1.0.0",
+      "recipe_digest": "d4005ba5262eacbd5555ec393925ab1e54d9c7bcba6a2c1fa766f36d5309e53c",
+      "inputs": [
+        {
+          "name": "final",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "url",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": {
+        "step": "draft",
+        "port": "draft"
+      },
+      "to": {
+        "step": "review",
+        "port": "draft"
+      }
+    },
+    {
+      "from": {
+        "step": "review",
+        "port": "reviewed"
+      },
+      "to": {
+        "step": "publish",
+        "port": "final"
+      }
+    },
+    {
+      "from": {
+        "step": "publish",
+        "port": "url"
+      },
+      "to": {
+        "step": "draft",
+        "port": "topic"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "name": "url",
+      "type": "string",
+      "from": {
+        "step": "publish",
+        "port": "url"
+      }
+    },
+    {
+      "name": "score",
+      "type": "number",
+      "from": {
+        "step": "review",
+        "port": "score"
+      }
+    }
+  ],
+  "composition_digest": "7fe522cf6ad190c9aab22e4fc46de3c9b6006fb5339dc4ab33fbadfe3259dd09"
+}

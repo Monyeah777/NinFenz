@@ -9885,6 +9885,90 @@
       "exit": 3,
       "message": "时间线对象引用校验失败：entry 的 path 文件缺失/不可读、pointer 无法解析、对象 canonical digest 与 entry.digest 不符，或 generated_from 的源文件字节摘要不符（来源被改/删）",
       "fix": "检查/恢复来源文件；重新 nf order-timeline show 生成并查看 issues/generated_from；不要手改来源或时间线"
+    },
+    {
+      "code": "NF-RCP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "做法组合结构/语义非法：坏 JSON 结构/缺必填字段/多余字段/重复 step_id 或端口名/坏 composition id 或 type 等 closed schema 违反",
+      "fix": "按 validation.issues 的 path/reason/fix 与 app/schema/recipe-composition/nf-recipe-composition.schema.json 修复；不要手改结构后跳过校验"
+    },
+    {
+      "code": "NF-RCP-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "组件引用的做法 recipe 未知/版本不存在/store 文件不满足 nf-recipe/1/同 id+version 冲突（真实 <root>/recipes store）",
+      "fix": "把真实 nf-recipe/1 放入 <root>/recipes/，或把 recipe_id/recipe_version 改成 store 真实存在的 id/version；重算 recipe_digest 与 composition_digest"
+    },
+    {
+      "code": "NF-RCP-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "组件钉住的 recipe_digest 与 recipe store 真实文件的 canonical digest 不符（做法被改或 pin 错）",
+      "fix": "先审查该 recipe 文件是否被意外修改；确认后用实际 canonical digest 更新 $.components[i].recipe_digest 并重算 composition_digest"
+    },
+    {
+      "code": "NF-RCP-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "连线/暴露输出引用了未知组件、未知输入端口、未知输出端口或未声明的 composition 输入端口",
+      "fix": "按 issues path 在组件/顶层 inputs 声明端口，或把连接的 step/port/input 改成已声明名称"
+    },
+    {
+      "code": "NF-RCP-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "端口类型不匹配：源端口类型与目标输入端口/暴露输出声明类型不完全相同（不做隐式转换）",
+      "fix": "把两端 port type 改为同一类型（string|number|integer|boolean|object|array|file），或改接兼容类型的端口"
+    },
+    {
+      "code": "NF-RCP-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "组件的必填输入（required=true）未连接：没有来自组件输出或 composition 输入的连线",
+      "fix": "在 $.connections 增加 to={step,port} 连线（from 指兼容类型来源），或把该端口 required 改为 false"
+    },
+    {
+      "code": "NF-RCP-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "重复写入同一组件输入端口：一个输入只能有一个来源，多条连线到同一 to.step/to.port",
+      "fix": "保留一条到该输入的连线；需要合并先由组件实现处理，不要多写"
+    },
+    {
+      "code": "NF-RCP-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "组件连线存在自环或环（非 DAG）：from.step 经连线回到自身/已访问组件",
+      "fix": "删除或改写环路中的一条连线，使组件图成为有向无环图（DAG）；迭代/重试留在组件实现内"
+    },
+    {
+      "code": "NF-RCP-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "composition_digest 不符：声明摘要与 canonical(composition 去掉 composition_digest) 复算不一致，或已保存组合/快照被改（tamper）",
+      "fix": "用实际 canonical digest 重算并写回 composition_digest；不要手改已存组合；从可信输出重新保存"
+    },
+    {
+      "code": "NF-RCP-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "做法组合目标不存在：id 非法/不在 <root>/recipe-compositions/、--file 或 .json 文件不存在",
+      "fix": "用 nf recipe-composition list 查看已保存组合；检查 --file 路径；先 save 合法组合"
+    },
+    {
+      "code": "NF-RCP-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数/确认非法：save 缺 --confirm、目标与 --file 同给/都没给、save 文件参数缺失等；未写任何文件",
+      "fix": "按 nf recipe-composition --help；save <composition.json> --confirm；其他命令给 <id> 或 --file <composition.json> 二选一"
+    },
+    {
+      "code": "NF-RCP-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "做法组合 id 已存在且内容不同：拒绝覆盖旧组合（零写）",
+      "fix": "不要覆盖旧组合；换新 id（或新版本新 id）重算 composition_digest 后再 save"
     }
   ]
 }
