@@ -1,0 +1,25 @@
+{
+  "actions": [
+    {
+      "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+      "by": "v6-60-fixture",
+      "created_at": "2026-12-18T05:00:00+08:00",
+      "description": "V6-60 fixture action",
+      "id": "ma_e7614ed96ace09fc",
+      "name": "fixture-action",
+      "param_count": 2,
+      "path": "my-actions/actions/ma_e7614ed96ace09fc.json",
+      "step_count": 2,
+      "updated_at": "2026-12-18T05:00:00+08:00",
+      "version": 1,
+      "write_step_count": 0
+    }
+  ],
+  "count": 1,
+  "invalid": [],
+  "invalid_count": 0,
+  "list_digest": "9836169e2347dbfdeac83ef98a61fde0ecc010fb5a3867b410e8c6b09d2c56f4",
+  "root": "C:/Users/mon_7/AppData/Local/Temp/ma-fx-qhlna6r8/root",
+  "schema": "nf-my-action-list/1",
+  "total": 1
+}

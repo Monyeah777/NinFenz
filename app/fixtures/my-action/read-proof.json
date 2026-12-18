@@ -1,0 +1,43 @@
+{
+  "name": "read-proof",
+  "description": "V6-60 fixture：命名参数化只读组合（无脚本，仅注册 op）",
+  "params": [
+    {
+      "name": "topic",
+      "type": "string",
+      "required": true,
+      "description": "主题文本"
+    },
+    {
+      "name": "limit",
+      "type": "integer",
+      "required": false,
+      "default": 2,
+      "description": "整数默认参数"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "op": "canonical",
+      "args": {
+        "value": {
+          "topic": "{{topic}}"
+        }
+      },
+      "label": "规范化主题",
+      "why": "只读步骤直接执行"
+    },
+    {
+      "id": "s2",
+      "op": "canonical",
+      "args": {
+        "value": {
+          "topic": "{{topic}}",
+          "limit": "{{limit}}"
+        }
+      },
+      "label": "整值占位保留 integer 类型"
+    }
+  ]
+}

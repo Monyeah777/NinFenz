@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-my-action-show.schema.json",
+  "title": "NF 我的动作展示 / 有效参数预览（nf-my-action-show/1）",
+  "description": "只读展示动作（可指定历史 version）：每步可见 index/id/op/label/why/write/capability/args/effective_args/effective_args_digest/unresolved/valid；params 给出 provided/effective/missing/unknown/issues；all_valid=全部步骤可解析且参数合法；show_digest=sha256(canonical(报告去掉 show_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "source",
+    "version",
+    "params",
+    "steps",
+    "all_valid",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-my-action-show/1"
+    },
+    "action": {
+      "type": "object"
+    },
+    "source": {
+      "enum": [
+        "latest",
+        "version"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provided",
+        "effective",
+        "missing",
+        "unknown",
+        "issues"
+      ],
+      "properties": {
+        "provided": {
+          "type": "object"
+        },
+        "effective": {
+          "type": "object"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "path",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "id",
+          "op",
+          "label",
+          "why",
+          "write",
+          "capability",
+          "args",
+          "effective_args",
+          "effective_args_digest",
+          "unresolved",
+          "valid",
+          "issues"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "op": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "why": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "write": {
+            "type": "boolean"
+          },
+          "capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "args": {
+            "type": "object"
+          },
+          "effective_args": {
+            "type": "object"
+          },
+          "effective_args_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "unresolved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "path",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "all_valid": {
+      "type": "boolean"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -157,7 +157,7 @@ def _root_hashes(root: Path) -> dict:
 # ---------------------------------------------------------------- 1 schema / registry / static
 
 def test_01_schema_registry_error_codes_fixtures_and_studio_static(core: Path, tmp_path: Path):
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 365
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 370
     for s in NEW_SCHEMAS:
         assert (SCHEMA_DIR / f"{s}.schema.json").is_file(), s
         docs = sorted((FIX / "schema" / "valid" / s).glob("*.json"))

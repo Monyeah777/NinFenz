@@ -23,5 +23,12 @@
                   SelectionChanged="OnCapabilitySelectionChanged" AutomationProperties.Name="能力目录" />
         <TextBox x:Name="CapabilityDetailBox" Header="能力详情（标题 / 风险 / 参数 / 面 / 弃用）"
                  AcceptsReturn="True" Height="160" IsReadOnly="True" TextWrapping="Wrap" />
+        <TextBlock Text="我的动作（V6-60 · 用户组合：已注册 op 的命名参数化步骤）" Style="{StaticResource SubtitleTextBlockStyle}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="MyActionsRefreshButton" Content="刷新我的动作" Click="OnMyActionsRefresh" AccessKey="M" AutomationProperties.Name="刷新我的动作列表：my-action-list 显示已保存的命名参数化组合；只读不执行" />
+            <Button x:Name="MyActionsOpenButton" Content="打开我的动作页" Click="OnMyActionsOpen" AutomationProperties.Name="打开我的动作页面：保存 展示步骤与有效参数 改版 运行我的动作" />
+        </StackPanel>
+        <TextBlock x:Name="MyActionsMetaText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="我的动作入口说明：点条目进入我的动作页查看步骤与运行；写步骤必须在页面逐个显式选中批准，不自动补 consent 或 confirm" />
+        <ListView x:Name="MyActionsList" Height="130" IsItemClickEnabled="True" ItemClick="OnMyActionOpen" SelectionMode="Single" AutomationProperties.Name="我的动作列表：每项显示 name version 步数 写步骤数 摘要；点击跳到我的动作页查看步骤并运行" />
     </StackPanel>
 </Page>

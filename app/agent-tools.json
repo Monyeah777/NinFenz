@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 610
+    "pro": 615
   },
   "daily": [
     {
@@ -5299,6 +5299,86 @@
         "export"
       ],
       "title": "module-recall"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "my-action-list",
+      "ops": [
+        "my-action-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "my-action-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "my-action-run",
+      "ops": [
+        "my-action-run"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "my-action-run"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "my-action-save",
+      "ops": [
+        "my-action-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "my-action-save"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "my-action-show",
+      "ops": [
+        "my-action-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "my-action-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "my-action-update",
+      "ops": [
+        "my-action-update"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "my-action-update"
     },
     {
       "default": "allow",

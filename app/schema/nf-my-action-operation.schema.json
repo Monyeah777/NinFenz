@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-my-action-operation.schema.json",
+  "title": "NF 我的动作保存/更新回执（nf-my-action-operation/1）",
+  "description": "V6-60 save/update 的写回执：action=save|update；already/changed 幂等语义；version/previous_version/action_digest/history；record 为 nf-my-action/1；receipt_digest=sha256(canonical(result 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "confirm",
+    "action_id",
+    "name",
+    "version",
+    "previous_version",
+    "action_digest",
+    "action_path",
+    "version_path",
+    "history",
+    "record",
+    "by",
+    "at",
+    "reason",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-my-action-operation/1"
+    },
+    "action": {
+      "enum": [
+        "save",
+        "update"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "const": true
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^ma_[0-9a-f]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_version": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "action_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "action_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "action_digest",
+          "updated_at",
+          "by",
+          "path"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "updated_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

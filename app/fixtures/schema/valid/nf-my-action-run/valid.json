@@ -1,0 +1,61 @@
+{
+  "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+  "action_id": "ma_e7614ed96ace09fc",
+  "action_name": "fixture-action",
+  "action_version": 1,
+  "approve_steps": [],
+  "at": "2026-12-18T05:01:00+08:00",
+  "by": "v6-60-fixture",
+  "completed_steps": [
+    "s1",
+    "s2"
+  ],
+  "error": null,
+  "param_names": [
+    "limit",
+    "text"
+  ],
+  "params_digest": "c3ea637a3e57f53e5d8793946dc3b72cfa1c3fa45e0a2207dfcadbcbbce3c5d2",
+  "pending_steps": [],
+  "run_digest": "96e85440ebb8133b5ddc536ff7df9e0e35ee0749de8c19061b1170f9f7f38455",
+  "run_id": "mar_96e85440ebb8133b",
+  "schema": "nf-my-action-run/1",
+  "status": "succeeded",
+  "steps": [
+    {
+      "capability": null,
+      "effective_args_digest": "395684e55cc8f9e03a225a970cc02917507a24aa79ead001892bba950d73b1d7",
+      "error": null,
+      "id": "s1",
+      "index": 0,
+      "label": "规范化",
+      "op": "canonical",
+      "result": {
+        "canonical": "{\"text\":\"hello\"}",
+        "digest": "cbbbdcd27692344de5dbab3abcaba413fb0f45307267de7081401576df1cb176"
+      },
+      "result_digest": "eb5019fe5e09ce7072bdcf79d7214af6893a17bd54c204770981bdea840cef4d",
+      "status": "succeeded",
+      "why": null,
+      "write": false
+    },
+    {
+      "capability": null,
+      "effective_args_digest": "3dd14a69f66d3043966b141f21e8335754fed43166b17c32ad8c71b9074f4e52",
+      "error": null,
+      "id": "s2",
+      "index": 1,
+      "label": null,
+      "op": "canonical",
+      "result": {
+        "canonical": "{\"limit\":2}",
+        "digest": "649c187d840a97ceebfecf4a5e8a1121655263c52487be7d5cd1970fe17e1bd3"
+      },
+      "result_digest": "8212a18ab9b3d97cb8a69671f3df5866e8abc74090f44ef4a7e9a634c30d6809",
+      "status": "succeeded",
+      "why": "带默认参数",
+      "write": false
+    }
+  ],
+  "write_steps": []
+}

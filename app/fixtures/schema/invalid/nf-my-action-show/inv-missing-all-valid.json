@@ -1,0 +1,113 @@
+{
+  "action": {
+    "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+    "by": "v6-60-fixture",
+    "created_at": "2026-12-18T05:00:00+08:00",
+    "description": "V6-60 fixture action",
+    "id": "ma_e7614ed96ace09fc",
+    "name": "fixture-action",
+    "params": [
+      {
+        "description": "文本",
+        "name": "text",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "default": 2,
+        "name": "limit",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "schema": "nf-my-action/1",
+    "steps": [
+      {
+        "args": {
+          "value": {
+            "text": "{{text}}"
+          }
+        },
+        "id": "s1",
+        "label": "规范化",
+        "op": "canonical"
+      },
+      {
+        "args": {
+          "value": {
+            "limit": "{{limit}}"
+          }
+        },
+        "id": "s2",
+        "op": "canonical",
+        "why": "带默认参数"
+      }
+    ],
+    "updated_at": "2026-12-18T05:00:00+08:00",
+    "version": 1
+  },
+  "params": {
+    "effective": {
+      "limit": 2,
+      "text": "hello"
+    },
+    "issues": [],
+    "missing": [],
+    "provided": {
+      "text": "hello"
+    },
+    "unknown": []
+  },
+  "schema": "nf-my-action-show/1",
+  "show_digest": "04ee5886226d6f1c524fb4c4dba4d78c718d5b8f780dac33581380c0bf352ff4",
+  "source": "latest",
+  "steps": [
+    {
+      "args": {
+        "value": {
+          "text": "{{text}}"
+        }
+      },
+      "capability": null,
+      "effective_args": {
+        "value": {
+          "text": "hello"
+        }
+      },
+      "effective_args_digest": "395684e55cc8f9e03a225a970cc02917507a24aa79ead001892bba950d73b1d7",
+      "id": "s1",
+      "index": 0,
+      "issues": [],
+      "label": "规范化",
+      "op": "canonical",
+      "unresolved": [],
+      "valid": true,
+      "why": null,
+      "write": false
+    },
+    {
+      "args": {
+        "value": {
+          "limit": "{{limit}}"
+        }
+      },
+      "capability": null,
+      "effective_args": {
+        "value": {
+          "limit": 2
+        }
+      },
+      "effective_args_digest": "3dd14a69f66d3043966b141f21e8335754fed43166b17c32ad8c71b9074f4e52",
+      "id": "s2",
+      "index": 1,
+      "issues": [],
+      "label": null,
+      "op": "canonical",
+      "unresolved": [],
+      "valid": true,
+      "why": "带默认参数",
+      "write": false
+    }
+  ],
+  "version": 1
+}

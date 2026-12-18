@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-my-action-run.schema.json",
+  "title": "NF 我的动作执行记录（nf-my-action-run/1）",
+  "description": "每次 my-action-run 的真实记录：action_id/name/version/digest + params_digest + approve_steps + write_steps；status=succeeded|failed|blocked；steps 每步 {index,id,op,label,why,write,capability,effective_args_digest,status=succeeded|failed|blocked,result,result_digest,error{code,message,fix,path?,step_id?,step_index?,op?}}；completed_steps 已完成，pending_steps 未执行；顶层 error 定位 step_id/step_index/op/code/message/fix；run_digest=sha256(canonical(record 去掉 run_id/run_digest))，run_id=mar_<run_digest[:16]>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "action_id",
+    "action_name",
+    "action_version",
+    "action_digest",
+    "params_digest",
+    "param_names",
+    "approve_steps",
+    "status",
+    "write_steps",
+    "steps",
+    "completed_steps",
+    "pending_steps",
+    "error",
+    "at",
+    "by",
+    "run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-my-action-run/1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^mar_[0-9a-f]{16}$"
+    },
+    "action_id": {
+      "type": "string",
+      "pattern": "^ma_[0-9a-f]{16}$"
+    },
+    "action_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "action_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "params_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "param_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "approve_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "blocked"
+      ]
+    },
+    "write_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "id",
+          "op",
+          "label",
+          "why",
+          "write",
+          "capability",
+          "effective_args_digest",
+          "status",
+          "result",
+          "result_digest",
+          "error"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "op": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "why": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "write": {
+            "type": "boolean"
+          },
+          "capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "effective_args_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "succeeded",
+              "failed",
+              "blocked"
+            ]
+          },
+          "result": {},
+          "result_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "fix"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fix": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string"
+              },
+              "step_id": {
+                "type": "string"
+              },
+              "step_index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "op": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pending_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "fix"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "step_id": {
+          "type": "string"
+        },
+        "step_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "op": {
+          "type": "string"
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

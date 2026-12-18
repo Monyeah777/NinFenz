@@ -4492,3 +4492,123 @@ class TestWorkspaceBundleMcp(unittest.TestCase):
                 self.assertTrue(verm["ok"] and verm["restored_ok"])
                 self.assertFalse(verm["complete"] or verm["ready_for_continue"])
                 self.assertEqual(len(verm["missing"]), expm["missing_count"])
+
+
+class TestMyActionsMcp(unittest.TestCase):
+    """V6-60 我的动作 MCP：list/show 只读免 consent；save/update 需 params._meta.consent=true + edit grant + confirm + reason；
+    run 外层需 consent + run grant；写步骤在 core 内另判 approve_steps + 该 op 能力 grant + 显式 confirm/reason（缺则 blocked 零写）。"""
+
+    def test_my_actions_mcp_consent_grant_and_flow(self):
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("my-action-save", "my-action-update", "my-action-list", "my-action-show", "my-action-run"):
+            self.assertIn(op, tools_now)
+        with tempfile.TemporaryDirectory(prefix="v660-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            root_s = str(root).replace("\\", "/")
+
+            def _grant(name, granted):
+                p = tdp / name
+                p.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-v660",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": granted, "denied": []}), encoding="utf-8")
+                return p
+
+            edit_grant = _grant("g-edit.json", ["edit"])
+            run_grant = _grant("g-run.json", ["run"])
+            all_grant = _grant("g-all.json", ["edit", "run"])
+            read_spec = json.loads((repo / "app" / "fixtures" / "my-action" / "read-proof.json").read_text(encoding="utf-8"))
+            write_spec = json.loads((repo / "app" / "fixtures" / "my-action" / "write-proof.json").read_text(encoding="utf-8"))
+            base_env = {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}
+            with mock.patch.dict(os.environ, base_env):
+                li = _call(rt, "my-action-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["schema"], "nf-my-action-list/1")
+                self.assertEqual(li["count"], 0)
+                denied = _call(rt, "my-action-save", {"root": str(root), "action": read_spec, "confirm": True, "reason": "mcp save"})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "my-actions").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(edit_grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "my-action-save", {"root": str(root), "action": read_spec, "confirm": True, "reason": "mcp save"}, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "my-actions").exists())
+                noc = _call(rt, "my-action-save", {"root": str(root), "action": read_spec, "confirm": False, "reason": "mcp save"}, meta={"consent": True})
+                self.assertIn("NF-MA-004", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "my-action-save", {"root": str(root), "action": read_spec, "confirm": True, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-MA-005", json.dumps(nor.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "my-actions").exists())
+                saved = _call(rt, "my-action-save", {"root": str(root), "action": read_spec, "confirm": True,
+                                                     "reason": "mcp save read", "at": "2026-12-18T09:00:00+08:00"},
+                              meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(saved["schema"], "nf-my-action-operation/1")
+                self.assertTrue(saved["changed"])
+                self.assertRegex(saved["action_id"], r"^ma_[0-9a-f]{16}$")
+                savedw = _call(rt, "my-action-save", {"root": str(root), "action": write_spec, "confirm": True,
+                                                      "reason": "mcp save write", "at": "2026-12-18T09:00:05+08:00"},
+                               meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(savedw["changed"])
+                mod = json.loads(json.dumps(read_spec))
+                mod["description"] = "mcp updated v2"
+                upd = _call(rt, "my-action-update", {"root": str(root), "name": "read-proof", "action": mod, "expected_version": 1,
+                                                     "confirm": True, "reason": "mcp update", "at": "2026-12-18T09:00:10+08:00"},
+                            meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(upd["schema"], "nf-my-action-operation/1")
+                self.assertEqual(upd["version"], 2)
+                self.assertEqual(upd["previous_version"], 1)
+                self.assertEqual([h["version"] for h in upd["history"]], [1, 2])
+            with mock.patch.dict(os.environ, base_env):
+                li = _call(rt, "my-action-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 2)
+                self.assertEqual(li["invalid_count"], 0)
+                sh = _call(rt, "my-action-show", {"root": str(root), "name": "read-proof", "params": {"topic": "mcp"}})["result"]["structuredContent"]
+                self.assertTrue(sh["all_valid"])
+                shw = _call(rt, "my-action-show", {"root": str(root), "name": "write-proof", "params": {"root": root_s}})["result"]["structuredContent"]
+                self.assertEqual([s["write"] for s in shw["steps"]], [False, True, False])
+                self.assertEqual(shw["steps"][1]["capability"], "edit")
+                r0 = _call(rt, "my-action-run", {"root": str(root), "name": "read-proof", "params": {"topic": "x"}})
+                self.assertEqual(r0["error"]["code"], INVALID_PARAMS)
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(run_grant), "NF_APP_CORE": str(core_copy)}):
+                rr = _call(rt, "my-action-run", {"root": str(root), "name": "read-proof", "params": {"topic": "mcp"},
+                                                 "at": "2026-12-18T09:01:00+08:00"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rr["status"], "succeeded")
+                self.assertEqual(rr["completed_steps"], ["s1", "s2"])
+                rb = _call(rt, "my-action-run", {"root": str(root), "name": "write-proof", "params": {"root": root_s},
+                                                 "approve_steps": ["s2"], "at": "2026-12-18T09:01:05+08:00"},
+                           meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rb["status"], "blocked")
+                self.assertEqual(rb["error"]["code"], "NF-MA-031")
+                self.assertEqual(rb["error"]["step_id"], "s2")
+                self.assertFalse((root / "task-center").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(all_grant), "NF_APP_CORE": str(core_copy)}):
+                ra = _call(rt, "my-action-run", {"root": str(root), "name": "write-proof", "params": {"root": root_s},
+                                                 "at": "2026-12-18T09:01:10+08:00"}, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ra["status"], "blocked")
+                self.assertEqual(ra["error"]["code"], "NF-MA-030")
+                self.assertFalse((root / "task-center").exists())
+                ok = _call(rt, "my-action-run", {"root": str(root), "name": "write-proof", "params": {"root": root_s},
+                                                 "approve_steps": ["s2"], "at": "2026-12-18T09:01:20+08:00"},
+                           meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(ok["status"], "succeeded")
+                self.assertEqual(ok["completed_steps"], ["s1", "s2", "s3"])
+                self.assertTrue((root / "task-center" / "tasks").is_dir())
+                self.assertEqual(ok["steps"][2]["result"]["count"], 1)
+                ap = root / "my-actions" / "actions" / (savedw["action_id"] + ".json")
+                d = json.loads(ap.read_text(encoding="utf-8"))
+                d["steps"][0]["args"] = {"value": {"note": "tampered"}}
+                ap.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+            with mock.patch.dict(os.environ, base_env):
+                bad = _call(rt, "my-action-show", {"root": str(root), "name": "write-proof"})
+                self.assertIn("NF-MA-007", json.dumps(bad.get("error"), ensure_ascii=False))
+                li2 = _call(rt, "my-action-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li2["count"], 1)
+                self.assertEqual(li2["invalid_count"], 1)
+                self.assertEqual(li2["invalid"][0]["code"], "NF-MA-007")

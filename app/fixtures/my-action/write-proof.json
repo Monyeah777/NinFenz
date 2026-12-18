@@ -1,0 +1,53 @@
+{
+  "name": "write-proof",
+  "description": "V6-60 fixture：读步骤 + 写步骤（task-center-submit，显式 confirm/reason 写在 args）+ 后续只读步骤",
+  "params": [
+    {
+      "name": "root",
+      "type": "string",
+      "required": true,
+      "description": "NF Studio 数据根（同时作为写步骤的 root 参数）"
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "required": false,
+      "default": "my-action fixture",
+      "description": "任务标题片段"
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "op": "canonical",
+      "args": {
+        "value": {
+          "note": "{{note}}"
+        }
+      },
+      "label": "准备/规范化（只读）"
+    },
+    {
+      "id": "s2",
+      "op": "task-center-submit",
+      "args": {
+        "root": "{{root}}",
+        "kind": "import",
+        "title": "{{note}}",
+        "content": "[{\"id\":1},{\"id\":2}]",
+        "confirm": true,
+        "reason": "my-action fixture explicit write rationale",
+        "submitted_via": "studio"
+      },
+      "label": "创建导入任务（写步骤：需 approve + grant edit + 显式 confirm/reason）"
+    },
+    {
+      "id": "s3",
+      "op": "task-center-list",
+      "args": {
+        "root": "{{root}}"
+      },
+      "label": "查看任务列表（只读，验证顺序执行）"
+    }
+  ]
+}

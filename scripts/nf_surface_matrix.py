@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """V6-57 三面一致性矩阵生成器（nf-surface-consistency-matrix/1）。
 
-真源：app/capability-registry.json 的 entries（当前 569 op）。五面 presence 由真实面清单/源码扫描得出，
+真源：app/capability-registry.json 的 entries（当前 579 op）。五面 presence 由真实面清单/源码扫描得出，
 不手抄 op 名单：
   studio  = app/windows/src/**/*.cs 中 CoreClient.Call("<op>") 字面绑定（排除 obj/bin）
   cli     = app/agent-tools.json pro 工具同名 op 的 ops 映射（nf dev run --op 的 evaluate(pro) 放行依据）

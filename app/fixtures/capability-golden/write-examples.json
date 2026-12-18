@@ -19792,6 +19792,352 @@
         }
       }
     ],
+    "my-action-run": [
+      {
+        "input": {
+          "at": "2026-12-18T05:32:00+08:00",
+          "by": "v6-60-golden",
+          "name": "golden-my-action",
+          "params": {
+            "topic": "golden"
+          },
+          "root": "$TMP/root"
+        },
+        "name": "my-action-run-real",
+        "output": {
+          "action_digest": "4b20a4a627a5383cf2842e4432f1276fe3d8360601581f6964f703f83e52d227",
+          "action_id": "ma_dee70e39cb1d70d5",
+          "action_name": "golden-my-action",
+          "action_version": 2,
+          "approve_steps": [],
+          "at": "2026-12-18T05:32:00+08:00",
+          "by": "v6-60-golden",
+          "completed_steps": [
+            "s1",
+            "s2"
+          ],
+          "error": null,
+          "param_names": [
+            "limit",
+            "topic"
+          ],
+          "params_digest": "252b343d2f30a2893b8857ca4a0553ff71a3e581218cc13317725208ce56fbce",
+          "pending_steps": [],
+          "run_digest": "378ab94024f83b95d9a6073c710fc152c3e2036b15225c81203d0ded66632c48",
+          "run_id": "mar_378ab94024f83b95",
+          "schema": "nf-my-action-run/1",
+          "status": "succeeded",
+          "steps": [
+            {
+              "capability": null,
+              "effective_args_digest": "3fb676155d35660beef4f70582f5401b6d21ee71a778578f129cd62acbcba9c0",
+              "error": null,
+              "id": "s1",
+              "index": 0,
+              "label": "规范化主题",
+              "op": "canonical",
+              "result": {
+                "canonical": "{\"topic\":\"golden\"}",
+                "digest": "eef4862db6bef854041c8a257bb914df75d3d4c1338b26bddcb1e7c268107606"
+              },
+              "result_digest": "c057444610be5175a1b62079931aea3a2c8530ea90d2a09796cf3b6f36b2d331",
+              "status": "succeeded",
+              "why": "只读步骤直接执行",
+              "write": false
+            },
+            {
+              "capability": null,
+              "effective_args_digest": "1ab8bee6a443f5bdf80b0ac7f44b587207ccd599d81dcbb1da1bfc19bb1c3846",
+              "error": null,
+              "id": "s2",
+              "index": 1,
+              "label": "带默认参数（已改标签）",
+              "op": "canonical",
+              "result": {
+                "canonical": "{\"limit\":3,\"topic\":\"golden\"}",
+                "digest": "252b343d2f30a2893b8857ca4a0553ff71a3e581218cc13317725208ce56fbce"
+              },
+              "result_digest": "e32f7b21a612af9c3f47205fadfa1354f7429811ad61dafd55fd54be0e62868b",
+              "status": "succeeded",
+              "why": null,
+              "write": false
+            }
+          ],
+          "write_steps": []
+        }
+      }
+    ],
+    "my-action-save": [
+      {
+        "input": {
+          "action": {
+            "description": "V6-60 golden: named params + {{param}} steps",
+            "name": "golden-my-action",
+            "params": [
+              {
+                "description": "主题",
+                "name": "topic",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 2,
+                "name": "limit",
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "steps": [
+              {
+                "args": {
+                  "value": {
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s1",
+                "label": "规范化主题",
+                "op": "canonical",
+                "why": "只读步骤直接执行"
+              },
+              {
+                "args": {
+                  "value": {
+                    "limit": "{{limit}}",
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s2",
+                "label": "带默认参数",
+                "op": "canonical"
+              }
+            ]
+          },
+          "at": "2026-12-18T05:30:00+08:00",
+          "by": "v6-60-golden",
+          "confirm": true,
+          "reason": "V6-60 golden save",
+          "root": "$TMP/root"
+        },
+        "name": "my-action-save-real",
+        "output": {
+          "action": "save",
+          "action_digest": "80d24c46e14998decca37c2ce8f2f48942fd4911998cb5542a0d2ccec9e6b8ec",
+          "action_id": "ma_dee70e39cb1d70d5",
+          "action_path": "my-actions/actions/ma_dee70e39cb1d70d5.json",
+          "already": false,
+          "at": "2026-12-18T05:30:00+08:00",
+          "by": "v6-60-golden",
+          "changed": true,
+          "confirm": true,
+          "history": [
+            {
+              "action_digest": "80d24c46e14998decca37c2ce8f2f48942fd4911998cb5542a0d2ccec9e6b8ec",
+              "by": "v6-60-golden",
+              "path": "my-actions/versions/ma_dee70e39cb1d70d5/v1.json",
+              "updated_at": "2026-12-18T05:30:00+08:00",
+              "version": 1
+            }
+          ],
+          "name": "golden-my-action",
+          "ok": true,
+          "previous_version": null,
+          "reason": "V6-60 golden save",
+          "receipt_digest": "9053b4918a9b67f73fc5e55e48e5ba35d0d3954e2bd314b6cd06c91316268edd",
+          "record": {
+            "action_digest": "80d24c46e14998decca37c2ce8f2f48942fd4911998cb5542a0d2ccec9e6b8ec",
+            "by": "v6-60-golden",
+            "created_at": "2026-12-18T05:30:00+08:00",
+            "description": "V6-60 golden: named params + {{param}} steps",
+            "id": "ma_dee70e39cb1d70d5",
+            "name": "golden-my-action",
+            "params": [
+              {
+                "description": "主题",
+                "name": "topic",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 2,
+                "name": "limit",
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "schema": "nf-my-action/1",
+            "steps": [
+              {
+                "args": {
+                  "value": {
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s1",
+                "label": "规范化主题",
+                "op": "canonical",
+                "why": "只读步骤直接执行"
+              },
+              {
+                "args": {
+                  "value": {
+                    "limit": "{{limit}}",
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s2",
+                "label": "带默认参数",
+                "op": "canonical"
+              }
+            ],
+            "updated_at": "2026-12-18T05:30:00+08:00",
+            "version": 1
+          },
+          "schema": "nf-my-action-operation/1",
+          "version": 1,
+          "version_path": "my-actions/versions/ma_dee70e39cb1d70d5/v1.json"
+        }
+      }
+    ],
+    "my-action-update": [
+      {
+        "input": {
+          "action": {
+            "description": "V6-60 golden: updated (v2)",
+            "name": "golden-my-action",
+            "params": [
+              {
+                "description": "主题",
+                "name": "topic",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 3,
+                "name": "limit",
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "steps": [
+              {
+                "args": {
+                  "value": {
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s1",
+                "label": "规范化主题",
+                "op": "canonical",
+                "why": "只读步骤直接执行"
+              },
+              {
+                "args": {
+                  "value": {
+                    "limit": "{{limit}}",
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s2",
+                "label": "带默认参数（已改标签）",
+                "op": "canonical"
+              }
+            ]
+          },
+          "at": "2026-12-18T05:31:00+08:00",
+          "by": "v6-60-golden",
+          "confirm": true,
+          "expected_version": 1,
+          "name": "golden-my-action",
+          "reason": "V6-60 golden update",
+          "root": "$TMP/root"
+        },
+        "name": "my-action-update-real",
+        "output": {
+          "action": "update",
+          "action_digest": "4b20a4a627a5383cf2842e4432f1276fe3d8360601581f6964f703f83e52d227",
+          "action_id": "ma_dee70e39cb1d70d5",
+          "action_path": "my-actions/actions/ma_dee70e39cb1d70d5.json",
+          "already": false,
+          "at": "2026-12-18T05:31:00+08:00",
+          "by": "v6-60-golden",
+          "changed": true,
+          "confirm": true,
+          "history": [
+            {
+              "action_digest": "80d24c46e14998decca37c2ce8f2f48942fd4911998cb5542a0d2ccec9e6b8ec",
+              "by": "v6-60-golden",
+              "path": "my-actions/versions/ma_dee70e39cb1d70d5/v1.json",
+              "updated_at": "2026-12-18T05:30:00+08:00",
+              "version": 1
+            },
+            {
+              "action_digest": "4b20a4a627a5383cf2842e4432f1276fe3d8360601581f6964f703f83e52d227",
+              "by": "v6-60-golden",
+              "path": "my-actions/versions/ma_dee70e39cb1d70d5/v2.json",
+              "updated_at": "2026-12-18T05:31:00+08:00",
+              "version": 2
+            }
+          ],
+          "name": "golden-my-action",
+          "ok": true,
+          "previous_version": 1,
+          "reason": "V6-60 golden update",
+          "receipt_digest": "c90bdc19322f0d840ddebcd198489f8988c25845f814f4c7524f5deb75c4d02a",
+          "record": {
+            "action_digest": "4b20a4a627a5383cf2842e4432f1276fe3d8360601581f6964f703f83e52d227",
+            "by": "v6-60-golden",
+            "created_at": "2026-12-18T05:30:00+08:00",
+            "description": "V6-60 golden: updated (v2)",
+            "id": "ma_dee70e39cb1d70d5",
+            "name": "golden-my-action",
+            "params": [
+              {
+                "description": "主题",
+                "name": "topic",
+                "required": true,
+                "type": "string"
+              },
+              {
+                "default": 3,
+                "name": "limit",
+                "required": false,
+                "type": "integer"
+              }
+            ],
+            "schema": "nf-my-action/1",
+            "steps": [
+              {
+                "args": {
+                  "value": {
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s1",
+                "label": "规范化主题",
+                "op": "canonical",
+                "why": "只读步骤直接执行"
+              },
+              {
+                "args": {
+                  "value": {
+                    "limit": "{{limit}}",
+                    "topic": "{{topic}}"
+                  }
+                },
+                "id": "s2",
+                "label": "带默认参数（已改标签）",
+                "op": "canonical"
+              }
+            ],
+            "updated_at": "2026-12-18T05:31:00+08:00",
+            "version": 2
+          },
+          "schema": "nf-my-action-operation/1",
+          "version": 2,
+          "version_path": "my-actions/versions/ma_dee70e39cb1d70d5/v2.json"
+        }
+      }
+    ],
     "number-render": [
       {
         "input": {
@@ -39040,15 +39386,15 @@
     ],
     "workspace-bundle-export": [
       {
-        "name": "workspace-bundle-export-real",
         "input": {
-          "root": "$TMP/root",
-          "order_id": "po_wsb-0001",
-          "confirm": true,
-          "reason": "v6-59 golden export",
+          "at": "2026-12-18T10:00:00+08:00",
           "by": "tester",
-          "at": "2026-12-18T10:00:00+08:00"
+          "confirm": true,
+          "order_id": "po_wsb-0001",
+          "reason": "v6-59 golden export",
+          "root": "$TMP/root"
         },
+        "name": "workspace-bundle-export-real",
         "output": {
           "already": false,
           "at": "2026-12-18T10:00:00+08:00",
@@ -39090,15 +39436,15 @@
     ],
     "workspace-bundle-import": [
       {
-        "name": "workspace-bundle-import-real",
         "input": {
-          "root": "$TMP/fresh",
-          "zip": "$TMP/root/workspace-bundles/wsb_f7515798f88d87ad.zip",
+          "at": "2026-12-18T10:00:00+08:00",
+          "by": "tester",
           "confirm": true,
           "reason": "v6-59 golden import",
-          "by": "tester",
-          "at": "2026-12-18T10:00:00+08:00"
+          "root": "$TMP/fresh",
+          "zip": "$TMP/root/workspace-bundles/wsb_f7515798f88d87ad.zip"
         },
+        "name": "workspace-bundle-import-real",
         "output": {
           "accepted": true,
           "already": false,

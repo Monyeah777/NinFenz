@@ -17,6 +17,7 @@ public sealed partial class CommandPalettePage : Page
         Show(_workspace.Commands(""));
         RecentText.Text = CommandHistory.Recent().Count == 0 ? "" : "最近：" + string.Join(" · ", CommandHistory.Recent());
         LoadCapabilityCatalog();
+        LoadMyActions();
     }
 
     private void LoadCapabilityCatalog()
@@ -105,6 +106,36 @@ public sealed partial class CommandPalettePage : Page
         catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
     }
 
+
+    private void LoadMyActions()
+    {
+        MyActionsList.Items.Clear();
+        if (!AppServices.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + AppServices.Error; return; }
+        var r = AppServices.MyActions!.List();
+        if (!r.Ok) { MyActionsMetaText.Text = "我的动作不可用：" + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
+        var res = r.Result;
+        var shown = 0;
+        if (res?["actions"] is System.Text.Json.Nodes.JsonArray arr)
+        {
+            foreach (var it in arr)
+            {
+                if (it is not System.Text.Json.Nodes.JsonObject a) continue;
+                MyActionsList.Items.Add("[" + (a["id"]?.ToJsonString() ?? "").Trim('"') + "] " + (a["name"]?.ToJsonString() ?? "").Trim('"')
+                    + " · v" + (a["version"]?.ToJsonString() ?? "?") + " · 步骤 " + (a["step_count"]?.ToJsonString() ?? "0")
+                    + " · 写步骤 " + (a["write_step_count"]?.ToJsonString() ?? "0") + " · digest " + (a["action_digest"]?.ToJsonString() ?? "").Trim('"'));
+                shown++;
+            }
+        }
+        MyActionsMetaText.Text = "我的动作 " + shown + "/" + (res?["total"]?.ToJsonString() ?? "0") + " · invalid=" + (res?["invalid_count"]?.ToJsonString() ?? "0")
+            + " · list_digest=" + (res?["list_digest"]?.ToJsonString() ?? "").Trim('"') + " · 点击条目进入我的动作页查看步骤与运行（写步骤必须逐个显式选中批准；不自动补 consent/confirm）";
+    }
+
+    private void OnMyActionsRefresh(object sender, RoutedEventArgs e) => LoadMyActions();
+
+    private void OnMyActionsOpen(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(MyActionsPage));
+
+    private void OnMyActionOpen(object sender, ItemClickEventArgs e) => Frame.Navigate(typeof(MyActionsPage));
+
     private void Show(IReadOnlyList<StudioRoute> routes)
     {
         CommandList.Items.Clear();
@@ -143,6 +174,7 @@ public sealed partial class CommandPalettePage : Page
             "system.security" => typeof(SecurityPage),
             "system.migration" => typeof(MigrationPage),
             "sync.portable" => typeof(PortablePage),
+            "my-actions" => typeof(MyActionsPage),
             _ => null
         };
         if (page is null) { StatusText.Text = id + " 尚未接页面"; return false; }

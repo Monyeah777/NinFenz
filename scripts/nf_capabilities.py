@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.9"
+VERSION = "cap-reg-2026-12-18.10"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -1613,6 +1613,55 @@ DOCUMENTED_SCHEMA_OVERRIDES.update({
     },
 })
 
+
+#: V6-60 我的动作（Rust my_action.rs；nf-my-action/1 + operation/list/show/run）：字段按 core handler 实读。
+#: 读 2：list/show；写 3：save/update/run（fs_write；save/update capability edit，run capability run 且逐步骤再判写门）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "my-action-save": {
+        "required": ["root", "action", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "action": {"type": "object"},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "my-action-update": {
+        "required": ["root", "action", "confirm", "reason"],
+        "anyOf": [{"required": ["id"]}, {"required": ["name"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1},
+            "action": {"type": "object"},
+            "expected_version": {"type": "integer", "minimum": 1},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "my-action-list": {"required": ["root"], "properties": {"root": {"type": "string", "minLength": 1}}},
+    "my-action-show": {
+        "required": ["root"],
+        "anyOf": [{"required": ["id"]}, {"required": ["name"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1},
+            "version": {"type": "integer", "minimum": 1},
+            "params": {"type": "object"},
+        },
+    },
+    "my-action-run": {
+        "required": ["root"],
+        "anyOf": [{"required": ["id"]}, {"required": ["name"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1},
+            "version": {"type": "integer", "minimum": 1},
+            "params": {"type": "object"},
+            "approve_steps": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
+            "at": {"type": "string"}, "by": {"type": "string"},
+        },
+    },
+})
 
 def _input_schema(o: dict, doc: dict) -> dict:
     name = o["name"]

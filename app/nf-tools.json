@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 574,
-  "documented_count": 470,
+  "count": 579,
+  "documented_count": 475,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 377,
-    "fs_write": 197,
+    "none": 379,
+    "fs_write": 200,
     "unknown": 0
   },
   "ops": [
@@ -5746,6 +5746,110 @@
       ]
     },
     {
+      "name": "my-action-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-my-action-list/1`（count/total/invalid_count/actions[{id,name,description,version,param_count,step_count,write_step_count,created_at,updated_at,by,action_digest,path}]/invalid[{path,code,message}]/list_digest）",
+      "exit": "只读零写：扫 <root>/my-actions/actions/*.json 逐条复核；坏/被改记录进 invalid 不静默跳过；actions 按 name,id 排序",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "my-action-run",
+      "documented": true,
+      "request_fields": [
+        "approve_steps",
+        "at",
+        "by",
+        "id",
+        "name",
+        "params",
+        "root",
+        "version"
+      ],
+      "request": "`root`, `id?` / `name?`, `version?`, `params?`: object, `approve_steps?`: [step_id], `at?`, `by?`",
+      "result": "`nf-my-action-run/1`（run_id=mar_<run_digest[:16]>，action_id/name/version/digest，params_digest，param_names，approve_steps，status succeeded\\",
+      "exit": "failed\\",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "my-action-save",
+      "documented": true,
+      "request_fields": [
+        "action",
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `action`（{name,description?,params?,steps}）, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-my-action-operation/1`（action:save，action_id/name/version=1/previous_version:null/action_digest/action_path/version_path/history/record/by/at/reason/receipt_digest；同规格重存 already=true）",
+      "exit": "写 op（fs_write+edit+consent）：缺 confirm→NF-MA-004、空 reason→NF-MA-005（exit 3 零写）；动作定义非法→NF-MA-010/011/012（exit 2 零写）；同名已存在→NF-MA-003",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "my-action-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "name",
+        "params",
+        "root",
+        "version"
+      ],
+      "request": "`root`, `id?` / `name?`, `version?`, `params?`: object",
+      "result": "`nf-my-action-show/1`（action 全量 nf-my-action/1；source latest\\",
+      "exit": "version；params{provided,effective,missing,unknown,issues}；steps[{index,id,op,label,why,write,capability,args,effective_args,effective_args_digest,unresolved,valid,issues}]；all_valid；show_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "my-action-update",
+      "documented": true,
+      "request_fields": [
+        "action",
+        "at",
+        "by",
+        "confirm",
+        "expected_version",
+        "id",
+        "name",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `id?` / `name?`, `action`（新的完整规格）, `expected_version?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-my-action-operation/1`（action:update，version=旧+1，previous_version，history[] 全版本，record 新记录；同规格 already=true 不升版）",
+      "exit": "写 op（fs_write+edit+consent）：缺 confirm→NF-MA-004、空 reason→NF-MA-005、expected_version 不符→NF-MA-009、改名撞名→NF-MA-003（零写）；不存在→NF-MA-002",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "number-eval",
       "documented": false,
       "request_fields": [
@@ -11153,7 +11257,7 @@
       ]
     }
   ],
-  "registry_digest": "05e7683de736c6a7dbc7869909024883d5f84e22e01901ee32efd9b301d466b2",
-  "registry_version": "cap-reg-2026-12-18.9",
-  "digest": "f6471aa7170439b73aa3741429b820403f2bad087507ca73bf73c99070c39cb9"
+  "registry_digest": "de7532c202e5cd4a8fc953368bbacad3b6de2c5ca5feb75a5227ac894ad979c4",
+  "registry_version": "cap-reg-2026-12-18.10",
+  "digest": "e800ef676dbdb78b040670e6a1db4f0bb3854d5531bf2ebc8a8f1c6f9d94659d"
 }

@@ -4259,6 +4259,160 @@
       "fix": "对 released 的当前 revision 换锁；要改单先 revise 并重新 run"
     },
     {
+      "code": "NF-MA-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "我的动作请求畸形：root 缺失，或 id/name/version/expected_version/at/by/approve_steps/params/action 字段非法、含未知请求字段",
+      "fix": "按 CLI.md 第 56 节请求字段；给 root + 合法 name/id + 已声明 params"
+    },
+    {
+      "code": "NF-MA-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "我的动作不存在（<root>/my-actions/actions/ 无此 id/name）",
+      "fix": "用 nf my-action list --root D 查看已保存动作；确认 --root 与保存时一致"
+    },
+    {
+      "code": "NF-MA-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "同名动作已存在或动作 id 冲突（save 不覆盖；update 改名也不能撞已有 name）",
+      "fix": "用 nf my-action update --name <name> --file <新规格> 生成新版本，或换一个 name"
+    },
+    {
+      "code": "NF-MA-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "我的动作写操作被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写",
+      "fix": "显式同意写入后加 --confirm 并给 --reason；MCP 另需 consent=true + edit grant"
+    },
+    {
+      "code": "NF-MA-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "我的动作写操作被拒绝：--reason 为空（写盘需显式原因）；零写",
+      "fix": "给非空 --reason 说明为什么保存/更新我的动作"
+    },
+    {
+      "code": "NF-MA-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "我的动作存储读写/落盘失败",
+      "fix": "检查 --root 是否可写/可读；不要手改 my-actions/**"
+    },
+    {
+      "code": "NF-MA-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "我的动作/版本/run 记录被改、坏 JSON、schema/digest/id/version 与文件名不符（tamper fail-closed）",
+      "fix": "不要手改 my-actions/actions/** 或 versions/** 或 runs/**；用 list 看 invalid，重新 save/update 生成新记录"
+    },
+    {
+      "code": "NF-MA-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "我的动作历史版本不存在（version 超过当前最新或版本文件缺失）",
+      "fix": "用 nf my-action show <name> 查看最新 version 与 history 后选已有版本"
+    },
+    {
+      "code": "NF-MA-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "我的动作版本冲突：expected_version 与当前最新 version 不符（零写）",
+      "fix": "先 nf my-action show 查看最新版本，再用正确 expected_version 更新"
+    },
+    {
+      "code": "NF-MA-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "我的动作定义非法：未知字段/禁 script-shelleval 等后门/name 非法/params 声明或重复/default 类型不符/args 浮点/step id 重复等",
+      "fix": "按 nf-my-action/1 规格（name/description/params/steps）修正；只允许声明内字段"
+    },
+    {
+      "code": "NF-MA-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "步骤 op 未在统一能力注册表（未知/拼错/未注册）或为 my-action-* 嵌套（拒绝，零写）",
+      "fix": "用 nf-app cap list 查看注册表里的真实 op；不支持嵌套/递归组合，展开步骤或去掉"
+    },
+    {
+      "code": "NF-MA-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "参数模板占位非法：未在 params 声明的 placeholder、不配对/嵌套花括号、object/array 被嵌入文本（不是脚本或表达式）",
+      "fix": "只支持字符串值里的 {{param}} 整值/文本占位；先在 params 声明参数并删除非法花括号"
+    },
+    {
+      "code": "NF-MA-020",
+      "severity": "error",
+      "exit": 2,
+      "message": "缺必填参数（未提供且无 default；未执行任何步骤）",
+      "fix": "加 --param <name>=<value> 或 --params JSON；用 show 查看必填项"
+    },
+    {
+      "code": "NF-MA-021",
+      "severity": "error",
+      "exit": 2,
+      "message": "未知参数（传入名未在动作 params 声明）",
+      "fix": "只传动作声明的参数；用 nf my-action show 查看 params"
+    },
+    {
+      "code": "NF-MA-022",
+      "severity": "error",
+      "exit": 2,
+      "message": "参数类型不符（或浮点/null；未执行任何步骤）",
+      "fix": "按 params 声明类型传 string/integer/boolean/object/array；禁浮点/null"
+    },
+    {
+      "code": "NF-MA-030",
+      "severity": "error",
+      "exit": 1,
+      "message": "写步骤缺显式批准：step id 不在 approve_steps（不自动添加 consent/confirm，该步 blocked）",
+      "fix": "核对有效参数后重跑并显式批准该步：nf my-action run … --approve <step_id>（MCP 用 approve_steps）"
+    },
+    {
+      "code": "NF-MA-031",
+      "severity": "error",
+      "exit": 1,
+      "message": "写步骤缺能力授权：NF_CAPABILITY_GRANT 缺失/不可读/无效/未授予该 op 的能力桶（该步 blocked）",
+      "fix": "设置 NF_CAPABILITY_GRANT 指向 nf-capability-grant/1 会话授权文件并在 granted 含该能力（不自动授权）"
+    },
+    {
+      "code": "NF-MA-032",
+      "severity": "error",
+      "exit": 1,
+      "message": "写步骤缺显式 confirm=true 或 required reason 为空（有效参数未显式给；不自动注入，该步 blocked）",
+      "fix": "在动作该步 args 里显式写 confirm=true 与非空 reason（或通过参数传入），核对后重跑"
+    },
+    {
+      "code": "NF-MA-040",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤 op 执行失败（子 op 无具体错误码时的通用失败；run record 定位 step_id/op）",
+      "fix": "查看该步 error.code/message/fix 与 result，修复参数或前置条件后重跑"
+    },
+    {
+      "code": "NF-MA-041",
+      "severity": "error",
+      "exit": 1,
+      "message": "步骤 op 已不在统一能力注册表（registry drift；该步 blocked，不执行）",
+      "fix": "用 nf my-action show 查看该步并用 update 改成已注册 op（或删除该步）"
+    },
+    {
+      "code": "NF-MA-043",
+      "severity": "error",
+      "exit": 3,
+      "message": "我的动作内部 schema 自检失败",
+      "fix": "核对运行结果形状；重新生成注册表/升级核心；不要手改存储"
+    },
+    {
+      "code": "NF-MA-044",
+      "severity": "error",
+      "exit": 1,
+      "message": "我的动作摘要复算失败/tamper",
+      "fix": "不要手改 my-actions/**；重新 save/update 生成新记录"
+    },
+    {
       "code": "NF-MAC-001",
       "severity": "error",
       "exit": 1,

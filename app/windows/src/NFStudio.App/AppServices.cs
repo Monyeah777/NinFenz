@@ -60,6 +60,7 @@ public static class AppServices
     public static ReadingSetService? ReadingSet { get; private set; }
     public static EvidenceGapService? EvidenceGap { get; private set; }
     public static TaskCenterService? TaskCenter { get; private set; }
+    public static MyActionsService? MyActions { get; private set; }
     public static WorkspaceBundleService? WorkspaceBundles { get; private set; }
     public static HumanConfirmationService? HumanConfirm { get; private set; }
     public static RegressionService? Regression { get; private set; }
@@ -184,6 +185,7 @@ public static class AppServices
         var readingSet = new ReadingSetService(client, home);
         var evidenceGap = new EvidenceGapService(client, home);
         var taskCenter = new TaskCenterService(client, home);
+        var myActions = new MyActionsService(client, home);
         var workspaceBundles = new WorkspaceBundleService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
@@ -234,6 +236,7 @@ public static class AppServices
         ReadingSet = readingSet;
         EvidenceGap = evidenceGap;
         TaskCenter = taskCenter;
+        MyActions = myActions;
         WorkspaceBundles = workspaceBundles;
         var humanConfirm = new HumanConfirmationService(client, home);
         HumanConfirm = humanConfirm;

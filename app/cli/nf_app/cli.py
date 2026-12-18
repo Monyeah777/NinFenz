@@ -39,6 +39,7 @@ from .commands import (
     task_package_cmd,
     task_center_cmd,
     workspace_bundle_cmd,
+    my_action_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3485,6 +3486,53 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = leaf(wbsub, "list", "只读：扫 <root>/workspace-bundles/*.zip 逐包复核并列出（含导入回执 imported/import_status）；坏/被改/文件名不符进 invalid 不静默跳过 → nf-workspace-bundle-list/1", workspace_bundle_cmd.cmd_list)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- my-action (V6-60)
+    ma = sub.add_parser("my-action", help="V6-60 我的动作（用户组合，nf-my-action/1）：把已注册 op 组合成命名动作并复用——save/list/show/update/run；每步仅引用统一能力注册表真实 op（禁 my-action-* 递归）；params 声明 + {{param}} 文本占位（无脚本/eval）；show 预览有效参数与每步是否写；update 生成新版本保留历史；run 逐步走同一 core op 分派层，只读步骤直接、写步骤缺 --approve/grant/显式 confirm/非空 reason 即在该步 blocked 不继续；失败定位 step/op/code/message/fix + 已完成/未执行")
+    _add_json_flag(ma)
+    ma.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（<root>/my-actions/ 所在；缺省 cwd）")
+    masub = ma.add_subparsers(dest="my_action_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(masub, "save", "写 op（--confirm --reason）：保存命名组合动作（--file 规格 {name,description?,params?,steps}）→ 校验 op 在注册表/参数声明/{{param}} 占位/禁 script-shellevall 后写 <root>/my-actions/actions/<id>.json + versions/<id>/v1.json；同名已存在→NF-MA-003（改动用 update）；同规格重存 already=true → nf-my-action-operation/1", my_action_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", required=True, help="动作规格 JSON 文件（{name,description?,params?,steps}；- 表示 stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-MA-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写盘原因（非空；空→NF-MA-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 created_at/updated_at/action_digest）")
+
+    p = leaf(masub, "update", "写 op（--confirm --reason）：用新完整规格更新已有动作 → version+1 写新版本文件并更新最新记录（旧版本保留可 show --version 查看）；改名也不能撞已有 name；expected_version 不符→NF-MA-009 零写；同规格→already=true 不升版 → nf-my-action-operation/1（history/previous_version）", my_action_cmd.cmd_update)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("name", nargs="?", help="要更新的动作 name（与 --id 二选一）")
+    p.add_argument("--id", help="要更新的动作 id（ma_<16hex>；与 name 二选一）")
+    p.add_argument("--file", required=True, help="新的完整规格 JSON 文件（{name,description?,params?,steps}）")
+    p.add_argument("--expected-version", dest="expected_version", type=int, help="乐观锁：必须等于当前最新 version，否则 NF-MA-009 零写")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-MA-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="更新原因（非空；空→NF-MA-005 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(masub, "list", "只读：扫 <root>/my-actions/actions/*.json 列出我的动作（id/name/version/param_count/step_count/write_step_count/digest/path）；坏/被改记录进 invalid 不静默跳过 → nf-my-action-list/1", my_action_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(masub, "show", "只读：按 name 或 --id 展示动作（可 --version 看历史版本），每步可见 op/label/why/是否写/所需能力/args/effective_args/摘要；给 --params JSON 或 --param k=v 预览有效参数与 unresolved；缺必填→all_valid=false + missing（不执行）→ nf-my-action-show/1", my_action_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("name", nargs="?", help="动作 name（与 --id 二选一）")
+    p.add_argument("--id", help="动作 id（ma_<16hex>；与 name 二选一）")
+    p.add_argument("--version", type=int, help="查看历史版本 v<N>（默认最新）")
+    p.add_argument("--params", help="参数 JSON object（预览有效值/类型校验）")
+    p.add_argument("--param", action="append", default=[], metavar="NAME=VALUE", help="单个参数（可多次；VALUE 先按 JSON 解析，失败当字符串；如 --param topic=hello --param limit=3）")
+
+    p = leaf(masub, "run", "按序执行已保存动作：每步走同一 core op 分派层（同一参数化替换/错误码）；只读步骤直接执行；写步骤必须显式 --approve <step_id>（可多次/逗号分隔）+ NF_CAPABILITY_GRANT 会话 grant 允许该步 op 的能力桶 + 有效参数已显式 confirm=true/非空 reason（op 契约要求时）——缺任一则该步 blocked、不继续、不自动补 consent/confirm；失败定位 step id/op/code/message/fix + completed_steps/pending_steps/run_digest；成功/被挡/失败都落 <root>/my-actions/runs/<run_id>.json；blocked/failed 时 CLI exit 1 且 result 保留 nf-my-action-run/1", my_action_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("name", nargs="?", help="动作 name（与 --id 二选一）")
+    p.add_argument("--id", help="动作 id（ma_<16hex>；与 name 二选一）")
+    p.add_argument("--version", type=int, help="运行历史版本 v<N>（默认最新）")
+    p.add_argument("--params", help="参数 JSON object")
+    p.add_argument("--param", action="append", default=[], metavar="NAME=VALUE", help="单个参数（可多次；VALUE 先按 JSON 解析，失败当字符串）")
+    p.add_argument("--approve", action="append", default=[], metavar="STEP_ID", help="显式批准执行该写步骤（可多次或逗号分隔；只针对写步骤，不会被自动添加或继承给其它步骤）")
+    p.add_argument("--by", help="执行人/来源标签（默认 local）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 run record/run_digest）")
 
     return parser
 

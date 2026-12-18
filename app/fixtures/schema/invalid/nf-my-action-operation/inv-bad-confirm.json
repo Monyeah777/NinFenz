@@ -1,0 +1,75 @@
+{
+  "action": "save",
+  "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+  "action_id": "ma_e7614ed96ace09fc",
+  "action_path": "my-actions/actions/ma_e7614ed96ace09fc.json",
+  "already": false,
+  "at": "2026-12-18T05:00:00+08:00",
+  "by": "v6-60-fixture",
+  "changed": true,
+  "confirm": false,
+  "history": [
+    {
+      "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+      "by": "v6-60-fixture",
+      "path": "my-actions/versions/ma_e7614ed96ace09fc/v1.json",
+      "updated_at": "2026-12-18T05:00:00+08:00",
+      "version": 1
+    }
+  ],
+  "name": "fixture-action",
+  "ok": true,
+  "previous_version": null,
+  "reason": "fixture save",
+  "receipt_digest": "07a537e4fdc5c6245076a53bd5f440e754ff52c8bc5193416bc6bf90c0965424",
+  "record": {
+    "action_digest": "44d7ee97a2f5cde966b134db7c73aafed5055b5ee73c2414b09e426e90847ff5",
+    "by": "v6-60-fixture",
+    "created_at": "2026-12-18T05:00:00+08:00",
+    "description": "V6-60 fixture action",
+    "id": "ma_e7614ed96ace09fc",
+    "name": "fixture-action",
+    "params": [
+      {
+        "description": "文本",
+        "name": "text",
+        "required": true,
+        "type": "string"
+      },
+      {
+        "default": 2,
+        "name": "limit",
+        "required": false,
+        "type": "integer"
+      }
+    ],
+    "schema": "nf-my-action/1",
+    "steps": [
+      {
+        "args": {
+          "value": {
+            "text": "{{text}}"
+          }
+        },
+        "id": "s1",
+        "label": "规范化",
+        "op": "canonical"
+      },
+      {
+        "args": {
+          "value": {
+            "limit": "{{limit}}"
+          }
+        },
+        "id": "s2",
+        "op": "canonical",
+        "why": "带默认参数"
+      }
+    ],
+    "updated_at": "2026-12-18T05:00:00+08:00",
+    "version": 1
+  },
+  "schema": "nf-my-action-operation/1",
+  "version": 1,
+  "version_path": "my-actions/versions/ma_e7614ed96ace09fc/v1.json"
+}
