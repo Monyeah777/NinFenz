@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-workspace-bundle-import.schema.json",
+  "title": "工作区可携带包导入回执（nf-workspace-bundle-import/1，V6-59）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "accepted",
+    "already",
+    "bundle_id",
+    "project",
+    "order",
+    "manifest_digest",
+    "zip_sha256",
+    "zip_bytes",
+    "status",
+    "complete",
+    "ready_for_continue",
+    "continuable",
+    "missing",
+    "missing_count",
+    "external_refs",
+    "files_total",
+    "files_written",
+    "files_already",
+    "files_restored",
+    "conflicts",
+    "next_steps",
+    "at",
+    "by",
+    "reason",
+    "receipt_path",
+    "import_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-bundle-import/1"
+    },
+    "accepted": {
+      "const": true
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^wsb_[0-9a-f]{16}$"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "revision",
+        "state",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "released",
+            "closed",
+            "archived"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "incomplete"
+      ]
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "ready_for_continue": {
+      "type": "boolean"
+    },
+    "continuable": {
+      "type": "boolean"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "missing_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "external_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "files_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_written": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_already": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_restored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "import_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

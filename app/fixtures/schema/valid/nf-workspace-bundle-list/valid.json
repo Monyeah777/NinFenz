@@ -1,0 +1,24 @@
+{
+  "schema": "nf-workspace-bundle-list/1",
+  "root": "/tmp/root",
+  "bundles": [
+    {
+      "bundle_id": "wsb_11ca175830ad785a",
+      "project_id": "prj-demo-0001",
+      "project_name": "Demo Project",
+      "order_id": "po_demo-0001",
+      "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+      "zip_path": "workspace-bundles/wsb_11ca175830ad785a.zip",
+      "zip_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "zip_bytes": 2048,
+      "file_count": 2,
+      "complete": true,
+      "ready_for_continue": true,
+      "imported": false,
+      "import_status": null
+    }
+  ],
+  "count": 1,
+  "invalid": [],
+  "list_digest": "181d7ee679dc955e4ddba9aae396306dca3620eabb8c8fe1e4bb5293db99d35d"
+}

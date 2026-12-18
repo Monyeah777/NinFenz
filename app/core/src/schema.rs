@@ -324,6 +324,12 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-task-center-list",
     "nf-task-center-log",
     "nf-task-center-verify",
+    "nf-workspace-bundle",
+    "nf-workspace-bundle-export",
+    "nf-workspace-bundle-import",
+    "nf-workspace-bundle-verify",
+    "nf-workspace-bundle-show",
+    "nf-workspace-bundle-list",
     "nf-reading-set",
     "nf-reading-route-index",
     "nf-reading-set-verify",
@@ -674,6 +680,12 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-task-center-list" => "../../schema/nf-task-center-list.schema.json",
             "nf-task-center-log" => "../../schema/nf-task-center-log.schema.json",
             "nf-task-center-verify" => "../../schema/nf-task-center-verify.schema.json",
+            "nf-workspace-bundle" => "../../schema/nf-workspace-bundle.schema.json",
+            "nf-workspace-bundle-export" => "../../schema/nf-workspace-bundle-export.schema.json",
+            "nf-workspace-bundle-import" => "../../schema/nf-workspace-bundle-import.schema.json",
+            "nf-workspace-bundle-verify" => "../../schema/nf-workspace-bundle-verify.schema.json",
+            "nf-workspace-bundle-show" => "../../schema/nf-workspace-bundle-show.schema.json",
+            "nf-workspace-bundle-list" => "../../schema/nf-workspace-bundle-list.schema.json",
             "nf-reading-set" => "../../schema/nf-reading-set.schema.json",
             "nf-reading-route-index" => "../../schema/nf-reading-route-index.schema.json",
             "nf-reading-set-verify" => "../../schema/nf-reading-set-verify.schema.json",
@@ -1955,6 +1967,30 @@ macro_rules! lazy_schema {
         "nf-task-center-log" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-task-center-log.schema.json")).expect(concat!("schema ", "nf-task-center-log", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle.schema.json")).expect(concat!("schema ", "nf-workspace-bundle", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle-export" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-export.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-export", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle-import" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-import.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-import", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle-verify" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-verify.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-verify", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle-show" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-show.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-show", " 非法 JSON"))))
+        },
+        "nf-workspace-bundle-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-list.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-list", " 非法 JSON"))))
         },
         "nf-task-center-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();

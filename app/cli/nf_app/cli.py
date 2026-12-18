@@ -38,6 +38,7 @@ from .commands import (
     ai_ledger_cmd,
     task_package_cmd,
     task_center_cmd,
+    workspace_bundle_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3446,6 +3447,44 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(tcsub, "verify", "只读：复核 task_digest/schema/id、每个产物 path（root 相对）存在且 sha256==digest、事件链 seq/prev_digest/event_digest → nf-task-center-verify/1（ok=false 仍 exit 0 + issues；被改 fail 指出处）", task_center_cmd.cmd_verify)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--id", required=True, help="任务 id：tc_<16hex>")
+
+    # ---------------------------------------------------------------- workspace-bundle (V6-59)
+    wb = sub.add_parser("workspace-bundle", help="V6-59 工作区可携带包（nf-workspace-bundle/1）：单项目确定性 zip — export/import/list/show/verify；按生产单依赖闭包收集生产单/做法/输入/run/锁/历史报告，排除无关项目数据；另一 root 导入后校验逐文件 sha256/manifest_digest；缺件清楚列且不声称 ready；导入后可继续既有 rebuild verify / impact analyze 等操作")
+    _add_json_flag(wb)
+    wb.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/ recipes/ runs/ input-locks/ locks/ 所在；缺省 cwd）")
+    wbsub = wb.add_subparsers(dest="workspace_bundle_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(wbsub, "export", "写 op（--confirm --reason）：按 --root + ORDER_ID 收集该项目生产单依赖闭包（生产单/做法/可解析 spec/graph/template/输入/run/锁/历史报告）→ manifest.json + payload/… 确定性 zip；默认 <root>/workspace-bundles/<bundle_id>.zip；同内容幂等 already=true，异内容不覆盖；缺件列 manifest.missing 且 complete/ready_for_continue=false → nf-workspace-bundle-export/1", workspace_bundle_cmd.cmd_export)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="ORDER_ID", help="锚定的已存生产单 id（<root>/orders/<order_id>.json，po_…）")
+    p.add_argument("--out", help="输出 zip 路径（可省；默认 <root>/workspace-bundles/<bundle_id>.zip；已存在同内容幂等、异内容 NF-WSB-006 不覆盖）")
+    p.add_argument("--project-id", dest="project_id", help="可选项目 id（模式 ^[a-z0-9][a-z0-9._-]{0,63}$；缺省 prj-<order 后缀>）")
+    p.add_argument("--project-name", dest="project_name", help="可选项目名（缺省生产单 title）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写盘（缺→NF-WSB-004 exit 3 零写）")
+    p.add_argument("--reason", default="", help="导出原因（非空；空→NF-WSB-005 exit 3 零写）")
+    p.add_argument("--by", default="local", help="操作人/来源标签")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 manifest.created_at，同 at/by 同内容 → 同 bundle_id/同 zip 字节）")
+
+    p = leaf(wbsub, "import", "写 op（--confirm --reason）：校验 zip（路径穿越/symlink/重名/zip bomb/清单外文件/缺 payload/manifest_digest/逐文件 sha256/bytes）→ 按 root_path 恢复到目标 root；同内容幂等 already=true；不同内容冲突 NF-WSB-021 拒收零写；missing 非空 → status=incomplete、ready_for_continue=false、continuable=false（不冒充 ready）→ nf-workspace-bundle-import/1", workspace_bundle_cmd.cmd_import)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("zip", metavar="ZIP", help="另一机带来的工作区包 zip（nf workspace-bundle export 输出）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-WSB-022 exit 3 零写）")
+    p.add_argument("--reason", default="", help="导入原因（非空；空→NF-WSB-023 exit 3 零写）")
+    p.add_argument("--by", default="local", help="操作人/来源标签")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+
+    p = leaf(wbsub, "verify", "只读：复核外部 zip（--zip）或已导入 root 的包（--root + --bundle-id，同时复核恢复后的文件与 manifest 一致）→ nf-workspace-bundle-verify/1（ok, manifest_digest 复算, files_checked, restored_files_checked/restored_ok, missing, complete, ready_for_continue, issues[code,path,message,fix], verify_digest）；ok=false 仍 exit 0 + issues", workspace_bundle_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（仅 --bundle-id 需要）")
+    p.add_argument("--zip", help="外部 zip 路径（与 --bundle-id 二选一）")
+    p.add_argument("--bundle-id", dest="bundle_id", help="已存/已导入 bundle id（wsb_<16hex>；配 --root；与 --zip 二选一）")
+
+    p = leaf(wbsub, "show", "只读：看外部 zip（--zip）或已导入 root 的包（--root + --bundle-id）manifest 全量/文件 role+sha256+bytes/缺失/外部依赖/历史摘要/import_status → nf-workspace-bundle-show/1；坏包/被改 manifest 直接拒（issues 码）", workspace_bundle_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（仅 --bundle-id 需要）")
+    p.add_argument("--zip", help="外部 zip 路径（与 --bundle-id 二选一）")
+    p.add_argument("--bundle-id", dest="bundle_id", help="已存/已导入 bundle id（wsb_<16hex>；配 --root）")
+
+    p = leaf(wbsub, "list", "只读：扫 <root>/workspace-bundles/*.zip 逐包复核并列出（含导入回执 imported/import_status）；坏/被改/文件名不符进 invalid 不静默跳过 → nf-workspace-bundle-list/1", workspace_bundle_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
 
     return parser
 

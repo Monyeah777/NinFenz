@@ -1,0 +1,38 @@
+{
+  "schema": "nf-workspace-bundle-export/1",
+  "bundle_id": "wsb_11ca175830ad785a",
+  "project": {
+    "id": "prj-demo-0001",
+    "name": "Demo Project"
+  },
+  "order_id": "po_demo-0001",
+  "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+  "zip_path": "workspace-bundles/wsb_11ca175830ad785a.zip",
+  "zip_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "zip_bytes": 2048,
+  "file_count": 2,
+  "included_roles": {
+    "production_order": 1,
+    "locks": 0,
+    "inputs": 1,
+    "recipes": 0,
+    "runs": 0,
+    "history": 0,
+    "specs": 0,
+    "graphs": 0,
+    "templates": 0,
+    "datasets": 0,
+    "other": 0
+  },
+  "complete": true,
+  "ready_for_continue": true,
+  "missing": [],
+  "missing_count": 0,
+  "external_ref_count": 1,
+  "already": false,
+  "at": "2026-12-18T10:00:00+08:00",
+  "by": "tester",
+  "reason": "demo export",
+  "export_digest": "96684e89baab1de529ed3c686d5f2987695d1dcf89e1e808ae5a2ee0e0645880",
+  "extra": 1
+}

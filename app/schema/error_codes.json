@@ -8142,6 +8142,174 @@
       "exit": 1,
       "message": "变量使用审计：used_by 声明用在该 artifact，但 artifact 中未找到该变量值（声明与内容不符或值已不同）",
       "fix": "核对声明的值（today 等）与 artifact 内容；如果值来自刷新后的变量，用同一运行时的变量清单（lock.json.runtime_variables）审计该 run"
+    },
+    {
+      "code": "NF-WSB-001",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 请求非法/缺必填字段/字段类型或取值非法（V6-59）",
+      "fix": "按 nf workspace-bundle --help / CLI.md §55 传合法 root、order_id、zip/bundle_id、confirm、reason、out 等字段"
+    },
+    {
+      "code": "NF-WSB-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 内部 schema 自检失败（核心实现/内嵌 schema 不一致）（V6-59）",
+      "fix": "按核心返回的 path/message 修核心或 schema；不要手改包/manifest"
+    },
+    {
+      "code": "NF-WSB-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 导出的 production order 不存在/不是合法 JSON/不是 nf-production-order/1/id 不符（V6-59）",
+      "fix": "确认 --root 与 --order-id；<root>/orders/<order_id>.json 必须是已保存的 nf-production-order/1 且 id 与文件名一致"
+    },
+    {
+      "code": "NF-WSB-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle-export 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写（V6-59）",
+      "fix": "显式同意后加 --confirm 并给 --reason（MCP 另需 consent=true + edit grant）"
+    },
+    {
+      "code": "NF-WSB-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle-export 被拒绝：--reason 为空（写盘需显式原因）；零写（V6-59）",
+      "fix": "给非空 --reason 说明为什么导出这个项目包"
+    },
+    {
+      "code": "NF-WSB-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 导出目标路径已存在且内容/指纹不同（不覆盖已有包，零写）（V6-59）",
+      "fix": "换 --out 或先备份/移走旧文件；相同内容重复导出返回 already=true 幂等"
+    },
+    {
+      "code": "NF-WSB-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 导出 zip 写盘失败（目录/临时文件/rename/IO）（V6-59）",
+      "fix": "检查 --out 目录权限与磁盘空间后重试；失败不产生半写包"
+    },
+    {
+      "code": "NF-WSB-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip 不存在/不可读/不是合法 zip（坏包）（V6-59）",
+      "fix": "给 nf workspace-bundle export 生成的完整 zip；坏包重新导出/传输"
+    },
+    {
+      "code": "NF-WSB-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip 内缺 manifest.json 或 manifest 不是合法 JSON object（V6-59）",
+      "fix": "给 nf workspace-bundle export 生成的 zip（根有 manifest.json + payload/），不要手改/删 manifest"
+    },
+    {
+      "code": "NF-WSB-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle manifest.json 不满足 nf-workspace-bundle/1 schema（V6-59）",
+      "fix": "按 app/schema/nf-workspace-bundle.schema.json 修；用 nf workspace-bundle export 重新导出，不要手改 manifest.json"
+    },
+    {
+      "code": "NF-WSB-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle manifest_digest/bundle_id 复算不符（manifest 被改/摘要伪造）（V6-59）",
+      "fix": "不要手改 manifest.json；用原可信包或重新 export；bundle_id=wsb_<manifest_digest[:16]>"
+    },
+    {
+      "code": "NF-WSB-014",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 文件 sha256/bytes 与 manifest 不符（payload 被改/篡改；或已导入 root 文件被改）（V6-59）",
+      "fix": "不要手改 zip payload 或已导入 root 文件；用原可信包或重新 export/import；被改文件 fail-closed"
+    },
+    {
+      "code": "NF-WSB-015",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip entry 路径穿越/绝对路径/不安全或含 symlink/不支持类型（V6-59）",
+      "fix": "拒绝该 zip；用 nf workspace-bundle export 从可信 root 重新导出，不要手改 zip entry 路径"
+    },
+    {
+      "code": "NF-WSB-016",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip 内多出未在 manifest.files 登记的文件（V6-59）",
+      "fix": "删除未登记 entry 或重新 export；包内不允许清单外文件（不带无关数据）"
+    },
+    {
+      "code": "NF-WSB-017",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip 内 entry 路径重复（V6-59）",
+      "fix": "拒绝重复 entry 的 zip；用 nf workspace-bundle export 重新生成"
+    },
+    {
+      "code": "NF-WSB-018",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle zip 超过 limits cap/zip bomb/嵌套 zip（V6-59）",
+      "fix": "控制包体到 limits.json zip cap 内（单文件≤64MiB、总量≤512MiB、entry≤5000、压缩比≤100、无嵌套 zip）后重新导出"
+    },
+    {
+      "code": "NF-WSB-019",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle manifest.files 列出的 payload 在 zip 中缺失，或已导入 root 缺少恢复文件（缺件 fail-closed）（V6-59）",
+      "fix": "重新导出/传输完整 zip；已导入 root 缺文件时重新 import 完整包（同摘要幂等恢复）"
+    },
+    {
+      "code": "NF-WSB-020",
+      "severity": "error",
+      "exit": 1,
+      "message": "workspace-bundle 依赖不完整（missing 非空）：可导入但 status=incomplete、ready_for_continue=false，不声称可续跑（V6-59）",
+      "fix": "按 missing[] 的 kind/ref/needed_by/reason 补回输入/做法/锁/run 后重新 export；完整包导入后才 ready"
+    },
+    {
+      "code": "NF-WSB-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 导入被拒绝（零写）：目标 root 已存在不同内容的文件，或包/回执冲突（V6-59）",
+      "fix": "不要覆盖现有项目文件；用空 root 导入，或先备份/移走冲突文件；相同内容重复导入幂等 already=true"
+    },
+    {
+      "code": "NF-WSB-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle-import 被拒绝：缺少显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）；零写（V6-59）",
+      "fix": "显式同意后加 --confirm 并给 --reason（MCP 另需 consent=true + edit grant）"
+    },
+    {
+      "code": "NF-WSB-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle-import 被拒绝：--reason 为空（写盘需显式原因）；零写（V6-59）",
+      "fix": "给非空 --reason 说明为什么把这个项目包导入此 root"
+    },
+    {
+      "code": "NF-WSB-024",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 导入写盘失败（建目录/写文件/回执/复制 zip）；已回滚本次新写文件（V6-59）",
+      "fix": "检查 root 目录权限与磁盘空间后重试；失败时新写文件回滚、已存在同摘要文件不动"
+    },
+    {
+      "code": "NF-WSB-025",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 已存包不存在（<root>/workspace-bundles/<bundle_id>.zip 未找到）（V6-59）",
+      "fix": "用 nf workspace-bundle list --root D 查看已有包；确认 --root 与 bundle_id"
+    },
+    {
+      "code": "NF-WSB-026",
+      "severity": "error",
+      "exit": 3,
+      "message": "workspace-bundle 已存回执/记录损坏或不自洽（被改/坏 JSON/与 manifest 不符）（V6-59）",
+      "fix": "不要手改 workspace-bundles/**；重新 export/import 生成合规包与回执"
     }
   ]
 }

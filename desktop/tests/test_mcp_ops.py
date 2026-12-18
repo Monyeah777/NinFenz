@@ -4352,3 +4352,143 @@ class TestTaskCenterMcp(unittest.TestCase):
                 li = _call(rt, "task-center-list", {"root": str(root)})["result"]["structuredContent"]
                 self.assertEqual(li["count"], 4)
                 self.assertEqual(li["invalid"], [])
+
+
+class TestWorkspaceBundleMcp(unittest.TestCase):
+    """V6-59 工作区可携带包 MCP：只读 show/verify/list 免 consent/grant 零写；
+    写 export/import 需 params._meta.consent=true + 会话 edit grant + confirm=true + 非空 reason（缺一零写）；
+    export 完整包 → 另一 root import ready → verify imported 复核恢复文件；缺件包 import 为 incomplete/不 ready。"""
+
+    def test_workspace_bundle_mcp_consent_grant_and_flow(self):
+        import hashlib
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("workspace-bundle-export", "workspace-bundle-import", "workspace-bundle-show",
+                   "workspace-bundle-verify", "workspace-bundle-list"):
+            self.assertIn(op, tools_now)
+
+        def dg(o):
+            return hashlib.sha256(json.dumps(o, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+        at = "2026-12-18T10:00:00+08:00"
+        with tempfile.TemporaryDirectory(prefix="v659-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            (root / "recipes").mkdir(parents=True)
+            (root / "specs").mkdir(parents=True)
+            (root / "graphs").mkdir(parents=True)
+            (root / "orders").mkdir(parents=True)
+            spec = {"schema": "nf-md-spec/1", "id": "mcp-spec", "title": "MCP spec", "domain": "demo", "version": "1.0.0",
+                    "heading_level": 1, "sections": [], "slots": [], "constraints": [], "acceptance": [], "references": []}
+            graph = {"schema": "nf-pipeline-graph/2", "id": "g-mcp", "version": "1.0.0", "title": "mcp graph", "mode": "pro",
+                     "nodes": [], "edges": [], "weights": {}, "params": {}, "settings": {}}
+            recipe = {"schema": "nf-recipe/1", "id": "rcp-mcp", "version": "1.0.0", "title": "MCP bundle recipe", "form": "longform",
+                      "refs": {"pack": {"id": "nf-forms-golden", "version": "1.0.0", "tree": "1" * 64},
+                               "graph": {"id": "g-mcp", "digest": dg(graph)},
+                               "spec": {"id": "mcp-spec", "digest": dg(spec)}},
+                      "output_presets": ["md"]}
+            brief = "MCP workspace bundle brief\n".encode("utf-8")
+            (root / "recipes" / "rcp-mcp.json").write_text(json.dumps(recipe, ensure_ascii=False), encoding="utf-8")
+            (root / "specs" / "mcp-spec.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+            (root / "graphs" / "g-mcp.json").write_text(json.dumps(graph, ensure_ascii=False), encoding="utf-8")
+            (root / "brief.txt").write_bytes(brief)
+            order = {"schema": "nf-production-order/1", "id": "po_mcp-0001", "revision": 1, "title": "MCP bundle order", "state": "draft",
+                     "inputs": [{"slot": "SLT-01", "uri": "brief.txt", "digest": hashlib.sha256(brief).hexdigest(), "kind": "file"}],
+                     "recipe": {"id": "rcp-mcp", "version": "1.0.0", "digest": dg(recipe)},
+                     "targets": [], "runs": [], "created_at": at, "updated_at": at,
+                     "history": [{"at": at, "actor": "tester", "action": "created", "detail": "created", "revision": 1}]}
+            (root / "orders" / "po_mcp-0001.json").write_text(json.dumps(order, ensure_ascii=False), encoding="utf-8")
+            grant = tdp / "grant.json"
+            grant.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-test",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": ["edit"], "denied": []}), encoding="utf-8")
+            args = {"root": str(root), "order_id": "po_mcp-0001", "confirm": True, "reason": "mcp bundle export",
+                    "by": "tester", "at": at}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                denied = _call(rt, "workspace-bundle-export", args)
+                self.assertIn("consent", json.dumps(denied.get("error"), ensure_ascii=False).lower())
+                self.assertFalse((root / "workspace-bundles").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "workspace-bundle-export", args, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng.get("error"), ensure_ascii=False))
+                    self.assertFalse((root / "workspace-bundles").exists())
+                noc = _call(rt, "workspace-bundle-export", {**args, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-WSB-004", json.dumps(noc.get("error"), ensure_ascii=False))
+                nor = _call(rt, "workspace-bundle-export", {**args, "reason": "  "}, meta={"consent": True})
+                self.assertIn("NF-WSB-005", json.dumps(nor.get("error"), ensure_ascii=False))
+                self.assertFalse((root / "workspace-bundles").exists())
+                exp = _call(rt, "workspace-bundle-export", args, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(exp["schema"], "nf-workspace-bundle-export/1")
+                self.assertTrue(exp["complete"] and exp["ready_for_continue"])
+                self.assertEqual(exp["missing_count"], 0)
+                zpath = root / exp["zip_path"]
+                self.assertTrue(zpath.is_file())
+                bid = exp["bundle_id"]
+                self.assertEqual(bid, "wsb_" + exp["manifest_digest"][:16])
+            # 读面：无 consent / 无 grant 也放行且零写
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                ver = _call(rt, "workspace-bundle-verify", {"zip": str(zpath)})["result"]["structuredContent"]
+                self.assertTrue(ver["ok"] and ver["complete"] and ver["ready_for_continue"])
+                self.assertEqual(ver["files_checked"], exp["file_count"])
+                sh = _call(rt, "workspace-bundle-show", {"zip": str(zpath)})["result"]["structuredContent"]
+                self.assertEqual(sh["bundle_id"], bid)
+                li = _call(rt, "workspace-bundle-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["count"], 1)
+                self.assertFalse(li["bundles"][0]["imported"])
+            newroot = tdp / "newroot"
+            newroot.mkdir()
+            iargs = {"root": str(newroot), "zip": str(zpath), "confirm": True, "reason": "mcp bundle import", "by": "tester", "at": at}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng2 = _call(rt, "workspace-bundle-import", iargs, meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng2.get("error"), ensure_ascii=False))
+                    self.assertEqual(list(newroot.iterdir()), [])
+                noc2 = _call(rt, "workspace-bundle-import", {**iargs, "confirm": False}, meta={"consent": True})
+                self.assertIn("NF-WSB-022", json.dumps(noc2.get("error"), ensure_ascii=False))
+                nor2 = _call(rt, "workspace-bundle-import", {**iargs, "reason": " "}, meta={"consent": True})
+                self.assertIn("NF-WSB-023", json.dumps(nor2.get("error"), ensure_ascii=False))
+                self.assertEqual(list(newroot.iterdir()), [])
+                imp = _call(rt, "workspace-bundle-import", iargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(imp["status"], "ready")
+                self.assertTrue(imp["ready_for_continue"] and imp["continuable"] and imp["complete"])
+                self.assertEqual(imp["files_written"], imp["files_total"])
+                self.assertTrue((newroot / "orders" / "po_mcp-0001.json").is_file())
+                self.assertTrue((newroot / "brief.txt").is_file())
+                imp2 = _call(rt, "workspace-bundle-import", iargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertTrue(imp2["already"])
+                self.assertEqual(imp2["files_written"], 0)
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                ver2 = _call(rt, "workspace-bundle-verify", {"root": str(newroot), "bundle_id": bid})["result"]["structuredContent"]
+                self.assertTrue(ver2["ok"] and ver2["restored_ok"])
+                self.assertEqual(ver2["restored_files_checked"], imp["files_total"])
+                sh2 = _call(rt, "workspace-bundle-show", {"root": str(newroot), "bundle_id": bid})["result"]["structuredContent"]
+                self.assertEqual(sh2["import_status"], "ready")
+            # 缺件：删输入 → 缺件列出，导入 incomplete 不 ready
+            (root / "brief.txt").unlink()
+            missargs = {**args, "at": "2026-12-18T10:05:00+08:00", "reason": "mcp missing export"}
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(grant), "NF_APP_CORE": str(core_copy)}):
+                expm = _call(rt, "workspace-bundle-export", missargs, meta={"consent": True})["result"]["structuredContent"]
+                self.assertFalse(expm["complete"] or expm["ready_for_continue"])
+                self.assertEqual(expm["missing_count"], len(expm["missing"]))
+                self.assertIn("input_not_found", json.dumps(expm["missing"], ensure_ascii=False))
+                zm = root / expm["zip_path"]
+                missroot = tdp / "missroot"
+                missroot.mkdir()
+                mi = _call(rt, "workspace-bundle-import", {"root": str(missroot), "zip": str(zm), "confirm": True,
+                                                             "reason": "mcp incomplete import", "at": "2026-12-18T10:05:00+08:00"},
+                           meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(mi["status"], "incomplete")
+                self.assertFalse(mi["complete"] or mi["ready_for_continue"] or mi["continuable"])
+                self.assertEqual(mi["missing_count"], expm["missing_count"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}):
+                verm = _call(rt, "workspace-bundle-verify", {"root": str(missroot), "bundle_id": expm["bundle_id"]})["result"]["structuredContent"]
+                self.assertTrue(verm["ok"] and verm["restored_ok"])
+                self.assertFalse(verm["complete"] or verm["ready_for_continue"])
+                self.assertEqual(len(verm["missing"]), expm["missing_count"])

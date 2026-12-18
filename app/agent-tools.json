@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 605
+    "pro": 610
   },
   "daily": [
     {
@@ -9968,6 +9968,86 @@
         "export"
       ],
       "title": "workbench-graph"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "workspace-bundle-export",
+      "ops": [
+        "workspace-bundle-export"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-bundle-export"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "workspace-bundle-import",
+      "ops": [
+        "workspace-bundle-import"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-bundle-import"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-bundle-list",
+      "ops": [
+        "workspace-bundle-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-bundle-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-bundle-show",
+      "ops": [
+        "workspace-bundle-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-bundle-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-bundle-verify",
+      "ops": [
+        "workspace-bundle-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-bundle-verify"
     },
     {
       "default": "allow",

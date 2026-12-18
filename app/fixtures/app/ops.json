@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "6c7e52848066891a6408b6066e2f2a8e4d0c70978f2a84e134d7ec7ca6639e1a",
+  "source_sha256": "e172ce7bf79231d9863401f94aa8bc9fffb8a628706b926e00964481f347ce3f",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1677,7 +1677,12 @@
     "var-show",
     "var-usage",
     "workbench-assemble-v2",
-    "workbench-graph"
+    "workbench-graph",
+    "workspace-bundle-export",
+    "workspace-bundle-import",
+    "workspace-bundle-list",
+    "workspace-bundle-show",
+    "workspace-bundle-verify"
   ],
   "desktop_only": [],
   "cli_only": [
@@ -1899,9 +1904,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 569,
+    "total_ops": 574,
     "app_facing": 67,
-    "engine_only": 502,
+    "engine_only": 507,
     "desktop_static": 18,
     "cli_static": 249,
     "unknown_documented": 104

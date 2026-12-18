@@ -1,0 +1,50 @@
+{
+  "schema": "nf-workspace-bundle-import/1",
+  "accepted": true,
+  "already": false,
+  "bundle_id": "wsb_11ca175830ad785a",
+  "project": {
+    "id": "prj-demo-0001",
+    "name": "Demo Project"
+  },
+  "order": {
+    "id": "po_demo-0001",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "revision": 1,
+    "state": "released",
+    "title": "Demo order"
+  },
+  "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+  "zip_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "zip_bytes": 2048,
+  "status": "ready",
+  "complete": true,
+  "ready_for_continue": true,
+  "continuable": true,
+  "missing": [],
+  "missing_count": 0,
+  "external_refs": [
+    {
+      "kind": "pack",
+      "ref": "nf-forms-golden@1.0.0",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "external",
+      "path": null,
+      "needed_by": "recipes/rcp-demo.json",
+      "reason": "domain_pack_resolved_outside_root"
+    }
+  ],
+  "files_total": 2,
+  "files_written": 2,
+  "files_already": 0,
+  "files_restored": 2,
+  "conflicts": [],
+  "next_steps": [
+    "nf rebuild verify po_demo-0001 --root /tmp/new-root"
+  ],
+  "at": "2026-12-18T10:00:00+08:00",
+  "by": "tester",
+  "reason": "demo import",
+  "receipt_path": "workspace-bundles/imports/wsb_11ca175830ad785a.json",
+  "import_digest": "569a29dae455c0517cd49d74877f89d0d995c760b1fc566a1edd28c2227539fa"
+}

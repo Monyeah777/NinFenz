@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-workspace-bundle-export.schema.json",
+  "title": "工作区可携带包导出回执（nf-workspace-bundle-export/1，V6-59）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bundle_id",
+    "project",
+    "order_id",
+    "manifest_digest",
+    "zip_path",
+    "zip_sha256",
+    "zip_bytes",
+    "file_count",
+    "included_roles",
+    "complete",
+    "ready_for_continue",
+    "missing",
+    "missing_count",
+    "external_ref_count",
+    "already",
+    "at",
+    "by",
+    "reason",
+    "export_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-bundle-export/1"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^wsb_[0-9a-f]{16}$"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "zip_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "file_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "included_roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "production_order",
+        "locks",
+        "inputs",
+        "recipes",
+        "runs",
+        "history",
+        "specs",
+        "graphs",
+        "templates",
+        "datasets",
+        "other"
+      ],
+      "properties": {
+        "production_order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recipes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "specs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graphs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "templates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "datasets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "other": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "ready_for_continue": {
+      "type": "boolean"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "missing_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "external_ref_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "export_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

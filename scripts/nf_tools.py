@@ -126,6 +126,8 @@ READ_OPS = frozenset({
     "task-package-inspect", "task-package-verify", "task-package-list", "task-package-run-result", "task-package-result-show", "task-package-result-verify", "task-package-result-list",
     # V6-58 统一任务中心（nf-task-center/1）：只读 4（show/list/logs/verify 零写 root）；写面 submit/run/cancel/retry 见 WRITE_OPS。
     "task-center-show", "task-center-list", "task-center-logs", "task-center-verify",
+    # V6-59 工作区可携带包（nf-workspace-bundle/1）：只读 3（show/verify/list 零写 root）；写面 export/import 见 WRITE_OPS。
+    "workspace-bundle-show", "workspace-bundle-verify", "workspace-bundle-list",
     # V6-54 最小读集路由（nf-reading-set/1）：只读 6（build/show/verify/list/gate/cites 零写 root）；写面 save/attach 见 WRITE_OPS。
     "reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list", "reading-set-gate", "reading-set-cites",
     # V6-55 证据缺口提示（nf-evidence-gap-report/1）：只读 3（audit/show/list 零写 root；audit 确定性报告）；写面 evidence-gap-link 见 WRITE_OPS。
@@ -259,6 +261,8 @@ WRITE_OPS = frozenset({
     "evidence-gap-link",
     # V6-58 统一任务中心写面：submit/run/cancel/retry 写 <root>/task-center/**（tasks/events/artifacts/control）；fs_write + capability edit + consent + confirm + reason
     "task-center-submit", "task-center-run", "task-center-cancel", "task-center-retry",
+    # V6-59 工作区可携带包写面：export 写 <root>/workspace-bundles/<bundle_id>.zip；import 恢复 root_path 文件并写 workspace-bundles/**；fs_write + capability edit + consent + confirm + reason
+    "workspace-bundle-export", "workspace-bundle-import",
     # V6-56 人工确认点写面：human-confirm 写单条 nf-human-confirmation/1；human-confirm-batch 显式列全每项写确认+批次；human-gate-apply 仅门 allow 写受保护动作回执；均 fs_write + capability edit + consent + confirm + reason
     "human-confirm", "human-confirm-batch", "human-gate-apply",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）

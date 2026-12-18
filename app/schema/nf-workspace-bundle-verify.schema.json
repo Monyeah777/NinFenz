@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-workspace-bundle-verify.schema.json",
+  "title": "工作区可携带包复核报告（nf-workspace-bundle-verify/1，V6-59）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ok",
+    "source",
+    "zip_path",
+    "zip_sha256",
+    "zip_bytes",
+    "bundle_id",
+    "project",
+    "order_id",
+    "order_digest",
+    "manifest_digest",
+    "recomputed_manifest_digest",
+    "files_checked",
+    "restored_files_checked",
+    "restored_ok",
+    "missing",
+    "complete",
+    "ready_for_continue",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-bundle-verify/1"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "source": {
+      "enum": [
+        "zip",
+        "imported"
+      ]
+    },
+    "zip_path": {
+      "type": "string"
+    },
+    "zip_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "zip_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "bundle_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "project": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "order_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "order_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recomputed_manifest_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "files_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "restored_files_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "restored_ok": {
+      "type": "boolean"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "ready_for_continue": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "message",
+          "fix"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

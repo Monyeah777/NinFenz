@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 569,
-  "documented_count": 465,
+  "count": 574,
+  "documented_count": 470,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 374,
-    "fs_write": 195,
+    "none": 377,
+    "fs_write": 197,
     "unknown": 0
   },
   "ops": [
@@ -11039,6 +11039,103 @@
       ]
     },
     {
+      "name": "workspace-bundle-export",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "order_id",
+        "out",
+        "project_id",
+        "project_name",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `order_id`, `out?`, `project_id?`, `project_name?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-workspace-bundle-export/1`（schema,bundle_id,project,order_id,manifest_digest,zip_path,zip_sha256,zip_bytes,file_count,included_roles,complete,ready_for_continue,missing[],missing_count,external_ref_count,already,at,by,reason,export_digest）",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-WSB-004 exit 3、空 reason→NF-WSB-005 零写）：锚定 `<root>/orders/<order_id>.json` 生产单，按依赖闭包收集 生产单/做法(recipe)/可解析 spec/graph/template/order.inputs/order.runs 目录/锁 locks/<order>+input-locks/<order>/绑定 order·recipe·included artifact 的历史报告（rebuild/regression/impact-reports 中可绑定者）；排除无关订单与无关 store 文件；manifest.json 逐文件 path/root_path/role/sha256/bytes + dependencies（included/external）+ missing（缺件清楚列）+ history_summary；manifest_digest=sha256(canonical(manifest 去掉 bundle_id/manifest_digest))、bundle_id=`wsb_<manifest_digest[:16]>`；确定性 zip（固定 mtime/权限/顺序，同 at/by 同内容→同 zip 字节）；默认 `<root>/workspace-bundles/<bundle_id>.zip`，同内容 already=true 幂等，异内容 NF-WSB-006 不覆盖；缺件时 complete=false、ready_for_continue=false",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "workspace-bundle-import",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "reason",
+        "root",
+        "zip"
+      ],
+      "request": "`root`, `zip`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-workspace-bundle-import/1`（schema,accepted:true,already,bundle_id,project,order{id,digest,revision,state,title},manifest_digest,zip_sha256,zip_bytes,status:ready\\",
+      "exit": "incomplete,complete,ready_for_continue,continuable,missing[],missing_count,external_refs[],files_total,files_written,files_already,files_restored,conflicts[],next_steps[],at,by,reason,receipt_path,import_digest）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "workspace-bundle-list",
+      "documented": true,
+      "request_fields": [
+        "root"
+      ],
+      "request": "`root`",
+      "result": "`nf-workspace-bundle-list/1`（schema,root,bundles[{bundle_id,project_id,project_name,order_id,manifest_digest,zip_path,zip_sha256,zip_bytes,file_count,complete,ready_for_continue,imported,import_status}],count,invalid[{path,code,message,fix}],list_digest）",
+      "exit": "只读零写：扫 `<root>/workspace-bundles/*.zip` 逐包完整复核并列出，回执 imports/*.json 给 imported/import_status；坏/被改/文件名与 manifest.bundle_id 不符/无对应包的回执进 invalid 不静默跳过；list_digest 可复算",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "workspace-bundle-show",
+      "documented": true,
+      "request_fields": [
+        "bundle_id",
+        "root",
+        "zip"
+      ],
+      "request": "`zip?`, `bundle_id?`, `root?`",
+      "result": "`nf-workspace-bundle-show/1`（schema,source,zip_path,zip_sha256,zip_bytes,bundle_id,manifest 全量,summary{manifest_digest,project,order_id,order_digest,file_count,total_bytes,included_roles,missing_count,complete,ready_for_continue,external_ref_count,dependencies_count},import_status:ready\\",
+      "exit": "incomplete\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "workspace-bundle-verify",
+      "documented": true,
+      "request_fields": [
+        "bundle_id",
+        "root",
+        "zip"
+      ],
+      "request": "`zip?`, `bundle_id?`, `root?`",
+      "result": "`nf-workspace-bundle-verify/1`（ok,source:zip\\",
+      "exit": "imported,zip_path,zip_sha256,zip_bytes,bundle_id,project,order_id,order_digest,manifest_digest,recomputed_manifest_digest,files_checked,restored_files_checked,restored_ok,missing[],complete,ready_for_continue,issues[{code,path,message,fix}],verify_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "zero-slice",
       "documented": true,
       "request_fields": [
@@ -11056,7 +11153,7 @@
       ]
     }
   ],
-  "registry_digest": "066ef2e70ebd6515ee38ef569fcf53995e8e11ec40da81ba639332893b3fbbc4",
-  "registry_version": "cap-reg-2026-12-18.8",
-  "digest": "8c930a96253edc0c5ca448cd0855bd8122b34ed9cd699ea178a9401c930bd740"
+  "registry_digest": "05e7683de736c6a7dbc7869909024883d5f84e22e01901ee32efd9b301d466b2",
+  "registry_version": "cap-reg-2026-12-18.9",
+  "digest": "f6471aa7170439b73aa3741429b820403f2bad087507ca73bf73c99070c39cb9"
 }

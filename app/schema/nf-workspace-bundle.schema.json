@@ -1,0 +1,552 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-workspace-bundle.schema.json",
+  "title": "NF 工作区可携带包清单（nf-workspace-bundle/1，V6-59）",
+  "description": "单项目可携带包 manifest.json：项目/生产单边界、逐文件 path/root_path/sha256/bytes/role、依赖与缺件、历史摘要、策略与 manifest_digest。bundle_id=wsb_<manifest_digest[:16]>；manifest_digest=sha256(canonical(manifest 去掉 bundle_id/manifest_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "bundle_id",
+    "project",
+    "project_scope",
+    "order",
+    "orders",
+    "included_roles",
+    "files",
+    "dependencies",
+    "missing",
+    "history_summary",
+    "scope_limits",
+    "policy",
+    "created_at",
+    "by",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-bundle/1"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^wsb_[0-9a-f]{16}$"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "project_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root_order_id",
+        "included_order_ids",
+        "criteria",
+        "excluded"
+      ],
+      "properties": {
+        "kind": {
+          "const": "production_order_closure"
+        },
+        "root_order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "included_order_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+          }
+        },
+        "criteria": {
+          "type": "string",
+          "minLength": 1
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "revision",
+        "state",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "enum": [
+            "draft",
+            "released",
+            "closed",
+            "archived"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "orders": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest",
+          "revision",
+          "state",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "released",
+              "closed",
+              "archived"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "included_roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "production_order",
+        "locks",
+        "inputs",
+        "recipes",
+        "runs",
+        "history",
+        "specs",
+        "graphs",
+        "templates",
+        "datasets",
+        "other"
+      ],
+      "properties": {
+        "production_order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "locks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recipes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "specs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graphs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "templates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "datasets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "other": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "root_path",
+          "role",
+          "digest",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^payload/."
+          },
+          "root_path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(^|/)\\.\\.?/)[^\\\\]+$"
+          },
+          "role": {
+            "enum": [
+              "production_order",
+              "lock",
+              "input",
+              "recipe",
+              "run",
+              "history",
+              "spec",
+              "graph",
+              "template",
+              "dataset",
+              "other"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref",
+          "digest",
+          "status",
+          "path",
+          "needed_by",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": "string"
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "status": {
+            "enum": [
+              "included",
+              "external",
+              "missing"
+            ]
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "needed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref",
+          "slot",
+          "needed_by",
+          "reason",
+          "expected_digest",
+          "actual_digest",
+          "path"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slot": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "needed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expected_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "actual_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "history_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_history_events",
+        "last_action",
+        "last_event_at",
+        "runs",
+        "input_locks",
+        "run_locks",
+        "impact_reports",
+        "regression_reports",
+        "rebuild_reports",
+        "summary_digest"
+      ],
+      "properties": {
+        "order_history_events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_action": {
+          "type": "string"
+        },
+        "last_event_at": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "run_dir",
+              "status",
+              "result_digest",
+              "result_bytes",
+              "run_json_digest"
+            ],
+            "properties": {
+              "run_id": {
+                "type": "string"
+              },
+              "run_dir": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "result_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "result_bytes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "run_json_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "input_locks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "run_locks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "impact_reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regression_reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rebuild_reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "summary_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "scope_limits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unrelated_data",
+        "tamper",
+        "missing_dependencies",
+        "import_conflicts",
+        "url_inputs",
+        "deterministic_zip"
+      ],
+      "properties": {
+        "unrelated_data": {
+          "const": "excluded"
+        },
+        "tamper": {
+          "const": "fail_closed"
+        },
+        "missing_dependencies": {
+          "const": "listed_not_ready"
+        },
+        "import_conflicts": {
+          "const": "rejected_zero_write"
+        },
+        "url_inputs": {
+          "const": "not_fetched"
+        },
+        "deterministic_zip": {
+          "const": true
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -6383,6 +6383,97 @@
       ],
       "schema": "nf-workflow",
       "violated": "source 只允许 builtin/user"
+    },
+    "invalid/nf-workspace-bundle/inv-bad-bundle-id.json": {
+      "codes": [
+        "NF-WSB-012"
+      ],
+      "schema": "nf-workspace-bundle",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle/inv-missing-files.json": {
+      "codes": [
+        "NF-WSB-012"
+      ],
+      "schema": "nf-workspace-bundle",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle/inv-bad-manifest-digest.json": {
+      "codes": [
+        "NF-WSB-012"
+      ],
+      "schema": "nf-workspace-bundle",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-export/inv-missing-zip-sha.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-export",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-export/inv-extra-field.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-export",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-import/inv-accepted-false.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-import",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-import/inv-bad-status.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-import",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-verify/inv-ok-string.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-verify",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-verify/inv-missing-issues.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-verify",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-show/inv-bad-import-status.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-show",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-show/inv-missing-summary.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-show",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-list/inv-negative-count.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-list",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-workspace-bundle-list/inv-missing-invalid.json": {
+      "codes": [
+        "NF-WSB-002"
+      ],
+      "schema": "nf-workspace-bundle-list",
+      "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
     }
   }
 }

@@ -136,7 +136,7 @@ def _legacy_task_root(root: Path, status: str = "confirmed", by: str = "王工")
 
 def test_01_schema_fixtures_registry_docs_errors_studio_static():
     stems = sorted(p.name[: -len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 359, len(stems)
+    assert len(stems) == 365, len(stems)
     for name in NEW_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -158,7 +158,7 @@ def test_01_schema_fixtures_registry_docs_errors_studio_static():
         assert p.returncode == 0, p.stdout + p.stderr
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 569
+    assert len(reg["entries"]) == 574
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -829,7 +829,7 @@ def test_14_perf_permissions_registry_consent_and_legacy_regression(core: Path, 
     # 权限矩阵：读免 consent、写需 consent+edit+confirm+reason
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 569
+    assert len(reg["entries"]) == 574
     for op in READ_OPS:
         e = by[op]
         assert e["consent_required"] is False and e["capability"] is None and e["side_effect"] == "none" and e["annotations"]["readOnlyHint"] is True

@@ -39037,6 +39037,121 @@
           }
         }
       }
+    ],
+    "workspace-bundle-export": [
+      {
+        "name": "workspace-bundle-export-real",
+        "input": {
+          "root": "$TMP/root",
+          "order_id": "po_wsb-0001",
+          "confirm": true,
+          "reason": "v6-59 golden export",
+          "by": "tester",
+          "at": "2026-12-18T10:00:00+08:00"
+        },
+        "output": {
+          "already": false,
+          "at": "2026-12-18T10:00:00+08:00",
+          "bundle_id": "wsb_f7515798f88d87ad",
+          "by": "tester",
+          "complete": true,
+          "export_digest": "39e4199e840e3ff2108fafe532c9c46e75ef3352db5c071224bd03994397b4a5",
+          "external_ref_count": 1,
+          "file_count": 19,
+          "included_roles": {
+            "datasets": 0,
+            "graphs": 1,
+            "history": 6,
+            "inputs": 2,
+            "locks": 2,
+            "other": 0,
+            "production_order": 1,
+            "recipes": 1,
+            "runs": 5,
+            "specs": 1,
+            "templates": 0
+          },
+          "manifest_digest": "f7515798f88d87ade06460faf45b36bbbe02801f5f27d26a7c9270157d93932f",
+          "missing": [],
+          "missing_count": 0,
+          "order_id": "po_wsb-0001",
+          "project": {
+            "id": "prj-wsb-0001",
+            "name": "V6-59 可携带包演示"
+          },
+          "ready_for_continue": true,
+          "reason": "v6-59 golden export",
+          "schema": "nf-workspace-bundle-export/1",
+          "zip_bytes": 21391,
+          "zip_path": "workspace-bundles/wsb_f7515798f88d87ad.zip",
+          "zip_sha256": "a2d255e2a92bf89798c3940ad542111188430007f8448904eb2e72b7fb2fd739"
+        }
+      }
+    ],
+    "workspace-bundle-import": [
+      {
+        "name": "workspace-bundle-import-real",
+        "input": {
+          "root": "$TMP/fresh",
+          "zip": "$TMP/root/workspace-bundles/wsb_f7515798f88d87ad.zip",
+          "confirm": true,
+          "reason": "v6-59 golden import",
+          "by": "tester",
+          "at": "2026-12-18T10:00:00+08:00"
+        },
+        "output": {
+          "accepted": true,
+          "already": false,
+          "at": "2026-12-18T10:00:00+08:00",
+          "bundle_id": "wsb_f7515798f88d87ad",
+          "by": "tester",
+          "complete": true,
+          "conflicts": [],
+          "continuable": true,
+          "external_refs": [
+            {
+              "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+              "kind": "pack",
+              "needed_by": "recipes/rcp-demo.json",
+              "path": null,
+              "reason": "domain_pack_resolved_outside_root",
+              "ref": "nf-forms-golden@1.0.0",
+              "status": "external"
+            }
+          ],
+          "files_already": 0,
+          "files_restored": 19,
+          "files_total": 19,
+          "files_written": 19,
+          "import_digest": "ccc0784c8bdd15aa8596ab96bdca83b7edfdd077a47badcd6136d01cf4999919",
+          "manifest_digest": "f7515798f88d87ade06460faf45b36bbbe02801f5f27d26a7c9270157d93932f",
+          "missing": [],
+          "missing_count": 0,
+          "next_steps": [
+            "nf rebuild verify po_wsb-0001 --root $TMP/fresh",
+            "nf impact analyze --root $TMP/fresh --diff diff.json（或 --change/--kind+--target 等既有 V6-40 入口）",
+            "nf workspace-bundle verify --root <root> --bundle-id <bundle_id>（复核导入后文件与摘要）"
+          ],
+          "order": {
+            "digest": "a606645f3f1722fda2b6fa718215a2889b2943ee578a6ce5371d868672dc5258",
+            "id": "po_wsb-0001",
+            "revision": 1,
+            "state": "released",
+            "title": "V6-59 可携带包演示"
+          },
+          "project": {
+            "id": "prj-wsb-0001",
+            "name": "V6-59 可携带包演示"
+          },
+          "ready_for_continue": true,
+          "reason": "v6-59 golden import",
+          "receipt_path": "workspace-bundles/imports/wsb_f7515798f88d87ad.json",
+          "schema": "nf-workspace-bundle-import/1",
+          "status": "ready",
+          "zip_bytes": 21391,
+          "zip_sha256": "a2d255e2a92bf89798c3940ad542111188430007f8448904eb2e72b7fb2fd739"
+        }
+      }
     ]
   },
   "note": "V6-04 S5：由 nf-app-core 在临时沙箱实跑捕获的写能力输入/输出；路径已归一化为 $TMP/$REPO",

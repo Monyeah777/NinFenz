@@ -1,0 +1,24 @@
+{
+  "schema": "nf-workspace-bundle-verify/1",
+  "ok": true,
+  "source": "zip",
+  "zip_path": "workspace-bundles/wsb_11ca175830ad785a.zip",
+  "zip_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "zip_bytes": 2048,
+  "bundle_id": "wsb_11ca175830ad785a",
+  "project": {
+    "id": "prj-demo-0001",
+    "name": "Demo Project"
+  },
+  "order_id": "po_demo-0001",
+  "order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+  "recomputed_manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+  "files_checked": 2,
+  "restored_files_checked": 0,
+  "restored_ok": true,
+  "missing": [],
+  "complete": true,
+  "ready_for_continue": true,
+  "verify_digest": "f7c8789fa75af967a3074363b29b5415c7f8bdf61143c591a99a0786b1003c2b"
+}

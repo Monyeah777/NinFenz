@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.8"
+VERSION = "cap-reg-2026-12-18.9"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -1567,6 +1567,49 @@ DOCUMENTED_SCHEMA_OVERRIDES.update({
     "task-center-verify": {
         "required": ["root", "id"],
         "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}},
+    },
+})
+
+#: V6-59 工作区可携带包（Rust workspace_bundle.rs；nf-workspace-bundle/1 + export/import/verify/show/list）：字段按 core handler 实读。
+#: 读 3：show/verify/list；写 2：export/import（fs_write + edit + consent + confirm + reason）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "workspace-bundle-export": {
+        "required": ["root", "order_id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1},
+            "out": {"type": "string", "minLength": 1},
+            "project_id": {"type": "string", "minLength": 1}, "project_name": {"type": "string", "minLength": 1},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "workspace-bundle-import": {
+        "required": ["root", "zip", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "zip": {"type": "string", "minLength": 1},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"},
+            "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "workspace-bundle-verify": {
+        "required": [],
+        "anyOf": [{"required": ["zip"]}, {"required": ["bundle_id"]}],
+        "properties": {
+            "zip": {"type": "string", "minLength": 1}, "bundle_id": {"type": "string", "minLength": 1},
+            "root": {"type": "string", "minLength": 1},
+        },
+    },
+    "workspace-bundle-show": {
+        "required": [],
+        "anyOf": [{"required": ["zip"]}, {"required": ["bundle_id"]}],
+        "properties": {
+            "zip": {"type": "string", "minLength": 1}, "bundle_id": {"type": "string", "minLength": 1},
+            "root": {"type": "string", "minLength": 1},
+        },
+    },
+    "workspace-bundle-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
     },
 })
 

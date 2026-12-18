@@ -1,0 +1,151 @@
+{
+  "schema": "nf-workspace-bundle-show/1",
+  "source": "zip",
+  "zip_path": "workspace-bundles/wsb_11ca175830ad785a.zip",
+  "zip_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "zip_bytes": 2048,
+  "bundle_id": "wsb_11ca175830ad785a",
+  "manifest": {
+    "schema": "nf-workspace-bundle/1",
+    "project": {
+      "id": "prj-demo-0001",
+      "name": "Demo Project"
+    },
+    "project_scope": {
+      "kind": "production_order_closure",
+      "root_order_id": "po_demo-0001",
+      "included_order_ids": [
+        "po_demo-0001"
+      ],
+      "criteria": "anchor production order + dependency closure",
+      "excluded": [
+        "other orders",
+        "unrelated files"
+      ]
+    },
+    "order": {
+      "id": "po_demo-0001",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": 1,
+      "state": "released",
+      "title": "Demo order"
+    },
+    "orders": [
+      {
+        "id": "po_demo-0001",
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "revision": 1,
+        "state": "released",
+        "title": "Demo order"
+      }
+    ],
+    "included_roles": {
+      "production_order": 1,
+      "locks": 0,
+      "inputs": 1,
+      "recipes": 0,
+      "runs": 0,
+      "history": 0,
+      "specs": 0,
+      "graphs": 0,
+      "templates": 0,
+      "datasets": 0,
+      "other": 0
+    },
+    "files": [
+      {
+        "path": "payload/orders/po_demo-0001.json",
+        "root_path": "orders/po_demo-0001.json",
+        "role": "production_order",
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "bytes": 123
+      },
+      {
+        "path": "payload/brief.txt",
+        "root_path": "brief.txt",
+        "role": "input",
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "bytes": 45
+      }
+    ],
+    "dependencies": [
+      {
+        "kind": "input",
+        "ref": "SLT-01:file",
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "status": "included",
+        "path": "brief.txt",
+        "needed_by": "orders/po_demo-0001.json",
+        "reason": null
+      },
+      {
+        "kind": "pack",
+        "ref": "nf-forms-golden@1.0.0",
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "status": "external",
+        "path": null,
+        "needed_by": "recipes/rcp-demo.json",
+        "reason": "domain_pack_resolved_outside_root"
+      }
+    ],
+    "missing": [],
+    "history_summary": {
+      "order_history_events": 2,
+      "last_action": "released",
+      "last_event_at": "2026-12-18T10:00:00+08:00",
+      "runs": [],
+      "input_locks": 0,
+      "run_locks": 0,
+      "impact_reports": 0,
+      "regression_reports": 0,
+      "rebuild_reports": 0,
+      "summary_digest": "30c2cf086d40e8fb1b65d8a0999b6787f856a5f811f2f36fea6c43c8b7ca76e0"
+    },
+    "scope_limits": [
+      "domain-pack references are external; URL inputs are never fetched"
+    ],
+    "policy": {
+      "unrelated_data": "excluded",
+      "tamper": "fail_closed",
+      "missing_dependencies": "listed_not_ready",
+      "import_conflicts": "rejected_zero_write",
+      "url_inputs": "not_fetched",
+      "deterministic_zip": true
+    },
+    "created_at": "2026-12-18T10:00:00+08:00",
+    "by": "tester",
+    "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+    "bundle_id": "wsb_11ca175830ad785a"
+  },
+  "summary": {
+    "manifest_digest": "11ca175830ad785a631a853ae68647cd4709487f6c69df57b22410263b00c5f7",
+    "project": {
+      "id": "prj-demo-0001",
+      "name": "Demo Project"
+    },
+    "order_id": "po_demo-0001",
+    "order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "file_count": 2,
+    "total_bytes": 168,
+    "included_roles": {
+      "production_order": 1,
+      "locks": 0,
+      "inputs": 1,
+      "recipes": 0,
+      "runs": 0,
+      "history": 0,
+      "specs": 0,
+      "graphs": 0,
+      "templates": 0,
+      "datasets": 0,
+      "other": 0
+    },
+    "missing_count": 0,
+    "complete": true,
+    "ready_for_continue": true,
+    "external_ref_count": 1,
+    "dependencies_count": 2
+  },
+  "import_status": "pending",
+  "show_digest": "b0a4926a593d4e55d787842293ae45269445e47ee9c2064f507c991a50fd9123"
+}
