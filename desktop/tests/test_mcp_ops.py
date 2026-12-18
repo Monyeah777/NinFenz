@@ -4608,7 +4608,7 @@ class TestMyActionsMcp(unittest.TestCase):
             with mock.patch.dict(os.environ, base_env):
                 bad = _call(rt, "my-action-show", {"root": str(root), "name": "write-proof"})
                 self.assertIn("NF-MA-007", json.dumps(bad.get("error"), ensure_ascii=False))
-
+                li2 = _call(rt, "my-action-list", {"root": str(root)})["result"]["structuredContent"]
                 self.assertEqual(li2["invalid"][0]["code"], "NF-MA-007")
 
 
