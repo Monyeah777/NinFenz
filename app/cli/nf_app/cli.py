@@ -70,6 +70,7 @@ from .commands import (
     recipe_standoff_cmd,
     failure_diagnosis_cmd,
     human_log_cmd,
+    param_snippet_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4608,6 +4609,66 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=None, metavar="N", help="仅 live verify 的最近 N 条过滤")
 
     p = _hl_leaf("list", "只读零写：扫 <root>/orders/po_*.json 与 <root>/debug-sessions/dbg_*.json 列出可用真实来源（订单 id+标题[脱敏]/调试会话 id+status）→ nf-human-log-list/1 {schema,orders,sessions,count,list_digest}；空 root 返回空列表且不建目录", human_log_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- param-snippet (V7-23)
+    psn = sub.add_parser("param-snippet", help="V7-23 带参片段库（nf-param-snippet/1）：共享片段声明 params[{name,required,type,default?}] + body（{{param}} 占位 / {{>child key=value}} 嵌套调用）；create|update|show|list|render|expand|insert|export|verify|references。render/expand 给值递归展开为最终文本，值只当数据、绝不二次解析（含 {{ / }} 的值直接拒绝）；缺必填/未知参数/类型错逐条 path+missing+hint 且零写不出半成品；嵌套缺子片段/缺参/超深/循环（精确链 A -> B -> A）报错零写；update 需 --confirm（可选 --revision 乐观锁）追加新版本、保留旧版本文件与 history；父片段只存子片段引用、子片段更新后所有父下次 render/expand/export 自动取新内容；export --confirm --out 受控目录 <root>/snippet-exports/...（manifest.json+expansion.json+sources.json+text.txt，展开文本无 {{/}} 残留、带 trace/used/digests），旧 export 原样保留、自包含 verify（含按冻结 sources 重放展开），源更新后默认 verify 仍自包含通过且 stale=true，--current 报 stale；tamper 一律 fail-closed；insert 写 <root>/snippet-inserts/ 受控新文件。纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-23 带参片段库 nf-param-snippet/1：create|update|show|list|render|expand|insert|export|verify|references（共享、带参、嵌套、循环检测、一处改处处改、展开导出可验）")
+    _add_json_flag(psn)
+    psn.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（<root>/param-snippets/ 与 snippet-exports/ 所在；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    pssub = psn.add_subparsers(dest="param_snippet_cmd", required=True, parser_class=NfParser)
+
+    def _ps_leaf(name: str, help_text: str, func):
+        pp = leaf(pssub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _ps_leaf("create", "写（同内容幂等）：create --file <snippet.json|-> 仅接受 {schema?,name,params?,body}；params 项 {name,required,type,default?}（type=string|integer|boolean；required=true 不得有 default；默认值不得含 {{ 或 }}）；body 只支持 {{param}}（必须是已声明参数）与 {{>child key=val ...}}（child=snp id 或 name；val=不带空格的裸字面量/单双引号字面量/{{parent_param}} 转发）；id=snp_<digest(name) 16hex> 确定性、rev=1；写 <root>/param-snippets/<id>.json canonical + versions/<id>/v1.json；同名异内容→NF-PSN-010 零写；自循环/可达循环→NF-PSN-005 精确链零写 → nf-param-snippet-create/1", param_snippet_cmd.cmd_create)
+    p.add_argument("--file", required=True, metavar="JSON", help="片段输入 JSON（{name,params?,body[,schema]}；- 读 stdin）")
+    p.add_argument("--by", default="user", metavar="WHO", help="首版 history.by（默认 user；非空 1..80 字符）")
+
+    p = _ps_leaf("update", "写（必须 --confirm；可选 --revision <N> 乐观锁）：update <id|name> --file <patch.json> [--revision N] --confirm [--by WHO]；patch 仅接受 params 和/或 body（不支持改名）；与当前 revision 不符→NF-PSN-007 stale 零写；无变化幂等 already=true；有变化 revision+1 追加 history（revision/by/changed/previous_digest 链）并保留旧 versions/<id>/vN.json 与旧 current 字节；父片段不复制正文，下次 render/expand/export 自动取新内容 → nf-param-snippet-update/1", param_snippet_cmd.cmd_update)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--file", required=True, metavar="JSON", help="patch JSON：{params? , body?}（- 读 stdin）")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="期望当前 revision（不符→stale NF-PSN-007 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入新版本（缺→NF-PSN-010 零写）")
+    p.add_argument("--by", default="user", metavar="WHO", help="本次 update 的 history.by（默认 user）")
+
+    p = _ps_leaf("show", "只读零写：show <id|name> [--revision N] 完整校验存储（closed 记录/digest/id/history 链/versions 当前与历史）→ nf-param-snippet-show/1 {snippet,requested_revision,current_revision,history,versions,checks,missing_children,show_digest}；--revision N 取保留的旧版本（旧版本仍可读）", param_snippet_cmd.cmd_show)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--revision", type=int, default=None, metavar="N", help="查看指定旧版本（1..current）")
+
+    p = _ps_leaf("list", "只读零写：list 扫 <root>/param-snippets/*.json 逐条完整校验列出 {id,name,revision,param_count,reference_count,snippet_digest}；坏/被改文件进 invalid（带 code/message，不静默跳过）；空 root 返回空列表且不建目录 → nf-param-snippet-list/1", param_snippet_cmd.cmd_list)
+
+    p = _ps_leaf("render", "只读零写：render <id|name> [--values JSON|@file|-] [--param NAME=VALUE]... 给根参数值→递归展开（含嵌套默认/转发）→ nf-param-snippet-expansion/1 {root,values,provided,defaults_used,missing:[],unknown:[],type_errors:[],text,unresolved:[],trace[{seq,snippet_id,name,revision,snippet_digest,depth,parent_seq,call_path,values,args,defaults_used,unused_params,output_digest,children}],used,node_count,depth,params_digest,text_digest,expansion_digest}；human 模式只输出最终文本；缺必填→NF-PSN-002（result.missing/missing_details/hint，零写、text=null）；未知参数→NF-PSN-003；类型错→NF-PSN-004；缺子片段/超深→NF-PSN-006；循环→NF-PSN-005 精确链；值含 {{/}} 拒绝注入（NF-PSN-001）", param_snippet_cmd.cmd_render)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--values", default=None, metavar="JSON|@file|-", help="根参数 JSON 对象（严格类型：string/integer/boolean），或 @文件 / - stdin")
+    p.add_argument("--param", action="append", default=None, metavar="NAME=VALUE", help="单个参数（可重复；integer/boolean 按声明类型解析；与 --values 重复→NF-PSN-001）")
+
+    p = _ps_leaf("expand", "同 render 的展开（JSON 相同 nf-param-snippet-expansion/1，含完整 trace/used/digest）；human 模式额外打印逐节点 trace（seq/depth/snippet/values/defaults）与最终文本；--copy 只输出最终文本", param_snippet_cmd.cmd_expand)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--values", default=None, metavar="JSON|@file|-", help="根参数 JSON 对象（同 render --values）")
+    p.add_argument("--param", action="append", default=None, metavar="NAME=VALUE", help="单个参数（可重复，同 render --param）")
+    p.add_argument("--copy", action="store_true", help="human 只输出最终文本")
+
+    p = _ps_leaf("insert", "写（必须 --confirm + 受控 --out）：insert <id|name> --values... --out <相对路径> --confirm；完整展开（任何缺参/循环/注入等错误零写）后把最终文本原样写入 <root>/snippet-inserts/ 下的新文件（--out 简单名自动加 snippet-inserts/ 前缀；禁止绝对/盘符/../反斜杠/符号链接/越界）；已存在且字节相同→幂等 already=true，已存在内容不同→NF-PSN-010 拒绝覆盖；片段更新后旧插入文件保留，新内容用新 --out → nf-param-snippet-insert/1", param_snippet_cmd.cmd_insert)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--values", default=None, metavar="JSON|@file|-", help="根参数 JSON 对象（同 render --values）")
+    p.add_argument("--param", action="append", default=None, metavar="NAME=VALUE", help="单个参数（可重复，同 render --param）")
+    p.add_argument("--out", default=None, metavar="REL", help="受控相对输出路径（位于 snippet-inserts/ 下，新文件）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 --out（缺→NF-PSN-010 零写）")
+
+    p = _ps_leaf("export", "写（必须 --confirm + 受控 --out）：export <id|name> --values... --out <相对路径> --confirm；完整展开后把只读快照写 <root>/snippet-exports/<dir>/：manifest.json+expansion.json+sources.json+text.txt（canonical；逐文件 sha256/bytes；manifest_digest/export_id 可复算；sources 为冻结片段副本仅供自包含校验；最终文本无 {{/}} 残留且 unresolved=[]，带 trace/used/params_digest/text_digest/expansion_digest）；--out 简单名自动加 snippet-exports/ 前缀，禁止绝对/盘符/../反斜杠/符号链接/越界，已存在同内容幂等、异内容拒绝覆盖；写后立即自验 verified=true；旧 export 永不改写 → nf-param-snippet-export/1", param_snippet_cmd.cmd_export)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
+    p.add_argument("--values", default=None, metavar="JSON|@file|-", help="根参数 JSON 对象（同 render --values）")
+    p.add_argument("--param", action="append", default=None, metavar="NAME=VALUE", help="单个参数（可重复，同 render --param）")
+    p.add_argument("--out", default=None, metavar="REL", help="受控相对输出目录（位于 snippet-exports/ 下，新目录）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 --out（缺→NF-PSN-010 零写）")
+
+    p = _ps_leaf("verify", "只读零写：verify <snp id|name | pex_<16hex> | 导出目录 | manifest.json> [--current]；live：完整重算 snippet 存储（closed/digest/id/history/versions/引用一致性/无环）；export：自包含校验 manifest_digest/文件集合/逐文件 sha256+bytes/expansion_digest/text 无 {{/}}/sources 记录/按冻结 sources 重放展开与 expansion.json 逐字段一致，并报告 sources 对当前 live 是否仍一致（stale）；默认快照完整性通过 verified=true（源更新后仍可验、stale=true）；--current 且 stale→NF-PSN-007 exit 3 零写；任何篡改→NF-PSN-008 exit 3 零写、不自动修复 → nf-param-snippet-verify/1", param_snippet_cmd.cmd_verify)
+    p.add_argument("target", metavar="TARGET", help="片段 id/name（live）或导出 id/导出目录/manifest.json（export 快照）")
+    p.add_argument("--current", action="store_true", help="verify 导出时要求冻结 sources 仍等于当前 live（源更新/缺失→stale NF-PSN-007 exit 3）")
+
+    p = _ps_leaf("references", "只读零写：references <id|name> 扫描库中所有片段（逐条校验，坏文件进 invalid）→ nf-param-snippet-references/1 {target,children[{snippet_id,name,revision,snippet_digest,exists}],missing_children,direct_parents[{snippet_id,name,revision,snippet_digest}],transitive_parents,invalid,count,references_digest}；用于看一处改会波及哪些父/引用者（父只存引用不复制正文）", param_snippet_cmd.cmd_references)
+    p.add_argument("target", metavar="SNIPPET", help="snp_<16hex> 或片段 name")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

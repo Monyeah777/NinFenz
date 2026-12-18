@@ -1,0 +1,667 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-param-snippet-verify.schema.json",
+  "title": "nf-param-snippet-verify/1 · 只读校验结果（live 记录或导出自包含重放；stale 单列；成功 issues=[] checks 全 true——export 的 source_current 反映源是否已更新）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "mode",
+    "verified",
+    "issues",
+    "checks",
+    "stale",
+    "snippet_id",
+    "revision",
+    "snippet_digest",
+    "export_id",
+    "manifest_digest",
+    "expansion_digest",
+    "live",
+    "missing_children",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-param-snippet-verify/1"
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "export"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "checks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "snippet_id": {
+      "$ref": "#/$defs/snippet_id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "snippet_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "export_id": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/export_id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manifest_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hex64"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expansion_digest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/hex64"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "live": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/live_source"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "missing_children": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/snippet_id"
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "snippet_id": {
+      "type": "string",
+      "pattern": "^snp_[0-9a-f]{16}$"
+    },
+    "export_id": {
+      "type": "string",
+      "pattern": "^pex_[0-9a-f]{16}$"
+    },
+    "scalar": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "param_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,39}$"
+    },
+    "scalar_map": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/scalar"
+      }
+    },
+    "param_def": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "required",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/param_name"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        },
+        "default": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "by",
+        "changed",
+        "previous_digest"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "params",
+              "body"
+            ]
+          }
+        },
+        "previous_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "snippet_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "name",
+        "revision",
+        "params",
+        "body",
+        "references",
+        "history",
+        "snippet_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-param-snippet/1"
+        },
+        "id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "params": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/param_def"
+          }
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "references": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/snippet_id"
+          }
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          }
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "root_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snippet_id",
+        "name",
+        "revision",
+        "snippet_digest"
+      ],
+      "properties": {
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snippet_id",
+        "name",
+        "revision",
+        "snippet_digest"
+      ],
+      "properties": {
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "invalid_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "files_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "role",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": [
+            "expansion",
+            "sources",
+            "text"
+          ]
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "arg_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "value"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "provided",
+            "default",
+            "forward",
+            "literal"
+          ]
+        },
+        "value": {
+          "$ref": "#/$defs/scalar"
+        }
+      }
+    },
+    "trace_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "snippet_id",
+        "name",
+        "revision",
+        "snippet_digest",
+        "depth",
+        "parent_seq",
+        "call_path",
+        "values",
+        "args",
+        "defaults_used",
+        "unused_params",
+        "output_digest",
+        "children"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parent_seq": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "call_path": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/snippet_id"
+          }
+        },
+        "values": {
+          "$ref": "#/$defs/scalar_map"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/arg_source"
+          }
+        },
+        "defaults_used": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/param_name"
+          }
+        },
+        "unused_params": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/param_name"
+          }
+        },
+        "output_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "used_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snippet_id",
+        "name",
+        "revision",
+        "snippet_digest",
+        "count",
+        "first_seq"
+      ],
+      "properties": {
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "first_seq": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "version_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "snippet_digest",
+        "current"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snippet_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "current": {
+          "type": "boolean"
+        }
+      }
+    },
+    "child_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snippet_id",
+        "name",
+        "revision",
+        "snippet_digest",
+        "exists"
+      ],
+      "properties": {
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "name": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snippet_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exists": {
+          "type": "boolean"
+        }
+      }
+    },
+    "live_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snippet_id",
+        "frozen_revision",
+        "frozen_digest",
+        "current_revision",
+        "current_digest",
+        "current"
+      ],
+      "properties": {
+        "snippet_id": {
+          "$ref": "#/$defs/snippet_id"
+        },
+        "frozen_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "frozen_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "current_revision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current_digest": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

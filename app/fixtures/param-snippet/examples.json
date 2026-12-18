@@ -1,0 +1,37 @@
+{
+  "footer": {
+    "name": "页脚",
+    "params": [
+      {
+        "name": "code",
+        "required": true
+      },
+      {
+        "name": "year",
+        "required": false,
+        "default": "2026"
+      }
+    ],
+    "body": "编号 {{code}} · 页脚 v1 · © {{year}}"
+  },
+  "notice.example": {
+    "name": "产品公告",
+    "params": [
+      {
+        "name": "product",
+        "required": true
+      },
+      {
+        "name": "code",
+        "required": true
+      },
+      {
+        "name": "count",
+        "required": false,
+        "type": "integer",
+        "default": 3
+      }
+    ],
+    "body": "【{{product}}】{{>页脚 code={{code}} }} · 数量 {{count}}"
+  }
+}

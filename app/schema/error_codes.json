@@ -10623,5 +10623,85 @@
       "message": "人话日志引用/诊断包路径越界或不安全：ref path 非相对安全 POSIX、绝对路径/盘符/..、symlink 或 zip 成员路径穿越",
       "fix": "拒绝该校验；重新 show/export 生成干净输出；不要把诊断包/引用指向来源根之外"
     }
+    ,
+    {
+      "code": "NF-PSN-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段输入/结构/模板语法/参数值非法：create/update 文档字段/params/body 语法错；body 使用未声明参数；嵌套调用目标/参数/引号/重复传参/转发写法错；参数值或默认值含模板定界符 {{ 或 }}（拒绝注入/二次解析）；--values/--file/--param 非法或重复；verify --current 用于 live；内部自检",
+      "fix": "按 nf param-snippet --help 与 app/schema/param-snippet/*.schema.json 修正；body 只用 {{param}} 与 {{>child key=value}}，参数值不含 {{ / }}；本次未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-PSN-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段缺必填参数（或可选但无 default 且被 body/转发使用的参数）：result.missing/missing_details 逐条列 name+snippet_id+path+hint；不输出半成品、text=null、零写",
+      "fix": "按 hint 在 --values JSON 或 --param NAME=VALUE 给每个 missing 参数传值；或 update 片段为可选参数声明 default；nf param-snippet show <id> 查看 params"
+    }
+    ,
+    {
+      "code": "NF-PSN-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段传入了未在 params 声明的参数（根或嵌套调用）：result.unknown/unknown_details 逐条列 name+snippet_id+path；零写不输出",
+      "fix": "只传片段 params 中声明的参数名；嵌套 {{>child ...}} 的参数必须是子片段声明名；用 nf param-snippet show <id> 查看声明；本次未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-PSN-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段参数类型不符：声明 string/integer/boolean 与实际值类型不一致（integer 不接受 bool/字符串 JSON；嵌套裸字面量按子片段声明类型严格转换，失败即拒）；result.type_errors 列 expected/actual/snippet_id/path；零写不输出",
+      "fix": "按 params 声明的 type 给值：string 用 JSON 字符串，integer 用 JSON 整数（--param count=3 可自动转），boolean 用 true/false；本次未写任何文件"
+    }
+    ,
+    {
+      "code": "NF-PSN-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段嵌套循环（create/update 写入闸或展开时检测）：A -> B -> A / 自循环 A -> A 精确链在 message 与 result.cycle/cycle_path；零写、不输出半成品、不栈溢出",
+      "fix": "打破循环引用（去掉其中一处 {{>...}}）后重新 create/update；循环检测先于任何写入；旧版本/当前文件保持不变"
+    }
+    ,
+    {
+      "code": "NF-PSN-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段嵌套展开错误：子片段未定义/不存在（result.missing_child+chain），或嵌套深度超过 16 层（result.depth/max_depth/chain）；零写不输出",
+      "fix": "先用 create 定义子片段或修正父片段 {{>child}} 目标 id/name；把嵌套层级压到 <=16 或拆平中间片段；可先 expand 只读预览"
+    }
+    ,
+    {
+      "code": "NF-PSN-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "带参片段 stale：update 的 --revision 与当前 revision 不符（乐观锁冲突，零写）；或 verify 导出快照加 --current 时冻结 sources 已不是当前 live（源片段更新/缺失）",
+      "fix": "update 前先 show 看当前 revision 再基于最新版提交；旧 export 默认 verify 仍可自包含校验（stale=true）；要当前内容请重新 export 新 export_id，不自动改写旧快照"
+    }
+    ,
+    {
+      "code": "NF-PSN-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "带参片段 tamper/存储被篡改：存储记录非 canonical/closed/字段非法/snippet_digest 不符/id 与 name 派生不符/references 与 body 不符/history 链不符/versions 文件缺失或字节与 current 不一致/多余版本文件；导出快照 manifest/文件集合/sha256/bytes/expansion_digest/text（残留 {{ 或 }} 或与 expansion.text 不符）/sources/重放展开不一致；存储循环；list/references 把坏文件列 invalid",
+      "fix": "不要手改 param-snippets/ 或 snippet-exports/ 下文件；从可信副本恢复，或重新 create/update/export；fail-closed 零写、不自动修复"
+    }
+    ,
+    {
+      "code": "NF-PSN-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "带参片段目标不存在：snp id/name 未创建、指定旧 revision 不存在、导出 id/目录/manifest.json 不存在、版本文件缺失、片段存储文件不存在",
+      "fix": "检查 --root；nf param-snippet list 查看已有片段；确认 snp id/name、revision、export_id 或导出目录路径"
+    }
+    ,
+    {
+      "code": "NF-PSN-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "带参片段写闸/冲突/受控 --out 拒绝：update/export/insert 缺 --confirm；同名 create 异内容；update 目标版本文件已存在；export/insert --out 缺失或不在受控目录（须为 snippet-exports/ 或 snippet-inserts/ 下相对 POSIX 路径，禁止绝对/盘符/../反斜杠/符号链接/越界）；--out 已存在且内容不同拒绝覆盖",
+      "fix": "写操作显式加 --confirm；改名用 update 而非同级 create；--out 用受控目录下新的相对路径（简单名自动加前缀）；已有导出用 verify 校验，旧快照/旧插入不覆盖；本次未写任何文件"
+    }
   ]
 }
