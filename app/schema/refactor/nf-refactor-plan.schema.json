@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-refactor-plan/1 引用重构影响计划（预览只读零写；确定 plan_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "old",
+    "new",
+    "root_digest",
+    "targets",
+    "definition_refs",
+    "indexes",
+    "external",
+    "broken",
+    "summary",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-refactor-plan/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rfp_[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "id",
+        "section",
+        "term"
+      ]
+    },
+    "old": {
+      "type": "string",
+      "minLength": 1
+    },
+    "new": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before_digest",
+          "after_digest",
+          "occurrences"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "before_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pointer",
+                "role",
+                "old",
+                "new",
+                "before",
+                "after"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "pattern": "^\\$\\."
+                },
+                "role": {
+                  "enum": [
+                    "definition",
+                    "xref",
+                    "section_ref",
+                    "index_term",
+                    "index_ref",
+                    "termref",
+                    "see_also",
+                    "external_ref"
+                  ]
+                },
+                "old": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "new": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "before": {
+                  "type": "string"
+                },
+                "after": {
+                  "type": "string"
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "definition_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "pointer"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^\\$\\."
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "indexes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "pointer",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^\\$\\."
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "pointer",
+          "from",
+          "url"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^\\$\\."
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        }
+      }
+    },
+    "broken": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "pointer",
+          "kind",
+          "from",
+          "target"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "pointer": {
+            "type": "string",
+            "pattern": "^\\$\\."
+          },
+          "kind": {
+            "enum": [
+              "xref",
+              "section_ref",
+              "index_ref",
+              "termref",
+              "see_also"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "occurrences",
+        "definition_refs",
+        "indexes",
+        "external",
+        "broken"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "definition_refs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "indexes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "external": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "broken": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

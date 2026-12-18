@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-refactor-show/1 只读显示存档 plan/receipt 与状态",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "target",
+    "target_kind",
+    "status",
+    "plan",
+    "receipt",
+    "undo",
+    "current_tree_digest",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-refactor-show/1"
+    },
+    "target": {
+      "type": "string"
+    },
+    "target_kind": {
+      "enum": [
+        "plan",
+        "receipt"
+      ]
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "applied",
+        "undone",
+        "stale"
+      ]
+    },
+    "plan": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "receipt": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "undo": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "current_tree_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -73,6 +73,7 @@ from .commands import (
     param_snippet_cmd,
     shared_block_cmd,
     content_branch_cmd,
+    refactor_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4815,6 +4816,48 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _cbm_leaf("verify", "只读零写 fail-closed：verify [<doc_..|brc_..|mrg_..|title/name>]；全量校验 docs/version 链、branches 基线快照与文档基线版本、receipt（preview_digest/changes/conflicts/auto_merges 三路复算、choices 对应、merge_id 派生、merged_doc/result_digest、receipt_digest）、undos/归档版本与当前文档状态；tamper→NF-CBM-005 exit 3；合并后状态被改成非其后代→NF-CBM-003 stale exit 3；缺失→002；通过→nf-content-branch-verify/1 {verified:true,scope,counts,checks,verify_digest}；不自动修复", content_branch_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或 doc/brc/mrg id 或文档 title/支线 name")
+
+    # ---------------------------------------------------------------- refactor (V7-26)
+    rfp = sub.add_parser("refactor", help="V7-26 引用重构（重命名/重编号）：nf-refactor-doc/1 内容根（refactor-docs/*.json）→ nf-refactor-plan/1：改一个主题 ID / 章节号 / 术语，扫描定义+全部 xref/章节引用/索引/术语引用，预览逐 path/pointer old→new（只读零写，确定 plan_digest）；new 已存在→NF-RF-004 冲突；external URL / 无法解析引用列 external[]/broken[] 不改；apply 必须 --confirm + --by + 非空 --reason，plan_digest/root_digest 不符→003/005 零写，全部命中改写（old 残留 0）+ receipt/pre_state 精确字节快照；undo 一键恢复应用前内容树全部字节（receipt/plan/undo 记录保留，重复/已变更→003）；show/list/verify fail-closed。纯 Python CLI/模块；未接 Rust op/MCP/Studio", description="V7-26 引用重构（nf-refactor-doc/1 + nf-refactor-plan/1 + nf-refactor-receipt/1 + nf-refactor-undo/1）：preview|apply|show|list|undo|verify（主题 ID/术语/章节号重命名/重编号、全引用与索引更新、external/broken、冲突/过期/篡改、精确字节 undo）")
+    _add_json_flag(rfp)
+    rfp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 refactor-docs/、refactor-plans/、refactor-receipts/、refactor-undos/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    rfsub = rfp.add_subparsers(dest="refactor_cmd", required=True, parser_class=NfParser)
+
+    def _rf_leaf(name: str, help_text: str, func):
+        pp = leaf(rfsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rf_leaf("preview", "只读零写：preview <kind> <old> <new>；kind=id（topics[].id 定义 + xrefs.from/to、section_refs.from、index[].topics[]、termrefs.topic、topics[].see_also[]）/section（topics[].section 定义 + section_refs.to、index[].sections[]）/term（terms[].term 定义 + index[].term、termrefs.term；正文 blocks[].text 永不盲改）；逐 target path/before_digest/after_digest/occurrences[{pointer,role,old,new,before,after}]、definition_refs、indexes、external[]（http/https 只列不改）、broken[]（预先存在的断链也列）、summary、root_digest、确定 plan_digest 与 id=rfp_<plan_digest[:16]>；old 无定义→NF-RF-002；new 已存在/被引用→NF-RF-004 冲突；不写任何文件 → nf-refactor-plan/1", refactor_cmd.cmd_preview)
+    p.add_argument("kind", metavar="KIND", help="id|section|term")
+    p.add_argument("old", metavar="OLD", help="现有定义（主题 ID / 章节号 / 术语）")
+    p.add_argument("new", metavar="NEW", help="新值（不得与已有定义/引用冲突）")
+
+    p = _rf_leaf("apply", "写（必须 --confirm + --by + 非空 --reason）：apply --plan <plan.json|-> 或 --plan <64hex plan_digest> --kind/--old/--new 或 --kind/--old/--new（现场复算当前计划）；先校验 plan closed/plan_digest/id、存档 receipt 是否已存在（重复→003）、root_digest 与当前源复算（preview 后源变→NF-RF-003 stale；摘要自洽但与源不符→NF-RF-005 篡改）全部零写；按计划把所有命中改写为 canonical JSON 并校验 before/after digest、old 残留 0、new 引用数一致；写 refactor-plans/<rfp>.json、refactor-receipts/<rfa>.json（pre_state 全部内容文件 base64 精确字节 + post_state 树摘要 + result_digest/receipt_digest）、全部目标文件 → nf-refactor-apply-result/1", refactor_cmd.cmd_apply)
+    p.add_argument("--plan", default=None, metavar="JSON|FILE|HEX", help="preview 输出的 nf-refactor-plan/1（文件/-/内联 JSON）或 64 位 plan_digest（需 --kind/--old/--new 复算）")
+    p.add_argument("--kind", default=None, metavar="KIND", help="id|section|term（缺 --plan 或 --plan 为 plan_digest 时给出）")
+    p.add_argument("--old", default=None, metavar="OLD", help="现有定义")
+    p.add_argument("--new", default=None, metavar="NEW", help="新值")
+    p.add_argument("--confirm", action="store_true", help="显式确认应用全部命中（缺→NF-RF-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="必填：批准/执行本次引用重构的人（缺→NF-RF-004 零写）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="必填非空：本次引用重构理由（缺→NF-RF-004 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="应用时间（缺省当前 UTC；两副本确定性可传固定值）")
+
+    p = _rf_leaf("show", "只读零写：show <rfp_...|rfa_...> 显示存档 plan 或 receipt 并校验 closed/canonical/digest/存档 plan 与 pre_state 复算/receipt post_state/undo 绑定，给 status=planned|applied|undone|stale 与当前内容树摘要；tamper→NF-RF-005；缺失→NF-RF-002 → nf-refactor-show/1", refactor_cmd.cmd_show)
+    p.add_argument("target", metavar="rfp_|rfa_", help="存档计划 id 或应用回执 id")
+
+    p = _rf_leaf("list", "只读零写：list 扫描 refactor-docs/refactor-plans/refactor-receipts/refactor-undos；坏对象进 invalid（code/message，不静默跳过）；每 receipt 给 status=applied|undone|stale；空 root 返回空列表且不建目录 → nf-refactor-list/1", refactor_cmd.cmd_list)
+
+    p = _rf_leaf("undo", "写（必须 --confirm）：undo <rfa_...|rfp_...> --confirm [--by WHO] [--reason R] [--at T] [--expect-receipt-digest HEX]；仅当当前内容树精确等于该 receipt.post_state 时允许，把 pre_state 全部内容文件恢复为应用前原始字节（含空白/非 canonical 差异，树摘要 == pre_state.tree_digest），写 refactor-undos/<rfa>.json；receipt/plan/undo 记录保留可追；重复 undo / 应用后又被改动或叠加其他重构→NF-RF-003 stale 零写；tamper→NF-RF-005 零写 → nf-refactor-undo-result/1", refactor_cmd.cmd_undo)
+    p.add_argument("target", metavar="rfa_|rfp_", help="receipt id 或 plan id")
+    p.add_argument("--confirm", action="store_true", help="显式确认一键撤销（缺→NF-RF-004 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="undo.by（默认 user）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="undo.reason（可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="undo.at（缺省当前 UTC）")
+    p.add_argument("--expect-receipt-digest", dest="expect_receipt_digest", default=None, metavar="HEX", help="期望 receipt_digest（不符→NF-RF-003 stale 零写）")
+
+    p = _rf_leaf("verify", "只读零写 fail-closed：verify [<rfp_...|rfa_...>]；全量校验源文档 closed/唯一性、全部 receipt（自身摘要/id/result_digest、pre_state 解码与 tree_digest、存档 plan 与 pre_state 源复算一致、按 plan 应用 pre_state 后 post_state/result_tree_digest 一致、undo 绑定）与当前内容树状态（applied/undone；被改动→NF-RF-003 stale）；tamper→NF-RF-005 exit 3；缺失→002；通过→nf-refactor-verify/1 {verified:true,scope,counts,checks,verify_digest}；不自动修复", refactor_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="缺省全量；或 rfp_/rfa_ id")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

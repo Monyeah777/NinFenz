@@ -10787,6 +10787,41 @@
       "exit": 3,
       "message": "内容分叉/合并 tamper/存储被篡改：content-docs/current/versions（非 canonical/closed、id/文件名、doc_digest/content_digest、history/版本链字节、版本缺失/多余/归档不符）、content-branches（base_snapshot/base_digest 与文档基线版本不符、working_digest/history/branch_digest）、content-merges 回执（receipt_digest/preview_digest、changes/conflicts/auto_merges 三路复算、choices 与 conflicts、merged_doc/result_digest）、content-merge-undos 撤销记录、--preview 传入的预览对象被改",
       "fix": "不要手改 content-docs/、content-branches/、content-merges/、content-merge-undos/ 下文件或 preview 对象；从可信副本恢复，或重新创建/更新；fail-closed 零写、不自动修复"
+    },
+    {
+      "code": "NF-RF-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "引用重构输入/结构非法：kind 非 id|section|term；old/new 不符合对应命名规则或相同；源文档 refactor-docs/*.json 非 closed nf-refactor-doc/1、未知字段、重复 topic id/章节号/术语定义；plan 对象结构非 closed 或类型错；--by/--at/--reason 格式错；undo/show/verify 目标格式错。",
+      "fix": "按 nf refactor --help 与 app/schema/refactor/*.schema.json 修正 kind/old/new、refactor-docs 文档或 plan 对象；本次未写任何文件"
+    },
+    {
+      "code": "NF-RF-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "引用重构目标不存在：old 在文档根中没有任何定义（id 无 topics[].id、section 无 topics[].section、term 无 terms[].term）；show/undo/verify 指定的 rfp_/rfa_ 存档 plan、receipt 或目标不存在。",
+      "fix": "检查 --root 与 id；nf refactor list 查看已有文档、存档计划、回执与撤销记录；old 必须先有定义；本次零写"
+    },
+    {
+      "code": "NF-RF-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "引用重构 stale：preview 后源文档被改（root_digest / plan_digest 与当前复算不一致）；同一计划已 apply 重复 apply；应用后内容文档/内容树又被改动、叠加后不能 undo；重复 undo；expect-receipt-digest 不符；verify/show 发现 receipt 应用结果不是当前内容树。",
+      "fix": "重新 nf refactor preview 生成新计划再 apply；undo 仅当当前内容树精确等于该 receipt 的 post_state；旧回执/撤销记录保留为证据；本次零写"
+    },
+    {
+      "code": "NF-RF-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "引用重构写闸/冲突拒绝：apply 缺 --confirm 或缺 --by 或空 --reason；undo 缺 --confirm；new 标识符/术语/章节号在文档根已存在（已有定义或引用）为冲突；本次不生成计划、不写任何文件。",
+      "fix": "写操作显式 --confirm、--by、非空 --reason；换一个未使用的 new；先 preview 看清冲突/external/broken；本次零写"
+    },
+    {
+      "code": "NF-RF-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "引用重构 tamper/存储被篡改：传入 plan 的 plan_digest/id 与内容不符或与当前源复算不一致；refactor-plans/refactor-receipts/refactor-undos 记录非 canonical/closed/摘要不符/文件名与 id 不符；存档 plan 与 pre_state 源复算不一致；receipt.post_state/result_digest 与按 plan 应用 pre_state 复算不一致；pre_state content_b64 摘要不符；undo 记录与 receipt 不一致；写入后自检 old 残留非零或 new 引用数不符。",
+      "fix": "不要手改 refactor-plans/、refactor-receipts/、refactor-undos/ 或传入的 plan；从可信副本恢复或重新 preview/apply；fail-closed 零写、不自动修复"
     }
   ]
 }

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-refactor-undo-result/1 undo 结果",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_id",
+    "receipt_digest",
+    "plan_id",
+    "plan_digest",
+    "undo_id",
+    "undo_digest",
+    "undo_path",
+    "undo",
+    "written",
+    "restored",
+    "restored_tree_digest",
+    "undone_tree_digest",
+    "restored_files",
+    "receipt"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-refactor-undo-result/1"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^rfa_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^rfp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_id": {
+      "type": "string",
+      "pattern": "^rfu_[0-9a-f]{16}$"
+    },
+    "undo_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_path": {
+      "type": "string",
+      "pattern": "^refactor-undos/rfa_[0-9a-f]{16}\\.json$"
+    },
+    "undo": {
+      "type": "object"
+    },
+    "written": {
+      "const": true
+    },
+    "restored": {
+      "const": true
+    },
+    "restored_tree_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undone_tree_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "restored_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "receipt": {
+      "type": "object"
+    }
+  }
+}

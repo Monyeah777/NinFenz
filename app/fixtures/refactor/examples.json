@@ -1,0 +1,388 @@
+{
+  "at": {
+    "apply": "2026-12-19T04:40:00Z",
+    "undo": "2026-12-19T04:41:00Z"
+  },
+  "by": "alice",
+  "reason": "V7-26 引用重构：更新全部定义/引用/索引",
+  "undo_by": "bob",
+  "undo_reason": "撤销本次引用重构",
+  "renames": {
+    "id": {
+      "old": "sec-intro",
+      "new": "sec-overview"
+    },
+    "section": {
+      "old": "1.1",
+      "new": "1.3"
+    },
+    "term": {
+      "old": "知识库",
+      "new": "知识中枢"
+    }
+  },
+  "expected": {
+    "root_digest": "1cf7db6251a4058dafaadeb17a56661c778c20fd4050c4ab7a4dea74b3152dbd",
+    "renames": {
+      "id": {
+        "kind": "id",
+        "old": "sec-intro",
+        "new": "sec-overview",
+        "plan_id": "rfp_a2f39a7a564c79d0",
+        "plan_digest": "a2f39a7a564c79d0a45bd0fdcb473a8a8ea8ae1f7a498370a31c4e9f2b8aa0c2",
+        "root_digest": "1cf7db6251a4058dafaadeb17a56661c778c20fd4050c4ab7a4dea74b3152dbd",
+        "targets": [
+          "refactor-docs/faq.json",
+          "refactor-docs/guide.json"
+        ],
+        "occurrences": 8,
+        "target_occurrences": {
+          "refactor-docs/faq.json": 2,
+          "refactor-docs/guide.json": 6
+        },
+        "occurrence_pointers": {
+          "refactor-docs/faq.json": [
+            "$.xrefs[0].to",
+            "$.topics[0].see_also[0]"
+          ],
+          "refactor-docs/guide.json": [
+            "$.topics[0].id",
+            "$.xrefs[0].to",
+            "$.xrefs[1].from",
+            "$.index[0].topics[0]",
+            "$.topics[1].see_also[0]",
+            "$.external_refs[0].from"
+          ]
+        },
+        "definition_refs": [
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.topics[0].id"
+          }
+        ],
+        "indexes": [
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[0].topics[0]",
+            "before": "sec-intro",
+            "after": "sec-overview"
+          }
+        ],
+        "external": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-faq",
+            "url": "http://example.org/docs#faq"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-intro",
+            "url": "https://example.com/spec"
+          }
+        ],
+        "broken": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.termrefs[1].term",
+            "kind": "termref",
+            "from": "sec-terms",
+            "target": "未定义术语"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[1].sections[1]",
+            "kind": "index_ref",
+            "from": "安装",
+            "target": "9.9"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.topics[0].see_also[1]",
+            "kind": "see_also",
+            "from": "sec-intro",
+            "target": "sec-missing"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.xrefs[1].to",
+            "kind": "xref",
+            "from": "sec-intro",
+            "target": "sec-dangling"
+          }
+        ],
+        "summary": {
+          "targets": 2,
+          "occurrences": 8,
+          "definition_refs": 1,
+          "indexes": 1,
+          "external": 2,
+          "broken": 4
+        },
+        "receipt_id": "rfa_47085c0081084cfd",
+        "receipt_digest": "e71a79fcc0f00f680555e91d24c40e6428124348cdf1c834ef52d96111b66d51",
+        "result_digest": "a89f46a972f8c093975ab376fad9429ec49d7d0ef263cae453a4e5918fefab80",
+        "result_tree_digest": "4fe3ab3562e6089097313ee67958630f8146274f902463b26cc1f043de139f80",
+        "undo_id": "rfu_9b649ed4b91c485c",
+        "undo_digest": "1474846024683b6632a9f876c9e71840293cf016c876868ada64edeb7597c35a",
+        "receipt_path": "refactor-receipts/rfa_47085c0081084cfd.json",
+        "plan_path": "refactor-plans/rfp_a2f39a7a564c79d0.json",
+        "undo_path": "refactor-undos/rfu_9b649ed4b91c485c.json",
+        "apply": {
+          "by": "alice",
+          "at": "2026-12-19T04:40:00Z",
+          "reason": "V7-26 引用重构：更新全部定义/引用/索引"
+        },
+        "undo": {
+          "by": "bob",
+          "at": "2026-12-19T04:41:00Z",
+          "reason": "撤销本次引用重构"
+        }
+      },
+      "section": {
+        "kind": "section",
+        "old": "1.1",
+        "new": "1.3",
+        "plan_id": "rfp_f5eeac71a72eb4f1",
+        "plan_digest": "f5eeac71a72eb4f12b3c148caac8f28b662768f7bfed22cfb1d3c6761835cb18",
+        "root_digest": "1cf7db6251a4058dafaadeb17a56661c778c20fd4050c4ab7a4dea74b3152dbd",
+        "targets": [
+          "refactor-docs/faq.json",
+          "refactor-docs/guide.json"
+        ],
+        "occurrences": 5,
+        "target_occurrences": {
+          "refactor-docs/faq.json": 2,
+          "refactor-docs/guide.json": 3
+        },
+        "occurrence_pointers": {
+          "refactor-docs/faq.json": [
+            "$.section_refs[0].to",
+            "$.index[0].sections[0]"
+          ],
+          "refactor-docs/guide.json": [
+            "$.topics[0].section",
+            "$.section_refs[0].to",
+            "$.index[0].sections[0]"
+          ]
+        },
+        "definition_refs": [
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.topics[0].section"
+          }
+        ],
+        "indexes": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.index[0].sections[0]",
+            "before": "1.1",
+            "after": "1.3"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[0].sections[0]",
+            "before": "1.1",
+            "after": "1.3"
+          }
+        ],
+        "external": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-faq",
+            "url": "http://example.org/docs#faq"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-intro",
+            "url": "https://example.com/spec"
+          }
+        ],
+        "broken": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.termrefs[1].term",
+            "kind": "termref",
+            "from": "sec-terms",
+            "target": "未定义术语"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[1].sections[1]",
+            "kind": "index_ref",
+            "from": "安装",
+            "target": "9.9"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.topics[0].see_also[1]",
+            "kind": "see_also",
+            "from": "sec-intro",
+            "target": "sec-missing"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.xrefs[1].to",
+            "kind": "xref",
+            "from": "sec-intro",
+            "target": "sec-dangling"
+          }
+        ],
+        "summary": {
+          "targets": 2,
+          "occurrences": 5,
+          "definition_refs": 1,
+          "indexes": 2,
+          "external": 2,
+          "broken": 4
+        },
+        "receipt_id": "rfa_3a11363bdfda04d9",
+        "receipt_digest": "961808013dcf40d0fa650c2ec78d84a3f0fa09482266b7dddfef05ebc2e3d2fe",
+        "result_digest": "d99178fff8dc35653a14a037a33bac5a606efba594db71ab8ef3d8bfd4822e43",
+        "result_tree_digest": "37e43ff6f9089a8e1b43096c139ee4c1cd8f5fcb4d89bf2b221feea16ae9277d",
+        "undo_id": "rfu_87067b6ae2197a90",
+        "undo_digest": "75713de86f7f229daeae09262987d5628fe49f19e8eaa653119830b1d931b6e9",
+        "receipt_path": "refactor-receipts/rfa_3a11363bdfda04d9.json",
+        "plan_path": "refactor-plans/rfp_f5eeac71a72eb4f1.json",
+        "undo_path": "refactor-undos/rfu_87067b6ae2197a90.json",
+        "apply": {
+          "by": "alice",
+          "at": "2026-12-19T04:40:00Z",
+          "reason": "V7-26 引用重构：更新全部定义/引用/索引"
+        },
+        "undo": {
+          "by": "bob",
+          "at": "2026-12-19T04:41:00Z",
+          "reason": "撤销本次引用重构"
+        }
+      },
+      "term": {
+        "kind": "term",
+        "old": "知识库",
+        "new": "知识中枢",
+        "plan_id": "rfp_97ceb92b79e0158e",
+        "plan_digest": "97ceb92b79e0158ef661b7689d797a93584bb3d10b67cc9ec349eb27f03d588f",
+        "root_digest": "1cf7db6251a4058dafaadeb17a56661c778c20fd4050c4ab7a4dea74b3152dbd",
+        "targets": [
+          "refactor-docs/appendix.json",
+          "refactor-docs/faq.json",
+          "refactor-docs/guide.json"
+        ],
+        "occurrences": 6,
+        "target_occurrences": {
+          "refactor-docs/appendix.json": 1,
+          "refactor-docs/faq.json": 2,
+          "refactor-docs/guide.json": 3
+        },
+        "occurrence_pointers": {
+          "refactor-docs/appendix.json": [
+            "$.termrefs[0].term"
+          ],
+          "refactor-docs/faq.json": [
+            "$.index[0].term",
+            "$.termrefs[0].term"
+          ],
+          "refactor-docs/guide.json": [
+            "$.terms[0].term",
+            "$.index[0].term",
+            "$.termrefs[0].term"
+          ]
+        },
+        "definition_refs": [
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.terms[0].term"
+          }
+        ],
+        "indexes": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.index[0].term",
+            "before": "知识库",
+            "after": "知识中枢"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[0].term",
+            "before": "知识库",
+            "after": "知识中枢"
+          }
+        ],
+        "external": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-faq",
+            "url": "http://example.org/docs#faq"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.external_refs[0]",
+            "from": "sec-intro",
+            "url": "https://example.com/spec"
+          }
+        ],
+        "broken": [
+          {
+            "path": "refactor-docs/faq.json",
+            "pointer": "$.termrefs[1].term",
+            "kind": "termref",
+            "from": "sec-terms",
+            "target": "未定义术语"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.index[1].sections[1]",
+            "kind": "index_ref",
+            "from": "安装",
+            "target": "9.9"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.topics[0].see_also[1]",
+            "kind": "see_also",
+            "from": "sec-intro",
+            "target": "sec-missing"
+          },
+          {
+            "path": "refactor-docs/guide.json",
+            "pointer": "$.xrefs[1].to",
+            "kind": "xref",
+            "from": "sec-intro",
+            "target": "sec-dangling"
+          }
+        ],
+        "summary": {
+          "targets": 3,
+          "occurrences": 6,
+          "definition_refs": 1,
+          "indexes": 2,
+          "external": 2,
+          "broken": 4
+        },
+        "receipt_id": "rfa_5e875a57bb2ea451",
+        "receipt_digest": "24e722876a98a6fb328b6706c84e1f49197c6a056ed769fbb4c918bfb47653e1",
+        "result_digest": "fda2088f20cafd15e6c425ad83aa6ce63ac5fc5d00543d788c5c654f117f3021",
+        "result_tree_digest": "fe004c10c6ba55b205bd01ad9b3ad7e0fbd13500d68b02383d5385c75c7048fc",
+        "undo_id": "rfu_f86626e8042f5086",
+        "undo_digest": "62aaf9a235884737fe57964308d86c336d6e99260c432ff56ee6cbe3e7776797",
+        "receipt_path": "refactor-receipts/rfa_5e875a57bb2ea451.json",
+        "plan_path": "refactor-plans/rfp_97ceb92b79e0158e.json",
+        "undo_path": "refactor-undos/rfu_f86626e8042f5086.json",
+        "apply": {
+          "by": "alice",
+          "at": "2026-12-19T04:40:00Z",
+          "reason": "V7-26 引用重构：更新全部定义/引用/索引"
+        },
+        "undo": {
+          "by": "bob",
+          "at": "2026-12-19T04:41:00Z",
+          "reason": "撤销本次引用重构"
+        }
+      }
+    }
+  }
+}

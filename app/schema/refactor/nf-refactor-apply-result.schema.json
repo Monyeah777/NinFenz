@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-refactor-apply-result/1 apply 结果",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan_id",
+    "plan_digest",
+    "receipt_id",
+    "receipt_digest",
+    "receipt_path",
+    "plan_path",
+    "written",
+    "already",
+    "applied",
+    "occurrences",
+    "targets",
+    "result_digest",
+    "result_tree_digest",
+    "summary",
+    "receipt"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-refactor-apply-result/1"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^rfp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^rfa_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_path": {
+      "type": "string",
+      "pattern": "^refactor-receipts/rfa_[0-9a-f]{16}\\.json$"
+    },
+    "plan_path": {
+      "type": "string",
+      "pattern": "^refactor-plans/rfp_[0-9a-f]{16}\\.json$"
+    },
+    "written": {
+      "const": true
+    },
+    "already": {
+      "const": false
+    },
+    "applied": {
+      "const": true
+    },
+    "occurrences": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before_digest",
+          "after_digest",
+          "occurrences"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^refactor-docs/[A-Za-z0-9_.-]+\\.json$"
+          },
+          "before_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "occurrences": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_tree_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "occurrences",
+        "definition_refs",
+        "indexes",
+        "external",
+        "broken"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "definition_refs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "indexes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "external": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "broken": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "receipt": {
+      "type": "object"
+    }
+  }
+}
