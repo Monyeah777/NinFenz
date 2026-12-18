@@ -9171,6 +9171,90 @@
       "exit": 1,
       "message": "实例化生成的生产单未通过原有 nf-production-order/1 校验，拒绝落盘",
       "fix": "检查模板 recipe/targets/gates/fixed_params 与 schema；修复模板后重试"
+    },
+    {
+      "code": "NF-PSR-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产系列结构/语义不合法（schema 不符、节点重复、parent 未先前存在/孤儿、成环、seq/version 不符、继承记录不一致）",
+      "fix": "按 issues[].path/fix 修复系列记录或改用 series-next 追加；不要手改 nodes/parent_order_id"
+    },
+    {
+      "code": "NF-PSR-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产系列不存在，或订单不属于任何系列/引用的订单缺失（无法追前序或 diff）",
+      "fix": "用 nf production-series list 查看已有系列 id；先用 create 建系列或确认订单 id"
+    },
+    {
+      "code": "NF-PSR-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "series_digest 不符（系列记录被篡改/损坏）、系列文件非法 JSON，或文件名与 id 不符",
+      "fix": "从可信备份恢复；不要手改系列节点/摘要；坏 .json 不要改名冒充好系列"
+    },
+    {
+      "code": "NF-PSR-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "引用的生产单文件非法 JSON 或未通过原有 nf-production-order/1 校验",
+      "fix": "先用 nf order check <id> 定位并修复该单；系列不接受坏单"
+    },
+    {
+      "code": "NF-PSR-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 不合法或订单不存在（root/--from/diff 目标）",
+      "fix": "用 nf order list 查看已有 po_... 订单 id"
+    },
+    {
+      "code": "NF-PSR-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作 series-create/series-next 缺 --confirm",
+      "fix": "加 --confirm；缺 confirm 不产生任何 order/系列改动"
+    },
+    {
+      "code": "NF-PSR-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "系列/订单身份冲突或写锁被占用（系列 id 已存在、订单已属于其他系列、新 order id 已存在、残留锁）",
+      "fix": "换 --id/--order-id；已有系列用 next 追加；确认是残留锁再清理该 .lock"
+    },
+    {
+      "code": "NF-PSR-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "--overrides 不合法（未知键/别名冲突/类型错/不可 canonical/套用后过不了原有 order-check）",
+      "fix": "只覆盖 inputs/recipe/parameters(params)/goal(intent)/targets/gates/title/tags，值为整字段新值；按 issues[].path 修正后重试（失败零写）"
+    },
+    {
+      "code": "NF-PSR-009",
+      "severity": "error",
+      "exit": 2,
+      "message": "series-next 的父单不属于任何系列（无法确定续作系列）",
+      "fix": "先用 nf production-series create --from-order <po> 建系列，或从已有系列内任一订单续作"
+    },
+    {
+      "code": "NF-PSR-010",
+      "severity": "error",
+      "exit": 1,
+      "message": "新 --order-id 不合法（须匹配 ^po_[a-z0-9][a-z0-9-]{1,62}$）",
+      "fix": "给 po_... 或省略 --order-id 自动生成"
+    },
+    {
+      "code": "NF-PSR-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "series-diff 的两单不在同一系列（跨系列不比较）",
+      "fix": "传同一系列内的两个订单；跨系列请分别 diff"
+    },
+    {
+      "code": "NF-PSR-012",
+      "severity": "error",
+      "exit": 1,
+      "message": "系列 id 不合法或 name 为空/过长（id 须匹配 ^ps_[a-z0-9][a-z0-9-]{1,62}$；name 1..200 字符）",
+      "fix": "用 ps_... 形式或省略 --id 自动生成；给非空 --name"
     }
   ]
 }

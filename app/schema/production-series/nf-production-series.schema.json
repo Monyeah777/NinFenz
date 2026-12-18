@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/production-series/nf-production-series.schema.json",
+  "title": "NF 生产系列（nf-production-series/1）",
+  "description": "命名系列保存的一棵 order 关系树（append-only）：root/parent/seq/version/label；每个订单至多属于一个系列。series-next 产生的子单记录 inherits_from（父单 order_digest/parent_revision）与 delta_summary（override_fields/changed_paths，用于说明继承 vs 覆盖）。series_digest = sha256(canonical(系列去掉 series_digest))；任一字段改动摘要即不符。生产单本身仍是 nf-production-order/1，本 schema 不重写订单语义。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "root_order_id",
+    "nodes",
+    "created_at",
+    "updated_at",
+    "by",
+    "series_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-production-series/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ps_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "root_order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "series_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "inherits_from": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "非根节点创建时的继承源快照：父单 id / 当时 canonical digest / revision。历史事实，不随后续合法 order 编辑而改写。",
+      "required": [
+        "order_id",
+        "order_digest",
+        "parent_revision"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "order_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "parent_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "delta_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "子单相对父单的改动声明：override_fields = 显式覆盖的顶层字段（其余继承字段逐值相同）；changed_paths = 实际变化的字段路径（只允许可复用字段，且必须被 override_fields 声明）；base_order_digest = 继承源 digest。",
+      "required": [
+        "base_order_digest",
+        "override_fields",
+        "changed_paths"
+      ],
+      "properties": {
+        "base_order_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "override_fields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "title",
+              "intent",
+              "inputs",
+              "recipe",
+              "parameters",
+              "targets",
+              "gates",
+              "tags"
+            ]
+          }
+        },
+        "changed_paths": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_]*|\\[[0-9]+\\])+$"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "parent_order_id",
+        "seq",
+        "version",
+        "label",
+        "inherits_from",
+        "delta_summary",
+        "created_at",
+        "by"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "parent_order_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "同父下的期序：root=1，首个孩子=2，后续兄弟依次 +1（分支各自计序）。"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "全系列期号：append-only 第 N 个节点 = N（root=1）。"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "inherits_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/inherits_from"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delta_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/delta_summary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

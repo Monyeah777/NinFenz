@@ -49,6 +49,7 @@ from .commands import (
     my_action_cmd,
     protection_lock_cmd,
     production_template_cmd,
+    production_series_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3713,6 +3714,46 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", help="建单人（默认 user）")
     p.add_argument("--at", help="ISO8601 时间（可选）")
     p.add_argument("--confirm", action="store_true", help="显式确认写入新 order（缺→NF-PTM-006 零写）")
+
+
+    # ---------------------------------------------------------------- production-series (V7-02)
+    psp = sub.add_parser("production-series", help="V7-02 生产系列/生产链（nf-production-series/1）：命名系列保存一棵 order 关系树（root/parent/seq/version/label，append-only）；create 从 root order 建系列；next --from <order> --overrides 继承 inputs/recipe/parameters/goal(intent)/targets/gates/title/tags 并整字段覆盖，生成全新 draft order（新 id/revision=1/runs=[]，父单永不改）；tree/ancestors 追前序与分支；diff 字段级 old/new + 继承/覆盖说明；tamper 摘要 fail-closed。纯 Python CLI，未接 Rust op/MCP")
+    _add_json_flag(psp)
+    psp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、production-series/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    pssub = psp.add_subparsers(dest="production_series_cmd", required=True, parser_class=NfParser)
+    p = leaf(pssub, "create", "写（--confirm）：从已有订单建命名系列（root 节点 seq=1/version=1/label=第1期，series_digest）；订单不存在/不合格/已在别的系列/系列 id 已存在均零写拒绝", production_series_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--from-order", dest="from_order", required=True, help="作为系列根的生产单 id（po_...）")
+    p.add_argument("--name", required=True, help="系列名（非空，<=200 字符）")
+    p.add_argument("--id", dest="series_id", help="系列 id（ps_...；省略自动生成 ps_<16hex>）")
+    p.add_argument("--by", help="操作人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PSR-006 exit 3 零写）")
+    p = leaf(pssub, "next", "写（--confirm）：从系列内任一订单续作 —— 未指定字段逐值继承父单（inputs/recipe/parameters/intent/targets/gates/title/tags），--overrides 整字段替换（goal→intent、params→parameters）；生成全新 order draft（新 id/revision=1/runs=[]），追加节点并记录 inherits_from+delta_summary；父单字节/digest 不变；未知键/类型错/order-check 失败零写", production_series_cmd.cmd_next)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--from", dest="from_order", required=True, help="继承源订单 id（系列内任一节点，允许分支）")
+    p.add_argument("--overrides", help="差异覆盖 JSON object：内联、@文件、-（stdin）或 .json 路径；键 inputs/recipe/parameters(params)/goal(intent)/targets/gates/title/tags，值为整字段新值")
+    p.add_argument("--order-id", dest="order_id", help="新 order id（po_...；省略自动生成）")
+    p.add_argument("--label", help="新节点标签（缺省 第N期）")
+    p.add_argument("--by", help="操作人（默认 user）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PSR-006 exit 3 零写）")
+    p = leaf(pssub, "list", "只读：列出系列（id/name/root/node_count/head/series_digest；--name 子串）；坏/被改系列列入 invalid 不静默跳过", production_series_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--name", help="按系列名子串过滤（大小写不敏感）")
+    p = leaf(pssub, "show", "只读：显示系列（传 ps_... 或 po_... 任一成员订单）—— 全部节点/delta_summary/继承源/实时 order 摘要/摘要复算；digest 不符→NF-PSR-003 fail-closed", production_series_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", metavar="ps_...|po_...", help="系列 id 或系列内任一订单 id")
+    p = leaf(pssub, "tree", "只读：展示系列树/边（传 ps_... 或 po_...）：节点 label/seq/version/depth/path/children + edges + branches（同一父多个子）+ leaves + tree_digest；结构坏/环/孤儿/引用订单缺失 fail-closed", production_series_cmd.cmd_tree)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", metavar="ps_...|po_...", help="系列 id 或系列内任一订单 id")
+    p = leaf(pssub, "ancestors", "只读：按序（root → … → 自身）返回该订单的前序链 chain/chain_ids，并给 ancestors（不含自身）、depth、series_id；未知/不在系列→NF-PSR-002", production_series_cmd.cmd_ancestors)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="系列内订单 id")
+    p = leaf(pssub, "diff", "只读：同一系列内任意两单的结构化字段差异（旧单在前）—— 逐路径 old/new（inputs/recipe/parameters/intent(goal)/targets/gates/title/tags），相同→changes=[]；field_status+lineage 说明继承 vs 覆盖；diff_digest 去掉自身后 canonical sha256 可复算；跨系列→NF-PSR-011", production_series_cmd.cmd_diff)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("old_order", metavar="po_old", help="旧单（diff 基准）")
+    p.add_argument("new_order", metavar="po_new", help="新单（对比对象）")
 
 
     # ---------------------------------------------------------------- compat (V6-63)

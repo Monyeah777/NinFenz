@@ -1,0 +1,93 @@
+{
+  "by": "human:alice",
+  "created_at": "2026-12-18T20:00:00+08:00",
+  "id": "ps_fixture-0001",
+  "name": "示例生产系列",
+  "nodes": [
+    {
+      "by": "human:alice",
+      "created_at": "2026-12-18T20:00:00+08:00",
+      "delta_summary": null,
+      "inherits_from": null,
+      "label": "第1期",
+      "order_id": "po_fixture-root1",
+      "parent_order_id": null,
+      "seq": 1,
+      "version": 1
+    },
+    {
+      "by": "human:bob",
+      "created_at": "2026-12-18T20:00:00+08:00",
+      "delta_summary": {
+        "base_order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed_paths": [
+          "$.parameters.tone"
+        ],
+        "override_fields": [
+          "parameters"
+        ]
+      },
+      "inherits_from": {
+        "order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "order_id": "po_fixture-root1",
+        "parent_revision": 1
+      },
+      "label": "第2期",
+      "order_id": "po_fixture-v2",
+      "parent_order_id": "po_fixture-root1",
+      "seq": 2,
+      "version": 2
+    },
+    {
+      "by": "human:bob",
+      "created_at": "2026-12-18T20:00:00+08:00",
+      "delta_summary": {
+        "base_order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "changed_paths": [
+          "$.title"
+        ],
+        "override_fields": [
+          "title"
+        ]
+      },
+      "inherits_from": {
+        "order_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "order_id": "po_fixture-root1",
+        "parent_revision": 1
+      },
+      "label": "第3期·分支",
+      "order_id": "po_fixture-v3",
+      "parent_order_id": "po_fixture-root1",
+      "seq": 3,
+      "version": 3
+    },
+    {
+      "by": "human:carol",
+      "created_at": "2026-12-18T20:00:00+08:00",
+      "delta_summary": {
+        "base_order_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "changed_paths": [
+          "$.tags[0]"
+        ],
+        "override_fields": [
+          "tags"
+        ]
+      },
+      "inherits_from": {
+        "order_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "order_id": "po_fixture-v2",
+        "parent_revision": 1
+      },
+      "label": "第4期",
+      "order_id": "po_fixture-v4",
+      "parent_order_id": "po_fixture-v2",
+      "seq": 2,
+      "version": 4
+    }
+  ],
+  "root_order_id": "po_fixture-root1",
+  "schema": "nf-production-series/1",
+  "series_digest": "485fa38f5011049bededddd05c637bff46a7bd7365f4b2aee6d80f039b37b9ee",
+  "unexpected": 1,
+  "updated_at": "2026-12-18T20:00:00+08:00"
+}
