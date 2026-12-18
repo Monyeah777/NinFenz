@@ -65,7 +65,7 @@ def test_01_schema_fixtures_and_generator_check():
         sem_errs = sm.validate_doc(bad)
         assert schema_errs or sem_errs, "反样例未失败：%s" % p.name
     # 不新增 app/schema/*.schema.json：既有 14 处硬编码 365 与 V6-56 基线保持不动
-    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 370
+    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 376
     p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / "scripts" / "nf_surface_matrix.py"), "--check"],
                        cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stdout + p.stderr
@@ -80,7 +80,7 @@ def test_02_five_surfaces_every_op_matches_registry():
         assert s["name"] and s["semantics"]
     assert doc["schema"] == "nf-surface-consistency-matrix/1"
     assert doc["registry_digest"] == reg["registry_digest"] and doc["registry_version"] == reg["version"]
-    assert len(doc["ops"]) == len(reg["entries"]) == 579
+    assert len(doc["ops"]) == len(reg["entries"]) == 585
     names = [r["op"] for r in doc["ops"]]
     assert len(names) == len(set(names)) and names == sorted(names)
     assert set(names) == {e["name"] for e in reg["entries"]}
@@ -130,9 +130,9 @@ def test_04_no_bare_missing_or_not_applicable():
     assert codes == {"studio_not_wired", "android_not_in_daily_registry", "op_deprecated_replaced"}
     s = doc["summary"]
     assert s["status_totals"]["missing"] > 0 and s["status_totals"]["not_applicable"] > 0
-    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1062
+    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1068
     assert s["reason_codes"]["studio_not_wired"] == 498
-    assert s["reason_codes"]["android_not_in_daily_registry"] == 562
+    assert s["reason_codes"]["android_not_in_daily_registry"] == 568
     assert s["reason_codes"]["op_deprecated_replaced"] == 2
 
 
@@ -144,8 +144,8 @@ def test_05_generated_from_real_sources_not_hand_list():
     for op in ("action-kinds", "assemble-run", "draft-create", "human-confirm", "sync-status"):
         assert op not in src, "生成器不得手抄 op 名单：%s" % op
     inv = sm.collect_inventories(REPO, reg["registry_digest"])
-    assert len(inv["studio"]) == 80 and len(inv["cli"]) == 579 and len(inv["mcp"]) == 579
-    assert len(inv["tui"]) == 579 and len(inv["android"]) == 16
+    assert len(inv["studio"]) == 86 and len(inv["cli"]) == 585 and len(inv["mcp"]) == 585
+    assert len(inv["tui"]) == 585 and len(inv["android"]) == 16
     first2 = reg["entries"][:2]
     sub = sm.build_matrix(first2, inv, reg["version"], reg["registry_digest"])
     assert [r["op"] for r in sub["ops"]] == sorted(e["name"] for e in first2)
@@ -232,10 +232,10 @@ def test_09_cli_show_verify_coverage_readonly(tmp_path: Path):
     one = run_cli("surface-matrix", "show", "--op", "action-kinds", "--json").envelope()
     assert one["ok"] and one["result"] == row
     human = run_cli("surface-matrix", "show").stdout
-    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=80" in human
+    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=86" in human
     rv = run_cli("surface-matrix", "verify", "--json").envelope()
     assert rv["ok"] and rv["result"]["ok"] is True and rv["result"]["issues"] == []
-    assert rv["result"]["matrix_digest"] == doc["digest"] and rv["result"]["ops_total"] == 579
+    assert rv["result"]["matrix_digest"] == doc["digest"] and rv["result"]["ops_total"] == 585
     assert "verify OK" in run_cli("surface-matrix", "verify").stdout
     cv = run_cli("surface-matrix", "coverage", "--json").envelope()
     assert cv["ok"] and cv["result"] == sm.coverage_of(doc)
@@ -339,8 +339,8 @@ def test_13_summary_and_coverage_counts_consistent():
     doc = _load_matrix()
     s = doc["summary"]
     rows = doc["ops"]
-    assert s["ops_total"] == len(rows) == 579 and s["surfaces_total"] == 5 and s["cells_total"] == 2895
-    assert sum(s["status_totals"].values()) == 2895
+    assert s["ops_total"] == len(rows) == 585 and s["surfaces_total"] == 5 and s["cells_total"] == 2925
+    assert sum(s["status_totals"].values()) == 2925
     cc: dict[str, int] = {}
     for sid in sm.SURFACE_IDS:
         counts = {"present": 0, "missing": 0, "not_applicable": 0}
@@ -351,22 +351,22 @@ def test_13_summary_and_coverage_counts_consistent():
                 code = cell["reason"]["code"]
                 cc[code] = cc.get(code, 0) + 1
         assert s["by_surface"][sid] == counts, sid
-        assert sum(counts.values()) == 579
+        assert sum(counts.values()) == 585
         for k in counts:
             assert s["status_totals"][k] == sum(s["by_surface"][x][k] for x in sm.SURFACE_IDS)
     assert s["reason_codes"] == {k: cc[k] for k in sorted(cc)}
     assert s["rows_with_missing"] == sum(1 for r in rows if any(c["status"] == "missing" for c in r["surfaces"].values()))
     assert s["rows_with_not_applicable"] == sum(1 for r in rows if any(c["status"] == "not_applicable" for c in r["surfaces"].values()))
     cov = sm.coverage_of(doc)
-    assert cov["ops_total"] == 579 and cov["matrix_digest"] == doc["digest"]
+    assert cov["ops_total"] == 585 and cov["matrix_digest"] == doc["digest"]
     for sid in sm.SURFACE_IDS:
         c = cov["by_surface"][sid]
         base = s["by_surface"][sid]
         assert (c["present"], c["missing"], c["not_applicable"]) == (base["present"], base["missing"], base["not_applicable"])
         assert c["applicable"] == base["present"] + base["missing"]
         assert c["coverage_pct"] == round(100.0 * base["present"] / c["applicable"], 1)
-    assert cov["by_surface"]["studio"]["present"] == 80 and cov["by_surface"]["studio"]["missing"] == 498
-    assert cov["by_surface"]["android"]["present"] == 16 and cov["by_surface"]["android"]["missing"] == 562
+    assert cov["by_surface"]["studio"]["present"] == 86 and cov["by_surface"]["studio"]["missing"] == 498
+    assert cov["by_surface"]["android"]["present"] == 16 and cov["by_surface"]["android"]["missing"] == 568
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
 
 
@@ -383,10 +383,10 @@ def test_14_docs_generators_check_and_v656_baseline_preserved():
         assert p.returncode == 0, script + " --check 红：" + p.stdout + p.stderr
     reg = _registry()
     doc = _load_matrix()
-    assert doc["registry_digest"] == reg["registry_digest"] and len(reg["entries"]) == 579
+    assert doc["registry_digest"] == reg["registry_digest"] and len(reg["entries"]) == 585
     mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
-    assert mcp["registry_digest"] == reg["registry_digest"] and len(mcp["tools"]) == 579
-    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 370
+    assert mcp["registry_digest"] == reg["registry_digest"] and len(mcp["tools"]) == 585
+    assert len(list((REPO / "app" / "schema").glob("*.schema.json"))) == 376
     assert (REPO / "app" / "tests" / "test_v6_56_e2e.py").is_file()
     names = {r["op"] for r in doc["ops"]}
     for op in ("human-confirm", "human-confirm-batch", "human-gate", "human-gate-apply", "draft-create", "assemble-run"):

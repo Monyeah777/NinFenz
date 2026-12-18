@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-protection-lock-show.schema.json",
+  "title": "NF 保护锁展示（nf-protection-lock-show/1）",
+  "description": "V6-61 show：lock=复核通过的 nf-protection-lock/1；stale=当下区域摘要（current_digest）与锁记录 digest 是否不符（目标缺失/不可解析也算 stale，current_digest:null）；record_path；show_digest=sha256(canonical(report 去掉 show_digest))。被改/坏记录直接 NF-PL-005 拒绝展示。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "lock",
+    "stale",
+    "current_digest",
+    "record_path",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-protection-lock-show/1"
+    },
+    "lock": {
+      "type": "object"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "current_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

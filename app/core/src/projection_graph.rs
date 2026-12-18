@@ -960,8 +960,13 @@ pub fn projection_reproject_op(req: &Value) -> OpOutcome {
     let si = validate(GRAPH_SCHEMA, &new_graph);
     if !si.is_empty() { return Err(err_at("NF-PRJ-016", &si[0].path, format!("reproject 后 graph 自检失败：{}", si[0].message))); }
     // atomic-ish: snapshot old first, then single atomic head replace
+    // V6-61 保护锁公共 guard：重装配/tweak/reset 写投影图或 history 之前拦；blocked → 零写（图与历史均不变）
+    let graph_abs = graph_path(&root, id);
+    let old_graph_bytes = fs::read(&graph_abs).map_err(|e| err("NF-PRJ-016", format!("读取投影图失败（{id}）：{e}；零写")))?;
+    let new_graph_text = pretty(&new_graph);
+    crate::protection_lock::check_change_guard(&root, &format!("{PROJECTION_DIR}/{id}.json"), &old_graph_bytes, new_graph_text.as_bytes())?;
     let snap = snapshot_history(&root, &graph)?;
-    write_replace(&graph_path(&root, id), &pretty(&new_graph))?;
+    write_replace(&graph_abs, &new_graph_text)?;
     let untouched = new_graph["placements"].as_array().map(|a| a.len()).unwrap_or(0) - changed.len();
     let out = json!({"schema": OPERATION_VALUE, "action": "reproject", "ok": true, "already": false, "graph_id": id,
         "projection_digest": new_graph["projection_digest"], "previous_projection_digest": prev_digest,
@@ -1030,8 +1035,13 @@ pub fn projection_tweak_op(req: &Value) -> OpOutcome {
     new_graph["projection_digest"] = json!(projection_digest_of(&new_graph)?);
     let si = validate(GRAPH_SCHEMA, &new_graph);
     if !si.is_empty() { return Err(err_at("NF-PRJ-016", &si[0].path, format!("tweak 后 graph 自检失败：{}", si[0].message))); }
+    // V6-61 保护锁公共 guard：重装配/tweak/reset 写投影图或 history 之前拦；blocked → 零写（图与历史均不变）
+    let graph_abs = graph_path(&root, id);
+    let old_graph_bytes = fs::read(&graph_abs).map_err(|e| err("NF-PRJ-016", format!("读取投影图失败（{id}）：{e}；零写")))?;
+    let new_graph_text = pretty(&new_graph);
+    crate::protection_lock::check_change_guard(&root, &format!("{PROJECTION_DIR}/{id}.json"), &old_graph_bytes, new_graph_text.as_bytes())?;
     let snap = snapshot_history(&root, &graph)?;
-    write_replace(&graph_path(&root, id), &pretty(&new_graph))?;
+    write_replace(&graph_abs, &new_graph_text)?;
     let out = json!({"schema": OPERATION_VALUE, "action": "tweak", "ok": true, "already": false, "graph_id": id,
         "projection_digest": new_graph["projection_digest"], "previous_projection_digest": prev_digest,
         "changed": [{"placement_id": pid, "form": form, "unit_id": unit, "path": path, "source_id": sid, "tweaked": true, "before": before, "after": after}],
@@ -1097,8 +1107,13 @@ pub fn projection_reset_op(req: &Value) -> OpOutcome {
     new_graph["projection_digest"] = json!(projection_digest_of(&new_graph)?);
     let si = validate(GRAPH_SCHEMA, &new_graph);
     if !si.is_empty() { return Err(err_at("NF-PRJ-016", &si[0].path, format!("reset 后 graph 自检失败：{}", si[0].message))); }
+    // V6-61 保护锁公共 guard：重装配/tweak/reset 写投影图或 history 之前拦；blocked → 零写（图与历史均不变）
+    let graph_abs = graph_path(&root, id);
+    let old_graph_bytes = fs::read(&graph_abs).map_err(|e| err("NF-PRJ-016", format!("读取投影图失败（{id}）：{e}；零写")))?;
+    let new_graph_text = pretty(&new_graph);
+    crate::protection_lock::check_change_guard(&root, &format!("{PROJECTION_DIR}/{id}.json"), &old_graph_bytes, new_graph_text.as_bytes())?;
     let snap = snapshot_history(&root, &graph)?;
-    write_replace(&graph_path(&root, id), &pretty(&new_graph))?;
+    write_replace(&graph_abs, &new_graph_text)?;
     let out = json!({"schema": OPERATION_VALUE, "action": "reset", "ok": true, "already": false, "graph_id": id,
         "projection_digest": new_graph["projection_digest"], "previous_projection_digest": prev_digest,
         "changed": [{"placement_id": pid, "form": form, "unit_id": unit, "path": path, "source_id": sid, "tweaked": false, "before": before, "after": after}],

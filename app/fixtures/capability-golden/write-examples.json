@@ -22561,6 +22561,129 @@
         }
       }
     ],
+    "protection-lock-create": [
+      {
+        "input": {
+          "at": "2026-12-18T06:30:00+08:00",
+          "by": "human:alice",
+          "by_name": "Alice",
+          "confirm": true,
+          "digest": "5dfa12d3593d3f497d2b33f7a098970b68393641bd9bbae56d0dcf12d4ba3057",
+          "reason": "V6-61 golden: final chapter locked",
+          "role": "editor",
+          "root": "$TMP/root",
+          "target": {
+            "kind": "path",
+            "path": "docs/final.md"
+          }
+        },
+        "name": "protection-lock-create-real",
+        "output": {
+          "action": "create",
+          "already": false,
+          "at": "2026-12-18T06:30:00+08:00",
+          "by": "human:alice",
+          "changed": true,
+          "confirm": true,
+          "lock_digest": "1992b0e900110411f647aef559b732b76fb385f49f01df8f091d745484111cde",
+          "lock_id": "pl_76266690d745116a",
+          "ok": true,
+          "reason": "V6-61 golden: final chapter locked",
+          "receipt_digest": "ca275bd604f9af7cb64995c229a0f943ff9e77e44bbf7ca0bebea6d839081916",
+          "record": {
+            "digest": "5dfa12d3593d3f497d2b33f7a098970b68393641bd9bbae56d0dcf12d4ba3057",
+            "id": "pl_76266690d745116a",
+            "lock_digest": "1992b0e900110411f647aef559b732b76fb385f49f01df8f091d745484111cde",
+            "locked_at": "2026-12-18T06:30:00+08:00",
+            "locked_by": {
+              "id": "human:alice",
+              "kind": "human",
+              "name": "Alice",
+              "role": "editor"
+            },
+            "previous_lock_digests": [],
+            "reason": "V6-61 golden: final chapter locked",
+            "release_reason": null,
+            "released_at": null,
+            "released_by": null,
+            "schema": "nf-protection-lock/1",
+            "status": "active",
+            "target": {
+              "kind": "path",
+              "line_end": null,
+              "line_start": null,
+              "path": "docs/final.md",
+              "pointer": null,
+              "selector": null
+            }
+          },
+          "record_path": "protection-locks/pl_76266690d745116a.json",
+          "schema": "nf-protection-lock-operation/1"
+        }
+      }
+    ],
+    "protection-lock-release": [
+      {
+        "input": {
+          "at": "2026-12-18T06:35:00+08:00",
+          "by": "human:bob",
+          "by_name": "Bob",
+          "confirm": true,
+          "id": "pl_76266690d745116a",
+          "reason": "V6-61 golden: approved revision by editor",
+          "root": "$TMP/root"
+        },
+        "name": "protection-lock-release-real",
+        "output": {
+          "action": "release",
+          "already": false,
+          "at": "2026-12-18T06:35:00+08:00",
+          "by": "human:bob",
+          "changed": true,
+          "confirm": true,
+          "lock_digest": "47bf38b4bd3eac8861171631d7096efdc7d3dc378b1627a5fdb3f739f27f0b85",
+          "lock_id": "pl_76266690d745116a",
+          "ok": true,
+          "reason": "V6-61 golden: approved revision by editor",
+          "receipt_digest": "03a715d392384d773a4dd3dcc55198e035b55b7da25ad2dbe7104b935976dbef",
+          "record": {
+            "digest": "5dfa12d3593d3f497d2b33f7a098970b68393641bd9bbae56d0dcf12d4ba3057",
+            "id": "pl_76266690d745116a",
+            "lock_digest": "47bf38b4bd3eac8861171631d7096efdc7d3dc378b1627a5fdb3f739f27f0b85",
+            "locked_at": "2026-12-18T06:30:00+08:00",
+            "locked_by": {
+              "id": "human:alice",
+              "kind": "human",
+              "name": "Alice",
+              "role": "editor"
+            },
+            "previous_lock_digests": [
+              "1992b0e900110411f647aef559b732b76fb385f49f01df8f091d745484111cde"
+            ],
+            "reason": "V6-61 golden: final chapter locked",
+            "release_reason": "V6-61 golden: approved revision by editor",
+            "released_at": "2026-12-18T06:35:00+08:00",
+            "released_by": {
+              "id": "human:bob",
+              "kind": "human",
+              "name": "Bob"
+            },
+            "schema": "nf-protection-lock/1",
+            "status": "released",
+            "target": {
+              "kind": "path",
+              "line_end": null,
+              "line_start": null,
+              "path": "docs/final.md",
+              "pointer": null,
+              "selector": null
+            }
+          },
+          "record_path": "protection-locks/pl_76266690d745116a.json",
+          "schema": "nf-protection-lock-operation/1"
+        }
+      }
+    ],
     "provider-card-save": [
       {
         "input": {

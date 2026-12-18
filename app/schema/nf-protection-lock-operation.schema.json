@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-protection-lock-operation.schema.json",
+  "title": "NF 保护锁写回执（nf-protection-lock-operation/1）",
+  "description": "V6-61 create/release 的写回执：action=create|release；already/changed 幂等；lock_id/lock_digest/record_path/record（nf-protection-lock/1）；at/by/reason；receipt_digest=sha256(canonical(result 去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "already",
+    "changed",
+    "confirm",
+    "lock_id",
+    "lock_digest",
+    "record_path",
+    "record",
+    "at",
+    "by",
+    "reason",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-protection-lock-operation/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "release"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "confirm": {
+      "const": true
+    },
+    "lock_id": {
+      "type": "string",
+      "pattern": "^pl_[0-9a-f]{16}$"
+    },
+    "lock_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "record": {
+      "type": "object"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

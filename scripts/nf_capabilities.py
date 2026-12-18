@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.10"
+VERSION = "cap-reg-2026-12-18.11"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -1659,6 +1659,63 @@ DOCUMENTED_SCHEMA_OVERRIDES.update({
             "params": {"type": "object"},
             "approve_steps": {"type": "array", "items": {"type": "string"}, "uniqueItems": True},
             "at": {"type": "string"}, "by": {"type": "string"},
+        },
+    },
+})
+
+#: V6-61 锁定槽位/保护对象（Rust protection_lock.rs；nf-protection-lock/1 + operation/list/show/digest/guard）：
+#: 只读 4（list/show/digest/check-change 零写 root）；写 2（create/release：fs_write + edit + consent + confirm/reason + 具名人类 by）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "protection-lock-create": {
+        "required": ["root", "target", "digest", "reason", "confirm"],
+        "anyOf": [{"required": ["locked_by"]}, {"required": ["by"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "target": {"type": "object"},
+            "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "reason": {"type": "string", "minLength": 1},
+            "locked_by": {"type": "object"},
+            "by": {"type": "string"}, "by_name": {"type": "string"}, "name": {"type": "string"},
+            "role": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"},
+        },
+    },
+    "protection-lock-release": {
+        "required": ["root", "id", "reason", "confirm"],
+        "anyOf": [{"required": ["released_by"]}, {"required": ["by"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "id": {"type": "string", "pattern": "^pl_[0-9a-f]{16}$"},
+            "reason": {"type": "string", "minLength": 1}, "release_reason": {"type": "string", "minLength": 1},
+            "released_by": {"type": "object"},
+            "by": {"type": "string"}, "by_name": {"type": "string"}, "name": {"type": "string"},
+            "role": {"type": "string"}, "confirm": {"type": "boolean"}, "at": {"type": "string"},
+        },
+    },
+    "protection-lock-list": {
+        "required": ["root"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "status": {"enum": ["active", "released"]},
+            "kind": {"enum": ["path", "field", "block", "slot"]},
+            "path": {"type": "string", "minLength": 1},
+        },
+    },
+    "protection-lock-show": {
+        "required": ["root", "id"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "id": {"type": "string", "minLength": 1}},
+    },
+    "protection-lock-digest": {
+        "required": ["root", "target"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "target": {"type": "object"}},
+    },
+    "protection-lock-check-change": {
+        "required": ["root"],
+        "anyOf": [{"required": ["changes"]}, {"required": ["path", "before", "after"]}],
+        "properties": {
+            "root": {"type": "string", "minLength": 1},
+            "changes": {"type": "array", "items": {"type": "object"}},
+            "path": {"type": "string", "minLength": 1},
+            "before": {"type": "string"}, "after": {"type": "string"},
         },
     },
 })

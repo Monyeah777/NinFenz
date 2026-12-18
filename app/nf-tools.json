@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 579,
-  "documented_count": 475,
+  "count": 585,
+  "documented_count": 481,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 379,
-    "fs_write": 200,
+    "none": 383,
+    "fs_write": 202,
     "unknown": 0
   },
   "ops": [
@@ -524,7 +524,7 @@
       ],
       "request": "`root`, `source_kind`: candidate/action/local-run, `source_id`, `confirm`: bool, `reason`, `by?`, `at?`",
       "result": "`nf-ai-ledger-append/1`（schema,ok=true,already,added,seq,record_id=aip_<record_digest[:16]>,record_digest,entry_digest,record=nf-ai-provenance/1{subject{kind,id,path,digest_before,digest_after},provider{id,kind,card_id,card_digest},model,prompt_version,context_manifest_id,context_digest,task_id,task_digest,usage{prompt_tokens,completion_tokens,total_tokens,cost,unit,source},output_digest,candidate_id,action_ids,acceptance{accepted_by,accepted_at,acceptance_digest}/null,source{kind,id,path,record_digest},ledger_seq,prev_digest,record_digest},count,ledger_digest,head_digest,at,by,reason,append_digest）",
-      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-AIL-030、空 reason→NF-AIL-031 零写）：只从真实来源构建——candidate（V6-46 accepted 项+acceptance 文件+batch+origin，subject=目标文档，digest_before=baseline_digest（复核 baseline_text 字节 sha256），digest_after=applied_digest=实际目标文件 sha256，acceptance{accepted_by=acceptance.by,accepted_at,acceptance_digest}，context_digest=origin.context_digest（=sha256(canonical(origin.context)) 复算），prompt_version=candidate-origin/1:<origin_digest>，token/cost null source=not_recorded）；action（V6-47 journal 最新事件必须 apply；复核 journal/entry 链摘要、preview.before/after_text 字节摘要、apply payload before/after/result、活目标文件 sha256=after_digest；subject=目标文档，acceptance{accepted_by=apply.by,accepted_at=apply.at,acceptance_digest=apply entry_digest}，context null、prompt_version=ai-action/1:<kind>:<before_digest[:16]>）；local-run（V6-51 accepted run+run_digest/run_id/output_digest 复核、V6-45 task_digest 复算、V6-48 manifest context_digest/id/task 绑定复算、local provider config_digest 复算、V6-50 provider 卡（kind=local/offline=true）digest；subject=slot:id=task_id,path=slot-tasks/<task_id>.json,digest_before=digest_after=任务文件 sha256（生成未改任务文件），context_manifest_id=manifest.id，context_digest=manifest.context_digest，prompt_version=slot-task/1:<task_digest>，acceptance=null；usage 采 run.usage 的 prompt/completion/total_tokens，有 V6-50 卡 cost usd_per_1k_tokens 且 total 时 cost=total*amount*1000 整数微美元 unit=usd_micros，否则 null/not_recorded；provider.id=local provider id,kind=local,card_id/card_digest）。缺来源→NF-AIL-005、来源被改/矛盾/schema 不过→NF-AIL-006、对象文件缺失/摘要不符→NF-AIL-007、缺 provider/model/context/task 等必填→NF-AIL-008、未 accepted/applied（pending/previewed/rejected/undone/run 非 accepted）→NF-AIL-009；账本缺失视为空账新建；已有账先复核（被改→NF-AIL-004 拒绝续写）；同 source.kind+id 同内容→already=true added=false 不重复追加，异内容→NF-AIL-013 零写；账本 <root>/ai-ledger/ledger.json append-only；record_digest=sha256(canonical(record 去掉 record_digest/id))；entry_digest=sha256(canonical(entry 去掉 entry_digest))；prev_digest=前项 entry_digest（首项 64 个 0）；ledger_digest=sha256(canonical({schema,entries}))；head_digest=末项 entry_digest",
+      "exit": "写 op（fs_write + capability edit + consent；缺 confirm→NF-AIL-030、空 reason→NF-AIL-031 零写）：只从真实来源构建——candidate（V6-46 accepted 项+acceptance 文件+batch+origin，subject=目标文档，digest_before=baseline_digest（复核 baseline_text 字节 sha256），digest_after=applied_digest=实际目标文件 sha256，acceptance{accepted_by=acceptance.by,accepted_at,acceptance_digest}，context_digest=origin.context_digest（=sha256(canonical(origin.context)) 复算），prompt_version=candidate-origin/1:<origin_digest>，token/cost null source=not_recorded）；action（V6-47 journal 最新事件必须 apply；复核 journal/entry 链摘要、preview.before/after_text 字节摘要、apply payload before/after/result、活目标文件 sha256=after_digest；subject=目标文档，acceptance{accepted_by=apply.by,accepted_at=apply.at,acceptance_digest=apply entry_digest}，context null、prompt_version=ai-action/1:<kind>:<before_digest[:16]>）；local-run（V6-51 accepted run+run_digest/run_id/output_digest 复核、V6-45 task_digest 复算、V6-48 manifest context_digest/id/task 绑定复算、local provider config_digest 复算、V6-50 provider 卡（kind=local/offline=true）digest；subject=slot:id=task_id,path=slot-tasks/<task_id>.json,digest_before=digest_after=任务文件 sha256（生成未改任务文件），context_manifest_id=manifest.id，context_digest=manifest.context_digest，prompt_version=slot-task/1:<task_digest>，acceptance=null；usage 采 ... (line truncated to 2000 chars)",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -7713,6 +7713,131 @@
       ]
     },
     {
+      "name": "protection-lock-check-change",
+      "documented": true,
+      "request_fields": [
+        "after",
+        "before",
+        "changes",
+        "path",
+        "root"
+      ],
+      "request": "`root`, `changes`: [{path,before,after}] / `path`, `before`, `after`",
+      "result": "`nf-protection-guard/1`（decision allow\\",
+      "exit": "blocked，allowed，blocked，changes_checked，active_locks，violations[{code,lock_id,kind,path,pointer,line_start,line_end,selector,reason,locked_by,fix,stale,locked_digest,lock_digest,lock_path,before_digest,after_digest}]，warnings，guard_digest）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protection-lock-create",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "by_name",
+        "confirm",
+        "digest",
+        "locked_by",
+        "name",
+        "reason",
+        "role",
+        "root",
+        "target"
+      ],
+      "request": "`root`, `target`: object, `digest`, `reason`, `locked_by?`: object / `by?`: string, `by_name?`, `role?`, `confirm`: bool, `at?`",
+      "result": "`nf-protection-lock-operation/1`（action:create，lock_id/lock_digest/record_path/record/at/by/reason/receipt_digest；同参数 already=true）",
+      "exit": "写 op（fs_write+edit+consent）：缺 confirm→NF-PL-009、空 reason→NF-PL-007、无具名人类→NF-PL-008、digest 不符→NF-PL-004（均零写）；同目标 active 冲突→NF-PL-003；缺文件/区域→NF-PL-010/011",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protection-lock-digest",
+      "documented": true,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "`root`, `target`: object",
+      "result": "`nf-protection-lock-digest/1`（target，digest，digest_digest）",
+      "exit": "只读零写：按 target 复算当前受保护区域摘要（与 create --digest 同算法）；目标缺失/不可解析→NF-PL-010/011",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protection-lock-list",
+      "documented": true,
+      "request_fields": [
+        "kind",
+        "path",
+        "root",
+        "status"
+      ],
+      "request": "`root`, `status?`, `kind?`, `path?`",
+      "result": "`nf-protection-lock-list/1`（total/count/active_count/released_count/invalid_count/filters/locks[{id,target,digest,reason,locked_by,locked_at,status,released_by,released_at,release_reason,previous_lock_digests,lock_digest,stale,current_digest,record_path}]/invalid/list_digest）",
+      "exit": "只读零写：扫 <root>/protection-locks/*.json 逐条复核；坏/被改记录进 invalid（NF-PL-005）不静默跳过",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protection-lock-release",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "by_name",
+        "confirm",
+        "id",
+        "name",
+        "reason",
+        "release_reason",
+        "released_by",
+        "role",
+        "root"
+      ],
+      "request": "`root`, `id`, `reason`, `released_by?`: object / `by?`: string, `by_name?`, `role?`, `confirm`: bool, `at?`",
+      "result": "`nf-protection-lock-operation/1`（action:release，already/changed，record.status=released，released_by/released_at/release_reason，previous_lock_digests 保留原 lock_digest）",
+      "exit": "写 op（fs_write+edit+consent）：缺 confirm→NF-PL-009、空 reason→NF-PL-007、无具名人类→NF-PL-008（零写）；不存在→NF-PL-002；同释放人同原因重放 already=true；他人/异因→NF-PL-012 不覆盖历史",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "protection-lock-show",
+      "documented": true,
+      "request_fields": [
+        "id",
+        "root"
+      ],
+      "request": "`root`, `id`",
+      "result": "`nf-protection-lock-show/1`（lock nf-protection-lock/1，stale，current_digest，record_path，show_digest）",
+      "exit": "只读零写：记录被改/坏/文件名不符/lock_digest 不符→NF-PL-005 fail-closed；stale 只报告",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "protocol-render",
       "documented": true,
       "request_fields": [
@@ -11257,7 +11382,7 @@
       ]
     }
   ],
-  "registry_digest": "de7532c202e5cd4a8fc953368bbacad3b6de2c5ca5feb75a5227ac894ad979c4",
-  "registry_version": "cap-reg-2026-12-18.10",
-  "digest": "e800ef676dbdb78b040670e6a1db4f0bb3854d5531bf2ebc8a8f1c6f9d94659d"
+  "registry_digest": "4f231f3cb19463330c707cfe45564a674893d0fe3891377f699706fa21422bca",
+  "registry_version": "cap-reg-2026-12-18.11",
+  "digest": "a08c9e5f671b37b22619c94451801fabd4d682892922c104de052e49aba720d8"
 }

@@ -128,6 +128,8 @@ READ_OPS = frozenset({
     "task-center-show", "task-center-list", "task-center-logs", "task-center-verify",
     # V6-60 我的动作（nf-my-action/1）：只读 2（list/show 零写 root）；写面 save/update/run 见 WRITE_OPS。
     "my-action-list", "my-action-show",
+    # V6-61 锁定槽位/保护对象（nf-protection-lock/1）：只读 4（list/show/digest/check-change 零写 root）；写面 create/release 见 WRITE_OPS。
+    "protection-lock-list", "protection-lock-show", "protection-lock-digest", "protection-lock-check-change",
     # V6-59 工作区可携带包（nf-workspace-bundle/1）：只读 3（show/verify/list 零写 root）；写面 export/import 见 WRITE_OPS。
     "workspace-bundle-show", "workspace-bundle-verify", "workspace-bundle-list",
     # V6-54 最小读集路由（nf-reading-set/1）：只读 6（build/show/verify/list/gate/cites 零写 root）；写面 save/attach 见 WRITE_OPS。
@@ -267,6 +269,8 @@ WRITE_OPS = frozenset({
     "workspace-bundle-export", "workspace-bundle-import",
     # V6-60 我的动作写面：save/update 写 <root>/my-actions/actions/** + versions/**；run 逐步经同一 op 分派落 runs/<run_id>.json（每步写门在 core 内再判 approve_steps+grant+confirm/reason；外层 fs_write + run 能力 + consent）
     "my-action-save", "my-action-update", "my-action-run",
+    # V6-61 保护锁写面：create/release 写 <root>/protection-locks/<id>.json（create 亦可由只读 digest 取摘要）；fs_write + capability edit + consent + confirm + reason + 具名人类 by。
+    "protection-lock-create", "protection-lock-release",
     # V6-56 人工确认点写面：human-confirm 写单条 nf-human-confirmation/1；human-confirm-batch 显式列全每项写确认+批次；human-gate-apply 仅门 allow 写受保护动作回执；均 fs_write + capability edit + consent + confirm + reason
     "human-confirm", "human-confirm-batch", "human-gate-apply",
     # V6-42 样例回归集写面：save 显式 confirm+reason 存 root/regression-suites/<id>.json 与 root/regression-reports/<rr_id>.json（同摘要幂等、不覆盖异内容）

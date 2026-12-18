@@ -243,7 +243,7 @@ def test_01_schema_fixtures_errors_registry_docs_studio_generators():
             _js(stem, _load(p))
         for p in invalids:
             assert list(jsonschema.Draft202012Validator(schema).iter_errors(_load(p))), p
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 370
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 376
     codes = {c["code"]: c for c in _load(SCHEMA_DIR / "error_codes.json")["codes"]}
     for code in ["NF-WSB-001", "NF-WSB-002", "NF-WSB-003", "NF-WSB-004", "NF-WSB-005", "NF-WSB-006", "NF-WSB-007",
                  "NF-WSB-010", "NF-WSB-011", "NF-WSB-012", "NF-WSB-013", "NF-WSB-014", "NF-WSB-015", "NF-WSB-016",
@@ -294,7 +294,7 @@ def test_01_schema_fixtures_errors_registry_docs_studio_generators():
     p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / "app/scripts/app_ops.py"), "--check"], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0, p.stdout + p.stderr
     env = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert env["ok"] is True and env["result"]["ops_total"] == 579
+    assert env["ok"] is True and env["result"]["ops_total"] == 585
 
 
 # ================================================================== 2
@@ -916,12 +916,12 @@ def test_14_regression_generators_surface_matrix_plan_and_existing_tests():
         p = subprocess.run([sys.executable, "-X", "utf8", str(REPO / script), "--check"], cwd=str(REPO), capture_output=True, text=True, encoding="utf-8")
         assert p.returncode == 0, script + " --check 红：" + p.stdout + p.stderr
     env = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert env["ok"] is True and env["result"]["ops_total"] == 579
+    assert env["ok"] is True and env["result"]["ops_total"] == 585
     env2 = run_cli("surface-matrix", "coverage", "--json").envelope()
     cov = env2["result"]
-    assert cov["ops_total"] == 579 and cov["by_surface"]["studio"]["present"] == 80
+    assert cov["ops_total"] == 585 and cov["by_surface"]["studio"]["present"] == 86
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
-    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 370
+    assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 376
     for stem in BUNDLE_SCHEMAS:
         assert (SCHEMA_DIR / f"{stem}.schema.json").is_file()
     for t in ("test_v6_39_e2e.py", "test_v6_40_e2e.py", "test_v6_42_e2e.py", "test_v6_53_e2e.py"):

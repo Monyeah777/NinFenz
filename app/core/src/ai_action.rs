@@ -1448,6 +1448,9 @@ pub fn ai_action_apply_op(req: &Value) -> OpOutcome {
     let after_text = canonical_string_allow_float(&change.doc);
     let target_abs = root.join(&rel);
     let before_text = sv(&preview, "before_text").to_string();
+    // V6-61 保护锁公共 guard：apply 写 target/写 journal 之前拦；blocked → 零写（target 与 journal 均不变）
+    let before_bytes = fs::read(&target_abs).map_err(|e| err_at("NF-ACT-032", "$.target", format!("读取 target 失败（{rel}）：{e}；零写")))?;
+    crate::protection_lock::check_change_guard(&root, &rel, &before_bytes, after_text.as_bytes())?;
     atomic_write_bytes(&target_abs, after_text.as_bytes(), "NF-ACT-032")?;
     let ev = json!({"event": "apply", "action_id": aid, "at": at, "by": by, "payload": {"target_path": rel, "before_digest": before_digest, "after_digest": after_digest, "result_digest": after_digest}});
     let newj = match append_events(j.clone(), vec![ev], &at) {
@@ -1516,6 +1519,9 @@ pub fn ai_action_undo_op(req: &Value) -> OpOutcome {
         return Err(err("NF-ACT-040", format!("动作 {aid} 的 before_text 快照与 before_digest 不符（journal 被改）")));
     }
     let target_abs = root.join(&rel);
+    // V6-61 保护锁公共 guard：undo 写回 target 之前拦；blocked → 零写（target 与 journal 均不变）
+    let undo_before = fs::read(&target_abs).map_err(|e| err_at("NF-ACT-032", "$.target", format!("读取 target 失败（{rel}）：{e}；零写")))?;
+    crate::protection_lock::check_change_guard(&root, &rel, &undo_before, before_text.as_bytes())?;
     atomic_write_bytes(&target_abs, before_text.as_bytes(), "NF-ACT-032")?;
     let ev = json!({"event": "undo", "action_id": aid, "at": at, "by": by, "payload": {"target_path": rel, "before_digest": before_digest, "after_digest": after_digest, "restored_digest": before_digest}});
     let newj = match append_events(j.clone(), vec![ev], &at) {
@@ -1580,6 +1586,9 @@ pub fn ai_action_redo_op(req: &Value) -> OpOutcome {
         return Err(err("NF-ACT-040", format!("动作 {aid} 的 after_text 快照与 after_digest 不符（journal 被改）")));
     }
     let target_abs = root.join(&rel);
+    // V6-61 保护锁公共 guard：redo 写回 target 之前拦；blocked → 零写（target 与 journal 均不变）
+    let redo_before = fs::read(&target_abs).map_err(|e| err_at("NF-ACT-032", "$.target", format!("读取 target 失败（{rel}）：{e}；零写")))?;
+    crate::protection_lock::check_change_guard(&root, &rel, &redo_before, after_text.as_bytes())?;
     atomic_write_bytes(&target_abs, after_text.as_bytes(), "NF-ACT-032")?;
     let ev = json!({"event": "redo", "action_id": aid, "at": at, "by": by, "payload": {"target_path": rel, "before_digest": before_digest, "after_digest": after_digest, "result_digest": after_digest}});
     let newj = match append_events(j.clone(), vec![ev], &at) {

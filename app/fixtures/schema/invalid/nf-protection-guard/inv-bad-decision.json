@@ -1,0 +1,36 @@
+{
+  "active_locks": 1,
+  "allowed": false,
+  "blocked": true,
+  "changes_checked": 1,
+  "decision": "maybe",
+  "guard_digest": "314550b5325bd2804dc07530b23e1d905a8273362fd0dec124a9f543ed1f1558",
+  "schema": "nf-protection-guard/1",
+  "violations": [
+    {
+      "after_digest": "e9984f84b9d7f4f0e052b90f9af6303654f45a6f7d925ab3eca805f6908d25ba",
+      "before_digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+      "code": "NF-PL-030",
+      "fix": "受保护内容被锁定不可静默改写：先具名释放保护锁 pl_e7f15d0df6345c8f（nf protection-lock release pl_e7f15d0df6345c8f --by <human> --reason <原因> --confirm）后再改；或把改动落到不触碰该受保护区域的位置。锁 pl_e7f15d0df6345c8f；原因：fixture: final chapter locked；路径：docs/final.md（path=docs/final.md）",
+      "kind": "path",
+      "line_end": null,
+      "line_start": null,
+      "lock_digest": "a96ad35b52e72e865d096d780d92f6fe6f64f5d63c8fc9a53a5b68e13b96bc54",
+      "lock_id": "pl_e7f15d0df6345c8f",
+      "lock_path": "protection-locks/pl_e7f15d0df6345c8f.json",
+      "locked_by": {
+        "id": "human:alice",
+        "kind": "human",
+        "name": "Alice",
+        "role": "editor"
+      },
+      "locked_digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+      "path": "docs/final.md",
+      "pointer": null,
+      "reason": "fixture: final chapter locked",
+      "selector": null,
+      "stale": false
+    }
+  ],
+  "warnings": []
+}

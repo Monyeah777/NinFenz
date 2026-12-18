@@ -1,0 +1,14 @@
+{
+  "digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+  "digest_digest": "9d21905ab197af4e080a9c9d3eb5e4f2029653642857ecea1f7a380740fd44a5",
+  "schema": "nf-protection-lock-digest/1",
+  "target": {
+    "kind": "path",
+    "line_end": null,
+    "line_start": null,
+    "path": "docs/final.md",
+    "pointer": null,
+    "selector": null
+  },
+  "path": "docs/final.md"
+}

@@ -4515,6 +4515,132 @@
       "schema": "nf-prompt-pack",
       "violated": "tasks[] 缺必填 prompt"
     },
+    "invalid/nf-protection-guard/inv-bad-decision.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-guard",
+      "violated": "decision enum allow|blocked"
+    },
+    "invalid/nf-protection-guard/inv-bad-violation-code.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-guard",
+      "violated": "violations[].code enum NF-PL-020|021|030"
+    },
+    "invalid/nf-protection-guard/inv-missing-guard-digest.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-guard",
+      "violated": "guard_digest required"
+    },
+    "invalid/nf-protection-lock-digest/inv-bad-digest.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-digest",
+      "violated": "digest 64hex pattern"
+    },
+    "invalid/nf-protection-lock-digest/inv-extra-field.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-digest",
+      "violated": "additionalProperties false"
+    },
+    "invalid/nf-protection-lock-digest/inv-missing-target.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-digest",
+      "violated": "target required"
+    },
+    "invalid/nf-protection-lock-list/inv-bad-status-filter.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-list",
+      "violated": "filters.status enum active|released|null"
+    },
+    "invalid/nf-protection-lock-list/inv-extra-field.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-list",
+      "violated": "additionalProperties false"
+    },
+    "invalid/nf-protection-lock-list/inv-negative-count.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-list",
+      "violated": "count minimum 0"
+    },
+    "invalid/nf-protection-lock-operation/inv-bad-action.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-operation",
+      "violated": "action enum create|release"
+    },
+    "invalid/nf-protection-lock-operation/inv-bad-confirm.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-operation",
+      "violated": "confirm const true"
+    },
+    "invalid/nf-protection-lock-operation/inv-missing-receipt.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-operation",
+      "violated": "receipt_digest required"
+    },
+    "invalid/nf-protection-lock-show/inv-bad-stale-type.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-show",
+      "violated": "stale boolean"
+    },
+    "invalid/nf-protection-lock-show/inv-missing-show-digest.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-show",
+      "violated": "show_digest required"
+    },
+    "invalid/nf-protection-lock-show/inv-short-current-digest.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock-show",
+      "violated": "current_digest 64hex pattern"
+    },
+    "invalid/nf-protection-lock/inv-bad-kind.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock",
+      "violated": "target.kind enum path|field|block|slot"
+    },
+    "invalid/nf-protection-lock/inv-bad-lock-digest.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock",
+      "violated": "lock_digest 64hex pattern"
+    },
+    "invalid/nf-protection-lock/inv-missing-reason.json": {
+      "codes": [
+        "NF-PL-001"
+      ],
+      "schema": "nf-protection-lock",
+      "violated": "reason required"
+    },
     "invalid/nf-protocol-pack/inv-clause-id-pattern.json": {
       "codes": [
         "NF-PRT-001"

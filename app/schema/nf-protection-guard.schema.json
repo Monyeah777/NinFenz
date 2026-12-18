@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-protection-guard.schema.json",
+  "title": "NF 保护检查报告（nf-protection-guard/1）",
+  "description": "V6-61 公共 guard check-change 报告：比较每条 change{path,before,after}（UTF-8）与全部 active 保护锁；命中受保护区域改动→violations（NF-PL-030 命中 active 锁；NF-PL-020 锁已 stale 且拟改；NF-PL-021 目标不可复算，均 fail-closed）→ decision=blocked；仅无关区域改动/无改动→allow（stale 但区域未动仅进 warnings）；guard_digest=sha256(canonical(report 去掉 guard_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "decision",
+    "allowed",
+    "blocked",
+    "changes_checked",
+    "active_locks",
+    "violations",
+    "warnings",
+    "guard_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-protection-guard/1"
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "blocked"
+      ]
+    },
+    "allowed": {
+      "type": "boolean"
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "changes_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "active_locks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "lock_id",
+          "kind",
+          "path",
+          "pointer",
+          "line_start",
+          "line_end",
+          "selector",
+          "reason",
+          "locked_by",
+          "fix",
+          "stale",
+          "locked_digest",
+          "lock_digest",
+          "lock_path",
+          "before_digest",
+          "after_digest"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "NF-PL-020",
+              "NF-PL-021",
+              "NF-PL-030"
+            ]
+          },
+          "lock_id": {
+            "type": "string",
+            "pattern": "^pl_[0-9a-f]{16}$"
+          },
+          "kind": {
+            "enum": [
+              "path",
+              "field",
+              "block",
+              "slot"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pointer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line_start": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line_end": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "selector": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locked_by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "const": "human"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "locked_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lock_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lock_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "lock_id",
+          "kind",
+          "path",
+          "pointer",
+          "line_start",
+          "line_end",
+          "selector",
+          "reason",
+          "locked_by",
+          "fix",
+          "stale",
+          "locked_digest",
+          "lock_digest",
+          "lock_path",
+          "before_digest",
+          "after_digest"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "NF-PL-020",
+              "NF-PL-021",
+              "NF-PL-030"
+            ]
+          },
+          "lock_id": {
+            "type": "string",
+            "pattern": "^pl_[0-9a-f]{16}$"
+          },
+          "kind": {
+            "enum": [
+              "path",
+              "field",
+              "block",
+              "slot"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pointer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "line_start": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "line_end": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "selector": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "locked_by": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "kind": {
+                "const": "human"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            }
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "locked_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lock_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "lock_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "guard_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

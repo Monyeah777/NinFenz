@@ -1101,6 +1101,9 @@ pub fn candidate_accept_op(req: &Value) -> OpOutcome {
     // 校验通过：构建并写接受记录 → 原子应用 target → 更新候选区
     let after_text = ev.after_text.clone().unwrap_or_default();
     let after_digest = sha_text(&after_text);
+    // V6-61 保护锁公共 guard：任何 active 保护锁命中 target 的受保护内容改动 → 阻塞零写（在写 acceptance/batch/target 之前）
+    let before_bytes = fs::read(root.join(&target_path)).map_err(|e| err_at("NF-CAND-033", "$.target", format!("读取 target 失败（{target_path}）：{e}；零写")))?;
+    crate::protection_lock::check_change_guard(&root, &target_path, &before_bytes, after_text.as_bytes())?;
     // V6-55 证据缺口接受门（最小接线）：batch.evidence_gap=true 或正文含 [claim: 标记 → accept 前必须审计全部 supported。
     // 有 gaps → item.status=needs_evidence（不能 accepted）、target 不变、不写 acceptance；报告落 evidence-gap-reports/<id>.json。
     let gap_gate = batch.get("evidence_gap").and_then(Value::as_bool).unwrap_or(false) || crate::evidence_gap::has_claim_markers(&after_text);

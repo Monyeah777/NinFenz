@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-protection-lock-digest.schema.json",
+  "title": "NF 保护对象当前摘要（nf-protection-lock-digest/1）",
+  "description": "V6-61 digest（只读）：按 target 复算当前受保护区域摘要（与 create 的 digest 同算法）；digest_digest=sha256(canonical(report 去掉 digest_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "target",
+    "digest",
+    "digest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-protection-lock-digest/1"
+    },
+    "target": {
+      "type": "object"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "digest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

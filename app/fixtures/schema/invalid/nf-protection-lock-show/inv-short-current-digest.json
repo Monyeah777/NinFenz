@@ -1,0 +1,34 @@
+{
+  "current_digest": "abc",
+  "lock": {
+    "digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+    "id": "pl_e7f15d0df6345c8f",
+    "lock_digest": "a96ad35b52e72e865d096d780d92f6fe6f64f5d63c8fc9a53a5b68e13b96bc54",
+    "locked_at": "2026-12-18T06:00:00+08:00",
+    "locked_by": {
+      "id": "human:alice",
+      "kind": "human",
+      "name": "Alice",
+      "role": "editor"
+    },
+    "previous_lock_digests": [],
+    "reason": "fixture: final chapter locked",
+    "release_reason": null,
+    "released_at": null,
+    "released_by": null,
+    "schema": "nf-protection-lock/1",
+    "status": "active",
+    "target": {
+      "kind": "path",
+      "line_end": null,
+      "line_start": null,
+      "path": "docs/final.md",
+      "pointer": null,
+      "selector": null
+    }
+  },
+  "record_path": "protection-locks/pl_e7f15d0df6345c8f.json",
+  "schema": "nf-protection-lock-show/1",
+  "show_digest": "15fe7af11054fc92dd561fa0d698c1b7a0b4ae420e29dc0627c9c542b860663b",
+  "stale": false
+}

@@ -1,0 +1,46 @@
+{
+  "active_count": 1,
+  "count": 1,
+  "filters": {
+    "kind": null,
+    "path": null,
+    "status": "deleted"
+  },
+  "invalid": [],
+  "invalid_count": 0,
+  "list_digest": "70e064044e44b813c41e366f902b275e4c040243a3f25ca49ed9de7eb8fe44d4",
+  "locks": [
+    {
+      "current_digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+      "digest": "66663af9c7aa341431a8ee2ff27b72abd06c9218f517bb6fef948e4803c19e03",
+      "id": "pl_e7f15d0df6345c8f",
+      "lock_digest": "a96ad35b52e72e865d096d780d92f6fe6f64f5d63c8fc9a53a5b68e13b96bc54",
+      "locked_at": "2026-12-18T06:00:00+08:00",
+      "locked_by": {
+        "id": "human:alice",
+        "kind": "human",
+        "name": "Alice",
+        "role": "editor"
+      },
+      "previous_lock_digests": [],
+      "reason": "fixture: final chapter locked",
+      "record_path": "protection-locks/pl_e7f15d0df6345c8f.json",
+      "release_reason": null,
+      "released_at": null,
+      "released_by": null,
+      "stale": false,
+      "status": "active",
+      "target": {
+        "kind": "path",
+        "line_end": null,
+        "line_start": null,
+        "path": "docs/final.md",
+        "pointer": null,
+        "selector": null
+      }
+    }
+  ],
+  "released_count": 0,
+  "schema": "nf-protection-lock-list/1",
+  "total": 1
+}

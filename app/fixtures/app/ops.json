@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "378e35438051b4dfb6c90f4062e364b7a57aee46b16aa7b35999eb6f6730369c",
+  "source_sha256": "86b9657c254b2d678d173b91e1442740a65344d8e2ab7978bcd8e995cf634373",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1520,6 +1520,12 @@
     "projection-spec-validate",
     "projection-tweak",
     "projection-validate",
+    "protection-lock-check-change",
+    "protection-lock-create",
+    "protection-lock-digest",
+    "protection-lock-list",
+    "protection-lock-release",
+    "protection-lock-show",
     "provider-card-list",
     "provider-card-save",
     "provider-card-show",
@@ -1909,9 +1915,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 579,
+    "total_ops": 585,
     "app_facing": 67,
-    "engine_only": 512,
+    "engine_only": 518,
     "desktop_static": 18,
     "cli_static": 249,
     "unknown_documented": 104

@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 615
+    "pro": 621
   },
   "daily": [
     {
@@ -6938,6 +6938,102 @@
         "export"
       ],
       "title": "prompt-compile"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "protection-lock-check-change",
+      "ops": [
+        "protection-lock-check-change"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-check-change"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "protection-lock-create",
+      "ops": [
+        "protection-lock-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-create"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "protection-lock-digest",
+      "ops": [
+        "protection-lock-digest"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-digest"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "protection-lock-list",
+      "ops": [
+        "protection-lock-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "protection-lock-release",
+      "ops": [
+        "protection-lock-release"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-release"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "protection-lock-show",
+      "ops": [
+        "protection-lock-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "protection-lock-show"
     },
     {
       "default": "allow",

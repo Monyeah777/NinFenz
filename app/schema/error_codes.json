@@ -5631,6 +5631,118 @@
       "fix": "读 warnings[] 的 message/fix；主操作结果以 record/audit 为准"
     },
     {
+      "code": "NF-PL-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "保护锁请求畸形：root/target/kind/path/pointer/行区间/selector 非法，或未知请求字段、路径绝对/.. /保护锁存储自身",
+      "fix": "按 nf protection-lock --help：target={kind:path|field|block|slot,path,pointer?,line_start?,line_end?,selector?}；path 必须 root 内相对路径；field 要 / 开头的 JSON Pointer；block 要 1-based line_start<=line_end；slot 要 selector{collection,id}"
+    },
+    {
+      "code": "NF-PL-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "保护锁不存在（protection-locks/ 无此 id）",
+      "fix": "用 nf protection-lock list --root D 查看已有锁 id 与记录路径；确认 --root 与创建时一致"
+    },
+    {
+      "code": "NF-PL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "同一目标已有 active 保护锁（或生成的锁 id 与已释放历史记录冲突）：不静默叠加/覆盖，零写",
+      "fix": "先用 nf protection-lock show --id <既有锁id> 看原因/锁定人；要换锁先 release 既有锁再 create；同参数 create 是幂等 already"
+    },
+    {
+      "code": "NF-PL-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁 create 的 digest 缺失/非 64hex/与当前受保护内容摘要不符（stale）：锁必须钉在当下内容上，零写",
+      "fix": "先 nf protection-lock digest 取当前 target 摘要；确认目标未被改动后再 create --digest <hex>；不要锁一个过期摘要"
+    },
+    {
+      "code": "NF-PL-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁记录被改/损坏/文件名与 id 不符/lock_digest 或 id 复算不符（tamper fail-closed）",
+      "fix": "不要手改 protection-locks/**；用 nf protection-lock list 查看 invalid；恢复正确记录或移走坏记录后再试；本操作零写"
+    },
+    {
+      "code": "NF-PL-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁存储写锁等待超时/创建目录/原子落盘失败",
+      "fix": "等另一个 create/release 完成（保护锁存储写锁 30s 超时）；检查 --root 可写与 protection-locks/.store.lock 是否残留（陈旧>10s 自动回收）"
+    },
+    {
+      "code": "NF-PL-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁写操作被拒绝：reason 为空（create 的锁定原因 / release 的释放原因必填）",
+      "fix": "给非空 --reason 说明为什么锁定或释放（1..1000 字符，写入锁记录留痕）；零写"
+    },
+    {
+      "code": "NF-PL-008",
+      "severity": "error",
+      "exit": 2,
+      "message": "保护锁缺少具名人类 locked_by/released_by，或身份是机器/模型/auto/system 等（或 kind!=human/空名）",
+      "fix": "给具名人类 principal：--by human:alice --by-name Alice（或 --locked-by/--released-by 对象 {id,kind:\"human\",name,role?}）；机器身份不能锁/解锁"
+    },
+    {
+      "code": "NF-PL-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁写操作被拒绝：缺显式 confirm=true（CLI --confirm；MCP 还需 params._meta.consent=true + edit grant）",
+      "fix": "显式同意写入后加 --confirm --reason；MCP 另需 params._meta.consent=true 与会话 edit grant；零写"
+    },
+    {
+      "code": "NF-PL-010",
+      "severity": "error",
+      "exit": 2,
+      "message": "保护锁目标文件不存在、不可读或不是普通文件（目录/符号链接不接受）",
+      "fix": "确认 --path 是 --root 内已存在的普通文件；不要锁目录或符号链接"
+    },
+    {
+      "code": "NF-PL-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "无法复算保护锁目标区域摘要：JSON 不合法、pointer 不存在、行区间超出文件行数、selector.collection/id 不存在",
+      "fix": "用 nf protection-lock digest 验证 target 能定位到真实内容（field=JSON Pointer 值；block=1-based 闭区间行；slot=集合数组里 id 相等的项）后再锁"
+    },
+    {
+      "code": "NF-PL-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁已由他人/其它原因释放：release 重放仅在同释放人+同原因时幂等，不同则拒绝覆盖历史，零写",
+      "fix": "已释放记录不可改写；用 show --id <id> 查看 released_by/at/reason 与 previous_lock_digests；需要再次锁定请 create 新锁"
+    },
+    {
+      "code": "NF-PL-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁已 stale：锁定时摘要与变更前（before）当前内容摘要不符——受保护内容已在锁外被改动；本次拟改/冲突 fail-closed 阻塞，零写",
+      "fix": "先核对锁外改动是否合法：合法则 nf protection-lock release <id> --by <human> --reason R --confirm 后对当前内容重新 create 锁；不合法则恢复锁定内容"
+    },
+    {
+      "code": "NF-PL-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁目标无法在 before/after 上复算（JSON 不合法或字段/selector/行区间缺失）：无法确认是否触碰受保护内容 → fail-closed 阻塞，零写",
+      "fix": "先 release 该锁或确保 before/after 为可解析的完整 JSON 且目标区域存在后再写；不要用坏 JSON 绕过锁"
+    },
+    {
+      "code": "NF-PL-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "写入被 active 保护锁阻止：拟改内容触碰受保护区域（path 整文件 / field JSON Pointer 值 / block 行区间 / slot 集合项）→ 零写阻塞，返回锁 id/原因/路径/fix",
+      "fix": "消息与 fix 给出锁 id、原因、路径；先具名 release 该锁（nf protection-lock release <id> --by <human> --reason R --confirm）再改，或把改动落到无关区域/无关文件"
+    },
+    {
+      "code": "NF-PL-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "保护锁内部 schema/摘要/记录自检失败（不要手改数据）",
+      "fix": "这是内部自检失败：保留输入并向维护者报告；不要绕过保护锁"
+    },
+    {
       "code": "NF-PLG-001",
       "severity": "error",
       "exit": 1,

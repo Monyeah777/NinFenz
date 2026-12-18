@@ -40,6 +40,7 @@ from .commands import (
     task_center_cmd,
     workspace_bundle_cmd,
     my_action_cmd,
+    protection_lock_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3533,6 +3534,63 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--approve", action="append", default=[], metavar="STEP_ID", help="显式批准执行该写步骤（可多次或逗号分隔；只针对写步骤，不会被自动添加或继承给其它步骤）")
     p.add_argument("--by", help="执行人/来源标签（默认 local）")
     p.add_argument("--at", help="ISO8601 时间（可选；进 run record/run_digest）")
+
+    # ---------------------------------------------------------------- protection-lock (V6-61)
+    pl = sub.add_parser("protection-lock", help="V6-61 锁定槽位/保护对象（nf-protection-lock/1）：create/list/show/digest/release/check-change；锁定 root 内 path 整文件 / field JSON Pointer 值 / block 行区间 / slot 集合项，记录 digest/原因/具名人类锁定人；active 锁在 candidate accept / ai-action apply / projection reproject 等写入前由公共 guard 拦截 → 阻塞零写并给锁 id/原因/路径/fix；release 具名+原因、保留释放历史；tamper/stale fail-closed")
+    _add_json_flag(pl)
+    pl.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（<root>/protection-locks/ 所在；缺省 cwd）")
+    plsub = pl.add_subparsers(dest="protection_lock_cmd", required=True, parser_class=NfParser)
+
+    def _pl_target_args(pp):
+        pp.add_argument("--kind", required=True, choices=["path", "field", "block", "slot"], help="保护对象类型：path=整文件；field=JSON Pointer 值；block=1-based 闭区间行；slot=JSON 集合数组里 id 相等的项")
+        pp.add_argument("--path", required=True, help="root 内相对 POSIX 路径（如 result.md 或 projections/g.json）")
+        pp.add_argument("--pointer", help="kind=field 必填：JSON Pointer（/ 开头，如 /slots/0/text）")
+        pp.add_argument("--line-start", dest="line_start", type=int, help="kind=block 必填：起始行（1-based）")
+        pp.add_argument("--line-end", dest="line_end", type=int, help="kind=block 必填：结束行（含）")
+        pp.add_argument("--collection", choices=["slots", "placements", "blocks", "sections"], help="kind=slot 必填：集合字段名（数组项以 id 标识）")
+        pp.add_argument("--selector-id", dest="selector_id", help="kind=slot 必填：集合项的 id（如 SLT-01 或 pl_long_body）")
+
+    p = leaf(plsub, "create", "写 op（--confirm --reason --by）：创建 active 保护锁；省略 --digest 时先只读复算当前受保护区域 digest；校验 digest=当下内容、reason 非空、locked_by 为具名人类；同目标已有 active 锁→NF-PL-003（同参数幂等 already），digest 不符→NF-PL-004，缺 confirm/reason/by→NF-PL-009/007/008 均零写；写 <root>/protection-locks/pl_<16hex>.json → nf-protection-lock-operation/1", protection_lock_cmd.cmd_create)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _pl_target_args(p)
+    p.add_argument("--digest", help="当前受保护内容的 sha256（64hex）；省略则先只读调 protection-lock-digest 取当前摘要")
+    p.add_argument("--by", help="具名人类锁定人 id（必填；如 human:alice）")
+    p.add_argument("--by-name", dest="by_name", help="锁定人显示名（可选；缺省同 --by）")
+    p.add_argument("--role", help="锁定人角色（可选）")
+    p.add_argument("--reason", default="", help="锁定原因（必填非空；空→NF-PL-007 exit 3 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PL-009 exit 3 零写）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 locked_at 与锁 id）")
+
+    p = leaf(plsub, "list", "只读：扫 <root>/protection-locks/*.json 逐条复核并列出锁（含 released 释放历史）；可按 --status/--kind/--path 过滤；坏/被改记录进 invalid 不静默跳过；每项带 stale/current_digest → nf-protection-lock-list/1", protection_lock_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--status", choices=["active", "released"], help="只列该 status")
+    p.add_argument("--kind", choices=["path", "field", "block", "slot"], help="只列该 target.kind")
+    p.add_argument("--path", help="只列 target.path 等于该 root 相对路径的锁")
+
+    p = leaf(plsub, "show", "只读：按 id 展示保护锁记录与当下复核（stale/current_digest）；记录被改/坏/文件名不符/lock_digest 或 id 复算不符 → NF-PL-005 fail-closed；→ nf-protection-lock-show/1", protection_lock_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="保护锁 id（pl_<16hex>）")
+
+    p = leaf(plsub, "digest", "只读：按 target 复算当前受保护区域摘要（与 create --digest 同算法：path=整文件字节 sha256；field=JSON Pointer 值 canonical；block=行区间文本；slot=集合项 canonical）→ nf-protection-lock-digest/1", protection_lock_cmd.cmd_digest)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    _pl_target_args(p)
+
+    p = leaf(plsub, "release", "写 op（--confirm --reason --by）：具名人类+原因释放保护锁；记录不删除（status=released + released_by/at/release_reason + previous_lock_digests 保留原封存链）；同释放人同原因重放 already=true；他人/其它原因→NF-PL-012 不覆盖历史；→ nf-protection-lock-operation/1", protection_lock_cmd.cmd_release)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="保护锁 id（pl_<16hex>）")
+    p.add_argument("--by", help="具名人类释放人 id（必填；如 human:alice）")
+    p.add_argument("--by-name", dest="by_name", help="释放人显示名（可选；缺省同 --by）")
+    p.add_argument("--role", help="释放人角色（可选）")
+    p.add_argument("--reason", default="", help="释放原因（必填非空；空→NF-PL-007 exit 3 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PL-009 exit 3 零写）")
+    p.add_argument("--at", help="ISO8601 时间（可选；进 released_at）")
+
+    p = leaf(plsub, "check-change", "只读公共 guard：before/after 字节比对全部 active 锁；path 整文件 digest 变→block；field JSON Pointer 值变→block（无关字段变允许）；block 行 span 内容变→block；slot 集合项变→block；命中→NF-PL-030（锁 stale 且拟改→NF-PL-020；目标不可复算→NF-PL-021）并给锁 id/原因/路径/fix；锁外已 stale 但本次不触碰→warnings 且 allow；→ nf-protection-guard/1", protection_lock_cmd.cmd_check_change)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", help="changes JSON 文件路径（- 表示 stdin）：{changes:[{path,before,after}]} 或 {path,before,after}")
+    p.add_argument("--path", help="单条变更路径（配 --before-file/--after-file）")
+    p.add_argument("--before-file", dest="before_file", help="变更前 UTF-8 文本文件")
+    p.add_argument("--after-file", dest="after_file", help="变更后 UTF-8 文本文件")
 
     return parser
 

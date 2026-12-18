@@ -137,6 +137,8 @@
     "projection-reset": "edit",
     "projection-spec-apply": "edit",
     "projection-tweak": "edit",
+    "protection-lock-create": "edit",
+    "protection-lock-release": "edit",
     "provider-card-save": "edit",
     "provider-needs-attach": "edit",
     "qa-confirm": "edit",

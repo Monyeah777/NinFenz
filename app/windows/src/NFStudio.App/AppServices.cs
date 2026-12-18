@@ -61,6 +61,7 @@ public static class AppServices
     public static EvidenceGapService? EvidenceGap { get; private set; }
     public static TaskCenterService? TaskCenter { get; private set; }
     public static MyActionsService? MyActions { get; private set; }
+    public static ProtectionLockService? ProtectionLocks { get; private set; }
     public static WorkspaceBundleService? WorkspaceBundles { get; private set; }
     public static HumanConfirmationService? HumanConfirm { get; private set; }
     public static RegressionService? Regression { get; private set; }
@@ -186,6 +187,7 @@ public static class AppServices
         var evidenceGap = new EvidenceGapService(client, home);
         var taskCenter = new TaskCenterService(client, home);
         var myActions = new MyActionsService(client, home);
+        var protectionLocks = new ProtectionLockService(client, home);
         var workspaceBundles = new WorkspaceBundleService(client, home);
         var regression = new RegressionService(client, home);
         var diff = new DiffService(client, home);
@@ -237,6 +239,7 @@ public static class AppServices
         EvidenceGap = evidenceGap;
         TaskCenter = taskCenter;
         MyActions = myActions;
+        ProtectionLocks = protectionLocks;
         WorkspaceBundles = workspaceBundles;
         var humanConfirm = new HumanConfirmationService(client, home);
         HumanConfirm = humanConfirm;

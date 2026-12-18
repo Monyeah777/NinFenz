@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-protection-lock.schema.json",
+  "title": "NF 锁定槽位/保护对象（nf-protection-lock/1）",
+  "description": "V6-61 保护锁记录：target{kind:path|field|block|slot,path,pointer,line_start,line_end,selector}；digest=锁定时受保护内容摘要（path 整文件字节 sha256；field=JSON pointer 值 canonical sha256；block=行区间文本 sha256；slot=集合项 canonical sha256）；reason、locked_by 具名人类 principal、locked_at；status active|released；释放保留 released_by/released_at/release_reason 与 previous_lock_digests（原 lock_digest 链）；lock_digest=sha256(canonical(record 去掉 lock_digest))；id=pl_<16hex> 由 schema,target,digest,reason,locked_by,locked_at 复算。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "target",
+    "digest",
+    "reason",
+    "locked_by",
+    "locked_at",
+    "status",
+    "released_by",
+    "released_at",
+    "release_reason",
+    "previous_lock_digests",
+    "lock_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-protection-lock/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^pl_[0-9a-f]{16}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "pointer",
+        "line_start",
+        "line_end",
+        "selector"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "path",
+            "field",
+            "block",
+            "slot"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "line_start": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "line_end": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "selector": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "collection",
+            "id"
+          ],
+          "properties": {
+            "collection": {
+              "enum": [
+                "slots",
+                "placements",
+                "blocks",
+                "sections"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "locked_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "locked_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "status": {
+      "enum": [
+        "active",
+        "released"
+      ]
+    },
+    "released_by": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "kind": {
+              "const": "human"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        }
+      ]
+    },
+    "released_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "release_reason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "previous_lock_digests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "lock_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

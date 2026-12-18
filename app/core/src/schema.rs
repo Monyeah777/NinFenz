@@ -329,6 +329,12 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-my-action-list",
     "nf-my-action-show",
     "nf-my-action-run",
+    "nf-protection-lock",
+    "nf-protection-lock-operation",
+    "nf-protection-lock-list",
+    "nf-protection-lock-show",
+    "nf-protection-lock-digest",
+    "nf-protection-guard",
     "nf-workspace-bundle",
     "nf-workspace-bundle-export",
     "nf-workspace-bundle-import",
@@ -690,6 +696,12 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-my-action-list" => "../../schema/nf-my-action-list.schema.json",
             "nf-my-action-show" => "../../schema/nf-my-action-show.schema.json",
             "nf-my-action-run" => "../../schema/nf-my-action-run.schema.json",
+            "nf-protection-lock" => "../../schema/nf-protection-lock.schema.json",
+            "nf-protection-lock-operation" => "../../schema/nf-protection-lock-operation.schema.json",
+            "nf-protection-lock-list" => "../../schema/nf-protection-lock-list.schema.json",
+            "nf-protection-lock-show" => "../../schema/nf-protection-lock-show.schema.json",
+            "nf-protection-lock-digest" => "../../schema/nf-protection-lock-digest.schema.json",
+            "nf-protection-guard" => "../../schema/nf-protection-guard.schema.json",
             "nf-workspace-bundle" => "../../schema/nf-workspace-bundle.schema.json",
             "nf-workspace-bundle-export" => "../../schema/nf-workspace-bundle-export.schema.json",
             "nf-workspace-bundle-import" => "../../schema/nf-workspace-bundle-import.schema.json",
@@ -2025,6 +2037,30 @@ macro_rules! lazy_schema {
         "nf-my-action-run" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-my-action-run.schema.json")).expect(concat!("schema ", "nf-my-action-run", " 非法 JSON"))))
+        },
+        "nf-protection-lock" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-lock.schema.json")).expect(concat!("schema ", "nf-protection-lock", " 非法 JSON"))))
+        },
+        "nf-protection-lock-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-lock-operation.schema.json")).expect(concat!("schema ", "nf-protection-lock-operation", " 非法 JSON"))))
+        },
+        "nf-protection-lock-list" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-lock-list.schema.json")).expect(concat!("schema ", "nf-protection-lock-list", " 非法 JSON"))))
+        },
+        "nf-protection-lock-show" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-lock-show.schema.json")).expect(concat!("schema ", "nf-protection-lock-show", " 非法 JSON"))))
+        },
+        "nf-protection-lock-digest" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-lock-digest.schema.json")).expect(concat!("schema ", "nf-protection-lock-digest", " 非法 JSON"))))
+        },
+        "nf-protection-guard" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-protection-guard.schema.json")).expect(concat!("schema ", "nf-protection-guard", " 非法 JSON"))))
         },
         "nf-reading-set" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();

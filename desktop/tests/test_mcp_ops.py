@@ -4608,7 +4608,107 @@ class TestMyActionsMcp(unittest.TestCase):
             with mock.patch.dict(os.environ, base_env):
                 bad = _call(rt, "my-action-show", {"root": str(root), "name": "write-proof"})
                 self.assertIn("NF-MA-007", json.dumps(bad.get("error"), ensure_ascii=False))
-                li2 = _call(rt, "my-action-list", {"root": str(root)})["result"]["structuredContent"]
-                self.assertEqual(li2["count"], 1)
-                self.assertEqual(li2["invalid_count"], 1)
+
                 self.assertEqual(li2["invalid"][0]["code"], "NF-MA-007")
+
+
+class TestProtectionLockMcp(unittest.TestCase):
+    """V6-61 保护锁 MCP：list/show/digest/check-change 只读免 consent；create/release 需 params._meta.consent=true + edit grant，
+    且核心另需 confirm + 非空 reason + 具名人类 by（缺→NF-PL-009/007/008 零写）。被锁内容 check-change→blocked 提示锁 id/原因/路径/fix。"""
+
+    def test_protection_lock_mcp_consent_grant_and_guard(self):
+        repo = Path(__file__).resolve().parents[2]
+        binary = mcp_ops._core_binary(mcp_ops._repo_root())
+        if binary is None:
+            self.skipTest("nf-app-core 未构建")
+        rt = _runtime()
+        tools_now = [t["name"] for t in mcp_ops._capability_tools()]
+        for op in ("protection-lock-create", "protection-lock-release", "protection-lock-list",
+                   "protection-lock-show", "protection-lock-digest", "protection-lock-check-change"):
+            self.assertIn(op, tools_now)
+        with tempfile.TemporaryDirectory(prefix="v661-mcp-") as td:
+            tdp = Path(td)
+            core_copy = tdp / "nf-app-core.exe"
+            shutil.copy2(binary, core_copy)
+            root = tdp / "root"
+            root.mkdir()
+            (root / "doc.md").write_bytes(b"line1\nline2\nline3\n")
+            target = {"kind": "path", "path": "doc.md"}
+            before = "line1\nline2\nline3\n"
+            after = "line1\nchanged\nline3\n"
+
+            def _grant(name, granted):
+                p = tdp / name
+                p.write_text(json.dumps({"schema": "nf-capability-grant/1", "session": "mcp-v661",
+                                         "actor": {"kind": "human", "id": "tester"},
+                                         "granted": granted, "denied": []}), encoding="utf-8")
+                return p
+
+            edit_grant = _grant("g-edit.json", ["edit"])
+            base_env = {"NF_CAPABILITY_GRANT": "", "NF_APP_CORE": str(core_copy)}
+            with mock.patch.dict(os.environ, base_env):
+                li = _call(rt, "protection-lock-list", {"root": str(root)})["result"]["structuredContent"]
+                self.assertEqual(li["schema"], "nf-protection-lock-list/1")
+                self.assertEqual(li["count"], 0)
+                dg = _call(rt, "protection-lock-digest", {"root": str(root), "target": target})["result"]["structuredContent"]
+                self.assertEqual(dg["schema"], "nf-protection-lock-digest/1")
+                denied = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                              "reason": "mcp lock", "by": "human:alice", "confirm": True})
+                self.assertEqual(denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", denied["error"]["message"])
+                self.assertFalse((root / "protection-locks").exists())
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(edit_grant), "NF_APP_CORE": str(core_copy)}):
+                with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": ""}):
+                    ng = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                              "reason": "mcp lock", "by": "human:alice", "confirm": True},
+                               meta={"consent": True})
+                    self.assertIn("NF-AUTH-001", json.dumps(ng, ensure_ascii=False))
+                    self.assertFalse((root / "protection-locks").exists())
+                noc = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                           "reason": "mcp lock", "by": "human:alice", "confirm": False},
+                            meta={"consent": True})
+                self.assertIn("NF-PL-009", json.dumps(noc, ensure_ascii=False))
+                nor = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                           "reason": "  ", "by": "human:alice", "confirm": True},
+                            meta={"consent": True})
+                self.assertIn("NF-PL-007", json.dumps(nor, ensure_ascii=False))
+                nob = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                           "reason": "mcp lock", "by": "auto", "confirm": True},
+                            meta={"consent": True})
+                self.assertIn("NF-PL-008", json.dumps(nob, ensure_ascii=False))
+                self.assertFalse((root / "protection-locks").exists())
+                okc = _call(rt, "protection-lock-create", {"root": str(root), "target": target, "digest": dg["digest"],
+                                                           "reason": "mcp lock", "by": "human:alice", "by_name": "Alice",
+                                                           "confirm": True, "at": "2026-12-18T09:00:00+08:00"},
+                            meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(okc["schema"], "nf-protection-lock-operation/1")
+                self.assertTrue(okc["changed"])
+                self.assertRegex(okc["lock_id"], r"^pl_[0-9a-f]{16}$")
+                lid = okc["lock_id"]
+            with mock.patch.dict(os.environ, base_env):
+                g = _call(rt, "protection-lock-check-change", {"root": str(root), "changes": [
+                    {"path": "doc.md", "before": before, "after": after}]})["result"]["structuredContent"]
+                self.assertTrue(g["blocked"])
+                self.assertEqual(g["violations"][0]["code"], "NF-PL-030")
+                self.assertEqual(g["violations"][0]["lock_id"], lid)
+                self.assertEqual(g["violations"][0]["reason"], "mcp lock")
+                sh = _call(rt, "protection-lock-show", {"root": str(root), "id": lid})["result"]["structuredContent"]
+                self.assertEqual(sh["lock"]["status"], "active")
+                rl_denied = _call(rt, "protection-lock-release", {"root": str(root), "id": lid, "reason": "mcp release",
+                                                                 "by": "human:bob", "confirm": True})
+                self.assertEqual(rl_denied["error"]["code"], INVALID_PARAMS)
+                self.assertIn("consent", rl_denied["error"]["message"])
+            with mock.patch.dict(os.environ, {"NF_CAPABILITY_GRANT": str(edit_grant), "NF_APP_CORE": str(core_copy)}):
+                rl = _call(rt, "protection-lock-release", {"root": str(root), "id": lid, "reason": "mcp release",
+                                                           "by": "human:bob", "by_name": "Bob", "confirm": True,
+                                                           "at": "2026-12-18T09:05:00+08:00"},
+                           meta={"consent": True})["result"]["structuredContent"]
+                self.assertEqual(rl["schema"], "nf-protection-lock-operation/1")
+                self.assertTrue(rl["changed"])
+                self.assertEqual(rl["record"]["status"], "released")
+                self.assertEqual(rl["record"]["previous_lock_digests"], [okc["record"]["lock_digest"]])
+            with mock.patch.dict(os.environ, base_env):
+                g2 = _call(rt, "protection-lock-check-change", {"root": str(root), "changes": [
+                    {"path": "doc.md", "before": before, "after": after}]})["result"]["structuredContent"]
+                self.assertTrue(g2["allowed"])
+                self.assertFalse(g2["blocked"])
