@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-change-impact/nf-recipe-change-impact-apply.schema.json",
+  "title": "NF 改做法落改记录（nf-recipe-change-impact-apply/1）",
+  "description": "V7-16：apply 显式 confirm+reason/by 且当前 store 复算与预览一致后写 <root>/recipe-change-impacts/<rci_id>.json；嵌入被审阅的 impact 预览 + 决定 + 新版本引用；旧版本保留。receipt_digest=sha256(canonical(记录去掉 receipt_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "impact_id",
+    "impact_digest",
+    "impact",
+    "decision",
+    "recipe",
+    "old_preserved",
+    "from_file_sha256",
+    "to_file_sha256",
+    "status",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-change-impact-apply/1"
+    },
+    "impact_id": {
+      "type": "string",
+      "pattern": "^rci_[0-9a-f]{16}$"
+    },
+    "impact_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "impact": {
+      "type": "object",
+      "description": "完整 nf-recipe-change-impact/1 预览快照（语义由引擎校验）"
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirm",
+        "reason",
+        "by",
+        "at"
+      ],
+      "properties": {
+        "confirm": {
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "recipe": {
+      "$ref": "#/$defs/recipeInfo"
+    },
+    "old_preserved": {
+      "const": true
+    },
+    "from_file_sha256": {
+      "$ref": "#/$defs/hex64"
+    },
+    "to_file_sha256": {
+      "$ref": "#/$defs/hex64"
+    },
+    "status": {
+      "const": "applied"
+    },
+    "receipt_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "recipeInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_version",
+        "from_digest",
+        "from_path",
+        "to_version",
+        "to_digest",
+        "to_path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "from_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "from_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "to_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "to_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

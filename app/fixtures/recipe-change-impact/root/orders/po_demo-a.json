@@ -1,0 +1,45 @@
+{
+  "created_at": "2026-12-18T23:00:00+08:00",
+  "gates": [],
+  "history": [
+    {
+      "action": "created",
+      "actor": "fixture",
+      "at": "2026-12-18T23:00:00+08:00",
+      "detail": "",
+      "revision": 1
+    }
+  ],
+  "id": "po_demo-a",
+  "inputs": [],
+  "intent": "fixture",
+  "last_error": null,
+  "parameters": {},
+  "recipe": {
+    "digest": "479c775612b6c98af1a634e0a7c93e20d0b10baf27068ed20177922fd55435d6",
+    "id": "rcp-demo",
+    "version": "1.0.0"
+  },
+  "release_digest": null,
+  "revision": 1,
+  "runs": [
+    {
+      "revision": 1,
+      "run_dir": "runs/0123456789abcdef",
+      "run_id": "0123456789abcdef"
+    }
+  ],
+  "schema": "nf-production-order/1",
+  "state": "draft",
+  "tags": [],
+  "targets": [
+    {
+      "form": "longform",
+      "format": "md",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "po_demo-a",
+  "updated_at": "2026-12-18T23:00:00+08:00"
+}

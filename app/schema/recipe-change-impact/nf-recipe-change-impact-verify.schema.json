@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-change-impact/nf-recipe-change-impact-verify.schema.json",
+  "title": "NF 影响预演/落改记录校验（nf-recipe-change-impact-verify/1）",
+  "description": "V7-16：复算完整性（schema / impact_digest / id / proposal_digest / receipt_digest）；给 root 时按当前 store 重算 current/stale 与 old_preserved/to_recipe_present。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "kind",
+    "impact_id",
+    "impact_digest",
+    "current",
+    "stale",
+    "checks",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-change-impact-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "kind": {
+      "enum": [
+        "preview",
+        "record"
+      ]
+    },
+    "impact_id": {
+      "type": "string",
+      "pattern": "^rci_[0-9a-f]{16}$"
+    },
+    "impact_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "current": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

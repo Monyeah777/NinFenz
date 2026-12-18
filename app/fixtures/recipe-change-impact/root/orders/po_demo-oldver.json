@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-18T23:00:00+08:00",
+  "gates": [],
+  "history": [
+    {
+      "action": "created",
+      "actor": "fixture",
+      "at": "2026-12-18T23:00:00+08:00",
+      "detail": "",
+      "revision": 1
+    }
+  ],
+  "id": "po_demo-oldver",
+  "inputs": [],
+  "intent": "fixture",
+  "last_error": null,
+  "parameters": {},
+  "recipe": {
+    "digest": "9999999999999999999999999999999999999999999999999999999999999999",
+    "id": "rcp-demo",
+    "version": "0.9.0"
+  },
+  "release_digest": null,
+  "revision": 1,
+  "runs": [],
+  "schema": "nf-production-order/1",
+  "state": "draft",
+  "tags": [],
+  "targets": [
+    {
+      "form": "longform",
+      "format": "md",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "po_demo-oldver",
+  "updated_at": "2026-12-18T23:00:00+08:00"
+}

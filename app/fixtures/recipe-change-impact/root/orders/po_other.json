@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-18T23:00:00+08:00",
+  "gates": [],
+  "history": [
+    {
+      "action": "created",
+      "actor": "fixture",
+      "at": "2026-12-18T23:00:00+08:00",
+      "detail": "",
+      "revision": 1
+    }
+  ],
+  "id": "po_other",
+  "inputs": [],
+  "intent": "fixture",
+  "last_error": null,
+  "parameters": {},
+  "recipe": {
+    "digest": "9fd3e63243285a04dec1caddadb8565522d081159a84d8e9963fa0eb80580475",
+    "id": "rcp-other",
+    "version": "1.0.0"
+  },
+  "release_digest": null,
+  "revision": 1,
+  "runs": [],
+  "schema": "nf-production-order/1",
+  "state": "draft",
+  "tags": [],
+  "targets": [
+    {
+      "form": "cards",
+      "format": "md",
+      "profile": "default",
+      "required": true
+    }
+  ],
+  "title": "po_other",
+  "updated_at": "2026-12-18T23:00:00+08:00"
+}

@@ -10244,6 +10244,62 @@
       "exit": 1,
       "message": "应用/回退自检失败：应用后除 target_path 外还有字段变化、或值不等于 preview.after、或 undo 恢复字节摘要不符",
       "fix": "fail-closed 未写目标；报告 issues；重新 plan 生成候选，不要手改会话或目标"
+    },
+    {
+      "code": "NF-RCI-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "影响预演/落改记录结构非法：违反 nf-recipe-change-impact/1 或 nf-recipe-change-impact-apply/1 closed schema（缺必填/多字段/坏 id/坏 digest/坏枚举/坏 path）或预演产物自检不符",
+      "fix": "按 app/schema/recipe-change-impact/*.schema.json 修复文档；不要手改预演/记录文件"
+    },
+    {
+      "code": "NF-RCI-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "预演输入非法：recipe 未找到/from 版本不存在或冲突、proposal 不是 nf-recipe/1、id 或 version 非法、同版/降级覆盖、patch 套用失败或结果非法、无改动、proposal/patch 同给或都没给",
+      "fix": "检查 --recipe/--from-version/--proposal/--patch/--to-version：proposal 必须是 nf-recipe/1 新版本（id 不变、version 大于 from）"
+    },
+    {
+      "code": "NF-RCI-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "影响预演/落改记录 tamper 或摘要不自洽：impact_digest/receipt_digest/id/proposal_digest 复算不符，嵌入 proposal 与 to_digest/to_version 不一致，记录文件名不符或坏 JSON",
+      "fix": "不要手改 recipe-change-impacts/ 或预演 JSON；用 nf recipe-change-impact preview 重新生成，从可信备份恢复记录"
+    },
+    {
+      "code": "NF-RCI-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "预演/记录已过期（stale）：当前 store 重算的 impact 与 preview 不再一致，from recipe 缺失或 digest 已变，或落改后旧/新版本缺失、digest 不符",
+      "fix": "重新运行 nf recipe-change-impact preview 审阅新的影响范围；apply/rerun-plan 在 stale 时拒绝且零写"
+    },
+    {
+      "code": "NF-RCI-005",
+      "severity": "error",
+      "exit": 2,
+      "message": "目标不存在：--file / ref 路径不存在，rci_ 记录不在 <root>/recipe-change-impacts/，recipe id 或 from 版本不在 recipes store",
+      "fix": "检查 --root 与 ref/--file 路径；nf recipe-change-impact list 查看已有落改记录 id"
+    },
+    {
+      "code": "NF-RCI-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "落改确认参数非法：apply 缺显式 --confirm，或 --reason/--by 为空，或 --at 为空/ref 与 --file 冲突；未写任何文件",
+      "fix": "apply 必须显式 --confirm 且 --reason 与 --by 非空；未写任何文件"
+    },
+    {
+      "code": "NF-RCI-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "目标版本/路径冲突：目标 (recipe id, to_version) 已存在于 recipes store 或目标文件已存在且内容不同/坏文件；拒绝覆盖旧原文（零写）",
+      "fix": "换一个更高的 to_version，或先处理占用文件/冲突副本；旧版本永远保留"
+    },
+    {
+      "code": "NF-RCI-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "落改后自检/状态冲突：写入的新 recipe 字节或 digest 不符、旧 recipe 字节被改、记录写入后 receipt_digest 不符、或同 impact id 已存在不同内容记录",
+      "fix": "fail-closed 报 issues；检查 <root>/recipes 与 <root>/recipe-change-impacts 的完整性并从可信备份恢复"
     }
   ]
 }

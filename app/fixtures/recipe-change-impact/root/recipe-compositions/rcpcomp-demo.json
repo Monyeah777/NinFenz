@@ -1,0 +1,56 @@
+{
+  "components": [
+    {
+      "inputs": [
+        {
+          "name": "topic",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "draft",
+          "type": "string"
+        }
+      ],
+      "recipe_digest": "479c775612b6c98af1a634e0a7c93e20d0b10baf27068ed20177922fd55435d6",
+      "recipe_id": "rcp-demo",
+      "recipe_version": "1.0.0",
+      "step_id": "main"
+    }
+  ],
+  "composition_digest": "dc8d37d30e3c4e246d51fb167d5ce9c407eaf9c2cf0f5284b65df2f277bb3062",
+  "connections": [
+    {
+      "from": {
+        "input": "seed"
+      },
+      "to": {
+        "port": "topic",
+        "step": "main"
+      }
+    }
+  ],
+  "id": "rcpcomp-demo",
+  "inputs": [
+    {
+      "name": "seed",
+      "required": false,
+      "type": "string"
+    }
+  ],
+  "name": "演示组合",
+  "outputs": [
+    {
+      "from": {
+        "port": "draft",
+        "step": "main"
+      },
+      "name": "draft",
+      "type": "string"
+    }
+  ],
+  "schema": "nf-recipe-composition/1",
+  "version": 1
+}

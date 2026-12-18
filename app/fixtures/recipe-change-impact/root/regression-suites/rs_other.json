@@ -1,0 +1,33 @@
+{
+  "cases": [
+    {
+      "covers": [
+        "recipe:rcp-other"
+      ],
+      "expected": {
+        "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "exit": 0
+      },
+      "id": "case_other",
+      "input": {
+        "args": {
+          "value": {
+            "draft": "无关"
+          }
+        },
+        "files": [],
+        "op": "canonical"
+      },
+      "input_digest": "7b1a88aedc328529a73d83c6ddcdd4dbb09ab666ab1bff7def7a583d5f90927e",
+      "kind": "op",
+      "title": "case_other"
+    }
+  ],
+  "id": "rs_other",
+  "recipe_id": "rcp-other",
+  "recipe_version": "1.0.0",
+  "schema": "nf-regression-suite/1",
+  "suite_digest": "208452d2bf1427b3f8cf76174c52919989a49105ab4969082f75d13cf124ef7e",
+  "title": "rs_other",
+  "version": "1.0.0"
+}

@@ -1,0 +1,62 @@
+{
+  "form": "report",
+  "id": "rcp-demo",
+  "output_presets": [
+    "report-default",
+    "md-default"
+  ],
+  "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "audience": {
+        "default": "eng",
+        "enum": [
+          "exec",
+          "eng"
+        ],
+        "type": "string"
+      },
+      "depth": {
+        "default": 2,
+        "maximum": 5,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "tone": {
+        "default": "冷静",
+        "enum": [
+          "冷静",
+          "活泼",
+          "专业"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "tone",
+      "depth"
+    ],
+    "type": "object"
+  },
+  "refs": {
+    "graph": {
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "id": "rcp-demo-graph",
+      "version": "2.0.0"
+    },
+    "pack": {
+      "id": "demo-pack",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "id": "rcp-demo-spec",
+      "version": "2.0.0"
+    }
+  },
+  "schema": "nf-recipe/1",
+  "style_id": "editorial",
+  "title": "演示做法 2.0：面向读者的报告",
+  "version": "2.0.0"
+}

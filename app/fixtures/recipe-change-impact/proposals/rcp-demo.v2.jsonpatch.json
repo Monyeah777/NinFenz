@@ -1,0 +1,39 @@
+[
+  {
+    "op": "test",
+    "path": "/version",
+    "value": "1.0.0"
+  },
+  {
+    "op": "replace",
+    "path": "/version",
+    "value": "2.0.0"
+  },
+  {
+    "op": "replace",
+    "path": "/title",
+    "value": "演示做法 2.0（json patch）"
+  },
+  {
+    "op": "replace",
+    "path": "/form",
+    "value": "report"
+  },
+  {
+    "op": "add",
+    "path": "/output_presets/-",
+    "value": "report-default"
+  },
+  {
+    "op": "add",
+    "path": "/parameter_schema/properties/audience",
+    "value": {
+      "default": "eng",
+      "enum": [
+        "exec",
+        "eng"
+      ],
+      "type": "string"
+    }
+  }
+]

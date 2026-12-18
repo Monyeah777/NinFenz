@@ -1,0 +1,705 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-change-impact/nf-recipe-change-impact.schema.json",
+  "title": "NF 改做法前的影响预演（nf-recipe-change-impact/1）",
+  "description": "V7-16：给出现有 recipe@from + 拟议新 recipe（完整文档或字段 patch），只读按真实 store 引用扫描受影响 orders / 组合·变体·路由定义 / 产物 / 回归样例，给每项 path/digest/reason/ref 与 before/after 样张差异（preview_only 不伪造新输出）；unresolved 如实列；impact_digest=sha256(canonical(去掉 id 与 impact_digest))，id=rci_<impact_digest 前 16 位>。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "preview_only",
+    "recipe",
+    "proposal",
+    "proposal_digest",
+    "changed_paths",
+    "affected_orders",
+    "affected_dependents",
+    "affected_artifacts",
+    "affected_samples",
+    "unresolved",
+    "sample_diffs",
+    "summary",
+    "impact_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-change-impact/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rci_[0-9a-f]{16}$"
+    },
+    "preview_only": {
+      "const": true
+    },
+    "recipe": {
+      "$ref": "#/$defs/recipeInfo"
+    },
+    "proposal": {
+      "$ref": "#/$defs/proposal"
+    },
+    "proposal_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "changed_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "affected_orders": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affectedOrder"
+      }
+    },
+    "affected_dependents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/affectedDependent"
+      }
+    },
+    "affected_artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "affected_samples": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sample"
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolved"
+      }
+    },
+    "sample_diffs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/sampleDiff"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "impact_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+    },
+    "recipeInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_version",
+        "from_digest",
+        "from_path",
+        "to_version",
+        "to_digest",
+        "to_path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "from_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "from_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "to_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "to_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "refObj": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "version",
+        "digest",
+        "pointer"
+      ],
+      "properties": {
+        "recipe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pointer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "via_kind": {
+          "enum": [
+            "composition",
+            "variant",
+            "route"
+          ]
+        },
+        "via_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "patchOp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "remove",
+            "replace",
+            "test"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {}
+      }
+    },
+    "proposalNew": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "digest",
+        "doc"
+      ],
+      "properties": {
+        "kind": {
+          "const": "new-recipe"
+        },
+        "source": {
+          "enum": [
+            "file",
+            "inline"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "doc": {
+          "type": "object",
+          "description": "完整拟议 nf-recipe/1（语义由引擎用 nf-recipe.schema.json 校验）"
+        }
+      }
+    },
+    "proposalPatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source",
+        "digest",
+        "patch",
+        "to_version"
+      ],
+      "properties": {
+        "kind": {
+          "const": "patch"
+        },
+        "source": {
+          "enum": [
+            "file",
+            "inline"
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "patch": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/patchOp"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "to_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "proposal": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/proposalNew"
+        },
+        {
+          "$ref": "#/$defs/proposalPatch"
+        }
+      ]
+    },
+    "affectedOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "path",
+        "digest",
+        "reason",
+        "ref"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "$ref": "#/$defs/refObj"
+        },
+        "pin_digest_match": {
+          "type": "boolean",
+          "description": "仅直接 order.recipe 命中时给出：order.recipe.digest 是否等于 store 旧版 digest（false=同 version 但 pin digest 不同，仍按受影响列）"
+        }
+      }
+    },
+    "linkedOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id",
+        "pointer"
+      ],
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pointer": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "affectedDependent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "digest",
+        "reason",
+        "ref",
+        "linked_orders"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "composition",
+            "variant",
+            "route"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "$ref": "#/$defs/refObj"
+        },
+        "linked_orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/linkedOrder"
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "path",
+        "order_id",
+        "digest",
+        "reason",
+        "ref"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "target",
+            "run_result",
+            "run_meta",
+            "provenance",
+            "run_output",
+            "run_file"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite_id",
+        "example",
+        "path",
+        "digest",
+        "suite_digest",
+        "case_digest",
+        "case_index",
+        "reason",
+        "ref"
+      ],
+      "properties": {
+        "suite_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "suite_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "case_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "case_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "unresolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "diffItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "change",
+        "before",
+        "after",
+        "breaking"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "change": {
+          "enum": [
+            "added",
+            "removed",
+            "changed",
+            "recompute_after_rerun"
+          ]
+        },
+        "before": {},
+        "after": {},
+        "breaking": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "sampleDiff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "before",
+        "after",
+        "diff",
+        "preview_only",
+        "requires_rerun",
+        "before_digest",
+        "after_digest",
+        "diff_digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "recipe-fields",
+            "artifact-output",
+            "sample-expected"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suite_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before": {
+          "type": "object"
+        },
+        "after": {
+          "type": "object"
+        },
+        "diff": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diffItem"
+          }
+        },
+        "preview_only": {
+          "const": true
+        },
+        "requires_rerun": {
+          "type": "boolean"
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "diff_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed_paths",
+        "affected_orders",
+        "affected_dependents",
+        "affected_artifacts",
+        "affected_samples",
+        "unresolved",
+        "sample_diffs",
+        "scanned_recipes",
+        "scanned_orders",
+        "scanned_compositions",
+        "scanned_variants",
+        "scanned_routes",
+        "scanned_suites"
+      ],
+      "properties": {
+        "changed_paths": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected_orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected_dependents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected_artifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "affected_samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample_diffs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_recipes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_orders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_compositions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_variants": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_routes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scanned_suites": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

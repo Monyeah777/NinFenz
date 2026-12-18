@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "covers": [
+        "recipe:rcp-demo",
+        "preset:md-default"
+      ],
+      "expected": {
+        "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "exit": 0
+      },
+      "id": "case_a",
+      "input": {
+        "args": {
+          "value": {
+            "draft": "旧版 A"
+          }
+        },
+        "files": [],
+        "op": "canonical"
+      },
+      "input_digest": "1742281dc2e0419e388ae7aa4f558a34132323025570dfe0ff717a8534011ba1",
+      "kind": "op",
+      "title": "case_a"
+    },
+    {
+      "covers": [
+        "recipe:rcp-demo",
+        "preset:report-default"
+      ],
+      "expected": {
+        "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "exit": 0
+      },
+      "id": "case_b",
+      "input": {
+        "args": {
+          "value": {
+            "draft": "旧版 B"
+          }
+        },
+        "files": [],
+        "op": "canonical"
+      },
+      "input_digest": "02b148496ed006d146511da8448db97251fda52efb3dfb01bc428c9333a66036",
+      "kind": "op",
+      "title": "case_b"
+    }
+  ],
+  "id": "rs_demo",
+  "recipe_id": "rcp-demo",
+  "recipe_version": "1.0.0",
+  "schema": "nf-regression-suite/1",
+  "suite_digest": "e8a09eed5c2d1c343cb4a3540ac74b9aa656fcebba54cc5aded47dba4b3a8b3d",
+  "title": "rs_demo",
+  "version": "1.0.0"
+}

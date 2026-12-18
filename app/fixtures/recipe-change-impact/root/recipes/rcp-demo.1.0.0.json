@@ -1,0 +1,50 @@
+{
+  "form": "longform",
+  "id": "rcp-demo",
+  "output_presets": [
+    "md-default"
+  ],
+  "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "depth": {
+        "default": 2,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "tone": {
+        "default": "冷静",
+        "enum": [
+          "冷静",
+          "活泼"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "tone"
+    ],
+    "type": "object"
+  },
+  "refs": {
+    "graph": {
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "id": "rcp-demo-graph",
+      "version": "1.0.0"
+    },
+    "pack": {
+      "id": "demo-pack",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "id": "rcp-demo-spec",
+      "version": "1.0.0"
+    }
+  },
+  "schema": "nf-recipe/1",
+  "style_id": "plain",
+  "title": "演示做法：起稿",
+  "version": "1.0.0"
+}

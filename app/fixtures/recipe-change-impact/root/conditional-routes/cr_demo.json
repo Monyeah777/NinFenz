@@ -1,0 +1,39 @@
+{
+  "by": "fixture",
+  "created": "2026-12-18T23:30:00+08:00",
+  "default": {
+    "branch": "short-default",
+    "recipe_digest": "9fd3e63243285a04dec1caddadb8565522d081159a84d8e9963fa0eb80580475",
+    "recipe_id": "rcp-other",
+    "recipe_version": "1.0.0"
+  },
+  "id": "cr_demo",
+  "name": "演示路由",
+  "route_digest": "ae4b932490899961909831b777684ea75cceedc2e4c6008c74365949c5645474",
+  "rules": [
+    {
+      "choose": {
+        "branch": "long-zh",
+        "recipe_id": "rcp-demo"
+      },
+      "id": "long-zh",
+      "order": 10,
+      "when": {
+        "all": [
+          {
+            "field": "language",
+            "op": "eq",
+            "value": "zh"
+          },
+          {
+            "field": "length",
+            "op": "gte",
+            "value": 2000
+          }
+        ]
+      }
+    }
+  ],
+  "schema": "nf-conditional-route/1",
+  "version": 1
+}

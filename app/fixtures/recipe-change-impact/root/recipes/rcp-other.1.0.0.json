@@ -1,0 +1,38 @@
+{
+  "form": "cards",
+  "id": "rcp-other",
+  "output_presets": [
+    "cards-default"
+  ],
+  "parameter_schema": {
+    "additionalProperties": false,
+    "properties": {
+      "n": {
+        "type": "integer"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "refs": {
+    "graph": {
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "id": "rcp-other-graph",
+      "version": "1.0.0"
+    },
+    "pack": {
+      "id": "demo-pack",
+      "tree": "3333333333333333333333333333333333333333333333333333333333333333",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "id": "rcp-other-spec",
+      "version": "1.0.0"
+    }
+  },
+  "schema": "nf-recipe/1",
+  "style_id": "plain",
+  "title": "无关做法",
+  "version": "1.0.0"
+}

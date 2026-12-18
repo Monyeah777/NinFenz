@@ -1,0 +1,35 @@
+{
+  "base": {
+    "digest": "479c775612b6c98af1a634e0a7c93e20d0b10baf27068ed20177922fd55435d6",
+    "recipe_id": "rcp-demo",
+    "version": "1.0.0"
+  },
+  "history": [
+    {
+      "action": "created",
+      "at": "2026-12-18T23:30:00+08:00",
+      "base_after": {
+        "digest": "479c775612b6c98af1a634e0a7c93e20d0b10baf27068ed20177922fd55435d6",
+        "recipe_id": "rcp-demo",
+        "version": "1.0.0"
+      },
+      "base_before": null,
+      "by": "fixture",
+      "choices": [],
+      "overrides_after": [
+        "/title"
+      ],
+      "overrides_before": [],
+      "reason": "V7-16 夹具",
+      "seq": 1,
+      "variant_digest_before": null
+    }
+  ],
+  "id": "rv_demo",
+  "name": "演示变体",
+  "overrides": {
+    "/title": "演示变体标题"
+  },
+  "schema": "nf-recipe-variant/1",
+  "variant_digest": "b51bf5984d67be729ae2e14d9ac835952df34f5e1359f4d4cb9b7319ce227d7f"
+}

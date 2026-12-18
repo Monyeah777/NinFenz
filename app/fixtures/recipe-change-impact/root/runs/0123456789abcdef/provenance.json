@@ -1,0 +1,1 @@
+{"recipe": {"id": "rcp-demo", "version": "1.0.0", "digest": "479c775612b6c98af1a634e0a7c93e20d0b10baf27068ed20177922fd55435d6"}, "steps": [{"id": "S01", "outputs": ["out"]}]}

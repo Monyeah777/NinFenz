@@ -63,6 +63,7 @@ from .commands import (
     conditional_route_cmd,
     debug_session_cmd,
     repair_cmd,
+    recipe_change_impact_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4301,6 +4302,50 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("ref", nargs="?", metavar="rps_...|session.json", help="会话 id 或 JSON 文件路径")
     p.add_argument("--file", help="会话 JSON 文件路径（与位置参数二选一）")
+
+    # ---------------------------------------------------------------- recipe-change-impact (V7-16)
+    rcip = sub.add_parser("recipe-change-impact", help="V7-16 改做法前的影响预演（nf-recipe-change-impact/1）：现有 recipe@from + 拟议新 recipe 文件/字段 patch → 只读扫描真实 orders/组合·变体·路由/产物/回归样例 → 受影响范围 + path/digest/reason/ref + before/after 样张差异（preview_only 不伪造新输出）+ unresolved + impact_digest；preview 默认零写；apply 须显式 --confirm --reason --by 且当前 store 与 preview 完全一致才写新 recipe 版本（旧原文保留）+ <root>/recipe-change-impacts/<rci>.json 记录；stale/tamper/未确认→零写；rerun-plan 只列受影响 orders/samples 及命令（不执行/不写 pending）；verify/show/list 只读；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-16 改做法前的影响预演 nf-recipe-change-impact/1：preview|show|list|apply|rerun-plan|verify")
+    _add_json_flag(rcip)
+    rcip.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（recipes/ orders/ recipe-compositions/ recipe-variants/ conditional-routes/ regression-suites/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    rcisub = rcip.add_subparsers(dest="recipe_change_impact_cmd", required=True, parser_class=NfParser)
+
+    p = leaf(rcisub, "preview", "只读（默认零写）：现有 recipe（--recipe，缺省 from=store 最新版本）→ 校验 --proposal（完整 nf-recipe/1 新版本，id 不变）+ 或 --patch（merge patch 对象，或 JSON Patch 数组 add/remove/replace/test；--to-version 可补版本）→ 新版本必须大于 from、与旧版不同、目标版本/路径未被占用；只读扫 orders（order.recipe 钉住 from version+digest）、recipe-compositions/variants/conditional-routes（引用目标 recipe → 经订单全文引用链连受影响订单；连不到进 unresolved）、订单 targets+runs 真实文件（sha256）、regression-suites（recipe_id+recipe_version 绑定的 cases）；无关不列；sample_diffs 含 recipe 字段 diff + 各产物/样例 before/after preview 摘要（preview_only=true 不伪造新输出）；impact_digest 确定；--out 是唯一可选写（只写该文件，store 仍零改）", recipe_change_impact_cmd.cmd_preview)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("recipe_pos", nargs="?", metavar="RECIPE_ID", help="现有 recipe id（等同 --recipe；二者给其一）")
+    p.add_argument("--recipe", "--recipe-id", dest="recipe", default=None, metavar="RECIPE_ID", help="现有 recipe id（<root>/recipes/*.json 中的 nf-recipe/1；也可作为位置参数给）")
+    p.add_argument("--from-version", "--from", dest="from_version", default=None, metavar="X.Y.Z", help="现有 recipe 版本（缺省取 store 中同 id 的最大 semver）")
+    p.add_argument("--proposal", "--new-recipe", dest="proposal", default=None, metavar="FILE|JSON", help="拟议完整新 recipe（nf-recipe/1）：文件路径 / @file / 内联 JSON；与 --patch 二选一")
+    p.add_argument("--patch", default=None, metavar="FILE|JSON", help="字段 patch：RFC7386 merge patch 对象（null 删除键）或 JSON Patch 数组（add/remove/replace/test，path 为 RFC6901）；与 --proposal 二选一")
+    p.add_argument("--to-version", "--to", dest="to_version", default=None, metavar="X.Y.Z", help="patch 的目标新版本（patch 已写 version 时须一致；都没有则报 NF-RCI-002）")
+    p.add_argument("--out", default=None, metavar="FILE", help="可选：显式把预演 JSON 写到该文件（供 apply --file 使用）；默认不写任何文件")
+
+    p = leaf(rcisub, "show", "只读零写：显示一份预演 JSON（--file/路径/stdin）或已落改记录（rci_... 或记录文件）：复算 impact_digest/id/proposal_digest/receipt_digest 完整性 → nf-recipe-change-impact-show/1；tamper→NF-RCI-003 exit 3；不存在→NF-RCI-005 exit 2", recipe_change_impact_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rci_...|preview.json|record.json|-", help="rci_<16hex> 记录 id、预览/记录 JSON 文件路径，或 -（stdin）")
+    p.add_argument("--file", "--preview", dest="file", default=None, metavar="JSON", help="预览/记录 JSON 文件路径（与位置参数二选一）")
+
+    p = leaf(rcisub, "list", "只读零写：扫 <root>/recipe-change-impacts/*.json 已落改记录摘要（impact_id/recipe/from→to/affected counts/by/at/reason/receipt_digest/valid）+ invalid（坏文件列 code 不静默跳过）；空 store 不建目录；不建目录不改任何文件", recipe_change_impact_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    p = leaf(rcisub, "apply", "写 op：仅显式 --confirm 且 --reason/--by 非空 + 当前 store 重算与 preview 完全一致（逐个 digest/内容比对，stale→NF-RCI-004 exit 3 零写；tamper→NF-RCI-003 exit 3 零写；目标版本/路径被占用或异内容→NF-RCI-007 exit 3 零写）才落改：写 <root>/recipes/<id>.<to_version>.json（canonical，拟议新版本；旧 recipe 原文保留且字节校验未变）+ <root>/recipe-change-impacts/<rci_id>.json 记录（嵌入预览+decision+receipt_digest）；其它 store 零改；同 preview 重复 apply → already written=false 幂等；落改后旧版本仍可查、可再 preview 下一步", recipe_change_impact_cmd.cmd_apply)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="preview.json|rci_...|-", help="要审阅落改的 preview JSON 文件路径（见 preview --out），或已落改 rci_ 记录 id（幂等 already），或 -（stdin）")
+    p.add_argument("--file", "--preview", dest="file", default=None, metavar="JSON", help="预览/记录 JSON 文件路径（与位置参数二选一）")
+    p.add_argument("--confirm", action="store_true", help="显式确认落改（缺 → NF-RCI-006 exit 1 零写）")
+    p.add_argument("--reason", default=None, help="落改原因（非空；缺/空 → NF-RCI-006 零写）")
+    p.add_argument("--by", default=None, help="操作者（非空；缺/空 → NF-RCI-006 零写）")
+    p.add_argument("--at", default=None, help="时间戳（缺省 UTC now）")
+
+    p = leaf(rcisub, "rerun-plan", "只读零写：对当前仍有效的 preview/已落改记录（rci_... 或预览文件）→ nf-recipe-change-impact-rerun-plan/1：to_rerun.orders 只列受影响订单（含命令 nf order run <id> --plan <plan.json>、requires_plan=true、affected_artifact_ids）、to_rerun.samples 只列受影响回归 case（命令 nf regression run <suite> --case <id> 可直接执行）；非受影响只给 excluded 计数不列 id；pending.written=false（未写 V7-05 watch-pending、未执行任何重跑）；stale→NF-RCI-004 exit 3", recipe_change_impact_cmd.cmd_rerun_plan)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rci_...|preview.json|-", help="已落改记录 id、预览 JSON 文件路径，或 -（stdin）")
+    p.add_argument("--file", "--preview", dest="file", default=None, metavar="JSON", help="预览/记录 JSON 文件路径（与位置参数二选一）")
+    p.add_argument("--only-affected", action="store_true", help="默认且始终只列受影响 orders/samples（兼容显式写法；非受影响只给计数）")
+
+    p = leaf(rcisub, "verify", "只读零写：复算预演/落改记录完整性（schema/impact_digest/id/proposal_digest/receipt_digest）→ verified；按当前 store 重算 → current/stale 与 old_preserved/to_recipe_present（旧 recipe 仍在且 digest 未变、新 recipe 在且 digest 一致）；tamper→NF-RCI-003 exit 3；stale 如实标 stale=true current=false（不冒充当前，apply/rerun-plan 会拒绝）→ nf-recipe-change-impact-verify/1", recipe_change_impact_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("target", nargs="?", metavar="rci_...|preview.json|record.json|-", help="已落改记录 id、预览/记录 JSON 文件路径，或 -（stdin）")
+    p.add_argument("--file", "--preview", dest="file", default=None, metavar="JSON", help="预览/记录 JSON 文件路径（与位置参数二选一）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

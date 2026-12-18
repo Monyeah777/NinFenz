@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/recipe-change-impact/nf-recipe-change-impact-rerun-plan.schema.json",
+  "title": "NF 只重跑受影响计划（nf-recipe-change-impact-rerun-plan/1）",
+  "description": "V7-16：只列受影响 orders/samples 及命令，非受影响只给计数；不写 watch-pending、不执行重跑。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "impact_id",
+    "impact_digest",
+    "only_affected",
+    "to_rerun",
+    "excluded",
+    "pending",
+    "note",
+    "rerun_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-change-impact-rerun-plan/1"
+    },
+    "impact_id": {
+      "type": "string",
+      "pattern": "^rci_[0-9a-f]{16}$"
+    },
+    "impact_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "only_affected": {
+      "const": true
+    },
+    "to_rerun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orders",
+        "samples"
+      ],
+      "properties": {
+        "orders": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orderRerun"
+          }
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sampleRerun"
+          }
+        }
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "orders_total",
+        "orders_not_listed",
+        "samples_total",
+        "samples_not_listed",
+        "artifacts_total",
+        "dependents_total"
+      ],
+      "properties": {
+        "orders_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "orders_not_listed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "samples_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "samples_not_listed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifacts_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dependents_total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "written",
+        "mechanism",
+        "note"
+      ],
+      "properties": {
+        "written": {
+          "const": false
+        },
+        "mechanism": {
+          "const": "none"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rerun_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "orderRerun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "order_id",
+        "path",
+        "digest",
+        "reason",
+        "affected_artifact_ids",
+        "command",
+        "requires_plan",
+        "rerun_required"
+      ],
+      "properties": {
+        "kind": {
+          "const": "order"
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "affected_artifact_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires_plan": {
+          "const": true
+        },
+        "rerun_required": {
+          "const": true
+        }
+      }
+    },
+    "sampleRerun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "suite_id",
+        "example",
+        "path",
+        "digest",
+        "reason",
+        "command",
+        "rerun_required"
+      ],
+      "properties": {
+        "kind": {
+          "const": "sample"
+        },
+        "suite_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rerun_required": {
+          "const": true
+        }
+      }
+    }
+  }
+}
