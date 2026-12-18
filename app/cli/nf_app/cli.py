@@ -57,6 +57,7 @@ from .commands import (
     order_freeze_cmd,
     delivery_receipt_cmd,
     order_handoff_cmd,
+    order_timeline_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4060,6 +4061,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", default="md", help="导出格式：md|markdown|json（默认 md）")
     p.add_argument("--out", help="导出文件路径（给了必须 --confirm）")
     p.add_argument("--confirm", action="store_true", help="显式确认写导出文件（无 --out 时不需要）")
+
+    # ---------------------------------------------------------------- order-timeline (V7-10)
+    otp = sub.add_parser("order-timeline", help="V7-10 生产单时间线（nf-order-timeline/1）：只读聚合一个真实生产单的 order.history / order.runs(run.json) / revision 快照、V7-08 交付回执、V7-07 冻结/解冻、V7-04 分支/采纳/取代/丢弃、V7-05 watch 事件/pending、V7-06 合并回执，按 ISO 时间稳定排序（同时间按 kind 序 + object_ref 决定），每项带 seq/at/kind/by?/summary/revision?/object_ref/path/pointer/digest/details? 可跳可验；kind 只取真实记录（created/edited/param_changed/revised/released/closed/archived/run/delivered/merged/frozen/unfrozen/branched/adopted/superseded/discarded/watch_event/watch_pending），不伪造 accepted/rolled_back；缺失/损坏来源进 generated_from(issues) 显式可见；timeline_digest 可复算、来源变则变；show/verify 均只读零写，没有写入命令/参数。纯 Python CLI，未接 Rust op/MCP/Studio")
+    _add_json_flag(otp)
+    otp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、delivery-receipts/、order-freezes/、order-branches/、order-merges/、watch-events/、watch-pending/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    otsub = otp.add_subparsers(dest="order_timeline_cmd", required=True, parser_class=NfParser)
+    p = leaf(otsub, "show", "只读零写：nf order-timeline show <po_...> [--kind <k>]... [--failed] [--delivered] → nf-order-timeline/1（order_id/current_order_digest/generated_from[{kind,path,digest,status,id?}]/entries[{seq,at,kind,by?,summary,revision?,object_ref,path,pointer,digest,details?}]/counts_by_kind/filter{active,kinds,failed,delivered}/issues[{source,path,code,message}]/sources[...]/timeline_digest）；--kind 可多次/逗号分隔，--failed 只看 details.failed=true 的失败事件（如 run_failed），--delivered 只看交付；过滤条件按 AND 组合，seq 在结果内 1 基重排、counts_by_kind 与 timeline_digest 均按过滤后结果复算；缺/坏订单 NF-OTL-004/006，未知 kind NF-OTL-005；human 输出逐条可读时间线", order_timeline_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="真实 nf-production-order/1 id")
+    p.add_argument("--kind", action="append", metavar="KIND", help="只保留指定 kind（可多次或逗号分隔）")
+    p.add_argument("--failed", action="store_true", help="只保留失败事件（details.failed=true，如 run_failed）")
+    p.add_argument("--delivered", action="store_true", help="只保留交付事件（kind=delivered）")
+    p = leaf(otsub, "verify", "只读强校验：verify <po_...> 重新生成并校验 schema/digest/排序唯一/计数/filter 一致 + 每条 path+pointer+digest 可解析匹配（引用失败→NF-OTL-008 exit 3）；verify --file <timeline.json>（或位置参数 .json）校验快照 schema/timeline_digest（被改→NF-OTL-003 exit 3）并在数据根内 live 复算（来源/订单已变→NF-OTL-007 stale exit 3，含 snapshot_digest/live_digest；订单缺失亦报 stale）；快照不存在→NF-OTL-002 exit 2；不允许 --file 同时带过滤参数（NF-OTL-005）", order_timeline_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="po_...|timeline.json", help="可选：订单 id 或保存的时间线 JSON 快照路径")
+    p.add_argument("--file", help="时间线 JSON 快照路径（与 ref 二选一）")
+    p.add_argument("--kind", action="append", metavar="KIND", help="live verify 时按与 show 相同的 kind 过滤复算（--file 时不可给）")
+    p.add_argument("--failed", action="store_true", help="live verify 时只复算失败事件（--file 时不可给）")
+    p.add_argument("--delivered", action="store_true", help="live verify 时只复算交付事件（--file 时不可给）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-timeline/nf-order-timeline.schema.json",
+  "title": "NF 生产单时间线（nf-order-timeline/1）",
+  "description": "V7-10 只读聚合视图：按一个真实 nf-production-order/1 id 从其历史/运行/revision 快照、V7-08 交付回执、V7-07 冻结记录、V7-04 分支与主线台账、V7-05 watch 事件与 pending、V7-06 合并回执归并时间线事件。closed schema（additionalProperties:false）；timeline_digest = sha256(canonical(timeline 去掉 timeline_digest))。entries 按 (at, kind 序, object_ref) 稳定升序，过滤后 seq 1 基重排；entries[].digest = sha256(canonical(path+pointer 指向的源记录对象))；generated_from[].digest = 源文件字节 sha256。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "order_id",
+    "current_order_digest",
+    "generated_from",
+    "entries",
+    "counts_by_kind",
+    "filter",
+    "issues",
+    "sources",
+    "timeline_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-timeline/1"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "current_order_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "generated_from": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/generated"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "counts_by_kind": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "created",
+          "edited",
+          "param_changed",
+          "revised",
+          "released",
+          "closed",
+          "archived",
+          "run",
+          "delivered",
+          "merged",
+          "frozen",
+          "unfrozen",
+          "branched",
+          "adopted",
+          "superseded",
+          "discarded",
+          "watch_event",
+          "watch_pending"
+        ]
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "filter": {
+      "$ref": "#/$defs/filter"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "timeline_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "created",
+        "edited",
+        "param_changed",
+        "revised",
+        "released",
+        "closed",
+        "archived",
+        "run",
+        "delivered",
+        "merged",
+        "frozen",
+        "unfrozen",
+        "branched",
+        "adopted",
+        "superseded",
+        "discarded",
+        "watch_event",
+        "watch_pending"
+      ]
+    },
+    "sourceKind": {
+      "enum": [
+        "order",
+        "order_revision",
+        "run",
+        "delivery_receipt",
+        "order_freeze",
+        "order_branch",
+        "order_branchset",
+        "order_merge_receipt",
+        "watch_event",
+        "watch_pending"
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "at",
+        "kind",
+        "summary",
+        "object_ref",
+        "path",
+        "pointer",
+        "digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "description": "源记录原始 ISO8601 时间（不归一化改写）"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "actor/principal id；缺失则省略，不伪造"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "源记录可证实的订单 revision；不可证实则省略"
+        },
+        "object_ref": {
+          "type": "string",
+          "minLength": 1,
+          "description": "稳定来源记录引用（如 order:po_x:history:2 / delivery-receipt:dr_x / order-freeze:of_x:1）"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$",
+          "description": "数据根相对安全 POSIX 文件路径"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^(/([^~/]|~[01])*)*$",
+          "description": "RFC6901 JSON Pointer，相对 path 指向的文件；空串=整个文件"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "details": {
+          "type": "object",
+          "description": "该事件来源事实摘录（failed=true 仅真实失败记录；不复制敏感参数值）"
+        }
+      }
+    },
+    "generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "digest",
+        "status"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/sourceKind"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "invalid",
+            "missing"
+          ]
+        }
+      }
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active",
+        "kinds",
+        "failed",
+        "delivered"
+      ],
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "kinds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "failed": {
+          "type": "boolean"
+        },
+        "delivered": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "path",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "present",
+        "count",
+        "invalid_count"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/sourceKind"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

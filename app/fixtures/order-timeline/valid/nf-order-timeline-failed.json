@@ -1,0 +1,159 @@
+{
+  "schema": "nf-order-timeline/1",
+  "order_id": "po_timeline-fixture",
+  "current_order_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "generated_from": [
+    {
+      "kind": "order",
+      "path": "src/order.json",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "status": "ok"
+    },
+    {
+      "kind": "order_revision",
+      "path": "src/order_revision.json",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "ok"
+    },
+    {
+      "kind": "run",
+      "path": "src/run.json",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "status": "ok"
+    },
+    {
+      "kind": "delivery_receipt",
+      "path": "src/delivery_receipt.json",
+      "digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "status": "ok"
+    },
+    {
+      "kind": "order_freeze",
+      "path": "src/order_freeze.json",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "ok"
+    },
+    {
+      "kind": "order_branch",
+      "path": "src/order_branch.json",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "status": "ok"
+    },
+    {
+      "kind": "order_branchset",
+      "path": "src/order_branchset.json",
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "status": "ok"
+    },
+    {
+      "kind": "order_merge_receipt",
+      "path": "src/order_merge_receipt.json",
+      "digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "status": "ok"
+    },
+    {
+      "kind": "watch_event",
+      "path": "src/watch_event.json",
+      "digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "status": "ok"
+    },
+    {
+      "kind": "watch_pending",
+      "path": "src/watch_pending.json",
+      "digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "status": "ok"
+    }
+  ],
+  "entries": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T10:06:00+08:00",
+      "kind": "run",
+      "by": "alice",
+      "summary": "运行失败：NF-RUN-001",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:5",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/5",
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "details": {
+        "action": "run_failed",
+        "failed": true,
+        "error": "NF-RUN-001"
+      }
+    }
+  ],
+  "counts_by_kind": {
+    "run": 1
+  },
+  "filter": {
+    "kinds": [],
+    "failed": true,
+    "delivered": false,
+    "active": true
+  },
+  "issues": [],
+  "sources": [
+    {
+      "kind": "order",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_revision",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "run",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "delivery_receipt",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_freeze",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_branch",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_branchset",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_merge_receipt",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "watch_event",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "watch_pending",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    }
+  ],
+  "timeline_digest": "bbbccc5cd3fdcb7b189bf8f32d18b4cf3c6c2d84d74ccfd27c768f4d577707d9"
+}

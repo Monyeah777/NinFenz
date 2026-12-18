@@ -9829,6 +9829,62 @@
       "exit": 3,
       "message": "export --out 写文件缺少显式 --confirm（确认门拒绝）",
       "fix": "加 --confirm；失败零写。不写文件时省略 --out 即可只读导出 content"
+    },
+    {
+      "code": "NF-OTL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "时间线结构/语义非法：schema 不符、entries.seq 非 1 基连续、at 不可解析、排序不稳定、object_ref 重复、path/pointer 不合法、counts_by_kind 与 entries 不一致、filter 与 entries 不一致、generated_from/sources 不一致或 timeline_digest 复算失败",
+      "fix": "按 app/schema/order-timeline/nf-order-timeline.schema.json 与 nf order-timeline --help 修复；不要手改时间线"
+    },
+    {
+      "code": "NF-OTL-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "时间线快照文件不存在（verify --file / 位置参数 .json 指向的文件不存在）",
+      "fix": "给 nf order-timeline show 保存的真实 JSON 路径；或先 show 再 verify"
+    },
+    {
+      "code": "NF-OTL-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "时间线被改/损坏：timeline_digest 不符或快照不是合法 JSON（tamper）",
+      "fix": "不要手改时间线快照；用 nf order-timeline show 重新生成并从可信输出保存"
+    },
+    {
+      "code": "NF-OTL-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法或不存在（po_...）：生产单文件不存在/不是合法 JSON/顶层不是对象/文件名与 id 不符",
+      "fix": "用 nf order list 查看已有 po_... 生产单 id；从备份恢复坏 JSON"
+    },
+    {
+      "code": "NF-OTL-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "参数非法：未知 --kind、verify 缺目标或 ref 与 --file 同给、verify 目标既非 po_... 也非 JSON 文件、verify --file 同时给过滤参数",
+      "fix": "按 nf order-timeline --help：show <po_...> [--kind K]... [--failed] [--delivered]；verify <po_...> 或 verify --file <timeline.json>"
+    },
+    {
+      "code": "NF-OTL-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单未通过 nf-production-order/1 校验（order-check 失败）或不可 canonical；坏单不生成时间线",
+      "fix": "先按 path 修复生产单并通过 nf order check；时间线只从真实有效订单聚合"
+    },
+    {
+      "code": "NF-OTL-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "时间线快照已过期（stale）：订单/来源文件/事件集合已变化，重新生成的 timeline_digest 与快照不同（或订单已缺失/无效）",
+      "fix": "重新运行 nf order-timeline show <order_id> 生成当前时间线；不要把旧快照当当前事实"
+    },
+    {
+      "code": "NF-OTL-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "时间线对象引用校验失败：entry 的 path 文件缺失/不可读、pointer 无法解析、对象 canonical digest 与 entry.digest 不符，或 generated_from 的源文件字节摘要不符（来源被改/删）",
+      "fix": "检查/恢复来源文件；重新 nf order-timeline show 生成并查看 issues/generated_from；不要手改来源或时间线"
     }
   ]
 }

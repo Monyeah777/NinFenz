@@ -1,0 +1,371 @@
+{
+  "schema": "nf-order-timeline/1",
+  "order_id": "po_timeline-fixture",
+  "current_order_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "generated_from": [
+    {
+      "kind": "order",
+      "path": "src/order.json",
+      "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "status": "ok"
+    },
+    {
+      "kind": "order_revision",
+      "path": "src/order_revision.json",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "ok"
+    },
+    {
+      "kind": "run",
+      "path": "src/run.json",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "status": "ok"
+    },
+    {
+      "kind": "delivery_receipt",
+      "path": "src/delivery_receipt.json",
+      "digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "status": "ok"
+    },
+    {
+      "kind": "order_freeze",
+      "path": "src/order_freeze.json",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "status": "ok"
+    },
+    {
+      "kind": "order_branch",
+      "path": "src/order_branch.json",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "status": "ok"
+    },
+    {
+      "kind": "order_branchset",
+      "path": "src/order_branchset.json",
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "status": "ok"
+    },
+    {
+      "kind": "order_merge_receipt",
+      "path": "src/order_merge_receipt.json",
+      "digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "status": "ok"
+    },
+    {
+      "kind": "watch_event",
+      "path": "src/watch_event.json",
+      "digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "status": "ok"
+    },
+    {
+      "kind": "watch_pending",
+      "path": "src/watch_pending.json",
+      "digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "status": "ok"
+    }
+  ],
+  "entries": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T10:00:00+08:00",
+      "kind": "created",
+      "by": "user",
+      "summary": "创建生产单",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:0",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/0",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "details": {
+        "action": "created",
+        "detail": ""
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T10:01:00+08:00",
+      "kind": "param_changed",
+      "by": "alice",
+      "summary": "修改参数/配方：fields: parameters",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:1",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/1",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "details": {
+        "action": "edited",
+        "detail": "fields: parameters",
+        "changed_fields": [
+          "parameters"
+        ],
+        "param_fields": [
+          "parameters"
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T10:02:00+08:00",
+      "kind": "edited",
+      "by": "alice",
+      "summary": "编辑生产单：fields: title",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:2",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/2",
+      "digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "details": {
+        "action": "edited",
+        "detail": "fields: title"
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T10:03:00+08:00",
+      "kind": "released",
+      "by": "alice",
+      "summary": "发布生产单（released）：revision 1",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:3",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/3",
+      "digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "details": {
+        "action": "released",
+        "detail": "revision 1"
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T10:05:00+08:00",
+      "kind": "run",
+      "by": "alice",
+      "summary": "运行 runs/po_timeline-fixture/0001：全部步完成",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:4",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/4",
+      "digest": "5555555555555555555555555555555555555555555555555555555555555555",
+      "details": {
+        "action": "run_recorded",
+        "failed": false,
+        "run_id": "0000000000000001",
+        "run_status": "completed"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T10:06:00+08:00",
+      "kind": "run",
+      "by": "alice",
+      "summary": "运行失败：NF-RUN-001",
+      "revision": 1,
+      "object_ref": "order:po_timeline-fixture:history:5",
+      "path": "orders/po_timeline-fixture.json",
+      "pointer": "/history/5",
+      "digest": "6666666666666666666666666666666666666666666666666666666666666666",
+      "details": {
+        "action": "run_failed",
+        "failed": true,
+        "error": "NF-RUN-001"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T10:07:00+08:00",
+      "kind": "delivered",
+      "by": "human:alice",
+      "summary": "交付回执 dr_fixture（seq 1，1 个文件）：首次交付",
+      "revision": 1,
+      "object_ref": "delivery-receipt:dr_fixture",
+      "path": "delivery-receipts/po_timeline-fixture/dr_fixture.json",
+      "pointer": "",
+      "digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "details": {
+        "receipt_id": "dr_fixture",
+        "seq": 1,
+        "kind": "delivery"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-18T10:08:00+08:00",
+      "kind": "frozen",
+      "by": "human:alice",
+      "summary": "冻结生产单：交付基线冻结",
+      "revision": 1,
+      "object_ref": "order-freeze:of_fixture:1",
+      "path": "order-freezes/po_timeline-fixture/of_fixture.json",
+      "pointer": "/history/0",
+      "digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "details": {
+        "freeze_id": "of_fixture",
+        "seq": 1,
+        "event": "frozen"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-18T10:09:00+08:00",
+      "kind": "unfrozen",
+      "by": "human:bob",
+      "summary": "解冻生产单：需要修订",
+      "revision": 1,
+      "object_ref": "order-freeze:of_fixture:2",
+      "path": "order-freezes/po_timeline-fixture/of_fixture.json",
+      "pointer": "/history/1",
+      "digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "details": {
+        "freeze_id": "of_fixture",
+        "seq": 2,
+        "event": "unfrozen"
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-18T10:10:00+08:00",
+      "kind": "branched",
+      "by": "human:alice",
+      "summary": "创建支线 obr_fixture：从 po_timeline-fixture 派生 po_timeline-fixture-b1（变更 1 项）",
+      "object_ref": "order-branch:obr_fixture:created",
+      "path": "order-branches/obr_fixture.json",
+      "pointer": "",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "details": {
+        "branch_id": "obr_fixture",
+        "branch_order_id": "po_timeline-fixture-b1"
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-18T10:11:00+08:00",
+      "kind": "adopted",
+      "by": "human:alice",
+      "summary": "采纳支线 obr_fixture 为主线：po_timeline-fixture → po_timeline-fixture-b1",
+      "object_ref": "order-branchset:po_timeline-fixture:adoption:1",
+      "path": "order-branches/sets/po_timeline-fixture.json",
+      "pointer": "/adoptions/0",
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "details": {
+        "branch_id": "obr_fixture",
+        "seq": 1
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-18T10:12:00+08:00",
+      "kind": "watch_event",
+      "by": "human:alice",
+      "summary": "watch w 检测到来源变化（input_file inputs/a.md）→ 待重跑：source_changed",
+      "object_ref": "watch-event:we_fixture:triggered:0",
+      "path": "watch-events/we_fixture.json",
+      "pointer": "/triggered/0",
+      "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "details": {
+        "watch_id": "wt_fixture",
+        "event_id": "we_fixture",
+        "action": "pending_rerun",
+        "pending": true
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-18T10:13:00+08:00",
+      "kind": "merged",
+      "by": "human:alice",
+      "summary": "由合并 om_fixture 生成：left=po_l + right=po_r",
+      "object_ref": "order-merge:om_fixture:merged",
+      "path": "order-merges/om_fixture.json",
+      "pointer": "",
+      "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "details": {
+        "merge_id": "om_fixture",
+        "role": "merged"
+      }
+    }
+  ],
+  "counts_by_kind": {
+    "adopted": 1,
+    "branched": 1,
+    "created": 1,
+    "delivered": 1,
+    "edited": 1,
+    "frozen": 1,
+    "merged": 1,
+    "param_changed": 1,
+    "released": 1,
+    "run": 2,
+    "unfrozen": 1,
+    "watch_event": 1
+  },
+  "filter": {
+    "kinds": [],
+    "failed": false,
+    "delivered": false,
+    "active": false
+  },
+  "issues": [],
+  "sources": [
+    {
+      "kind": "order",
+      "present": true,
+      "count": 9,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_revision",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "run",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "delivery_receipt",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_freeze",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_branch",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_branchset",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "order_merge_receipt",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "watch_event",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    },
+    {
+      "kind": "watch_pending",
+      "present": true,
+      "count": 1,
+      "invalid_count": 0
+    }
+  ],
+  "timeline_digest": "bd6eb45bbfe03e51289e98de877110a04e797e394e49c1a8d0f611583e1d138c"
+}
