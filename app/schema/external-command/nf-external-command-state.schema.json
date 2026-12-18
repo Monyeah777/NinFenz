@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-external-command-state/1",
+  "title": "NF external command enable state",
+  "description": "启用状态记录：enabled 绑定 command_digest；enabled_by/enabled_at/enable_reason 或 disabled_by/disabled_at/disable_reason；state_digest 防改。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "command_id",
+    "command_digest",
+    "enabled",
+    "state_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-external-command-state/1"
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "command_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "enabled_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enabled_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enable_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "disabled_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "disabled_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "disable_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

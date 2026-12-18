@@ -8870,6 +8870,167 @@
       "exit": 2,
       "message": "plugin-permissions 查询/check 参数非法：audit 的 --decision/--seq/--action/--plugin/--limit/--offset 非法或查无 seq；check 缺 --target/--argv 或 --argv 用于非 exec",
       "fix": "按 error.message 修正参数；audit 用 --decision allow|deny、--seq ≥1、--limit/--offset 非负；check read/write/network 用 --target，exec 用 --argv '<JSON 字符串数组>'"
+    },
+    {
+      "code": "NF-EXTC-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "外部命令清单结构/语义非法：未知字段、缺必填、schema/id/name/argv/cwd/order_ids/confirmation_level/timeout_ms/schemas 非法或声明 enabled=true",
+      "fix": "按 error.path 修正 manifest（nf-external-command/1 闭合 schema）；enabled 只能 false/省略，启用走 external-command enable"
+    },
+    {
+      "code": "NF-EXTC-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "外部命令清单/输入文件不存在或不可读；外部命令未声明",
+      "fix": "用 nf external-command list 查看已声明 id；先 save --file <manifest.json> --root <root> --confirm"
+    },
+    {
+      "code": "NF-EXTC-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "command_digest 与复算不符（命令/参数/schema 被改），或启用状态 state_digest 不符（被改）；fail-closed",
+      "fix": "重新 save 清单并重新 enable（--confirm --reason --by）；被改状态不放行；不要手改摘要"
+    },
+    {
+      "code": "NF-EXTC-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "allowed_paths 或 cwd 路径边界声明非法：绝对路径/盘符/反斜杠/.. 段/空段/全盘通配/解析后越出 root/cwd 不在 allowed_paths 白名单",
+      "fix": "allowed_paths 写 root 相对 POSIX 路径/glob（如 tools、inputs/**）；cwd 用 root 内相对目录并纳入 allowed_paths；禁止符号链接逃逸"
+    },
+    {
+      "code": "NF-EXTC-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "缺少显式 --confirm：save 写清单、enable/disable 写启用状态属于写操作，缺省零写",
+      "fix": "确认目标 --root 与内容后加 --confirm 重跑；缺 --confirm 时不写任何文件"
+    },
+    {
+      "code": "NF-EXTC-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "enable/disable 缺少非空 --reason，缺省零写",
+      "fix": "加 --reason \"为什么启用/停用该外部命令\" 重跑；缺 --reason 不写状态"
+    },
+    {
+      "code": "NF-EXTC-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "enable/disable 缺少非空 --by（启用/停用人），缺省零写",
+      "fix": "加 --by <人名/调用方标签> 重跑；缺 --by 不写状态"
+    },
+    {
+      "code": "NF-EXTC-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "外部命令当前不可运行：默认 disabled/已 disable，或命令/参数/schema 改动后旧启用失效（command_changed_re_enable_required）",
+      "fix": "显式启用：nf external-command enable --id <id> --by <who> --reason <why> --confirm；改过命令须重新 enable"
+    },
+    {
+      "code": "NF-EXTC-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "confirmation_level=explicit 的外部命令 run 缺少显式 --confirm（未 spawn、零写）",
+      "fix": "核对命令与 stdin 后加 --confirm --reason <原因> 重跑；缺 --confirm 不启动子进程"
+    },
+    {
+      "code": "NF-EXTC-022",
+      "severity": "error",
+      "exit": 3,
+      "message": "confirmation_level=explicit 的外部命令 run 缺少非空 --reason（未 spawn、零写）",
+      "fix": "加 --reason \"本次运行目的\" 与 --confirm 重跑；缺 --reason 不启动子进程"
+    },
+    {
+      "code": "NF-EXTC-023",
+      "severity": "error",
+      "exit": 1,
+      "message": "--stdin 不是合法 JSON（未 spawn、零写）",
+      "fix": "给 --stdin '{\"key\":\"value\"}'（单个 UTF-8 JSON 值）重跑；未启动子进程"
+    },
+    {
+      "code": "NF-EXTC-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "stdin JSON 不符合 stdin_schema（未 spawn、零写）；error.path 指向首个校验失败位置",
+      "fix": "按 error.path 与 stdin_schema 修正 --stdin 输入；未启动子进程"
+    },
+    {
+      "code": "NF-EXTC-030",
+      "severity": "error",
+      "exit": 3,
+      "message": "path 参数含 traversal（..）、绝对路径、盘符、UNC、空段或解析后越出 root（含符号链接逃逸）；在 allowed_paths 检查前拒绝，未 spawn",
+      "fix": "只用 root 内相对 POSIX 路径，禁止 ..、/abs、C:/、//host；路径必须落在 allowed_paths；已拒绝，未启动子进程"
+    },
+    {
+      "code": "NF-EXTC-031",
+      "severity": "error",
+      "exit": 3,
+      "message": "path 参数 canonicalize 后在 root 内但不匹配 allowed_paths 任一白名单（未 spawn、零写）",
+      "fix": "改传 allowed_paths 内路径，或修改 manifest.allowed_paths 后重新 save+enable；已拒绝，未启动子进程"
+    },
+    {
+      "code": "NF-EXTC-032",
+      "severity": "error",
+      "exit": 3,
+      "message": "cwd 运行时非法：不存在/不是目录/解析后越出 root/不在 allowed_paths（未 spawn、零写）",
+      "fix": "在 root 内创建 cwd 目录并纳入 allowed_paths，或修正 manifest.cwd 后重新 save+enable；已拒绝，未启动子进程"
+    },
+    {
+      "code": "NF-EXTC-040",
+      "severity": "error",
+      "exit": 4,
+      "message": "找不到可执行文件：manifest.argv[0] 裸命令名不在 PATH（未 spawn）",
+      "fix": "安装该命令或把目录加入 PATH；argv[0] 只写裸命令名（无 / \\ :），脚本路径放 argv[1] 且 cwd/allowed_paths 在 root 内"
+    },
+    {
+      "code": "NF-EXTC-041",
+      "severity": "error",
+      "exit": 4,
+      "message": "启动外部命令失败（Popen OSError：可执行权限/路径/cwd 等）；未成功 spawn、无 run 记录",
+      "fix": "检查 argv、可执行权限、cwd 与平台兼容性后重试"
+    },
+    {
+      "code": "NF-EXTC-042",
+      "severity": "error",
+      "exit": 1,
+      "message": "外部命令非零退出（exit_code != 0）；run 记录已写，含 exit_code/stderr_excerpt/stdout_digest/run_digest",
+      "fix": "按 exit_code 与 result.stderr_excerpt 排查命令；修正输入/命令后在 allowed_paths 内重试"
+    },
+    {
+      "code": "NF-EXTC-043",
+      "severity": "error",
+      "exit": 1,
+      "message": "外部命令 stdout 不是合法 JSON（空/非 UTF-8/解析失败）；run 记录已写，含 stdout_digest/stdout_excerpt",
+      "fix": "让命令只向 stdout 输出单个 UTF-8 JSON 值（诊断信息写 stderr）；stdout 不得混入日志文本"
+    },
+    {
+      "code": "NF-EXTC-044",
+      "severity": "error",
+      "exit": 1,
+      "message": "外部命令 stdout JSON 不符合 stdout_schema；error.path 指向首个校验失败位置，run 记录已写",
+      "fix": "按 error.path 修正命令输出使其满足 stdout_schema；查看 result.output 与 result.stdout_digest"
+    },
+    {
+      "code": "NF-EXTC-045",
+      "severity": "error",
+      "exit": 1,
+      "message": "外部命令超时（timeout_ms 届满）：已 kill 子进程并写 run 记录（status=timeout/timed_out=true）",
+      "fix": "增大 manifest.timeout_ms（重新 save+enable）或优化命令；超时后 stdout/stderr 可能不完整"
+    },
+    {
+      "code": "NF-EXTC-050",
+      "severity": "error",
+      "exit": 2,
+      "message": "external-command 查询参数非法（如 --order-id 格式不对）",
+      "fix": "按 error.message 修正参数；order-id 用生产单 id（字母数字开头，只含字母数字 _ . -）"
+    },
+    {
+      "code": "NF-EXTC-051",
+      "severity": "error",
+      "exit": 2,
+      "message": "外部命令存储写入失败（清单/启用状态/run 记录）：--root 不可写、磁盘或临时文件替换失败",
+      "fix": "检查 --root 与子目录写权限、磁盘空间后重试；预检拒绝不产生写入"
     }
   ]
 }

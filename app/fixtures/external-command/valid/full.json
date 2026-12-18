@@ -1,0 +1,74 @@
+{
+  "schema": "nf-external-command/1",
+  "id": "ec_full",
+  "name": "Full echo step",
+  "description": "带 order_ids/多 allowed_paths 的 echo fixture",
+  "argv": [
+    "python",
+    "step_tool.py",
+    "echo"
+  ],
+  "cwd": "tools",
+  "stdin_schema": {
+    "type": "object",
+    "required": [
+      "value"
+    ],
+    "properties": {
+      "value": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "stdout_schema": {
+    "type": "object",
+    "required": [
+      "ok",
+      "echo",
+      "args",
+      "cwd_name"
+    ],
+    "properties": {
+      "ok": {
+        "const": true
+      },
+      "echo": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "args": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "cwd_name": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "timeout_ms": 3000,
+  "allowed_paths": [
+    "tools",
+    "inputs",
+    "outputs"
+  ],
+  "confirmation_level": "explicit",
+  "order_ids": [
+    "po_demo-0001"
+  ],
+  "enabled": false,
+  "command_digest": "8139ddca2cb22b68fd4672e74e8600877eba7288794d17eb045c4ad5d1ddab53"
+}

@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-external-command-list/1",
+  "title": "NF external command list",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "filter",
+    "count",
+    "valid_count",
+    "invalid_count",
+    "commands",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-external-command-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order_id"
+      ],
+      "properties": {
+        "order_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "valid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "description",
+          "argv",
+          "cwd",
+          "timeout_ms",
+          "allowed_paths",
+          "confirmation_level",
+          "order_ids",
+          "enabled",
+          "enable_status",
+          "enabled_by",
+          "enabled_at",
+          "enable_reason",
+          "disabled_by",
+          "disabled_at",
+          "disable_reason",
+          "state_command_digest",
+          "command_digest",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "timeout_ms": {
+            "type": "integer"
+          },
+          "allowed_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confirmation_level": {
+            "enum": [
+              "none",
+              "explicit"
+            ]
+          },
+          "order_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "enable_status": {
+            "enum": [
+              "enabled",
+              "disabled",
+              "command_changed_re_enable_required"
+            ]
+          },
+          "enabled_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enabled_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "enable_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disabled_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disabled_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "disable_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state_command_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "command_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "error"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "message",
+              "path",
+              "fix"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^NF-EXTC-[0-9]{3}$"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fix": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

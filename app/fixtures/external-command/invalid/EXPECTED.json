@@ -1,0 +1,54 @@
+{
+  "argv_string.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.argv"
+  },
+  "shell_field.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.shell"
+  },
+  "cwd_traversal.json": {
+    "code": "NF-EXTC-004",
+    "path": "$.cwd"
+  },
+  "allowed_absolute.json": {
+    "code": "NF-EXTC-004",
+    "path": "$.allowed_paths[0]"
+  },
+  "allowed_allwild.json": {
+    "code": "NF-EXTC-004",
+    "path": "$.allowed_paths[0]"
+  },
+  "timeout_zero.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.timeout_ms"
+  },
+  "enabled_true.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.enabled"
+  },
+  "bad_stdin_schema.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.stdin_schema"
+  },
+  "argv0_path.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.argv[0]"
+  },
+  "confirmation_level.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.confirmation_level"
+  },
+  "order_id_bad.json": {
+    "code": "NF-EXTC-001",
+    "path": "$.order_ids[0]"
+  },
+  "cmd_digest_bad.json": {
+    "code": "NF-EXTC-003",
+    "path": "$.command_digest"
+  },
+  "cwd_not_in_allowed.json": {
+    "code": "NF-EXTC-004",
+    "path": "$.cwd"
+  }
+}

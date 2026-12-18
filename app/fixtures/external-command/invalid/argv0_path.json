@@ -1,0 +1,67 @@
+{
+  "schema": "nf-external-command/1",
+  "id": "ec_echo",
+  "name": "Echo step fixture",
+  "description": "本地 fixture 外部命令：读 stdin JSON→stdout JSON（argv 直接 spawn，无 shell、无网络）",
+  "argv": [
+    "./step_tool.py",
+    "echo"
+  ],
+  "cwd": "tools",
+  "stdin_schema": {
+    "type": "object",
+    "required": [
+      "value"
+    ],
+    "properties": {
+      "value": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false
+  },
+  "stdout_schema": {
+    "type": "object",
+    "required": [
+      "ok",
+      "echo",
+      "args",
+      "cwd_name"
+    ],
+    "properties": {
+      "ok": {
+        "const": true
+      },
+      "echo": {
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "args": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "cwd_name": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "timeout_ms": 5000,
+  "allowed_paths": [
+    "tools"
+  ],
+  "confirmation_level": "explicit",
+  "order_ids": []
+}

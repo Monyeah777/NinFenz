@@ -223,12 +223,20 @@ def _result(doc: dict, check: dict, path: Path | None = None) -> dict:
 
 def _human(res: dict, prefix: str = "生产单") -> str:
     view = res.get("view") or res
-    return "\n".join([
+    lines = [
         f"{prefix} {view.get('id')} · {view.get('state')} · revision {view.get('revision')}",
         f"title: {view.get('title')}",
         f"next_action: {view.get('next_action')}",
         f"latest_run: {view.get('latest_run')}",
-    ])
+    ]
+    # V6-67：只读派生视图——声明 order_ids 关联本单的外部命令（不改生产单文件/摘要）。
+    ext = res.get("external_commands")
+    if isinstance(ext, dict) and "commands" in ext:
+        cmds = ext.get("commands") or []
+        lines.append("external_commands: count=%d%s" % (len(cmds), "".join(
+            " [%s enabled=%s status=%s]" % (c.get("id"), "true" if c.get("enabled") else "false", c.get("enable_status"))
+            for c in cmds)))
+    return "\n".join(lines)
 
 
 def _outcome(res: dict) -> Outcome:
@@ -335,6 +343,15 @@ def cmd_show(args) -> Outcome:
     doc, check = _load_order(path)
     res = _result(doc, check, path)
     res.update(_input_freshness(doc))
+    # V6-67：只读派生 external_commands（manifest.order_ids 关联本单）；外部命令存储坏不阻断 order show。
+    try:
+        from .. import external_command as _extcmd
+
+        res["external_commands"] = _extcmd.order_view(root, str(doc.get("id") or args.order_id))
+    except Exception as exc:  # noqa: BLE001 - 派生视图失败如实带错，不影响生产单本体
+        res["external_commands"] = {"schema": "nf-external-command-order-view/1",
+                                    "order_id": str(doc.get("id") or args.order_id), "count": 0, "commands": [],
+                                    "error": {"code": "NF-EXTC-001", "message": str(exc)}}
     return _outcome(res)
 
 

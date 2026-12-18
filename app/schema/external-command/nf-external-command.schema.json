@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-external-command/1",
+  "title": "NF external command step declaration",
+  "description": "外部命令步骤声明：argv 数组直接 spawn（不经 shell）、cwd/stdin_schema/stdout_schema/timeout_ms/allowed_paths/confirmation_level/order_ids、默认 enabled=false、command_digest 绑定命令。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "argv",
+    "cwd",
+    "stdin_schema",
+    "stdout_schema",
+    "timeout_ms",
+    "allowed_paths",
+    "confirmation_level",
+    "order_ids",
+    "enabled",
+    "command_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-external-command/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "prefixItems": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.+-]*$"
+        }
+      ],
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2048,
+        "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+      }
+    },
+    "cwd": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "stdin_schema": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "stdout_schema": {
+      "type": "object",
+      "minProperties": 1
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600000
+    },
+    "allowed_paths": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      }
+    },
+    "confirmation_level": {
+      "enum": [
+        "none",
+        "explicit"
+      ]
+    },
+    "order_ids": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+      }
+    },
+    "enabled": {
+      "const": false
+    },
+    "command_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

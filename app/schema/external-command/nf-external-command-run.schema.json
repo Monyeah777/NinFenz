@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-external-command-run/1",
+  "title": "NF external command run record",
+  "description": "每次真实 spawn 的运行记录（成败都写）：command_id/argv/cwd/paths/exit_code/duration_ms/stdout_digest/stderr_excerpt/ok/status/output/error/run_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "command_id",
+    "command_digest",
+    "argv",
+    "cwd",
+    "paths",
+    "confirmation_level",
+    "confirmed",
+    "confirmation_reason",
+    "by",
+    "started_at",
+    "duration_ms",
+    "timeout_ms",
+    "exit_code",
+    "timed_out",
+    "ok",
+    "status",
+    "output",
+    "error",
+    "stdin_digest",
+    "stdout_digest",
+    "stderr_digest",
+    "stdout_bytes",
+    "stderr_bytes",
+    "stdout_excerpt",
+    "stderr_excerpt",
+    "run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-external-command-run/1"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^ecr_[0-9a-f]{16}$"
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "command_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "cwd": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confirmation_level": {
+      "enum": [
+        "none",
+        "explicit"
+      ]
+    },
+    "confirmed": {
+      "type": "boolean"
+    },
+    "confirmation_reason": {
+      "type": "string"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "started_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duration_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timed_out": {
+      "type": "boolean"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "nonzero_exit",
+        "timeout",
+        "bad_stdout_json",
+        "output_schema_invalid",
+        "failed"
+      ]
+    },
+    "output": {},
+    "error": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "path",
+            "fix"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^NF-EXTC-[0-9]{3}$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fix": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "stdin_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stdout_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stderr_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stdout_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stderr_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stdout_excerpt": {
+      "type": "string"
+    },
+    "stderr_excerpt": {
+      "type": "string"
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

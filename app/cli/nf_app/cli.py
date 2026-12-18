@@ -43,6 +43,7 @@ from .commands import (
     compat_cmd,
     adapter_cmd,
     plugin_permissions_cmd,
+    external_command_cmd,
     capability_index_cmd,
     my_action_cmd,
     protection_lock_cmd,
@@ -3758,6 +3759,48 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--offset", type=int, default=0, help="偏移（默认 0）")
     p = leaf(ppmsub, "verify", "只读：全量校验 <root>/plugin-audit/events.jsonl 链（seq 连续/prev_digest 链接/record_digest 复算/闭合形状）；ok→verify_digest；被改/断链/坏记录→NF-PLGM-030 exit 1（result=report 带 issues[line,seq,code,path,message,fix]）", plugin_permissions_cmd.cmd_verify)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- external-command (V6-67)
+    excm = sub.add_parser("external-command", help="V6-67 外部命令步骤桥（nf-external-command/1）：外部命令声明为管线步骤——argv 数组（直接 Popen，shell=False，不拼 shell 字符串）、cwd、stdin_schema/stdout_schema、timeout_ms、allowed_paths 路径边界、confirmation_level、order_ids、默认 enabled=false；validate 闭合校验+command_digest；save 写 <root>/external-commands/<id>.json（须 --confirm）；enable/disable 显式开关（须 --confirm + 非空 --reason + --by，写 <root>/external-command-state/<id>.json 并绑定 command_digest；改命令/参数/schema 须重新 enable）；list/show 可见声明/启用状态/所属 order_ids（list --order-id 过滤；order show 只读派生 external_commands）；run：disabled 拒绝→stdin JSON 过 schema→--path 白名单（traversal/绝对越界先拒，不 spawn）→cwd 边界→argv 直接 spawn→超时 kill→stdout JSON 过 schema→结果记录 <root>/external-command-runs/<run_id>.json（command_id/exit/duration/stdout_digest/stderr 摘要/ok/error）；失败带 code/path/fix")
+    _add_json_flag(excm)
+    excm.add_argument("--root", default=argparse.SUPPRESS, help="数据根（含 external-commands/、external-command-state/、external-command-runs/；缺省 cwd）")
+    excmsub = excm.add_subparsers(dest="external_command_cmd", required=True, parser_class=NfParser)
+    p = leaf(excmsub, "validate", "只读：校验并归一化一份 nf-external-command/1（--file）：闭合字段/argv 数组（拒 shell 字符串/控制字符/带路径的 argv[0]）/cwd 与 allowed_paths 根内边界/stdin·stdout JSON Schema/timeout_ms 1..600000/confirmation_level/order_ids/enabled=false/command_digest 复算；错误 NF-EXTC-001/003/004 带 path+fix", external_command_cmd.cmd_validate)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", required=True, help="manifest JSON 路径（nf-external-command/1）")
+    p = leaf(excmsub, "save", "写操作（须 --confirm）：读 --file → 校验/归一化/算 command_digest → 写 <root>/external-commands/<id>.json（确定性原子写、同内容幂等 already=true）；缺 --confirm→NF-EXTC-010 exit 3 零写；改 argv/cwd/schema/timeout/allowed_paths/confirmation_level 使旧启用失效（须重新 enable）", external_command_cmd.cmd_save)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--file", required=True, help="manifest JSON 路径（可无 command_digest，save 会计算并写入）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写清单（缺→NF-EXTC-010 exit 3 零写）")
+    p = leaf(excmsub, "enable", "写状态（须 --confirm + 非空 --reason + --by）：显式启用已声明外部命令，写 <root>/external-command-state/<id>.json（enabled=true/enabled_by/enabled_at/enable_reason + 绑定 command_digest + state_digest）；缺 confirm→NF-EXTC-010 / 空 reason→NF-EXTC-011 / 缺 by→NF-EXTC-012 均 exit 3 零写", external_command_cmd.cmd_enable)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="外部命令 id")
+    p.add_argument("--by", default="", help="操作人/调用方标签（必填，写入 enabled_by）")
+    p.add_argument("--reason", default="", help="启用原因（必填非空，写入 enable_reason）")
+    p.add_argument("--at", default=None, help="时间（ISO8601；缺省当前 UTC）")
+    p.add_argument("--confirm", action="store_true", help="显式确认启用（缺→NF-EXTC-010 exit 3 零写）")
+    p = leaf(excmsub, "disable", "写状态（须 --confirm + 非空 --reason + --by）：显式停用外部命令，写 enabled=false/disabled_by/disabled_at/disable_reason（保留原 enabled_by/at/reason 审计字段）；缺 confirm/reason/by 零写；停用后 run→NF-EXTC-020 拒绝且不 spawn", external_command_cmd.cmd_disable)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="外部命令 id")
+    p.add_argument("--by", default="", help="操作人/调用方标签（必填，写入 disabled_by）")
+    p.add_argument("--reason", default="", help="停用原因（必填非空，写入 disable_reason）")
+    p.add_argument("--at", default=None, help="时间（ISO8601；缺省当前 UTC）")
+    p.add_argument("--confirm", action="store_true", help="显式确认停用（缺→NF-EXTC-010 exit 3 零写）")
+    p = leaf(excmsub, "list", "只读：扫 <root>/external-commands/*.json 合并启用状态列出全部（valid 给 id/name/argv/cwd/timeout_ms/allowed_paths/confirmation_level/order_ids/enabled/enable_status/enabled_by/enabled_at/enable_reason/command_digest/path；invalid 列出不跳过）；--order-id 只列声明关联该生产单的命令；enabled=false 含 command_changed_re_enable_required → nf-external-command-list/1", external_command_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order-id", default=None, help="只列 order_ids 包含该生产单 id 的外部命令")
+    p = leaf(excmsub, "show", "只读：显示单个外部命令声明 + 启用状态（enabled/enable_status/enabled_by/enabled_at/enable_reason/state_digest/command_path）→ nf-external-command-show/1；未知/非法 id→NF-EXTC-002/001 exit 2/1", external_command_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="外部命令 id")
+    p = leaf(excmsub, "run", "受控运行：默认 disabled→NF-EXTC-020 不 spawn；confirmation_level=explicit 须 --confirm --reason（缺→NF-EXTC-021/022）；--stdin JSON 过 stdin_schema（坏 JSON→023；不符→024 带 path，不 spawn）；--path 参数先拒 traversal/绝对/盘符（030）再拒越 root/不在 allowed_paths（031），cwd 运行时边界（032）；argv[0] 在 PATH 解析（缺→040 exit 4）；subprocess.Popen(argv, shell=False) 直启不经 shell；超时 kill→NF-EXTC-045；非零→NF-EXTC-042；stdout 坏 JSON→NF-EXTC-043；输出不符 stdout_schema→NF-EXTC-044 带 path；每次真实 spawn 的成败都写 <root>/external-command-runs/<run_id>.json（command_id/argv/cwd/exit_code/duration_ms/stdout_digest/stderr_excerpt/ok/status/output/error/run_digest）", external_command_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="外部命令 id")
+    p.add_argument("--stdin", default=None, help='stdin JSON 字面量（缺省 {}），如 \'{"value":"hi"}\'；运行前先过 stdin_schema')
+    p.add_argument("--path", action="append", default=[], help="可重复：root 相对路径参数；先拒 traversal/绝对/盘符，再要求 canonical 在 allowed_paths 内，否则不 spawn")
+    p.add_argument("--confirm", action="store_true", help="确认本次运行（confirmation_level=explicit 必填）")
+    p.add_argument("--reason", default="", help="本次运行原因（confirmation_level=explicit 必填非空，写入 run 记录）")
+    p.add_argument("--by", default="cli", help="调用方标签（写入 run 记录，默认 cli）")
+    p.add_argument("--at", default=None, help="时间（ISO8601；缺省当前 UTC）")
 
     return parser
 

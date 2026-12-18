@@ -1,0 +1,40 @@
+{
+  "schema": "nf-external-command/1",
+  "id": "ec_sentinel",
+  "name": "Sentinel side-effect fixture",
+  "description": "拒绝路径上验证零 spawn：若被执行会在 cwd 写 ran.txt",
+  "argv": [
+    "python",
+    "step_tool.py",
+    "sentinel",
+    "ran.txt"
+  ],
+  "cwd": "tools",
+  "stdin_schema": {
+    "type": "object"
+  },
+  "stdout_schema": {
+    "type": "object",
+    "required": [
+      "ok",
+      "written"
+    ],
+    "properties": {
+      "ok": {
+        "const": true
+      },
+      "written": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false
+  },
+  "timeout_ms": 5000,
+  "allowed_paths": [
+    "tools"
+  ],
+  "confirmation_level": "none",
+  "order_ids": [],
+  "enabled": false,
+  "command_digest": "f1db62b687f0adf5594007ab6da30990a6a604072e3b28285b9d4d0c6fc776c1"
+}
