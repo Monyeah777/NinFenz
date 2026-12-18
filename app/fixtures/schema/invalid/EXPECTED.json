@@ -6705,6 +6705,62 @@
       ],
       "schema": "nf-workspace-bundle",
       "violated": "V6-59 workspace-bundle fixture intentionally violates closed schema"
+    },
+    "invalid/nf-assembly-view/inv-extra-field.json": {
+      "schema": "nf-assembly-view",
+      "violated": "$ 不允许额外字段 extra",
+      "codes": [
+        "NF-AV-001"
+      ]
+    },
+    "invalid/nf-assembly-view/inv-missing-stages.json": {
+      "schema": "nf-assembly-view",
+      "violated": "缺必填字段 stages",
+      "codes": [
+        "NF-AV-003"
+      ]
+    },
+    "invalid/nf-assembly-view-selection/inv-extra-field.json": {
+      "schema": "nf-assembly-view-selection",
+      "violated": "$ 不允许额外字段 extra",
+      "codes": [
+        "NF-AV-001"
+      ]
+    },
+    "invalid/nf-assembly-view-selection/inv-bad-view-digest.json": {
+      "schema": "nf-assembly-view-selection",
+      "violated": "view_digest 必须 64 位小写 hex",
+      "codes": [
+        "NF-AV-010"
+      ]
+    },
+    "invalid/nf-assembly-view-actions/inv-extra-field.json": {
+      "schema": "nf-assembly-view-actions",
+      "violated": "$ 不允许额外字段 extra",
+      "codes": [
+        "NF-AV-001"
+      ]
+    },
+    "invalid/nf-assembly-view-actions/inv-negative-count.json": {
+      "schema": "nf-assembly-view-actions",
+      "violated": "count 不得为负",
+      "codes": [
+        "NF-AV-004"
+      ]
+    },
+    "invalid/nf-assembly-view-operation/inv-missing-view.json": {
+      "schema": "nf-assembly-view-operation",
+      "violated": "缺必填字段 view_digest",
+      "codes": [
+        "NF-AV-010"
+      ]
+    },
+    "invalid/nf-assembly-view-operation/inv-bad-action.json": {
+      "schema": "nf-assembly-view-operation",
+      "violated": "action 只允许 submit-task|execute",
+      "codes": [
+        "NF-AV-001"
+      ]
     }
   }
 }

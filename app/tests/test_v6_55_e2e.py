@@ -143,7 +143,7 @@ def _cli_err(*args: str) -> dict:
 
 def test_01_schema_fixtures_registry_docs_errors_studio_static():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 376, len(stems)
+    assert len(stems) == 380, len(stems)
     for name in NEW_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -165,7 +165,7 @@ def test_01_schema_fixtures_registry_docs_errors_studio_static():
         assert p.returncode == 0, p.stdout + p.stderr
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 585
+    assert len(reg["entries"]) == 590
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op

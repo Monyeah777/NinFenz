@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "86b9657c254b2d678d173b91e1442740a65344d8e2ab7978bcd8e995cf634373",
+  "source_sha256": "b01606357ff8fedd62fbdacef32859e267f64d32b6377d50fa5b4a5345e59cd9",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1205,6 +1205,11 @@
     "assemble-explain-check",
     "assemble-explain-state",
     "assemble-rollback",
+    "assembly-view-actions",
+    "assembly-view-execute",
+    "assembly-view-select",
+    "assembly-view-show",
+    "assembly-view-submit-task",
     "audit-append",
     "audit-verify",
     "block-incremental",
@@ -1915,9 +1920,9 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 585,
+    "total_ops": 590,
     "app_facing": 67,
-    "engine_only": 518,
+    "engine_only": 523,
     "desktop_static": 18,
     "cli_static": 249,
     "unknown_documented": 104

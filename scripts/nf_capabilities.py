@@ -34,7 +34,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.11"
+VERSION = "cap-reg-2026-12-18.12"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -1716,6 +1716,48 @@ DOCUMENTED_SCHEMA_OVERRIDES.update({
             "changes": {"type": "array", "items": {"type": "object"}},
             "path": {"type": "string", "minLength": 1},
             "before": {"type": "string"}, "after": {"type": "string"},
+        },
+    },
+})
+
+#: V6-62 装配视图（Rust assembly_view.rs；nf-assembly-view/1 + selection/actions/operation）：字段按 core handler 实读。
+#: 读 3：show/select/actions；写 2：submit-task/execute（fs_write + edit + consent + confirm + reason）。
+DOCUMENTED_SCHEMA_OVERRIDES.update({
+    "assembly-view-show": {
+        "required": ["root", "order_id"],
+        "properties": {"root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}},
+    },
+    "assembly-view-select": {
+        "required": ["root", "order_id", "node_id"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "node_id": {"type": "string", "minLength": 1},
+            "against": {"type": "string", "minLength": 1}, "expected_view_digest": {"type": "string"}, "expected_node_digest": {"type": "string"},
+        },
+    },
+    "assembly-view-actions": {
+        "required": ["root", "order_id"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1},
+            "node_id": {"type": "string", "minLength": 1},
+        },
+    },
+    "assembly-view-submit-task": {
+        "required": ["root", "order_id", "node_id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "node_id": {"type": "string", "minLength": 1},
+            "kind": {"type": "string", "enum": ["import", "assemble", "export", "ccos", "ai"]}, "title": {"type": "string"},
+            "input": {"type": "string"}, "content": {"type": "string"}, "idempotency_key": {"type": "string"},
+            "submitted_via": {"type": "string", "enum": ["cli", "mcp", "studio"]},
+            "expected_view_digest": {"type": "string"}, "expected_node_digest": {"type": "string"},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"},
+        },
+    },
+    "assembly-view-execute": {
+        "required": ["root", "order_id", "node_id", "confirm", "reason"],
+        "properties": {
+            "root": {"type": "string", "minLength": 1}, "order_id": {"type": "string", "minLength": 1}, "node_id": {"type": "string", "minLength": 1},
+            "expected_view_digest": {"type": "string"}, "expected_node_digest": {"type": "string"},
+            "confirm": {"type": "boolean"}, "reason": {"type": "string"}, "by": {"type": "string"}, "at": {"type": "string"},
         },
     },
 })

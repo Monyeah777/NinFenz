@@ -7,8 +7,8 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 585,
-  "documented_count": 481,
+  "count": 590,
+  "documented_count": 486,
   "undocumented": [
     "agent-policy-resolve",
     "agent-report-v2",
@@ -116,8 +116,8 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 383,
-    "fs_write": 202,
+    "none": 386,
+    "fs_write": 204,
     "unknown": 0
   },
   "ops": [
@@ -832,6 +832,116 @@
       "request": "`plan`: nf-assembly-plan/2, `mode`: step/until/all, `until`?, `run_dir`, `order_ref?`: {order_id,revision}, `preflight_digest?`: 64hex（`--from-dry-run` 校验通过后写入）",
       "result": "`nf-run/1`（run.json：status/steps/next/gate/order_ref?/preflight_digest?，过 `nf-run-state` schema）",
       "exit": "计划非 /2 / 形状不合规 → NF-ASM-008 (1)；粒度未实现 → NF-ASM-013 (3)；缺 run_dir → NF-E-003 (2)；旧 mode=dry_run 已删除（改用 assemble-dry-run）",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-view-actions",
+      "documented": true,
+      "request_fields": [
+        "node_id",
+        "order_id",
+        "root"
+      ],
+      "request": "`root`, `order_id`, `node_id?`",
+      "result": "`nf-assembly-view-actions/1`（schema,view_id,view_digest,order_id,node_id?,node_digest?,actions[5]{action:view\\",
+      "exit": "diff\\",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-view-execute",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "expected_node_digest",
+        "expected_view_digest",
+        "node_id",
+        "order_id",
+        "reason",
+        "root"
+      ],
+      "request": "`root`, `order_id`, `node_id`, `confirm`: bool, `reason`, `by?`, `at?`, `expected_view_digest?`, `expected_node_digest?`",
+      "result": "`nf-assembly-view-operation/1`（action:execute,gate_action,gate_record,record_id,gate_digest,already；经既有 V6-56 human-gate-apply 写 human-gate-actions）",
+      "exit": "写 op（fs_write+edit+consent）：仅 run→mark-reviewed / artifact→export / delivery→deliver；缺具名人类确认→原样 NF-HC-030 exit 3 零写（无绕过参数）；无闸门阶段/缺 digest→NF-AV-023/024",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-view-select",
+      "documented": true,
+      "request_fields": [
+        "against",
+        "expected_node_digest",
+        "expected_view_digest",
+        "node_id",
+        "order_id",
+        "root"
+      ],
+      "request": "`root`, `order_id`, `node_id`, `against?`, `expected_view_digest?`, `expected_node_digest?`",
+      "result": "`nf-assembly-view-selection/1`（schema,view_id,view_digest,order_id,order_digest,node_id,node_digest,selection{node_digest,view_digest,detail_digest,preview_digest,diff_digest},detail,preview{media_type,content,truncated,chars,digest},diff{available,kind,digest,lines[],summary}）",
+      "exit": "只读零写：选中任意节点，同一 snapshot 的 detail/preview/diff digest 均=节点 digest；diff 可选 --against 同快照另一节点逐行确定性 diff；外部变更→新 view_digest，旧 expected_* 报 NF-AV-010 exit 3；未知节点→NF-AV-004；读期间文件变动→NF-AV-011",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-view-show",
+      "documented": true,
+      "request_fields": [
+        "order_id",
+        "root"
+      ],
+      "request": "`root`, `order_id`",
+      "result": "`nf-assembly-view/1`（schema,id:av_<16hex>,order_id,order_digest,title,order_revision,stages[5]{kind,label,nodes[{id,kind,title,path,digest,state,links,actions,reason?,expected_digest?}]},nodes_index,summary{nodes,stages,available,missing,missing_ids,states},missing[],reasons[],view_digest）",
+      "exit": "只读零写：按真实生产单聚合 输入槽→做法→运行→产物→交付；每节点 path root 相对 + 文件存在时 sha256 digest；缺段/缺文件 not_available+reason 绝不伪造；未知/坏单→NF-AV-001/002/003",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-view-submit-task",
+      "documented": true,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "content",
+        "expected_node_digest",
+        "expected_view_digest",
+        "idempotency_key",
+        "input",
+        "kind",
+        "node_id",
+        "order_id",
+        "reason",
+        "root",
+        "submitted_via",
+        "title"
+      ],
+      "request": "`root`, `order_id`, `node_id`, `kind?`, `title?`, `input?`, `content?`, `idempotency_key?`, `submitted_via?`, `expected_view_digest?`, `expected_node_digest?`, `confirm`: bool, `reason`, `by?`, `at?`",
+      "result": "`nf-assembly-view-operation/1`（action:submit-task,task_id,task,task_digest,link_id,link_digest,link_path,link；真写 V6-58 task-center 任务并写 assembly-view/links/<task_id>.json 回链）",
+      "exit": "写 op（fs_write+edit+consent；缺 confirm→NF-AV-020、空 reason→NF-AV-021 exit 3 零写）：调 task_center_submit_op 真落任务；未知节点 NF-AV-004、stale NF-AV-010；链接冲突 NF-AV-022 不覆盖",
       "side_effect": "fs_write",
       "ends": [
         "cli",
@@ -11382,7 +11492,7 @@
       ]
     }
   ],
-  "registry_digest": "4f231f3cb19463330c707cfe45564a674893d0fe3891377f699706fa21422bca",
-  "registry_version": "cap-reg-2026-12-18.11",
-  "digest": "a08c9e5f671b37b22619c94451801fabd4d682892922c104de052e49aba720d8"
+  "registry_digest": "c578a776f223548622b76b7b1d20f7d88fc1b507eab1014ce65eec500a410d1e",
+  "registry_version": "cap-reg-2026-12-18.12",
+  "digest": "31becdc59e4f89ab488e20e62fed6f1ce107098c437a9a5bd839fdda0e2264c6"
 }

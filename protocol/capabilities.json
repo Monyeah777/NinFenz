@@ -201,6 +201,8 @@
     "var-refresh": "edit",
     "workbench-assemble-v2": "run",
     "workspace-bundle-export": "edit",
+    "assembly-view-submit-task": "edit",
+    "assembly-view-execute": "edit",
     "workspace-bundle-import": "edit"
   },
   "note": "op → 能力名的最小映射。只给「会落盘/改状态」的 op 发能力；读 op 不在表里，也不需要授权。未授权即拒绝（fail-closed），没有隐式全放行。",

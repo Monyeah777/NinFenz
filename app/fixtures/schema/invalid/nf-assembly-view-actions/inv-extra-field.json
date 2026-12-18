@@ -1,0 +1,20 @@
+{
+  "schema": "nf-assembly-view-actions/1",
+  "view_id": "av_0000000000000000",
+  "view_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "order_id": "po_demo-0001",
+  "node_id": "input:not_available",
+  "node_digest": "",
+  "actions": [
+    {
+      "action": "view",
+      "available": true,
+      "why": "read_only",
+      "input_template": {
+        "op": "assembly-view-select"
+      }
+    }
+  ],
+  "count": 1,
+  "extra": true
+}

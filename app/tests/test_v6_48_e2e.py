@@ -210,7 +210,7 @@ def _assert_consistent(m: dict) -> None:
 
 def test_q01_schema_fixtures_registry_docs_error_codes_and_freshness():
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 376, len(stems)
+    assert len(stems) == 380, len(stems)
     for name in CTX_SCHEMAS:
         assert name in stems
         jsonschema.Draft202012Validator.check_schema(_schema(name))
@@ -238,7 +238,7 @@ def test_q01_schema_fixtures_registry_docs_error_codes_and_freshness():
         assert p.returncode == 0, script + chr(10) + p.stdout[-800:] + p.stderr[-800:]
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 585
+    assert len(reg["entries"]) == 590
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -977,7 +977,7 @@ def test_q14_existing_faces_regression_and_v645_646_647_semantics_unchanged(core
     assert sub["schema"] == "nf-candidate-operation/1" and "batch_id" in sub
     # schema / op 总数（V6-47 回归更新）
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
-    assert len(stems) == 376
+    assert len(stems) == 380
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
-    assert len(reg["entries"]) == 585
+    assert len(reg["entries"]) == 590
     assert _verify(core, root)["ok"] is True

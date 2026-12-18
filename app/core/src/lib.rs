@@ -98,6 +98,7 @@ pub mod task_center;
 pub mod my_action;
 pub mod protection_lock;
 pub mod workspace_bundle;
+pub mod assembly_view;
 pub mod reading_set;
 pub mod sdir;
 pub mod sdir_io;

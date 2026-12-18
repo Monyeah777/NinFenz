@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 621
+    "pro": 626
   },
   "daily": [
     {
@@ -1024,6 +1024,86 @@
         "export"
       ],
       "title": "assemble-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assembly-view-actions",
+      "ops": [
+        "assembly-view-actions"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-view-actions"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "assembly-view-execute",
+      "ops": [
+        "assembly-view-execute"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-view-execute"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assembly-view-select",
+      "ops": [
+        "assembly-view-select"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-view-select"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assembly-view-show",
+      "ops": [
+        "assembly-view-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-view-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "assembly-view-submit-task",
+      "ops": [
+        "assembly-view-submit-task"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-view-submit-task"
     },
     {
       "default": "ask",

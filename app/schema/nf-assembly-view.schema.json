@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-view.schema.json",
+  "title": "V6-62 装配视图 nf-assembly-view/1（单屏五段链快照）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "order_id",
+    "order_digest",
+    "title",
+    "order_revision",
+    "stages",
+    "nodes_index",
+    "summary",
+    "missing",
+    "reasons",
+    "view_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-view/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^av_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "order_revision": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "label",
+          "nodes"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "input",
+              "recipe",
+              "run",
+              "artifact",
+              "delivery"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/node"
+            }
+          }
+        }
+      }
+    },
+    "nodes_index": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "stages",
+        "available",
+        "missing",
+        "missing_ids",
+        "states"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stages": {
+          "const": 5
+        },
+        "available": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "available",
+            "modified",
+            "stale",
+            "not_available"
+          ],
+          "properties": {
+            "available": {
+              "type": "integer"
+            },
+            "modified": {
+              "type": "integer"
+            },
+            "stale": {
+              "type": "integer"
+            },
+            "not_available": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "node_id",
+          "reason"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "input",
+              "recipe",
+              "run",
+              "artifact",
+              "delivery"
+            ]
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "path",
+        "digest",
+        "state",
+        "links",
+        "actions"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "enum": [
+            "input",
+            "recipe",
+            "run",
+            "artifact",
+            "delivery"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{64})?$"
+        },
+        "state": {
+          "enum": [
+            "available",
+            "modified",
+            "stale",
+            "not_available"
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rel"
+            ],
+            "properties": {
+              "rel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "to": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "digest": {
+                "type": "string"
+              },
+              "link_id": {
+                "type": "string"
+              },
+              "link_digest": {
+                "type": "string"
+              },
+              "task_digest": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "available",
+              "why"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "view",
+                  "diff",
+                  "submit-task",
+                  "execute",
+                  "rollback"
+                ]
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "why": {
+                "type": "string"
+              },
+              "input_template": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "reason": {
+          "type": "string"
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "expected_digest": {
+          "type": "string"
+        },
+        "slot": {
+          "type": "string"
+        },
+        "input_kind": {
+          "type": "string"
+        },
+        "recipe_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "canonical_digest": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "run_status": {
+          "type": "string"
+        },
+        "run_dir": {
+          "type": "string"
+        },
+        "lock_digest": {
+          "type": "string"
+        },
+        "plan_digest": {
+          "type": "string"
+        },
+        "store": {
+          "type": "string"
+        },
+        "acceptance_id": {
+          "type": "string"
+        },
+        "delivery_form_id": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

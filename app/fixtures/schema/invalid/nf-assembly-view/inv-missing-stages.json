@@ -1,0 +1,110 @@
+{
+  "schema": "nf-assembly-view/1",
+  "id": "av_0000000000000000",
+  "order_id": "po_demo-0001",
+  "order_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "title": "demo",
+  "order_revision": null,
+  "nodes_index": {
+    "input:not_available": {
+      "id": "input:not_available",
+      "kind": "input",
+      "title": "input:not_available",
+      "path": "",
+      "digest": "",
+      "state": "not_available",
+      "links": [],
+      "actions": []
+    },
+    "recipe:not_available": {
+      "id": "recipe:not_available",
+      "kind": "recipe",
+      "title": "recipe:not_available",
+      "path": "",
+      "digest": "",
+      "state": "not_available",
+      "links": [],
+      "actions": []
+    },
+    "run:not_available": {
+      "id": "run:not_available",
+      "kind": "run",
+      "title": "run:not_available",
+      "path": "",
+      "digest": "",
+      "state": "not_available",
+      "links": [],
+      "actions": []
+    },
+    "artifact:not_available": {
+      "id": "artifact:not_available",
+      "kind": "artifact",
+      "title": "artifact:not_available",
+      "path": "",
+      "digest": "",
+      "state": "not_available",
+      "links": [],
+      "actions": []
+    },
+    "delivery:not_available": {
+      "id": "delivery:not_available",
+      "kind": "delivery",
+      "title": "delivery:not_available",
+      "path": "",
+      "digest": "",
+      "state": "not_available",
+      "links": [],
+      "actions": []
+    }
+  },
+  "summary": {
+    "nodes": 5,
+    "stages": 5,
+    "available": 0,
+    "missing": 5,
+    "missing_ids": [
+      "input:not_available",
+      "recipe:not_available",
+      "run:not_available",
+      "artifact:not_available",
+      "delivery:not_available"
+    ],
+    "states": {
+      "available": 0,
+      "modified": 0,
+      "stale": 0,
+      "not_available": 5
+    }
+  },
+  "missing": [
+    {
+      "stage": "input",
+      "node_id": "input:not_available",
+      "reason": "not_present"
+    },
+    {
+      "stage": "recipe",
+      "node_id": "recipe:not_available",
+      "reason": "not_present"
+    },
+    {
+      "stage": "run",
+      "node_id": "run:not_available",
+      "reason": "not_present"
+    },
+    {
+      "stage": "artifact",
+      "node_id": "artifact:not_available",
+      "reason": "not_present"
+    },
+    {
+      "stage": "delivery",
+      "node_id": "delivery:not_available",
+      "reason": "not_present"
+    }
+  ],
+  "reasons": [
+    "not_present"
+  ],
+  "view_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+}

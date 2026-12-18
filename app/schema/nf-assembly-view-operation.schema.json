@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-view-operation.schema.json",
+  "title": "V6-62 装配视图受控动作结果 nf-assembly-view-operation/1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "action",
+    "ok",
+    "changed",
+    "view_id",
+    "view_digest",
+    "order_id",
+    "node_id",
+    "node_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-view-operation/1"
+    },
+    "action": {
+      "enum": [
+        "submit-task",
+        "execute"
+      ]
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "view_id": {
+      "type": "string"
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "node_digest": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "task_digest": {
+      "type": "string"
+    },
+    "task": {
+      "type": "object"
+    },
+    "link_id": {
+      "type": "string"
+    },
+    "link_digest": {
+      "type": "string"
+    },
+    "link_path": {
+      "type": "string"
+    },
+    "link": {
+      "type": "object"
+    },
+    "gate_action": {
+      "type": "string"
+    },
+    "gate_record": {
+      "type": "object"
+    },
+    "record_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gate_digest": {
+      "type": "string"
+    }
+  }
+}

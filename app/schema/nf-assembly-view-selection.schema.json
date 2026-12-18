@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-view-selection.schema.json",
+  "title": "V6-62 装配视图选中结果（同一 view snapshot 的 detail/preview/diff）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "view_id",
+    "view_digest",
+    "order_id",
+    "order_digest",
+    "node_id",
+    "node_digest",
+    "selection",
+    "detail",
+    "preview",
+    "diff"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-view-selection/1"
+    },
+    "view_id": {
+      "type": "string"
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "order_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "node_digest": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{64})?$"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_id",
+        "digest",
+        "node_digest",
+        "view_digest",
+        "view_id",
+        "detail_digest",
+        "preview_digest",
+        "diff_digest"
+      ],
+      "properties": {
+        "node_id": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "node_digest": {
+          "type": "string"
+        },
+        "view_digest": {
+          "type": "string"
+        },
+        "view_id": {
+          "type": "string"
+        },
+        "detail_digest": {
+          "type": "string"
+        },
+        "preview_digest": {
+          "type": "string"
+        },
+        "diff_digest": {
+          "type": "string"
+        }
+      }
+    },
+    "detail": {
+      "$ref": "#/$defs/nodeDetail"
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "media_type",
+        "content",
+        "truncated",
+        "chars",
+        "digest"
+      ],
+      "properties": {
+        "media_type": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "chars": {
+          "type": "integer"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "available",
+        "kind",
+        "digest"
+      ],
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "same": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nodeDetail": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "path",
+        "digest",
+        "state",
+        "links",
+        "actions",
+        "bytes",
+        "media_type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "bytes": {
+          "type": "integer"
+        },
+        "media_type": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -661,6 +661,90 @@
       "fix": "在会话授权里加入该能力（denied 会压过 granted）；只读会话请换人执行"
     },
     {
+      "code": "NF-AV-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "assembly-view 请求不合法（缺 root/order_id/node_id、字段类型错、不接受字段、order_id 非法）",
+      "fix": "按 nf assembly-view --help：给 root + order_id(+node_id)，只传文档登记字段"
+    },
+    {
+      "code": "NF-AV-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单不存在或读不到（orders/<order_id>.json）",
+      "fix": "确认 --root 与 --order 指向真实已存生产单"
+    },
+    {
+      "code": "NF-AV-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单不是合法 JSON / 不满足 nf-production-order/1 / id 不符",
+      "fix": "修复生产单或重新 order new；不要手改坏订单"
+    },
+    {
+      "code": "NF-AV-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "未知节点选择（不在当前装配视图 nodes_index / against 不在同一视图）",
+      "fix": "用 nf assembly-view show 的 nodes_index 选真实节点 id"
+    },
+    {
+      "code": "NF-AV-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "装配视图/节点 digest stale：期望 digest 与当前重算不一致（外部变更）",
+      "fix": "重新 show/select 取新 view_digest/node_digest 后再操作"
+    },
+    {
+      "code": "NF-AV-011",
+      "severity": "error",
+      "exit": 3,
+      "message": "节点文件在组装后被改动，读取 digest 与快照不符",
+      "fix": "重新 show/select；不要并发改文件"
+    },
+    {
+      "code": "NF-AV-020",
+      "severity": "error",
+      "exit": 3,
+      "message": "assembly-view 写 op 缺显式 confirm=true（零写）",
+      "fix": "加 --confirm；MCP 还需 consent=true+edit grant 与 --reason"
+    },
+    {
+      "code": "NF-AV-021",
+      "severity": "error",
+      "exit": 3,
+      "message": "assembly-view 写 op 的 reason 为空（零写）",
+      "fix": "给非空 --reason"
+    },
+    {
+      "code": "NF-AV-022",
+      "severity": "error",
+      "exit": 1,
+      "message": "assembly-view 链接记录写盘失败或已有不同链接冲突（不覆盖）",
+      "fix": "检查 root 权限；不要覆盖不同 task 的链接记录"
+    },
+    {
+      "code": "NF-AV-023",
+      "severity": "error",
+      "exit": 3,
+      "message": "该节点阶段没有可执行的 V6-56 human gate 动作（input/recipe 不可 execute）",
+      "fix": "只对 run/artifact/delivery 节点 execute；其他用 view/diff/submit-task"
+    },
+    {
+      "code": "NF-AV-024",
+      "severity": "error",
+      "exit": 1,
+      "message": "节点 not_available/无 digest 不能执行，或 task-center-submit 未返回任务记录",
+      "fix": "补节点数据/修复 V6-58 核心后再试"
+    },
+    {
+      "code": "NF-AV-090",
+      "severity": "error",
+      "exit": 1,
+      "message": "assembly-view 内部 schema 自检失败",
+      "fix": "升级/重建 nf-app-core 并报告缺陷"
+    },
+    {
       "code": "NF-BLD-001",
       "severity": "error",
       "exit": 1,

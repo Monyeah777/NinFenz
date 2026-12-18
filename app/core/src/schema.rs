@@ -341,6 +341,10 @@ pub const SCHEMA_NAMES: &[&str] = &[
     "nf-workspace-bundle-verify",
     "nf-workspace-bundle-show",
     "nf-workspace-bundle-list",
+    "nf-assembly-view",
+    "nf-assembly-view-selection",
+    "nf-assembly-view-actions",
+    "nf-assembly-view-operation",
     "nf-reading-set",
     "nf-reading-route-index",
     "nf-reading-set-verify",
@@ -708,6 +712,10 @@ pub fn schemas() -> &'static BTreeMap<&'static str, Value> {
             "nf-workspace-bundle-verify" => "../../schema/nf-workspace-bundle-verify.schema.json",
             "nf-workspace-bundle-show" => "../../schema/nf-workspace-bundle-show.schema.json",
             "nf-workspace-bundle-list" => "../../schema/nf-workspace-bundle-list.schema.json",
+            "nf-assembly-view" => "../../schema/nf-assembly-view.schema.json",
+            "nf-assembly-view-selection" => "../../schema/nf-assembly-view-selection.schema.json",
+            "nf-assembly-view-actions" => "../../schema/nf-assembly-view-actions.schema.json",
+            "nf-assembly-view-operation" => "../../schema/nf-assembly-view-operation.schema.json",
             "nf-reading-set" => "../../schema/nf-reading-set.schema.json",
             "nf-reading-route-index" => "../../schema/nf-reading-route-index.schema.json",
             "nf-reading-set-verify" => "../../schema/nf-reading-set-verify.schema.json",
@@ -2013,6 +2021,22 @@ macro_rules! lazy_schema {
         "nf-workspace-bundle-list" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
             Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-workspace-bundle-list.schema.json")).expect(concat!("schema ", "nf-workspace-bundle-list", " 非法 JSON"))))
+        },
+        "nf-assembly-view" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-view.schema.json")).expect(concat!("schema ", "nf-assembly-view", " 非法 JSON"))))
+        },
+        "nf-assembly-view-selection" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-view-selection.schema.json")).expect(concat!("schema ", "nf-assembly-view-selection", " 非法 JSON"))))
+        },
+        "nf-assembly-view-actions" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-view-actions.schema.json")).expect(concat!("schema ", "nf-assembly-view-actions", " 非法 JSON"))))
+        },
+        "nf-assembly-view-operation" => {
+            static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+            Some(ONE.get_or_init(|| serde_json::from_str(include_str!("../../schema/nf-assembly-view-operation.schema.json")).expect(concat!("schema ", "nf-assembly-view-operation", " 非法 JSON"))))
         },
         "nf-task-center-verify" => {
             static ONE: std::sync::OnceLock<Value> = std::sync::OnceLock::new();

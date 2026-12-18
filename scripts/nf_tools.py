@@ -132,6 +132,8 @@ READ_OPS = frozenset({
     "protection-lock-list", "protection-lock-show", "protection-lock-digest", "protection-lock-check-change",
     # V6-59 工作区可携带包（nf-workspace-bundle/1）：只读 3（show/verify/list 零写 root）；写面 export/import 见 WRITE_OPS。
     "workspace-bundle-show", "workspace-bundle-verify", "workspace-bundle-list",
+    # V6-62 装配视图（nf-assembly-view/1）：只读 3（show/select/actions 零写 root）；写面 submit-task/execute 见 WRITE_OPS。
+    "assembly-view-show", "assembly-view-select", "assembly-view-actions",
     # V6-54 最小读集路由（nf-reading-set/1）：只读 6（build/show/verify/list/gate/cites 零写 root）；写面 save/attach 见 WRITE_OPS。
     "reading-set-build", "reading-set-show", "reading-set-verify", "reading-set-list", "reading-set-gate", "reading-set-cites",
     # V6-55 证据缺口提示（nf-evidence-gap-report/1）：只读 3（audit/show/list 零写 root；audit 确定性报告）；写面 evidence-gap-link 见 WRITE_OPS。
@@ -267,6 +269,8 @@ WRITE_OPS = frozenset({
     "task-center-submit", "task-center-run", "task-center-cancel", "task-center-retry",
     # V6-59 工作区可携带包写面：export 写 <root>/workspace-bundles/<bundle_id>.zip；import 恢复 root_path 文件并写 workspace-bundles/**；fs_write + capability edit + consent + confirm + reason
     "workspace-bundle-export", "workspace-bundle-import",
+    # V6-62 装配视图写面：submit-task（V6-58 task-center + 回链）/ execute（V6-56 human-gate-apply）。
+    "assembly-view-submit-task", "assembly-view-execute",
     # V6-60 我的动作写面：save/update 写 <root>/my-actions/actions/** + versions/**；run 逐步经同一 op 分派落 runs/<run_id>.json（每步写门在 core 内再判 approve_steps+grant+confirm/reason；外层 fs_write + run 能力 + consent）
     "my-action-save", "my-action-update", "my-action-run",
     # V6-61 保护锁写面：create/release 写 <root>/protection-locks/<id>.json（create 亦可由只读 digest 取摘要）；fs_write + capability edit + consent + confirm + reason + 具名人类 by。

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/nf-assembly-view-actions.schema.json",
+  "title": "V6-62 装配视图节点动作描述 nf-assembly-view-actions/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "view_id",
+    "view_digest",
+    "order_id",
+    "count"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-view-actions/1"
+    },
+    "view_id": {
+      "type": "string"
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string"
+    },
+    "node_digest": {
+      "type": "string"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action",
+          "available",
+          "why"
+        ],
+        "properties": {
+          "action": {
+            "enum": [
+              "view",
+              "diff",
+              "submit-task",
+              "execute",
+              "rollback"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          },
+          "input_template": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "node_digest",
+          "state",
+          "actions"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "node_digest": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

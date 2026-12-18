@@ -63,6 +63,7 @@ public static class AppServices
     public static MyActionsService? MyActions { get; private set; }
     public static ProtectionLockService? ProtectionLocks { get; private set; }
     public static WorkspaceBundleService? WorkspaceBundles { get; private set; }
+    public static AssemblyViewService? AssemblyViews { get; private set; }
     public static HumanConfirmationService? HumanConfirm { get; private set; }
     public static RegressionService? Regression { get; private set; }
     public static DiffService? Diff { get; private set; }
@@ -241,6 +242,7 @@ public static class AppServices
         MyActions = myActions;
         ProtectionLocks = protectionLocks;
         WorkspaceBundles = workspaceBundles;
+        AssemblyViews = new AssemblyViewService(client, home);
         var humanConfirm = new HumanConfirmationService(client, home);
         HumanConfirm = humanConfirm;
         Regression = regression;

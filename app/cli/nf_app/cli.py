@@ -39,6 +39,7 @@ from .commands import (
     task_package_cmd,
     task_center_cmd,
     workspace_bundle_cmd,
+    assembly_view_cmd,
     my_action_cmd,
     protection_lock_cmd,
     reading_set_cmd,
@@ -3487,6 +3488,52 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = leaf(wbsub, "list", "只读：扫 <root>/workspace-bundles/*.zip 逐包复核并列出（含导入回执 imported/import_status）；坏/被改/文件名不符进 invalid 不静默跳过 → nf-workspace-bundle-list/1", workspace_bundle_cmd.cmd_list)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+
+    # ---------------------------------------------------------------- assembly-view (V6-62)
+    av = sub.add_parser("assembly-view", help="V6-62 装配视图（nf-assembly-view/1）：一个屏看全一条链——输入槽→做法→运行→产物→交付；同快照 digest 选中任意节点看 detail/preview/diff，并给 view/diff/submit-task/execute/rollback 动作（写经 V6-58 task-center 与 V6-56 human gate）")
+    _add_json_flag(av)
+    av.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/ recipes/ runs/ delivery-acceptances/ 所在；缺省 cwd）")
+    avsub = av.add_subparsers(dest="assembly_view_cmd", required=True, parser_class=NfParser)
+    p = leaf(avsub, "show", "只读：按生产单聚合真实五段链（输入槽→做法→运行→产物→交付），每节点 id/kind/title/path/sha256 digest/state/links/actions，缺段 not_available+reason，稳定 view_digest → nf-assembly-view/1", assembly_view_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", required=True, help="已存生产单 id（nf-production-order/1）")
+    p = leaf(avsub, "select", "只读：选任意节点 → 同一 snapshot digest 的 detail+preview+确定性 diff（可选 --against 另一节点）；--expect-view/--expect-node 与当前不符报 NF-AV-010 stale；未知选择 NF-AV-004 → nf-assembly-view-selection/1", assembly_view_cmd.cmd_select)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", required=True, help="生产单 id")
+    p.add_argument("--node", required=True, help="要选中的节点 id（show 的 nodes_index）")
+    p.add_argument("--against", help="同快照内的对照节点 id（与选中节点做逐行确定性 diff）")
+    p.add_argument("--expect-view", dest="expect_view", help="期望 view_digest；外部变更后报 NF-AV-010 stale")
+    p.add_argument("--expect-node", dest="expect_node", help="期望节点 digest；不符报 NF-AV-010 stale")
+    p = leaf(avsub, "actions", "只读：列节点的 view/diff/submit-task/execute/rollback descriptors（available/why/input_template；execute 的真实 V6-56 gate 状态、rollback 的 V6-47 undo 资格）；省略 --node 列全部节点 → nf-assembly-view-actions/1", assembly_view_cmd.cmd_actions)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", required=True, help="生产单 id")
+    p.add_argument("--node", help="节点 id（省略=全部节点）")
+    p = leaf(avsub, "submit-task", "写 op（fs_write + edit + consent；--confirm --reason）：为节点提交 V6-58 task-center 任务（kind 缺省 input→import/recipe|run→assemble/artifact|delivery→export）并写 <root>/assembly-view/links/<task_id>.json 回链；未知节点拒绝、stale 拒绝 → nf-assembly-view-operation/1", assembly_view_cmd.cmd_submit_task)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", required=True, help="生产单 id")
+    p.add_argument("--node", required=True, help="节点 id")
+    p.add_argument("--kind", choices=["import", "assemble", "export", "ccos", "ai"], help="任务类型（缺省按节点阶段映射）")
+    p.add_argument("--title", help="任务标题（缺省带生产单/节点上下文）")
+    p.add_argument("--input", help="输入文件路径（与 --content 二选一；都不给则自动附节点上下文 JSON 为 content）")
+    p.add_argument("--content", help="内联任务内容（与 --input 二选一）")
+    p.add_argument("--idempotency-key", dest="idempotency_key", help="幂等键（透传 V6-58）")
+    p.add_argument("--submitted-via", dest="submitted_via", choices=["cli", "mcp", "studio"], help="来源面（缺省 cli）")
+    p.add_argument("--expect-view", dest="expect_view", help="期望 view_digest；不符 NF-AV-010 stale 零写")
+    p.add_argument("--expect-node", dest="expect_node", help="期望节点 digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-AV-020 exit 3 零写）")
+    p.add_argument("--reason", default="", help="写入原因（非空；空→NF-AV-021 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+    p = leaf(avsub, "execute", "写 op（fs_write + edit + consent；--confirm --reason）：经既有 V6-56 human-gate-apply 对节点主体执行对应闸门动作（run→mark-reviewed / artifact→export / delivery→deliver）；缺具名人类确认→原样 NF-HC-030 零写，无绕过参数 → nf-assembly-view-operation/1", assembly_view_cmd.cmd_execute)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", required=True, help="生产单 id")
+    p.add_argument("--node", required=True, help="run/artifact/delivery 节点 id")
+    p.add_argument("--expect-view", dest="expect_view", help="期望 view_digest；不符 NF-AV-010 stale 零写")
+    p.add_argument("--expect-node", dest="expect_node", help="期望节点 digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-AV-020 exit 3 零写）")
+    p.add_argument("--reason", default="", help="执行原因（非空；空→NF-AV-021 exit 3 零写）")
+    p.add_argument("--by", help="操作人/来源标签")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
 
     # ---------------------------------------------------------------- my-action (V6-60)
     ma = sub.add_parser("my-action", help="V6-60 我的动作（用户组合，nf-my-action/1）：把已注册 op 组合成命名动作并复用——save/list/show/update/run；每步仅引用统一能力注册表真实 op（禁 my-action-* 递归）；params 声明 + {{param}} 文本占位（无脚本/eval）；show 预览有效参数与每步是否写；update 生成新版本保留历史；run 逐步走同一 core op 分派层，只读步骤直接、写步骤缺 --approve/grant/显式 confirm/非空 reason 即在该步 blocked 不继续；失败定位 step/op/code/message/fix + 已完成/未执行")
