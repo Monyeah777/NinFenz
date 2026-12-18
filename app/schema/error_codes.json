@@ -9605,6 +9605,97 @@
       "exit": 1,
       "message": "已持久化的合并订单缺失、不是合法 JSON、未通过 order-check 或不可 canonical（verify 不通过）",
       "fix": "从可信备份恢复该 merged order；或用 nf order check <po_id> 定位；verify 不可通过"
+    },
+    {
+      "code": "NF-FRZ-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "冻结记录结构或语义非法（闭合 schema 不符、artifacts_digest/history/unfreeze/previous 字段不自洽）",
+      "fix": "按 issues[].path/fix 修复；不要手改 <root>/order-freezes/ 文件；用 nf order-freeze freeze / show / verify 取得合法记录"
+    },
+    {
+      "code": "NF-FRZ-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "冻结记录不存在（of_... 未找到或该订单没有冻结）",
+      "fix": "用 nf order-freeze list 查看已有 of_...；或先 nf order-freeze freeze <po_...> --confirm --reason <原因> --by <human:...>"
+    },
+    {
+      "code": "NF-FRZ-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结记录被改/损坏：freeze_digest 不符、坏 JSON、文件名与 id 不符或目录与 order_id 不符（tamper fail-closed）",
+      "fix": "不要手改/移动冻结记录；从可信备份恢复；记录损坏期间相关订单 guard 也会 fail-closed"
+    },
+    {
+      "code": "NF-FRZ-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "生产单 id 非法或生产单不存在（或不是合法 JSON / id 不符）",
+      "fix": "用 nf order list 查看已有 po_... 生产单 id；先 nf order new 建单"
+    },
+    {
+      "code": "NF-FRZ-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "生产单不可冻结：state 不是 released|closed（draft/archived 拒绝）或未通过 order-check / 不可 canonical",
+      "fix": "先走既有 nf order release / close 生命周期（已审/已交付）再冻结；先 nf order check 修复坏单；失败零写"
+    },
+    {
+      "code": "NF-FRZ-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "写入确认门拒绝：缺 --confirm、--reason 空白、--by 缺失/空白/机器身份、或 --at 非法（零写）",
+      "fix": "加 --confirm 与具名人类 --by（如 human:alice，可选 --name/--role）及非空 --reason；--at 省略或给非空 ISO8601；失败零写"
+    },
+    {
+      "code": "NF-FRZ-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结冲突：同一订单已有 active 冻结、freeze id 已存在、写入锁被占用或写入前订单发生变化",
+      "fix": "先 nf order-freeze unfreeze <当前 active> 再重新冻结；换 --id 或省略自动生成；等其它写入者结束；确认残留锁后再删除 .write.lock；失败零写"
+    },
+    {
+      "code": "NF-FRZ-008",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结 guard 拒绝：active 冻结期间拟议/实际写入会改变订单 digest（冻结 id/冻结人/原因/基线见 message 与 result，零写）",
+      "fix": "不得原地修改冻结单；用 alternatives 派生新版本：nf order-branch create --from <po> --overrides <JSON> --confirm 或 nf production-series next --from <po> --overrides <JSON> --confirm；确需原地改先由 owner|release_manager 具名解冻"
+    },
+    {
+      "code": "NF-FRZ-009",
+      "severity": "error",
+      "exit": 3,
+      "message": "解冻未授权：--role 缺失或不在允许表 owner|release_manager，或 --by 不是具名人类（零写）",
+      "fix": "由 owner 或 release_manager 角色的具名人类执行 unfreeze：--by human:<id> [--name <姓名>] --role owner|release_manager --reason <原因> --confirm；失败零写、记录保持 active"
+    },
+    {
+      "code": "NF-FRZ-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "解冻对象不是 active 冻结：记录已 status=released（重复解冻）或写入前已被并发解冻",
+      "fix": "用 nf order-freeze show <of_...> 查看历史；需要再次解冻请先重新 freeze 产生新的 active 记录；本次零写"
+    },
+    {
+      "code": "NF-FRZ-011",
+      "severity": "error",
+      "exit": 1,
+      "message": "order-freeze 参数非法：check-change 缺/同时给 --proposed-digest 与 --fields、digest 非 64hex、--fields 非 JSON object 或不可 canonical、id/ref/status/filter 非法",
+      "fix": "按 nf order-freeze --help 给合法参数；--proposed-digest 与 --fields 二选一；--fields 给 JSON object（@file/-/路径均可）；id 形如 po_... / of_..."
+    },
+    {
+      "code": "NF-FRZ-012",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结完整性漂移：active 冻结期间订单当前 digest 不等于冻结基线（订单被改/缺失/无效），guard/解冻/verify fail-closed",
+      "fix": "不要原地改已冻结订单；从可信备份恢复订单到冻结基线（恢复前不能解冻）；确需变更先恢复后派生新版本或合规解冻；result 含基线/当前摘要与替代动作"
+    },
+    {
+      "code": "NF-FRZ-013",
+      "severity": "error",
+      "exit": 3,
+      "message": "冻结记录链损坏：previous_freeze_id/digest 断链或不符、缺失旧记录、分叉/环、同一订单多个 active 或 active 后仍有记录",
+      "fix": "不要手改 previous_freeze_id/digest 或复制/删除记录；从可信备份恢复整条 order-freezes/<po>/ 链"
     }
   ]
 }

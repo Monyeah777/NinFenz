@@ -1,0 +1,44 @@
+{
+  "artifacts": [
+    {
+      "digest": "6ba4ddc4706e24c47c40b97f3a4b8bc29140e0314e7ec10f006bbcf2368f3c38",
+      "kind": "target",
+      "ref": "longform"
+    }
+  ],
+  "artifacts_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "freeze_digest": "e10cb8976852d20420736a8fb3af29b49729ce1d3f96c49063867f28e8431e43",
+  "frozen_at": "2026-12-18T21:05:00+08:00",
+  "frozen_by": {
+    "id": "human:alice",
+    "kind": "human",
+    "name": "Alice",
+    "role": "owner"
+  },
+  "history": [
+    {
+      "at": "2026-12-18T21:05:00+08:00",
+      "by": {
+        "id": "human:alice",
+        "kind": "human",
+        "name": "Alice",
+        "role": "owner"
+      },
+      "event": "frozen",
+      "order_digest": "0914e71d4d59376c2aecaf41452103188120b4c2cf1371dc6e6ea8918dc089a1",
+      "reason": "交付基线冻结（fixture）",
+      "seq": 1
+    }
+  ],
+  "id": "of_02319d64c0126b47",
+  "order_digest": "0914e71d4d59376c2aecaf41452103188120b4c2cf1371dc6e6ea8918dc089a1",
+  "order_id": "po_fixture-0001",
+  "order_revision": 1,
+  "order_state_at_freeze": "released",
+  "previous_freeze_digest": null,
+  "previous_freeze_id": null,
+  "reason": "交付基线冻结（fixture）",
+  "schema": "nf-order-freeze/1",
+  "status": "active",
+  "unfreeze": null
+}

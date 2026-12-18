@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/order-freeze/nf-order-freeze.schema.json",
+  "title": "NF 生产单冻结记录（nf-order-freeze/1）",
+  "description": "V7-07：已交付/已审（released|closed）生产单的冻结基线记录。active 冻结期间订单 digest 不得改变；解冻只允许 owner/release_manager 具名人类并追加 history（旧事件保留）。额外字段禁止；freeze_digest 防篡改。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "order_id",
+    "order_digest",
+    "order_revision",
+    "order_state_at_freeze",
+    "artifacts",
+    "artifacts_digest",
+    "status",
+    "frozen_by",
+    "frozen_at",
+    "reason",
+    "unfreeze",
+    "history",
+    "previous_freeze_id",
+    "previous_freeze_digest",
+    "freeze_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-order-freeze/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^of_[a-z0-9][a-z0-9-]{1,62}$",
+      "description": "冻结记录稳定 id；省略 --id 时为 of_<创建字段 canonical digest 前16位>；解冻后保持不变"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "order_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "冻结时 nf-production-order/1 订单的 canonical sha256 基线（覆盖全部订单字段含 inputs/recipe/parameters/targets/gates/runs/history）"
+    },
+    "order_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "order_state_at_freeze": {
+      "enum": [
+        "released",
+        "closed"
+      ],
+      "description": "已审 released / 已交付 closed 才可冻结；draft/archived 拒绝"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "description": "冻结时订单内 targets 与 runs 的逐项摘要快照（不改订单、不读外部产物文件）"
+    },
+    "artifacts_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical(artifacts))"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "released"
+      ],
+      "description": "active=冻结生效；released=已解冻（记录保留可查）"
+    },
+    "frozen_by": {
+      "$ref": "#/$defs/principal"
+    },
+    "frozen_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unfreeze": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/unfreeze"
+        }
+      ]
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/history_event"
+      },
+      "description": "append-only：冻结时 [frozen]；解冻后 [frozen, unfrozen]；旧事件不得删除/改写"
+    },
+    "previous_freeze_id": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^of_[a-z0-9][a-z0-9-]{1,62}$"
+        }
+      ]
+    },
+    "previous_freeze_digest": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ]
+    },
+    "freeze_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256(canonical(record 去掉 freeze_digest))"
+    }
+  },
+  "$defs": {
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "如 human:alice / user:alice"
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "声明式角色（解冻须 owner|release_manager）"
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "target",
+            "run"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "unfreeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "at",
+        "reason",
+        "permission",
+        "role"
+      ],
+      "properties": {
+        "by": {
+          "$ref": "#/$defs/principal"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "permission": {
+          "const": "order-freeze.unfreeze"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "release_manager"
+          ]
+        }
+      }
+    },
+    "history_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "event",
+        "at",
+        "by",
+        "reason",
+        "order_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event": {
+          "enum": [
+            "frozen",
+            "unfrozen"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "by": {
+          "$ref": "#/$defs/principal"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "permission": {
+          "const": "order-freeze.unfreeze"
+        },
+        "role": {
+          "enum": [
+            "owner",
+            "release_manager"
+          ]
+        }
+      }
+    }
+  }
+}

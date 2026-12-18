@@ -54,6 +54,7 @@ from .commands import (
     order_branch_cmd,
     watch_cmd,
     order_merge_cmd,
+    order_freeze_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3942,6 +3943,46 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(oms, "verify", "只读验证：回执/计划摘要复算、交叉一致性、choices 与 conflicts 一一对应、父母单当前 digest 与记录一致且当前计划复算一致、merged 订单存在且通过 order-check；通过→nf-order-merge-verify/1 verified=true + checks；已合法 release 的 merged 单仍 verified=true（lifecycle_changed_since_merge=true，merged_order_current_digest 与记录不同仅表示继续走了既有生命周期）；receipt/plan 被改→NF-OMG-003；交叉不一致/父母单漂移→NF-OMG-010；merged 缺失/无效→NF-OMG-011；不存在→NF-OMG-002", order_merge_cmd.cmd_verify)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("merge_id", metavar="om_...", help="合并回执 id")
+
+    # ---------------------------------------------------------------- order-freeze (V7-07)
+    ofp = sub.add_parser("order-freeze", help="V7-07 生产单冻结与解冻（nf-order-freeze/1）：已交付/已审（released|closed）生产单可由具名人类以原因冻结，记录 order_digest/revision/state/artifacts_digest 基线、frozen_by/at/reason、status active|released、history、previous_freeze_id/digest 链与 freeze_digest；active 冻结期间 guard 拒绝改变同一订单 digest 的写入并返回冻结 id/人/reason + 派生新版本替代动作（V7-04 order-branch create / V7-02 production-series next）；解冻必须 owner|release_manager 角色 + 具名人类 + 非空原因 + --confirm，追加 history 不删旧；旧 freeze 记录保留可查；tamper/drift fail-closed；可继续从冻结单派生新 draft 且原冻结单不变。纯 Python CLI，未接 Rust op/MCP/Studio")
+    _add_json_flag(ofp)
+    ofp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、order-freezes/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    ofsub = ofp.add_subparsers(dest="order_freeze_cmd", required=True, parser_class=NfParser)
+    p = leaf(ofsub, "freeze", "写（--confirm）：冻结 released|closed 生产单 → nf-order-freeze/1（status=active）；必须 --confirm + 非空 --reason + 具名人类 --by（可为 --name/--role）；记录 order_digest/order_revision/order_state_at_freeze/artifacts（targets+runs）摘要、frozen_by/at、history[frozen]、previous_freeze_id/digest 与 freeze_digest；draft/archived 拒绝（NF-FRZ-005）；同一订单已有 active 冻结/写锁→NF-FRZ-007；缺 confirm/reason/by 或机器身份→NF-FRZ-006 exit 3 零写；tamper fail-closed", order_freeze_cmd.cmd_freeze)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="要冻结的生产单 id（须 state=released 或 closed）")
+    p.add_argument("--reason", default="", help="冻结原因（必填非空；空→NF-FRZ-006 exit 3 零写）")
+    p.add_argument("--by", help="具名人类 principal id（必填；如 human:alice / user:alice；ai:/bot:/agent: 等机器身份拒绝）")
+    p.add_argument("--name", "--by-name", dest="principal_name", help="人类姓名（省略取 id 冒号后的名字；写入 frozen_by.name）")
+    p.add_argument("--role", "--by-role", dest="role", help="可选声明式角色（如 owner/release_manager/editor；写入 frozen_by.role）")
+    p.add_argument("--id", dest="freeze_id", help="冻结 id（of_...；省略自动生成 of_<creation digest 前16位>）")
+    p.add_argument("--at", help="ISO8601 时间（可选；缺省当前时间）")
+    p.add_argument("--confirm", action="store_true", help="显式确认冻结（缺→NF-FRZ-006 exit 3 零写）")
+    p = leaf(ofsub, "unfreeze", "写（--confirm）：解冻 active 冻结记录 → status=released；必须 owner|release_manager 角色 + 具名人类 --by + 非空 --reason + --confirm；缺角色/未授权/非人类→NF-FRZ-009 exit 3 零写；缺 confirm/reason/by→NF-FRZ-006 exit 3 零写；追加 history[unfrozen] 不覆盖旧事件，旧记录保留可查；已 released→NF-FRZ-010；active 期间订单 drift→NF-FRZ-012 零写", order_freeze_cmd.cmd_unfreeze)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("freeze_id", metavar="of_...", help="要解冻的冻结记录 id")
+    p.add_argument("--reason", default="", help="解冻原因（必填非空；空→NF-FRZ-006 exit 3 零写）")
+    p.add_argument("--by", help="具名人类 principal id（必填；如 human:bob）")
+    p.add_argument("--name", "--by-name", dest="principal_name", help="人类姓名（省略取 id 冒号后的名字）")
+    p.add_argument("--role", "--by-role", dest="role", help="解冻授权角色（必填；允许表 owner|release_manager；其它/缺→NF-FRZ-009 零写）")
+    p.add_argument("--at", help="ISO8601 时间（可选）")
+    p.add_argument("--confirm", action="store_true", help="显式确认解冻（缺→NF-FRZ-006 exit 3 零写）")
+    p = leaf(ofsub, "show", "只读：传 of_... 显示冻结记录（record/history/unfreeze/实时 order/checks/verified/chain prev+next）；传 po_... 显示该订单全部冻结（含 active_freeze、live order、drift）；record tamper/坏 JSON/文件名或目录不符→NF-FRZ-003 fail-closed；不存在→NF-FRZ-002", order_freeze_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", metavar="of_...|po_...", help="冻结记录 id 或生产单 id")
+    p = leaf(ofsub, "list", "只读：列出全部冻结记录（可用 --order 过滤订单、--status active|released 过滤状态）；每条校验 freeze_digest/链一致性；坏/被改记录或链问题进 invalid[] 不静默跳过；list_digest 确定性；空列表 total=0", order_freeze_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--order", help="按生产单 id（po_...）过滤")
+    p.add_argument("--status", choices=["active", "released"], help="按冻结状态过滤（省略=全部）")
+    p = leaf(ofsub, "check-change", "只读 guard：传 --proposed-digest <64hex> 或 --fields <JSON|@file|-|path>（二选一）；无 active 冻结→allowed=true；active 冻结且拟议 digest 等于基线→allowed=true（no-op）；active 且改变→NF-FRZ-008 exit 3（message/result 含 freeze_id/frozen_by/frozen_at/reason/baseline+proposed digest 与 alternatives：V7-04 nf order-branch create / V7-02 nf production-series next，另给合规解冻命令）；不受冻结影响的其它订单允许；active 期间订单已被改→NF-FRZ-012；冻结记录 tamper→NF-FRZ-003", order_freeze_cmd.cmd_check_change)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("order_id", metavar="po_...", help="要评估写入的生产单 id")
+    p.add_argument("--proposed-digest", "--new-digest", dest="proposed_digest", help="拟议订单 canonical digest（64 位小写 hex）")
+    p.add_argument("--fields", help="拟议整字段替换 JSON object（内联、@文件、- stdin 或存在的 .json 路径；不写盘）")
+    p = leaf(ofsub, "verify", "只读验证：传 of_... 校验单条冻结记录摘要/历史/链/live order（active 必须仍匹配基线；released 记录仍 verified=true 并报告 lifecycle_changed_since_freeze）；传 po_... 校验订单整条冻结链与当前 active 基线；记录 tamper→NF-FRZ-003；链断裂/多 active→NF-FRZ-013；active 订单 drift/缺失→NF-FRZ-012；不存在→NF-FRZ-002", order_freeze_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", metavar="of_...|po_...", help="冻结记录 id 或生产单 id")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

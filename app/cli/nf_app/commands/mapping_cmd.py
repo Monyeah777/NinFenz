@@ -259,6 +259,8 @@ def cmd_archive(args) -> Outcome:
         res, exc = dataset_cmd._call("mapping-archive", req)
         if exc is not None:
             raise exc
+        from .. import order_freeze as _freeze
+        _freeze.guard_order_write(root, args.order_id, doc, res["order"], op="mapping-archive")
         write_json_atomic(path, res["order"], canonical=True)
     lines = ["已归档输入映射到生产单 %s（already=%s）：%s@%s · mapping_digest=%s · slot=%s" % (
         args.order_id, res.get("already"), res.get("mapping_id"), res.get("mapping_version"),

@@ -251,6 +251,9 @@ def _mutate(root: Path, order_id: str, op: str, extra: dict[str, Any]) -> dict:
         raise AppError("NF-ORD-006", message=f"生产单不存在: {path}", fix="用 nf_app order list 查看已有 id", path=str(path))
     with _locked(orders_dir, order_id):
         doc, _check = _load_order(path)
+        # V7-07 冻结 guard：active 冻结时任何会改订单的写入门都 fail-closed 并给派生替代动作。
+        from .. import order_freeze as _freeze
+        _freeze.guard_order_write(root, order_id, doc, None, op=op)
         from . import param_cmd
         if op == "order-release":
             param_cmd.require_order_params(root, doc)
@@ -848,6 +851,8 @@ def cmd_run(args) -> Outcome:
     expected = getattr(args, "expected_revision", None)
     with _locked(_orders_dir(root), args.order_id):
         doc, check = _load_order(path)
+        from .. import order_freeze as _freeze
+        _freeze.guard_order_write(root, args.order_id, doc, None, op="order-run")
         state = check.get("state")
         if state != "released":
             raise AppError("NF-ORD-002", message=f"state={state} 不允许 run；先 release", fix="先 release，或在 draft 改完后 release 再 run", path="$.state")
@@ -1067,6 +1072,8 @@ def cmd_recover_runs(args) -> Outcome:
     actor = _actor(args)
     with _locked(_orders_dir(root), oid):
         doc, check = _load_order(path)
+        from .. import order_freeze as _freeze
+        _freeze.guard_order_write(root, oid, doc, None, op="order-recover-runs")
         if doc.get("state") != "released":
             raise AppError("NF-ORD-002", message=f"state={doc.get('state')} 不允许 recovery；只对 released 的当前 revision 对账",
                            fix="先 release 当前 revision 再恢复未入单的 run", path="$.state")
