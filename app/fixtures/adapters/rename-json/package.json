@@ -1,0 +1,68 @@
+{
+  "schema": "nf-adapter-package/1",
+  "id": "rename_json",
+  "format": "json-object",
+  "direction": "import",
+  "contract_version": "1.0.0",
+  "description": "对象键重命名 fullName→name（rename_keys 安全原语，仅 import）",
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "fullName",
+      "age"
+    ],
+    "properties": {
+      "fullName": {
+        "type": "string",
+        "minLength": 1
+      },
+      "age": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "age"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "age": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "transform": {
+    "import": {
+      "op": "rename_keys",
+      "map": {
+        "fullName": "name"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "rename-basic",
+      "direction": "import",
+      "input": {
+        "fullName": "Eve",
+        "age": 22
+      },
+      "output": {
+        "name": "Eve",
+        "age": 22
+      }
+    }
+  ],
+  "round_trip": null,
+  "adapter_digest": "e0c1cab2a4a2f3c6c01b57bb98c0c124f6129d044294152775d8fb8537f27805"
+}

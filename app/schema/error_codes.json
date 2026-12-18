@@ -8702,6 +8702,90 @@
       "exit": 3,
       "message": "workspace-bundle 已存回执/记录损坏或不自洽（被改/坏 JSON/与 manifest 不符）（V6-59）",
       "fix": "不要手改 workspace-bundles/**；重新 export/import 生成合规包与回执"
+    },
+    {
+      "code": "NF-ADP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "适配器包 manifest 不合法（闭合字段/缺必填/字段类型/JSON Schema/样例静态校验失败）",
+      "fix": "按 error.path 修正；契约见 app/schema/adapters/nf-adapter-package.schema.json 与 nf adapter --help"
+    },
+    {
+      "code": "NF-ADP-002",
+      "severity": "error",
+      "exit": 1,
+      "message": "adapter_digest 与包内容不一致（包被改动或摘要过期）",
+      "fix": "恢复原包内容；或重算 adapter_digest = sha256(canonical(包去掉 adapter_digest))"
+    },
+    {
+      "code": "NF-ADP-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "适配器契约版本不受支持（contract_version 不在 >=1.0.0 <2.0.0，或 nf-adapter-package 非 /1）",
+      "fix": "改用满足支持范围的 contract_version，或换匹配的运行时"
+    },
+    {
+      "code": "NF-ADP-004",
+      "severity": "error",
+      "exit": 2,
+      "message": "未找到适配器 / 非法 adapter id / 来源不存在（路径安全白名单）",
+      "fix": "nf adapter list --root <root> 查看 id；或 nf adapter add --from <目录或zip> --root <root> --confirm"
+    },
+    {
+      "code": "NF-ADP-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "transform 不合法：未知 op / 未知字段 / 配置类型错误（仅允许安全原语 csv_to_records/records_to_csv/rename_keys/select_keys/identity）",
+      "fix": "只用白名单安全原语并按 error.path 修正配置；不支持任意代码/表达式/命令"
+    },
+    {
+      "code": "NF-ADP-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "adapter run 输入不符合 input_schema（import）或 output_schema（export）",
+      "fix": "按 error.path 修正输入，使其满足对应方向的 schema"
+    },
+    {
+      "code": "NF-ADP-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "transform 执行失败（CSV 行/列/表头/类型/缺列/键冲突）",
+      "fix": "按 error.path 修正输入数据或 transform 配置"
+    },
+    {
+      "code": "NF-ADP-008",
+      "severity": "error",
+      "exit": 1,
+      "message": "adapter 输出不符合 output_schema（import）或 input_schema（export）",
+      "fix": "修正 transform 使其产出满足输出 schema 的数据；首错位置见 error.path"
+    },
+    {
+      "code": "NF-ADP-009",
+      "severity": "error",
+      "exit": 1,
+      "message": "adapter test 失败：examples/round_trip 断言不通过（result.issues 带 check_id/example/index/stage/path/reason/fix）",
+      "fix": "按 report.issues 修复适配器包后重跑 nf adapter test"
+    },
+    {
+      "code": "NF-ADP-010",
+      "severity": "error",
+      "exit": 3,
+      "message": "写操作被拒：缺 --confirm，或 add 目标 id 已存在不同摘要 / 路径不安全（零写）",
+      "fix": "确认 root 与来源后加 --confirm；已装不同版本先 nf adapter remove --id <id> --root <root> --confirm"
+    },
+    {
+      "code": "NF-ADP-011",
+      "severity": "error",
+      "exit": 2,
+      "message": "适配器方向不支持（run --direction 不在包 direction 覆盖范围）",
+      "fix": "使用包声明的方向，或给包声明 direction=both 并提供对应 transform"
+    },
+    {
+      "code": "NF-ADP-012",
+      "severity": "error",
+      "exit": 2,
+      "message": "适配器包/输入文件不可读、非 UTF-8、非法 JSON、超限或含浮点不能 canonical 摘要",
+      "fix": "按 error.message 修正文件路径/JSON 语法/大小；CSV 文本作为 JSON 字符串传入"
     }
   ]
 }

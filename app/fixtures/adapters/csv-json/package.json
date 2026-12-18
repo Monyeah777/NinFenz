@@ -1,0 +1,111 @@
+{
+  "schema": "nf-adapter-package/1",
+  "id": "csv_json",
+  "format": "csv",
+  "direction": "both",
+  "contract_version": "1.0.0",
+  "description": "CSV 文本 ↔ JSON 记录数组（安全原语 csv_to_records / records_to_csv）",
+  "input_schema": {
+    "type": "string",
+    "minLength": 1,
+    "description": "CSV 文本：首行列名、逗号分隔、支持 RFC4180 引号转义"
+  },
+  "output_schema": {
+    "type": "array",
+    "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "age"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "transform": {
+    "import": {
+      "op": "csv_to_records",
+      "delimiter": ",",
+      "columns": [
+        "id",
+        "name",
+        "age"
+      ],
+      "header": true,
+      "types": {
+        "id": "integer",
+        "age": "integer"
+      }
+    },
+    "export": {
+      "op": "records_to_csv",
+      "delimiter": ",",
+      "columns": [
+        "id",
+        "name",
+        "age"
+      ],
+      "include_header": true
+    }
+  },
+  "examples": [
+    {
+      "name": "import-basic",
+      "direction": "import",
+      "input": "id,name,age\n1,Alice,30\n2,Bob,25\n",
+      "output": [
+        {
+          "id": 1,
+          "name": "Alice",
+          "age": 30
+        },
+        {
+          "id": 2,
+          "name": "Bob",
+          "age": 25
+        }
+      ]
+    },
+    {
+      "name": "import-quoted",
+      "direction": "import",
+      "input": "id,name,age\n3,\"Carol, Jr.\",41\n",
+      "output": [
+        {
+          "id": 3,
+          "name": "Carol, Jr.",
+          "age": 41
+        }
+      ]
+    },
+    {
+      "name": "export-basic",
+      "direction": "export",
+      "input": [
+        {
+          "id": 7,
+          "name": "Dan \"D\"",
+          "age": 19
+        }
+      ],
+      "output": "id,name,age\n7,\"Dan \"\"D\"\"\",19\n"
+    }
+  ],
+  "round_trip": {
+    "assert": "canonical_equal"
+  },
+  "adapter_digest": "5fe7cfcd15db884890b27f4e3cb67ee3a0b38d57b79e0f01ff0d672329e96666"
+}

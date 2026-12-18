@@ -41,6 +41,7 @@ from .commands import (
     workspace_bundle_cmd,
     assembly_view_cmd,
     compat_cmd,
+    adapter_cmd,
     my_action_cmd,
     protection_lock_cmd,
     reading_set_cmd,
@@ -3671,6 +3672,37 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", default="", help="写回执原因（非空；空→NF-CMP-006 exit 3 零写）")
     p.add_argument("--by", help="操作人/来源标签（回执）")
     p.add_argument("--at", help="ISO8601 时间（回执，可选）")
+
+    # ---------------------------------------------------------------- adapter (V6-64)
+    ap = sub.add_parser("adapter", help="V6-64 适配器契约（nf-adapter-package/1）：声明式适配器包（input/output JSON Schema、样例、round_trip、受限安全 transform）；从 <root>/adapters/<id>/package.json 发现；list/show/add/run/test/verify/remove；写操作须 --confirm；不改核心新增一种格式")
+    _add_json_flag(ap)
+    ap.add_argument("--root", default=argparse.SUPPRESS, help="数据根（含 <root>/adapters/<id>/package.json；缺省 cwd）")
+    apsub = ap.add_subparsers(dest="adapter_cmd", required=True, parser_class=NfParser)
+    p = leaf(apsub, "list", "只读：扫 <root>/adapters/*/package.json 列出适配器（valid/invalid + digest + error.path），坏包不静默跳过", adapter_cmd.cmd_list)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p = leaf(apsub, "show", "只读：显示适配器包 manifest/schemas/transform/examples/round_trip/digest（非法→NF-ADP-* + path/fix）", adapter_cmd.cmd_show)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="adapter id（^[a-z0-9][a-z0-9_.-]*$）")
+    p = leaf(apsub, "add", "写操作（须 --confirm）：从外部目录/package.json/zip 校验并试跑（examples+round_trip 全过）后安装到 <root>/adapters/<id>/package.json；坏包/坏测试拒绝且零写；同摘要幂等", adapter_cmd.cmd_add)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--from", dest="source", required=True, help="适配器包目录（含 package.json）、package.json 或 .zip")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-ADP-010 exit 3 零写）")
+    p = leaf(apsub, "run", "只读：input 过 input_schema → 受限安全 transform → 输出过 output_schema → nf-adapter-run/1（output/output_digest/run_digest）；坏输入/未知 id/未知 op/坏输出给 code+path+fix", adapter_cmd.cmd_run)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="adapter id")
+    p.add_argument("--direction", required=True, choices=["import", "export"], help="import: input_schema→output_schema；export: output_schema→input_schema")
+    p.add_argument("--input", help="输入 JSON 文件路径，或 - 从 stdin 读")
+    p.add_argument("--input-json", dest="input_json", help="输入 JSON 内联文本（CSV 文本作为 JSON 字符串）")
+    p = leaf(apsub, "test", "只读：跑全部 examples（input schema→transform→输出 schema→期望输出比对）+ round_trip（import→export→import 等价断言）→ nf-adapter-test-report/1；失败 NF-ADP-009 exit 1，issues 带 check_id/example/index/stage/path/reason/fix", adapter_cmd.cmd_test)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="adapter id")
+    p = leaf(apsub, "verify", "只读：校验 adapter manifest/摘要/契约版本/JSON Schema/transform 白名单/样例静态 schema → nf-adapter-verify/1（不执行 transform）", adapter_cmd.cmd_verify)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="adapter id")
+    p = leaf(apsub, "remove", "写操作（须 --confirm）：卸载 <root>/adapters/<id>（只允许该目录且必须含 package.json）；缺 --confirm→NF-ADP-010 exit 3 零写", adapter_cmd.cmd_remove)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--id", required=True, help="adapter id")
+    p.add_argument("--confirm", action="store_true", help="显式确认删除（缺→NF-ADP-010 exit 3 零写）")
 
     return parser
 

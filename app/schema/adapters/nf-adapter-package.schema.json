@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-adapter-package/1",
+  "title": "nf-adapter-package/1 适配器契约包（closed）",
+  "description": "声明式适配器包：input_schema 描述外部线格式，output_schema 描述规范数据模型；import: input_schema→transform.import→output_schema；export: output_schema→transform.export→input_schema；both 时 round_trip 断言 import→export→import 等价。transform 仅允许 5 个安全原语，不执行任意代码/命令。adapter_digest = sha256(canonical(去掉 adapter_digest 的包))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "format",
+    "direction",
+    "contract_version",
+    "input_schema",
+    "output_schema",
+    "transform",
+    "examples",
+    "round_trip",
+    "adapter_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-adapter-package/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]*$"
+    },
+    "format": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.+-]*$"
+    },
+    "direction": {
+      "enum": [
+        "import",
+        "export",
+        "both"
+      ]
+    },
+    "contract_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_schema": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "外部线格式的 Draft 2020-12 JSON Schema（非空）"
+    },
+    "output_schema": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "规范数据模型的 Draft 2020-12 JSON Schema（非空）"
+    },
+    "transform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "import": {
+          "$ref": "#/$defs/transformOp"
+        },
+        "export": {
+          "$ref": "#/$defs/transformOp"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "direction": {
+                "const": "import"
+              }
+            },
+            "required": [
+              "direction"
+            ]
+          },
+          "then": {
+            "required": [
+              "import"
+            ],
+            "not": {
+              "required": [
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "direction": {
+                "const": "export"
+              }
+            },
+            "required": [
+              "direction"
+            ]
+          },
+          "then": {
+            "required": [
+              "export"
+            ],
+            "not": {
+              "required": [
+                "import"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "direction": {
+                "const": "both"
+              }
+            },
+            "required": [
+              "direction"
+            ]
+          },
+          "then": {
+            "required": [
+              "import",
+              "export"
+            ]
+          }
+        }
+      ]
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "direction",
+          "input",
+          "output"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "direction": {
+            "enum": [
+              "import",
+              "export"
+            ]
+          },
+          "input": {},
+          "output": {}
+        }
+      }
+    },
+    "round_trip": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assert"
+          ],
+          "properties": {
+            "assert": {
+              "enum": [
+                "canonical_equal",
+                "semantic_equal"
+              ]
+            },
+            "compare_fields": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "assert": {
+                    "const": "canonical_equal"
+                  }
+                },
+                "required": [
+                  "assert"
+                ]
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "compare_fields"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "assert": {
+                    "const": "semantic_equal"
+                  }
+                },
+                "required": [
+                  "assert"
+                ]
+              },
+              "then": {
+                "required": [
+                  "compare_fields"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "adapter_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "direction": {
+            "const": "both"
+          }
+        },
+        "required": [
+          "direction"
+        ]
+      },
+      "then": {
+        "properties": {
+          "round_trip": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "transformOp": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "columns"
+          ],
+          "properties": {
+            "op": {
+              "const": "csv_to_records"
+            },
+            "delimiter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "header": {
+              "type": "boolean"
+            },
+            "types": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "string",
+                  "integer",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "columns"
+          ],
+          "properties": {
+            "op": {
+              "const": "records_to_csv"
+            },
+            "delimiter": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1
+            },
+            "columns": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "include_header": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "map"
+          ],
+          "properties": {
+            "op": {
+              "const": "rename_keys"
+            },
+            "map": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op",
+            "keys"
+          ],
+          "properties": {
+            "op": {
+              "const": "select_keys"
+            },
+            "keys": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op"
+          ],
+          "properties": {
+            "op": {
+              "const": "identity"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "nf-adapter-package/1",
+  "id": "broken_missing_output",
+  "format": "person-json",
+  "direction": "import",
+  "contract_version": "1.0.0",
+  "description": "故意损坏：identity 输出缺 output_schema 必填 age（测试夹具）",
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "age"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "age": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "transform": {
+    "import": {
+      "op": "identity"
+    }
+  },
+  "examples": [
+    {
+      "name": "missing-age",
+      "direction": "import",
+      "input": {
+        "name": "Ada"
+      },
+      "output": {
+        "name": "Ada",
+        "age": 36
+      }
+    }
+  ],
+  "round_trip": null,
+  "adapter_digest": "a6ef3f370a5490b9d9bb3b60037b82d5be3d4589db0742b4ae69da101dabe6e4"
+}

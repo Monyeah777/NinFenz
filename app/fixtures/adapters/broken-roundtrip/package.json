@@ -1,0 +1,75 @@
+{
+  "schema": "nf-adapter-package/1",
+  "id": "broken_roundtrip",
+  "format": "json-object",
+  "direction": "both",
+  "contract_version": "1.0.0",
+  "description": "故意损坏：import a→b 与 export b→c 不互逆，round_trip 必失败（测试夹具）",
+  "input_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "a": {
+        "type": "integer"
+      },
+      "b": {
+        "type": "integer"
+      },
+      "c": {
+        "type": "integer"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "b": {
+        "type": "integer"
+      },
+      "c": {
+        "type": "integer"
+      }
+    }
+  },
+  "transform": {
+    "import": {
+      "op": "rename_keys",
+      "map": {
+        "a": "b"
+      }
+    },
+    "export": {
+      "op": "rename_keys",
+      "map": {
+        "b": "c"
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "import-basic",
+      "direction": "import",
+      "input": {
+        "a": 1
+      },
+      "output": {
+        "b": 1
+      }
+    },
+    {
+      "name": "export-basic",
+      "direction": "export",
+      "input": {
+        "b": 1
+      },
+      "output": {
+        "c": 1
+      }
+    }
+  ],
+  "round_trip": {
+    "assert": "canonical_equal"
+  },
+  "adapter_digest": "58ca7e5bebbe38ea386f172de7fb3f16eeac76b1abf7c6697dbedd9b15752ede"
+}
