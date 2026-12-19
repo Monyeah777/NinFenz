@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-review-merge.schema.json",
+  "title": "nf review-pack merge 结果（nf-review-merge/1）：仅 resolved 批注进入独立 review-annotations store；unresolved 列 skipped_unresolved",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "import_id",
+    "package_id",
+    "doc_id",
+    "store_path",
+    "changed",
+    "written",
+    "already",
+    "merged",
+    "already_merged",
+    "skipped_unresolved",
+    "counts",
+    "merged_at",
+    "merge_by",
+    "reason",
+    "store_digest",
+    "merge_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-review-merge/1"
+    },
+    "action": {
+      "const": "merge"
+    },
+    "import_id": {
+      "type": "string",
+      "pattern": "^rvi_[0-9a-f]{16}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^rvp_[0-9a-f]{16}$"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^rvd_[a-z0-9][a-z0-9_-]{0,47}$"
+    },
+    "store_path": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "merged": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string",
+        "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+      }
+    },
+    "already_merged": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "string",
+        "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+      }
+    },
+    "skipped_unresolved": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "annotation_id",
+          "block_id",
+          "reason"
+        ],
+        "properties": {
+          "annotation_id": {
+            "type": "string",
+            "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+          },
+          "block_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+          },
+          "reason": {
+            "enum": [
+              "block_missing",
+              "block_digest_mismatch",
+              "quote_mismatch"
+            ]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "annotations",
+        "resolved",
+        "unresolved",
+        "merged",
+        "already_merged",
+        "merged_total"
+      ],
+      "properties": {
+        "annotations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "merged": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "already_merged": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "merged_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      }
+    },
+    "merged_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "merge_by": {
+      "type": "string",
+      "pattern": "^human:[^\\s:]{1,40}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"
+    },
+    "store_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "merge_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

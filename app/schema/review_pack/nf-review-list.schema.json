@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-review-list.schema.json",
+  "title": "nf review-pack list 结果（nf-review-list/1）：只读扫描 packages/imports/stores，stale/invalid 如实列出",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "packages",
+    "invalid_packages",
+    "imports",
+    "stores",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-review-list/1"
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "doc_id",
+          "title",
+          "doc_digest",
+          "pack_digest",
+          "blocks_count",
+          "created_at",
+          "by",
+          "state",
+          "sidecar_annotations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rvp_[0-9a-f]{16}$"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^rvd_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "doc_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "blocks_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "created_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale"
+            ]
+          },
+          "sidecar_annotations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          }
+        }
+      }
+    },
+    "invalid_packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "imports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "package_id",
+          "annotations",
+          "resolved",
+          "unresolved",
+          "imported_at",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "package_id": {
+            "type": "string"
+          },
+          "annotations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "resolved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "imported_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          }
+        }
+      }
+    },
+    "stores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "annotations",
+          "store_digest",
+          "state"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "annotations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "store_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packages",
+        "current",
+        "stale",
+        "invalid_packages",
+        "imports",
+        "stores",
+        "merged_annotations",
+        "sidecar_annotations"
+      ],
+      "properties": {
+        "packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "invalid_packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "imports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "stores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "merged_annotations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "sidecar_annotations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

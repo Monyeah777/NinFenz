@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-review-verify.schema.json",
+  "title": "nf review-pack verify 结果（nf-review-verify/1）：recompute package/return/import/store；tamper invalid 或 stale 时作为 error.result 完整返回",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "state",
+    "verified",
+    "counts",
+    "packages",
+    "imports",
+    "stores",
+    "issues",
+    "state_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-review-verify/1"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "root",
+            "package",
+            "import"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packages",
+        "valid_packages",
+        "stale_packages",
+        "invalid_packages",
+        "imports",
+        "valid_imports",
+        "stale_imports",
+        "invalid_imports",
+        "stores",
+        "valid_stores",
+        "stale_stores",
+        "invalid_stores",
+        "issues",
+        "invalid",
+        "stale",
+        "annotations_resolved",
+        "annotations_unresolved",
+        "merged_annotations"
+      ],
+      "properties": {
+        "packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "valid_packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stale_packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "invalid_packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "imports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "valid_imports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stale_imports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "invalid_imports": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "valid_stores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stale_stores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "invalid_stores": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "annotations_resolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "annotations_unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "merged_annotations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "pack_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "pack_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "imports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          }
+        }
+      }
+    },
+    "stores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "state",
+          "annotations"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "annotations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message",
+          "path"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "invalid",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

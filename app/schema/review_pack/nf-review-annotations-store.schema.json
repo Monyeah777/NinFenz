@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-review-annotations-store.schema.json",
+  "title": "nf-review-annotations-store/1 合并后的独立批注 store（review-annotations/<doc_id>.json）：不改真源、不改审阅包",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "doc_id",
+    "annotations",
+    "history",
+    "store_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-review-annotations-store/1"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^rvd_[a-z0-9][a-z0-9_-]{0,47}$"
+    },
+    "annotations": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "package_id",
+          "pack_digest",
+          "doc_id",
+          "doc_digest",
+          "block_id",
+          "block_digest",
+          "quote",
+          "quote_digest",
+          "comment",
+          "by",
+          "at",
+          "status",
+          "anchor",
+          "import_id",
+          "return_digest",
+          "merged_at",
+          "merged_by",
+          "merge_reason",
+          "merge_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+          },
+          "package_id": {
+            "type": "string",
+            "pattern": "^rvp_[0-9a-f]{16}$"
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^rvd_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "doc_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "block_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+          },
+          "block_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"
+          },
+          "quote_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^\\u0000-\\u001f\\u007f]*$"
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "status": {
+            "const": "merged"
+          },
+          "anchor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "block_id",
+              "offset",
+              "block_digest",
+              "quote_digest",
+              "occurrences",
+              "status"
+            ],
+            "properties": {
+              "block_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "block_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "quote_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "occurrences": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "status": {
+                "const": "resolved"
+              }
+            }
+          },
+          "import_id": {
+            "type": "string",
+            "pattern": "^rvi_[0-9a-f]{16}$"
+          },
+          "return_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "merged_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "merged_by": {
+            "type": "string",
+            "pattern": "^human:[^\\s:]{1,40}$"
+          },
+          "merge_reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"
+          },
+          "merge_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "import_id",
+          "package_id",
+          "return_digest",
+          "at",
+          "by",
+          "reason",
+          "merged",
+          "already_merged",
+          "skipped_unresolved",
+          "history_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^rvm_[0-9a-f]{16}$"
+          },
+          "import_id": {
+            "type": "string",
+            "pattern": "^rvi_[0-9a-f]{16}$"
+          },
+          "package_id": {
+            "type": "string",
+            "pattern": "^rvp_[0-9a-f]{16}$"
+          },
+          "return_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^human:[^\\s:]{1,40}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$"
+          },
+          "merged": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+            }
+          },
+          "already_merged": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+            }
+          },
+          "skipped_unresolved": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^rva_[a-z0-9][a-z0-9_-]{1,47}$"
+            }
+          },
+          "history_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "store_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

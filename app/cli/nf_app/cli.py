@@ -127,6 +127,7 @@ from .commands import (
     plugin_lifecycle_cmd,
     adapter_matrix_cmd,
     recipe_pack_cmd,
+    review_pack_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7601,6 +7602,60 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _rp_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → nf-recipe-pack-verify/1 {schema,scope:\"recipe-pack-store\",state current|stale|invalid,verified,counts{packs,items,history,issues,invalid,stale},issues[{code,kind,message,path}],state_digest,result_digest}；复算 store 原始字节 canonical JSON+LF/closed schema/state_digest、每个 item digest 与 payload 语义、providers↔installed.item_ids↔items 双向一致、history seq 连续与完整重放（install/uninstall/items_added/items_shared/removed/retained_shared）、已装依赖范围满足；篡改/语义不自洽→NF-RPK-003 invalid；source bundle 目录/pack.json/item 文件变/缺→stale（source_missing/source_pack_missing/source_pack_changed/source_item_missing/source_item_changed）；--expect-digest 不符→stale；stale→NF-RPK-004（error.result=完整报告）；空 root→state=current 空报告 exit0；不自动修复", recipe_pack_cmd.cmd_verify)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-RPK-004")
+
+    rvp = sub.add_parser(
+        "review-pack",
+        help="V7-80 外部审阅包（nf-review-package/1，纯 Python）：真源文档 nf-review-source-doc/1 blocks[{id,text,digest}]+doc_digest → export 只读审阅包 review-packages/<rvp_*>/package.json（readonly:true/source_editable:false/blocks/pack_digest/source pin）+ index.html 自包含可读视图（浏览器直接打开，无需应用；不改真源字节）→ annotate 只写 sidecar annotations.json（nf-review-annotation-return/1，不改 package blocks/digest/源）→ import 校验包完整性/readonly/source_editable/源新鲜度与 return_digest，逐批注按 block_id+block_digest+quote 精确匹配 resolved 锚点{block_id,offset(首次出现位置),quote_digest,block_digest,occurrences}；缺块/摘要不符/quote 不在块中 → unresolved{reason, 无 offset/quote_digest/block_digest} 不乱挂；源 doc 变/包变 → stale → merge 必须 --confirm + 具名 human:<name> --by + 非空 --reason（缺→NF-RVP-006 零写），只把 resolved 批注合并到独立 review-annotations/<doc_id>.json（记录 merged_at/merged_by/merge_reason/merge_digest/anchor/import_id/return_digest；不改真源/不改包；同 id 同内容重复 import/merge 幂等零写；同 id 异内容→NF-RVP-005 冲突零写；unresolved 只列 skipped_unresolved 不合并）→ list/verify；export|show|read|annotate|import|merge|list|verify；tamper（包/blocks/digest/readonly/source_editable/视图/return/anchors/store）→NF-RVP-003 invalid，源变/包变/--expect-digest 过期→NF-RVP-004 stale；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-80 外部审阅包 nf-review-package/1：export|show|read|annotate|import|merge|list|verify；只读真源不变、回传按块+摘要+quote 定位、resolved 才合并到独立批注 store、tamper/stale fail-closed",
+    )
+    _add_json_flag(rvp)
+    rvp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（review-packages/、review-imports/、review-annotations/、review-docs/ 所在；只读命令不创建 root）")
+    rvpsub = rvp.add_subparsers(dest="review_pack_cmd", required=True, parser_class=NfParser)
+
+    def _rvp_leaf(name, help_text, func):
+        cp = leaf(rvpsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _rvp_leaf("export", "写（只写审阅包目录，绝不改真源）：export DOC [--at UTC] [--by NAME] → 读真源 nf-review-source-doc/1（路径或 rvd_ id → --root/review-docs/<id>.json；canonical JSON+LF/closed schema/块与 doc_digest 复算）→ 写 <root>/review-packages/<rvp_*>/package.json（nf-review-package/1：id=rvp_+digest(doc_id,doc_digest)[:16]、doc pin、readonly:true、source_editable:false、blocks[{id,text,digest}]、source{path,file_sha256}、created_at/by、pack_digest）+ index.html 确定性自包含只读视图（无脚本/无外链，转义块文本，明确只读）；同一真源重复 export 幂等 already=true 零写；源文件字节/摘要导出前后不变 → nf-review-export/1 {schema,action,package_id,doc_id,doc_digest,pack_digest,package_path,html_path,blocks_count,source{...unchanged:true},created_at,by,changed,written,already,package_sha256,html_sha256,result_digest}；源非法→NF-RVP-001，缺源→NF-RVP-002", review_pack_cmd.cmd_export)
+    p.add_argument("doc", metavar="DOC", help="真源文档 nf-review-source-doc/1：文件路径，或 rvd_ id（--root/review-docs/<id>.json）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：创建时间 YYYY-MM-DDTHH:MM:SSZ（缺省当前 UTC）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：导出人/来源标记（缺省 cli）")
+
+    p = _rvp_leaf("show", "只读：show PACKAGE（rvp_id 或 package.json/目录路径）→ 校验包完整性/视图（tamper→NF-RVP-003）；源变/包变以 state=stale + issues 如实报告（exit0 不静默）；不要求源新鲜；→ nf-review-show/1 {schema,action,package_id,state current|stale,package,issues,sidecar{present,annotations_count,return_digest,state},show_digest}；缺包→NF-RVP-002", review_pack_cmd.cmd_show)
+    p.add_argument("package", metavar="PACKAGE", help="审阅包 rvp_id，或 package.json / 包目录路径")
+
+    p = _rvp_leaf("read", "只读：read PACKAGE [--block ID] [--format text|html] → 文本视图（每块含 id/block_digest/正文，明确只读）或 --format html 输出整份自包含只读 HTML（与 index.html 相同）；tamper→NF-RVP-003；源变标 state=stale；块不存在→NF-RVP-002；→ nf-review-read/1 {schema,action,package_id,format,state,title,blocks,text,readonly:true,source_editable:false,issues,read_digest}", review_pack_cmd.cmd_read)
+    p.add_argument("package", metavar="PACKAGE", help="审阅包 rvp_id，或 package.json / 包目录路径")
+    p.add_argument("--block", default=None, metavar="ID", help="可选：只读指定块（text 格式）")
+    p.add_argument("--format", default="text", choices=["text", "html"], help="输出视图格式（缺省 text）")
+
+    p = _rvp_leaf("annotate", "写（只写包目录 sidecar annotations.json，绝不改 package.json/index.html/真源）：annotate PACKAGE --block ID --quote TEXT --comment TEXT --by NAME [--id RVA] [--at UTC] → 校验包完整性/quote 必须是该块文本精确子串 → 生成/追加 nf-review-annotation-return/1 的 annotation{id,package_id,block_id,block_digest,quote,comment,by,at}；id 缺省 = rva_+digest(annotation 去 id)[:16]；同 id 同内容 already=true 零写、同 id 异内容→NF-RVP-005 零写；已有 sidecar 绑定旧 pack_digest→NF-RVP-004 stale；块不存在→NF-RVP-002；→ nf-review-annotate/1 {schema,action,package_id,annotation_id,annotation,return_path,annotations_count,changed,written,already,return_digest,result_digest}", review_pack_cmd.cmd_annotate)
+    p.add_argument("package", metavar="PACKAGE", help="审阅包 rvp_id，或 package.json / 包目录路径")
+    p.add_argument("--block", required=True, metavar="ID", help="被批注块 id（必须真实存在于包内）")
+    p.add_argument("--quote", required=True, metavar="TEXT", help="块内原文精确子串（锚点依据，必须出现在该块文本中）")
+    p.add_argument("--comment", required=True, metavar="TEXT", help="批注/修改建议（非空）")
+    p.add_argument("--by", required=True, metavar="NAME", help="批注人（如 reviewer:bob / bob@example.com，必填）")
+    p.add_argument("--id", default=None, metavar="RVA", help="可选：显式 rva_ annotation id（缺省按内容派生）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：批注时间（缺省当前 UTC）")
+
+    p = _rvp_leaf("import", "写（只写 <root>/review-imports/<rvi_*>.json；不改包/真源）：import PACKAGE [--return FILE] [--at UTC] → --return 缺省为包目录 annotations.json；校验包完整性/readonly/source_editable/视图/真源新鲜度（tamper→NF-RVP-003；源变→NF-RVP-004）、回传 canonical/LF/closed schema/return_digest/package_id/doc pin、pack_digest（包在批注后变→NF-RVP-004 stale）；逐批注精确解析 block_id+block_digest+quote：resolved→anchor{annotation_id,block_id,block_digest,quote,quote_digest,offset(quote 首次出现位置),occurrences,status}；缺 block→unresolved block_missing、块摘要不符→block_digest_mismatch、quote 不在块中→quote_mismatch（offset/quote_digest/block_digest 为 null，不乱挂）；重复 import 同 return 幂等 already=true 零写；同 import id 异内容→NF-RVP-005 → nf-review-import/1 {schema,id,package_id,pack_digest,doc_id,doc_digest,return_digest,imported_at,annotations,anchors,counts{annotations,resolved,unresolved},already,written,result_digest}；unresolved 不报错，如实计数 exit0", review_pack_cmd.cmd_import)
+    p.add_argument("package", metavar="PACKAGE", help="审阅包 rvp_id，或 package.json / 包目录路径")
+    p.add_argument("--return", dest="return_file", default=None, metavar="FILE", help="可选：回传批注 annotations.json 路径（缺省用包目录 sidecar annotations.json）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：导入时间（缺省当前 UTC）")
+
+    p = _rvp_leaf("merge", "写（须显式 --confirm + 具名 human:<name> --by + 非空 --reason，缺任一→NF-RVP-006 exit1 零写）：merge IMPORT [--confirm --by HUMAN --reason TEXT] [--at UTC] → IMPORT 为 rvi_ id 或导入记录路径；校验导入记录/包/真源/锚点复算（tamper→NF-RVP-003；源变/包变→NF-RVP-004 stale）；只把 resolved 批注合并到独立 store <root>/review-annotations/<doc_id>.json（每条含 merged_at/merged_by/merge_reason/merge_digest/anchor{block_id,offset,block_digest,quote_digest,occurrences,status:resolved}/import_id/return_digest；history 追加），真源字节与 package 原样不变；同 id 同内容重复 merge 幂等 already=true 零写；同 id 异内容→NF-RVP-005 零写；unresolved 不合并只列 skipped_unresolved{annotation_id,block_id,reason}；→ nf-review-merge/1 {schema,action,import_id,package_id,doc_id,store_path,changed,written,already,merged,already_merged,skipped_unresolved,counts,merged_at,merge_by,reason,store_digest,merge_digest,result_digest}", review_pack_cmd.cmd_merge)
+    p.add_argument("import_ref", metavar="IMPORT", help="导入记录 rvi_id 或 review-imports/<id>.json 路径")
+    p.add_argument("--confirm", action="store_true", help="显式确认合并（缺→NF-RVP-006 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类合并人 human:<name>（或 <name> → human:<name>；拒绝机器/占位名）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空合并原因（1..1000 字符）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：合并时间（缺省当前 UTC）")
+
+    p = _rvp_leaf("list", "只读：list → 扫描 <root>/review-packages|review-imports|review-annotations；包逐份校验并标 state current|stale，坏包列 invalid_packages{path,code,message}；imports/stores 列状态与计数；空 root→counts 0 不建目录；→ nf-review-list/1 {schema,packages,invalid_packages,imports,stores,counts{packages,current,stale,invalid_packages,imports,stores,merged_annotations,sidecar_annotations},list_digest}", review_pack_cmd.cmd_list)
+
+    p = _rvp_leaf("verify", "只读零写 fail-closed：verify [PACKAGE|IMPORT] [--expect-digest HEX64] → 无目标扫描全 root；复算 package 原始字节/closed schema/pack_digest/id/块摘要/readonly/source_editable、index.html 重渲染、sidecar return_digest、回传与导入记录（result_digest/id/counts/anchors 与包复算一致）、合并 store（store_digest/merge_digest/history_digest/anchor offset 与包复算一致）、真源源文件 sha256/doc_digest/blocks 仍与包 pin 一致；tamper/语义不自洽→NF-RVP-003 invalid，源/包变或 --expect-digest 不一致→NF-RVP-004 stale（error.result=完整 nf-review-verify/1 报告）；空 root→state=current exit0；不自动修复 → nf-review-verify/1 {schema,scope{kind,target},state,verified,counts,packages,imports,stores,issues[{code,kind,message,path}],state_digest,result_digest}", review_pack_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：只核验某审阅包（rvp_id/路径）或某导入记录（rvi_id）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-RVP-004")
 
     return parser
     return parser
