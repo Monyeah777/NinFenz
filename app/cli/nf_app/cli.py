@@ -111,6 +111,7 @@ from .commands import (
     permission_request_cmd,
     collab_edit_cmd,
     source_coloring_cmd,
+    slot_task_template_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -6793,6 +6794,47 @@ def build_parser() -> argparse.ArgumentParser:
     p = _sc_leaf("verify", "只读零写 fail-closed：verify [COLORING] [--expect-digest HEX64] → 独立复算指定记录或全部 source-colorings/*.json：closed schema、id=scl_+digest(core)[:16]、coloring_digest、text_digest、原文文档真实字节/摘要==text、spans id 顺序 sp1..spN+start/end 从 0 连续无隙无叠覆盖全文+span.text 精确切片、legend 四类 label/symbol/color/pattern 固定且互异、逐 span label/symbol/style.color/style.pattern/aria_label（含可见标签+正文）、counts、actor 身份规则（human_written→human:*；AI→agent:*；source_quote→source:*；ai_accepted 另需 human accepted_by+UTC accepted_at）、quote_digest、source.quote==span.text、source.kind 独立来源规则、真实来源 sha256+pointer+quote 定位；tamper（text/kind/source/quote digest/label/aria/color/pattern/legend/counts/digest 任一被改或重签）→invalid NF-SCL-003；--expect-digest 不符或原文/来源被外部改动/缺失/定位失败→stale NF-SCL-004；不修复不重建 → nf-source-coloring-verify/1 {schema,scope,target,state,valid,counts,items[{id,path,state,issues,coloring_digest}],issues,verify_digest}", source_coloring_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="COLORING", help="可选：只校验指定 scl_<16hex>（缺省校验 source-colorings/ 全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 coloring_digest 不符→state=stale NF-SCL-004 exit3（只能与 COLORING 同用）")
+    # ---------------------------------------------------------------- slot-template (V7-65)
+    stp = sub.add_parser("slot-template", help="V7-65 槽位任务模板（nf-slot-task-template/1 + nf-slot-task-instance/1）：publish|list|show|diff|instantiate(render)|instances|verify；publish 从 closed 定义发布可复用槽位任务模板（只存任务定义：prompt 文本+版本+占位、constraints、真实 output_schema，不接受文档正文/候选/旧输出字段）；SemVer 多版本可辨、旧版字节不可变、同版同内容幂等/异内容冲突；diff 结构化列 prompt/constraints/schema 变化；instantiate 用 NAME@VERSION 换 --doc 新文档与 --variables 只替换新变量生成不同实例（同一模板版本+digest pin、constraints/output_schema 原样、不带旧内容；缺/未知/残留占位拒绝）；verify 重算模板/实例+模板与文档 stale、tamper invalid；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI", description="V7-65 槽位任务模板：可复用任务定义（提示版本+约束+真实 schema）、SemVer 不可变多版本、换文档实例化、diff/verify/tamper/stale；纯 Python")
+    _add_json_flag(stp)
+    stp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 slot-task-templates/、slot-task-instances/、slot-task-docs/ 与定义/变量文件；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；缺根不创建）")
+    stsub = stp.add_subparsers(dest="slot_template_cmd", required=True, parser_class=NfParser)
+
+    def _st_leaf(name, help_text, func, aliases=None):
+        cp = leaf(stsub, name, help_text, func, aliases=aliases or ())
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _st_leaf("publish", "写（同版不可变）：publish --input DEFINITION [--root ROOT] → 读 nf-slot-task-template-publish/1 定义（closed：schema,name,template_version SemVer,slot_kind,prompt{version?,text,placeholders[]},constraints[],output_schema,by,created_at?；不接受 document/content/body/candidate/output 等正文/候选/旧输出字段，CLI 无正文参数）→ 校验 name/slot_kind/by/created_at、prompt {{name}} 占位与 placeholders 精确一致、constraints 复用 V7-56 7 类 kind、output_schema 为 Draft 2020-12 合法 object schema（check_schema）→ 写 slot-task-templates/<name>/<version>.json（canonical JSON+LF 原子写）。id=stt_+digest(core)[:16]、template_digest=digest(core)，core=记录去 id/template_digest。同 name@version 同内容幂等 already；异内容/损坏→NF-STT-005 不覆盖；新版本另写文件旧版字节不改 → nf-slot-task-template-publish-result/1", slot_task_template_cmd.cmd_publish)
+    p.add_argument("--input", default=None, metavar="DEFINITION", help="模板发布定义文件（root 相对或绝对路径；nf-slot-task-template-publish/1；只含任务定义）")
+
+    p = _st_leaf("list", "只读：list [--name NAME] → 扫描 --root/slot-task-templates/*/*.json 逐份重算校验，按 name+SemVer 排序 → nf-slot-task-template-list/1 {schema,filter{name},templates[{name,version,path,state:valid|invalid,valid,issues[],id?,template_digest?,slot_kind?,prompt_version?,created_at?,by?}],names[{name,versions[],latest}],count,counts{valid,invalid},invalid:[name@version],list_digest}；坏/被篡改进 invalid 不静默跳过；空/缺失 root→空清单 exit0 不建目录", slot_task_template_cmd.cmd_list)
+    p.add_argument("--name", default=None, metavar="NAME", help="只列指定模板 name 的版本（缺省全部）")
+
+    p = _st_leaf("show", "只读 fail-closed：show NAME@VERSION [--expect-digest HEX64] → 先 verify（invalid→NF-STT-003；stale→NF-STT-004）；返回 nf-slot-task-template-show/1 {schema,name,version,template_digest,template(完整 nf-slot-task-template/1),show_digest}；含 prompt 文本/版本/占位、constraints、output_schema、created_at/by", slot_task_template_cmd.cmd_show)
+    p.add_argument("template_ref", metavar="NAME@VERSION", help="模板引用，如 outline-slot@1.1.0")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 template_digest 不符→stale NF-STT-004")
+
+    p = _st_leaf("diff", "只读 fail-closed：diff NAME OLD NEW → 两版本各自 verify 后结构化 diff → nf-slot-task-template-diff/1 {schema,name,from{version,template_digest,id},to{...},same,changed_fields[slot_kind|prompt|constraints|output_schema],changes{slot_kind{changed,from,to},prompt{changed,text_changed,version_changed,placeholders_changed,from,to},constraints{changed,from,to,added,removed,modified},output_schema{changed,from,to,added_properties,removed_properties,changed_properties,required_added,required_removed,other_changes}},diff_digest}；版本须合法 SemVer 且不同", slot_task_template_cmd.cmd_diff)
+    p.add_argument("name", metavar="NAME", help="模板 name")
+    p.add_argument("old", metavar="OLD", help="旧版本 SemVer（如 1.0.0）")
+    p.add_argument("new", metavar="NEW", help="新版本 SemVer（如 1.1.0）")
+
+    p = _st_leaf("instantiate", "写（生成新实例，不覆盖）：instantiate NAME@VERSION --doc DOC --slot-id SLOT_ID --variables FILE --by human:<name> [--at ISO]（别名 render；也可用 --template NAME@VERSION）→ 先 verify 模板（invalid→003；缺→002）→ 读 --root 相对真实新文档 slot-task-docs/...md|txt（UTF-8/LF/无 BOM/非空）并算 sha256 → variables 对象键集必须恰好等于模板 prompt.placeholders（slot_id 由 --slot-id 填入；缺/未知变量/值含 {{ 或 }}/残留占位/冲突→NF-STT-001 零写）→ 替换 prompt.text 占位，constraints/output_schema 原样复制，template_ref 钉 name/version/digest、doc_ref 只记新文档 path/digest、variables 只记新变量 → 写 slot-task-instances/<sti_id>.json（canonical JSON+LF 原子写；id=sti_+digest(core)[:16]、instance_digest=digest(core)）；同输入幂等 already，同 id 异内容→005 → nf-slot-task-instance-create-result/1", slot_task_template_cmd.cmd_instantiate, aliases=["render"])
+    p.add_argument("template_ref", nargs="?", default=None, metavar="NAME@VERSION", help="模板引用 NAME@VERSION（与 --template 二选一）")
+    p.add_argument("--template", dest="template_opt", default=None, metavar="NAME@VERSION", help="模板引用 NAME@VERSION（与位置参数二选一）")
+    p.add_argument("--doc", default=None, metavar="DOC", help="--root 相对的真实新文档 slot-task-docs/...md|txt（只记 path/digest，不存正文）")
+    p.add_argument("--slot-id", dest="slot_id", default=None, metavar="SLOT_ID", help="新文档槽位 id（替换 {{slot_id}} 并作为实例 slot_id）")
+    p.add_argument("--variables", default=None, metavar="FILE", help="变量 JSON 文件（对象 {变量名:字符串}；键集须恰好等于模板 prompt.placeholders）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类 human:<name>")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now；相同输入+--at 幂等）")
+
+    p = _st_leaf("instances", "只读：instances → 扫描 --root/slot-task-instances/*.json 逐份重算校验（含 pin 模板/文档 stale 检查）→ nf-slot-task-instance-list/1 {schema,instances[{id,path,state:valid|invalid|stale,valid,issues[],name?,version?,template_digest?,slot_id?,doc_ref?,instance_digest?}],count,counts{valid,invalid,stale},invalid:[ids],stale:[ids],list_digest}；坏/被篡改进 invalid、模板/文档变化进 stale 不静默；空/缺失 root→空清单 exit0 不建目录", slot_task_template_cmd.cmd_instances)
+
+    p = _st_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--expect-digest HEX64] → TARGET=NAME@VERSION（模板）或 sti_<16hex>（实例）或缺省校验全部模板+实例 → nf-slot-task-template-verify/1 {schema,scope,target,kind,state,valid,counts{records,templates,instances,valid,invalid,stale},items[{kind,id,path,state,valid,issues[{state,code,path,reason}],digest}],issues,verify_digest}。模板独立复算：closed schema、路径 name/version 一致、id=stt_+digest(core)[:16]、template_digest、SemVer/name/slot_kind/by/created_at、prompt 占位声明与文本一致且无畸形占位、constraints、output_schema 真实 Draft 2020-12；实例复算：closed schema、id=sti_+digest(core)[:16]、instance_digest、variables 键集/prompt 渲染/版本/constraints/output_schema 与所 pin 模板原样成套、slot_id。tamper（改模板/版本/prompt/约束/schema/digest，改实例/template_ref/variables/digest，含重签后语义不合法）→invalid NF-STT-003；--expect-digest 不符或 pin 模板文件缺失/被改/坏、doc_ref 文档缺失/被改→stale NF-STT-004；不修复不重建", slot_task_template_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：NAME@VERSION 模板或 sti_<16hex> 实例（缺省校验全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 template_digest/instance_digest 不符→stale NF-STT-004（只能与 TARGET 同用）")
+
     return parser
 
 

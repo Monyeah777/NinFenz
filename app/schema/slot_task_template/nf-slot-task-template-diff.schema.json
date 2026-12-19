@@ -1,0 +1,712 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "from",
+    "to",
+    "same",
+    "changed_fields",
+    "changes",
+    "diff_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-slot-task-template-diff/1"
+    },
+    "name": {
+      "$ref": "#/$defs/name"
+    },
+    "from": {
+      "$ref": "#/$defs/ref"
+    },
+    "to": {
+      "$ref": "#/$defs/ref"
+    },
+    "same": {
+      "type": "boolean"
+    },
+    "changed_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "slot_kind",
+          "prompt",
+          "constraints",
+          "output_schema"
+        ]
+      }
+    },
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_kind",
+        "prompt",
+        "constraints",
+        "output_schema"
+      ],
+      "properties": {
+        "slot_kind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "changed": {
+              "type": "boolean"
+            },
+            "from": {
+              "$ref": "#/$defs/slot_kind"
+            },
+            "to": {
+              "$ref": "#/$defs/slot_kind"
+            }
+          }
+        },
+        "prompt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "text_changed",
+            "version_changed",
+            "placeholders_changed",
+            "from",
+            "to"
+          ],
+          "properties": {
+            "changed": {
+              "type": "boolean"
+            },
+            "text_changed": {
+              "type": "boolean"
+            },
+            "version_changed": {
+              "type": "boolean"
+            },
+            "placeholders_changed": {
+              "type": "boolean"
+            },
+            "from": {
+              "$ref": "#/$defs/prompt"
+            },
+            "to": {
+              "$ref": "#/$defs/prompt"
+            }
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "from",
+            "to",
+            "added",
+            "removed",
+            "modified"
+          ],
+          "properties": {
+            "changed": {
+              "type": "boolean"
+            },
+            "from": {
+              "$ref": "#/$defs/constraints"
+            },
+            "to": {
+              "$ref": "#/$defs/constraints"
+            },
+            "added": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint_id"
+              }
+            },
+            "removed": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint_id"
+              }
+            },
+            "modified": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/constraint_id"
+              }
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changed",
+            "from",
+            "to",
+            "added_properties",
+            "removed_properties",
+            "changed_properties",
+            "required_added",
+            "required_removed",
+            "other_changes"
+          ],
+          "properties": {
+            "changed": {
+              "type": "boolean"
+            },
+            "from": {
+              "type": "object"
+            },
+            "to": {
+              "type": "object"
+            },
+            "added_properties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "removed_properties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "changed_properties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_added": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "required_removed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "other_changes": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "diff_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "slot_kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,39}$"
+    },
+    "slot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,47}$"
+    },
+    "by": {
+      "type": "string",
+      "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "prompt_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,31}$"
+    },
+    "placeholder": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "constraint_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "doc_path": {
+      "type": "string",
+      "pattern": "^slot-task-docs/[A-Za-z0-9][A-Za-z0-9._-]{0,62}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,62}){0,3}\\.(?:md|txt)$"
+    },
+    "template_id": {
+      "type": "string",
+      "pattern": "^stt_[0-9a-f]{16}$"
+    },
+    "instance_id": {
+      "type": "string",
+      "pattern": "^sti_[0-9a-f]{16}$"
+    },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "placeholders"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/prompt_version"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "placeholders": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/placeholder"
+          }
+        }
+      }
+    },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "field"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/constraint_id"
+        },
+        "kind": {
+          "enum": [
+            "max_chars",
+            "min_chars",
+            "max_words",
+            "min_words",
+            "required_field",
+            "pattern",
+            "enum"
+          ]
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^/[^\\u0000-\\u001f]*$"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": [
+              "string",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "max_chars",
+                  "min_chars",
+                  "max_words",
+                  "min_words"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "limit"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "pattern"
+                  ]
+                },
+                {
+                  "required": [
+                    "values"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "required_field"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "pattern"
+                  ]
+                },
+                {
+                  "required": [
+                    "values"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pattern"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "pattern"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "values"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "enum"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "limit"
+                  ]
+                },
+                {
+                  "required": [
+                    "pattern"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "constraints": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/constraint"
+      }
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "template_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "doc_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/doc_path"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "instance_prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/prompt_version"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 20,
+      "propertyNames": {
+        "$ref": "#/$defs/placeholder"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "template_digest",
+        "id"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "template_digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "id": {
+          "$ref": "#/$defs/template_id"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "invalid",
+            "stale"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "template_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "path",
+        "state",
+        "valid",
+        "issues"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "invalid"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "id": {
+          "type": "string"
+        },
+        "template_digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "slot_kind": {
+          "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "by": {
+          "type": "string"
+        }
+      }
+    },
+    "instance_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "state",
+        "valid",
+        "issues"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "invalid",
+            "stale"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "template_digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "doc_ref": {
+          "$ref": "#/$defs/doc_ref"
+        },
+        "instance_digest": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "nf-slot-task-template-publish/1",
+  "name": "outline-slot",
+  "template_version": "2.0.0",
+  "slot_kind": "outline",
+  "prompt": {
+    "version": "2.0",
+    "text": "基于文档《{{doc_title}}》为槽位 {{slot_id}} 输出结构化提纲，受众：{{audience}}。每条要点含 heading 与 detail，只返回符合输出 schema 的 JSON。",
+    "placeholders": [
+      "doc_title",
+      "slot_id",
+      "audience"
+    ]
+  },
+  "constraints": [
+    {
+      "id": "c_text_max",
+      "kind": "max_chars",
+      "field": "/text",
+      "limit": 4000
+    },
+    {
+      "id": "c_text_min",
+      "kind": "min_chars",
+      "field": "/text",
+      "limit": 20
+    },
+    {
+      "id": "c_title_required",
+      "kind": "required_field",
+      "field": "/title"
+    },
+    {
+      "id": "c_points_required",
+      "kind": "required_field",
+      "field": "/points"
+    },
+    {
+      "id": "c_title_pattern",
+      "kind": "pattern",
+      "field": "/title",
+      "pattern": "^.{1,80}$"
+    }
+  ],
+  "output_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "outline-v2",
+    "type": "object",
+    "required": [
+      "title",
+      "text",
+      "points"
+    ],
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 6000
+      },
+      "points": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "items": {
+          "type": "object",
+          "required": [
+            "heading",
+            "detail"
+          ],
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "created_at": "2026-12-19T12:20:00Z",
+  "by": "human:editor"
+}
