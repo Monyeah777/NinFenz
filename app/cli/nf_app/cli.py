@@ -125,6 +125,7 @@ from .commands import (
     work_mode_cmd,
     a11y_route_cmd,
     plugin_lifecycle_cmd,
+    adapter_matrix_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7513,6 +7514,46 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _pl_leaf("verify", "只读零写 fail-closed：verify ID [--expect-digest HEX64] → 返回 nf-plugin-lifecycle-verify/1 报告 {schema,id,state:current|stale|invalid,verified,scope,counts{issues,invalid,stale,versions,history},issues[{code,kind,message,path}],record_digest,verify_digest}；复算 record_digest/config_digest/canonical 字节/history 状态与版本链/consent 与活动 manifest 权限一致/pending_upgrade/tombstone/bundle manifest 原始字节 sha256+digest+id+version pin；语义不一致→NF-PLC-003 invalid；bundle 变/缺或 --expect-digest 不符→NF-PLC-004 stale（error.result=完整报告）；current→exit0；未安装→NF-PLC-002；不修复不重建", plugin_lifecycle_cmd.cmd_verify)
     p.add_argument("id", metavar="ID")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    # ---------------------------------------------------------------- adapter-matrix (V7-78)
+    amp = sub.add_parser(
+        "adapter-matrix",
+        help="V7-78 适配器兼容矩阵（nf-adapter-matrix/1，纯 Python）：登记多个 import|export|both 适配器的 format/adapter_version SemVer/supported_fields/lossy_fields(field,loss,reason,impact,severity?)/tested_cases(case_id,sample,sample_digest,status passed|failed|not_tested)。show/list/query --format [--direction import|export] 按格式查支持能力、会丢字段与 tested_status（任一样例 failed→fail；否则至少一个 passed→pass；无样例或仅 not_tested→not_tested，绝不无样例写 pass）；loss-check --format [--direction] --fields a,b,c 在转换前先告知将丢失字段+原因/影响/严重度、supported_fields、unknown_fields（多适配器未指定 direction 按最坏情况聚合并给逐适配器明细；无丢声明 lost_fields=[]）；report 按适配器列样例证据与状态计数；verify 复算 matrix_digest/canonical 字节/closed schema/counts/summary/全部样例 sha256：矩阵篡改或语义不自洽→NF-AMX-003 invalid，样例文件变/缺或 --expect-digest 过期→NF-AMX-004 stale；未知 format→NF-AMX-002 not_found；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-78 适配器兼容矩阵 nf-adapter-matrix/1：show|list|query|loss-check|report|verify；按格式查支持/丢失字段/样例状态，丢字段先告知，未测不写通过",
+    )
+    _add_json_flag(amp)
+    amp.add_argument("--matrix", default=argparse.SUPPRESS, help="可选：矩阵 JSON（缺省 app/fixtures/adapter_matrix/matrix.json；须 canonical JSON+LF）")
+    amp.add_argument("--samples", default=argparse.SUPPRESS, metavar="DIR", help="可选：样例相对路径的基准目录（缺省 matrix.json 所在目录；样例写 samples/<file>）")
+    amsub = amp.add_subparsers(dest="adapter_matrix_cmd", required=True, parser_class=NfParser)
+
+    def _am_leaf(name, help_text, func):
+        cp = leaf(amsub, name, help_text, func)
+        cp.add_argument("--matrix", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--samples", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _am_leaf("show", "只读：show [--expect-digest HEX64] → 校验矩阵与全部样例后返回完整 nf-adapter-matrix/1 {schema,id,version,generated_at,adapters[{id,format,formats?,adapter_version,direction,supported_fields,lossy_fields,tested_cases}],counts,summary,matrix_digest}；tamper→NF-AMX-003、样例变缺→NF-AMX-004、--expect-digest 不符→NF-AMX-004；零写不修复", adapter_matrix_cmd.cmd_show)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 matrix_digest 不符→stale NF-AMX-004")
+
+    p = _am_leaf("list", "只读：list [--expect-digest HEX64] → nf-adapter-matrix-list/1 {schema,id,version,generated_at,count,adapters[{id,format,formats,adapter_version,direction,supported_count,lossy_count,case_counts{passed,failed,not_tested,total},tested_status}],summary{pass,fail,not_tested},counts,matrix_digest,list_digest}；按 id 排序；tamper/stale fail-closed", adapter_matrix_cmd.cmd_list)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _am_leaf("query", "只读：query --format FORMAT [--direction import|export] [--expect-digest HEX64] → nf-adapter-matrix-query/1 {schema,query{format,direction},count,adapters[完整 adapter+tested_status+case_counts],matrix_digest,query_digest}；按主 format 或 formats 别名匹配；direction=both 同时匹配 import/export；未知 format/direction 无结果→NF-AMX-002 not_found；非法 token→NF-AMX-001", adapter_matrix_cmd.cmd_query)
+    p.add_argument("--format", required=True, metavar="FORMAT", help="要查询的格式，如 markdown|docx|html|json|ndjson")
+    p.add_argument("--direction", default=None, metavar="import|export", help="可选：只返回支持该方向的适配器（both 同时算 import 与 export）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _am_leaf("loss-check", "只读（转换前先告知）：loss-check --format FORMAT [--direction import|export] --fields a,b,c [--expect-digest HEX64] → nf-adapter-matrix-loss-check/1 {schema,format,direction,adapter_ids,requested_fields,supported_fields,lost_fields[{field,loss,reason,impact,severity?,adapter}],unknown_fields,has_loss,warning,safe,message,adapters[逐适配器明细],matrix_digest,loss_check_digest}；丢字段明确先警告（message 以『丢字段先告知：将丢失』开头）不静默；无丢声明 lost_fields=[] 并说明无丢字段；未知字段单列不冒充支持；多适配器未给 direction 按最坏情况聚合；未知 format→NF-AMX-002", adapter_matrix_cmd.cmd_loss_check)
+    p.add_argument("--format", required=True, metavar="FORMAT")
+    p.add_argument("--direction", default=None, metavar="import|export")
+    p.add_argument("--fields", required=True, metavar="A,B,C", help="逗号分隔的待转换字段名（小写字母/数字/下划线）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _am_leaf("report", "只读：report（测试报告）[--expect-digest HEX64] → nf-adapter-matrix-report/1 {schema,id,version,generated_at,count,adapters[完整 adapter+tested_status+case_counts],summary{pass,fail,not_tested},counts,cases{total,passed,failed,not_tested},matrix_digest,report_digest}；写明每个适配器通过/失败/未测的样例与 sample_digest；tamper/stale fail-closed", adapter_matrix_cmd.cmd_report)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _am_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → nf-adapter-matrix-verify/1 {schema,id,state:current|stale|invalid,verified,scope:\"adapter-matrix\",counts{adapters,formats,cases,passed,failed,not_tested,lossy_fields,issues,invalid,stale},issues[{code,kind,message,path}],matrix_digest,verify_digest}；复算 canonical 字节/closed schema/matrix_digest/counts/summary/重复 id/版本 SemVer/字段排序与 supported-lossy 不重叠/样例路径安全与每个样例原始字节 sha256；篡改→NF-AMX-003 invalid；样例变缺或 --expect-digest 与 matrix_digest 不符→NF-AMX-004 stale（error.result=完整报告）；current→exit0；不修复不重建", adapter_matrix_cmd.cmd_verify)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
 
     return parser

@@ -1,0 +1,1 @@
+{"sample":"docx-export-tables","document":{"title":"表格导出失败样例","body":"复现嵌套表格导出失败。","tables":[{"caption":"嵌套表格","rows":[["字段","说明"],["tables","嵌套表格导出失败"]]}],"comments":["已记录失败：嵌套表格导出丢失"]},"expected_failure":"nested tables are not exported correctly"}

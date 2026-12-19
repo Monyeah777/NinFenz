@@ -1,0 +1,1 @@
+{"sample":"json-roundtrip-basic","document":{"title":"JSON 往返样例","body":"无损往返声明示例。","comments":["批注保留"],"lists":["一","二"],"tables":[["字段","值"],["title","JSON 往返样例"]],"tracked_changes":[{"author":"alice","change":"保留修订记录"}]}}

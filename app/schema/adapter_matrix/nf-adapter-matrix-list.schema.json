@@ -1,0 +1,709 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/adapter_matrix/nf-adapter-matrix-list.schema.json",
+  "title": "nf-adapter-matrix-list/1",
+  "description": "list 只读结果：全部适配器摘要 + summary/counts + matrix_digest + list_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "generated_at",
+    "count",
+    "adapters",
+    "summary",
+    "counts",
+    "matrix_digest",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-adapter-matrix-list/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^admx_[a-z0-9][a-z0-9_-]{0,47}$"
+    },
+    "version": {
+      "$ref": "#/$defs/semver"
+    },
+    "generated_at": {
+      "$ref": "#/$defs/at"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "adapters": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "format",
+          "formats",
+          "adapter_version",
+          "direction",
+          "supported_count",
+          "lossy_count",
+          "case_counts",
+          "tested_status"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/adapterId"
+          },
+          "format": {
+            "$ref": "#/$defs/format"
+          },
+          "formats": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/$defs/format"
+            }
+          },
+          "adapter_version": {
+            "$ref": "#/$defs/semver"
+          },
+          "direction": {
+            "enum": [
+              "import",
+              "export",
+              "both"
+            ]
+          },
+          "supported_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "lossy_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "case_counts": {
+            "$ref": "#/$defs/caseCounts"
+          },
+          "tested_status": {
+            "enum": [
+              "pass",
+              "fail",
+              "not_tested"
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "matrix_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "list_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "format": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._+-]{0,31}$"
+    },
+    "adapterId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "maxLength": 64
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "lossy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "loss",
+        "reason",
+        "impact"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/field"
+        },
+        "loss": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "impact": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "description": "lossy_fields 项：field/loss/reason/impact 必填，severity 可选"
+    },
+    "lossyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "loss",
+        "reason",
+        "impact",
+        "adapter"
+      ],
+      "properties": {
+        "field": {
+          "$ref": "#/$defs/field"
+        },
+        "loss": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "impact": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "adapter": {
+          "$ref": "#/$defs/adapterId"
+        }
+      },
+      "description": "loss-check lost_fields 项：在 lossy 声明基础上带 adapter（哪个适配器会丢）"
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id",
+        "sample",
+        "sample_digest",
+        "status"
+      ],
+      "properties": {
+        "case_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+          "maxLength": 64
+        },
+        "sample": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,255}$",
+          "maxLength": 256
+        },
+        "sample_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_tested"
+          ]
+        },
+        "tested_at": {
+          "$ref": "#/$defs/at"
+        },
+        "feature": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      },
+      "description": "tested_cases 项：真实样例相对路径 + 磁盘字节 sha256 pin + 状态；tested_at/feature 可选；not_tested 不得带 tested_at（verify 语义校验）"
+    },
+    "caseCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passed",
+        "failed",
+        "not_tested",
+        "total"
+      ],
+      "properties": {
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "not_tested": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "format",
+        "adapter_version",
+        "direction",
+        "supported_fields",
+        "lossy_fields",
+        "tested_cases"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/adapterId"
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "formats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/format"
+          }
+        },
+        "adapter_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "direction": {
+          "enum": [
+            "import",
+            "export",
+            "both"
+          ]
+        },
+        "supported_fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "lossy_fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/lossy"
+          }
+        },
+        "tested_cases": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        }
+      },
+      "description": "适配器登记项；formats 可选（含主 format 的别名列表）"
+    },
+    "enrichedAdapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "format",
+        "adapter_version",
+        "direction",
+        "supported_fields",
+        "lossy_fields",
+        "tested_cases",
+        "tested_status",
+        "case_counts"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/adapterId"
+        },
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "formats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/format"
+          }
+        },
+        "adapter_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "direction": {
+          "enum": [
+            "import",
+            "export",
+            "both"
+          ]
+        },
+        "supported_fields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "lossy_fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/lossy"
+          }
+        },
+        "tested_cases": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/case"
+          }
+        },
+        "tested_status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_tested"
+          ]
+        },
+        "case_counts": {
+          "$ref": "#/$defs/caseCounts"
+        }
+      },
+      "description": "查询/报告中的适配器：原始登记 + 推导 tested_status（failed→fail；否则 ≥1 passed→pass；否则 not_tested）+ 样例计数"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapters",
+        "formats",
+        "import",
+        "export",
+        "both",
+        "lossy_fields",
+        "cases"
+      ],
+      "properties": {
+        "adapters": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "formats": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "import": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "export": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "both": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "lossy_fields": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "cases": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "description": "矩阵 counts：adapters/formats/import/export/both(精确 direction 计数)/lossy_fields/cases 总量，verify 按 adapters 复算"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "fail",
+        "not_tested"
+      ],
+      "properties": {
+        "pass": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "not_tested": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "description": "适配器 tested_status 计数，verify 复算"
+    },
+    "matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "generated_at",
+        "adapters",
+        "counts",
+        "summary",
+        "matrix_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-adapter-matrix/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^admx_[a-z0-9][a-z0-9_-]{0,47}$"
+        },
+        "version": {
+          "$ref": "#/$defs/semver"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/at"
+        },
+        "adapters": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/adapter"
+          }
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "matrix_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "description": "nf-adapter-matrix/1 完整矩阵（closed；矩阵文件为 canonical JSON+LF）"
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "direction"
+      ],
+      "properties": {
+        "format": {
+          "$ref": "#/$defs/format"
+        },
+        "direction": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "import",
+            "export",
+            null
+          ]
+        }
+      }
+    },
+    "caseTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "passed",
+        "failed",
+        "not_tested"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "not_tested": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      }
+    },
+    "adapterDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "adapter_version",
+        "direction",
+        "tested_status",
+        "supported_fields",
+        "lost_fields",
+        "unknown_fields"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/adapterId"
+        },
+        "adapter_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "direction": {
+          "enum": [
+            "import",
+            "export",
+            "both"
+          ]
+        },
+        "tested_status": {
+          "enum": [
+            "pass",
+            "fail",
+            "not_tested"
+          ]
+        },
+        "supported_fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "lost_fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/lossyEntry"
+          }
+        },
+        "unknown_fields": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      },
+      "description": "loss-check 逐适配器明细（对请求字段的分类）"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "kind",
+        "message",
+        "path"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "invalid",
+            "stale"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

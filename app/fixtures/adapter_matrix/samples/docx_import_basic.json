@@ -1,0 +1,1 @@
+{"sample":"docx-import-basic","blocks":[{"level":1,"text":"合同样例","type":"heading"},{"text":"导入后保留标题、正文、列表与表格。","type":"paragraph"},{"rows":[["字段","说明"],["title","标题"]],"type":"table"}],"expected_fields":["body","headings","lists","tables","title"]}
