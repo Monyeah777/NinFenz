@@ -1,0 +1,77 @@
+{
+  "schema": "nf-ai-task-board-examples/1",
+  "root": "root",
+  "order": "root/orders/po_ai-board-0001.json",
+  "plan": "root/plans/board-plan.json",
+  "order_id": "po_ai-board-0001",
+  "order_digest": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+  "plan_digest": "4af9dd5d3d0ccc576df00bb9d2ff4d3152b85150ecb8ee242ed26258ea3a98b3",
+  "at": "2026-12-19T02:00:00Z",
+  "board_id": "atb_459b75d93a2717dc",
+  "board_digest": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+  "task_ids": {
+    "brief": "att_b64076c1d871f744",
+    "notes": "att_6179f521188de9a4",
+    "outline": "att_c7716b382e520b4b",
+    "draft": "att_a39f3a6ec1d5594e"
+  },
+  "initial_status": {
+    "brief": "ready",
+    "notes": "ready",
+    "outline": "todo",
+    "draft": "todo"
+  },
+  "initial_blocked_by": {
+    "brief": [],
+    "notes": [],
+    "outline": [
+      "att_b64076c1d871f744",
+      "att_6179f521188de9a4"
+    ],
+    "draft": [
+      "att_c7716b382e520b4b"
+    ]
+  },
+  "initial_summary": {
+    "todo": 2,
+    "ready": 2,
+    "running": 0,
+    "done": 0,
+    "failed": 0,
+    "blocked": 2
+  },
+  "candidate_sets": {
+    "brief": {
+      "set_id": "scs_f407dfbb7703fe74",
+      "set_digest": "f58c22132cf2952bb93af5b2f2aa25692a6afd4d97ee4fe14c8ee658f66d6d8c",
+      "candidate_id": "sc_ai_brief",
+      "candidate_digest": "3af33d9e696cb197d4d1665f765634d34fa2174992269728b72be28f4aa71ff8",
+      "candidate_path": "slot-candidate-sets/scs_f407dfbb7703fe74.json"
+    },
+    "notes": {
+      "set_id": "scs_465043c45f66f505",
+      "set_digest": "b165485ef26f462b58c13620b4a79b6062240d151c2057e0a057d684d11d322c",
+      "candidate_id": "sc_ai_notes",
+      "candidate_digest": "ca0e7403968498e1907d40f371a6b3bb7c5dfcf72b17b37979f79a8cc30da41e",
+      "candidate_path": "slot-candidate-sets/scs_465043c45f66f505.json"
+    }
+  },
+  "files": {
+    "orders/po_ai-board-0001.json": {
+      "sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+      "bytes": 1852
+    },
+    "plans/board-plan.json": {
+      "sha256": "4af9dd5d3d0ccc576df00bb9d2ff4d3152b85150ecb8ee242ed26258ea3a98b3",
+      "bytes": 500
+    },
+    "slot-candidate-sets/scs_465043c45f66f505.json": {
+      "sha256": "8fd32b28e246e18a1d291831c7cf56c90c89a236723fb393cb847c0a00b405cb",
+      "bytes": 1151
+    },
+    "slot-candidate-sets/scs_f407dfbb7703fe74.json": {
+      "sha256": "42634cf95a45ec13c2833eae97a8972c411337da27bdebf2c4a97a56e11f441c",
+      "bytes": 1172
+    }
+  }
+}

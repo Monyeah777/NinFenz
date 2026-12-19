@@ -100,6 +100,7 @@ from .commands import (
     assembly_report_cmd,
     preservation_archive_cmd,
     export_checksum_cmd,
+    ai_task_board_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6128,6 +6129,57 @@ def build_parser() -> argparse.ArgumentParser:
     p = _xcs_leaf("show", "只读（零写）：show DIR → 仅做清单自身校验（closed schema/canonical/manifest_digest/id/counts/exclude/重复/排序 + detached manifest_digest/manifest_sha256/bytes/canonical），不重读导出文件；返回清单摘要与 detached 状态 → nf-export-checksum-show/1 {dir,manifest_path,state:valid|invalid,valid,id?,...,counts?,files?,detached{present,valid,issues,...},issues[],human,show_digest}；invalid→NF-XCS-003 exit3；缺清单/坏 JSON→NF-XCS-002 exit2", export_checksum_cmd.cmd_show)
     p.add_argument("dir", nargs="?", default=None, metavar="DIR", help="真实导出目录（也接受 --dir DIR）")
     p.add_argument("--dir", dest="dir_opt", default=None, metavar="DIR", help="真实导出目录（与位置参数 DIR 等价）")
+
+    # ---------------------------------------------------------------- ai-task-board (V7-53)
+    atbp = sub.add_parser("ai-task-board", help="V7-53 AI 任务计划板（nf-ai-task-board/1）：从 --root 内真实 nf-production-order/1 的输入槽位派生每槽位一个 AI 任务（att_ 确定性 id；slot{slot_id,path,pointer} 指回真实订单 input 对象）；plan 声明 depends_on → 未完成依赖进 blocked_by（todo），依赖全 done 自动 ready；summary{todo,ready,running,done,failed,blocked} 一眼看阻塞多少/谁；start 仅 ready→running；complete 仅 running，且给定候选必须真实存在于 V7-17 slot-candidate-sets store（nf-slot-candidate-set/1，完整性复算）且 source.kind=ai_task、source.ref=ai-task-board:<board_id>:<task_id>、候选集合 slot_id/path/object_ref 与本任务槽位匹配，写 result{candidate_id,candidate_set_id,candidate_path,digest} 标 done，不自动 select；fail 仅 running→failed+reason；retry 仅 failed→attempt+1（新 attempt 必须 < max_attempts，用尽拒绝）后回 ready/todo，history 全保留；verify 只读复算 board_digest/id/summary/blocked_by/状态/attempt/history/order+slot stale/候选缺失或改/候选集合 tamper；show/list/blockers 只读。纯 Python，不调用 AI/LLM/provider，无调度 daemon；未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-53 AI 任务计划板 nf-ai-task-board/1：derive|show|list|blockers|start|complete|fail|retry|verify；真实生产单槽位派生 + 依赖阻塞 + 状态机/重试上限/history + 结果入 V7-17 候选区 + tamper/stale；纯 Python")
+    _add_json_flag(atbp)
+    atbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（ai-task-boards/ orders/ slot-candidate-sets/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    atbsub = atbp.add_subparsers(dest="ai_task_board_cmd", required=True, parser_class=NfParser)
+
+    def _atb_leaf(name: str, help_text: str, func):
+        pp = leaf(atbsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _atb_leaf("derive", "写（仅写自有产物）：derive ORDER [--plan PLAN] [--at ISO8601] → 读 --root 内真实 nf-production-order/1（校验 closed schema；至少一个不重名输入槽位）与可选 nf-ai-task-plan/1（dependencies 按 slot_id、instructions、max_attempts 1..10 缺省 3；未知槽位/自依赖/重复/环拒绝）；每个 input 槽位派生一个 task（id=att_<16hex> 确定性；slot{slot_id,path,pointer=/inputs/i} 指回真实 input 对象）；无依赖 ready，有未完成依赖 todo+blocked_by；写 canonical JSON+LF <root>/ai-task-boards/<atb_id>.json（board_digest 覆盖全文，history 每任务一条 derive seq）；同 order/plan/at 幂等 written=false,already=true，目标 id 已存在不同内容拒绝零写 → nf-ai-task-board-derive/1", ai_task_board_cmd.cmd_derive)
+    p.add_argument("order", metavar="ORDER", help="生产单 JSON 路径（必须在 --root 内；nf-production-order/1）")
+    p.add_argument("--plan", default=None, metavar="PLAN", help="可选任务计划 JSON（必须在 --root 内；nf-ai-task-plan/1：dependencies/instructions/max_attempts）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选创建时间戳（缺省 UTC now；确定性/幂等测试给固定值）")
+
+    p = _atb_leaf("show", "只读零写：show BOARD（atb_ id 或 board 文件路径）→ 复算完整性 + 返回 order/tasks/summary/issues/human（human 每任务一行：状态、attempt、阻塞于谁/结果候选/错误）→ nf-ai-task-board-show/1；board tamper/invalid→NF-ATB-003 exit3；order/slot 已变 stale 仍返回 state=stale 并明示 exit0", ai_task_board_cmd.cmd_show)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+
+    p = _atb_leaf("list", "只读零写：扫 <root>/ai-task-boards/*.json → nf-ai-task-board-list/1：每条 board_id/board_path/order_id/state(valid|invalid|stale)/summary/task_count/issues_count；坏 JSON/被改/过期不静默跳过", ai_task_board_cmd.cmd_list)
+
+    p = _atb_leaf("blockers", "只读零写：blockers BOARD → 一眼看阻塞多少/谁：summary.blocked + blocked[{task_id,slot_id,blocked_by[{task_id,slot_id,status}]}] + todo/ready/running/done/failed 任务 id 分组 + human「槽位 ← 阻塞者(slot_id(task_id status))」→ nf-ai-task-board-blockers/1；invalid→NF-ATB-003 exit3；stale 仍返回并明示 exit0", ai_task_board_cmd.cmd_blockers)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+
+    p = _atb_leaf("verify", "只读零写 fail-closed：verify BOARD → 独立复算 closed schema/board_digest/board_id/task ids+slot.path/depends_on(未知/自身/环)/status+blocked_by/attempt<max_attempts/result-error 一致性/summary/history seq 与末条状态/order 字节 sha256+slot pointer 解析（stale）/每个 done 结果候选：候选集合存在+完整性+候选存在+内容 digest+source.kind=ai_task+ref provenance+slot_id/path/object_ref 匹配；全部问题一次列全 → nf-ai-task-board-verify/1 {state:valid|invalid|stale, valid, stale, issues[{code,path,reason}], checks, counts, summary, verify_digest}；valid exit0；invalid→NF-ATB-003 exit3；stale→NF-ATB-004 exit3（--json 信封带完整结果）；不修复不重建", ai_task_board_cmd.cmd_verify)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+
+    p = _atb_leaf("start", "写：start BOARD TASK [--at ISO8601] → TASK=att_ id 或 slot_id；仅 status=ready 可 → running（blocked_by 清空），history 追加 start seq，summary/board_digest 重算后 canonical 写回；非 ready（todo 有阻塞/已 running/done/failed）→NF-ATB-005 exit1 零写 → nf-ai-task-board-operation/1", ai_task_board_cmd.cmd_start)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+    p.add_argument("task", metavar="TASK", help="任务 att_<16hex> id 或唯一 slot_id")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _atb_leaf("complete", "写：complete BOARD TASK --set scs_... --candidate sc_... [--at ISO8601] → 仅 status=running；候选集合必须真实存在于 <root>/slot-candidate-sets/<scs_id>.json 且 V7-17 完整性复算通过；候选必须存在；source.kind=ai_task 且 source.ref=ai-task-board:<board_id>:<task_id>；候选集合 slot.slot_id/slot.path 与本任务一致（若带 slot.object_ref 必须 kind=production-order-input/id=<order_id>#<pointer>/digest=<order digest>）；写 result{candidate_id,candidate_set_id,candidate_path,digest=canonical(candidate)} 标 done，依赖它的任务自动 todo→ready 并追加 refresh history；不改候选区、不自动 select；失败零写（候选缺失/被改/provenance 或槽位不符→NF-ATB-003 exit3；非 running/候选集合不存在→相应拒绝）→ nf-ai-task-board-operation/1", ai_task_board_cmd.cmd_complete)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+    p.add_argument("task", metavar="TASK", help="任务 att_<16hex> id 或唯一 slot_id")
+    p.add_argument("--set", "--candidate-set", dest="candidate_set", required=True, metavar="scs_...", help="V7-17 候选集合 id（slot-candidate-sets/<scs_id>.json）")
+    p.add_argument("--candidate", required=True, metavar="sc_...", help="该集合内真实候选 id（source.kind=ai_task 且 provenance 指向本 board+task）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _atb_leaf("fail", "写：fail BOARD TASK --reason TEXT [--at ISO8601] → 仅 status=running → failed；--reason 必填非空（<=1000）写 error{reason,at} 与 history.fail；result 保持 null；summary/board_digest 重算写回；非 running 或缺 reason 拒绝零写 → nf-ai-task-board-operation/1", ai_task_board_cmd.cmd_fail)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+    p.add_argument("task", metavar="TASK", help="任务 att_<16hex> id 或唯一 slot_id")
+    p.add_argument("--reason", required=True, metavar="TEXT", help="失败原因（必填非空；进 error.reason 与 history）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _atb_leaf("retry", "写：retry BOARD TASK [--reason TEXT] [--at ISO8601] → 仅 status=failed；attempt+1 必须 < max_attempts（用尽→NF-ATB-005 exit1 零写，不自动重试）；清 error/result，按依赖未完成情况回 todo（blocked_by 保留）或 ready，history 追加 retry{from:failed,to,attempt}（旧 history 全保留），之后需再次 start；非 failed 拒绝零写 → nf-ai-task-board-operation/1", ai_task_board_cmd.cmd_retry)
+    p.add_argument("board", metavar="BOARD", help="board id（atb_<16hex>）或 board JSON 文件路径")
+    p.add_argument("task", metavar="TASK", help="任务 att_<16hex> id 或唯一 slot_id")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选重试原因（<=1000；进 history.detail）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
 
     return parser
 

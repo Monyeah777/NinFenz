@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/ai_task_board/nf-ai-task-board-blockers.schema.json",
+  "title": "NF AI 任务计划板阻塞总览（nf-ai-task-board-blockers/1）",
+  "description": "V7-53 blockers：一眼看阻塞多少/谁——blocked[].blocked_by[] 精确列出未 done 依赖的 task_id/slot_id/status；另有 todo/ready/running/done/failed 任务 id 分组与 summary；human 每行 槽位 ← 阻塞者；blockers_digest 覆盖全文。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "board_path",
+    "board_id",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "blocked",
+    "todo",
+    "ready",
+    "running",
+    "done",
+    "failed",
+    "issues",
+    "human",
+    "blockers_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-task-board-blockers/1"
+    },
+    "board_path": {
+      "type": "string"
+    },
+    "board_id": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "blocked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "slot_id",
+          "blocked_by"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "slot_id": {
+            "type": "string"
+          },
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "task_id",
+                "slot_id",
+                "status"
+              ],
+              "properties": {
+                "task_id": {
+                  "type": "string"
+                },
+                "slot_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "todo",
+                    "ready",
+                    "running",
+                    "done",
+                    "failed"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "todo": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ready": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "running": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "done": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "human": {
+      "type": "string"
+    },
+    "blockers_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "todo",
+        "ready",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ],
+      "properties": {
+        "todo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

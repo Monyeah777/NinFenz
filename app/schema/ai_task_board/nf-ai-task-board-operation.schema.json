@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/ai_task_board/nf-ai-task-board-operation.schema.json",
+  "title": "NF AI 任务计划板状态机操作结果（nf-ai-task-board-operation/1）",
+  "description": "V7-53 start|complete|fail|retry 写结果：action + task（变更后）+ board（完整新 board，含 board_digest + history 新增 seq）；written 恒 true（拒绝时零写并走错误信封）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "board_path",
+    "board_id",
+    "board_digest",
+    "task",
+    "board"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-task-board-operation/1"
+    },
+    "action": {
+      "enum": [
+        "start",
+        "complete",
+        "fail",
+        "retry"
+      ]
+    },
+    "written": {
+      "const": true
+    },
+    "board_path": {
+      "type": "string"
+    },
+    "board_id": {
+      "type": "string",
+      "pattern": "^atb_[0-9a-f]{16}$"
+    },
+    "board_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task": {
+      "$ref": "#/$defs/task"
+    },
+    "board": {
+      "$ref": "#/$defs/board"
+    }
+  },
+  "$defs": {
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\\\]+$"
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot_id",
+        "path",
+        "pointer"
+      ],
+      "properties": {
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\\\]+$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/inputs/(0|[1-9][0-9]*)$"
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "candidate_set_id",
+        "candidate_path",
+        "digest"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_set_id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "candidate_path": {
+          "type": "string",
+          "pattern": "^slot-candidate-sets/scs_[0-9a-f]{16}\\.json$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "at"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "slot",
+        "instruction",
+        "depends_on",
+        "status",
+        "blocked_by",
+        "attempt",
+        "max_attempts",
+        "result",
+        "error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^att_[0-9a-f]{16}$"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "depends_on": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^att_[0-9a-f]{16}$"
+          }
+        },
+        "status": {
+          "enum": [
+            "todo",
+            "ready",
+            "running",
+            "done",
+            "failed"
+          ]
+        },
+        "blocked_by": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^att_[0-9a-f]{16}$"
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "result": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/result"
+            }
+          ]
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/error"
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "todo",
+        "ready",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ],
+      "properties": {
+        "todo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "at",
+        "action",
+        "task_id",
+        "from",
+        "to",
+        "attempt",
+        "detail"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "action": {
+          "enum": [
+            "derive",
+            "start",
+            "complete",
+            "fail",
+            "retry",
+            "refresh"
+          ]
+        },
+        "task_id": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^att_[0-9a-f]{16}$"
+            }
+          ]
+        },
+        "from": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "todo",
+                "ready",
+                "running",
+                "done",
+                "failed"
+              ]
+            }
+          ]
+        },
+        "to": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "todo",
+                "ready",
+                "running",
+                "done",
+                "failed"
+              ]
+            }
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detail": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 1000
+            }
+          ]
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "order",
+        "plan",
+        "created_at",
+        "tasks",
+        "summary",
+        "history",
+        "board_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-ai-task-board/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^atb_[0-9a-f]{16}$"
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "plan": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "digest"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400,
+                  "pattern": "^[^\\\\]+$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "$ref": "#/$defs/history"
+          }
+        },
+        "board_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

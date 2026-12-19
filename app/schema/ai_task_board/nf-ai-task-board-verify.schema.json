@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/ai_task_board/nf-ai-task-board-verify.schema.json",
+  "title": "NF AI 任务计划板校验报告（nf-ai-task-board-verify/1）",
+  "description": "V7-53 只读 verify：state=valid|invalid|stale；issues[].code 精确（board_digest_mismatch/history_state_mismatch/candidate_missing/candidate_changed/candidate_slot_mismatch/order_changed/slot_mismatch 等）；checks 逐项真值；verify_digest=sha256(canonical(去 verify_digest))。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "board_path",
+    "board_id",
+    "board_digest",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "counts",
+    "issues",
+    "checks",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-task-board-verify/1"
+    },
+    "board_path": {
+      "type": "string"
+    },
+    "board_id": {
+      "type": "string"
+    },
+    "board_digest": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "history",
+        "candidates_checked"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates_checked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "board_digest",
+        "board_id",
+        "task_ids",
+        "dependencies",
+        "task_states",
+        "summary",
+        "history",
+        "order",
+        "candidates"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "board_digest": {
+          "type": "boolean"
+        },
+        "board_id": {
+          "type": "boolean"
+        },
+        "task_ids": {
+          "type": "boolean"
+        },
+        "dependencies": {
+          "type": "boolean"
+        },
+        "task_states": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "boolean"
+        },
+        "candidates": {
+          "type": "boolean"
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "todo",
+        "ready",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ],
+      "properties": {
+        "todo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

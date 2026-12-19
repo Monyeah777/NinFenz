@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/ai_task_board/nf-ai-task-board-list.schema.json",
+  "title": "NF AI 任务计划板列表（nf-ai-task-board-list/1）",
+  "description": "V7-53 list：扫 <root>/ai-task-boards/*.json，每条给出 state=valid|invalid|stale、summary 与 issues_count；坏 JSON/被改/过期不静默跳过；list_digest 覆盖全文。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "boards",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-ai-task-board-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "boards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "board_id",
+          "board_path",
+          "order_id",
+          "state",
+          "valid",
+          "stale",
+          "task_count",
+          "summary",
+          "issues_count"
+        ],
+        "properties": {
+          "board_id": {
+            "type": "string"
+          },
+          "board_path": {
+            "type": "string"
+          },
+          "order_id": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "invalid",
+              "stale"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "task_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "summary": {
+            "$ref": "#/$defs/summary"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "todo",
+        "ready",
+        "running",
+        "done",
+        "failed",
+        "blocked"
+      ],
+      "properties": {
+        "todo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
