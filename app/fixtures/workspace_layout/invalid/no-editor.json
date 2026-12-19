@@ -1,0 +1,25 @@
+{
+  "schema": "nf-workspace-layout/1",
+  "panels": [
+    {
+      "id": "outline",
+      "region": "left",
+      "order": 0,
+      "visible": true,
+      "flex": 1,
+      "min_width": 180,
+      "min_height": 100,
+      "collapsible": true
+    },
+    {
+      "id": "inspector",
+      "region": "right",
+      "order": 0,
+      "visible": true,
+      "flex": 1,
+      "min_width": 220,
+      "min_height": 100,
+      "collapsible": true
+    }
+  ]
+}

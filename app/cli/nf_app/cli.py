@@ -116,6 +116,7 @@ from .commands import (
     task_thread_cmd,
     undo_tree_cmd,
     session_snapshot_cmd,
+    workspace_layout_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6998,6 +6999,53 @@ def build_parser() -> argparse.ArgumentParser:
     p = _ss_leaf("verify", "只读零写 fail-closed：verify [NAME] [--expect-digest HEX64] → 指定快照或缺省校验全部 session-snapshots/*.json：closed schema、name 与文件名一致、安全名、created_at ISO、version=1、id 公式、scene 语义（tabs 非空/id 唯一/active_tab 在 tabs/tab.active 一致/panel id 唯一）、scene_digest 复算、snapshot_digest 复算；tamper→corrupt NF-SSN-003（exit3）；--expect-digest 不符→stale NF-SSN-004（exit3）；全部问题一次列全 → nf-session-snapshot-verify/1 {schema,scope:one|all,target,state:valid|corrupt|stale,valid,stale,counts{snapshots,valid,corrupt,stale},items[{name,file,path,state,valid,stale,issues,snapshot_digest,scene_digest,id}],issues,checks,verify_digest}；不修复不重建", session_snapshot_cmd.cmd_verify)
     p.add_argument("name", nargs="?", default=None, metavar="NAME", help="可选：只验指定快照名（缺省全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 snapshot_digest 不符→stale NF-SSN-004（只能与 NAME 同用）")
+
+    # ---------------------------------------------------------------- workspace-layout (V7-69)
+    wlp = sub.add_parser(
+        "workspace-layout",
+        help="V7-69 布局保存（nf-workspace-layout/1）：命名保存/切换面板布局——内置 writing|review|assembly 三套预设 + 自定义布局 save/list/show + switch/current 持久化 active/history（新进程一致）+ resolve --viewport WxH 换屏几何（整数、非负、在界内、互不重叠；空间不足次要面板进 overflow 带 reason，editor 仍可见）+ reset-default 恢复默认并持久化 + verify/tamper/stale；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-69 布局保存 nf-workspace-layout/1：list|show|save|switch|current|resolve|reset-default|verify；三内置预设 distinct + 自定义命名保存 + active 持久新进程一致 + 换屏 resolve 合法矩形/overflow reason + reset-default 保留 custom + tamper 003/stale 004",
+    )
+    _add_json_flag(wlp)
+    wlp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（workspace-layouts/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令缺根不创建）")
+    wlsub = wlp.add_subparsers(dest="workspace_layout_cmd", required=True, parser_class=NfParser)
+
+    def _wl_leaf(name, help_text, func):
+        cp = leaf(wlsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _wl_leaf("list", "只读：list → 内置 writing/review/assembly + 扫描 <root>/workspace-layouts/layouts/*.json 逐份复算 → nf-workspace-layout-list/1 {schema,root,active,active_state:valid|default|corrupt,layouts[{name,kind:builtin|custom,builtin,state:valid|corrupt,valid,issues,id,layout_digest,panel_count,panel_ids,path}],count,counts{layouts,builtin,custom,valid,corrupt},corrupt,list_digest}；坏 JSON/摘要不符/文件名非法标 corrupt 不静默跳过；空/缺失 root → 3 个内置预设 + 隐式 active writing（active_state=default），exit0 不建目录", workspace_layout_cmd.cmd_list)
+
+    p = _wl_leaf("show", "只读 fail-closed：show NAME [--expect-digest HEX64] → 复算布局（corrupt→NF-WLT-003 带 verify 报告；stale→NF-WLT-004）；返回 nf-workspace-layout-show/1 {schema,name,kind:builtin|custom,layout(完整 nf-workspace-layout/1 记录),layout_digest,panel_count,panel_ids,show_digest}", workspace_layout_cmd.cmd_show)
+    p.add_argument("name", metavar="NAME", help="布局名：writing|review|assembly 或已保存自定义名")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 layout_digest 不符→stale NF-WLT-004")
+
+    p = _wl_leaf("save", "写（零写校验）：save NAME (--from PRESET|--layout FILE|-) [--at ISO8601] [--by WHO] → 自定义布局；NAME 为 [a-z0-9][a-z0-9_-]{0,31} 且不得为 writing/review/assembly/default/Windows 保留设备名；--from 复制内置预设（或已保存有效自定义布局）；--layout 读严格 JSON 定义（至少 panels，可带 schema/version/name/builtin/created_at/by/id/layout_digest；只取 panels，name/at/by 以命令行为准）；panel={id(outline|editor|inspector|review|preview|assets|timeline),region(left|center|right|bottom),order>=0,visible,flex1..12?,width?,height?,min_width?,max_width?,min_height?,max_height?,collapsible?}；必须恰好一个 visible=true、region=center、不可折叠的 editor；未知 panel/region、负数、min>max、重复 panel id、同 region order 重复、缺 editor → NF-WLT-001 零写；记录=canonical nf-workspace-layout/1 {schema,id:wlt_<16hex>,name,builtin:false,version:1,panels,created_at,by,layout_digest}，id=wlt_+digest({schema:nf-workspace-layout-id/1,name,created_at,builtin,panels})[:16]，layout_digest=digest(记录去 layout_digest)；写 <root>/workspace-layouts/layouts/<name>.json；同名同 panels 同 by 幂等 already，否则 NF-WLT-005 重名冲突零写；内置名/保留名 NF-WLT-001；不改 active → nf-workspace-layout-operation/1", workspace_layout_cmd.cmd_save)
+    p.add_argument("name", metavar="NAME", help="自定义布局名（小写安全名；不得为内置 writing/review/assembly 或保留 default）")
+    grp = p.add_mutually_exclusive_group(required=True)
+    grp.add_argument("--from", dest="from_layout", default=None, metavar="PRESET", help="从内置预设 writing|review|assembly（或已保存有效自定义布局）复制 panels")
+    grp.add_argument("--layout", dest="layout_file", default=None, metavar="FILE|-", help="布局定义严格 JSON 文件（或 - 读 stdin），至少含 panels")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建时间（<=64；缺省 UTC now；参与 id 与 layout_digest）")
+    p.add_argument("--by", default=None, metavar="WHO", help="作者标识（1..120 字符无控制符；缺省 human:local）")
+
+    p = _wl_leaf("switch", "写（校验后写）：switch NAME [--at ISO8601] → 目标须为内置或有效自定义布局（缺失 NF-WLT-002 / corrupt NF-WLT-003 零写）；current=active 且已持久 → 幂等 already 不写；否则把 {seq,action:switch,name,from,at} 追加到 history（保留既有事件）写 <root>/workspace-layouts/current.json → nf-workspace-layout-operation/1；重复 switch 同一目标不重复追加历史；current 损坏拒绝切换", workspace_layout_cmd.cmd_switch)
+    p.add_argument("name", metavar="NAME", help="要切换到的布局名（writing|review|assembly 或自定义名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="历史事件时间（缺省 UTC now）")
+
+    p = _wl_leaf("current", "只读：current → 读 <root>/workspace-layouts/current.json 独立复算 active/history/state_digest 并复算 active 布局；缺 current 返回隐式默认 writing（persisted=false, history=[init writing], active_state 为 default）不建目录；corrupt→NF-WLT-003 带 verify 报告；→ nf-workspace-layout-current/1 {schema,active,source:builtin|custom,persisted,layout(完整记录),layout_digest,history,state_digest,current_digest}", workspace_layout_cmd.cmd_current)
+
+    p = _wl_leaf("resolve", "只读：resolve [NAME] [--viewport WxH=1440x900] → NAME 缺省用 current.active；viewport 160..16384 x 120..16384；按 flex/min/max 求解：bottom 先按 height/desired 预留（不足则 overflow insufficient_height），横向按列分配宽度（空间不足按优先级折叠次要列 → overflow insufficient_width），再在列内按 min/max 分配高度（不足 → insufficient_height）；布局 visible=false 的面板 → overflow hidden_in_layout；editor 必须始终有可见 rect；rects 全为整数、非负、在 viewport 内、互不重叠，所有 panel 恰好归属 rect 或 overflow reason → nf-workspace-layout-resolved/1 {schema,name,layout_digest,viewport{width,height},rects[{id,x,y,w,h,visible}],overflow[{id,reason}],panel_count,visible_count,resolved_digest}", workspace_layout_cmd.cmd_resolve)
+    p.add_argument("name", nargs="?", default=None, metavar="NAME", help="可选：布局名（缺省 current.active）")
+    p.add_argument("--viewport", default="1440x900", metavar="WxH", help="目标屏幕逻辑像素，如 1440x900/1024x768/800x600/480x360")
+
+    p = _wl_leaf("reset-default", "写：reset-default [--at ISO8601] → active 恢复内置默认 writing 并持久化 current.json；原 active 非 writing 时向 history 追加 {action:reset,name:writing,from:旧 active,at}；custom 布局文件原样保留；已持久且已是 writing → already 零写；current 缺失（隐式默认）→ 写入 current.json 持久化且不追加历史；current 损坏拒绝 → nf-workspace-layout-operation/1", workspace_layout_cmd.cmd_reset_default)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="历史事件时间（缺省 UTC now）")
+
+    p = _wl_leaf("verify", "只读零写 fail-closed：verify [NAME] [--expect-digest HEX64] | verify --resolved FILE|- → 指定布局/全部（内置+custom+current）/resolved 几何：closed schema、name/builtin 标志、created_at、by、panels 语义（已知 panel/region、id 唯一、同 region order 唯一、min<=max、列约束、恰好一个不可折叠 center editor）、id 公式、layout_digest 复算；active：schema、history 链/seq/action/from、active==末条 name、state_digest、active 指向布局存在且有效；resolved：schema、resolved_digest、独立几何不变量（整数非负、界内、无重叠、min/max、editor 可见、panel 全归属/overflow reason）并与按布局+viewport 复算逐字段等价；tamper→corrupt NF-WLT-003（exit3）；--expect-digest 不符→stale NF-WLT-004（exit3）；一次列全 issues；不修复不重建 → nf-workspace-layout-verify/1", workspace_layout_cmd.cmd_verify)
+    p.add_argument("name", nargs="?", default=None, metavar="NAME", help="可选：只验指定布局（缺省验内置+custom+current）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 layout_digest 不符→stale NF-WLT-004（只能与 NAME 同用）")
+    p.add_argument("--resolved", default=None, metavar="FILE|-", help="校验一份 nf-workspace-layout-resolved/1（如 resolve 输出；篡改 rects/digest/重签后几何不符→corrupt NF-WLT-003）")
 
     return parser
 

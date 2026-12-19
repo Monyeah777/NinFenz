@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-workspace-layout-resolved/1",
+  "title": "nf-workspace-layout-resolved/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "name",
+    "layout_digest",
+    "viewport",
+    "rects",
+    "overflow",
+    "panel_count",
+    "visible_count",
+    "resolved_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-layout-resolved/1"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+    },
+    "layout_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 160,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 120,
+          "maximum": 16384
+        }
+      }
+    },
+    "rects": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "x",
+          "y",
+          "w",
+          "h",
+          "visible"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "outline",
+              "editor",
+              "inspector",
+              "review",
+              "preview",
+              "assets",
+              "timeline"
+            ]
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16384
+          },
+          "w": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384
+          },
+          "h": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384
+          },
+          "visible": {
+            "const": true
+          }
+        }
+      }
+    },
+    "overflow": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "outline",
+              "editor",
+              "inspector",
+              "review",
+              "preview",
+              "assets",
+              "timeline"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "hidden_in_layout",
+              "insufficient_width",
+              "insufficient_height"
+            ]
+          }
+        }
+      }
+    },
+    "panel_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "visible_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "resolved_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

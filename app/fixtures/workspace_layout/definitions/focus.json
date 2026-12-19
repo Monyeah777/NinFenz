@@ -1,0 +1,62 @@
+{
+  "schema": "nf-workspace-layout/1",
+  "panels": [
+    {
+      "id": "outline",
+      "region": "left",
+      "order": 0,
+      "visible": true,
+      "flex": 1,
+      "width": 200,
+      "min_width": 180,
+      "max_width": 280,
+      "min_height": 100,
+      "collapsible": true
+    },
+    {
+      "id": "editor",
+      "region": "center",
+      "order": 0,
+      "visible": true,
+      "flex": 3,
+      "min_width": 400,
+      "min_height": 220,
+      "collapsible": false
+    },
+    {
+      "id": "review",
+      "region": "right",
+      "order": 0,
+      "visible": true,
+      "flex": 2,
+      "width": 320,
+      "min_width": 260,
+      "max_width": 420,
+      "min_height": 120,
+      "max_height": 420,
+      "collapsible": true
+    },
+    {
+      "id": "inspector",
+      "region": "right",
+      "order": 1,
+      "visible": false,
+      "flex": 1,
+      "min_width": 200,
+      "min_height": 90,
+      "max_height": 200,
+      "collapsible": true
+    },
+    {
+      "id": "timeline",
+      "region": "bottom",
+      "order": 0,
+      "visible": true,
+      "flex": 1,
+      "height": 90,
+      "min_height": 70,
+      "max_height": 160,
+      "collapsible": true
+    }
+  ]
+}

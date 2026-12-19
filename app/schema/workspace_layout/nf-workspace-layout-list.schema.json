@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-workspace-layout-list/1",
+  "title": "nf-workspace-layout-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "active",
+    "active_state",
+    "layouts",
+    "count",
+    "counts",
+    "corrupt",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-layout-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "active": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "active_state": {
+      "enum": [
+        "valid",
+        "default",
+        "corrupt"
+      ]
+    },
+    "layouts": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 64
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "layouts",
+        "builtin",
+        "custom",
+        "valid",
+        "corrupt"
+      ],
+      "properties": {
+        "layouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "builtin": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "custom": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "corrupt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "corrupt": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "builtin",
+        "state",
+        "valid",
+        "issues",
+        "id",
+        "layout_digest",
+        "panel_count",
+        "panel_ids",
+        "path"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "kind": {
+          "enum": [
+            "builtin",
+            "custom"
+          ]
+        },
+        "builtin": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "corrupt"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^wlt_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "layout_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "panel_count": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "panel_ids": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "outline",
+                  "editor",
+                  "inspector",
+                  "review",
+                  "preview",
+                  "assets",
+                  "timeline"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "nf-workspace-layout-examples/1",
+  "builtins": {
+    "writing": {
+      "id": "wlt_d8173d52bc7b9bbc",
+      "layout_digest": "246e70ca26d79293e5196a6668e3a808d631d08782c31934864d804e8c0f57e2",
+      "panel_ids": [
+        "outline",
+        "editor",
+        "inspector"
+      ],
+      "arrangement": [
+        [
+          "outline",
+          "left",
+          0,
+          true
+        ],
+        [
+          "editor",
+          "center",
+          0,
+          true
+        ],
+        [
+          "inspector",
+          "right",
+          0,
+          true
+        ]
+      ],
+      "arrangement_digest": "6de2f05817a09b04cfbda5d64139deef0578242a3e011e57ae7ac70050b1da6b"
+    },
+    "review": {
+      "id": "wlt_c90b03ad52205329",
+      "layout_digest": "3b99bed6026cee6f546f1f7a7f81836515b0877995ca791470bd1cfffbff9909",
+      "panel_ids": [
+        "outline",
+        "editor",
+        "review",
+        "inspector"
+      ],
+      "arrangement": [
+        [
+          "outline",
+          "left",
+          0,
+          true
+        ],
+        [
+          "editor",
+          "center",
+          0,
+          true
+        ],
+        [
+          "review",
+          "right",
+          0,
+          true
+        ],
+        [
+          "inspector",
+          "bottom",
+          0,
+          true
+        ]
+      ],
+      "arrangement_digest": "d542cbe192d2064df3938c2a11a4bfffe84f3dfad3f607a1e018e2f02c9e2f7e"
+    },
+    "assembly": {
+      "id": "wlt_9b67091759225d60",
+      "layout_digest": "9ef7b58599e8d9c9cac5ce1532c5d3bbf6d44f6db9dd7a691445c15c35b53fb5",
+      "panel_ids": [
+        "assets",
+        "preview",
+        "inspector",
+        "timeline",
+        "editor"
+      ],
+      "arrangement": [
+        [
+          "assets",
+          "left",
+          0,
+          true
+        ],
+        [
+          "preview",
+          "center",
+          0,
+          true
+        ],
+        [
+          "inspector",
+          "right",
+          0,
+          true
+        ],
+        [
+          "timeline",
+          "bottom",
+          0,
+          true
+        ],
+        [
+          "editor",
+          "center",
+          1,
+          true
+        ]
+      ],
+      "arrangement_digest": "3617805a668d1f6bc55ea43567db5b8a274062313e2941495c224a7f555d1b72"
+    }
+  },
+  "viewports": [
+    "1440x900",
+    "1024x768",
+    "800x600",
+    "480x360"
+  ],
+  "at": {
+    "saved": "2026-12-19T10:00:00Z",
+    "switched": "2026-12-19T10:05:00Z"
+  },
+  "files": {
+    "root/workspace-layouts/current.json": {
+      "bytes": 323,
+      "sha256": "194f83487ed13ea0d92658e64dd3091da3dcbc014594249073056deb253ee3dc"
+    },
+    "root/workspace-layouts/layouts/focus.json": {
+      "bytes": 961,
+      "sha256": "cb1ddc4cd3d647f9dbd65fa1aad79fe014125c91761024b2c30368b4529b2d43"
+    }
+  },
+  "custom": {
+    "name": "focus",
+    "id": "wlt_bc03b65f086c21ba",
+    "layout_digest": "787ba52a42b24fede8bdb217e8a6976ad4823d2a391869465b646c9baf6cd2de",
+    "state_digest": "96286f1b00723087c816e0ea5ca972990c200d8dfa7ceefa18f351025f68cd61",
+    "history_count": 2
+  },
+  "definitions": {
+    "focus": "definitions/focus.json",
+    "invalid": [
+      "invalid/unknown-panel.json",
+      "invalid/unknown-region.json",
+      "invalid/negative.json",
+      "invalid/min-gt-max.json",
+      "invalid/duplicate-panel.json",
+      "invalid/no-editor.json"
+    ]
+  }
+}

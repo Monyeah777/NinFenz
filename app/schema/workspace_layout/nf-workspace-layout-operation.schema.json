@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-workspace-layout-operation/1",
+  "title": "nf-workspace-layout-operation/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "name",
+    "active",
+    "previous_active",
+    "id",
+    "layout_digest",
+    "state_digest",
+    "history_count",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-layout-operation/1"
+    },
+    "action": {
+      "enum": [
+        "saved",
+        "already",
+        "switched",
+        "reset"
+      ]
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+    },
+    "active": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+    },
+    "previous_active": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wlt_[0-9a-f]{16}$"
+    },
+    "layout_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

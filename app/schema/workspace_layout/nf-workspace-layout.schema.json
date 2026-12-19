@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-workspace-layout/1",
+  "title": "nf-workspace-layout/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "builtin",
+    "version",
+    "panels",
+    "created_at",
+    "by",
+    "layout_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-workspace-layout/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wlt_[0-9a-f]{16}$"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+    },
+    "builtin": {
+      "type": "boolean"
+    },
+    "version": {
+      "const": 1
+    },
+    "panels": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/panel"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f]+$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\u0000-\\u001f]+$"
+    },
+    "layout_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "region",
+        "order",
+        "visible"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "outline",
+            "editor",
+            "inspector",
+            "review",
+            "preview",
+            "assets",
+            "timeline"
+          ]
+        },
+        "region": {
+          "enum": [
+            "left",
+            "center",
+            "right",
+            "bottom"
+          ]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "flex": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "min_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "max_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "min_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "max_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "collapsible": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
