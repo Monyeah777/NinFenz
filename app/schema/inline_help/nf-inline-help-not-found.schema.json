@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/inline_help/nf-inline-help-not-found.schema.json",
+  "title": "nf-inline-help-not-found",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "context",
+    "found",
+    "message",
+    "searched",
+    "not_found_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-inline-help-not-found/1"
+    },
+    "state": {
+      "const": "not_found"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "key"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "object",
+            "error",
+            "topic"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "found": {
+      "const": false
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "searched": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "topics",
+          "error_codes"
+        ]
+      }
+    },
+    "not_found_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

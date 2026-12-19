@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/inline_help/nf-inline-help-toggle.schema.json",
+  "title": "nf-inline-help-toggle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "already",
+    "enabled",
+    "settings",
+    "toggle_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-inline-help-toggle/1"
+    },
+    "action": {
+      "enum": [
+        "enable",
+        "disable"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "toggle_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "enabled",
+        "updated_at",
+        "digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-inline-help-settings/1"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "updated_at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

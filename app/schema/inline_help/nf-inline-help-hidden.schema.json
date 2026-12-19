@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/inline_help/nf-inline-help-hidden.schema.json",
+  "title": "nf-inline-help-hidden",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "context",
+    "enabled",
+    "hidden",
+    "hidden_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-inline-help-hidden/1"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "key"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "object",
+            "error",
+            "topic"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      }
+    },
+    "enabled": {
+      "const": false
+    },
+    "hidden": {
+      "const": true
+    },
+    "hidden_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

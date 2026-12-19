@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/inline_help/nf-inline-help-settings.schema.json",
+  "title": "nf-inline-help-settings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "enabled",
+    "updated_at",
+    "digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-inline-help-settings/1"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "updated_at": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

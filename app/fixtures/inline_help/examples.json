@@ -1,0 +1,81 @@
+{
+  "schema": "nf-inline-help-examples/1",
+  "bindings_sha256": "c2021c328b691d4b5a2eb1e65c9502a3430ed71886e7a666a6537cea81955a95",
+  "bindings_digest": "2e5f2cb95fc22a62069c87f7b61a3705df2513bd1724e8ccb334e05c68453593",
+  "help": [
+    {
+      "context": {
+        "kind": "object",
+        "key": "window-object"
+      },
+      "help_digest": "8c861e53b96874b7c1282e511dcc4a5ac927d1026932ad311ca1a6732151614e",
+      "example_available": true,
+      "title": "nf-window-object/1"
+    },
+    {
+      "context": {
+        "kind": "object",
+        "key": "side-by-side"
+      },
+      "help_digest": "d9284fdae31cc8ab0e3f84ec02aa18098652727c46d565dda5fa2b3e636bafa8",
+      "example_available": true,
+      "title": "nf-side-by-side-view/1"
+    },
+    {
+      "context": {
+        "kind": "object",
+        "key": "workspace-layout"
+      },
+      "help_digest": "981ea08226e1e652cad98eb6dec2411b87fa2199d73147e53fce9781dbd1ea16",
+      "example_available": true,
+      "title": "nf-workspace-layout/1"
+    },
+    {
+      "context": {
+        "kind": "object",
+        "key": "permission"
+      },
+      "help_digest": "0234c9dcd92507d8ff8f2d6e58683b72cdbfc681f88d341e8b1fd1bc81b4c0cb",
+      "example_available": true,
+      "title": "nf-permission-request/1"
+    },
+    {
+      "context": {
+        "kind": "topic",
+        "key": "inline-help"
+      },
+      "help_digest": "4dfeb54d902c18762f607ac81291b74134468448784353ba19ae0941263b958f",
+      "example_available": true,
+      "title": "nf-inline-help"
+    },
+    {
+      "context": {
+        "kind": "error",
+        "key": "NF-WOB-006"
+      },
+      "help_digest": "eb363f872861155ad415624364c34d64030755c978a90d6f3d51866be98b6f56",
+      "example_available": true,
+      "title": "NF-WOB-006 · window-object"
+    },
+    {
+      "context": {
+        "kind": "error",
+        "key": "NF-WOB-003"
+      },
+      "help_digest": "69b2a4291ff27b2e20ce84c5d761b09f65d51028b1617a23a122ebb8b4257730",
+      "example_available": true,
+      "title": "NF-WOB-003 · window-object"
+    },
+    {
+      "context": {
+        "kind": "error",
+        "key": "NF-A11Y-001"
+      },
+      "help_digest": "368e09cb6f7d88284a04f8a3a224dfcd6811a9f6b2f97ccd1e2f96ca2afb8162",
+      "example_available": false,
+      "title": "NF-A11Y-001"
+    }
+  ],
+  "list_digest": "8462d54bf70a1913064dffecbe8f3bc9cbd0b1fa7911e65afce6ced81606102b",
+  "verify_digest": "0c59928fc26263f8de7e641431c05b13ae19a7b899f226915395b0b98add75f6"
+}

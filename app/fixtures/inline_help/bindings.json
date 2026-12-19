@@ -1,0 +1,259 @@
+{
+  "schema": "nf-inline-help-bindings/1",
+  "topics": [
+    {
+      "topic": "window-object",
+      "kind": "object",
+      "help_command": [
+        "window-object"
+      ],
+      "schema_path": "app/schema/window_object/nf-window-object.schema.json",
+      "error_codes": [
+        "NF-WOB-001",
+        "NF-WOB-002",
+        "NF-WOB-003",
+        "NF-WOB-004",
+        "NF-WOB-005",
+        "NF-WOB-006"
+      ],
+      "error_digests": {
+        "NF-WOB-001": "bf652b4b167b52b6fd0427e6f3bf9a1f1e2e4f6773a4101b9f11bfa257e46403",
+        "NF-WOB-002": "e218d98f8b7a4fbce85e87fbaa75c0706beacb9286a3e3877d3e895c477c8fc1",
+        "NF-WOB-003": "b52f48ca43e97e8ccb1710ecd57647a71f848d943f74ac20b7d5c55bf3915cf6",
+        "NF-WOB-004": "c9fc9a7b5723f916e69fa55a8462bf93828819f0c0301ec0a1cc061201185f28",
+        "NF-WOB-005": "bae6997ce20a1ee4c08c477c19556ea91a2fc55d281ec203044304b146217e9f",
+        "NF-WOB-006": "8c84c9648f6d1e88682ba21d3679861e581d2cdd44e54f1714a8bfb96be2ff20"
+      },
+      "example_command_path": [
+        "window-object",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "window-object",
+        "list"
+      ],
+      "parser_digest": "e25190d40bdfbadd3c31bad45adc3f34819ac43d02413ba572ee7847b7230826",
+      "schema_digest": "c5ee6db1dc5d1a19e5e1d086c5abbc02b31fbe4b6ea8b0a3ba35764bc50d2a6f"
+    },
+    {
+      "topic": "side-by-side",
+      "kind": "object",
+      "help_command": [
+        "side-by-side"
+      ],
+      "schema_path": "app/schema/side_by_side/nf-side-by-side-view.schema.json",
+      "error_codes": [
+        "NF-SBS-001",
+        "NF-SBS-002",
+        "NF-SBS-003",
+        "NF-SBS-004",
+        "NF-SBS-005"
+      ],
+      "error_digests": {
+        "NF-SBS-001": "dfdd7911873d187f12f3afcb5d4a5bceb5f64e26c5fb81d851782470dc8dee56",
+        "NF-SBS-002": "7556442aa838b0b194740eb068244c910c99d530e4ced94a25cd6435560756cd",
+        "NF-SBS-003": "46123244b82f1eb2155a6eecb45821b89f9e51ce0ca016fca68088da95d15ea8",
+        "NF-SBS-004": "fa4bd4ab39531454852d3a27cc7b95a9db3ad8ebe08914dc9a2ffb95d223c33d",
+        "NF-SBS-005": "288330af7650dc6a88f1a780fc21f30b7e4b04d1ea7103295602032a78b04767"
+      },
+      "example_command_path": [
+        "side-by-side",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "side-by-side",
+        "list"
+      ],
+      "parser_digest": "e1f3f66c5a2e234175f8281a5b14de8d261aa9de353c06775f45580a98851d8b",
+      "schema_digest": "8f487167a8d08c5da64b5a05b64e241bfb8599939f0b756c3e1ef64f15c70cfd"
+    },
+    {
+      "topic": "workspace-layout",
+      "kind": "object",
+      "help_command": [
+        "workspace-layout"
+      ],
+      "schema_path": "app/schema/workspace_layout/nf-workspace-layout.schema.json",
+      "error_codes": [
+        "NF-WLT-001",
+        "NF-WLT-002",
+        "NF-WLT-003",
+        "NF-WLT-004",
+        "NF-WLT-005"
+      ],
+      "error_digests": {
+        "NF-WLT-001": "be71b75a6ae39ba54bc0996cfb3cf5642790555b07050ea45d7f83bf9db2a7e5",
+        "NF-WLT-002": "6e9e01f65efba1fdbf1534a5e5c84f36b6664fbe04133c3cc4c8b6aaf3577f6c",
+        "NF-WLT-003": "178620ae3c1711802fbbcf1298de02b7a9a36a70961540b90ac0ab20ba0b9142",
+        "NF-WLT-004": "098d0a85161ba530e29861d4054b815085ecf3a8433269536e01474ef6f84939",
+        "NF-WLT-005": "fe686fae8d1f61c3a5d9700a55230f3df73ca92837e41a5f9685b4ab4d5c1cac"
+      },
+      "example_command_path": [
+        "workspace-layout",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "workspace-layout",
+        "list"
+      ],
+      "parser_digest": "f667ff74cc81edf59c6a8d8df8e986cb84359f09041020a1f7779c09ee86fb69",
+      "schema_digest": "0017aad35b00dd4bce3248e6620febbecc8d979477ef3116ae4e4cedcb5bc496"
+    },
+    {
+      "topic": "permission",
+      "kind": "object",
+      "help_command": [
+        "permission"
+      ],
+      "schema_path": "app/schema/permission/nf-permission-request.schema.json",
+      "error_codes": [
+        "NF-PRM-001",
+        "NF-PRM-002",
+        "NF-PRM-003",
+        "NF-PRM-004",
+        "NF-PRM-005",
+        "NF-PRM-006",
+        "NF-PRM-007"
+      ],
+      "error_digests": {
+        "NF-PRM-001": "2f37ca4acb11995a49418b23a2b501bdbf73e6b4c961177cf1cb81a962c6a276",
+        "NF-PRM-002": "988ede2cde560a582f893a811a92558a211d8390f191898220b56f16601da911",
+        "NF-PRM-003": "271e24c3dbc9929e42a2adc7c45a92cb8927a73f328c720957445e6b101766a7",
+        "NF-PRM-004": "8870c162a241ab34c9b7f3d7e6291558bc095851dbe94dc9225118f1e5610d75",
+        "NF-PRM-005": "24e085a91ae0b2a3ce334683bc12c2c3592ad563e2289b89ec5e5953e6b922ca",
+        "NF-PRM-006": "a15e439595eefb054a63b7fe44cc027e1c9f4b43735534bda2d7ce9d797c7463",
+        "NF-PRM-007": "c588b1a73f1ca2cf45cde04a12c74053f8b3142268f91c64c02cdc01c27714a5"
+      },
+      "example_command_path": [
+        "permission",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "permission",
+        "list"
+      ],
+      "parser_digest": "0809277acc643182bf51e776e96f88f36f3f1d963e0bfc95543b2d81abcc9fa8",
+      "schema_digest": "24655f306db225829f81e7e119ec4924728ab1ba01ac73e1d2592c9736f2f064"
+    },
+    {
+      "topic": "inline-help",
+      "kind": "topic",
+      "help_command": [
+        "inline-help"
+      ],
+      "schema_path": "app/schema/inline_help/nf-inline-help.schema.json",
+      "error_codes": [
+        "NF-IHL-001",
+        "NF-IHL-002",
+        "NF-IHL-003",
+        "NF-IHL-004",
+        "NF-IHL-005",
+        "NF-IHL-006"
+      ],
+      "error_digests": {
+        "NF-IHL-001": "3bf63b3d30d45a76fe39b594cd3700398d164efc5987cef2a4dea78977a343d5",
+        "NF-IHL-002": "4301790be11a59355e4b21f77f12d9e7beb4d5ad481d428aa9098eb7e8c8ceda",
+        "NF-IHL-003": "18d15ede3a7dab5f137026528f446cc3561859d662d93f736d81ce9c8cc316e7",
+        "NF-IHL-004": "b5f1d078b3cfd6955d6da9d2923b3bdd9ecab6f6cba62639021f4590edb83336",
+        "NF-IHL-005": "d0ae00196cdcc97b6a47d151bd9fcda78e9b9a9dcccd8aa678755923aad33356",
+        "NF-IHL-006": "f7d483a342244dab0c4cb136b5200a01d36199d5a1145e6d2c92d441a24f0ce9"
+      },
+      "example_command_path": [
+        "inline-help",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "inline-help",
+        "list"
+      ],
+      "parser_digest": "ba86810b8cbd8cf0ff25d9f77e5693e62cedbf500a14bceee783670933d7e804",
+      "schema_digest": "c8b0df655a92ecd0c9647d66a0b3666a86e357120f602ad208b422da5a2e473c"
+    }
+  ],
+  "errors": [
+    {
+      "error_code": "NF-WOB-006",
+      "topic": "window-object",
+      "example_command_path": [
+        "window-object",
+        "conflicts"
+      ],
+      "example_argv": [
+        "--json",
+        "window-object",
+        "conflicts"
+      ]
+    },
+    {
+      "error_code": "NF-WOB-003",
+      "topic": "window-object",
+      "example_command_path": [
+        "window-object",
+        "verify"
+      ],
+      "example_argv": [
+        "--json",
+        "window-object",
+        "verify"
+      ]
+    },
+    {
+      "error_code": "NF-SBS-004",
+      "topic": "side-by-side",
+      "example_command_path": [
+        "side-by-side",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "side-by-side",
+        "list"
+      ]
+    },
+    {
+      "error_code": "NF-WLT-004",
+      "topic": "workspace-layout",
+      "example_command_path": [
+        "workspace-layout",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "workspace-layout",
+        "list"
+      ]
+    },
+    {
+      "error_code": "NF-PRM-007",
+      "topic": "permission",
+      "example_command_path": [
+        "permission",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "permission",
+        "list"
+      ]
+    },
+    {
+      "error_code": "NF-IHL-004",
+      "topic": "inline-help",
+      "example_command_path": [
+        "inline-help",
+        "list"
+      ],
+      "example_argv": [
+        "--json",
+        "inline-help",
+        "list"
+      ]
+    }
+  ],
+  "bindings_digest": "2e5f2cb95fc22a62069c87f7b61a3705df2513bd1724e8ccb334e05c68453593"
+}

@@ -119,6 +119,7 @@ from .commands import (
     workspace_layout_cmd,
     side_by_side_cmd,
     window_object_cmd,
+    inline_help_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7167,6 +7168,53 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与指定目标的 object_digest/conflict_digest/session_digest 不符→stale NF-WOB-004（只能与 TARGET 同用）")
 
     p = _wo_leaf("list", "只读：list → 扫描 --root/window-objects/objects/*.json 逐份复算（invalid 不静默跳过）→ nf-window-object-list/1 {schema,root,count,counts{objects,current,invalid},objects[{id,name,path,state,valid,version,object_digest,updated_at,issue_codes,issues}],list_digest}；空/缺失 root→空清单 exit0 不建目录", window_object_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- inline-help (V7-72)
+    ihp = sub.add_parser(
+        "inline-help",
+        help="V7-72 就地帮助（nf-inline-help/1）：按当前对象/话题或错误码从权威数据（真实 parser help、schema title/description、error_codes.json message/fix、bindings 示例）生成小把手 what/next_steps/example_command，带 sources digest；hint|show 输出帮助，--error 给错误码 message+fix，未登记/未绑定 NF-IHL-002 not_found 不编造；example 必须被真实 build_parser().parse_args 接受且属于只读白名单，verify 复算 parser/schema/error/bindings digest，tamper→NF-IHL-003、stale→NF-IHL-004；do 通过真实 nf_app 子进程执行白名单只读示例并返回命令/exit/result摘要，零业务写入；enable|disable 持久 inline-help/settings.json 开关（digest 防篡改），关闭后 hint 返回 enabled=false/hidden=true exit0 不报错，enable 恢复；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-72 就地帮助 nf-inline-help/1：hint|show|do|enable|disable|list|verify；按对象/错误码数据驱动 what/next/example + sources digest，一键只读照做，可关，tamper/stale",
+    )
+    _add_json_flag(ihp)
+    ihp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（inline-help/settings.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令不创建目录）")
+    ihp.add_argument("--bindings", default=argparse.SUPPRESS, metavar="FILE", help="可选：替代 bindings JSON（默认 app/fixtures/inline_help/bindings.json；须 bindings_digest 自洽且源摘要钉住）")
+    ihsub = ihp.add_subparsers(dest="inline_help_cmd", required=True, parser_class=NfParser)
+
+    def _ih_leaf(name, help_text, func):
+        cp = leaf(ihsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--bindings", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    def _ih_context_args(cp):
+        cp.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：topic 名（如 window-object / inline-help）或错误码（NF-...）；缺省 topic inline-help；与 --topic/--object/--error 互斥")
+        cp.add_argument("--topic", dest="topic_opt", default=None, metavar="TOPIC", help="上下文：kind=topic 的绑定话题（如 inline-help）")
+        cp.add_argument("--object", dest="object_opt", default=None, metavar="OBJECT", help="上下文：object 类型/对象话题（如 window-object / side-by-side / workspace-layout / permission）")
+        cp.add_argument("--error", dest="error_code", default=None, metavar="CODE", help="上下文：error_codes.json 中真实错误码（如 NF-WOB-006）；help 的 what=message、next_steps[0]=fix")
+
+    p = _ih_leaf("hint", "只读：hint [TARGET] [--topic T|--object O|--error CODE] [--expect-digest HEX64] → 读 settings（缺失=默认开启；损坏/篡改→NF-IHL-003）；关闭时返回 nf-inline-help-hidden/1 {schema,context,enabled:false,hidden:true,hidden_digest} exit0 不报错不泄露帮助；开启时按上下文从真实 parser help/schema/error_codes.json/bindings 生成 nf-inline-help/1 {schema,context{kind object|error|topic,key},title,what,next_steps[],example_command|null,example_argv[],example_available,enabled:true,hidden:false,sources[{type,path,pointer,digest}],help_digest}；未登记错误码/未绑定话题→NF-IHL-002 且 result nf-inline-help-not-found/1 不编造；无示例→example_command:null 明说无；示例被真实 parser 解析且只读白名单；--expect-digest 与 help_digest 不符→NF-IHL-004", inline_help_cmd.cmd_hint)
+    _ih_context_args(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 help_digest 不符→stale NF-IHL-004")
+
+    p = _ih_leaf("show", "只读：show 同 hint（显式查看当前上下文帮助；仍尊重持久开关：关闭时 hidden exit0 不报错）→ nf-inline-help/1 | nf-inline-help-hidden/1", inline_help_cmd.cmd_show)
+    _ih_context_args(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 help_digest 不符→stale NF-IHL-004")
+
+    p = _ih_leaf("do", "一键照做（只读）：do [TARGET] [--topic T|--object O|--error CODE] → 开关关闭时返回 nf-inline-help-do/1 {executed:false,enabled:false,hidden:true,reason:disabled} exit0 不执行；无示例→NF-IHL-006（reason:no_example，不编命令）；开启且有示例：用真实 python -m nf_app 子进程执行 bindings 的 example_argv（仅安全只读白名单：window-object list/verify、side-by-side list、workspace-layout list、permission list、inline-help list/verify/hint/show；自动注入当前 --root，禁 --root 在绑定 argv 中），捕获真实 stdout 信封 → nf-inline-help-do/1 {schema,executed:true,enabled:true,hidden:false,reason:ok,context,title,example_command,example_argv,executed_argv,exit_code,ok,result_summary{schema,kind,keys,digest},result_digest,stdout_digest,do_digest}；子进程失败→NF-IHL-005 且 result 为完整 do 记录；不写业务数据、不绕过同意", inline_help_cmd.cmd_do)
+    _ih_context_args(p)
+
+    p = _ih_leaf("enable", "写（持久开关）：enable [--at ISO8601] → 读/验证 inline-help/settings.json（缺失=默认开启；损坏/篡改→NF-IHL-003 不覆盖）；写入 canonical+LF {schema:nf-inline-help-settings/1,enabled:true,updated_at,digest}；已开启且已持久→already 零写；返回 nf-inline-help-toggle/1 {schema,action:enable,changed,already,enabled:true,settings, toggle_digest}", inline_help_cmd.cmd_enable)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="切换时间（缺省 UTC now；须带时区 ISO8601）")
+
+    p = _ih_leaf("disable", "写（持久开关）：disable [--at ISO8601] → 写入 settings enabled=false（新进程 hint 返回 enabled:false/hidden:true exit0，do 不执行，不报错）；已关闭且已持久→already 零写；返回 nf-inline-help-toggle/1 {schema,action:disable,changed,already,enabled:false,settings,toggle_digest}", inline_help_cmd.cmd_disable)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="切换时间（缺省 UTC now；须带时区 ISO8601）")
+
+    p = _ih_leaf("list", "只读：list → 读 settings 与 bindings，逐 topic/error 绑定检查 parser_digest/schema_digest/error_digests/示例 parse+白名单；返回 nf-inline-help-list/1 {schema,enabled,count,topics[{topic,kind,title,help_command,schema_path,error_codes,example_available,example_command,state:current|stale|invalid,issues}],errors[{error_code,topic,example_available,example_command,state,issues}],list_digest}；bindings/settings 无效→NF-IHL-003", inline_help_cmd.cmd_list)
+
+    p = _ih_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--expect-digest HEX64] | verify --help-file FILE|- [--expect-digest HEX64] → 校验 settings closed schema/digest；bindings_digest/字段/引用；每 topic 的 parser_digest（命令缺失或 help/description/subcommands 变化→stale）/schema 文件缺失或 digest 变化→stale/error_codes 绑定码缺失或 message/fix 变化→stale/example 在白名单且被真实 parser 接受（否则 invalid）；bound error 同样校验；--help-file 校验 nf-inline-help/1 closed 结构、help_digest 复算、与当前权威源重建逐字节一致（tamper→invalid，源漂移→stale）；--expect-digest 与 verify_digest 不符→stale；返回 nf-inline-help-verify/1 {schema,state:current|stale|invalid,verified,enabled,scope:all|one|help,target,counts{topics,errors,issues,invalid,stale},issues[{code,kind:integrity|stale,message,path?}],bindings_digest,settings_digest,verify_digest}；invalid→NF-IHL-003 exit3 带 report，stale→NF-IHL-004 exit3 带 report；不修复不重建", inline_help_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：topic 名或错误码（缺省校验全部 topic+error 绑定及 settings）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-IHL-004")
+    p.add_argument("--help-file", dest="help_file", default=None, metavar="FILE|-", help="校验一份 nf-inline-help/1 记录（篡改→invalid；源漂移→stale）；与 TARGET 不可同给")
 
     return parser
 
