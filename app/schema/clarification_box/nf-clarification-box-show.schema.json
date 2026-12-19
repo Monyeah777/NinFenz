@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-box-show.schema.json",
+  "title": "NF 澄清问题箱 show 结果（nf-clarification-box-show/1）",
+  "description": "V7-54 只读 show：state valid|invalid|stale、summary、questions、history、context、issues、human、show_digest；嵌入对象按对应 closed schema 校验。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "box_path",
+    "box_id",
+    "box_digest",
+    "task_id",
+    "slot_id",
+    "task_ref",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "questions",
+    "history",
+    "context",
+    "issues",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-box-show/1"
+    },
+    "box_path": {
+      "type": "string"
+    },
+    "box_id": {
+      "type": "string"
+    },
+    "box_digest": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "task_ref": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "questions": {
+      "type": "array"
+    },
+    "history": {
+      "type": "array"
+    },
+    "context": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "human": {
+      "type": "string"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questions",
+        "open",
+        "blocking_open",
+        "answered",
+        "closed",
+        "withdrawn",
+        "context_items"
+      ],
+      "properties": {
+        "questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocking_open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

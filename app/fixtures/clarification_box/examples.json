@@ -1,0 +1,74 @@
+{
+  "schema": "nf-clarification-box-examples/1",
+  "root": "root",
+  "at": "2026-12-19T02:00:00Z",
+  "board_id": "atb_459b75d93a2717dc",
+  "board_digest": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+  "task_ids": {
+    "brief": "att_b64076c1d871f744",
+    "notes": "att_6179f521188de9a4",
+    "outline": "att_c7716b382e520b4b",
+    "draft": "att_a39f3a6ec1d5594e"
+  },
+  "box_id": "clb_4fc7695f460ec213",
+  "box_path": "clarification-boxes/clb_4fc7695f460ec213.json",
+  "box_digest": "40d9eacb1126d49d897a5ebd62f8430222b40770c4d0fadfc8f4edad575dca1e",
+  "context_path": "clarification-context/att_c7716b382e520b4b.json",
+  "context_digest": "10c171e89985c0081bca1a46a9cd0ecc5c0ed654acfd26409315cd7f4ab9dd79",
+  "question_ids": {
+    "choice_answered": "clq_47f8e839614fa2a4",
+    "fill_open_blocking": "clq_657ef6426d1447c6",
+    "choice_open_optional": "clq_00b15dea2e9bb020"
+  },
+  "answer_digest": "54340b435640496371cb5bee1de779aa3187e177280fdd5e5b6e4aa7cca62b5d",
+  "answer_record_path": "clarification-answers/att_c7716b382e520b4b/clq_47f8e839614fa2a4.json",
+  "answer_record_digest": "8647b1f158930eb6948fbeb80c1bd77e31cf83c74f9777ecff0e0c547fce9174",
+  "question_ids_all": [
+    "clq_47f8e839614fa2a4",
+    "clq_657ef6426d1447c6",
+    "clq_00b15dea2e9bb020"
+  ],
+  "initial_summary": {
+    "questions": 3,
+    "open": 2,
+    "blocking_open": 1,
+    "answered": 1,
+    "closed": 0,
+    "withdrawn": 0,
+    "context_items": 1
+  },
+  "files": {
+    "ai-task-boards/atb_459b75d93a2717dc.json": {
+      "sha256": "8879ecc56b2564bf7f4b0afc6d5267255051c0e76e87cd63834a7e0acf8a6c52",
+      "bytes": 2543
+    },
+    "clarification-answers/att_c7716b382e520b4b/clq_47f8e839614fa2a4.json": {
+      "sha256": "5cfb148d7f060cfe065ec39b3fc1c47c255510f45ebbde7d84db3123a92b7614",
+      "bytes": 603
+    },
+    "clarification-boxes/clb_4fc7695f460ec213.json": {
+      "sha256": "19a293da5d6fa6bfa6e4f099aa2af44f55e1a574f54de22b39420a8caeabef95",
+      "bytes": 1762
+    },
+    "clarification-context/att_c7716b382e520b4b.json": {
+      "sha256": "30d9fadf2b2ce020e41211b1fe93e9deb55acd90b81e42b69755457c7fe39fc6",
+      "bytes": 1318
+    },
+    "orders/po_ai-board-0001.json": {
+      "sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+      "bytes": 1852
+    },
+    "plans/board-plan.json": {
+      "sha256": "4af9dd5d3d0ccc576df00bb9d2ff4d3152b85150ecb8ee242ed26258ea3a98b3",
+      "bytes": 500
+    },
+    "slot-candidate-sets/scs_465043c45f66f505.json": {
+      "sha256": "8fd32b28e246e18a1d291831c7cf56c90c89a236723fb393cb847c0a00b405cb",
+      "bytes": 1151
+    },
+    "slot-candidate-sets/scs_f407dfbb7703fe74.json": {
+      "sha256": "42634cf95a45ec13c2833eae97a8972c411337da27bdebf2c4a97a56e11f441c",
+      "bytes": 1172
+    }
+  }
+}

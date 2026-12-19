@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-box-operation.schema.json",
+  "title": "NF 澄清问题箱操作结果（nf-clarification-box-operation/1）",
+  "description": "V7-54 ask|answer|close 写操作结果：action/written/already/box_path/box_id/box_digest/task_id/slot_id/question/box/context/human；嵌入的 box/question/context 各自按对应 closed schema 校验（这里仅约束信封顶层）。written=false,already=true 表示同题 ask 幂等未重写。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "box_path",
+    "box_id",
+    "box_digest",
+    "task_id",
+    "slot_id",
+    "question",
+    "box",
+    "context",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-box-operation/1"
+    },
+    "action": {
+      "enum": [
+        "ask",
+        "answer",
+        "close"
+      ]
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "box_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "box_id": {
+      "type": "string",
+      "pattern": "^clb_[0-9a-f]{16}$"
+    },
+    "box_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "question": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "box": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "context": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "human": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-box-verify.schema.json",
+  "title": "NF 澄清问题箱完整性报告（nf-clarification-box-verify/1）",
+  "description": "V7-54 verify：复算 closed schema/box_digest/box_id/questions/history/task_ref(V7-53 board+task+slot)/context(与 box 投影逐字段一致)/answers(档案在且 digest/字段一致)；state valid|invalid|stale；verify_digest=digest(去 verify_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "box_path",
+    "box_id",
+    "box_digest",
+    "task_id",
+    "slot_id",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "counts",
+    "checks",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-box-verify/1"
+    },
+    "box_path": {
+      "type": "string"
+    },
+    "box_id": {
+      "type": "string"
+    },
+    "box_digest": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questions",
+        "history",
+        "context_items",
+        "answers_checked"
+      ],
+      "properties": {
+        "questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answers_checked": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "box_digest",
+        "box_id",
+        "questions",
+        "history",
+        "task_ref",
+        "context",
+        "answers"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "box_digest": {
+          "type": "boolean"
+        },
+        "box_id": {
+          "type": "boolean"
+        },
+        "questions": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "task_ref": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "boolean"
+        },
+        "answers": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questions",
+        "open",
+        "blocking_open",
+        "answered",
+        "closed",
+        "withdrawn",
+        "context_items"
+      ],
+      "properties": {
+        "questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocking_open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

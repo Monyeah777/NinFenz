@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-context.schema.json",
+  "title": "NF 澄清上下文档案（nf-clarification-context/1）",
+  "description": "V7-54：clarification-context/<task_id>.json；由 box 纯函数投影：items 仅含已确认 answer（answered/closed）；open_questions 列所有 status=open；blocking_questions 仅 open 且 blocking；complete=(blocking_questions 为空)；不猜任何默认值；context_digest=digest(去 context_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "slot_id",
+    "task_ref",
+    "box_id",
+    "box_path",
+    "box_digest",
+    "items",
+    "open_questions",
+    "blocking_questions",
+    "complete",
+    "context_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-context/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^att_[0-9a-f]{16}$"
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "task_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "board_id",
+        "board_path",
+        "board_digest",
+        "task_id",
+        "slot_id",
+        "slot_path",
+        "slot_pointer"
+      ],
+      "properties": {
+        "board_id": {
+          "type": "string",
+          "pattern": "^atb_[0-9a-f]{16}$"
+        },
+        "board_path": {
+          "type": "string",
+          "pattern": "^ai-task-boards/atb_[0-9a-f]{16}\\.json$"
+        },
+        "board_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^att_[0-9a-f]{16}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "slot_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "slot_pointer": {
+          "type": "string",
+          "pattern": "^/inputs/(0|[1-9][0-9]*)$"
+        }
+      }
+    },
+    "box_id": {
+      "type": "string",
+      "pattern": "^clb_[0-9a-f]{16}$"
+    },
+    "box_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "box_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/context_item"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^clq_[0-9a-f]{16}$"
+      }
+    },
+    "blocking_questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^clq_[0-9a-f]{16}$"
+      }
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "context_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "context_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question_id",
+        "question_kind",
+        "prompt",
+        "answer_digest",
+        "value",
+        "by",
+        "at",
+        "task_id",
+        "slot_id",
+        "board_id",
+        "board_digest",
+        "source_ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cci_[0-9a-f]{16}$"
+        },
+        "question_id": {
+          "type": "string",
+          "pattern": "^clq_[0-9a-f]{16}$"
+        },
+        "question_kind": {
+          "enum": [
+            "choice",
+            "fill"
+          ]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "answer_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^human:\\S.{0,62}$",
+          "minLength": 8,
+          "maxLength": 70
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^att_[0-9a-f]{16}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "board_id": {
+          "type": "string",
+          "pattern": "^atb_[0-9a-f]{16}$"
+        },
+        "board_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "source_ref": {
+          "type": "string",
+          "pattern": "^clarification-answers/att_[0-9a-f]{16}/clq_[0-9a-f]{16}\\.json$"
+        }
+      }
+    }
+  }
+}

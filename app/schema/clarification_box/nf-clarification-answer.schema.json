@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-answer.schema.json",
+  "title": "NF 澄清答案档案（nf-clarification-answer/1）",
+  "description": "V7-54：每个已回答问题一份 clarification-answers/<task_id>/<question_id>.json；answer{value,by human:<name>,at,answer_digest}；record_digest=digest(去 record_digest)；可追 answer→question→task→slot→board。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "slot_id",
+    "board_id",
+    "board_digest",
+    "box_id",
+    "question_id",
+    "kind",
+    "prompt",
+    "answer",
+    "recorded_at",
+    "record_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-answer/1"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^att_[0-9a-f]{16}$"
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "board_id": {
+      "type": "string",
+      "pattern": "^atb_[0-9a-f]{16}$"
+    },
+    "board_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "box_id": {
+      "type": "string",
+      "pattern": "^clb_[0-9a-f]{16}$"
+    },
+    "question_id": {
+      "type": "string",
+      "pattern": "^clq_[0-9a-f]{16}$"
+    },
+    "kind": {
+      "enum": [
+        "choice",
+        "fill"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "by",
+        "at",
+        "answer_digest"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^human:\\S.{0,62}$",
+          "minLength": 8,
+          "maxLength": 70
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "answer_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "recorded_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "by",
+        "at",
+        "answer_digest"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^human:\\S.{0,62}$",
+          "minLength": 8,
+          "maxLength": 70
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "answer_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

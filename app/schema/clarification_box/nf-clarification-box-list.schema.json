@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/clarification_box/nf-clarification-box-list.schema.json",
+  "title": "NF 澄清问题箱列表（nf-clarification-box-list/1）",
+  "description": "V7-54 list：扫 clarification-boxes/*.json；坏 JSON/被改/stale 不静默跳过；summary 按已答/关闭/阻塞计数。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "boxes",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-clarification-box-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "boxes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "box_id",
+          "box_path",
+          "task_id",
+          "slot_id",
+          "state",
+          "valid",
+          "stale",
+          "summary",
+          "issues_count",
+          "error"
+        ],
+        "properties": {
+          "box_id": {
+            "type": "string"
+          },
+          "box_path": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "slot_id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "invalid",
+              "stale"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "summary": {
+            "$ref": "#/$defs/summary"
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questions",
+        "open",
+        "blocking_open",
+        "answered",
+        "closed",
+        "withdrawn",
+        "context_items"
+      ],
+      "properties": {
+        "questions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blocking_open": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "closed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "context_items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

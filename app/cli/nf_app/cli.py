@@ -101,6 +101,7 @@ from .commands import (
     preservation_archive_cmd,
     export_checksum_cmd,
     ai_task_board_cmd,
+    clarification_box_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6181,7 +6182,55 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", default=None, metavar="TEXT", help="可选重试原因（<=1000；进 history.detail）")
     p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
 
-    return parser
+
+    # ---------------------------------------------------------------- clarification-box (V7-54)
+    clbp = sub.add_parser("clarification-box", help="V7-54 澄清问题箱（nf-clarification-box/1 + nf-clarification-context/1）：为 V7-53 ai-task-board 的真实任务/槽位挂结构化澄清问题（choice 至少 2 个唯一非空 --option；fill 多行/文本填空，prompt 非空<=1000）；open 的 blocking 问题未答时 context.complete=false 且 blocking_questions 列 clq_ id（不猜默认值/不返回猜测值）；answer 由具名 human（--by human:alice 或 alice；拒绝 ai/bot/auto 等）给 option 之一或非空填空 -> status=answered+answer{value,by,at,answer_digest}+history，并写 clarification-answers/<task_id>/<question_id>.json 与 clarification-context/<task_id>.json（source_ref 可追 answer->question->task->slot->board）；只有 open 可答；close：answered->closed（resolved 保留 answer）、open->withdrawn（必须 --reason）；closed/withdrawn 不可再答不可重关；verify 复算 closed schema/box_digest/id/questions/history/answer 档案/上下文投影/V7-53 board+task+slot（board 或 slot 变更 -> stale）；show/list/context 只读。纯 Python，不调用 AI/LLM/provider，未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-54 澄清问题箱 nf-clarification-box/1：ask|show|list|answer|close|context|verify；结构化 choice/fill 挂真实 V7-53 任务/槽位 + 具名人类回答 + 上下文档案与来源追溯 + open blocking 阻塞不猜 + closed/withdrawn 关闭 + tamper/stale")
+    _add_json_flag(clbp)
+    clbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（clarification-boxes/ clarification-context/ clarification-answers/ ai-task-boards/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    clbsub = clbp.add_subparsers(dest="clarification_box_cmd", required=True, parser_class=NfParser)
+
+    def _clb_leaf(name: str, help_text: str, func):
+        pp = leaf(clbsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _clb_leaf("ask", "写：ask TASK --kind choice|fill --prompt TEXT [--option OPT ...] [--optional] [--board BOARD] [--at ISO8601] → TASK=真实 V7-53 att_ id 或唯一 slot_id（须在 --root/ai-task-boards/*.json 中存在且 board 完整性 valid；否则 002/003/004 零写）；choice 需 2..20 个唯一非空 --option；fill 不得带 option；prompt 非空<=1000；blocking 默认 true（--optional 设 false）；同 box 同题同 blocking 幂等 written=false,already=true，同题不同 blocking 拒绝；写 canonical JSON+LF clarification-boxes/<clb_id>.json + clarification-context/<task_id>.json → nf-clarification-box-operation/1", clarification_box_cmd.cmd_ask)
+    p.add_argument("task", metavar="TASK", help="V7-53 任务 att_<16hex> id 或唯一 slot_id（如 outline）")
+    p.add_argument("--kind", required=True, choices=["choice", "fill"], help="问题类型：choice（选项）| fill（填空文本）")
+    p.add_argument("--prompt", required=True, metavar="TEXT", help="问题文本（非空，<=1000 字符）")
+    p.add_argument("--option", action="append", default=None, metavar="OPT", help="choice 选项（重复给至少 2 个，唯一非空 <=100 字符）；fill 不可给")
+    p.add_argument("--blocking", dest="blocking", action="store_true", default=True, help="必答阻塞（缺省 true）：open 时 context.complete=false 且 blocking_questions 列 id")
+    p.add_argument("--optional", dest="blocking", action="store_false", help="可选非阻塞：open 时仍列 open_questions 但不使 complete=false")
+    p.add_argument("--board", default=None, metavar="BOARD", help="可选：指定 V7-53 board（atb_ id 或路径）；缺省在 root/ai-task-boards/*.json 中解析唯一有效任务")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now；确定性/幂等测试给固定值）")
+
+    p = _clb_leaf("show", "只读零写：show BOX（clb_ id 或 clarification-boxes/*.json 路径）→ 复算完整性 + 返回 task_ref/questions/history/context/summary/issues/human → nf-clarification-box-show/1；invalid→NF-CLB-003 exit3；stale（V7-53 board/task/slot 已变）仍返回 state=stale exit0 并明示", clarification_box_cmd.cmd_show)
+    p.add_argument("box", metavar="BOX", help="box id（clb_<16hex>）或 clarification-boxes/<id>.json 文件路径")
+
+    p = _clb_leaf("list", "只读零写：扫 <root>/clarification-boxes/*.json → nf-clarification-box-list/1：每条 box_id/box_path/task_id/slot_id/state(valid|invalid|stale)/summary{questions,open,blocking_open,answered,closed,withdrawn,context_items}/issues_count/error；坏 JSON/被改/过期不静默跳过", clarification_box_cmd.cmd_list)
+
+    p = _clb_leaf("answer", "写：answer BOX QUESTION --by NAME (--value TEXT | --text TEXT) [--at ISO8601] → 仅 status=open 可答（answered/closed/withdrawn→NF-CLB-005 exit1 零写）；--by 必填具名人类（alice→human:alice；拒绝空/占位/ai:/bot: 等）；choice --value 必须是 options 之一，fill --value/--text 非空<=4000；写 answer{value,by,at,answer_digest=digest(value/by/at)}，status=answered，history 追加 answer；写 clarification-answers/<task_id>/<question_id>.json（record_digest）+ 刷新 clarification-context/<task_id>.json + 写回 box → nf-clarification-box-operation/1", clarification_box_cmd.cmd_answer)
+    p.add_argument("box", metavar="BOX", help="box id（clb_<16hex>）或 box JSON 文件路径")
+    p.add_argument("question", metavar="QUESTION", help="问题 clq_<16hex> id")
+    p.add_argument("--by", required=True, metavar="NAME", help="具名人类（如 alice 或 human:alice）；拒绝 ai/bot/auto/无具名")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--value", default=None, metavar="TEXT", help="答案值：choice 必须为 option 之一；fill 为文本（非空<=4000）")
+    g.add_argument("--text", default=None, metavar="TEXT", help="--value 的别名（填空文本）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _clb_leaf("close", "写：close BOX QUESTION --by NAME --reason TEXT [--at ISO8601] → 仅 status=open|answered 可关（已成 closed/withdrawn→NF-CLB-005 exit1 零写）；answered→closed（resolved：保留 answer 与已归档上下文 item，history 追加 close answered->closed，detail=reason）；open→withdrawn（不产生 answer/context item，history close open->withdrawn）；closed{by=human:<name>,at,reason}；刷新 context 并写回 box → nf-clarification-box-operation/1", clarification_box_cmd.cmd_close)
+    p.add_argument("box", metavar="BOX", help="box id（clb_<16hex>）或 box JSON 文件路径")
+    p.add_argument("question", metavar="QUESTION", help="问题 clq_<16hex> id")
+    p.add_argument("--by", required=True, metavar="NAME", help="具名人类（如 alice 或 human:alice）")
+    p.add_argument("--reason", required=True, metavar="TEXT", help="关闭理由（必填非空<=1000；写 closed.reason 与 history.detail）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _clb_leaf("context", "只读零写 fail-closed：context TASK（--task 的等价位置参数；TASK=att_ id / 唯一 slot_id / clb_ id / box 路径）→ 校验 box+上下文+答案档案+V7-53 任务引用后返回上下文档案 nf-clarification-context/1 {task_id,slot_id,task_ref,box_id,box_path,box_digest,items[{id,question_id,question_kind,prompt,answer_digest,value,by,at,task_id,slot_id,board_id,board_digest,source_ref}],open_questions[],blocking_questions[],complete,context_digest}；items 只含已确认 answer（不猜、无默认值）；open blocking 存在→complete=false；invalid/被改→NF-CLB-003 exit3；stale→NF-CLB-004 exit3", clarification_box_cmd.cmd_context)
+    p.add_argument("task", nargs="?", default=None, metavar="TASK", help="V7-53 任务 att_<16hex> id、唯一 slot_id 或 clb_<16hex> id / box 路径（亦可用 --task TASK）")
+    p.add_argument("--task", dest="task_alias", default=None, metavar="TASK", help="与位置参数 TASK 等价（二选一）")
+
+    p = _clb_leaf("verify", "只读零写 fail-closed：verify BOX → 独立复算 closed schema/box_digest/box_id/questions(kind/options/id 公式/status-answer-closed 一致)/question id 重复/history seq+状态转移/每个 answer.answer_digest+by human+choice option 合法/answer 档案存在+closed schema+record_digest+字段对应/context 档案存在+closed schema+context_digest+与 box 投影逐字段一致/V7-53 board 完整性+board_digest+task+slot 匹配（缺失/被改→stale）；全部问题一次列全 → nf-clarification-box-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid→NF-CLB-003 exit3；stale→NF-CLB-004 exit3；不修复不重建", clarification_box_cmd.cmd_verify)
+    p.add_argument("box", metavar="BOX", help="box id（clb_<16hex>）或 box JSON 文件路径")
 
     return parser
 

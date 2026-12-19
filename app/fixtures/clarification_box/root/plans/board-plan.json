@@ -1,0 +1,25 @@
+{
+  "schema": "nf-ai-task-plan/1",
+  "dependencies": {
+    "brief": [],
+    "notes": [],
+    "outline": [
+      "brief",
+      "notes"
+    ],
+    "draft": [
+      "outline"
+    ]
+  },
+  "instructions": {
+    "brief": "提炼 3 条核心事实，产出 brief 槽位候选。",
+    "outline": "基于 brief 与 notes 生成大纲槽位候选。",
+    "draft": "基于 outline 撰写 draft 槽位候选。"
+  },
+  "max_attempts": {
+    "brief": 3,
+    "notes": 3,
+    "outline": 2,
+    "draft": 1
+  }
+}
