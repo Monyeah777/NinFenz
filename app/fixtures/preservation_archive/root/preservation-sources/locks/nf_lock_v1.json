@@ -1,0 +1,23 @@
+{
+  "schema": "nf-rebuild-lock/1",
+  "name": "nf-core",
+  "version": "1.0.0",
+  "requires": {
+    "python": ">=3.11",
+    "nf-core": "1.0.0",
+    "nf-protocol": "1.0.0"
+  },
+  "pinned": {
+    "nf-core": {
+      "version": "1.0.0",
+      "sha256": "822a7e7a8680eeff08bf220e51c8b5ae1ea03d02b75bba46452a6ce79305a3e4",
+      "bytes": 518
+    },
+    "nf-protocol": {
+      "version": "1.0.0",
+      "sha256": "e7790c2c48cd9adebaa78ff89c76d15fdf693c6454de790fd93faf25d57c3390",
+      "bytes": 383
+    }
+  },
+  "note": "Frozen lock fixture used by V7-51 to prove old bytes and the lock stay readable."
+}

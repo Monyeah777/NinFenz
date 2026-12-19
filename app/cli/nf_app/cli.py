@@ -98,6 +98,7 @@ from .commands import (
     compare_version_cmd,
     evidence_snapshot_cmd,
     assembly_report_cmd,
+    preservation_archive_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6051,6 +6052,54 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _asr_leaf("verify", "只读 fail-closed（零写）：verify [REPORT] [--root ROOT] → 省略 REPORT 扫描 root/assembly-reports/*.json；独立重算 report_digest/id/schema/human，并重读来源：sources.receipt 原始字节 sha256+bytes 必须与记录一致且跑 V7-43 verify（订单/输入/输出/做法锁/门报告/实际文件）；sources.gaps_ledger 原始字节与 ledger_digest；gates_passed 的 report_digest 与真实门报告原始字节；再按当前记录重算整份报告逐字段（inputs/recipe_lock/steps/gates_passed/known_gaps/counts 等）比对；附随状态校验 attached/attach_policy/omit_reason 与 attachment_history 的 prev_report_digest 链 → nf-assembly-report-verify/1 {scope{kind,report},root,verified,state:current|stale|invalid,counts{reports,current,invalid,stale,issues},items[{kind:assembly_report,report_path,id,state,valid,report_digest,attached,order_id,issues[]}],verify_digest}；来源 receipt/gaps/门报告/实际文件 变或缺（source_receipt_changed/gaps_ledger_changed/gate_report_changed/source_receipt_stale/source_receipt_missing）→stale→NF-ASR-004 exit1；报告字段/human/attached/历史/digest 被改（report_recompute_mismatch/human_recompute_mismatch/attachment_history_prev_mismatch）→invalid→NF-ASR-003 exit3；全部 current exit0；空/缺失 root→空清单 exit0 不建目录", assembly_report_cmd.cmd_verify)
     p.add_argument("report", nargs="?", default=None, metavar="REPORT", help="可选：装配说明报告文件路径或 asr_ id；省略=核验 --root 下全部报告")
+
+    # ---------------------------------------------------------------- preservation-archive (V7-51)
+    par = sub.add_parser("preservation-archive", help="V7-51 长期复现档案（preservation archive）nf-preservation-archive/1：不可变档案包归档旧版 core/protocol/lock/other 原始 bytes（sha256/bytes/kind/name/version/path/captured_at/blob + archive_digest）；create/add 只追加新 archive pack（旧档/旧 blobs 永不改写；同版本同字节幂等，不同字节冲突拒绝 NF-PAR-004）；lookup 缺档 found=false + reason(missing_kind|missing_name|missing_version|version_not_specified|ambiguous|archive_invalid) + available_versions/available；open 只读归档副本，原源改/删仍返回旧内容/字节/hash；list/show/verify 只读；verify 重读全部 blobs 校验 sha256/bytes/archive_digest/id/counts，检出篡改 tamper/缺/多/坏；source_check 仅供参考。纯 Python，未接 MCP/Studio", description="V7-51 长期复现档案 nf-preservation-archive/1：create|add|list|show|open|lookup|verify；不可变 archive pack + 受控 blobs；缺档有说明；tamper 可检出；纯 Python，MCP/Studio 如实未做")
+    _add_json_flag(par)
+    par.add_argument("--root", default=argparse.SUPPRESS, help="根（含 preservation-archives/ 档案清单与 blobs/ 受控副本、preservation-sources/ 等来源；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    parsub = par.add_subparsers(dest="preservation_archive_cmd", required=True, parser_class=NfParser)
+
+    def _par_leaf(name: str, help_text: str, func):
+        pp = parsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _par_leaf("create", "写（只追加，不覆盖）：create --source PATH --kind KIND --name NAME --version VER [--source ... --kind ... --name ... --version ...] [--title TEXT] [--by NAME] [--at ISO8601] [--root ROOT] → 读 --root 内真实来源字节，逐项 kind(core|protocol|lock|other)/name/version/sha256/bytes/path/captured_at/blob；新内容写全新 archive pack <root>/preservation-archives/<par_id>.json（nf-preservation-archive/1，canonical JSON+LF）与受控副本 preservation-archives/blobs/<par_id>/<pai_XX>.bin；archive_digest=digest(去 archive_digest)，id=par_+digest(title/created_at/by/items 摘要)[:16]；counts{items,bytes}；→ nf-preservation-create-result/1 {action:archived|unchanged,changed,archive_path,id,archive_digest,archive,added,duplicates,result_digest}；同 kind/name/version 同 sha256 幂等返回已有档案 changed=false 零写；不同 sha256 → NF-PAR-004 拒绝；幂等已归档项不重复写入新 pack", preservation_archive_cmd.cmd_create)
+    p.add_argument("--source", action="append", default=[], metavar="PATH", help="真实本地来源文件（--root 内相对路径或 root 内绝对路径；可重复多次，与 --kind/--name/--version 一一对应；不接受符号链接/root 外路径/受控目录内路径）")
+    p.add_argument("--kind", action="append", default=[], metavar="KIND", help="归档项种类：core|protocol|lock|other（可重复，与 --source 一一对应）")
+    p.add_argument("--name", action="append", default=[], metavar="NAME", help="归档项名（如 nf-core；1..80 字符 [A-Za-z0-9][A-Za-z0-9_.+-]*；可重复）")
+    p.add_argument("--version", action="append", default=[], metavar="VERSION", help="归档项版本（如 1.0.0；1..40 字符 [A-Za-z0-9][A-Za-z0-9_.+-]*；可重复）")
+    p.add_argument("--title", default=None, metavar="TEXT", help="可选：档案标题（1..120 字符，进入 id 与 archive_digest）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：归档人 by（缺省 nf-preservation-archive；须 1..80 字符非占位名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（带时区 ISO8601；缺省当前 UTC；captured_at 缺省同 created_at）")
+
+    p = _par_leaf("add", "写（只追加，不覆盖）：add --kind KIND --name NAME --version VER --source PATH [--title TEXT] [--by NAME] [--at ISO8601] [--root ROOT] → 把新版本作为全新 archive pack 追加（旧 archive/旧 blobs 字节不变）；同 kind/name/version 同 sha256 幂等 changed=false；不同 sha256 → NF-PAR-004 冲突拒绝零写；→ nf-preservation-create-result/1", preservation_archive_cmd.cmd_add)
+    p.add_argument("--kind", required=True, metavar="KIND", help="归档项种类：core|protocol|lock|other")
+    p.add_argument("--name", required=True, metavar="NAME", help="归档项名（如 nf-core）")
+    p.add_argument("--version", required=True, metavar="VERSION", help="归档项版本（如 2.1.0）")
+    p.add_argument("--source", required=True, metavar="PATH", help="真实本地来源文件（--root 内）")
+    p.add_argument("--title", default=None, metavar="TEXT", help="可选：新档案标题（1..120 字符）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：归档人 by（缺省 nf-preservation-archive）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（带时区 ISO8601；缺省当前 UTC）")
+
+    p = _par_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/preservation-archives/*.json 逐份校验 → nf-preservation-list/1 {archives[{archive_path,id,state:valid|invalid,valid,title?,created_at?,by?,items,bytes,archive_digest?,issue_codes[]}],counts{archives,valid,invalid,items,bytes},list_digest}；invalid 如实标出不静默；空/缺失 root→空清单 exit0 不建目录", preservation_archive_cmd.cmd_list)
+
+    p = _par_leaf("show", "只读 fail-closed（零写）：show ARCHIVE [--root ROOT] → 对长期复现档案做完整性校验（closed schema、canonical 字节、archive_digest、id、filename、created_at、counts、重复、blob 路径/sha256/bytes/缺失/多余）并给可读视图 → nf-preservation-show/1 {archive_path,id?,archive_digest?,state:valid|invalid,verified,archive?,issues[],human,show_digest}；tamper/invalid→NF-PAR-003 exit3，缺文件/坏 JSON→NF-PAR-002 exit2；stale 仅 source_check 参考不使档案失效", preservation_archive_cmd.cmd_show)
+    p.add_argument("archive", metavar="ARCHIVE", help="档案 par_ id 或档案 JSON 文件路径（相对 root 或绝对）")
+
+    p = _par_leaf("open", "只读 fail-closed（零写、只读归档副本不读现源）：open ARCHIVE [ITEM] [--root ROOT] → 先校验整份档案（archive_digest/id/counts/全部 blobs sha256+bytes），再返回归档时原始内容 → nf-preservation-open/1 {archive_id,archive_path,archive_digest,item,blob,encoding:utf-8|binary,text?(utf-8 时),verified:true,sha256,bytes,open_digest}；原来源之后被改/删除不影响返回的旧 text/bytes/sha256（读档可用）；单 item 可省略 ITEM，多 item 必须给出 ITEM（缺→NF-PAR-001，未知→NF-PAR-002）；篡改档案/副本→NF-PAR-003", preservation_archive_cmd.cmd_open)
+    p.add_argument("archive", metavar="ARCHIVE", help="档案 par_ id 或档案 JSON 文件路径")
+    p.add_argument("item", nargs="?", default=None, metavar="ITEM", help="可选 item id（pai_XX；单 item 档案可省略；多 item 必给）")
+
+    p = _par_leaf("lookup", "只读零写：lookup --kind KIND [--name NAME] [--version VERSION] [--root ROOT] → 扫描有效档案按 kind/name/version 查找 → nf-preservation-lookup/1 {query{kind,name?,version?},found:true,archive{id,archive_path,archive_digest},item,available[],available_total,available_versions[],available_kinds[],available_names[],invalid_archives[],lookup_digest}；缺档不编造：found:false + reason(missing_kind|missing_name|missing_version|version_not_specified|ambiguous|archive_invalid) + available_versions/available（缺版本给同 kind+name 可用版本列表）；被篡改档案不参与命中并列入 invalid_archives；found:false 仍 exit0", preservation_archive_cmd.cmd_lookup)
+    p.add_argument("--kind", default=None, metavar="KIND", help="必给：查找的 kind（core|protocol|lock|other 或任意值；未知 kind→found:false reason=missing_kind）")
+    p.add_argument("--name", default=None, metavar="NAME", help="可选：查找的 name（如 nf-core）")
+    p.add_argument("--version", default=None, metavar="VERSION", help="可选：查找的 version（如 1.0.0；缺版本→found:false reason=missing_version + available_versions）")
+
+    p = _par_leaf("verify", "只读 fail-closed（零写）：verify [TARGET] [--root ROOT] → TARGET 为 par_ id 或档案文件路径；省略 TARGET 扫描 root/preservation-archives/*.json 与全部 blobs。独立重算 archive_digest/id 与 closed schema，校验 filename/created_at/counts/重复版本，重读每个受控 blob 校验 sha256+bytes：blob_missing/缺失、unexpected_blob/多余、blob_sha256_mismatch/blob_bytes_mismatch/坏、archive_digest_mismatch/archive_not_canonical/manifest 被篡改 tamper、version_digest_conflict；→ nf-preservation-verify/1 {scope{kind:archive|root,archive_path?},root,verified,state:valid|invalid,counts{archives,valid,invalid,items,issues},items[{kind:archive|unexpected_blob,path,id,valid,state,archive_digest?,issues[]}],source_check{items[{archive_id,item_id,kind,name,version,path,status:same|changed|missing,current_sha256?,current_bytes?}],same,changed,missing},verify_digest}；source_check 仅参考（现源 stale/drift 即变/删不改档案有效性/不阻断 open）；invalid→NF-PAR-003 exit3、缺档案→NF-PAR-002 exit2、通过 exit0；空/缺失 root→空清单 exit0 不建目录", preservation_archive_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：档案 par_ id 或文件路径；省略=核验 --root 下全部档案与 blobs")
 
     return parser
 

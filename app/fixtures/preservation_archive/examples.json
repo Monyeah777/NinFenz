@@ -1,0 +1,239 @@
+{
+  "schema": "nf-preservation-archive-examples/1",
+  "root": "root",
+  "files": {
+    "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_01.bin": {
+      "sha256": "822a7e7a8680eeff08bf220e51c8b5ae1ea03d02b75bba46452a6ce79305a3e4",
+      "bytes": 518
+    },
+    "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_02.bin": {
+      "sha256": "e7790c2c48cd9adebaa78ff89c76d15fdf693c6454de790fd93faf25d57c3390",
+      "bytes": 383
+    },
+    "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_03.bin": {
+      "sha256": "19c2a9b784f7b00daa8f49163330e1ad5ab3b8abba55bbb747a0e1760f223632",
+      "bytes": 597
+    },
+    "preservation-archives/blobs/par_5a57ff297e715d8b/pai_01.bin": {
+      "sha256": "d03a901879e6a7c14855ebf800244991472ad0264092c7f3b951939127b6b777",
+      "bytes": 559
+    },
+    "preservation-archives/blobs/par_5a57ff297e715d8b/pai_02.bin": {
+      "sha256": "602d81a944d056fae0524300d961f1d013372bb5224aa1fe4aa4d1cdc527e6c8",
+      "bytes": 577
+    },
+    "preservation-archives/blobs/par_7dd6145d2577b580/pai_01.bin": {
+      "sha256": "a5ddb8a7ff6a8f491b30945f383bae4abfc43192e03790c77fe6ed6132bbdf7a",
+      "bytes": 544
+    },
+    "preservation-archives/par_3a78c9e904df7d1d.json": {
+      "sha256": "2a286e573f04371e6e0a1c63caf10b71297020f8dc0be4018cb150ec0a225ec5",
+      "bytes": 1235
+    },
+    "preservation-archives/par_5a57ff297e715d8b.json": {
+      "sha256": "378831fc8b22326c106306c35e7067a99271c1a007a42a3ad621a813cd028232",
+      "bytes": 924
+    },
+    "preservation-archives/par_7dd6145d2577b580.json": {
+      "sha256": "d27b3769d9c025683fe59467853f7daee76781d2018ed9ff3a17982da8c3591d",
+      "bytes": 603
+    },
+    "preservation-sources/core/nf_core_v1.py": {
+      "sha256": "822a7e7a8680eeff08bf220e51c8b5ae1ea03d02b75bba46452a6ce79305a3e4",
+      "bytes": 518
+    },
+    "preservation-sources/core/nf_core_v2.py": {
+      "sha256": "d03a901879e6a7c14855ebf800244991472ad0264092c7f3b951939127b6b777",
+      "bytes": 559
+    },
+    "preservation-sources/core/nf_core_v21.py": {
+      "sha256": "a5ddb8a7ff6a8f491b30945f383bae4abfc43192e03790c77fe6ed6132bbdf7a",
+      "bytes": 544
+    },
+    "preservation-sources/locks/nf_lock_v1.json": {
+      "sha256": "19c2a9b784f7b00daa8f49163330e1ad5ab3b8abba55bbb747a0e1760f223632",
+      "bytes": 597
+    },
+    "preservation-sources/protocol/nf_protocol_v1.md": {
+      "sha256": "e7790c2c48cd9adebaa78ff89c76d15fdf693c6454de790fd93faf25d57c3390",
+      "bytes": 383
+    },
+    "preservation-sources/protocol/nf_protocol_v2.md": {
+      "sha256": "602d81a944d056fae0524300d961f1d013372bb5224aa1fe4aa4d1cdc527e6c8",
+      "bytes": 577
+    }
+  },
+  "packs": {
+    "1.0.0": {
+      "id": "par_3a78c9e904df7d1d",
+      "archive_path": "preservation-archives/par_3a78c9e904df7d1d.json",
+      "archive_digest": "a3ca111094f4c40d0cc076b058cb1478058ec7b9599178a1fec8cacd680aab94",
+      "title": "release-1.0.0 preservation pack",
+      "created_at": "2026-12-19T10:00:00Z",
+      "by": "human:alice",
+      "items": [
+        {
+          "id": "pai_01",
+          "kind": "core",
+          "name": "nf-core",
+          "version": "1.0.0",
+          "path": "preservation-sources/core/nf_core_v1.py",
+          "sha256": "822a7e7a8680eeff08bf220e51c8b5ae1ea03d02b75bba46452a6ce79305a3e4",
+          "bytes": 518,
+          "captured_at": "2026-12-19T10:00:00Z",
+          "blob": "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_01.bin"
+        },
+        {
+          "id": "pai_02",
+          "kind": "protocol",
+          "name": "nf-protocol",
+          "version": "1.0.0",
+          "path": "preservation-sources/protocol/nf_protocol_v1.md",
+          "sha256": "e7790c2c48cd9adebaa78ff89c76d15fdf693c6454de790fd93faf25d57c3390",
+          "bytes": 383,
+          "captured_at": "2026-12-19T10:00:00Z",
+          "blob": "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_02.bin"
+        },
+        {
+          "id": "pai_03",
+          "kind": "lock",
+          "name": "nf-lock",
+          "version": "1.0.0",
+          "path": "preservation-sources/locks/nf_lock_v1.json",
+          "sha256": "19c2a9b784f7b00daa8f49163330e1ad5ab3b8abba55bbb747a0e1760f223632",
+          "bytes": 597,
+          "captured_at": "2026-12-19T10:00:00Z",
+          "blob": "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_03.bin"
+        }
+      ]
+    },
+    "2.0.0": {
+      "id": "par_5a57ff297e715d8b",
+      "archive_path": "preservation-archives/par_5a57ff297e715d8b.json",
+      "archive_digest": "18007ed6cd8b4c52b42532eaee44d764eceb592a7c11f85132be1fc56b55202c",
+      "title": "release-2.0.0 preservation pack",
+      "created_at": "2026-12-19T10:05:00Z",
+      "by": "human:alice",
+      "items": [
+        {
+          "id": "pai_01",
+          "kind": "core",
+          "name": "nf-core",
+          "version": "2.0.0",
+          "path": "preservation-sources/core/nf_core_v2.py",
+          "sha256": "d03a901879e6a7c14855ebf800244991472ad0264092c7f3b951939127b6b777",
+          "bytes": 559,
+          "captured_at": "2026-12-19T10:05:00Z",
+          "blob": "preservation-archives/blobs/par_5a57ff297e715d8b/pai_01.bin"
+        },
+        {
+          "id": "pai_02",
+          "kind": "protocol",
+          "name": "nf-protocol",
+          "version": "2.0.0",
+          "path": "preservation-sources/protocol/nf_protocol_v2.md",
+          "sha256": "602d81a944d056fae0524300d961f1d013372bb5224aa1fe4aa4d1cdc527e6c8",
+          "bytes": 577,
+          "captured_at": "2026-12-19T10:05:00Z",
+          "blob": "preservation-archives/blobs/par_5a57ff297e715d8b/pai_02.bin"
+        }
+      ]
+    },
+    "2.1.0": {
+      "id": "par_7dd6145d2577b580",
+      "archive_path": "preservation-archives/par_7dd6145d2577b580.json",
+      "archive_digest": "aa69327392b6cf3a93518b9cf8336e2fdccf3fc49f212916ffecccf124a6a57c",
+      "title": "release-2.1.0 core preservation pack",
+      "created_at": "2026-12-19T10:10:00Z",
+      "by": "human:bob",
+      "items": [
+        {
+          "id": "pai_01",
+          "kind": "core",
+          "name": "nf-core",
+          "version": "2.1.0",
+          "path": "preservation-sources/core/nf_core_v21.py",
+          "sha256": "a5ddb8a7ff6a8f491b30945f383bae4abfc43192e03790c77fe6ed6132bbdf7a",
+          "bytes": 544,
+          "captured_at": "2026-12-19T10:10:00Z",
+          "blob": "preservation-archives/blobs/par_7dd6145d2577b580/pai_01.bin"
+        }
+      ]
+    }
+  },
+  "lookup": {
+    "found_core_1_0_0": {
+      "query": {
+        "kind": "core",
+        "name": "nf-core",
+        "version": "1.0.0"
+      },
+      "found": true,
+      "archive": {
+        "id": "par_3a78c9e904df7d1d",
+        "archive_path": "preservation-archives/par_3a78c9e904df7d1d.json",
+        "archive_digest": "a3ca111094f4c40d0cc076b058cb1478058ec7b9599178a1fec8cacd680aab94"
+      },
+      "item": {
+        "blob": "preservation-archives/blobs/par_3a78c9e904df7d1d/pai_01.bin",
+        "bytes": 518,
+        "captured_at": "2026-12-19T10:00:00Z",
+        "id": "pai_01",
+        "kind": "core",
+        "name": "nf-core",
+        "path": "preservation-sources/core/nf_core_v1.py",
+        "sha256": "822a7e7a8680eeff08bf220e51c8b5ae1ea03d02b75bba46452a6ce79305a3e4",
+        "version": "1.0.0"
+      }
+    },
+    "missing_version": {
+      "query": {
+        "kind": "core",
+        "name": "nf-core",
+        "version": "9.9.9"
+      },
+      "found": false,
+      "reason": "missing_version",
+      "available_versions": [
+        "1.0.0",
+        "2.0.0",
+        "2.1.0"
+      ]
+    },
+    "missing_kind": {
+      "query": {
+        "kind": "dataset",
+        "name": "nf-core",
+        "version": "1.0.0"
+      },
+      "found": false,
+      "reason": "missing_kind",
+      "available_kinds": [
+        "core",
+        "lock",
+        "protocol"
+      ]
+    },
+    "no_version": {
+      "query": {
+        "kind": "core",
+        "name": "nf-core"
+      },
+      "found": false,
+      "reason": "version_not_specified",
+      "available_versions": [
+        "1.0.0",
+        "2.0.0",
+        "2.1.0"
+      ]
+    }
+  },
+  "errors": {
+    "NF-PAR-001": 1,
+    "NF-PAR-002": 2,
+    "NF-PAR-003": 3,
+    "NF-PAR-004": 1
+  },
+  "by": "human:alice",
+  "at": "2026-12-19T10:00:00Z"
+}

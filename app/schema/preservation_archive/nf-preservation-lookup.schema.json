@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-preservation-lookup/1",
+  "title": "nf-preservation-lookup/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "query",
+    "found",
+    "available",
+    "available_total",
+    "available_versions",
+    "available_kinds",
+    "available_names",
+    "invalid_archives",
+    "lookup_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-preservation-lookup/1"
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "found": {
+      "type": "boolean"
+    },
+    "reason": {
+      "enum": [
+        "missing_kind",
+        "missing_name",
+        "missing_version",
+        "version_not_specified",
+        "ambiguous",
+        "archive_invalid"
+      ]
+    },
+    "archive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "archive_path",
+        "archive_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^par_[0-9a-f]{16}$"
+        },
+        "archive_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "archive_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "version",
+        "sha256",
+        "bytes",
+        "blob"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^pai_[0-9]{2,4}$"
+        },
+        "kind": {
+          "enum": [
+            "core",
+            "protocol",
+            "lock",
+            "other"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4194304
+        },
+        "captured_at": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 40,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "blob": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "available": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "version",
+          "sha256",
+          "archive_id",
+          "archive_path",
+          "item_id"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "core",
+              "protocol",
+              "lock",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archive_id": {
+            "type": "string",
+            "pattern": "^par_[0-9a-f]{16}$"
+          },
+          "archive_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^pai_[0-9]{2,4}$"
+          }
+        }
+      }
+    },
+    "available_total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "available_versions": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "available_kinds": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      }
+    },
+    "available_names": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
+    "invalid_archives": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "archive_path",
+          "issue_codes"
+        ],
+        "properties": {
+          "archive_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "issue_codes": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        }
+      }
+    },
+    "lookup_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "found": {
+            "const": true
+          }
+        },
+        "required": [
+          "found"
+        ]
+      },
+      "then": {
+        "required": [
+          "archive",
+          "item"
+        ],
+        "not": {
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "found": {
+            "const": false
+          }
+        },
+        "required": [
+          "found"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "archive"
+              ]
+            },
+            {
+              "required": [
+                "item"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

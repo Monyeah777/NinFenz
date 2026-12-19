@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-preservation-create-result/1",
+  "title": "nf-preservation-create-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "archive_path",
+    "id",
+    "archive_digest",
+    "archive",
+    "added",
+    "duplicates",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-preservation-create-result/1"
+    },
+    "action": {
+      "enum": [
+        "archived",
+        "unchanged"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "archive_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^par_[0-9a-f]{16}$"
+    },
+    "archive_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "archive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "created_at",
+        "by",
+        "items",
+        "counts",
+        "archive_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-preservation-archive/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^par_[0-9a-f]{16}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 40,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "name",
+              "version",
+              "sha256",
+              "bytes",
+              "blob"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^pai_[0-9]{2,4}$"
+              },
+              "kind": {
+                "enum": [
+                  "core",
+                  "protocol",
+                  "lock",
+                  "other"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4194304
+              },
+              "captured_at": {
+                "type": "string",
+                "minLength": 20,
+                "maxLength": 40,
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+              },
+              "blob": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "bytes"
+          ],
+          "properties": {
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "archive_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "added": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "version",
+          "sha256",
+          "bytes",
+          "blob"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^pai_[0-9]{2,4}$"
+          },
+          "kind": {
+            "enum": [
+              "core",
+              "protocol",
+              "lock",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4194304
+          },
+          "captured_at": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 40,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-9]{2})$"
+          },
+          "blob": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "duplicates": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "version",
+          "sha256",
+          "archive_id",
+          "archive_path",
+          "item_id"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "core",
+              "protocol",
+              "lock",
+              "other"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,79}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "archive_id": {
+            "type": "string",
+            "pattern": "^par_[0-9a-f]{16}$"
+          },
+          "archive_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "item_id": {
+            "type": "string",
+            "pattern": "^pai_[0-9]{2,4}$"
+          }
+        }
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "const": "unchanged"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "then": {
+        "properties": {
+          "changed": {
+            "const": false
+          },
+          "added": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}
