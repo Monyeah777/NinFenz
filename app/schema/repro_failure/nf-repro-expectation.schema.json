@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-expectation.schema.json",
+  "title": "NF 复现预期快照（nf-repro-expectation/1）",
+  "description": "V7-45：预期复现结果快照。receipt{id,digest} 绑定预期 V7-43 Build Receipt；inputs/outputs 为 [{path,sha256,bytes,role?}]，recipe_lock{id,version,digest,sha256?,bytes?,path?}，environment{fingerprint,fields?{string:string}}；unobserved 列出的维度视为未观测（不比较、不据此判类）。id=rfe_+digest(去 id/expectation_digest)[:16]；expectation_digest=digest(去 expectation_digest)（canonical JSON）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "receipt",
+    "inputs",
+    "recipe_lock",
+    "environment",
+    "outputs",
+    "expectation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-expectation/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rfe_[0-9a-f]{16}$"
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^brc_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "recipe_lock": {
+      "$ref": "#/$defs/lock"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "unobserved": {
+      "$ref": "#/$defs/unobserved"
+    },
+    "expectation_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000\\r\\n]+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprint"
+      ],
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "fields": {
+          "type": "object",
+          "maxProperties": 128,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "unobserved": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "inputs",
+          "recipe_lock",
+          "environment",
+          "outputs"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-actual.schema.json",
+  "title": "NF 实际重建记录（nf-repro-actual/1）",
+  "description": "V7-45：一次真实重建的观测记录。build_id 为该次重建标识；inputs/recipe_lock/environment/outputs 同预期快照；repeat_builds 可选，记录多次重建的输出 [{build_id,outputs}]；unobserved 列出未观测维度（缺证时 unknown 而非猜判）。id=rfa_+digest(去 id/actual_digest)[:16]；actual_digest=digest(去 actual_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "build_id",
+    "inputs",
+    "recipe_lock",
+    "environment",
+    "outputs",
+    "actual_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-actual/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rfa_[0-9a-f]{16}$"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "recipe_lock": {
+      "$ref": "#/$defs/lock"
+    },
+    "environment": {
+      "$ref": "#/$defs/environment"
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "repeat_builds": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "build_id",
+          "outputs"
+        ],
+        "properties": {
+          "build_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
+          },
+          "outputs": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          }
+        }
+      }
+    },
+    "unobserved": {
+      "$ref": "#/$defs/unobserved"
+    },
+    "actual_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000\\r\\n]+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprint"
+      ],
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "fields": {
+          "type": "object",
+          "maxProperties": 128,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "unobserved": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "inputs",
+          "recipe_lock",
+          "environment",
+          "outputs"
+        ]
+      }
+    }
+  }
+}

@@ -11502,6 +11502,10 @@
       "exit": 1,
       "message": "verify-only 校验未通过：清单合法但现物存在 missing/mismatch/unexpected（被删/内容或大小被改/scope 内多出清单外文件）；overall=invalid，逐项报告完整",
       "fix": "按 result.items 逐项 path/expected/actual/reason_code 处理：恢复原字节、删除 scope 内多余文件（或更新清单）；verify 只报告，不创建缺失件、不重建、不自动修复"
-    }
+    },
+    {"code":"NF-RFR-001","severity":"error","exit":1,"message":"repro-failure 输入非法：expected/actual/report 引用为空/过长/含 NUL，或文档超过 4MB 上限；零写","fix":"按 nf repro-failure --help 传入期望快照/实际重建记录/报告文件路径或 --root 下 repro-failure/{expected,actual,reports} 的 rfe_/rfa_/rfr_ id；文档保持 UTF-8 无 BOM + LF 的 canonical JSON"},
+    {"code":"NF-RFR-002","severity":"error","exit":2,"message":"repro-failure 目标不存在或不可用：expected/actual/report 文件缺失、不是普通文件、不可读、严格解析失败（坏 JSON/重复键/BOM/浮点）或 closed schema 不符；零写","fix":"确认 EXPECTED/ACTUAL/REPORT 路径或 rfe_/rfa_/rfr_ id 正确；按错误 path 修正文档使其符合 nf-repro-expectation/1、nf-repro-actual/1 或 nf-repro-failure-report/1；空/缺失 root 的 list 合法返回空清单，其他命令不创建任何目录或文件"},
+    {"code":"NF-RFR-003","severity":"error","exit":3,"message":"repro-failure 文档或报告被篡改/结构非法：expectation_digest/actual_digest/report_digest 或 id 不复算、inputs/outputs/repeat_builds 重复路径、按报告内嵌 expected/actual 复算 checks/classification/primary/contributors/basis/evidence_refs/actions/summary 与存储不一致、evidence_refs 指向不存在的路径；零写","fix":"不要手改摘要、分类、basis、actions 或 evidence_refs；恢复原字节或按正确快照重新运行 nf repro-failure classify 生成新报告（报告内嵌快照复算可发现仅重算 report_digest 的篡改）；本工具不自动修复"},
+    {"code":"NF-RFR-004","severity":"error","exit":1,"message":"repro-failure 报告 stale：verify/show 给出的当前 --expected/--actual 证据文件（或 --root 下对应 id）内容与报告记录 observation_digest 不同，证据在报告生成后已变化，旧归因报告不可继续信任","fix":"按 errors/issues 的 path 查看 stale 字段；用当前 expected/actual 重新运行 nf repro-failure classify 生成新报告；需要保留旧报告时不要覆盖，旧报告对其原始内嵌快照仍自洽"}
   ]
 }

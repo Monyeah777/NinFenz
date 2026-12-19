@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-failure-show.schema.json",
+  "title": "NF 复现失败归因报告展示（nf-repro-failure-show/1）",
+  "description": "V7-45：show REPORT 的只读结果 {report_path,verified,id,report(原报告或 null),verify(nf-repro-failure-verify/1),human,show_digest}；show_digest=digest(去 show_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_path",
+    "verified",
+    "id",
+    "report",
+    "verify",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-failure-show/1"
+    },
+    "report_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "report": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "verify": {
+      "$ref": "#/$defs/verify"
+    },
+    "human": {
+      "type": "string"
+    },
+    "show_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-failure-verify.schema.json",
+      "title": "NF 复现失败归因报告校验（nf-repro-failure-verify/1）",
+      "description": "V7-45：verify REPORT 的只读校验结果。重新校严格 JSON/closed schema/report_digest/id；按报告内嵌 expected/actual 复算 checks/classification/basis/evidence_refs/actions/summary 是否与存储一致；可选 --expected/--actual 重读证据文件与报告观测摘要比较（不同→stale）。verified=true 当且仅当 issues=[]。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "report_path",
+        "id",
+        "verified",
+        "report_digest",
+        "computed_report_digest",
+        "classification",
+        "recomputed_classification",
+        "checks",
+        "issues",
+        "verify_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-repro-failure-verify/1"
+        },
+        "report_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "report_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "computed_report_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "enum": [
+            "input_changed",
+            "recipe_lock_changed",
+            "environment_different",
+            "nondeterministic",
+            "unknown",
+            null
+          ]
+        },
+        "recomputed_classification": {
+          "enum": [
+            "input_changed",
+            "recipe_lock_changed",
+            "environment_different",
+            "nondeterministic",
+            "unknown",
+            null
+          ]
+        },
+        "checks": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "verify_digest": {
+          "$ref": "#/$defs/sha"
+        }
+      },
+      "$defs": {
+        "sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "issue": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "kind",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "kind": {
+              "enum": [
+                "usage",
+                "schema",
+                "integrity",
+                "stale"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -92,6 +92,7 @@ from .commands import (
     form_a11y_cmd,
     build_receipt_cmd,
     verify_only_cmd,
+    repro_failure_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5758,6 +5759,35 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("manifest", metavar="MANIFEST", help="清单文件路径或 root/verify-only/manifests 下的 vfy_ id")
 
     p = _vfy_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/verify-only/manifests/*.json 逐份只读校验 → nf-verify-only-list/1 {root,manifests[{manifest_path,id,digest,overall,valid,counts}],counts{manifests,valid,invalid},list_digest}；坏/被改清单标 INVALID 不静默、不自动修复；缺失/空 root→空清单 counts 0 exit0 且不建目录", verify_only_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- repro-failure (V7-45)
+    rfr = sub.add_parser("repro-failure", help="V7-45 复现失败归因（repro-failure）nf-repro-failure-report/1：读预期快照 nf-repro-expectation/1（预期 Build Receipt 的 inputs/recipe lock/outputs + 环境指纹）与实际重建记录 nf-repro-actual/1（actual inputs/recipe lock/environment/outputs，可选 repeat_builds），逐维 checks{inputs,recipe_lock,environment,outputs,repeat_builds} 比较 sha256/bytes/fingerprint/fields 并归类 input_changed>recipe_lock_changed>environment_different>nondeterministic，证据不足→unknown 不猜判；每类 basis 带具体 diff path/旧值/新值 + evidence_refs(JSON Pointer) + 对应 actions；环境不同不称内容损坏；只读零写，tamper/stale fail-closed；classify|show|verify|list；纯 Python，未接 MCP/Studio", description="V7-45 复现失败归因：classify|show|verify|list；逐维证据、优先级分类、contributors、basis/evidence_refs/actions、只读零写；纯 Python")
+    _add_json_flag(rfr)
+    rfr.add_argument("--root", default=argparse.SUPPRESS, help="归因根（含 repro-failure/{expected,actual,reports}/；缺省由 <root>/repro-failure/... 布局推断，否则 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    rfrsub = rfr.add_subparsers(dest="repro_failure_cmd", required=True, parser_class=NfParser)
+
+    def _rfr_leaf(name: str, help_text: str, func):
+        pp = rfrsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rfr_leaf("classify", "只读零写：classify EXPECTED ACTUAL [--root ROOT] → 加载 nf-repro-expectation/1 与 nf-repro-actual/1（严格 JSON+closed schema+expectation_digest/actual_digest+id 复算+重复路径校验），逐维比较 inputs(sha256/bytes)/recipe_lock(id,version,digest,sha256,bytes)/environment(fingerprint,fields)/outputs(sha256/bytes)+repeat_builds → nf-repro-failure-report/1 {id,state:reproduced|attributed|unknown,expected,actual,checks,classification,primary,contributors,basis,evidence_refs,actions,summary,report_digest}；优先级 input_changed>recipe_lock_changed>environment_different>nondeterministic；证据不足（unobserved）→unknown；exit0 始终给报告（归因不是报错）；expected/actual 被改→NF-RFR-003 exit3、坏 JSON/schema→NF-RFR-002 exit2、缺失→002/001", repro_failure_cmd.cmd_classify)
+    p.add_argument("expected", metavar="EXPECTED", help="nf-repro-expectation/1 文件路径，或 --root 下 repro-failure/expected 的 rfe_... id（可省 .json）")
+    p.add_argument("actual", metavar="ACTUAL", help="nf-repro-actual/1 文件路径，或 --root 下 repro-failure/actual 的 rfa_... id（可省 .json）")
+
+    p = _rfr_leaf("verify", "只读零写：verify REPORT [--root ROOT] [--expected FILE] [--actual FILE] → 严格解析+closed schema+report_digest/id 复算+按报告内嵌 expected/actual 复算 checks/classification/primary/contributors/basis/evidence_refs/actions/summary/state 是否与存储一致（篡改→NF-RFR-003 exit3）；evidence_refs 必须指向报告内真实 diff；可选 --expected/--actual 重读证据文件与报告 observation_digest 比较，变了→stale NF-RFR-004 exit1；通过 exit0 → nf-repro-failure-verify/1 {report_path,id,verified,report_digest,computed_report_digest,classification,recomputed_classification,checks,issues[{code,kind,message,path?}],verify_digest}", repro_failure_cmd.cmd_verify)
+    p.add_argument("report", metavar="REPORT", help="nf-repro-failure-report/1 报告文件路径，或 --root 下 repro-failure/reports 的 rfr_... id（可省 .json）")
+    p.add_argument("--expected", default=None, metavar="FILE", help="可选：重读当前预期快照，与报告记录摘要比较；不同→stale NF-RFR-004")
+    p.add_argument("--actual", default=None, metavar="FILE", help="可选：重读当前实际重建记录，与报告记录摘要比较；不同→stale NF-RFR-004")
+
+    p = _rfr_leaf("show", "只读零写：show REPORT [--root ROOT] [--expected FILE] [--actual FILE] → 与 verify 同一套校验 + 报告 human 可读（分类/摘要/每维 diff basis/贡献者/动作/报告摘要）→ nf-repro-failure-show/1 {report_path,verified,id,report,verify,human,show_digest}；篡改→NF-RFR-003 exit3、stale→NF-RFR-004 exit1，--json 信封带完整 show 结果；通过 exit0", repro_failure_cmd.cmd_show)
+    p.add_argument("report", metavar="REPORT", help="报告文件路径，或 --root 下 repro-failure/reports 的 rfr_ id")
+    p.add_argument("--expected", default=None, metavar="FILE", help="可选：重读当前预期快照检查 stale")
+    p.add_argument("--actual", default=None, metavar="FILE", help="可选：重读当前实际重建记录检查 stale")
+
+    p = _rfr_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/repro-failure/reports/*.json 逐份校验 → nf-repro-failure-list/1 {root,reports[{report_path,id,valid,state,classification,receipt_id,report_digest,issue_codes}],counts{reports,valid,invalid},list_digest}；坏/被改报告标 valid=false 不静默、不自动修复；空/缺失 root→空清单 counts 0 exit0 且不建目录", repro_failure_cmd.cmd_list)
 
     return parser
 

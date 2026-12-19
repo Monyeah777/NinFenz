@@ -1,0 +1,515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-failure-report.schema.json",
+  "title": "NF 复现失败归因报告（nf-repro-failure-report/1）",
+  "description": "V7-45：预期 vs 实际逐维 checks{inputs,recipe_lock,environment,outputs,repeat_builds}；分类优先级 input_changed>recipe_lock_changed>environment_different>nondeterministic，被越过的已观测差异列入 contributors；证据不足（高优先维度或 outputs unobserved）→unknown 且 classification=primary=unknown、state=unknown；全部一致且无重复构建差异→state=reproduced、classification=primary=null、actions=[]。basis/evidence_refs 指向 checks 的真实 diff；actions 与 primary 一一对应映射。id=rfr_+digest(去 id/report_digest)[:16]；report_digest=digest(去 report_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "expected",
+    "actual",
+    "checks",
+    "classification",
+    "primary",
+    "contributors",
+    "basis",
+    "evidence_refs",
+    "actions",
+    "summary",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-failure-report/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rfr_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "reproduced",
+        "attributed",
+        "unknown"
+      ]
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "digest",
+        "observation_id",
+        "observation_digest",
+        "inputs",
+        "recipe_lock",
+        "environment",
+        "outputs"
+      ],
+      "properties": {
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^brc_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "observation_id": {
+          "type": "string",
+          "pattern": "^rfe_[0-9a-f]{16}$"
+        },
+        "observation_digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "recipe_lock": {
+          "$ref": "#/$defs/lock"
+        },
+        "environment": {
+          "$ref": "#/$defs/environment"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "unobserved": {
+          "$ref": "#/$defs/unobserved"
+        }
+      }
+    },
+    "actual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build_id",
+        "observation_id",
+        "observation_digest",
+        "inputs",
+        "recipe_lock",
+        "environment",
+        "outputs"
+      ],
+      "properties": {
+        "build_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "observation_id": {
+          "type": "string",
+          "pattern": "^rfa_[0-9a-f]{16}$"
+        },
+        "observation_digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "recipe_lock": {
+          "$ref": "#/$defs/lock"
+        },
+        "environment": {
+          "$ref": "#/$defs/environment"
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "repeat_builds": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "build_id",
+              "outputs"
+            ],
+            "properties": {
+              "build_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "outputs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/file"
+                }
+              }
+            }
+          }
+        },
+        "unobserved": {
+          "$ref": "#/$defs/unobserved"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "recipe_lock",
+        "environment",
+        "outputs",
+        "repeat_builds"
+      ],
+      "properties": {
+        "inputs": {
+          "$ref": "#/$defs/dim"
+        },
+        "recipe_lock": {
+          "$ref": "#/$defs/dim"
+        },
+        "environment": {
+          "$ref": "#/$defs/dim"
+        },
+        "outputs": {
+          "$ref": "#/$defs/dim"
+        },
+        "repeat_builds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "declared",
+            "match",
+            "diffs"
+          ],
+          "properties": {
+            "declared": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "match": {
+              "type": "boolean"
+            },
+            "diffs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/diff"
+              }
+            }
+          }
+        }
+      }
+    },
+    "classification": {
+      "enum": [
+        "input_changed",
+        "recipe_lock_changed",
+        "environment_different",
+        "nondeterministic",
+        "unknown",
+        null
+      ]
+    },
+    "primary": {
+      "enum": [
+        "input_changed",
+        "recipe_lock_changed",
+        "environment_different",
+        "nondeterministic",
+        "unknown",
+        null
+      ]
+    },
+    "contributors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "input_changed",
+          "recipe_lock_changed",
+          "environment_different",
+          "nondeterministic"
+        ]
+      }
+    },
+    "basis": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20000,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20000,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600,
+        "pattern": "^/"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title",
+          "description"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "report_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "expected"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": [
+                "null"
+              ]
+            }
+          ]
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": [
+                "null"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "kind",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "enum": [
+            "usage",
+            "schema",
+            "integrity",
+            "stale"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[^\\u0000\\r\\n]+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "lock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprint"
+      ],
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "fields": {
+          "type": "object",
+          "maxProperties": 128,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 512
+          }
+        }
+      }
+    },
+    "unobserved": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "inputs",
+          "recipe_lock",
+          "environment",
+          "outputs"
+        ]
+      }
+    },
+    "dim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed",
+        "match",
+        "diffs"
+      ],
+      "properties": {
+        "observed": {
+          "type": "boolean"
+        },
+        "match": {
+          "type": "boolean"
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diff"
+          }
+        }
+      }
+    }
+  }
+}

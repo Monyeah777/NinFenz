@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/repro_failure/nf-repro-failure-list.schema.json",
+  "title": "NF 复现失败归因报告列表（nf-repro-failure-list/1）",
+  "description": "V7-45：list [--root ROOT] 只读扫描 root/repro-failure/reports/*.json 逐份校验；坏/被改报告标 valid=false 不静默。空/缺失 root→空列表 counts 0 且不建目录。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "reports",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-repro-failure-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_path",
+          "id",
+          "valid",
+          "state",
+          "classification",
+          "receipt_id",
+          "report_digest",
+          "issue_codes"
+        ],
+        "properties": {
+          "report_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "reproduced",
+              "attributed",
+              "unknown",
+              null
+            ]
+          },
+          "classification": {
+            "enum": [
+              "input_changed",
+              "recipe_lock_changed",
+              "environment_different",
+              "nondeterministic",
+              "unknown",
+              null
+            ]
+          },
+          "receipt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issue_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reports",
+        "valid",
+        "invalid"
+      ],
+      "properties": {
+        "reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
