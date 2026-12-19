@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-operation.schema.json",
+  "title": "nf-side-by-side-operation/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "written",
+    "id",
+    "view_path",
+    "view_digest",
+    "left_ref",
+    "right_ref",
+    "counts",
+    "row_count",
+    "view",
+    "operation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-operation/1"
+    },
+    "action": {
+      "enum": [
+        "created",
+        "already"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "view_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "left_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "right_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equal",
+        "changed",
+        "added",
+        "removed",
+        "total"
+      ],
+      "properties": {
+        "equal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        }
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "view": {
+      "type": "object"
+    },
+    "operation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

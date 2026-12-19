@@ -117,6 +117,7 @@ from .commands import (
     undo_tree_cmd,
     session_snapshot_cmd,
     workspace_layout_cmd,
+    side_by_side_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7046,6 +7047,61 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("name", nargs="?", default=None, metavar="NAME", help="可选：只验指定布局（缺省验内置+custom+current）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 layout_digest 不符→stale NF-WLT-004（只能与 NAME 同用）")
     p.add_argument("--resolved", default=None, metavar="FILE|-", help="校验一份 nf-workspace-layout-resolved/1（如 resolve 输出；篡改 rects/digest/重签后几何不符→corrupt NF-WLT-003）")
+
+    # ---------------------------------------------------------------- side-by-side (V7-70)
+    sbp = sub.add_parser(
+        "side-by-side",
+        help="V7-70 并排对比视图（nf-side-by-side-view/1）：给定左右两个真实文本源（kind doc|version|form）生成对齐行 rows equal|changed|added|removed，每行带 highlight{kind,label,mark} 文本标签/符号；view --offset --limit [--all] 窗口化只读双列；scroll --to-row|--offset|--ratio 返回左右同步 anchors（同 row、line numbers、percent）；jump ROW --side left|right 回真实源 path/pointer/quote/digest，缺侧 005；verify 复算 schema/id/ref digest/view_digest/rows，tamper 003、stale 004；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-70 并排对比视图 nf-side-by-side-view/1：create|show|view|scroll|jump|verify|list；两文档/两版本/两形态并排对齐、差异文本高亮、同步滚动 anchors、只读窗口化、jump 回原对象、tamper/stale",
+    )
+    _add_json_flag(sbp)
+    sbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（side-by-side-views/ 与左右源文件所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令缺根不创建）")
+    sbsub = sbp.add_subparsers(dest="side_by_side_cmd", required=True, parser_class=NfParser)
+
+    def _sb_leaf(name, help_text, func):
+        cp = leaf(sbsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _sb_leaf("create", "唯一写命令（不覆盖）：create --left PATH --right PATH [--left-kind doc|version|form] [--right-kind doc|version|form] [--left-label LABEL] [--right-label LABEL] [--at ISO8601] [--by WHO] → 读 --root 内两个真实 UTF-8 源（禁 BOM/NUL，<=1MiB），SequenceMatcher 按行对齐 rows（equal/changed/added/removed；replace 逐行配对 changed，余下 removed/added），每行带固定 highlight{kind,label,mark}：equal=相同/=/changed=改动/~ / added=新增/+ / removed=删除/-；left_ref/right_ref{label,kind,path,sha256,bytes,digest} 摘要基于源原始字节；id=sbs_+digest(...)[:16]、view_digest 复算；写 <root>/side-by-side-views/<id>.json（canonical+LF 原子写）；同内容幂等 already，同 id 异内容/损坏拒绝 NF-SBS-005 → nf-side-by-side-operation/1", side_by_side_cmd.cmd_create)
+    p.add_argument("--left", required=True, metavar="PATH", help="左侧真实源文件（--root 内相对 POSIX 路径，如 sources/draft.md 或 versions/v1/text.md）")
+    p.add_argument("--right", required=True, metavar="PATH", help="右侧真实源文件（--root 内相对 POSIX 路径）")
+    p.add_argument("--left-kind", dest="left_kind", default="doc", help="左源类别 doc|version|form（缺省 doc）")
+    p.add_argument("--right-kind", dest="right_kind", default="doc", help="右源类别 doc|version|form（缺省 doc）")
+    p.add_argument("--left-label", dest="left_label", default=None, metavar="LABEL", help="左源标签（1..80 字符；缺省文件名）")
+    p.add_argument("--right-label", dest="right_label", default=None, metavar="LABEL", help="右源标签（1..80 字符；缺省文件名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建时间（缺省 UTC now；参与 id/view_digest）")
+    p.add_argument("--by", default=None, metavar="WHO", help="作者标识（1..80 字符；缺省 nf-side-by-side）")
+
+    p = _sb_leaf("show", "只读 fail-closed：show VIEW [--expect-digest HEX64] → 复算（篡改→NF-SBS-003；源变/缺或 expect 不符→NF-SBS-004）→ nf-side-by-side-show/1 {schema,id,view_path,state:current,verified:true,view(完整 nf-side-by-side-view/1 记录),human,show_digest}", side_by_side_cmd.cmd_show)
+    p.add_argument("view", metavar="VIEW", help="并排视图 id sbs_<16hex> 或 --root 内视图路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004")
+
+    p = _sb_leaf("view", "只读窗口化双列：view VIEW [--offset N=0] [--limit N=20(1..500)] [--all] [--expect-digest HEX64] → 先复算 fail-closed；返回 nf-side-by-side-window/1 {schema,id,view_path,view_digest,left_ref,right_ref,offset,limit,all,total_rows,row_count,has_prev,has_next,counts,legend,rows(每行保留绝对 index、op、left?/right?{line,text}、highlight{kind,label,mark}),human,window_digest}；左右两列共享同一 rows 索引；--offset<0/--limit<1 或 >500/--offset>=total_rows/--all 与 --offset|--limit 同用→NF-SBS-001；--all 返回全量（offset=0,limit=total_rows）；只读零写", side_by_side_cmd.cmd_view)
+    p.add_argument("view", metavar="VIEW", help="并排视图 id 或 --root 内视图路径")
+    p.add_argument("--offset", default=None, metavar="N", help="0-based 起始行（缺省 0；须 < total_rows）")
+    p.add_argument("--limit", default=None, metavar="N", help="窗口行数 1..500（缺省 20）")
+    p.add_argument("--all", action="store_true", help="返回全量 rows（不能与 --offset/--limit 同用）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004")
+
+    p = _sb_leaf("scroll", "只读同步滚动：scroll VIEW (--to-row ROW | --offset ROW | --ratio R) [--expect-digest HEX64] → 先复算 fail-closed；ROW 0-based 须 < row_count、--ratio 0..1（<=6 位小数，四舍五入到最近 row，0→首行、1→末行），三选一否则 NF-SBS-001；percent=round(100*row/(row_count-1))（单行 100）→ nf-side-by-side-scroll/1 {schema,id,view_path,view_digest,mode:to-row|offset|ratio,requested,row_index,row_count,percent,same_row:true,at_top,at_bottom,row,left_anchor,right_anchor,left_ref,right_ref,legend,human,scroll_digest}；anchor={side,label,row,row_count,present,line|null,pointer|null,percent,text|null}：左右 anchors 的 row 均等于 row_index 且 percent 相同；added 行左 anchor present=false（line/pointer/text null），removed 行右 anchor present=false，定位行号仍来自对应源行；只读零写", side_by_side_cmd.cmd_scroll)
+    p.add_argument("view", metavar="VIEW", help="并排视图 id 或 --root 内视图路径")
+    p.add_argument("--to-row", dest="to_row", default=None, metavar="ROW", help="滚到指定 0-based 行索引（越界拒）")
+    p.add_argument("--offset", default=None, metavar="ROW", help="同 --to-row：绝对行偏移（0-based）")
+    p.add_argument("--ratio", default=None, metavar="R", help="0..1 比例：0→首行，1→末行，四舍五入到最近行")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004")
+
+    p = _sb_leaf("jump", "只读 fail-closed：jump VIEW ROW --side left|right [--expect-digest HEX64] → 先复算视图；ROW 0-based 须在 rows 范围；请求侧无源块→NF-SBS-005（added 只有 right / removed 只有 left）；实时重读该侧真实源文件校验 sha256+bytes 后解析 /lines/<line> 整行：quote 必须等于视图 cell.text，否则 NF-SBS-003；源变/缺→NF-SBS-004 → nf-side-by-side-jump/1 {schema,view_id,view_digest,row_index,op,side,source(ref),path,pointer:/lines/N,line,quote,quote_digest:digest(quote),digest:sha256(源原始字节),source_digest,ref_digest,located{path,pointer,line,quote},source_status:ok,state:current,verified:true,human,jump_digest}", side_by_side_cmd.cmd_jump)
+    p.add_argument("view", metavar="VIEW", help="并排视图 id 或 --root 内视图路径")
+    p.add_argument("row", metavar="ROW", help="0-based 对齐行索引")
+    p.add_argument("--side", required=True, choices=["left", "right"], help="跳回左列 left 或右列 right 的原始 source")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004")
+
+    p = _sb_leaf("verify", "只读零写 fail-closed：verify [VIEW] [--expect-digest HEX64] → 指定视图或缺省扫描 <root>/side-by-side-views/*.json 全部：严格解析、closed schema、id 公式、left_ref/right_ref.digest、view_digest、created_at/by、行语义（index 连续、op/单元格存在规则、equal 左右文本相同、行号严格递增、highlight 固定文本标签表、counts/row_count 与 rows 一致）、文件名与 id；由当前左右源重算 rows/counts 逐字段等价，源 sha256/bytes 必须与 ref 相同（源变/缺→stale）；tamper（任一字段/rows/highlight/left/right/ref/digest 被改，含重签后语义或重算不符）→invalid NF-SBS-003 exit3；--expect-digest 不符或源变/缺→stale NF-SBS-004 exit3；空/缺目录空清单 verified=true exit0 不建目录；不修复不重建 → nf-side-by-side-verify/1 {schema,scope:one|all,target,state:current|stale|invalid,verified,counts{items,current,stale,invalid},items[{kind,path,id,valid,state,view_digest,issues[{code,kind,message,path?}]}],verify_digest}", side_by_side_cmd.cmd_verify)
+    p.add_argument("view", nargs="?", default=None, metavar="VIEW", help="可选：只验指定视图 id 或路径（缺省验全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004（只能与 VIEW 同用）")
+
+    p = _sb_leaf("list", "只读：list → 扫描 --root/side-by-side-views/*.json 逐份复算（invalid/stale 不静默跳过）→ nf-side-by-side-list/1 {schema,root,count,counts{views,current,stale,invalid},views[{id,view_path,state,valid,view_digest,left_label,left_kind,right_label,right_kind,row_count,change_count,issue_codes,issues}],list_digest}；空/缺失 root→空清单 exit0 不建目录", side_by_side_cmd.cmd_list)
 
     return parser
 

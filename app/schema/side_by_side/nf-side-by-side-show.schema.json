@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-show.schema.json",
+  "title": "nf-side-by-side-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "view_path",
+    "state",
+    "verified",
+    "view",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "view_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "const": "current"
+    },
+    "verified": {
+      "const": true
+    },
+    "view": {
+      "type": "object"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

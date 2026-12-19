@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-list.schema.json",
+  "title": "nf-side-by-side-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "counts",
+    "views",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "views",
+        "current",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "views": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "kind",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "enum": [
+            "integrity",
+            "stale"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "view_path",
+        "state",
+        "valid",
+        "view_digest",
+        "left_label",
+        "left_kind",
+        "right_label",
+        "right_kind",
+        "row_count",
+        "change_count",
+        "issue_codes",
+        "issues"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "view_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "invalid"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "view_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "left_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "left_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "doc",
+            "version",
+            "form",
+            null
+          ]
+        },
+        "right_label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "right_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "doc",
+            "version",
+            "form",
+            null
+          ]
+        },
+        "row_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "change_count": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "issue_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    }
+  }
+}

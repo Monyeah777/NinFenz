@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-scroll.schema.json",
+  "title": "nf-side-by-side-scroll/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "view_path",
+    "view_digest",
+    "mode",
+    "requested",
+    "row_index",
+    "row_count",
+    "percent",
+    "same_row",
+    "at_top",
+    "at_bottom",
+    "row",
+    "left_anchor",
+    "right_anchor",
+    "left_ref",
+    "right_ref",
+    "legend",
+    "human",
+    "scroll_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-scroll/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "view_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "mode": {
+      "enum": [
+        "to-row",
+        "offset",
+        "ratio"
+      ]
+    },
+    "requested": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "to_row"
+          ],
+          "properties": {
+            "mode": {
+              "const": "to-row"
+            },
+            "to_row": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4999
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "offset"
+          ],
+          "properties": {
+            "mode": {
+              "const": "offset"
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4999
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "ratio"
+          ],
+          "properties": {
+            "mode": {
+              "const": "ratio"
+            },
+            "ratio": {
+              "type": "string",
+              "pattern": "^(?:0(?:\\.[0-9]{1,6})?|1(?:\\.0{1,6})?)$"
+            }
+          }
+        }
+      ]
+    },
+    "row_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4999
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "percent": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "same_row": {
+      "const": true
+    },
+    "at_top": {
+      "type": "boolean"
+    },
+    "at_bottom": {
+      "type": "boolean"
+    },
+    "row": {
+      "$ref": "#/$defs/row"
+    },
+    "left_anchor": {
+      "$ref": "#/$defs/anchor"
+    },
+    "right_anchor": {
+      "$ref": "#/$defs/anchor"
+    },
+    "left_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "right_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "legend": {
+      "$ref": "#/$defs/legend"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scroll_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "text"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1048576
+        }
+      }
+    },
+    "highlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "mark"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "label": {
+          "enum": [
+            "相同",
+            "改动",
+            "新增",
+            "删除"
+          ]
+        },
+        "mark": {
+          "enum": [
+            "=",
+            "~",
+            "+",
+            "-"
+          ]
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "op",
+        "highlight"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4999
+        },
+        "op": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/cell"
+        },
+        "right": {
+          "$ref": "#/$defs/cell"
+        },
+        "highlight": {
+          "$ref": "#/$defs/highlight"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "added"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "right"
+            ],
+            "not": {
+              "required": [
+                "left"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "removed"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left"
+            ],
+            "not": {
+              "required": [
+                "right"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "equal",
+                  "changed"
+                ]
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      ]
+    },
+    "legend": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/highlight"
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "label",
+        "row",
+        "row_count",
+        "present",
+        "line",
+        "pointer",
+        "percent",
+        "text"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4999
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/lines/[1-9][0-9]*$"
+        },
+        "percent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1048576
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "present": {
+                "const": true
+              }
+            },
+            "required": [
+              "present"
+            ]
+          },
+          "then": {
+            "properties": {
+              "line": {
+                "type": "integer"
+              },
+              "pointer": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "pointer",
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "present": {
+                "const": false
+              }
+            },
+            "required": [
+              "present"
+            ]
+          },
+          "then": {
+            "properties": {
+              "line": {
+                "type": "null"
+              },
+              "pointer": {
+                "type": "null"
+              },
+              "text": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "at": {
+    "docs": "2026-12-19T12:00:00Z",
+    "forms": "2026-12-19T12:02:00Z",
+    "versions": "2026-12-19T12:01:00Z"
+  },
+  "by": "nf-side-by-side",
+  "files": {
+    "forms/brief.md": {
+      "bytes": 378,
+      "sha256": "74bb5fe3ca49c032e6edb846dd5d26c7e5bfd43546f1e92d2cd68301a0c951b6"
+    },
+    "forms/brief.txt": {
+      "bytes": 404,
+      "sha256": "e814d74d1db4fa78e4820f09b7241bff8aedca9d6fba500bb4e7ff38c0eb49ed"
+    },
+    "side-by-side-views/sbs_2e25c5cb5d4503e3.json": {
+      "bytes": 4284,
+      "sha256": "0808c86b6ba5fee78637a8d8417910e695e1aaa4e76efae2faa670ea69a7f016"
+    },
+    "side-by-side-views/sbs_a247ba62cbf8b367.json": {
+      "bytes": 3514,
+      "sha256": "212d2751cd427877da2b5c24f68d7cbbd163d498a7df171d32c4bc0c7ffe10cc"
+    },
+    "side-by-side-views/sbs_b471a80e331c3499.json": {
+      "bytes": 3686,
+      "sha256": "705c2f36f1a7e8a182c4e11ad8997518406ccc97c5c64c888cdf5536b978e4c8"
+    },
+    "sources/project-brief-draft.md": {
+      "bytes": 203,
+      "sha256": "d1e526b8324afd6418b97f04306d71ddadc89e6e10f0c203e57d24d172d54fe0"
+    },
+    "sources/project-brief-final.md": {
+      "bytes": 262,
+      "sha256": "9776b7ed923b0595f836f3b82398b2bfacf81a1c5c82a8ffd4a0b4b2f4abb52e"
+    },
+    "versions/v1/text.md": {
+      "bytes": 274,
+      "sha256": "a84120efb7b6577e233fc478d9f152272a8b51797e6451c90c3c4a6c067f30a3"
+    },
+    "versions/v2/text.md": {
+      "bytes": 319,
+      "sha256": "f2c22066b089290d56147ecc80cfd6b5dc3fe760d4573b67ae379d20bc155d26"
+    }
+  },
+  "schema": "nf-side-by-side-examples/1",
+  "specs": [
+    {
+      "at": "2026-12-19T12:00:00Z",
+      "key": "docs",
+      "left": "sources/project-brief-draft.md",
+      "left_kind": "doc",
+      "left_label": "项目简报草稿",
+      "right": "sources/project-brief-final.md",
+      "right_kind": "doc",
+      "right_label": "项目简报定稿"
+    },
+    {
+      "at": "2026-12-19T12:01:00Z",
+      "key": "versions",
+      "left": "versions/v1/text.md",
+      "left_kind": "version",
+      "left_label": "发布说明 v1.0",
+      "right": "versions/v2/text.md",
+      "right_kind": "version",
+      "right_label": "发布说明 v2.0"
+    },
+    {
+      "at": "2026-12-19T12:02:00Z",
+      "key": "forms",
+      "left": "forms/brief.md",
+      "left_kind": "form",
+      "left_label": "Markdown 提纲",
+      "right": "forms/brief.txt",
+      "right_kind": "form",
+      "right_label": "纯文本提纲"
+    }
+  ],
+  "views": [
+    {
+      "at": "2026-12-19T12:00:00Z",
+      "counts": {
+        "added": 4,
+        "changed": 2,
+        "equal": 10,
+        "removed": 1,
+        "total": 17
+      },
+      "id": "sbs_a247ba62cbf8b367",
+      "key": "docs",
+      "left": "sources/project-brief-draft.md",
+      "left_kind": "doc",
+      "left_label": "项目简报草稿",
+      "right": "sources/project-brief-final.md",
+      "right_kind": "doc",
+      "right_label": "项目简报定稿",
+      "row_count": 17,
+      "view_digest": "caa36a2726a2364f450d170086b038707e70a3d6c85728df5db5a4d25e1a544e",
+      "view_path": "side-by-side-views/sbs_a247ba62cbf8b367.json"
+    },
+    {
+      "at": "2026-12-19T12:01:00Z",
+      "counts": {
+        "added": 2,
+        "changed": 3,
+        "equal": 11,
+        "removed": 1,
+        "total": 17
+      },
+      "id": "sbs_b471a80e331c3499",
+      "key": "versions",
+      "left": "versions/v1/text.md",
+      "left_kind": "version",
+      "left_label": "发布说明 v1.0",
+      "right": "versions/v2/text.md",
+      "right_kind": "version",
+      "right_label": "发布说明 v2.0",
+      "row_count": 17,
+      "view_digest": "bb5de31773030c72357fecaf52095cac20b8a3919d7ebd25d4b2c4ca91cc6264",
+      "view_path": "side-by-side-views/sbs_b471a80e331c3499.json"
+    },
+    {
+      "at": "2026-12-19T12:02:00Z",
+      "counts": {
+        "added": 2,
+        "changed": 5,
+        "equal": 12,
+        "removed": 1,
+        "total": 20
+      },
+      "id": "sbs_2e25c5cb5d4503e3",
+      "key": "forms",
+      "left": "forms/brief.md",
+      "left_kind": "form",
+      "left_label": "Markdown 提纲",
+      "right": "forms/brief.txt",
+      "right_kind": "form",
+      "right_label": "纯文本提纲",
+      "row_count": 20,
+      "view_digest": "9509611b31c9c636134d3d919bcdc84a1da3bb606f4a06cfabf7896819a94232",
+      "view_path": "side-by-side-views/sbs_2e25c5cb5d4503e3.json"
+    }
+  ]
+}

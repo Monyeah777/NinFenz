@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-view.schema.json",
+  "title": "nf-side-by-side-view/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "created_at",
+    "by",
+    "left_ref",
+    "right_ref",
+    "rows",
+    "counts",
+    "row_count",
+    "view_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-view/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "version": {
+      "const": 1
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]{1,3})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\u0000-\\u001f]+$"
+    },
+    "left_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "right_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5000,
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "text"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1048576
+        }
+      }
+    },
+    "highlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "mark"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "label": {
+          "enum": [
+            "相同",
+            "改动",
+            "新增",
+            "删除"
+          ]
+        },
+        "mark": {
+          "enum": [
+            "=",
+            "~",
+            "+",
+            "-"
+          ]
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "op",
+        "highlight"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4999
+        },
+        "op": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/cell"
+        },
+        "right": {
+          "$ref": "#/$defs/cell"
+        },
+        "highlight": {
+          "$ref": "#/$defs/highlight"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "added"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "right"
+            ],
+            "not": {
+              "required": [
+                "left"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "removed"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left"
+            ],
+            "not": {
+              "required": [
+                "right"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "equal",
+                  "changed"
+                ]
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equal",
+        "changed",
+        "added",
+        "removed",
+        "total"
+      ],
+      "properties": {
+        "equal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        }
+      }
+    }
+  }
+}

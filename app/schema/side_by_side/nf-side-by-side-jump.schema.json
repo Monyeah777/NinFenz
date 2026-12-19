@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-jump.schema.json",
+  "title": "nf-side-by-side-jump/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "view_id",
+    "view_digest",
+    "row_index",
+    "op",
+    "side",
+    "source",
+    "path",
+    "pointer",
+    "line",
+    "quote",
+    "quote_digest",
+    "digest",
+    "source_digest",
+    "ref_digest",
+    "located",
+    "source_status",
+    "state",
+    "verified",
+    "human",
+    "jump_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-jump/1"
+    },
+    "view_id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "row_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4999
+    },
+    "op": {
+      "enum": [
+        "equal",
+        "changed",
+        "added",
+        "removed"
+      ]
+    },
+    "side": {
+      "enum": [
+        "left",
+        "right"
+      ]
+    },
+    "source": {
+      "$ref": "#/$defs/ref"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^/lines/[1-9][0-9]*$"
+    },
+    "line": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000000
+    },
+    "quote": {
+      "type": "string",
+      "maxLength": 1048576
+    },
+    "quote_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ref_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "located": {
+      "$ref": "#/$defs/located"
+    },
+    "source_status": {
+      "const": "ok"
+    },
+    "state": {
+      "const": "current"
+    },
+    "verified": {
+      "const": true
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jump_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "located": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "pointer",
+        "line",
+        "quote"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/lines/[1-9][0-9]*$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "quote": {
+          "type": "string",
+          "maxLength": 1048576
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/side_by_side/nf-side-by-side-window.schema.json",
+  "title": "nf-side-by-side-window/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "view_path",
+    "view_digest",
+    "left_ref",
+    "right_ref",
+    "offset",
+    "limit",
+    "all",
+    "total_rows",
+    "row_count",
+    "has_prev",
+    "has_next",
+    "counts",
+    "legend",
+    "rows",
+    "human",
+    "window_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-side-by-side-window/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sbs_[0-9a-f]{16}$"
+    },
+    "view_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "left_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "right_ref": {
+      "$ref": "#/$defs/ref"
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4999
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "all": {
+      "type": "boolean"
+    },
+    "total_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "has_prev": {
+      "type": "boolean"
+    },
+    "has_next": {
+      "type": "boolean"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "legend": {
+      "$ref": "#/$defs/legend"
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5000,
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind",
+        "path",
+        "sha256",
+        "bytes",
+        "digest"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[^\\u0000-\\u001f]+$"
+        },
+        "kind": {
+          "enum": [
+            "doc",
+            "version",
+            "form"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\)(?!.*:)(?!.*\\u0000)[^\\u0000-\\u001f]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "text"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1048576
+        }
+      }
+    },
+    "highlight": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "mark"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "label": {
+          "enum": [
+            "相同",
+            "改动",
+            "新增",
+            "删除"
+          ]
+        },
+        "mark": {
+          "enum": [
+            "=",
+            "~",
+            "+",
+            "-"
+          ]
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "op",
+        "highlight"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4999
+        },
+        "op": {
+          "enum": [
+            "equal",
+            "changed",
+            "added",
+            "removed"
+          ]
+        },
+        "left": {
+          "$ref": "#/$defs/cell"
+        },
+        "right": {
+          "$ref": "#/$defs/cell"
+        },
+        "highlight": {
+          "$ref": "#/$defs/highlight"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "added"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "right"
+            ],
+            "not": {
+              "required": [
+                "left"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "removed"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left"
+            ],
+            "not": {
+              "required": [
+                "right"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "equal",
+                  "changed"
+                ]
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "left",
+              "right"
+            ]
+          }
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equal",
+        "changed",
+        "added",
+        "removed",
+        "total"
+      ],
+      "properties": {
+        "equal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5000
+        }
+      }
+    },
+    "legend": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/highlight"
+      }
+    }
+  }
+}
