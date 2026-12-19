@@ -11474,6 +11474,34 @@
       "exit": 1,
       "message": "build-receipt 门未通过：gate 报告 status=failed（或非 passed），拒绝签发声称已过该门的 nf-build-receipt/1；零写",
       "fix": "先修复真实产物并重新运行该门得到 status=passed 的新报告，再 nf build-receipt generate；不得手改门报告 status（gate_digest 会失配）"
+    },
+    {
+      "code": "NF-VFY-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "verify-only 输入非法：manifest 引用为空/过长/含 NUL、清单超过大小上限等；零写",
+      "fix": "按 nf verify-only --help 传入清单文件路径或 --root 下 verify-only/manifests 的 vfy_ id；清单保持 UTF-8 无 BOM + LF 的 nf-verify-only-manifest/1 JSON"
+    },
+    {
+      "code": "NF-VFY-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "verify-only 目标不存在或不可读：清单文件缺失/不是普通文件/不可读，或验证根缺失/不是目录；不会创建清单、根、目录或任何文件",
+      "fix": "确认 MANIFEST 路径或 vfy_ id 正确（清单在 root/verify-only/manifests 下）；确认 --root 指向含清单声明现物的已存在目录；缺件请在清单合法的情况下用 verify 看 missing 明细"
+    },
+    {
+      "code": "NF-VFY-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "verify-only 清单被篡改/损坏/不安全：坏 JSON/重复键/BOM/浮点、closed schema 不符、manifest_digest 或 id 不复算、重复路径/非法 scope 或 exclude、声明路径不安全（绝对/../盘符/反斜杠/冒号）或不在 scope 内、符号链接/非普通文件/不可读；verify/show 零写，--json 信封带完整 invalid 报告",
+      "fix": "不要手改清单摘要或路径；按 issues[].code/path 与 items[].reason_code 定位；恢复清单原字节，或用正确的根相对 POSIX 路径重新产出并复签 nf-verify-only-manifest/1；verify 不修复、不重建任何文件"
+    },
+    {
+      "code": "NF-VFY-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "verify-only 校验未通过：清单合法但现物存在 missing/mismatch/unexpected（被删/内容或大小被改/scope 内多出清单外文件）；overall=invalid，逐项报告完整",
+      "fix": "按 result.items 逐项 path/expected/actual/reason_code 处理：恢复原字节、删除 scope 内多余文件（或更新清单）；verify 只报告，不创建缺失件、不重建、不自动修复"
     }
   ]
 }

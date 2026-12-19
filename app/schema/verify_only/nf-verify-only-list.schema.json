@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/verify_only/nf-verify-only-list.schema.json",
+  "title": "NF 只验不建清单列表（nf-verify-only-list/1）",
+  "description": "V7-44：只读扫描 root/verify-only/manifests/*.json 逐份核验；list_digest=digest(去 list_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "manifests",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-verify-only-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "counts": {
+      "$ref": "#/$defs/list_counts"
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "ok",
+        "missing",
+        "mismatch",
+        "unexpected",
+        "invalid"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ok": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mismatch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unexpected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_path",
+        "id",
+        "digest",
+        "overall",
+        "valid",
+        "counts"
+      ],
+      "properties": {
+        "manifest_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overall": {
+          "enum": [
+            "valid",
+            "invalid"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        }
+      }
+    },
+    "list_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifests",
+        "valid",
+        "invalid"
+      ],
+      "properties": {
+        "manifests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

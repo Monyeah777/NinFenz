@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/verify_only/nf-verify-only-manifest.schema.json",
+  "title": "NF 只验不建清单（nf-verify-only-manifest/1）",
+  "description": "V7-44：根相对 POSIX 路径的现物 sha256+bytes 清单；id=vfy_+digest(去 id/manifest_digest)[:16]；manifest_digest=digest(去 manifest_digest)。scope 为缺省 . 的根相对目录（unexpected 只扫其内）；exclude 为忽略的根相对路径前缀；路径安全性（禁止绝对/.. /反斜杠/盘符/冒号/符号链接）由 verify 语义校验为 invalid item。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "files",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-verify-only-manifest/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^vfy_[0-9a-f]{16}$"
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "exclude": {
+      "type": "array",
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      }
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -91,6 +91,7 @@ from .commands import (
     multiform_export_cmd,
     form_a11y_cmd,
     build_receipt_cmd,
+    verify_only_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5737,7 +5738,29 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _brc_leaf("list", "只读零写：list [--root ROOT] → 逐份校验 root/build-receipt/receipts/*.json → nf-build-receipt-list/1 {root,receipts[{receipt_path,id,state,valid,receipt_digest,order_id,created_at,by,counts,issues}],counts{receipts,valid,invalid,stale},list_digest}；坏/被改证明标 invalid、stale 标 stale 不静默；空 root→空清单 counts 0 exit0", build_receipt_cmd.cmd_list)
 
+    # ---------------------------------------------------------------- verify-only (V7-44)
+    vfy = sub.add_parser("verify-only", help="V7-44 只验不建（verify-only）nf-verify-only-manifest/1：读复现包/证明清单，对当前根下现物逐项只读比对 sha256+bytes（ok|missing|mismatch|unexpected|invalid，expected/actual 均给出），scope/exclude 清晰；不运行生成器、不解压、不重建、不修复、不写任何文件（无缓存/无 temp）；human 逐项可读 + --json parity；manifest_digest/id/tamper/不安全路径 fail-closed；verify|show|list；本地 canonical sha256 链非签名；纯 Python，未接 MCP/Studio", description="V7-44 只验不建：verify|show|list；只读逐项比对现物 digest/bytes、缺件可读、多出 unexpected、零写不重建；纯 Python")
+    _add_json_flag(vfy)
+    vfy.add_argument("--root", default=argparse.SUPPRESS, help="验证根（含清单声明的根相对路径；缺省由 <root>/verify-only/manifests 布局推断，否则 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根→NF-VFY-002，不创建）")
+    vfysub = vfy.add_subparsers(dest="verify_only_cmd", required=True, parser_class=NfParser)
+
+    def _vfy_leaf(name: str, help_text: str, func):
+        pp = vfysub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _vfy_leaf("verify", "只读零写：verify MANIFEST [--root ROOT] → 读 nf-verify-only-manifest/1（严格 JSON+closed schema+manifest_digest/id 复算+重复路径/scope/exclude 校验），对根下现物逐条 lstat（拒绝符号链接/绝对路径/../越界）并只读流式复量 sha256+bytes，对比清单 expected → nf-verify-only-result/1 {manifest{id,digest,computed_digest,path},root,scope,exclude,items[{path,status,role,required,expected,actual,reason_code,reason}],issues,counts{files,ok,missing,mismatch,unexpected,invalid},overall:valid|invalid,verify_digest}；scope 内 exclude 外未声明文件→unexpected，scope 外与 exclude 忽略；required=false 缺失仍列 missing 但不拉低 overall；缺/改/多→NF-VFY-004 exit1（result 带完整报告），清单篡改/坏 JSON/schema/不安全路径→NF-VFY-003 exit3，缺清单/缺根→NF-VFY-002 exit2；不写盘/不重建/不执行任何生成器；--json 信封 ok=false 仍带完整 result", verify_only_cmd.cmd_verify)
+    p.add_argument("manifest", metavar="MANIFEST", help="nf-verify-only-manifest/1 清单文件路径，或 --root 下 verify-only/manifests 的 vfy_... id（可省 .json）")
+
+    p = _vfy_leaf("show", "只读零写：show MANIFEST [--root ROOT] → 与 verify 同一套核验 + 逐项 human 摘要 → nf-verify-only-show/1 {manifest_path,root,overall,verify(=nf-verify-only-result/1),show_digest}；篡改/不安全→NF-VFY-003 exit3、缺/改/多→NF-VFY-004 exit1，JSON 信封带完整报告；通过 exit0", verify_only_cmd.cmd_show)
+    p.add_argument("manifest", metavar="MANIFEST", help="清单文件路径或 root/verify-only/manifests 下的 vfy_ id")
+
+    p = _vfy_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/verify-only/manifests/*.json 逐份只读校验 → nf-verify-only-list/1 {root,manifests[{manifest_path,id,digest,overall,valid,counts}],counts{manifests,valid,invalid},list_digest}；坏/被改清单标 INVALID 不静默、不自动修复；缺失/空 root→空清单 counts 0 exit0 且不建目录", verify_only_cmd.cmd_list)
+
     return parser
+
     return parser
 
 

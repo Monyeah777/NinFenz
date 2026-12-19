@@ -1,0 +1,53 @@
+{
+  "schema": "nf-verify-only-examples/1",
+  "manifest": {
+    "id": "vfy_b620b212804feb09",
+    "digest": "767131a991682dcb9ff276d90648e857ede7b47a6b0dfb3297dc077ab81d40b3",
+    "path": "verify-only/manifests/vfy_b620b212804feb09.json",
+    "bytes": 703,
+    "sha256": "9985e7cc01a50323ca230b2a9a6e66a954cfd890bc31fc73a496548185626f1f"
+  },
+  "root": "root",
+  "scope": "bundle",
+  "exclude": [
+    "bundle/.cache"
+  ],
+  "files": [
+    {
+      "path": "bundle/README.md",
+      "role": "doc",
+      "sha256": "7c8954d5732ec1f1f53fd2d03045530146bf6059a2fe3f84861021db8ca770c4",
+      "bytes": 202,
+      "required": true
+    },
+    {
+      "path": "bundle/notes/guide.md",
+      "role": "guide",
+      "sha256": "daa3c5d9694a706a62bb3a7730770c07f8d9b6628cc6005bf9d92f7f9b0231e1",
+      "bytes": 182,
+      "required": true
+    },
+    {
+      "path": "bundle/assets/logo.bin",
+      "role": "asset",
+      "sha256": "77bf782538b8b8d9c19f2ff642a8cb012ff440838a727ee5983d8b5d0ac46249",
+      "bytes": 29,
+      "required": true
+    }
+  ],
+  "ignored": [
+    "bundle/.cache/keep.tmp",
+    "outside/keep.txt"
+  ],
+  "expected": {
+    "overall": "valid",
+    "counts": {
+      "files": 3,
+      "ok": 3,
+      "missing": 0,
+      "mismatch": 0,
+      "unexpected": 0,
+      "invalid": 0
+    }
+  }
+}
