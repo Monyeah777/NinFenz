@@ -102,6 +102,7 @@ from .commands import (
     export_checksum_cmd,
     ai_task_board_cmd,
     clarification_box_cmd,
+    action_chain_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6231,6 +6232,58 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _clb_leaf("verify", "只读零写 fail-closed：verify BOX → 独立复算 closed schema/box_digest/box_id/questions(kind/options/id 公式/status-answer-closed 一致)/question id 重复/history seq+状态转移/每个 answer.answer_digest+by human+choice option 合法/answer 档案存在+closed schema+record_digest+字段对应/context 档案存在+closed schema+context_digest+与 box 投影逐字段一致/V7-53 board 完整性+board_digest+task+slot 匹配（缺失/被改→stale）；全部问题一次列全 → nf-clarification-box-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid→NF-CLB-003 exit3；stale→NF-CLB-004 exit3；不修复不重建", clarification_box_cmd.cmd_verify)
     p.add_argument("box", metavar="BOX", help="box id（clb_<16hex>）或 box JSON 文件路径")
+
+    # ---------------------------------------------------------------- action-chain (V7-55)
+    aclp = sub.add_parser("action-chain", help="V7-55 任务链（多步类型化动作，nf-action-chain/1）：一个任务由 1..20 个有序类型化步骤组成（query|draft|edit|verify|custom，每步有 name）；create 声明步骤与初始输入，首步 ready 其余 pending，status=paused、cursor=0；step/resume 只执行 cursor 当前 ready 一步（内置确定性纯函数：输出 {type,result}，verify 另带 ok=true），记录每步 input/input_digest、output/output_digest、attempt、step.history 与 chain.history 后 cursor+1 立刻暂停（下一步 input=上一步 output）；fail 仅当前 ready 步 -> failed+error{reason,at}，chain status=failed；rollback 只回退当前 failed 步（清 output/output_digest/error 恢复 ready，保留 input/attempt/history），前序 done 步对象/摘要/history 原样不动，再 step/resume 重试；completed 后拒绝 step/resume/fail/rollback；--step 只能指 cursor 当前步（不可越步/不可重跑已完成前序）；每步后 canonical JSON+chain_digest 落盘 action-chains/<acl_id>.json，新进程可 resume 不重跑前序；--expect-digest 乐观并发前置条件不符 -> stale NF-ACL-004 exit3 零写；verify 只读复算 schema/chain_digest/chain_id/steps（id/seq/摘要/连续输入链/attempt/history）/history（[create]+各步 history 投影/seq/updated_at）/state（cursor 与状态机）检出 tamper；show/list 只读；纯 Python，不调用 AI/LLM/provider/外部工具，未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-55 任务链（多步）nf-action-chain/1：create|show|list|step|fail|rollback|resume|verify；类型化步骤逐步执行并暂停、每步输入输出+摘要、失败只回退该步、断点持久 resume 不重跑前序、expect-digest stale、tamper 检出")
+    _add_json_flag(aclp)
+    aclp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（action-chains/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    aclsub = aclp.add_subparsers(dest="action_chain_cmd", required=True, parser_class=NfParser)
+
+    def _acl_leaf(name: str, help_text: str, func):
+        pp = leaf(aclsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    def _acl_write_args(pp, *, with_step: bool = True) -> None:
+        if with_step:
+            pp.add_argument("--step", default=None, metavar="STEP", help="可选：必须等于 cursor 当前步（acs_<16hex> id 或 seq）；指向已完成前序/后续步 -> NF-ACL-005 零写")
+        pp.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：必须等于当前存储 chain_digest，否则 stale NF-ACL-004 exit3 零写")
+        pp.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now；确定性测试给固定值）")
+
+    p = _acl_leaf("create", "写（仅写自有产物）：create TITLE --step TYPE:NAME [--step ...] (--input JSON | --input-file FILE) [--task-ref REF] [--at ISO8601] → 1..20 步有序类型化声明（TYPE=query|draft|edit|verify|custom，NAME 非空<=120）；初始输入合法严格 JSON（禁浮点，可为 null）；id=acl_+digest({title,task_ref,步骤声明,初始输入})[:16] 确定性；steps[0] ready+input/input_digest、其余 pending；status=paused、cursor=0、history=[create]；写 canonical JSON+LF action-chains/<acl_id>.json（chain_digest 覆盖全文）；同 id 已存在且 valid -> 幂等 written=false,already=true 不重写（不重置进度）；已存在但被改 -> NF-ACL-003 零写 → nf-action-chain-operation/1", action_chain_cmd.cmd_create)
+    p.add_argument("title", metavar="TITLE", help="任务链标题（非空，<=200 字符）")
+    p.add_argument("--step", action="append", required=True, metavar="TYPE:NAME", help="步骤声明（按执行顺序重复给 1..20 个）：如 query:查来源、draft:拟稿、edit:改稿、verify:校验")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--input", dest="input_json", default=None, metavar="JSON", help="初始输入（严格 JSON 文本，如 {\"topic\":\"V7-55\"}；禁浮点，可为 null）")
+    g.add_argument("--input-file", dest="input_file", default=None, metavar="FILE", help="初始输入 JSON 文件（严格 JSON、UTF-8 无 BOM）")
+    p.add_argument("--task-ref", default=None, metavar="REF", help="可选关联任务引用（自由字符串<=200，如 V7-53 att_ id；仅登记，不做 stale 外部解析）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选创建时间戳（缺省 UTC now；确定性/幂等测试给固定值）")
+
+    p = _acl_leaf("show", "只读零写：show CHAIN（acl_ id 或 action-chains/<id>.json 路径）→ 复算完整性 + 返回每步 status/input/output/input_digest/output_digest/attempt/error/history、cursor、next（当前 cursor 步摘要，completed 为 null）、summary、issues、chain、human → nf-action-chain-show/1；invalid->NF-ACL-003 exit3（不修复）", action_chain_cmd.cmd_show)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 action-chains/<id>.json 路径")
+
+    p = _acl_leaf("list", "只读零写：扫 <root>/action-chains/*.json → nf-action-chain-list/1：每条 chain_id/chain_path/title/task_ref/state(valid|invalid)/valid/status/cursor/summary{steps,pending,ready,done,failed}/issues_count/error；坏 JSON/被改不静默跳过", action_chain_cmd.cmd_list)
+
+    p = _acl_leaf("step", "写：step CHAIN [--step STEP] [--expect-digest HEX64] [--at ISO8601] → 只执行 cursor 当前 ready 一步并立刻暂停：内置确定性纯函数输出 output（{type,result}，verify 另带 ok=true）；记录该步 input/output/output_digest/attempt+1/step.history 与 chain.history；cursor+1，下一步 ready 且 input=上一步 output；全部完成 -> status=completed。不能越步（--step 非当前 -> NF-ACL-005 零写）；completed/failed 拒绝 step（005 零写）；stale -> NF-ACL-004 零写；invalid -> NF-ACL-003 零写 → nf-action-chain-operation/1", action_chain_cmd.cmd_step)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
+    _acl_write_args(p)
+
+    p = _acl_leaf("resume", "写（断点续跑）：resume CHAIN [--step STEP] [--expect-digest HEX64] [--at ISO8601] → 从磁盘存储状态继续 cursor 当前 ready 一步（与 step 同为一步一停，不重跑已完成前序：前序 step 对象/history/digest 原样不变），history 的 step 事件 detail=resume；completed/failed 拒绝（005 零写）→ nf-action-chain-operation/1", action_chain_cmd.cmd_resume)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
+    _acl_write_args(p)
+
+    p = _acl_leaf("fail", "写：fail CHAIN --reason TEXT [--step STEP] [--expect-digest HEX64] [--at ISO8601] → 仅当前 ready 步 -> failed + error{reason,at}，attempt+1，step.history/chain.history 追加 fail；chain status=failed、cursor 不动；前序 done 步对象/摘要/history 原样；reason 非空<=1000；非 ready/failed/completed -> NF-ACL-005 零写 → nf-action-chain-operation/1", action_chain_cmd.cmd_fail)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
+    p.add_argument("--reason", required=True, metavar="TEXT", help="失败原因（必填非空，<=1000；进 error.reason 与 history.detail）")
+    _acl_write_args(p)
+
+    p = _acl_leaf("rollback", "写：rollback CHAIN [--step STEP] [--expect-digest HEX64] [--at ISO8601] → 仅当前 failed 步：清 output/output_digest/error 恢复 ready（保留 input/input_digest/attempt 与全部 history），chain 回 paused；前序 done 步对象/摘要/history 原样不动；非 failed 链/-非当前步/已完成前序 -> NF-ACL-005 零写 → nf-action-chain-operation/1", action_chain_cmd.cmd_rollback)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
+    _acl_write_args(p)
+
+    p = _acl_leaf("verify", "只读零写 fail-closed：verify CHAIN [--expect-digest HEX64] → 独立复算 closed schema/chain_digest/chain_id（title+task_ref+步骤声明+初始输入）/steps（seq/id 公式/重复/input_digest/output_digest/attempt 与 history 计数/status 与末条 history/error 与 fail history 一致/后续 input 必须等于前序 done output）/history（[create]+各步 history 按 seq 精确投影/seq 连续/updated_at）/state（cursor 前全 done、cursor 当前 ready|failed、之后全 pending、chain status 对应）/expected_digest（给 --expect-digest 时与 chain_digest 不符 -> stale）；全部问题一次列全 → nf-action-chain-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid->NF-ACL-003 exit3；stale->NF-ACL-004 exit3；不修复不重建", action_chain_cmd.cmd_verify)
+    p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
+    p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前存储 chain_digest 不符 -> state=stale（NF-ACL-004 exit3）")
 
     return parser
 

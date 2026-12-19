@@ -1,0 +1,643 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/action_chain/nf-action-chain.schema.json",
+  "title": "NF 任务链（多步类型化动作）nf-action-chain/1",
+  "description": "V7-55 任务链：一个任务含 1..20 个有序类型化步骤（query|draft|edit|verify|custom）；cursor 为 0 基当前步下标（cursor=完成步数）；paused 时 cursor 当前步 ready、之后 pending；failed 时 cursor 当前步 failed；completed 时 cursor=steps 数且全 done；chain_digest=sha256(canonical(去 chain_digest))。step/resume 只执行当前 ready 一步并立刻暂停；每一步记录 input/input_digest、output/output_digest、attempt 与 step.history（chain.history = [create] + 各步 history 按 seq 投影）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "status",
+    "cursor",
+    "steps",
+    "history",
+    "created_at",
+    "updated_at",
+    "chain_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-chain/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^acl_[0-9a-f]{16}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "task_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "status": {
+      "enum": [
+        "paused",
+        "completed",
+        "failed"
+      ]
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4000,
+      "items": {
+        "$ref": "#/$defs/chainHistory"
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "chain_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "type",
+        "name",
+        "status",
+        "attempt",
+        "history"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^acs_[0-9a-f]{16}$"
+        },
+        "type": {
+          "enum": [
+            "query",
+            "draft",
+            "edit",
+            "verify",
+            "custom"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "ready",
+            "done",
+            "failed"
+          ]
+        },
+        "input": {},
+        "input_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output": {},
+        "output_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "at"
+          ],
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 4000,
+          "items": {
+            "$ref": "#/$defs/stepHistory"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "attempt": {
+                "const": 0
+              },
+              "history": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "input"
+                  ]
+                },
+                {
+                  "required": [
+                    "input_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "output"
+                  ]
+                },
+                {
+                  "required": [
+                    "output_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ready"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "input",
+              "input_digest"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "output"
+                  ]
+                },
+                {
+                  "required": [
+                    "output_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "error"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "done"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "input",
+              "input_digest",
+              "output",
+              "output_digest"
+            ],
+            "properties": {
+              "attempt": {
+                "minimum": 1
+              }
+            },
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "input",
+              "input_digest",
+              "error"
+            ],
+            "properties": {
+              "attempt": {
+                "minimum": 1
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "output"
+                  ]
+                },
+                {
+                  "required": [
+                    "output_digest"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "stepHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "at",
+        "action",
+        "from",
+        "to",
+        "attempt",
+        "detail"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "action": {
+          "enum": [
+            "step",
+            "fail",
+            "rollback"
+          ]
+        },
+        "from": {
+          "enum": [
+            "ready",
+            "failed"
+          ]
+        },
+        "to": {
+          "enum": [
+            "done",
+            "failed",
+            "ready"
+          ]
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "step"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "ready"
+              },
+              "to": {
+                "const": "done"
+              },
+              "detail": {
+                "enum": [
+                  null,
+                  "resume"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "fail"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "ready"
+              },
+              "to": {
+                "const": "failed"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "rollback"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "failed"
+              },
+              "to": {
+                "const": "ready"
+              },
+              "detail": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "chainHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "at",
+        "action",
+        "step_id",
+        "step_seq",
+        "from",
+        "to",
+        "attempt",
+        "detail"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "action": {
+          "enum": [
+            "create",
+            "step",
+            "fail",
+            "rollback"
+          ]
+        },
+        "step_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^acs_[0-9a-f]{16}$"
+        },
+        "step_seq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attempt": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1000
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "seq": {
+                "const": 1
+              },
+              "step_id": {
+                "type": "null"
+              },
+              "step_seq": {
+                "type": "null"
+              },
+              "from": {
+                "type": "null"
+              },
+              "to": {
+                "const": "paused"
+              },
+              "attempt": {
+                "type": "null"
+              },
+              "detail": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "step_id": {
+                "type": "string"
+              },
+              "step_seq": {
+                "type": "integer"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "attempt": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "step"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "ready"
+              },
+              "to": {
+                "const": "done"
+              },
+              "detail": {
+                "enum": [
+                  null,
+                  "resume"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "fail"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "ready"
+              },
+              "to": {
+                "const": "failed"
+              },
+              "detail": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "rollback"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "from": {
+                "const": "failed"
+              },
+              "to": {
+                "const": "ready"
+              },
+              "detail": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

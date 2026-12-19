@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/action_chain/nf-action-chain-show.schema.json",
+  "title": "NF 任务链只读视图（nf-action-chain-show/1）",
+  "description": "V7-55 show：复算后返回 chain_path/chain_id/chain_digest/title/task_ref/state(valid|invalid)/valid/status/cursor/next(当前 cursor 步摘要或 null)/steps(每步 status/input/output/digest/attempt/error/history)/history/summary/issues/chain/human/show_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "chain_path",
+    "chain_id",
+    "chain_digest",
+    "title",
+    "task_ref",
+    "state",
+    "valid",
+    "status",
+    "cursor",
+    "next",
+    "steps",
+    "history",
+    "summary",
+    "issues",
+    "chain",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-chain-show/1"
+    },
+    "chain_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "chain_id": {
+      "type": "string"
+    },
+    "chain_digest": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "task_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "status": {
+      "type": "string"
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "next": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "id",
+            "type",
+            "name",
+            "status"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^acs_[0-9a-f]{16}$"
+            },
+            "type": {
+              "enum": [
+                "query",
+                "draft",
+                "edit",
+                "verify",
+                "custom"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "status": {
+              "enum": [
+                "ready",
+                "failed"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "steps": {
+      "type": "array"
+    },
+    "history": {
+      "type": "array"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "pending",
+        "ready",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "chain": {
+      "type": "object"
+    },
+    "human": {
+      "type": "string"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

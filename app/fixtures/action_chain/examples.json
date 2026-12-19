@@ -1,0 +1,69 @@
+{
+  "schema": "nf-action-chain-examples/1",
+  "root": "root",
+  "at": "2026-12-19T03:00:00Z",
+  "at_step1": "2026-12-19T03:01:00Z",
+  "title": "发布准备",
+  "task_ref": "rel-prep-001",
+  "chain_id": "acl_6dc9733f4ff627ed",
+  "chain_path": "action-chains/acl_6dc9733f4ff627ed.json",
+  "chain_digest": "f1a2354320c643d59e426116475265c31930754f76a7df1e1d5ca1632e45f248",
+  "initial_input": {
+    "topic": "V7-55 任务链",
+    "sources": [
+      "docs/CLI.md",
+      "app/schema/action_chain/"
+    ],
+    "locale": "zh-CN"
+  },
+  "initial_input_digest": "559148e4819ce93250e9bde2960caa97f62ee1a3f2846397c8f13c1ddbf4f18c",
+  "step_ids": [
+    "acs_10ffda2ea609d6f2",
+    "acs_b60ca92a346e8719",
+    "acs_d64af161b4ed7369",
+    "acs_2971503a5e06e272"
+  ],
+  "step_seqs": {
+    "查来源": 1,
+    "拟稿": 2,
+    "改稿": 3,
+    "校验": 4
+  },
+  "types": [
+    "query",
+    "draft",
+    "edit",
+    "verify"
+  ],
+  "fixture_state": {
+    "status": "paused",
+    "cursor": 1,
+    "summary": {
+      "steps": 4,
+      "pending": 2,
+      "ready": 1,
+      "done": 1,
+      "failed": 0
+    }
+  },
+  "step1_output": {
+    "type": "query",
+    "result": {
+      "locale": "zh-CN",
+      "sources": [
+        "docs/CLI.md",
+        "app/schema/action_chain/"
+      ],
+      "topic": "V7-55 任务链"
+    }
+  },
+  "step1_output_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+  "step2_input_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+  "chain_history_len": 2,
+  "files": {
+    "action-chains/acl_6dc9733f4ff627ed.json": {
+      "sha256": "b16bc62bc47bbc9b9be3f515abf6d2f9bb59ca3da8c845bef62fca9c6058eb7f",
+      "bytes": 1781
+    }
+  }
+}

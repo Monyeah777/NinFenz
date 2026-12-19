@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.dev/app/schema/action_chain/nf-action-chain-operation.schema.json",
+  "title": "NF 任务链写操作结果（nf-action-chain-operation/1）",
+  "description": "V7-55 create|step|fail|rollback|resume 写操作结果信封：action/written/already/chain_path/chain_id/chain_digest/chain(嵌入的完整 nf-action-chain/1)/step(本步对象或 null)/next(下一步摘要或 null)/human。written=false,already=true 表示同种子 create 幂等未重写。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "chain_path",
+    "chain_id",
+    "chain_digest",
+    "chain",
+    "step",
+    "next",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-action-chain-operation/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "step",
+        "fail",
+        "rollback",
+        "resume"
+      ]
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "chain_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "chain_id": {
+      "type": "string",
+      "pattern": "^acl_[0-9a-f]{16}$"
+    },
+    "chain_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chain": {
+      "type": "object"
+    },
+    "step": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "next": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "human": {
+      "type": "string"
+    }
+  }
+}
