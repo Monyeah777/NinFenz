@@ -1,0 +1,28 @@
+{
+  "id": "rcp-star-bridge-release",
+  "lock_digest": "6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2",
+  "locked_at": "2026-12-19T11:30:00Z",
+  "schema": "nf-build-recipe-lock/1",
+  "steps": [
+    {
+      "id": "S01",
+      "name": "outline",
+      "params": {
+        "sections": 3,
+        "style": "release-notes"
+      },
+      "tool": "nf outline render"
+    },
+    {
+      "id": "S02",
+      "name": "draft",
+      "params": {
+        "format": "md",
+        "tone": "restrained"
+      },
+      "tool": "nf draft compose"
+    }
+  ],
+  "title": "星桥 3.0 发布说明做法锁",
+  "version": "1.0.0"
+}
