@@ -1,0 +1,172 @@
+{
+  "schema": "nf-extension-examples/1",
+  "note": "V7-82 fixtures；所有文本夹具 UTF-8 无 BOM + LF；pins 的 bytes/sha256 按最终磁盘字节复算；zip 由测试在临时目录用 zipfile 真实打包 zip_source/（ZIP_DEFLATED，固定时间），不提交二进制。",
+  "baseline": {
+    "extension": "com.nf.export",
+    "active_version": "1.1.0",
+    "active_version_digest": "568c0ecc50af14c72a2b44b778a34e00588eeff8490bff75dd9dd722917e0880",
+    "candidate_digest": "ab8dac8abb7a29b20583c223c96d8be5ab271e2003d30de927640ca5ea22b9a1",
+    "manifest_digest": "998fa6452462d1892cf34b1b00f489063466be606109a848bf991378318f89bf",
+    "state_digest": "d0cbcfc2a5f757e91244c5e4778f985dd13fff4fb420c25767189d1813ce8e11",
+    "history_digest": "1fdde5cf692d75f8af3215c362d38aa0cf05e5f942ac147153881c6730c382b9",
+    "files": [
+      {
+        "path": "README.txt",
+        "sha256": "ddfc5e40561887bd30e68c723e3a970b5b57fac47d357c47dc5bf53ee559d04e",
+        "bytes": 51
+      },
+      {
+        "path": "payload.json",
+        "sha256": "765bac6b42848f8a1dcc8bc0d1c0e324f3582cd2529941d73d9621ddfa2c681e",
+        "bytes": 62
+      },
+      {
+        "path": "templates/report.txt",
+        "sha256": "adfec780d24987dcb32f5b25a495d31bfcfa9f5b3be926291d7268dd9aca7977",
+        "bytes": 21
+      }
+    ],
+    "permissions": [
+      "filesystem:read",
+      "filesystem:write"
+    ],
+    "manifest": {
+      "name": "导出扩展",
+      "description": "把文稿导出为 Markdown",
+      "author": "NF Labs",
+      "license": "MIT"
+    }
+  },
+  "sources": {
+    "folder_source": {
+      "kind": "folder",
+      "index_digest": "254d276bc52edcb4e52e95fa6cb0ec68a495d2a08b28a73ca9240ed20e0c4d86",
+      "version": "1.2.0",
+      "candidate_digest": "c25e431fcf4c56fe68505d75770f590971fa140106edb850adaf744d92c2ff0f",
+      "manifest_digest": "7cf41bafcda0f7a74caed1d323c42764480ead8caaf33fea68a7cbd1dbdaea73"
+    },
+    "intranet_source": {
+      "kind": "intranet-mirror",
+      "index_digest": "78532f9d028e0e3e57936dd312f6ff409c0181e282a45587e49d2bbe2bd5ac2b",
+      "version": "1.2.1",
+      "candidate_digest": "3d5a85b808f041834330fbbd2dbb188f181527b07d0dcaa0eaedfdccb1d14556",
+      "manifest_digest": "73c823e7987d640512af45ea58c1ea65619ade746385fd18f08be0a1c6a734e6"
+    },
+    "zip_source": {
+      "kind": "zip",
+      "index_digest": "20e0620720f396c47bfb3d307d883fd80a6a76cebb88f2a7d85da288e575e20e",
+      "version": "1.3.0",
+      "candidate_digest": "7c13b085f443722e36a8f12daf6343f8e246a74ed3700e22c322a95109a4db88",
+      "manifest_digest": "83200aae51bf490d7a7e521b03370e6ee82a24c742523e5797b59f3a911c7b7a"
+    }
+  },
+  "expected_diff_folder_1_2_0": {
+    "from": "1.1.0",
+    "to": "1.2.0",
+    "metadata_added": [
+      "homepage"
+    ],
+    "metadata_removed": [
+      "author",
+      "license"
+    ],
+    "metadata_changed": [
+      "description"
+    ],
+    "permissions_added": [
+      "clipboard:write"
+    ],
+    "permissions_removed": [],
+    "files_added": [
+      "templates/html.txt"
+    ],
+    "files_removed": [
+      "templates/report.txt"
+    ],
+    "files_changed": [
+      "payload.json"
+    ],
+    "unchanged": [
+      "README.txt"
+    ]
+  },
+  "archive": {
+    "zip_source_entries": [
+      "index.json",
+      "payloads/com.nf.export/1.3.0/README.txt",
+      "payloads/com.nf.export/1.3.0/payload.json",
+      "payloads/com.nf.export/1.3.0/templates/html.txt",
+      "payloads/com.nf.export/1.3.0/templates/pdf.txt"
+    ]
+  },
+  "pins": {
+    "folder_source/index.json": {
+      "bytes": 891,
+      "sha256": "bf3709011b3e480751a2a6255463bb3c31107954d8915cbff338b9975be3275c"
+    },
+    "folder_source/payloads/com.nf.export/1.2.0/payload.json": {
+      "bytes": 67,
+      "sha256": "1da5f05909f5b5612ef0321289aa308e9ea18ef0ce5d91b7b34dbe50315897fa"
+    },
+    "folder_source/payloads/com.nf.export/1.2.0/README.txt": {
+      "bytes": 51,
+      "sha256": "ddfc5e40561887bd30e68c723e3a970b5b57fac47d357c47dc5bf53ee559d04e"
+    },
+    "folder_source/payloads/com.nf.export/1.2.0/templates/html.txt": {
+      "bytes": 54,
+      "sha256": "b5dec9ecfa2d5e0ebb57df26e59ce9c7de607d7eddb40c9e3c4de82cd20b18ef"
+    },
+    "installed_store/com.nf.export/1.1.0/payload.json": {
+      "bytes": 62,
+      "sha256": "765bac6b42848f8a1dcc8bc0d1c0e324f3582cd2529941d73d9621ddfa2c681e"
+    },
+    "installed_store/com.nf.export/1.1.0/README.txt": {
+      "bytes": 51,
+      "sha256": "ddfc5e40561887bd30e68c723e3a970b5b57fac47d357c47dc5bf53ee559d04e"
+    },
+    "installed_store/com.nf.export/1.1.0/templates/report.txt": {
+      "bytes": 21,
+      "sha256": "adfec780d24987dcb32f5b25a495d31bfcfa9f5b3be926291d7268dd9aca7977"
+    },
+    "installed_store/com.nf.export.json": {
+      "bytes": 1501,
+      "sha256": "9d8219320d3ceee4a13a657af19f8013dd0a6e1b78fa51c1ee0f2256fcc5bca2"
+    },
+    "intranet_source/index.json": {
+      "bytes": 901,
+      "sha256": "fe3d623e13bba7b2266773b9c9f4db329911c814276041885bb0dc5cb83fe2bf"
+    },
+    "intranet_source/payloads/com.nf.export/1.2.1/payload.json": {
+      "bytes": 87,
+      "sha256": "a6ecaefc54dcb13b90f9e682c0a8eeb61b51dbc05b4b3bcea00e4554b00000fe"
+    },
+    "intranet_source/payloads/com.nf.export/1.2.1/README.txt": {
+      "bytes": 51,
+      "sha256": "ddfc5e40561887bd30e68c723e3a970b5b57fac47d357c47dc5bf53ee559d04e"
+    },
+    "intranet_source/payloads/com.nf.export/1.2.1/templates/html.txt": {
+      "bytes": 54,
+      "sha256": "b5dec9ecfa2d5e0ebb57df26e59ce9c7de607d7eddb40c9e3c4de82cd20b18ef"
+    },
+    "zip_source/index.json": {
+      "bytes": 1051,
+      "sha256": "025a1ca9b34562b8f7266428a60cb1cd481c21e1b17c26ebf533809fdcd149f7"
+    },
+    "zip_source/payloads/com.nf.export/1.3.0/payload.json": {
+      "bytes": 71,
+      "sha256": "b9befaa7178c78cbd341777985154203421502c49bf586e43263b9bc0e4cedb2"
+    },
+    "zip_source/payloads/com.nf.export/1.3.0/README.txt": {
+      "bytes": 51,
+      "sha256": "ddfc5e40561887bd30e68c723e3a970b5b57fac47d357c47dc5bf53ee559d04e"
+    },
+    "zip_source/payloads/com.nf.export/1.3.0/templates/html.txt": {
+      "bytes": 54,
+      "sha256": "b5dec9ecfa2d5e0ebb57df26e59ce9c7de607d7eddb40c9e3c4de82cd20b18ef"
+    },
+    "zip_source/payloads/com.nf.export/1.3.0/templates/pdf.txt": {
+      "bytes": 42,
+      "sha256": "e1983043e893aea3b2a822c6ca8747ea964c91604d7a94945abf8df61ad11a47"
+    }
+  }
+}

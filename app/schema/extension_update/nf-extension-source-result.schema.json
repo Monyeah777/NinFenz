@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/extension_update/nf-extension-source-result.schema.json",
+  "title": "nf extension-update: nf-extension-source-result",
+  "type": "object",
+  "required": [
+    "schema",
+    "action",
+    "sources",
+    "count",
+    "registry_digest",
+    "changed",
+    "result_digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-extension-source-result/1"
+    },
+    "action": {
+      "enum": [
+        "add",
+        "remove",
+        "list"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "nf-extension-source/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+        },
+        "kind": {
+          "enum": [
+            "folder",
+            "zip",
+            "intranet-mirror"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        }
+      }
+    },
+    "removed": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "schema",
+          "id",
+          "kind",
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "nf-extension-source/1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+          },
+          "kind": {
+            "enum": [
+              "folder",
+              "zip",
+              "intranet-mirror"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "registry_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "registry_digest"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "result_digest"
+    }
+  }
+}

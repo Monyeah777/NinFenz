@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/extension_update/nf-extension-index.schema.json",
+  "title": "nf extension-update: nf-extension-index",
+  "type": "object",
+  "required": [
+    "schema",
+    "extensions",
+    "index_digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-extension-index/1"
+    },
+    "extensions": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "manifest",
+          "permissions",
+          "files",
+          "manifest_digest",
+          "candidate_digest"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "manifest": {
+            "type": "object",
+            "description": "扩展元数据（name 必填；键 ^[a-z][a-z0-9_]{0,47}$；值为 1..500 字符串）",
+            "required": [
+              "name"
+            ],
+            "minProperties": 1,
+            "maxProperties": 32,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "description": "权限/能力 token 数组（唯一）",
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,31}(?:[.:][a-z0-9_-]{1,32}){0,3}$"
+            }
+          },
+          "files": {
+            "type": "array",
+            "description": "文件清单（相对安全路径、唯一；sha256=原始字节；bytes=字节数）",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "sha256",
+                "bytes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,79}(?:/[A-Za-z0-9_][A-Za-z0-9._-]{0,79}){0,7}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$",
+                  "description": "文件原始字节 sha256"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "manifest_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "manifest_digest=digest(schema nf-extension-manifest/1,id,version,manifest,permissions,files)"
+          },
+          "candidate_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "candidate_digest=digest(id,version,manifest,permissions,files,manifest_digest)"
+          }
+        }
+      }
+    },
+    "index_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "index_digest=digest(schema,extensions)"
+    }
+  }
+}

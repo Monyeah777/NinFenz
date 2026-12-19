@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/extension_update/nf-extension-upgrade.schema.json",
+  "title": "nf extension-update: nf-extension-upgrade",
+  "type": "object",
+  "required": [
+    "schema",
+    "action",
+    "extension",
+    "previous_version",
+    "active_version",
+    "source",
+    "candidate_digest",
+    "version_digest",
+    "state_digest",
+    "history_digest",
+    "changed",
+    "written",
+    "at",
+    "by",
+    "reason",
+    "payload_dir",
+    "result_digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-extension-upgrade/1"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "upgrade"
+      ]
+    },
+    "extension": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+    },
+    "previous_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "active_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "priority"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+        },
+        "kind": {
+          "enum": [
+            "folder",
+            "zip",
+            "intranet-mirror"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999
+        }
+      }
+    },
+    "candidate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "candidate_digest"
+    },
+    "version_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "版本 digest"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "新 state_digest"
+    },
+    "history_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "新 history_digest"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "payload_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "result_digest"
+    }
+  }
+}

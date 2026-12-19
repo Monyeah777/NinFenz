@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/extension_update/nf-extension-source.schema.json",
+  "title": "nf extension-update: nf-extension-source",
+  "type": "object",
+  "required": [
+    "schema",
+    "id",
+    "kind",
+    "path"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-extension-source/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "kind": {
+      "enum": [
+        "folder",
+        "zip",
+        "intranet-mirror"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    }
+  }
+}

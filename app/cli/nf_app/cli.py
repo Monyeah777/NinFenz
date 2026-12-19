@@ -129,6 +129,7 @@ from .commands import (
     recipe_pack_cmd,
     review_pack_cmd,
     schema_gen_cmd,
+    extension_update_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7694,6 +7695,76 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _sg_leaf("validate", "只读：validate --data FILE|- → 用当前 source 编译的校验规则校验待校验对象（与生成 validator.py 相同规则）；合法→exit0 返回 nf-schema-gen-validate/1 {schema,valid:true,error_count:0,errors:[],source_digest,data_sha256,result_digest}；非法→NF-SCG-005 exit1（error.result=完整 nf-schema-gen-validate/1，errors[{path,keyword,message}] 给 JSON Pointer）；数据文件缺失→NF-SCG-002，非法 JSON→NF-SCG-001", schema_gen_cmd.cmd_validate)
     p.add_argument("--data", required=True, metavar="FILE", help="待校验 JSON 对象文件路径；- 表示从 stdin 读取")
+
+    # ---------------------------------------------------------------- extension-source (V7-82)
+    esp = sub.add_parser(
+        "extension-source",
+        help="V7-82 扩展源与更新通道（nf-extension-update/1，纯 Python）：登记多个本地扩展源（folder|zip|intranet-mirror）→ scan/list-updates 只读列可用更新（SemVer current→available、source、candidate_digest；不写 installed 不自动升级；坏源 state=invalid+reason 不崩；多源/多版本/同版不同摘要冲突列出并须 --source）→ diff-update 升级前看 version/metadata/permissions/files added removed changed(path/sha256/bytes)/digest 与新增权限提醒、plan_digest（只读零写）→ upgrade 必须 --confirm + 具名人类 --by + 非空 --reason（歧义须 --source；可选 --plan-digest/--expect-digest 钉住 diff 防 stale）才重验源/摘要/文件 bytes 并复制 payload 到 store，写 active_version+previous_version+history（原子记录/版本快照）；未确认/非人类/空原因/冲突/tamper/stale 零写；install 首装同闸；rollback 同样需 --confirm+--by+--reason，回上一已装版本 exact 旧 files/permissions/digest（验证快照）并留 history，无 previous 拒，rollback 后可再升级；show 只读校验已装记录；verify 只读全量/单扩展 fail-closed。错误码 NF-EXTU-001..008。未接 Rust op/capability-registry/MCP/Studio/TUI",
+        description="V7-82 扩展源与更新通道 nf-extension-update/1：extension-source add|list|remove|scan|list-updates|diff-update|install|upgrade|rollback|show|verify；多源只读列更新、显式确认升级、diff、回退",
+    )
+    _add_json_flag(esp)
+    esp.add_argument("--root", default=argparse.SUPPRESS, help="扩展源数据根目录（extension-sources.json 与 extension-store/ 所在；缺省当前目录；只读命令不创建目录）")
+    essub = esp.add_subparsers(dest="extension_source_cmd", required=True, parser_class=NfParser)
+
+    def _es_leaf(name, help_text, func):
+        cp = leaf(essub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _es_leaf("add", "写源注册表：add ID --kind folder|zip|intranet-mirror --path PATH [--priority 0..999] → 校验 id/kind/路径存在且类型匹配（folder/intranet-mirror=目录、zip=文件）；路径解析为绝对路径；重复 id 拒 NF-EXTU-001 零写；写 <root>/extension-sources.json（canonical LF + registry_digest）→ nf-extension-source-result/1 action=add", extension_update_cmd.cmd_add)
+    p.add_argument("id", metavar="ID", help="源 id（^[a-z][a-z0-9_-]{1,31}$）")
+    p.add_argument("--kind", required=True, choices=["folder", "zip", "intranet-mirror"], help="源类型（intranet-mirror 是本地镜像目录，不联网）")
+    p.add_argument("--path", required=True, metavar="PATH", help="源路径（folder/intranet-mirror 为目录，zip 为 .zip 文件；相对路径相对 --root）")
+    p.add_argument("--priority", type=int, default=100, help="优先级 0..999（大者优先；同内容多源未 --source 时取高优先级，缺省 100）")
+
+    p = _es_leaf("list", "只读：list 已登记源 → nf-extension-source-result/1 action=list（sources/count/registry_digest）；注册表缺失=空；注册表被改→NF-EXTU-003", extension_update_cmd.cmd_list)
+
+    p = _es_leaf("remove", "写源注册表：remove ID → 仅移出注册表，不删源文件、不删已安装扩展/历史；未知 id→NF-EXTU-002 零写 → nf-extension-source-result/1 action=remove", extension_update_cmd.cmd_remove)
+    p.add_argument("id", metavar="ID", help="已登记源 id")
+
+    p = _es_leaf("scan", "只读零写：scan → 逐个读取已登记源 index.json 与 payload 字节（folder/intranet 目录、真实 zip 用 zipfile 只读解压到内存，拒绝 ../绝对路径/反斜杠/符号链接/重复条目/加密/过大 zip），校验 index_digest/manifest_digest/candidate_digest 与每文件 sha256/bytes；坏源 state=invalid+reason 不崩；→ nf-extension-scan/1 {schema,sources[{id,kind,path,priority,state,reason,detail,index_digest,candidates[{id,version,manifest_digest,candidate_digest}]}],counts,scan_digest}", extension_update_cmd.cmd_scan)
+
+    p = _es_leaf("list-updates", "只读零写：list-updates → 读取每个已安装扩展 active_version（SemVer 2.0.0 比较），列所有来自有效源的新版本候选（不写 installed、不自动升级）；→ nf-extension-update-list/1 {schema,sources,updates[{extension,current_version,available_version,source,source_kind,priority,candidate_digest,manifest_digest,conflict,selected}],conflicts[{extension,current_version,candidates[],reason,message}],up_to_date,counts,list_digest}；同 id 多个不同候选（版本或摘要）标 conflict 并在 conflicts 列出、不静默选；坏源 state=invalid 不崩；已装被篡改→NF-EXTU-003", extension_update_cmd.cmd_list_updates)
+
+    p = _es_leaf("diff-update", "只读零写（升级前看 diff）：diff-update EXT [--source SRC] [--version VER] → 解析候选（歧义/冲突未 --source→NF-EXTU-006）→ nf-extension-diff/1 {schema,extension,from{version,manifest,permissions,files,manifest_digest,digest},to{version,manifest,permissions,files,manifest_digest,candidate_digest},version_change,metadata{added,removed,changed},permissions{added,removed},files{added[{path,sha256,bytes}],removed[...],changed[{path,from{sha256,bytes},to{...},sha256{from,to},bytes{from,to}}]},digest{from,to,changed},source,candidate_digest,manifest_digest{from,to},warnings(新增权限/文件变化提醒),diff_digest,plan,schema plan_digest=plan.plan_digest,plan_digest,result_digest}；不写任何文件；无更新→NF-EXTU-008", extension_update_cmd.cmd_diff)
+    p.add_argument("extension", metavar="EXT", help="扩展 id（如 com.nf.export）")
+    p.add_argument("--source", default=None, metavar="SRC", help="明确候选来源 id（多源/多版本/同版不同摘要冲突时必须；只有一个来源提供可省略）")
+    p.add_argument("--version", default=None, metavar="VER", help="可选：明确候选 SemVer 版本（同源多版本候选时用）")
+
+    p = _es_leaf("install", "写（首装；同闸同校验）：install EXT [--source SRC] [--version VER] --confirm --by HUMAN --reason TEXT [--at UTC] [--expect-digest HEX64] → 缺 --confirm 或 --by 非具名人类或 --reason 空→NF-EXTU-005 exit1 零写；仅从源读取候选（--version 缺省时须无歧义），重验源/index/payload 后写 store 版本快照 + installed record（active_version=version, previous_version=null, history action=install）；已安装拒→NF-EXTU-006；→ nf-extension-upgrade/1 action=install", extension_update_cmd.cmd_install)
+    p.add_argument("extension", metavar="EXT", help="扩展 id")
+    p.add_argument("--source", default=None, metavar="SRC", help="明确候选来源 id（歧义时必填）")
+    p.add_argument("--version", default=None, metavar="VER", help="可选：明确候选 SemVer 版本")
+    p.add_argument("--confirm", action="store_true", help="显式人工确认（缺省 NF-EXTU-005 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类（human:<name> 或 <name>；拒绝机器/自动身份）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：UTC ISO YYYY-MM-DDTHH:MM:SSZ（缺省当前时间）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望候选 candidate_digest；不符→NF-EXTU-004 stale 零写")
+
+    p = _es_leaf("upgrade", "写（升级；先 diff 再确认）：upgrade EXT [--source SRC] [--version VER] --confirm --by HUMAN --reason TEXT [--at UTC] [--plan-digest HEX64] [--expect-digest HEX64] → 写闸先判（缺 --confirm/非具名人类 --by/空 --reason→NF-EXTU-005 exit1 零写）；歧义/冲突未 --source（或同源多版本未 --version）→NF-EXTU-006 零写；仅接受比 active_version 更新的 SemVer；重验源 index_digest/候选摘要/payload sha256+bytes（写前再次重读）；--plan-digest 与当前重算 plan_digest 不符或 --expect-digest 不符→NF-EXTU-004 stale 零写；源已损坏/被改→NF-EXTU-003 零写；通过后复制候选 payload 到 extension-store/<id>/<version>/、写 active_version 新版本 + previous_version=旧 active + versions 快照 + 追加 history（prev_history_digest 链）并重算 state_digest；旧版本快照保留供 rollback → nf-extension-upgrade/1 action=upgrade", extension_update_cmd.cmd_upgrade)
+    p.add_argument("extension", metavar="EXT", help="扩展 id")
+    p.add_argument("--source", default=None, metavar="SRC", help="明确候选来源 id（歧义时必填）")
+    p.add_argument("--version", default=None, metavar="VER", help="可选：明确候选 SemVer 版本")
+    p.add_argument("--confirm", action="store_true", help="显式人工确认（缺省 NF-EXTU-005 零写）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类（human:<name> 或 <name>；拒绝机器/自动身份）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：UTC ISO YYYY-MM-DDTHH:MM:SSZ")
+    p.add_argument("--plan-digest", dest="plan_digest", default=None, metavar="HEX64", help="可选：diff-update 返回的 plan_digest；源/已装在此期间变化→NF-EXTU-004 stale 零写")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望候选 candidate_digest；不符→NF-EXTU-004 stale 零写")
+
+    p = _es_leaf("rollback", "写（回退一步）：rollback EXT [--confirm] [--by HUMAN] [--reason TEXT] [--at UTC] → 回退是恢复性写操作，不强制 --confirm；--by 缺省 human:local、--reason 缺省固定原因，显式给出时严格校验（非具名人类/空白/超长→NF-EXTU-005 零写）；无 previous_version→NF-EXTU-007 零写；重验目标版本快照全部文件 sha256/bytes 与记录完全一致（被篡改/缺失→NF-EXTU-003 零写）后切 active_version=previous_version、previous_version=null、追加 history action=rollback（versions 快照保留；旧 files/permissions/digest exact 仍是该版本记录）→ 再次 rollback 因无 previous 拒；rollback 后可再 upgrade 同一候选；→ nf-extension-rollback/1", extension_update_cmd.cmd_rollback)
+    p.add_argument("extension", metavar="EXT", help="扩展 id")
+    p.add_argument("--confirm", action="store_true", help="可选：人工确认标记（兼容统一写闸；rollback 不强制）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="可选：具名人类（缺省 human:local；显式给出时拒绝机器/自动身份）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：原因（缺省 rollback to previous version；显式给出时须非空 <=1000）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：UTC ISO YYYY-MM-DDTHH:MM:SSZ")
+
+    p = _es_leaf("show", "只读：show EXT → 完整重验已装记录 closed schema/state_digest/versions digest/history 链/state_digest 与磁盘快照每个文件 sha256/bytes，再返回 nf-extension-installed/1 {schema,id,active_version,previous_version,versions[{version,manifest,permissions,files,manifest_digest,candidate_digest,digest,source_id,installed_at,installed_by,reason}],history[{seq,action,from_version,to_version,...,prev_history_digest,history_digest}],state_digest}；未装→NF-EXTU-002；被改→NF-EXTU-003；不读不写源", extension_update_cmd.cmd_show)
+    p.add_argument("extension", metavar="EXT", help="扩展 id")
+
+    p = _es_leaf("verify", "只读零写 fail-closed：verify [EXT] [--expect-digest HEX64] → 无 EXT 校验注册表全部源（index/payload/digest）与全部已装记录（record/history/state_digest + store 快照文件 sha/bytes）；有 EXT 只核验该扩展的已装记录；任一处 invalid→NF-EXTU-003（error.result=完整 nf-extension-verify/1 报告）；--expect-digest 与 state_digest 不符→NF-EXTU-004 stale（error.result 报告）；current→exit0 → nf-extension-verify/1 {schema,scope,state,verified,counts,sources,installed,issues[{code,kind,message,target?}],state_digest,result_digest}；不修复不写", extension_update_cmd.cmd_verify)
+    p.add_argument("extension", nargs="?", default=None, metavar="EXT", help="可选：只核验该扩展的已装记录")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望当前 state_digest；不符→NF-EXTU-004 stale")
 
     return parser
     return parser

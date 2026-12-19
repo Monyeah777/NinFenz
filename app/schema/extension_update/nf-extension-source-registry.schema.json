@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/extension_update/nf-extension-source-registry.schema.json",
+  "title": "nf extension-update: nf-extension-source-registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "sources",
+    "registry_digest"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-extension-source-registry/1"
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "required": [
+          "schema",
+          "id",
+          "kind",
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "const": "nf-extension-source/1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+          },
+          "kind": {
+            "enum": [
+              "folder",
+              "zip",
+              "intranet-mirror"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999
+          }
+        }
+      }
+    },
+    "registry_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "registry_digest=digest(schema,sources)"
+    }
+  }
+}
