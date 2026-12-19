@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/plugin_lifecycle/nf-plugin-bundle.schema.json",
+  "title": "nf-plugin-bundle/1",
+  "description": "本地插件 bundle manifest（closed；capabilities/entry 可选）：id/name/version SemVer/permissions[]（非空 token 且唯一）/capabilities?/entry?。磁盘 <bundles>/<id>/<version>/plugin.json，UTF-8 无 BOM + LF；manifest_digest=digest(manifest)，manifest_sha256=原始字节 sha256。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "permissions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-bundle/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\r\\n\\u0000]+$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "maxLength": 64
+    },
+    "permissions": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+        "maxLength": 64
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+        "maxLength": 64
+      }
+    },
+    "entry": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$"
+    }
+  }
+}

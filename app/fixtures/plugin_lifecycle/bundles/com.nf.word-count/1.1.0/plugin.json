@@ -1,0 +1,14 @@
+{
+  "schema": "nf-plugin-bundle/1",
+  "id": "com.nf.word-count",
+  "name": "字数统计（Word Count）",
+  "version": "1.1.0",
+  "permissions": [
+    "workspace.read"
+  ],
+  "capabilities": [
+    "count",
+    "report"
+  ],
+  "entry": "plugin_entry.py"
+}

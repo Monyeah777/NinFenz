@@ -1,0 +1,13 @@
+{
+  "schema": "nf-plugin-bundle/1",
+  "id": "com.nf.export-assistant",
+  "name": "导出助手（Export Assistant）",
+  "version": "1.0.0",
+  "permissions": [
+    "workspace.read"
+  ],
+  "capabilities": [
+    "export"
+  ],
+  "entry": "plugin_entry.py"
+}

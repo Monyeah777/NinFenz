@@ -1,0 +1,11 @@
+{
+  "format": "docx",
+  "output_dir": "out/exports",
+  "template": "默认导出模板",
+  "include_notes": true,
+  "columns": 2,
+  "options": {
+    "keep_tables": true,
+    "sheet": "Exports"
+  }
+}

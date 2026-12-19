@@ -1,0 +1,549 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/plugin_lifecycle/nf-plugin-lifecycle-action.schema.json",
+  "title": "nf-plugin-lifecycle-action/1",
+  "description": "install/enable/disable/upgrade/ack/rollback/uninstall 的统一结果：state from→to、from_version→to_version、active_version、status、changed/already/written、reason/by/at、config_preserved/config_digest、permission_delta、permission_notice（权限重配提醒）、pending_upgrade、tombstone、consent、history_entry、history_count、record_digest；result_digest=digest(结果去 result_digest)。幂等 already=true→changed=false、written=false、history_entry=null。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "id",
+    "changed",
+    "already",
+    "written",
+    "from",
+    "to",
+    "status",
+    "from_version",
+    "to_version",
+    "active_version",
+    "reason",
+    "by",
+    "at",
+    "config_preserved",
+    "config_digest",
+    "permission_delta",
+    "permission_notice",
+    "pending_upgrade",
+    "tombstone",
+    "consent",
+    "history_entry",
+    "history_count",
+    "record_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-lifecycle-action/1"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "enable",
+        "disable",
+        "upgrade",
+        "ack",
+        "rollback",
+        "uninstall"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "from": {
+      "enum": [
+        null,
+        "installed",
+        "enabled",
+        "disabled",
+        "pending_permission",
+        "uninstalled"
+      ]
+    },
+    "to": {
+      "enum": [
+        "installed",
+        "enabled",
+        "disabled",
+        "pending_permission",
+        "uninstalled"
+      ]
+    },
+    "status": {
+      "enum": [
+        "installed",
+        "enabled",
+        "disabled",
+        "pending_permission",
+        "uninstalled"
+      ]
+    },
+    "from_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "maxLength": 64
+    },
+    "to_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "maxLength": 64
+    },
+    "active_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+      "maxLength": 64
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\r\\n\\u0000]+$"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\r\\n\\u0000]+$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "config_preserved": {
+      "const": true
+    },
+    "config_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "permission_delta": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "added",
+            "removed",
+            "changed"
+          ],
+          "properties": {
+            "added": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "removed": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "changed": {
+              "type": "boolean"
+            }
+          },
+          "description": "权限差：added/removed 为按字典序排序的权限 token 列表；changed=bool(added or removed)"
+        }
+      ]
+    },
+    "permission_notice": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "added",
+            "removed",
+            "status",
+            "message"
+          ],
+          "properties": {
+            "required": {
+              "const": true
+            },
+            "added": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "removed": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "status": {
+              "const": "pending_permission"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "description": "权限重配提醒：required=true、added/removed；status=pending_permission；须 ack --confirm --by <human> --reason"
+        }
+      ]
+    },
+    "pending_upgrade": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from_version",
+            "to_version",
+            "added",
+            "removed",
+            "requested_at",
+            "requested_by",
+            "reason",
+            "manifest_digest",
+            "manifest_sha256"
+          ],
+          "properties": {
+            "from_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+              "maxLength": 64
+            },
+            "to_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+              "maxLength": 64
+            },
+            "added": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "removed": {
+              "type": "array",
+              "maxItems": 64,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                "maxLength": 64
+              }
+            },
+            "requested_at": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            },
+            "requested_by": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "manifest_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "manifest_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "description": "待人工确认的权限升级：active_version 仍为 from_version；to_version 目标 manifest 的 added/removed 相对当前 consent；ack --confirm --by human --reason 后才生效"
+        }
+      ]
+    },
+    "tombstone": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "previous_status",
+            "previous_version",
+            "reason",
+            "by",
+            "at"
+          ],
+          "properties": {
+            "previous_status": {
+              "enum": [
+                "enabled",
+                "disabled",
+                "pending_permission"
+              ]
+            },
+            "previous_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+              "maxLength": 64
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "by": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "at": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            }
+          },
+          "description": "卸载墓碑：保留 previous_status/previous_version/reason/by/at；config/config_digest/consent/versions/history 全部归档保留"
+        }
+      ]
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permissions",
+        "granted_by",
+        "granted_at"
+      ],
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+            "maxLength": 64
+          }
+        },
+        "granted_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\r\\n\\u0000]+$"
+        },
+        "granted_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        }
+      },
+      "description": "当前生效的授权：permissions=活动版本 manifest.permissions（排序）；granted_by=具名人类；granted_at=UTC 时间"
+    },
+    "history_entry": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "action",
+            "from",
+            "to",
+            "from_version",
+            "to_version",
+            "at",
+            "by",
+            "reason",
+            "permission_delta"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "action": {
+              "enum": [
+                "install",
+                "enable",
+                "disable",
+                "upgrade",
+                "upgrade_requested",
+                "ack",
+                "rollback",
+                "uninstall"
+              ]
+            },
+            "from": {
+              "enum": [
+                null,
+                "installed",
+                "enabled",
+                "disabled",
+                "pending_permission",
+                "uninstalled"
+              ]
+            },
+            "to": {
+              "enum": [
+                "installed",
+                "enabled",
+                "disabled",
+                "pending_permission",
+                "uninstalled"
+              ]
+            },
+            "from_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+              "maxLength": 64
+            },
+            "to_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$",
+              "maxLength": 64
+            },
+            "at": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+            },
+            "by": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\r\\n\\u0000]+$"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "pattern": "^[^\\r\\n\\u0000]+$"
+            },
+            "permission_delta": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "added",
+                    "removed",
+                    "changed"
+                  ],
+                  "properties": {
+                    "added": {
+                      "type": "array",
+                      "maxItems": 64,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                        "maxLength": 64
+                      }
+                    },
+                    "removed": {
+                      "type": "array",
+                      "maxItems": 64,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]{0,31}(?:\\.[a-z0-9_-]{1,32}){0,3}$",
+                        "maxLength": 64
+                      }
+                    },
+                    "changed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "description": "权限差：added/removed 为按字典序排序的权限 token 列表；changed=bool(added or removed)"
+                }
+              ]
+            }
+          },
+          "description": "append-only 历史项：seq 从 1 连续；from→to 状态链、from_version→to_version 版本链；install 带首次授权 added；upgrade_requested/ack 带 added/removed；rollback 可带被收回的 removed；其余 null"
+        }
+      ]
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    }
+  }
+}

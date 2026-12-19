@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/plugin_lifecycle/nf-plugin-lifecycle-verify.schema.json",
+  "title": "nf-plugin-lifecycle-verify/1",
+  "description": "verify 只读报告：state=current|stale|invalid；verified=state==current；counts{issues,invalid,stale,versions,history}；issues[{code,kind:invalid|stale,message,path}]；record_digest（可解析且合法时）或 null；verify_digest=digest(报告去 verify_digest)。invalid→NF-PLC-003、stale→NF-PLC-004（error.result=本报告），current→exit0。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "state",
+    "verified",
+    "scope",
+    "counts",
+    "issues",
+    "record_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-lifecycle-verify/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "plugin-lifecycle"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issues",
+        "invalid",
+        "stale",
+        "versions",
+        "history"
+      ],
+      "properties": {
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "versions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      },
+      "description": "issue/版本/历史计数"
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message",
+          "path"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "invalid",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "description": "verify issue"
+      }
+    },
+    "record_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    }
+  }
+}

@@ -124,6 +124,7 @@ from .commands import (
     drag_drop_cmd,
     work_mode_cmd,
     a11y_route_cmd,
+    plugin_lifecycle_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -3684,15 +3685,15 @@ def build_parser() -> argparse.ArgumentParser:
         pp.add_argument("--collection", choices=["slots", "placements", "blocks", "sections"], help="kind=slot 必填：集合字段名（数组项以 id 标识）")
         pp.add_argument("--selector-id", dest="selector_id", help="kind=slot 必填：集合项的 id（如 SLT-01 或 pl_long_body）")
 
-    p = leaf(plsub, "create", "写 op（--confirm --reason --by）：创建 active 保护锁；省略 --digest 时先只读复算当前受保护区域 digest；校验 digest=当下内容、reason 非空、locked_by 为具名人类；同目标已有 active 锁→NF-PL-003（同参数幂等 already），digest 不符→NF-PL-004，缺 confirm/reason/by→NF-PL-009/007/008 均零写；写 <root>/protection-locks/pl_<16hex>.json → nf-protection-lock-operation/1", protection_lock_cmd.cmd_create)
+    p = leaf(plsub, "create", "写 op（--confirm --reason --by）：创建 active 保护锁；省略 --digest 时先只读复算当前受保护区域 digest；校验 digest=当下内容、reason 非空、locked_by 为具名人类；同目标已有 active 锁→NF-PLC-003（同参数幂等 already），digest 不符→NF-PLC-004，缺 confirm/reason/by→NF-PLC-009/007/008 均零写；写 <root>/protection-locks/pl_<16hex>.json → nf-protection-lock-operation/1", protection_lock_cmd.cmd_create)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     _pl_target_args(p)
     p.add_argument("--digest", help="当前受保护内容的 sha256（64hex）；省略则先只读调 protection-lock-digest 取当前摘要")
     p.add_argument("--by", help="具名人类锁定人 id（必填；如 human:alice）")
     p.add_argument("--by-name", dest="by_name", help="锁定人显示名（可选；缺省同 --by）")
     p.add_argument("--role", help="锁定人角色（可选）")
-    p.add_argument("--reason", default="", help="锁定原因（必填非空；空→NF-PL-007 exit 3 零写）")
-    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PL-009 exit 3 零写）")
+    p.add_argument("--reason", default="", help="锁定原因（必填非空；空→NF-PLC-007 exit 3 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PLC-009 exit 3 零写）")
     p.add_argument("--at", help="ISO8601 时间（可选；进 locked_at 与锁 id）")
 
     p = leaf(plsub, "list", "只读：扫 <root>/protection-locks/*.json 逐条复核并列出锁（含 released 释放历史）；可按 --status/--kind/--path 过滤；坏/被改记录进 invalid 不静默跳过；每项带 stale/current_digest → nf-protection-lock-list/1", protection_lock_cmd.cmd_list)
@@ -3701,7 +3702,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--kind", choices=["path", "field", "block", "slot"], help="只列该 target.kind")
     p.add_argument("--path", help="只列 target.path 等于该 root 相对路径的锁")
 
-    p = leaf(plsub, "show", "只读：按 id 展示保护锁记录与当下复核（stale/current_digest）；记录被改/坏/文件名不符/lock_digest 或 id 复算不符 → NF-PL-005 fail-closed；→ nf-protection-lock-show/1", protection_lock_cmd.cmd_show)
+    p = leaf(plsub, "show", "只读：按 id 展示保护锁记录与当下复核（stale/current_digest）；记录被改/坏/文件名不符/lock_digest 或 id 复算不符 → NF-PLC-005 fail-closed；→ nf-protection-lock-show/1", protection_lock_cmd.cmd_show)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--id", required=True, help="保护锁 id（pl_<16hex>）")
 
@@ -3715,8 +3716,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--by", help="具名人类释放人 id（必填；如 human:alice）")
     p.add_argument("--by-name", dest="by_name", help="释放人显示名（可选；缺省同 --by）")
     p.add_argument("--role", help="释放人角色（可选）")
-    p.add_argument("--reason", default="", help="释放原因（必填非空；空→NF-PL-007 exit 3 零写）")
-    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PL-009 exit 3 零写）")
+    p.add_argument("--reason", default="", help="释放原因（必填非空；空→NF-PLC-007 exit 3 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-PLC-009 exit 3 零写）")
     p.add_argument("--at", help="ISO8601 时间（可选；进 released_at）")
 
     p = leaf(plsub, "check-change", "只读公共 guard：before/after 字节比对全部 active 锁；path 整文件 digest 变→block；field JSON Pointer 值变→block（无关字段变允许）；block 行 span 内容变→block；slot 集合项变→block；命中→NF-PL-030（锁 stale 且拟改→NF-PL-020；目标不可复算→NF-PL-021）并给锁 id/原因/路径/fix；锁外已 stale 但本次不触碰→warnings 且 allow；→ nf-protection-guard/1", protection_lock_cmd.cmd_check_change)
@@ -7426,6 +7427,93 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _ar_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → 复算 route（closed/route_digest/landmarks 唯一合法 role+name+main+navigation/skip target 存在且至少一条跳 main/nodes role+label+description+required 不可 aria-hidden/focus_order 恰覆盖全部节点一次/shortcuts 清单一致覆盖/steps 链+步骤键合法+announce 等于读屏播报/themes 对比度达 AA 或 AAA/non_color_cues）、order 引用、state（closed/state_digest/history 链与尾/pins）；返回 nf-accessibility-route-verify/1 {state:current|stale|invalid,verified,scope,counts{...},checks[{name,pass,issue_count}],issues[...],...,verify_digest}；任一篡改（含重签后语义不自洽）→NF-AR-003 exit3 result 为完整报告；route/order 漂移或 --expect-digest 不符→NF-AR-004 exit3 报告；未初始化→NF-AR-002", a11y_route_cmd.cmd_verify)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-AR-004")
+
+    # ---------------------------------------------------------------- plugin-lifecycle (V7-77)
+    # ---------------------------------------------------------------- plugin-lifecycle (V7-77)
+    plp = sub.add_parser(
+        "plugin-lifecycle",
+        help="V7-77 插件生命周期（nf-plugin-lifecycle/1，纯 Python）：bundle manifest nf-plugin-bundle/1{id,name,version SemVer,permissions[],capabilities?,entry?} + 安装记录 nf-plugin-installed/1（status installed|enabled|disabled|pending_permission|uninstalled、config/config_digest、consent、versions、history、pending_upgrade、tombstone、record_digest）。install→enabled（可带 --config/--config-json 初始 config）；disable 必须 --reason 且只改状态保留 config 原样；enable 恢复同一 config；重复 enable/disable 幂等零写。upgrade --to VERSION：若目标 manifest.permissions 相对当前 consent 有 added/removed→permission_notice 权限提醒、status pending_permission、active_version/config/consent/versions 不变（不静默扩权）；必须 ack --confirm --by 具名人类 --reason 才应用新版本并更新 consent/history；无权限变化直接升级。rollback 回退到已安装的较旧版本（config 保留、consent 收敛到旧版本权限、权限收回记 history permission_delta），重复 rollback/repeat 无旧版拒。uninstall 需 --confirm + 具名人类 --by + --reason：status=uninstalled、active_version=null、tombstone 归档 history/config/versions，此后不可 enable/ack/rollback/upgrade。verify 复算 record/config/history/consent/pending/tombstone 与 bundle 原始字节 sha256/manifest digest pin：篡改→NF-PLC-003 invalid，bundle 变/缺或 --expect-digest 过期→NF-PLC-004 stale，零写不修复；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-77 插件生命周期 nf-plugin-lifecycle/1：install|enable|disable|upgrade|ack|rollback|uninstall|show|list|history|verify；配置保留/tombstone/权限重配提醒/回退/integrity/stale",
+    )
+    _add_json_flag(plp)
+    plp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（plugin-lifecycle/store/<id>.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；只读命令不创建）")
+    plp.add_argument("--bundles", default=None, metavar="DIR", help="可选：bundle 根目录（<DIR>/<id>/<version>/plugin.json；缺省 app/fixtures/plugin_lifecycle/bundles）；bundle 文件变化/缺失→stale NF-PLC-004")
+    plsub = plp.add_subparsers(dest="plugin_lifecycle_cmd", required=True, parser_class=NfParser)
+
+    def _pl_leaf(name, help_text, func):
+        cp = leaf(plsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--bundles", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _pl_leaf("install", "写：install ID [--version VERSION] [--config FILE|--config-json JSON] [--by NAME] [--reason TEXT] [--at ISO8601] → 校验 SemVer/permissions 唯一/closed manifest 后写 <root>/plugin-lifecycle/store/<ID>.json：status=enabled（首次授权 consent.permissions=manifest.permissions、granted_by/by、granted_at/at）；--version 缺省取 bundle 根下最高 SemVer；config 缺省 {}；返回 nf-plugin-lifecycle-action/1；重复 install/坏 semver/重复 permissions/未知 bundle→拒且零写", plugin_lifecycle_cmd.cmd_install)
+    p.add_argument("id", metavar="ID", help="插件 id（小写字母开头，仅小写字母/数字/._-；<=64）")
+    p.add_argument("--version", default=None, metavar="VERSION", help="要安装的 SemVer（缺省：bundle 根下最高版本）")
+    p.add_argument("--config", default=None, metavar="FILE", help="初始 config JSON 对象文件（严格 JSON；缺省 {}）；此后 disable/enable/upgrade/rollback 原样保留")
+    p.add_argument("--config-json", dest="config_json", default=None, metavar="JSON", help="初始 config 内联 JSON 对象（与 --config 二选一）")
+    p.add_argument("--by", default=None, metavar="NAME", help="具名人类（缺省 human:local；机器/模型样身份拒）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="原因（缺省 install_requested）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+
+    p = _pl_leaf("enable", "写：enable ID [--by NAME] [--reason TEXT] [--at ISO8601] [--expect-digest HEX64] → 仅 disabled→enabled，config/config_digest 原样保留；已 enabled→幂等 already=true changed=false 零写；其它状态（pending_permission 需 ack；uninstalled 不可恢复）拒 NF-PLC-005；返回 nf-plugin-lifecycle-action/1", plugin_lifecycle_cmd.cmd_enable)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--by", default=None, metavar="NAME")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="原因（缺省 enable_requested）")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 record_digest 不符→stale NF-PLC-004 零写")
+
+    p = _pl_leaf("disable", "写：disable ID --reason TEXT [--by NAME] [--at ISO8601] [--expect-digest HEX64] → 必须给出非空 --reason（缺→NF-PLC-005 零写）；仅 enabled→disabled；config 字节与 config_digest 完整保留；已 disabled→幂等 already=true changed=false 零写；其它状态拒；返回 nf-plugin-lifecycle-action/1", plugin_lifecycle_cmd.cmd_disable)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="禁用原因（必填；缺→NF-PLC-005 零写）")
+    p.add_argument("--by", default=None, metavar="NAME")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("upgrade", "写：upgrade ID --to VERSION [--by NAME] [--reason TEXT] [--at ISO8601] [--expect-digest HEX64] → 目标必须比 active_version 新且 bundle 合法；若目标 manifest.permissions 相对当前 consent 有 added/removed：返回 permission_notice{required,added,removed,status:pending_permission,message}，status→pending_permission，active_version/config/consent/versions 不变（不静默扩权），history 追加 upgrade_requested；须随后 ack。若权限无变化：直接升级（status 仍 enabled，consent 不变，history 追加 upgrade，versions 追加/保留目标版本）。拒绝 pending_permission/disabled/uninstalled/非更新版本/缺 bundle，零写", plugin_lifecycle_cmd.cmd_upgrade)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--to", required=True, metavar="VERSION", help="目标 SemVer（必须 > active_version）")
+    p.add_argument("--by", default=None, metavar="NAME")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="原因（缺省 upgrade_requested）")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("ack", "写（人工确认权限重配）：ack ID --confirm --by HUMAN --reason TEXT [--at ISO8601] [--expect-digest HEX64] → 仅 status=pending_permission；必须 --confirm + 具名人类 --by（缺/机器样身份拒 NF-PLC-005）+ 非空 --reason；复验待确认目标 bundle pin 后应用：active_version→pending.to_version、status=enabled、consent.permissions=目标 manifest.permissions、granted_by=--by、granted_at=--at、versions 追加目标、pending_upgrade=null、history 追加 ack（带 added/removed permission_delta）；未确认/缺人类/缺原因/无 pending→拒且零写；目标 bundle 变/缺→stale", plugin_lifecycle_cmd.cmd_ack)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--confirm", action="store_true", help="显式人工确认（ack/uninstall 必填）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类（必填；拒绝机器/模型/自动身份）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="确认原因（必填）")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("rollback", "写：rollback ID [--to VERSION] [--by NAME] [--reason TEXT] [--at ISO8601] [--expect-digest HEX64] → 仅 enabled；回退到已安装的较旧 SemVer（缺省最高旧版；--to 必须是更旧已安装版本）；active_version 变旧、config/config_digest 原样保留、consent 收敛到旧版本 manifest.permissions（被收回的权限记 history.permission_delta.removed；旧授权记录留在 history）；versions 保留新版本；重复 rollback 无更旧版本→NF-PLC-005 零写；uninstalled/disabled/pending 拒", plugin_lifecycle_cmd.cmd_rollback)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--to", default=None, metavar="VERSION", help="可选：回退目标（已安装且比当前旧的 SemVer）")
+    p.add_argument("--by", default=None, metavar="NAME")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="原因（缺省 rollback_requested）")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("uninstall", "写（卸载归档）：uninstall ID --confirm --by HUMAN --reason TEXT [--at ISO8601] [--expect-digest HEX64] → 必须 --confirm + 具名人类 --by + 非空 --reason；status=uninstalled、active_version=null、pending_upgrade=null，tombstone{previous_status,previous_version,reason,by,at}，config/config_digest、consent、versions、history 全部归档保留（删除配置不等于卸载、卸载不等于抹审计）；此后 enable/ack/rollback/upgrade/重复 uninstall 拒；返回 nf-plugin-lifecycle-action/1", plugin_lifecycle_cmd.cmd_uninstall)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--confirm", action="store_true")
+    p.add_argument("--by", default=None, metavar="HUMAN")
+    p.add_argument("--reason", default=None, metavar="TEXT")
+    p.add_argument("--at", default=None, metavar="ISO8601")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("show", "只读：show ID [--expect-digest HEX64] → 验证 record/bundle 完整性与新鲜度后返回 nf-plugin-lifecycle-show/1 {schema,plugin(完整 nf-plugin-installed/1 记录),show_digest}；record 篡改→NF-PLC-003，bundle 变/缺→NF-PLC-004；未安装→NF-PLC-002；不写不修复", plugin_lifecycle_cmd.cmd_show)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("list", "只读：list → 返回 nf-plugin-lifecycle-list/1 {schema,count,plugins[{id,status,active_version,pending_to_version,config_digest,history_count,record_digest}],list_digest}；store 不存在→count=0 不创建 root；任一记录篡改→NF-PLC-003 / bundle 变缺 stale→NF-PLC-004（fail-closed）；不写不修复", plugin_lifecycle_cmd.cmd_list)
+
+    p = _pl_leaf("history", "只读：history ID [--expect-digest HEX64] → 返回 nf-plugin-lifecycle-history/1 {schema,id,status,active_version,count,history[...],record_digest,history_digest}；history seq 从 1 连续、from/to 状态链与版本链一致；tamper→NF-PLC-003、stale→NF-PLC-004；不写不修复", plugin_lifecycle_cmd.cmd_history)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _pl_leaf("verify", "只读零写 fail-closed：verify ID [--expect-digest HEX64] → 返回 nf-plugin-lifecycle-verify/1 报告 {schema,id,state:current|stale|invalid,verified,scope,counts{issues,invalid,stale,versions,history},issues[{code,kind,message,path}],record_digest,verify_digest}；复算 record_digest/config_digest/canonical 字节/history 状态与版本链/consent 与活动 manifest 权限一致/pending_upgrade/tombstone/bundle manifest 原始字节 sha256+digest+id+version pin；语义不一致→NF-PLC-003 invalid；bundle 变/缺或 --expect-digest 不符→NF-PLC-004 stale（error.result=完整报告）；current→exit0；未安装→NF-PLC-002；不修复不重建", plugin_lifecycle_cmd.cmd_verify)
+    p.add_argument("id", metavar="ID")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
 
     return parser
 

@@ -1,0 +1,350 @@
+{
+  "schema": "nf-plugin-lifecycle-examples/1",
+  "description": "V7-77 固定生命周期重放：真实 LF bundle manifests（每版 permissions 见 manifest_index）+ initial_config.json；示例序列 13 步覆盖 install/config、enable/disable 幂等、权限Δ pending→ack、无Δ?（见 word-count 另测）、rollback 收权、再次 Δ pending→ack、uninstall tombstone。",
+  "bundles": [
+    {
+      "path": "com.nf.export-assistant/1.0.0/plugin.json",
+      "id": "com.nf.export-assistant",
+      "version": "1.0.0",
+      "permissions": [
+        "workspace.read"
+      ],
+      "manifest_digest": "f8ca4bdf377fccea11bcdeca57145567f1b969c94092c813f815ff201ca416c2",
+      "sha256": "235ab5fc8f9bf29efbb732fbe6bb7637dc842965eafacd1af03d3627cc76a73b",
+      "bytes": 255
+    },
+    {
+      "path": "com.nf.export-assistant/1.1.0/plugin.json",
+      "id": "com.nf.export-assistant",
+      "version": "1.1.0",
+      "permissions": [
+        "workspace.read",
+        "workspace.write"
+      ],
+      "manifest_digest": "0892388a5fd0cd27d7297b7ad33aab07f880205c054695c7b4ace685bcdf4c72",
+      "sha256": "4740bbdf26fe4fdff4e17897816b171285dd3969c3ef113e4fa7aa08dff42736",
+      "bytes": 298
+    },
+    {
+      "path": "com.nf.export-assistant/1.2.0/plugin.json",
+      "id": "com.nf.export-assistant",
+      "version": "1.2.0",
+      "permissions": [
+        "clipboard.write",
+        "workspace.read",
+        "workspace.write"
+      ],
+      "manifest_digest": "7634dd63120e189d4c1576c5848a850ce97ad2ab139fb6dbf046eaac2ee814a0",
+      "sha256": "861c9b5d71f4f180ad13c33f10074850e6f904d22beeedee8fe9e05bba4b606e",
+      "bytes": 321
+    },
+    {
+      "path": "com.nf.export-assistant/2.0.0/plugin.json",
+      "id": "com.nf.export-assistant",
+      "version": "2.0.0",
+      "permissions": [
+        "workspace.read"
+      ],
+      "manifest_digest": "3d9f0390f689f700897f0a4faac26dad1d1beb723da1bd7722f6fd29e8baab25",
+      "sha256": "77491c8cc314438a0eb7d9ee5669055177f2542c647dba63f0ede0fd008626cf",
+      "bytes": 255
+    },
+    {
+      "path": "com.nf.word-count/1.0.0/plugin.json",
+      "id": "com.nf.word-count",
+      "version": "1.0.0",
+      "permissions": [
+        "workspace.read"
+      ],
+      "manifest_digest": "e90f35d2f101fadd95b6ace627c7629d618fff84a0cd22e158f62423bb4ca062",
+      "sha256": "752e9738966db128846f07e281a4d6361fe71797d3c4778003d49071b9055951",
+      "bytes": 242
+    },
+    {
+      "path": "com.nf.word-count/1.1.0/plugin.json",
+      "id": "com.nf.word-count",
+      "version": "1.1.0",
+      "permissions": [
+        "workspace.read"
+      ],
+      "manifest_digest": "05ad8ea7150ba088679bd7430b620fed9fd006fa4905a9ee2ce657f3348324c7",
+      "sha256": "88bfa737593a62a14e6435960b581b15ddaf3301f64bc2b007e13038f4c0d3ad",
+      "bytes": 256
+    }
+  ],
+  "config": {
+    "path": "initial_config.json",
+    "sha256": "9c4db46b85161a8771eac1d7e8e951683332bf1985168aa206ca374b55df0270",
+    "config_digest": "63144d8cc38064520eb71c73734c2a8c36c7df26177573c644ebcd8c6e1712d0",
+    "value": {
+      "format": "docx",
+      "output_dir": "out/exports",
+      "template": "默认导出模板",
+      "include_notes": true,
+      "columns": 2,
+      "options": {
+        "keep_tables": true,
+        "sheet": "Exports"
+      }
+    }
+  },
+  "sequence": [
+    {
+      "action": "install",
+      "argv": [
+        "install",
+        "com.nf.export-assistant",
+        "--version",
+        "1.0.0",
+        "--by",
+        "human:alice",
+        "--reason",
+        "install export assistant",
+        "--at",
+        "2026-12-20T00:30:00Z",
+        "--config",
+        "{CONFIG}"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.0.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_notice": false
+    },
+    {
+      "action": "enable",
+      "argv": [
+        "enable",
+        "com.nf.export-assistant",
+        "--at",
+        "2026-12-20T00:30:01Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.0.0",
+      "expect_changed": false,
+      "expect_already": true,
+      "expect_written": false
+    },
+    {
+      "action": "disable",
+      "argv": [
+        "disable",
+        "com.nf.export-assistant",
+        "--reason",
+        "pause export during review",
+        "--at",
+        "2026-12-20T00:30:02Z"
+      ],
+      "expect_status": "disabled",
+      "expect_active_version": "1.0.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true
+    },
+    {
+      "action": "disable",
+      "argv": [
+        "disable",
+        "com.nf.export-assistant",
+        "--reason",
+        "pause export during review",
+        "--at",
+        "2026-12-20T00:30:03Z"
+      ],
+      "expect_status": "disabled",
+      "expect_active_version": "1.0.0",
+      "expect_changed": false,
+      "expect_already": true,
+      "expect_written": false
+    },
+    {
+      "action": "enable",
+      "argv": [
+        "enable",
+        "com.nf.export-assistant",
+        "--at",
+        "2026-12-20T00:30:04Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.0.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true
+    },
+    {
+      "action": "upgrade",
+      "argv": [
+        "upgrade",
+        "com.nf.export-assistant",
+        "--to",
+        "1.1.0",
+        "--by",
+        "human:alice",
+        "--reason",
+        "add batch export",
+        "--at",
+        "2026-12-20T00:30:05Z"
+      ],
+      "expect_status": "pending_permission",
+      "expect_active_version": "1.0.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_notice": true,
+      "expect_delta_added": [
+        "workspace.write"
+      ],
+      "expect_delta_removed": []
+    },
+    {
+      "action": "ack",
+      "argv": [
+        "ack",
+        "com.nf.export-assistant",
+        "--confirm",
+        "--by",
+        "human:alice",
+        "--reason",
+        "approve workspace.write for batch export",
+        "--at",
+        "2026-12-20T00:30:06Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.1.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true
+    },
+    {
+      "action": "upgrade",
+      "argv": [
+        "upgrade",
+        "com.nf.export-assistant",
+        "--to",
+        "1.2.0",
+        "--by",
+        "human:alice",
+        "--reason",
+        "add clipboard export",
+        "--at",
+        "2026-12-20T00:30:07Z"
+      ],
+      "expect_status": "pending_permission",
+      "expect_active_version": "1.1.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_notice": true,
+      "expect_delta_added": [
+        "clipboard.write"
+      ],
+      "expect_delta_removed": []
+    },
+    {
+      "action": "ack",
+      "argv": [
+        "ack",
+        "com.nf.export-assistant",
+        "--confirm",
+        "--by",
+        "human:bob",
+        "--reason",
+        "approve clipboard.write for clipboard export",
+        "--at",
+        "2026-12-20T00:30:08Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.2.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true
+    },
+    {
+      "action": "rollback",
+      "argv": [
+        "rollback",
+        "com.nf.export-assistant",
+        "--by",
+        "human:alice",
+        "--reason",
+        "clipboard.write caused regression; revert to 1.1.0",
+        "--at",
+        "2026-12-20T00:30:09Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "1.1.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_delta_added": [],
+      "expect_delta_removed": [
+        "clipboard.write"
+      ]
+    },
+    {
+      "action": "upgrade",
+      "argv": [
+        "upgrade",
+        "com.nf.export-assistant",
+        "--to",
+        "2.0.0",
+        "--by",
+        "human:alice",
+        "--reason",
+        "major cleanup removes write permission",
+        "--at",
+        "2026-12-20T00:30:10Z"
+      ],
+      "expect_status": "pending_permission",
+      "expect_active_version": "1.1.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_notice": true,
+      "expect_delta_added": [],
+      "expect_delta_removed": [
+        "workspace.write"
+      ]
+    },
+    {
+      "action": "ack",
+      "argv": [
+        "ack",
+        "com.nf.export-assistant",
+        "--confirm",
+        "--by",
+        "human:carol",
+        "--reason",
+        "accept reduced permissions in 2.0.0",
+        "--at",
+        "2026-12-20T00:30:11Z"
+      ],
+      "expect_status": "enabled",
+      "expect_active_version": "2.0.0",
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true
+    },
+    {
+      "action": "uninstall",
+      "argv": [
+        "uninstall",
+        "com.nf.export-assistant",
+        "--confirm",
+        "--by",
+        "human:carol",
+        "--reason",
+        "retire export assistant after migration",
+        "--at",
+        "2026-12-20T00:30:12Z"
+      ],
+      "expect_status": "uninstalled",
+      "expect_active_version": null,
+      "expect_changed": true,
+      "expect_already": false,
+      "expect_written": true,
+      "expect_tombstone_reason": "retire export assistant after migration"
+    }
+  ]
+}
