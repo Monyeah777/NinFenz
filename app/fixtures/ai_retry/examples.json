@@ -1,0 +1,120 @@
+{
+  "schema": "nf-ai-retry-examples/1",
+  "schema_id": "v756-release-note",
+  "schema_digest": "07269bc5f3c0e8e6c4a35015dac28b826934bcd1b19f5631040926b4d0d5c80c",
+  "at": {
+    "start_running": "2026-12-19T04:00:00Z",
+    "start_succeeded": "2026-12-19T04:01:00Z",
+    "start_exhausted": "2026-12-19T04:02:00Z"
+  },
+  "constraints": [
+    {
+      "id": "text_max_24",
+      "kind": "max_chars",
+      "field": "/text",
+      "limit": 24
+    },
+    {
+      "id": "need_summary",
+      "kind": "required_field",
+      "field": "/summary"
+    },
+    {
+      "id": "tag_prefix",
+      "kind": "pattern",
+      "field": "/tag",
+      "pattern": "^rel-"
+    },
+    {
+      "id": "title_min_4",
+      "kind": "min_chars",
+      "field": "/title",
+      "limit": 4
+    }
+  ],
+  "candidate_output_digests": {
+    "invalid_1": "28ca5e23ab1559ff3a724b377881206e599cd7744104a1b572988530dddd2777",
+    "invalid_2": "6b155fabdd1c884a12482211a11386d889721cf01b2f3fb5e2f40cd0b5b09300",
+    "invalid_3": "4df3ebcdcc56f7a85a048343b601a877dba2c5c77c11152add3dbe7f3975f80d",
+    "constraint_fail": "c6e58bb57a5a1ccc4bb1fac4ae8bc26563f27730a7085992a7c2531d7bd044c5",
+    "valid": "c8512a291f937423d63c2aad66f72d865e0ced071b5460a0f01db8942dc4ee94"
+  },
+  "runs": {
+    "running": {
+      "run_id": "rty_08802d6bb51ebaa7",
+      "run_path": "ai-retry-runs/rty_08802d6bb51ebaa7.json",
+      "run_digest": "8362e5bac31f99b6404add3a5cba91a3a6d4cbe99953c9a45e1634661f42725c",
+      "status": "running",
+      "attempt_count": 1,
+      "max_attempts": 3,
+      "next_action": "retry_with_feedback",
+      "needs_human": false,
+      "stop_reason": null,
+      "attempt_statuses": [
+        "invalid"
+      ],
+      "task_ref": "release-note",
+      "feedback_texts": [
+        "候选校验未通过（2 个问题），请按以下反馈修正后重试：\n1. [minItems] /items：[] should be non-empty（expected=1，actual=0）\n   建议：为 /items 至少提供 1 项（当前 0）\n2. [pattern] /tag：'Release-1' does not match '^[a-z][a-z0-9-]*$'（expected=\"^[a-z][a-z0-9-]*$\"，actual=\"Release-1\"）\n   建议：让 /tag 匹配正则 ^[a-z][a-z0-9-]*$"
+      ]
+    },
+    "succeeded": {
+      "run_id": "rty_a1de49406e9b5169",
+      "run_path": "ai-retry-runs/rty_a1de49406e9b5169.json",
+      "run_digest": "5a18e6ab946b2129e59dc2b47846ef8e1a6274752565e06e5daf18580a784d47",
+      "status": "succeeded",
+      "attempt_count": 3,
+      "max_attempts": 3,
+      "next_action": "stop",
+      "needs_human": false,
+      "stop_reason": "valid_candidate",
+      "attempt_statuses": [
+        "invalid",
+        "invalid",
+        "valid"
+      ],
+      "task_ref": "release-note-auto",
+      "feedback_texts": [
+        "候选校验未通过（2 个问题），请按以下反馈修正后重试：\n1. [minItems] /items：[] should be non-empty（expected=1，actual=0）\n   建议：为 /items 至少提供 1 项（当前 0）\n2. [pattern] /tag：'Release-1' does not match '^[a-z][a-z0-9-]*$'（expected=\"^[a-z][a-z0-9-]*$\"，actual=\"Release-1\"）\n   建议：让 /tag 匹配正则 ^[a-z][a-z0-9-]*$",
+        "候选校验未通过（3 个问题），请按以下反馈修正后重试：\n1. [max_chars] /text (constraint=text_max_24)：约束 text_max_24（max_chars）未满足：/text 当前 26 个字符，不超过 24（expected=24，actual=26）\n   建议：把 /text 缩/补到不超过 24 个字符（当前 26）\n2. [required_field] /summary (constraint=need_summary)：必填约束 need_summary 未满足：字段 /summary 缺失或为空（expected=\"present\"，actual=null）\n   建议：必填字段 /summary 缺失或为空；请提供非空值\n3. [pattern] /tag (constraint=tag_prefix)：约束 tag_prefix（pattern）未满足：/tag 不匹配 ^rel-（expected=\"^rel-\"，actual=\"v756-release\"）\n   建议：让 /tag 匹配正则 ^rel-（当前 'v756-release'）",
+        null
+      ]
+    },
+    "exhausted": {
+      "run_id": "rty_fc2282433f817f5b",
+      "run_path": "ai-retry-runs/rty_fc2282433f817f5b.json",
+      "run_digest": "70740069bdce6399e03783a4a2af2dca112bf4a534393ab3c3080a422de70eda",
+      "status": "exhausted",
+      "attempt_count": 3,
+      "max_attempts": 3,
+      "next_action": "human_review",
+      "needs_human": true,
+      "stop_reason": "max_attempts_reached",
+      "attempt_statuses": [
+        "invalid",
+        "invalid",
+        "invalid"
+      ],
+      "task_ref": "release-note-exhausted",
+      "feedback_texts": [
+        "候选校验未通过（2 个问题），请按以下反馈修正后重试：\n1. [minItems] /items：[] should be non-empty（expected=1，actual=0）\n   建议：为 /items 至少提供 1 项（当前 0）\n2. [pattern] /tag：'Release-1' does not match '^[a-z][a-z0-9-]*$'（expected=\"^[a-z][a-z0-9-]*$\"，actual=\"Release-1\"）\n   建议：让 /tag 匹配正则 ^[a-z][a-z0-9-]*$",
+        "候选校验未通过（1 个问题），请按以下反馈修正后重试：\n1. [type] /title：42 is not of type 'string'（expected=\"string\"，actual=42）\n   建议：字段 /title 应为 string 类型，实际为 integer",
+        "候选校验未通过（1 个问题），请按以下反馈修正后重试：\n1. [required] /title：'title' is a required property（expected=true，actual=null）\n   建议：补上必填字段 /title"
+      ]
+    }
+  },
+  "files": {
+    "ai-retry-runs/rty_08802d6bb51ebaa7.json": {
+      "sha256": "5c5abcef02f139dbf9884b53b55b4050a5eb18d6f8b83a05d4af318dd02d4b84",
+      "bytes": 2313
+    },
+    "ai-retry-runs/rty_a1de49406e9b5169.json": {
+      "sha256": "11b8c782ef9ef44b3b2e24fb5473005b64effb2df59a97ebbff1987f4a59bc55",
+      "bytes": 4792
+    },
+    "ai-retry-runs/rty_fc2282433f817f5b.json": {
+      "sha256": "06e3082bfd31966d24cf859d7707bd2b0bd9f996f983f0c4fbce45f9dd27c066",
+      "bytes": 3572
+    }
+  }
+}

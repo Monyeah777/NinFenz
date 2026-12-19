@@ -1,0 +1,10 @@
+{
+  "title": "V7-56 重试与反馈",
+  "text": "有界重试，失败带反馈。",
+  "tag": "rel-v756",
+  "items": [
+    "retry",
+    "feedback"
+  ],
+  "summary": "最多三次，仍失败转人工"
+}

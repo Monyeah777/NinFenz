@@ -103,6 +103,7 @@ from .commands import (
     ai_task_board_cmd,
     clarification_box_cmd,
     action_chain_cmd,
+    ai_retry_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6284,6 +6285,48 @@ def build_parser() -> argparse.ArgumentParser:
     p = _acl_leaf("verify", "只读零写 fail-closed：verify CHAIN [--expect-digest HEX64] → 独立复算 closed schema/chain_digest/chain_id（title+task_ref+步骤声明+初始输入）/steps（seq/id 公式/重复/input_digest/output_digest/attempt 与 history 计数/status 与末条 history/error 与 fail history 一致/后续 input 必须等于前序 done output）/history（[create]+各步 history 按 seq 精确投影/seq 连续/updated_at）/state（cursor 前全 done、cursor 当前 ready|failed、之后全 pending、chain status 对应）/expected_digest（给 --expect-digest 时与 chain_digest 不符 -> stale）；全部问题一次列全 → nf-action-chain-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid->NF-ACL-003 exit3；stale->NF-ACL-004 exit3；不修复不重建", action_chain_cmd.cmd_verify)
     p.add_argument("chain", metavar="CHAIN", help="任务链 id（acl_<16hex>）或 JSON 路径")
     p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前存储 chain_digest 不符 -> state=stale（NF-ACL-004 exit3）")
+
+    # ---------------------------------------------------------------- ai-retry (V7-56)
+    rtp = sub.add_parser("ai-retry", help="V7-56 重试与反馈（nf-retry-run/1）：对任务目标 JSON Schema+约束做有界重试——start 登记 target{schema_id,schema_digest,schema,constraints}+policy.max_attempts(1..10，默认3)；submit 校验候选：不合 schema/约束 -> attempt invalid，issues 带 rule/path/expected/actual/message/hint（约束失败另带 constraint_id/limit/feedback），feedback_text 可读供下次重试，status 仍 running 且 attempt_count<max 时 next_action=retry_with_feedback；通过 -> attempt valid、status=succeeded/stop_reason=valid_candidate/next_action=stop，valid 即停不再接受尝试；达 max_attempts 仍 invalid -> status=exhausted、needs_human=true、next_action=human_review、stop_reason=max_attempts_reached，拒绝再 submit/run（不无限重试）；run 自动按顺序消费候选文件序列（--candidates 或 --candidates-file JSON 数组），一轮直到 valid 或耗尽上限，停止/耗尽后不消费剩余候选，多次 run 可续跑同一 running；每次写 canonical JSON+LF ai-retry-runs/<rty_id>.json（run_digest 覆盖全文）；--expect-digest 不符 -> stale NF-RTY-004 exit3 零写；verify 只读复算 schema/run_digest/run_id/target/attempts（逐份重新校验候选、比对 issues/output_digest/status）/feedback_text/状态机，tamper 检出；show/list 只读；纯 Python，不调用真实 LLM/provider/外部工具，未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-56 重试与反馈 nf-retry-run/1：start|submit|run|show|list|verify；schema+约束失败带 issues/feedback 自动有界重试，valid 即停，耗尽 exhausted/needs_human 不再自动调用，expect-digest stale，tamper 检出")
+    _add_json_flag(rtp)
+    rtp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（ai-retry-runs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    rtsub = rtp.add_subparsers(dest="ai_retry_cmd", required=True, parser_class=NfParser)
+
+    def _rty_leaf(name: str, help_text: str, func):
+        pp = leaf(rtsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rty_leaf("start", "写（仅写自有产物）：start --schema FILE [--constraints FILE] [--schema-id ID] [--task-ref REF] [--max-attempts N] [--at ISO8601] → 读严格 JSON 的目标 JSON Schema（Draft 2020-12）+可选约束数组（max_chars/min_chars/max_words/min_words/required_field/pattern/enum；schema 通过后才检查）；id=rty_+digest({task_ref,schema_id,schema_digest,constraints,max_attempts})[:16] 确定性；status=running、attempt_count=0、next_action=submit、needs_human=false、stop_reason=null；写 canonical JSON+LF ai-retry-runs/<id>.json；同种子已存在且 valid -> 幂等 written=false,already=true 不重写；已存在但被改 -> NF-RTY-003 零写 → nf-retry-operation/1", ai_retry_cmd.cmd_start)
+    p.add_argument("--schema", required=True, metavar="FILE", help="目标 JSON Schema 文件（Draft 2020-12 合法、严格 JSON、禁浮点；嵌入 run 并记 schema_digest）")
+    p.add_argument("--schema-id", default=None, metavar="ID", help="目标 schema 标识（非空<=120；缺省取 schema 文件名去后缀）")
+    p.add_argument("--constraints", default=None, metavar="FILE", help="可选约束数组 JSON 文件：每项 {id,kind,field,limit|pattern|values}；field 为顶层键名或 / 开头 JSON Pointer；type 含长度/字数/必填/正则/枚举")
+    p.add_argument("--task-ref", default=None, metavar="REF", help="可选关联任务引用（自由字符串<=200，仅登记）")
+    p.add_argument("--max-attempts", dest="max_attempts", type=int, default=3, metavar="N", help="总尝试上限 1..10（默认 3；达到仍 invalid -> exhausted/needs_human，不再自动调用）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选创建时间戳（缺省 UTC now）")
+
+    p = _rty_leaf("submit", "写：submit RUN (--candidate JSON | --candidate-file FILE) [--expect-digest HEX64] [--at ISO8601] → 仅 status=running 且 attempt_count<max_attempts 可提交（succeeded/exhausted -> NF-RTY-005 零写）；追加 attempt{seq,status,candidate,output_digest,issues,feedback_text?,at}：schema 或约束失败 -> invalid + issues(rule/path/expected/actual/message/hint；约束另带 constraint_id/limit/feedback) + 可读 feedback_text，仍 running 且 next_action=retry_with_feedback；通过 -> valid、succeeded、stop_reason=valid_candidate、next_action=stop；第 max_attempts 次仍 invalid -> exhausted、needs_human=true、next_action=human_review、stop_reason=max_attempts_reached；canonical 写回 → nf-retry-operation/1", ai_retry_cmd.cmd_submit)
+    p.add_argument("run", metavar="RUN", help="重试运行 id（rty_<16hex>）或 ai-retry-runs/<id>.json 路径")
+    p.add_argument("--candidate", dest="candidate_json", default=None, metavar="JSON", help="候选 JSON 文本（严格 canonical JSON 值，禁浮点/重复键/BOM；与 --candidate-file 二选一，缺/同时给 -> NF-RTY-001）")
+    p.add_argument("--candidate-file", dest="candidate_file", default=None, metavar="FILE", help="候选 JSON 文件（严格 JSON；一个完整候选值；与 --candidate 二选一）")
+    p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：必须等于当前存储 run_digest，否则 stale NF-RTY-004 exit3 零写")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now；同次 run 的多个 attempt 共用）")
+
+    p = _rty_leaf("run", "写（有界自动重试）：run RUN (--candidates FILE [FILE ...] | --candidates-file SEQ [SEQ ...]) [--expect-digest HEX64] [--at ISO8601] → 按给出顺序自动逐个校验候选：每次失败即记录 attempt invalid+issues+feedback_text 并按该反馈继续下一个；遇到 valid 立刻 succeeded/stop 不再消费剩余候选；第 max_attempts 次仍 invalid -> exhausted/needs_human/human_review 不再消费；候选用完仍 running -> 保留状态与 next_action=retry_with_feedback，可再次 run 续跑；结果含 attempts_added/consumed/unused_candidates（停止/上限后未消费数）；终态再 run -> NF-RTY-005 零写；不调用真实 LLM，候选由调用方提供 → nf-retry-operation/1", ai_retry_cmd.cmd_run)
+    p.add_argument("run", metavar="RUN", help="重试运行 id（rty_<16hex>）或 ai-retry-runs/<id>.json 路径")
+    p.add_argument("--candidates", nargs="+", default=None, metavar="FILE", help="候选文件序列：每个文件一个候选 JSON 值，按给出顺序消费")
+    p.add_argument("--candidates-file", dest="candidates_file", action="append", default=None, metavar="SEQ", help="候选序列 JSON 数组文件（可重复；每项一个候选）；与 --candidates 可混用（先 --candidates 后数组）")
+    p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：必须等于当前存储 run_digest，否则 stale NF-RTY-004 exit3 零写")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now；同次 run 的多个 attempt 共用）")
+
+    p = _rty_leaf("show", "只读零写：show RUN → 复算完整性 + 返回 attempts（每份候选、output_digest、issues、feedback_text）、attempt_count/max_attempts、next_action、stop_reason、needs_human、summary{attempts,invalid,valid}、issues、run、human → nf-retry-show/1；invalid -> NF-RTY-003 exit3（不修复）", ai_retry_cmd.cmd_show)
+    p.add_argument("run", metavar="RUN", help="重试运行 id（rty_<16hex>）或 ai-retry-runs/<id>.json 路径")
+
+    p = _rty_leaf("list", "只读零写：扫 <root>/ai-retry-runs/*.json → nf-retry-list/1：每条 run_id/run_path/task_ref/state(valid|invalid)/valid/status/attempt_count/max_attempts/next_action/needs_human/stop_reason/summary{attempts,invalid,valid}/issues_count/error；坏 JSON/被改不静默跳过", ai_retry_cmd.cmd_list)
+
+    p = _rty_leaf("verify", "只读零写 fail-closed：verify RUN [--expect-digest HEX64] → 独立复算 closed schema/run_digest/run_id（task_ref+schema_id+schema_digest+constraints+max_attempts 种子）/target（schema_digest、嵌入 schema 合法、constraints 规范化）/attempts（seq 连续、output_digest 复算、逐份按目标重新校验候选并与记录 status/issues 精确比对）/feedback_text（由重新校验 issues 确定性生成比对）/state（attempt_count、max_attempts 一致、running/succeeded/exhausted 对应 needs_human/stop_reason/next_action、valid 后无 attempt、exhausted 恰好用满上限、updated_at）/expected_digest（不符 -> stale）；全部问题一次列全 → nf-retry-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid -> NF-RTY-003 exit3；stale -> NF-RTY-004 exit3；不修复不重建", ai_retry_cmd.cmd_verify)
+    p.add_argument("run", metavar="RUN", help="重试运行 id（rty_<16hex>）或 ai-retry-runs/<id>.json 路径")
+    p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前存储 run_digest 不符 -> state=stale（NF-RTY-004 exit3）")
 
     return parser
 

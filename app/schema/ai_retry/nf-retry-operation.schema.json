@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/ai_retry/nf-retry-operation.schema.json",
+  "title": "nf-retry-operation/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "run_path",
+    "run_id",
+    "run_digest",
+    "run",
+    "attempt",
+    "attempts_added",
+    "consumed",
+    "unused_candidates",
+    "next_action",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-retry-operation/1"
+    },
+    "action": {
+      "enum": [
+        "start",
+        "submit",
+        "run"
+      ]
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "run_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^rty_[0-9a-f]{16}$"
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "run": {
+      "type": "object"
+    },
+    "attempt": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "attempts_added": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "consumed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "unused_candidates": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "next_action": {
+      "enum": [
+        "submit",
+        "retry_with_feedback",
+        "stop",
+        "human_review"
+      ]
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12000
+    }
+  }
+}

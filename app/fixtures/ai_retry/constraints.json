@@ -1,0 +1,25 @@
+[
+  {
+    "id": "text_max_24",
+    "kind": "max_chars",
+    "field": "text",
+    "limit": 24
+  },
+  {
+    "id": "need_summary",
+    "kind": "required_field",
+    "field": "summary"
+  },
+  {
+    "id": "tag_prefix",
+    "kind": "pattern",
+    "field": "tag",
+    "pattern": "^rel-"
+  },
+  {
+    "id": "title_min_4",
+    "kind": "min_chars",
+    "field": "title",
+    "limit": 4
+  }
+]
