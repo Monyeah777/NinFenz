@@ -1,0 +1,17 @@
+{
+  "schema": "nf-writeback-examples/1",
+  "unit_id": "wu_launch",
+  "unit_digest": "1b93d8a03bc5359cabb3a6fae47df63bd03c30530a4a94b8049230e7c7c72e1a",
+  "cards": {
+    "wc_launch": "c0c06bc1bcb5a4b39bc6ac4bc3a4f1221dbb55e470ada746642ac07b9e9177fb",
+    "wc_launch_alt": "715b033c9b2933f69bf09990ddeaf03daab8ce85b2439f29492dce6a71bc138e"
+  },
+  "original_text": "星桥写作助手 7.35 起支持卡片回写源：编辑卡片时可先预览差异，再选择回写要点单元或仅改此卡。回写会保留旧版原文，仅改此卡不会改动源要点单元。",
+  "writeback_text": "星桥写作助手 7.35 起支持卡片回写源：编辑卡片时可先预览差异，再选择回写要点单元或仅改此卡。回写会保留旧版原文与完整历史，并把同源其他卡片标为待刷新；仅改此卡不会改动源要点单元。",
+  "only_card_text": "星桥写作助手 7.35：这张卡片只做本地措辞调整，不回写要点单元。",
+  "local_second_text": "第三张卡：本地备注只存于此卡，不回写源要点单元。",
+  "preview_writeback_digest": "717765b99f1c122338811c8cd9806f2a1cd619402ea78162e112db6747f7e5af",
+  "preview_only_card_digest": "30661f8e57052bf9e3cacba18c09394fcfc41220aba06c53be128b75a923eea1",
+  "writeback_new_unit_digest": "f3e61eab435bd541f35b1c929634163e9334713be0077b0d5028f27a0ff11a75",
+  "writeback_new_unit_revision": 2
+}

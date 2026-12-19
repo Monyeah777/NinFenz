@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-reproject-result/1"
+    },
+    "action": {
+      "const": "reproject"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "unit_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "affected_card_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+      }
+    },
+    "refreshed_card_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+      }
+    },
+    "unaffected_card_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+      }
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "unit_id",
+    "unit_revision",
+    "unit_digest",
+    "affected_card_ids",
+    "refreshed_card_ids",
+    "unaffected_card_ids",
+    "idempotent",
+    "result_digest"
+  ]
+}

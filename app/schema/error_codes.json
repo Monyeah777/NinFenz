@@ -11095,6 +11095,41 @@
       "exit": 3,
       "message": "length-variant stale：源文档字节已变（source-digest-mismatch）或源缺失（source-missing）而变体组未重投影；verify TARGET/--set 要求变体组 current（show/links 只返回 state=stale 不报错，全量 verify 把 stale 计入 counts.stale）",
       "fix": "先 nf length-variant impact <lvs_...> 查看 changed_units 与 affected variants，再 nf length-variant reproject <lvs_...> --affected-only --confirm 只重投影 affected 并更新 source digest；show 确认 state=current 后 verify"
+    },
+    {
+      "code": "NF-WBS-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "card-writeback 输入/写参数非法：目标/卡片/单元/回执 id 格式错，--mode 非 writeback|only_card，新文本为空/纯空白/超长/含 NUL 或与当前卡片文本相同，--by 非 human:<name> 或 --reason 缺失/空/超长/带换行，--preview-digest 缺失或非 64 位小写 hex，derive 目标卡片 id 已存在但内容不同，reproject 目标非 wu_/wc_",
+      "fix": "按 app/schema/card_writeback/*.schema.json 与 nf card-writeback --help 修正参数；id 用 wu_<小写标识符> / wc_<小写标识符>；--mode writeback|only_card；--by human:<name>；--reason 非空单行 ≤300；新文本须与当前卡片文本不同；--preview 只在只读 edit 预览时给出；以上错误全部零写"
+    },
+    {
+      "code": "NF-WBS-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "card-writeback 目标不存在：writeback-units/<wu>.json、writeback-cards/<wc>.json、writeback-receipts/<wr>.json 或 writeback-undos/<wru>.json 不存在（含 show/derive/preview/apply/reproject/undo/verify 指定的目标，以及卡片引用的源要点单元缺失）",
+      "fix": "确认 --root 下的 writeback-units/ 与 writeback-cards/ 文件名（<id>.json）；初始卡用 nf card-writeback derive wu_... --card wc_... --confirm；用 show wc_... 查看来源；回执 id 来自 apply 结果 receipt_id"
+    },
+    {
+      "code": "NF-WBS-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "card-writeback 篡改/存档损坏：坏 UTF-8 JSON/重复键/浮点，unit/card/receipt/undo closed 字段不符，unit_digest/card_digest/history 摘要链/receipt_digest/undo_digest 不符，非 only_this_form 卡片 text≠unit.text，history 引用回执缺失或不一致，撤销记录与回执不符，文件名≠id，或回执 id 碰撞/已存在",
+      "fix": "不要手改 writeback-units/writeback-cards/writeback-receipts/writeback-undos 存档；从备份恢复。verify 只检不修、fail-closed；本地 canonical sha256 链无外部签名，同时重写全部摘要的自洽伪造不在防护范围"
+    },
+    {
+      "code": "NF-WBS-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "card-writeback 写闸：derive / apply / reproject / undo 是写操作，缺少显式 --confirm，全部零写不建目录不改任何文件",
+      "fix": "确认 preview/影响后显式加 --confirm；apply 还须 --preview-digest + --by human:<name> + 非空 --reason；derive 用 --confirm；reproject / undo 加 --confirm --by human:<name> --reason <原因>"
+    },
+    {
+      "code": "NF-WBS-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "card-writeback stale：apply 给的 preview_digest 与按当前卡片/源/文本重算的 preview 不符（改卡/改源/用了旧预览）；或非 only_this_form 卡片 provenance 落后于当前 unit（source-unit-changed）而仍要 preview/apply/verify 目标；或 undo 时卡片/源当前摘要已不等于回执 applied 快照（之后又被修改或已撤销）",
+      "fix": "重新 nf card-writeback preview <card> --mode ... --text ... 取得新 preview_digest 再 apply；卡片因同源其他卡回写而 stale 时先 nf card-writeback reproject <wu_...> --confirm --by human:<name> --reason <原因> 只刷新受影响卡片（only_this_form 本地覆盖卡不动）；undo 仅在回执后未再改动时有效"
     }
   ]
 }

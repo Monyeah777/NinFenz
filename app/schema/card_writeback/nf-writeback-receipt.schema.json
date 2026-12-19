@@ -1,0 +1,262 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-receipt/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wr_[0-9a-f]{16}$"
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "mode": {
+      "enum": [
+        "writeback",
+        "only_card"
+      ]
+    },
+    "by": {
+      "type": "string",
+      "pattern": "^human:[^\\s:]{1,40}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "preview_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_changed": {
+      "type": "boolean"
+    },
+    "previous": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "only_this_form": {
+              "type": "boolean"
+            },
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "local_override"
+                },
+                "by": {
+                  "type": "string",
+                  "pattern": "^human:[^\\s:]{1,40}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "previous_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                "unit_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "unit_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "by",
+                "reason",
+                "previous_text",
+                "unit_digest",
+                "unit_revision"
+              ]
+            },
+            "card_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "text",
+            "only_this_form",
+            "card_digest"
+          ]
+        },
+        "unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "text",
+            "revision",
+            "unit_digest"
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "unit"
+      ]
+    },
+    "applied": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "only_this_form": {
+              "type": "boolean"
+            },
+            "override": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "local_override"
+                },
+                "by": {
+                  "type": "string",
+                  "pattern": "^human:[^\\s:]{1,40}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                },
+                "previous_text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20000
+                },
+                "unit_digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "unit_revision": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "by",
+                "reason",
+                "previous_text",
+                "unit_digest",
+                "unit_revision"
+              ]
+            },
+            "card_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "text",
+            "only_this_form",
+            "card_digest"
+          ]
+        },
+        "unit": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "text",
+            "revision",
+            "unit_digest"
+          ]
+        }
+      },
+      "required": [
+        "card",
+        "unit"
+      ]
+    },
+    "affected_card_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+      }
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "card_id",
+    "unit_id",
+    "mode",
+    "by",
+    "reason",
+    "preview_digest",
+    "source_changed",
+    "previous",
+    "applied",
+    "affected_card_ids",
+    "receipt_digest"
+  ]
+}

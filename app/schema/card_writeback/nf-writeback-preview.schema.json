@@ -1,0 +1,218 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-preview/1"
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "mode": {
+      "enum": [
+        "writeback",
+        "only_card"
+      ]
+    },
+    "old_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "new_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "card_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "old_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "new_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "old_card_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "changed": {
+          "const": true
+        }
+      },
+      "required": [
+        "old_text",
+        "new_text",
+        "old_card_digest",
+        "changed"
+      ]
+    },
+    "source_diff": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "old_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "new_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "old_unit_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "new_unit_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "new_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "unit_id",
+        "old_text",
+        "new_text",
+        "old_unit_digest",
+        "new_unit_digest",
+        "old_revision",
+        "new_revision"
+      ]
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "type": "string",
+            "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "only_this_form": {
+            "type": "boolean"
+          },
+          "action": {
+            "enum": [
+              "reproject_after_writeback",
+              "keep_local_override"
+            ]
+          },
+          "current_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "projected_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "would_change": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "card_id",
+          "only_this_form",
+          "action",
+          "current_text",
+          "projected_text",
+          "would_change"
+        ]
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "only_this_form": {
+          "type": "boolean"
+        },
+        "source_changed": {
+          "type": "boolean"
+        },
+        "other_cards_stale_after_apply": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        }
+      },
+      "required": [
+        "only_this_form",
+        "source_changed",
+        "other_cards_stale_after_apply"
+      ]
+    },
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "card_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "card_digest",
+        "unit_digest",
+        "unit_revision"
+      ]
+    },
+    "preview_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "card_id",
+    "unit_id",
+    "mode",
+    "old_text",
+    "new_text",
+    "card_diff",
+    "source_diff",
+    "affected",
+    "expected",
+    "base",
+    "preview_digest"
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-card/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "only_this_form": {
+      "type": "boolean"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived_from_unit": {
+          "const": true
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "unit_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "derived_from_unit",
+        "unit_id",
+        "unit_digest",
+        "revision"
+      ]
+    },
+    "override": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "local_override"
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^human:[^\\s:]{1,40}$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "previous_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "unit_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "unit_revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "kind",
+        "by",
+        "reason",
+        "previous_text",
+        "unit_digest",
+        "unit_revision"
+      ]
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "writeback",
+              "only_card",
+              "reproject",
+              "undo"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^human:[^\\s:]{1,40}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "previous_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "new_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "previous_only_this_form": {
+            "type": "boolean"
+          },
+          "new_only_this_form": {
+            "type": "boolean"
+          },
+          "previous_unit_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "new_unit_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "previous_unit_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "new_unit_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_changed": {
+            "type": "boolean"
+          },
+          "preview_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "receipt_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^wr_[0-9a-f]{16}$"
+              }
+            ]
+          }
+        },
+        "required": [
+          "action",
+          "by",
+          "reason",
+          "previous_text",
+          "new_text",
+          "previous_only_this_form",
+          "new_only_this_form",
+          "previous_unit_digest",
+          "new_unit_digest",
+          "previous_unit_revision",
+          "new_unit_revision",
+          "source_changed",
+          "preview_digest",
+          "receipt_id"
+        ]
+      }
+    },
+    "card_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "unit_id",
+    "text",
+    "only_this_form",
+    "provenance",
+    "history",
+    "card_digest"
+  ]
+}

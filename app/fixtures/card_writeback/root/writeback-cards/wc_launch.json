@@ -1,0 +1,15 @@
+{
+  "schema": "nf-writeback-card/1",
+  "id": "wc_launch",
+  "unit_id": "wu_launch",
+  "text": "星桥写作助手 7.35 起支持卡片回写源：编辑卡片时可先预览差异，再选择回写要点单元或仅改此卡。回写会保留旧版原文，仅改此卡不会改动源要点单元。",
+  "only_this_form": false,
+  "provenance": {
+    "derived_from_unit": true,
+    "unit_id": "wu_launch",
+    "unit_digest": "1b93d8a03bc5359cabb3a6fae47df63bd03c30530a4a94b8049230e7c7c72e1a",
+    "revision": 1
+  },
+  "history": [],
+  "card_digest": "c0c06bc1bcb5a4b39bc6ac4bc3a4f1221dbb55e470ada746642ac07b9e9177fb"
+}

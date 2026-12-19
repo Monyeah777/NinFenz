@@ -1,0 +1,79 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-undo/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^wru_[0-9a-f]{16}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^wr_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^wc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "mode": {
+      "enum": [
+        "writeback",
+        "only_card"
+      ]
+    },
+    "by": {
+      "type": "string",
+      "pattern": "^human:[^\\s:]{1,40}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "restored_card_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "restored_unit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "restored_unit_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_restored": {
+      "type": "boolean"
+    },
+    "undo_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "receipt_id",
+    "receipt_digest",
+    "card_id",
+    "unit_id",
+    "mode",
+    "by",
+    "reason",
+    "restored_card_digest",
+    "restored_unit_digest",
+    "restored_unit_revision",
+    "source_restored",
+    "undo_digest"
+  ]
+}

@@ -82,6 +82,7 @@ from .commands import (
     fact_conflict_cmd,
     version_matrix_cmd,
     length_variant_cmd,
+    card_writeback_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5192,6 +5193,64 @@ def build_parser() -> argparse.ArgumentParser:
     p = _lv_leaf("verify", "只读 fail-closed：verify [TARGET] [--set ID]；无目标=全量扫描 length-variants/*.json，校验 closed/各层 digest/variant_digest/links 双向/抽取式可追（text==切片拼接）/基于 source_snapshot 可复算/counts/history + 源 doc_digest（tamper→NF-LV-003；源缺失/source digest 变化计入 counts.stale 不报错）；TARGET/--set 要求 current（stale→NF-LV-005）；返回 nf-length-variant-verify/1 {schema,verified,scope{kind:all|set,target},counts{sets,sources,variants,done,failed,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", length_variant_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：lvs_<16hex> 或 ls_<...>（不给则全量校验）")
     p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
+
+    # ---------------------------------------------------------------- card-writeback (V7-35)
+    cwp = sub.add_parser("card-writeback", help="V7-35 卡片回写源：writeback-units/<wu>.json（nf-writeback-unit/1）→ writeback-cards/<wc>.json（nf-writeback-card/1，初始 text==unit.text，provenance 解析到真实 unit id/digest/revision，可多卡同源）。编辑卡显式选两条路：writeback=先只读 preview 给卡片 old→new diff + 源 unit old→new diff + 同源其他卡 affected → apply 须 preview_digest+--confirm+human:<name> --by+非空 --reason，升源 revision 并把旧 text/旧 digest 留在 unit.history，原卡 rebased；only_card=仅卡本地 override（only_this_form=true + override.local_override），源文件字节/digest/revision/history 绝对不变；改卡/改源后旧预览 stale→NF-CWB-005 零写；reproject 只刷新受影响的非本地覆盖卡；undo 撤销最近回执（writeback/only_card 均可，恢复前态，追加历史，回执/撤销记录保留）；tamper→NF-CWB-003；缺 confirm→NF-CWB-004 零写；verify 校验摘要链/回执/撤销/来源；纯 Python CLI；未接 Rust op/MCP/Studio")
+    _add_json_flag(cwp)
+    cwp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 writeback-units/writeback-cards/writeback-receipts/writeback-undos；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    cwsub = cwp.add_subparsers(dest="card_writeback_cmd", required=True, parser_class=NfParser)
+
+    def _cw_leaf(name: str, help_text: str, func):
+        pp = leaf(cwsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _cw_leaf("derive", "写（须 --confirm）：derive <wu_...> --card wc_... --confirm → 从真实要点单元 text 派生初始卡片：text==unit.text、only_this_form=false、provenance{derived_from_unit:true,unit_id,unit_digest,revision}、history=[]；多张卡可源自同一 unit；写 writeback-cards/<wc>.json（canonical+LF，原子写）；同 id 已存在且等价→idempotent 不写，不同→NF-CWB-001 不覆盖；缺 --confirm→NF-CWB-004 零写", card_writeback_cmd.cmd_derive)
+    p.add_argument("unit", metavar="UNIT", help="源要点单元 id wu_<小写标识符>（writeback-units/<id>.json 必须存在且 closed/digest 有效）")
+    p.add_argument("--card", required=True, metavar="CARD", help="新卡片 id wc_<小写标识符>")
+    p.add_argument("--confirm", action="store_true", help="显式确认写卡片文件（缺→NF-CWB-004 零写）")
+
+    p = _cw_leaf("show", "只读：show <wc_...|wu_...> → nf-writeback-show/1 {target,target_kind,state:current|stale,stale,stale_reasons,card(完整卡或 null),unit(完整 nf-writeback-unit/1),cards[{card_id,text,only_this_form,state,card_digest}],show_digest}；卡片来源 unit_id/provenance 可解析；only_this_form=true 的本地覆盖卡始终 current（不随源变更 stale）；非本地覆盖卡 provenance 落后→stale(source-unit-changed)；tamper→NF-CWB-003；不存在→NF-CWB-002", card_writeback_cmd.cmd_show)
+    p.add_argument("target", metavar="TARGET", help="wc_<卡片> 或 wu_<要点单元>")
+
+    def _cw_edit_args(pp, *, with_preview: bool):
+        pp.add_argument("card", metavar="CARD", help="卡片 id wc_<...>")
+        pp.add_argument("--mode", required=True, metavar="MODE", help="writeback（回写源）| only_card（仅改此卡）")
+        pp.add_argument("--text", default=None, metavar="TEXT", help="卡片新文本（须非空非纯空白；与 --text-file 二选一）")
+        pp.add_argument("--text-file", dest="text_file", default=None, metavar="FILE", help="从 UTF-8 文件读卡片新文本")
+        if with_preview:
+            pp.add_argument("--preview", action="store_true", help="必须给出：edit 只提供只读预览（等价 preview）")
+
+    p = _cw_leaf("preview", "只读零写：preview <CARD> --mode writeback|only_card --text TEXT|--text-file FILE → nf-writeback-preview/1 {card_id,unit_id,mode,old_text,new_text,card_diff{old_text,new_text,old_card_digest,changed},source_diff(writeback: {unit_id,old_text,new_text,old_unit_digest,new_unit_digest,old_revision,new_revision}; only_card: null),affected[{card_id,only_this_form,action:reproject_after_writeback|keep_local_override,current_text,projected_text,would_change}],expected{only_this_form,source_changed,other_cards_stale_after_apply},base{card_digest,unit_digest,unit_revision},preview_digest}；不改任何文件/不建目录；同输入同 preview_digest；卡片 stale→NF-CWB-005；新文本与现文本相同/空→NF-CWB-001", card_writeback_cmd.cmd_preview)
+    _cw_edit_args(p, with_preview=False)
+
+    p = _cw_leaf("edit", "只读零写：edit <CARD> --preview --mode writeback|only_card --text TEXT|--text-file FILE → 与 preview 相同（卡片 old→new diff + writeback 的源 diff + affected；only_card 的 source_diff=null）；缺 --preview→NF-CWB-001（写请用 apply）", card_writeback_cmd.cmd_edit)
+    _cw_edit_args(p, with_preview=True)
+
+    p = _cw_leaf("apply", "写（须 --confirm+human:<name> --by+非空 --reason+--preview-digest）：apply <CARD> --mode writeback|only_card --text TEXT|--text-file FILE --preview-digest HEX64 [--confirm --by human:<name> --reason TEXT] → 先按当前状态重算 preview，digest 不符→NF-CWB-005 零写；writeback：unit.text=new、revision+1、旧 text/digest 追加进 unit.history（旧版保留）、unit_digest 重算，被编辑卡 rebased 到新源并清 override，其他非本地覆盖同源卡列入 affected_card_ids 且变 stale 待 reproject；only_card：只写卡 text/only_this_form=true/override.local_override，unit 文件字节/digest/revision/history 绝对不变；写 writeback-receipts/<wr>.json（closed）与卡片；返回 nf-writeback-apply-result/1；缺 confirm→NF-CWB-004 零写；by/reason/preview-digest 非法→NF-CWB-001 零写", card_writeback_cmd.cmd_apply)
+    p.add_argument("card", metavar="CARD", help="卡片 id wc_<...>")
+    p.add_argument("--mode", required=True, metavar="MODE", help="writeback | only_card")
+    p.add_argument("--text", default=None, metavar="TEXT", help="卡片新文本（与 preview 时相同）")
+    p.add_argument("--text-file", dest="text_file", default=None, metavar="FILE", help="从 UTF-8 文件读卡片新文本")
+    p.add_argument("--preview-digest", dest="preview_digest", default=None, metavar="HEX64", help="preview 返回的 preview_digest（防旧预览/改卡改源后误写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-CWB-004 零写）")
+    p.add_argument("--by", default=None, metavar="ACTOR", help="具名操作者 human:<name>（如 human:editor）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空原因（1..300 字符）")
+
+    p = _cw_leaf("reproject", "写（须 --confirm+human:<name> --by+非空 --reason）：reproject <wc_...|wu_...> → 取当前 unit，把引用它且 provenance 落后的非 only_this_form 卡片 text 刷新为 unit.text、provenance 更新为当前 revision/digest、history 追加 action=reproject；only_this_form=true 的本地覆盖卡不动；无受影响→idempotent 不写；返回 nf-writeback-reproject-result/1；缺 confirm→NF-CWB-004 零写", card_writeback_cmd.cmd_reproject)
+    p.add_argument("target", metavar="TARGET", help="wu_<要点单元> 或任一 wc_<卡片>（按其 unit_id）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-CWB-004 零写）")
+    p.add_argument("--by", default=None, metavar="ACTOR", help="具名操作者 human:<name>")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空原因")
+
+    p = _cw_leaf("undo", "写（须 --confirm+human:<name> --by+非空 --reason）：undo <wr_回执id> → 仅当卡片与源单元当前摘要仍等于回执 applied 快照时撤销：writeback 恢复旧源 text（revision 再 +1，当前态追加进 unit.history，旧历史不丢）并把卡片恢复为回执前 text/only_this_form/override/provenance；only_card 只恢复卡片前态、源 unit 文件不写；卡片 history 追加 action=undo；写 writeback-undos/<wru>.json；回执/撤销记录保留；之后再改→NF-CWB-005 零写；缺 confirm→NF-CWB-004 零写", card_writeback_cmd.cmd_undo)
+    p.add_argument("receipt", metavar="RECEIPT", help="要撤销的回执 id wr_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-CWB-004 零写）")
+    p.add_argument("--by", default=None, metavar="ACTOR", help="具名操作者 human:<name>")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空原因")
+
+    p = _cw_leaf("verify", "只读 fail-closed：verify [TARGET]；无目标=全量扫描校验 unit closed/digest 与 history 摘要链、card closed/digest/history 链/provenance 可解析、receipt closed/digest/id 派生、undo closed/digest 与回执一致、history 引用回执存在；tamper→NF-CWB-003；stale 卡只计入 counts.stale；TARGET（wc_/wu_）要求其 current（stale→NF-CWB-005）；返回 nf-writeback-verify/1 {verified,scope{kind:all|card|unit,target},counts{units,cards,receipts,undos,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", card_writeback_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：wc_<卡片> 或 wu_<要点单元>（不给则全量校验）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")
