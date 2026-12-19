@@ -1,0 +1,147 @@
+{
+  "title": "nf-outline-verify/1 大纲文档/归档校验（closed；verified:true + scope + counts + items + checks + verify_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "counts",
+    "items",
+    "checks",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-outline-verify/1"
+    },
+    "verified": {
+      "const": true
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "counts": {
+      "$ref": "#/$defs/verify_counts"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verify_item"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "doc",
+            "plan",
+            "receipt",
+            "undo",
+            "plan_input"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "verify_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs",
+        "plans",
+        "receipts",
+        "undos",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "plans": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receipts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verify_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "state"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "doc",
+            "plan",
+            "receipt",
+            "undo"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "applied",
+            "undone",
+            "stale"
+          ]
+        }
+      }
+    }
+  }
+}

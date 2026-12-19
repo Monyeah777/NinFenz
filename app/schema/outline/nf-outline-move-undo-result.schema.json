@@ -1,0 +1,107 @@
+{
+  "title": "nf-outline-move-undo-result/1 大纲 move 撤销结果（closed）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "undone",
+    "receipt_id",
+    "receipt_digest",
+    "undo_id",
+    "undo_digest",
+    "undo_path",
+    "doc_id",
+    "restored_revision",
+    "restored_doc_digest",
+    "restored_sha256",
+    "restored_bytes",
+    "files",
+    "undo_result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-outline-move-undo-result/1"
+    },
+    "undone": {
+      "const": true
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^omr_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_id": {
+      "type": "string",
+      "pattern": "^omu_[0-9a-f]{16}$"
+    },
+    "undo_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_path": {
+      "type": "string",
+      "pattern": "^outline-undos/omr_[0-9a-f]{16}\\.json$"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "restored_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "restored_doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "restored_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "restored_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "undo_result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

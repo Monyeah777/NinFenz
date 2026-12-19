@@ -1,0 +1,564 @@
+{
+  "title": "nf-outline-move-receipt/1 大纲 move 回执（closed；内嵌 preview + pre_state 原始字节 base64 快照 + post_state + old_version_path + changes + by/at/reason + receipt_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "plan_id",
+    "plan_digest",
+    "doc_id",
+    "preview",
+    "pre_state",
+    "post_state",
+    "old_version_path",
+    "changes",
+    "by",
+    "at",
+    "reason",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-outline-move-receipt/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^omr_[0-9a-f]{16}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^omp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "preview": {
+      "$ref": "#/$defs/preview"
+    },
+    "pre_state": {
+      "$ref": "#/$defs/pre_state"
+    },
+    "post_state": {
+      "$ref": "#/$defs/post_state"
+    },
+    "old_version_path": {
+      "type": "string",
+      "pattern": "^outline-docs/versions/outl_[a-z0-9][a-z0-9_-]{0,40}/v[1-9][0-9]*\\.json$"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "tree_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "title",
+        "children"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tree_node"
+          }
+        }
+      }
+    },
+    "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parent",
+        "parent_after",
+        "index"
+      ],
+      "properties": {
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_after": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "numbering_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id_before",
+        "id_after",
+        "title",
+        "number_before",
+        "number_after"
+      ],
+      "properties": {
+        "id_before": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "id_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "number_before": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "number_after": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        }
+      }
+    },
+    "id_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id_before",
+        "id_after"
+      ],
+      "properties": {
+        "id_before": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "id_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        }
+      }
+    },
+    "xref_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to_before",
+        "to_after",
+        "label_before",
+        "label_after"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "to_before": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "to_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "label_before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "label_after": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "heading_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_id",
+        "section_before",
+        "section_after",
+        "text_before",
+        "text_after"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "section_before": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "section_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "text_before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "text_after": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "block_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "heading",
+        "para",
+        "note",
+        "quote"
+      ],
+      "properties": {
+        "heading": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "para": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "note": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quote": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "numbering_changes",
+        "id_changes",
+        "xref_changes",
+        "body_heading_changes",
+        "content_blocks",
+        "content_preserved",
+        "xrefs",
+        "xrefs_resolved"
+      ],
+      "properties": {
+        "sections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numbering_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xref_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "body_heading_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_preserved": {
+          "const": true
+        },
+        "xrefs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xrefs_resolved": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "doc_id",
+        "base_revision",
+        "base_doc_digest",
+        "base_doc_sha256",
+        "from",
+        "from_after",
+        "to",
+        "before_tree",
+        "after_tree",
+        "numbering_changes",
+        "id_changes",
+        "xref_changes",
+        "body_heading_changes",
+        "content_hash_before",
+        "content_hash_after",
+        "block_counts_before",
+        "block_counts_after",
+        "summary",
+        "preview_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-outline-move-preview/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^omp_[0-9a-f]{16}$"
+        },
+        "doc_id": {
+          "type": "string",
+          "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "base_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "base_doc_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "base_doc_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "from_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "to": {
+          "$ref": "#/$defs/to"
+        },
+        "before_tree": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tree_node"
+          }
+        },
+        "after_tree": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tree_node"
+          }
+        },
+        "numbering_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/numbering_change"
+          }
+        },
+        "id_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_change"
+          }
+        },
+        "xref_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/xref_change"
+          }
+        },
+        "body_heading_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/heading_change"
+          }
+        },
+        "content_hash_before": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content_hash_after": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "block_counts_before": {
+          "$ref": "#/$defs/block_counts"
+        },
+        "block_counts_after": {
+          "$ref": "#/$defs/block_counts"
+        },
+        "summary": {
+          "$ref": "#/$defs/summary"
+        },
+        "preview_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "pre_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "content_b64"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "content_b64": {
+          "type": "string"
+        }
+      }
+    },
+    "post_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes",
+        "doc_digest",
+        "revision"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "before_sha256",
+        "after_sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "before_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

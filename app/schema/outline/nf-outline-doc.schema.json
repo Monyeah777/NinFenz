@@ -1,0 +1,242 @@
+{
+  "title": "nf-outline-doc/1 大纲文档（closed；有序章节树 id/number/title/children/blocks + xrefs + history + doc_digest；id 由层级编号派生 sec-<number>，每节首块 heading.text==number+空格+title）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "revision",
+    "sections",
+    "xrefs",
+    "history",
+    "doc_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-outline-doc/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      },
+      "minItems": 1
+    },
+    "xrefs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/xref"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/history"
+      }
+    },
+    "doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "type": {
+          "enum": [
+            "heading",
+            "para",
+            "note",
+            "quote"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "title",
+        "children",
+        "blocks"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "number": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "xref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "action",
+        "plan_id",
+        "receipt_id",
+        "from",
+        "from_after",
+        "parent_before",
+        "parent_after",
+        "index",
+        "by",
+        "at",
+        "reason",
+        "previous_digest"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "action": {
+          "const": "move"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^omp_[0-9a-f]{16}$"
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^omr_[0-9a-f]{16}$"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "from_after": {
+          "type": "string",
+          "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+        },
+        "parent_before": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parent_after": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^sec-[1-9][0-9]*(?:\\.[1-9][0-9]*)*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "previous_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

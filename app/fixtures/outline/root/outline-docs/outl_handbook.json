@@ -1,0 +1,250 @@
+{
+  "schema": "nf-outline-doc/1",
+  "id": "outl_handbook",
+  "title": "星桥产品手册",
+  "revision": 1,
+  "sections": [
+    {
+      "id": "sec-1",
+      "number": "1",
+      "title": "概述",
+      "children": [
+        {
+          "id": "sec-1.1",
+          "number": "1.1",
+          "title": "范围",
+          "children": [],
+          "blocks": [
+            {
+              "id": "hd_1_1",
+              "type": "heading",
+              "text": "1.1 范围"
+            },
+            {
+              "id": "blk_scope",
+              "type": "para",
+              "text": "星桥平台覆盖数据接入、治理与发布全流程，边界说明参见 1.2 架构。"
+            }
+          ]
+        },
+        {
+          "id": "sec-1.2",
+          "number": "1.2",
+          "title": "架构",
+          "children": [
+            {
+              "id": "sec-1.2.1",
+              "number": "1.2.1",
+              "title": "组件",
+              "children": [],
+              "blocks": [
+                {
+                  "id": "hd_comp",
+                  "type": "heading",
+                  "text": "1.2.1 组件"
+                },
+                {
+                  "id": "blk_comp",
+                  "type": "para",
+                  "text": "核心组件包括采集器、编排器与发布器；整体设计参见 1.2 架构。"
+                }
+              ]
+            }
+          ],
+          "blocks": [
+            {
+              "id": "hd_arch",
+              "type": "heading",
+              "text": "1.2 架构"
+            },
+            {
+              "id": "blk_arch",
+              "type": "para",
+              "text": "系统由多个组件构成，组件清单见 1.2.1 组件。"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "hd_1",
+          "type": "heading",
+          "text": "1 概述"
+        },
+        {
+          "id": "blk_1a",
+          "type": "para",
+          "text": "本手册介绍星桥平台的总体范围、系统架构与操作流程。"
+        }
+      ]
+    },
+    {
+      "id": "sec-2",
+      "number": "2",
+      "title": "操作指南",
+      "children": [
+        {
+          "id": "sec-2.1",
+          "number": "2.1",
+          "title": "安装",
+          "children": [],
+          "blocks": [
+            {
+              "id": "hd_install",
+              "type": "heading",
+              "text": "2.1 安装"
+            },
+            {
+              "id": "blk_install",
+              "type": "para",
+              "text": "安装步骤见 2.1 安装；基础参数见 2.2 配置。"
+            }
+          ]
+        },
+        {
+          "id": "sec-2.2",
+          "number": "2.2",
+          "title": "配置",
+          "children": [
+            {
+              "id": "sec-2.2.1",
+              "number": "2.2.1",
+              "title": "基础配置",
+              "children": [],
+              "blocks": [
+                {
+                  "id": "hd_basic",
+                  "type": "heading",
+                  "text": "2.2.1 基础配置"
+                },
+                {
+                  "id": "blk_basic",
+                  "type": "para",
+                  "text": "基础配置包括端口、数据目录与日志级别。"
+                }
+              ]
+            },
+            {
+              "id": "sec-2.2.2",
+              "number": "2.2.2",
+              "title": "高级配置",
+              "children": [],
+              "blocks": [
+                {
+                  "id": "hd_adv",
+                  "type": "heading",
+                  "text": "2.2.2 高级配置"
+                },
+                {
+                  "id": "blk_adv",
+                  "type": "para",
+                  "text": "高级配置包括集群参数与高可用策略。"
+                }
+              ]
+            }
+          ],
+          "blocks": [
+            {
+              "id": "hd_config",
+              "type": "heading",
+              "text": "2.2 配置"
+            },
+            {
+              "id": "blk_config",
+              "type": "para",
+              "text": "配置分为基础配置与高级配置，基础项参见 2.2.1 基础配置。"
+            }
+          ]
+        }
+      ],
+      "blocks": [
+        {
+          "id": "hd_2",
+          "type": "heading",
+          "text": "2 操作指南"
+        },
+        {
+          "id": "blk_2a",
+          "type": "para",
+          "text": "开始操作前请阅读 1.1 范围 与 1.2 架构，并按 2.1 安装 完成环境准备。"
+        }
+      ]
+    },
+    {
+      "id": "sec-3",
+      "number": "3",
+      "title": "附录",
+      "children": [],
+      "blocks": [
+        {
+          "id": "hd_3",
+          "type": "heading",
+          "text": "3 附录"
+        },
+        {
+          "id": "blk_3a",
+          "type": "para",
+          "text": "附录列出术语表与常见问题索引。"
+        }
+      ]
+    }
+  ],
+  "xrefs": [
+    {
+      "id": "xr_scope_arch",
+      "from": "blk_scope",
+      "to": "sec-1.2",
+      "label": "1.2 架构"
+    },
+    {
+      "id": "xr_intro_arch",
+      "from": "blk_1a",
+      "to": "sec-1.2",
+      "label": "1.2 架构"
+    },
+    {
+      "id": "xr_arch_comp",
+      "from": "blk_arch",
+      "to": "sec-1.2.1",
+      "label": "1.2.1 组件"
+    },
+    {
+      "id": "xr_comp_arch",
+      "from": "blk_comp",
+      "to": "sec-1.2",
+      "label": "1.2 架构"
+    },
+    {
+      "id": "xr_2a_scope",
+      "from": "blk_2a",
+      "to": "sec-1.1",
+      "label": "1.1 范围"
+    },
+    {
+      "id": "xr_2a_arch",
+      "from": "blk_2a",
+      "to": "sec-1.2",
+      "label": "1.2 架构"
+    },
+    {
+      "id": "xr_2a_install",
+      "from": "blk_2a",
+      "to": "sec-2.1",
+      "label": "2.1 安装"
+    },
+    {
+      "id": "xr_install_config",
+      "from": "blk_install",
+      "to": "sec-2.2",
+      "label": "2.2 配置"
+    },
+    {
+      "id": "xr_config_basic",
+      "from": "blk_config",
+      "to": "sec-2.2.1",
+      "label": "2.2.1 基础配置"
+    }
+  ],
+  "history": [],
+  "doc_digest": "d1328cba3cf92a66021c022b1ebdb8dfbb52f328ee72cd360e72feb558ed8334"
+}

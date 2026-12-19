@@ -1,0 +1,185 @@
+{
+  "doc": {
+    "id": "outl_handbook",
+    "title": "星桥产品手册",
+    "revision": 1,
+    "doc_digest": "d1328cba3cf92a66021c022b1ebdb8dfbb52f328ee72cd360e72feb558ed8334",
+    "doc_sha256": "63b8f1827bbf9c139a627fc1ffe866534d0c65b181139b7892c9eb6203a5d23e",
+    "bytes": 6159,
+    "sections": 10,
+    "content_blocks": 10,
+    "xrefs": 9,
+    "content_hash": "2faf93f3400ca073f5762e1c2e272a0174ddd6e4a66fda47338db1cf603fb02d"
+  },
+  "move": {
+    "from": "sec-1.2",
+    "parent": "sec-2",
+    "index": 1
+  },
+  "preview": {
+    "id": "omp_75860f01f8033f73",
+    "preview_digest": "c14401e8bfb649914baadb424423efa2eca7d14d395c975864e4e067c69a2274",
+    "from_after": "sec-2.2",
+    "summary": {
+      "sections": 10,
+      "numbering_changes": 5,
+      "id_changes": 5,
+      "xref_changes": 7,
+      "body_heading_changes": 5,
+      "content_blocks": 10,
+      "content_preserved": true,
+      "xrefs": 9,
+      "xrefs_resolved": 9
+    },
+    "numbering_changes": [
+      [
+        "1.2",
+        "2.2"
+      ],
+      [
+        "1.2.1",
+        "2.2.1"
+      ],
+      [
+        "2.2",
+        "2.3"
+      ],
+      [
+        "2.2.1",
+        "2.3.1"
+      ],
+      [
+        "2.2.2",
+        "2.3.2"
+      ]
+    ],
+    "id_changes": [
+      [
+        "sec-1.2",
+        "sec-2.2"
+      ],
+      [
+        "sec-1.2.1",
+        "sec-2.2.1"
+      ],
+      [
+        "sec-2.2",
+        "sec-2.3"
+      ],
+      [
+        "sec-2.2.1",
+        "sec-2.3.1"
+      ],
+      [
+        "sec-2.2.2",
+        "sec-2.3.2"
+      ]
+    ],
+    "xref_changes": [
+      [
+        "xr_scope_arch",
+        "sec-1.2",
+        "sec-2.2",
+        "1.2 架构",
+        "2.2 架构"
+      ],
+      [
+        "xr_intro_arch",
+        "sec-1.2",
+        "sec-2.2",
+        "1.2 架构",
+        "2.2 架构"
+      ],
+      [
+        "xr_arch_comp",
+        "sec-1.2.1",
+        "sec-2.2.1",
+        "1.2.1 组件",
+        "2.2.1 组件"
+      ],
+      [
+        "xr_comp_arch",
+        "sec-1.2",
+        "sec-2.2",
+        "1.2 架构",
+        "2.2 架构"
+      ],
+      [
+        "xr_2a_arch",
+        "sec-1.2",
+        "sec-2.2",
+        "1.2 架构",
+        "2.2 架构"
+      ],
+      [
+        "xr_install_config",
+        "sec-2.2",
+        "sec-2.3",
+        "2.2 配置",
+        "2.3 配置"
+      ],
+      [
+        "xr_config_basic",
+        "sec-2.2.1",
+        "sec-2.3.1",
+        "2.2.1 基础配置",
+        "2.3.1 基础配置"
+      ]
+    ],
+    "body_heading_changes": [
+      [
+        "hd_arch",
+        "1.2 架构",
+        "2.2 架构"
+      ],
+      [
+        "hd_comp",
+        "1.2.1 组件",
+        "2.2.1 组件"
+      ],
+      [
+        "hd_config",
+        "2.2 配置",
+        "2.3 配置"
+      ],
+      [
+        "hd_basic",
+        "2.2.1 基础配置",
+        "2.3.1 基础配置"
+      ],
+      [
+        "hd_adv",
+        "2.2.2 高级配置",
+        "2.3.2 高级配置"
+      ]
+    ],
+    "content_hash_before": "2faf93f3400ca073f5762e1c2e272a0174ddd6e4a66fda47338db1cf603fb02d",
+    "content_hash_after": "2faf93f3400ca073f5762e1c2e272a0174ddd6e4a66fda47338db1cf603fb02d"
+  },
+  "apply": {
+    "by": "outline-owner",
+    "at": "2026-12-19T09:40:00Z",
+    "reason": "把架构章节并入操作指南，统一重排编号与引用",
+    "receipt_id": "omr_ef40f32284e1b546",
+    "receipt_digest": "784a5665bd281bbdeae433b82a6f03df09cf5bc70cbd799065c75721ebc67252",
+    "plan_id": "omp_75860f01f8033f73",
+    "plan_digest": "c14401e8bfb649914baadb424423efa2eca7d14d395c975864e4e067c69a2274",
+    "revision": 2,
+    "post_doc_digest": "60d52b79bbcdef3476826f3b8f7b5a093c8fdc1d3b60983af553f92cf7b647c8",
+    "post_doc_sha256": "026b846a86b0e40ef1af6ca1b716d3feea0443b60744f2162a781f5f8e673d14",
+    "apply_digest": "aee3491ab937ff1d230334b0e25b97a3267d3d6fcc17fe0758294b75c3291253",
+    "old_version_path": "outline-docs/versions/outl_handbook/v1.json"
+  },
+  "undo": {
+    "by": "outline-owner",
+    "at": "2026-12-19T09:41:00Z",
+    "reason": "撤销架构章节移动，恢复原大纲",
+    "undo_id": "omu_df61dd7e03526324",
+    "undo_digest": "2e18d84a856e7b7da97f955978f427e8b5b360ca9d973ca5eb405ac786327f54",
+    "restored_revision": 1,
+    "restored_doc_digest": "d1328cba3cf92a66021c022b1ebdb8dfbb52f328ee72cd360e72feb558ed8334",
+    "restored_sha256": "63b8f1827bbf9c139a627fc1ffe866534d0c65b181139b7892c9eb6203a5d23e",
+    "restored_bytes": 6159,
+    "undo_result_digest": "015bb72e7e269b89ff3b5a1d3a6de685c69cecc9fe4f61c18ce0c24024186d1a"
+  }
+}

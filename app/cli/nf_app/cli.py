@@ -77,6 +77,7 @@ from .commands import (
     saved_view_cmd,
     live_lint_cmd,
     term_change_cmd,
+    outline_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4982,6 +4983,52 @@ def build_parser() -> argparse.ArgumentParser:
     p = _tc_leaf("verify", "只读 fail-closed：verify [TARGET] [--plan <JSON|FILE|->]；无目标=校验全部归档完整性/交叉引用/证据（tamper→NF-TCP-004，stale 计入 counts.stale 不报错）；TARGET=tcp_/tcr_/tcu_：存档自洽+证据+当前状态（计划未应用且 root 不符→NF-TCP-005；回执/撤销当前既不等于 post_state 也不等于 pre_state→NF-TCP-005）；--plan：校验外部计划 closed/digest/id、root_digest 是否仍等于当前、按当前源重算一致（stale→NF-TCP-005，伪造/篡改→NF-TCP-004）；返回 nf-term-change-verify/1 {verified:true,scope{kind:all|plan|receipt|undo|plan_input,target?},counts{plans,receipts,undos,stale,invalid},items[{kind,id,digest,state:current|applied|undone|stale}],checks[],current_root_digest,verify_digest}；不自动修复", term_change_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：tcp_/tcr_/tcu_ id（不给则全量校验归档）")
     p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-term-change-plan/1（内联 JSON / 文件 / - stdin）")
+
+    # ---------------------------------------------------------------- outline (V7-30)
+    olp = sub.add_parser("outline", help="V7-30 大纲拖拽双向同步（确定性 move 原子动作）：nf-outline-doc/1 有序章节树（id/number/title/children/blocks）+ xrefs + history；move-preview 只读零写重算层级编号/派生 ID/全部 xref to+label/正文 heading，给出 before/after 树与逐项 changes、content_hash 前后一致；非法 move（环/坏 parent/越界 index/no-op）拒；move-apply 须 --confirm+具名 --by+非空 --reason 且计划仍对应当前文档字节，写新 revision+history+旧版本归档+receipt(pre_state 原始字节 base64)；undo 精确恢复移动前字节/revision，receipt/plan 保留，改后再 undo→stale；tamper→NF-OL-004、stale→NF-OL-005；show/list/verify；纯 Python CLI/模块，未接 Rust op/MCP/Studio（真实 GUI 拖拽未做）", description="V7-30 大纲拖拽双向同步（outline move sync）：move-preview|move-apply|show|list|undo|verify（章节树移动、层级编号/派生 ID/xref/正文 heading 同步、内容不丢、可撤销）")
+    _add_json_flag(olp)
+    olp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 outline-docs/、outline-plans|receipts|undos/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    olsub = olp.add_subparsers(dest="outline_cmd", required=True, parser_class=NfParser)
+
+    def _ol_leaf(name: str, help_text: str, func):
+        pp = leaf(olsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _ol_leaf("move-preview", "只读零写：move-preview --id <sec-id> [--parent <sec-id|root>] --index N [--doc <outl_...>]；从 outline-docs/*.json 当前 nf-outline-doc/1 计算一次确定性 move（先 detach 再 insert，index 为 detach 后父 children 的 0 基插入位置；parent 缺省/root=顶层；from 与 to.parent 均为移动前命名空间）：重算整棵树层级编号 1,1.1,1.1.1… → ID 派生 sec-<number>（id_changes old→new）→ 全部 xref.to 更新到新 ID、xref.label 更新为新编号+标题 → 各正文 heading 块 text 同步；返回 closed nf-outline-move-preview/1 {schema,id:omp_<16hex>,doc_id,base_revision,base_doc_digest,base_doc_sha256,from,from_after,to{parent,parent_after,index},before_tree,after_tree,numbering_changes[{id_before,id_after,title,number_before,number_after}],id_changes,id_changes,xref_changes[{id,from,to_before,to_after,label_before,label_after}],body_heading_changes[{block_id,section_before,section_after,text_before,text_after}],content_hash_before,content_hash_after,block_counts_before,block_counts_after,summary,preview_digest}；非法 move（from/parent 不存在、移入自身或后代成环、index 越界或负、no-op）→NF-OL-001 零写；同输入 preview_digest 确定、不写任何文件", outline_cmd.cmd_move_preview)
+    p.add_argument("--id", required=True, metavar="SEC_ID", help="要移动的章节 id（移动前命名空间，sec-<编号>，如 sec-1.2）")
+    p.add_argument("--parent", default=None, metavar="SEC_ID|root", help="新父章节 id（移动前命名空间）；root 或缺省=顶层")
+    p.add_argument("--index", required=True, type=int, metavar="N", help="插入位置（0 基；先 detach 源节点后计；0..父 children 长度）")
+    p.add_argument("--doc", default=None, metavar="OUTL_ID", help="大纲文档 id（outline-docs/<id>.json）；目录只有 1 个文档时可省略")
+
+    p = _ol_leaf("move-apply", "写操作（须 --confirm + 具名 --by + 非空 --reason）：move-apply (--plan <JSON|FILE|-> | --id <sec-id> [--parent <sec-id|root>] --index N [--doc <outl_...>]) [--expect-plan-digest HEX] [--at T]；校验 plan closed/preview_digest/id（tamper→NF-OL-004）→ 该计划已有回执/重复 apply→NF-OL-003 零写 → 当前文档字节 != plan.base_doc_sha256 或 --expect-plan-digest 不符→NF-OL-005 stale 零写 → 按当前文档重算 preview 与传入比对（不符→NF-OL-004）；通过才写：outline-plans/<omp>.json、旧版本归档 outline-docs/versions/<doc>/v<旧rev>.json（原样字节）、outline-docs/<doc>.json 新 revision（canonical+LF，history 追加 move 条目：plan/receipt/from→from_after/parent_before→parent_after/index/by/at/reason/previous_digest；编号/ID/heading/xref 全部同步；旧版本保留）、outline-receipts/<omr>.json（内嵌 preview、pre_state 旧原文 base64+sha、post_state sha/doc_digest/revision、old_version_path、changes、by/at/reason、receipt_digest）；返回 nf-outline-move-apply-result/1 {applied:true,...,apply_digest}", outline_cmd.cmd_move_apply)
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="move-preview 输出的 nf-outline-move-preview/1（内联 JSON / 文件 / - stdin）；与 --id/--parent/--index/--doc 二选一")
+    p.add_argument("--id", default=None, metavar="SEC_ID", help="不给 --plan 时：要移动的章节 id")
+    p.add_argument("--parent", default=None, metavar="SEC_ID|root", help="不给 --plan 时：新父章节 id；root 或缺省=顶层")
+    p.add_argument("--index", default=None, type=int, metavar="N", help="不给 --plan 时：插入位置（0 基，先 detach 再 insert）")
+    p.add_argument("--doc", default=None, metavar="OUTL_ID", help="不给 --plan 时：大纲文档 id（缺省目录只有 1 个文档时自动取）")
+    p.add_argument("--confirm", action="store_true", help="显式确认已审核 preview 并允许改写大纲文档/写回执（缺→NF-OL-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="具名操作人/批准人（必填 1..200 字符；缺→NF-OL-003 零写）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="本次大纲移动的理由（必填非空 1..300；缺→NF-OL-003 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-plan-digest", dest="expect_plan_digest", default=None, metavar="HEX", help="期望的 preview_digest（不符→NF-OL-005 stale 零写）")
+
+    p = _ol_leaf("show", "只读：show <outl_...|omp_...|omr_...|omu_...>；返回 nf-outline-show/1 {target,target_kind:doc|plan|receipt|undo,status:current|preview|applied|undone|stale,doc?,plan?,receipt?,undo?,current_doc_digest,current_doc_sha256,show_digest}；存档/证据被篡改→NF-OL-004；未知 id→NF-OL-002；非法 id→NF-OL-001", outline_cmd.cmd_show)
+    p.add_argument("target", metavar="ID", help="文档 outl_... / 计划 omp_... / 回执 omr_... / 撤销 omu_...")
+
+    p = _ol_leaf("list", "只读：list 汇总 outline-docs/outline-plans/outline-receipts/outline-undos（docs/plans/receipts/undos + status），坏存档列入 invalid[] 不静默跳过；返回 nf-outline-list/1 + counts + list_digest；空 root 返回空清单且不建目录", outline_cmd.cmd_list)
+
+    p = _ol_leaf("undo", "写操作（须 --confirm）：undo <omr_...|omp_...> [--by WHO] [--at T] [--reason TEXT] [--expect-receipt-digest HEX]；校验回执/计划/证据（tamper→NF-OL-004）、已有撤销→NF-OL-003、当前文档字节必须等于 receipt.post_state（apply 后又被改/叠加其他 move→NF-OL-005 stale 零写）；通过则按 receipt.pre_state base64 精确写回移动前原始字节（含空白/格式差异），恢复 revision/history；receipt/plan/旧版本归档保留不变，写 outline-undos/<omr>.json（nf-outline-move-undo/1 omu_...），返回 nf-outline-move-undo-result/1；重复 undo 拒绝零写；undo 后再改文档→verify/undo stale", outline_cmd.cmd_undo)
+    p.add_argument("target", metavar="RECEIPT|PLAN", help="要撤销的回执 id（omr_...）或已应用的计划 id（omp_...）")
+    p.add_argument("--confirm", action="store_true", help="显式确认把 receipt.pre_state 原始字节恢复回大纲文档（缺→NF-OL-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="谁执行撤销（缺省 user）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="撤销理由（缺省 undo <receipt_id>）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-receipt-digest", dest="expect_receipt_digest", default=None, metavar="HEX", help="期望的 receipt_digest（不符→NF-OL-005 stale 零写）")
+
+    p = _ol_leaf("verify", "只读 fail-closed：verify [TARGET] [--plan <JSON|FILE|->]；无目标=校验全部归档完整性/交叉引用/证据（tamper→NF-OL-004；stale 计入 counts.stale 不报错）；TARGET=outl_/omp_/omr_/omu_：存档自洽+证据+当前状态（计划未应用而文档不符、回执/撤销当前状态不符→NF-OL-005）；--plan：校验外部 preview 计划 closed/digest/id、当前文档字节仍等于 base_doc_sha256、按当前文档重算一致（stale→NF-OL-005，伪造/篡改→NF-OL-004）；返回 nf-outline-verify/1 {verified:true,scope{kind:all|doc|plan|receipt|undo|plan_input,target?},counts{docs,plans,receipts,undos,stale,invalid},items[{kind,id,digest,state:current|applied|undone|stale}],checks[],verify_digest}；不自动修复", outline_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：outl_/omp_/omr_/omu_ id（不给则全量校验归档）")
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-outline-move-preview/1（内联 JSON / 文件 / - stdin）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

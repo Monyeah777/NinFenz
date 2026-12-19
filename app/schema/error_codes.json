@@ -10920,6 +10920,41 @@
       "exit": 3,
       "message": "term-change stale/过期：apply 的 root_digest 与当前 term-docs/term-protection.json 不符（preview 后已修改）或 --expect-plan-digest 不符；undo 当前 root_digest 与 receipt.post_state 不符（apply 后又被修改）；verify TARGET/--plan 的当前状态与计划/回执/撤销记录不符",
       "fix": "重新运行 nf term-change preview 生成新计划并重新逐处 decisions；undo 前先 show/verify 核对；旧计划/回执仅作历史证据；不自动修复、本次零写"
+    },
+    {
+      "code": "NF-OL-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "大纲文档/参数/move 非法：nf-outline-doc/1 closed schema 不符、章节编号/ID/heading/xref label 不满足派生一致、xref 不能解析、id 重复；move 的 from/parent 不存在、移入自身或后代成环、index 越界/负、no-op；非法 --by/--reason/--at/--expect 参数；未知 id；verify 同时给 TARGET 与 --plan",
+      "fix": "按 nf outline move-preview --help 与 app/schema/outline/nf-outline-doc.schema.json 修复大纲文档；非法 move 一律 NF-OL-001 零写（preview 只读，apply 不落盘）"
+    },
+    {
+      "code": "NF-OL-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "大纲文档/计划/回执/撤销/JSON 输入文件不存在或无法读取（outline-docs/<outl_...>.json、outline-plans|receipts|undos/、--plan/--expect 文件）",
+      "fix": "检查 --root / NFSTUDIO_HOME 与 outline-docs/ 下真实 nf-outline-doc/1 文档；用 nf outline list 或 show 查看已有 id"
+    },
+    {
+      "code": "NF-OL-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "大纲 move 写闸/重复：apply 缺 --confirm、缺具名 --by、缺非空 --reason；同一计划已有回执重复 apply；undo 缺 --confirm，或该回执已有撤销记录重复 undo，或目标计划尚无回执可撤销",
+      "fix": "补齐 --confirm --by <名> --reason <非空理由>；重复 apply/undo 零写，先 nf outline show/verify 查看当前状态，或重新 move-preview 生成新计划"
+    },
+    {
+      "code": "NF-OL-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "大纲文档/计划/回执/撤销被篡改或存档损坏：doc_digest/preview_digest/plan id/receipt_digest/receipt id/undo_digest/undo id 复算不符；plan/receipt/undo 非 closed 或字段非法；receipt 的 pre_state base64/sha/按 pre_state 重算 preview/重建 post_state 与 changes 不符；旧版本归档字节与 pre_state 不符；存档文件名与 id 不符；存档坏 JSON",
+      "fix": "不要手改大纲文档、计划、回执、撤销记录、旧版本归档或 outline-* 存档；从可信副本恢复或重新 preview/apply；verify 只校验不修复，fail-closed 零写"
+    },
+    {
+      "code": "NF-OL-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "大纲 move stale/过期：apply 的 base_doc_sha256 与当前大纲文档字节不符（preview 后文档已变化或被改签）或 --expect-plan-digest 不符；undo 当前文档字节不等于 receipt.post_state（apply 后又被修改/叠加其他 move）或 --expect-receipt-digest 不符；verify TARGET/--plan 的当前状态与计划/回执/撤销记录不符",
+      "fix": "重新运行 nf outline move-preview 生成新计划并确认后 apply；undo 前先 nf outline show/verify 核对；旧计划/回执仅作历史证据；不自动修复、本次零写"
     }
   ]
 }

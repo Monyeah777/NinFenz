@@ -1,0 +1,173 @@
+{
+  "title": "nf-outline-move-apply-result/1 大纲 move 应用结果（closed）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "applied",
+    "plan_id",
+    "plan_digest",
+    "receipt_id",
+    "receipt_digest",
+    "plan_path",
+    "receipt_path",
+    "doc_id",
+    "revision",
+    "doc_path",
+    "old_version_path",
+    "changes",
+    "summary",
+    "post_doc_digest",
+    "post_doc_sha256",
+    "apply_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-outline-move-apply-result/1"
+    },
+    "applied": {
+      "const": true
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^omp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^omr_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "plan_path": {
+      "type": "string",
+      "pattern": "^outline-plans/omp_[0-9a-f]{16}\\.json$"
+    },
+    "receipt_path": {
+      "type": "string",
+      "pattern": "^outline-receipts/omr_[0-9a-f]{16}\\.json$"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "doc_path": {
+      "type": "string",
+      "pattern": "^outline-docs/outl_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "old_version_path": {
+      "type": "string",
+      "pattern": "^outline-docs/versions/outl_[a-z0-9][a-z0-9_-]{0,40}/v[1-9][0-9]*\\.json$"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "minItems": 1,
+      "maxItems": 1
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    },
+    "post_doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "post_doc_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "apply_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "before_sha256",
+        "after_sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "before_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sections",
+        "numbering_changes",
+        "id_changes",
+        "xref_changes",
+        "body_heading_changes",
+        "content_blocks",
+        "content_preserved",
+        "xrefs",
+        "xrefs_resolved"
+      ],
+      "properties": {
+        "sections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numbering_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "id_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xref_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "body_heading_changes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_blocks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "content_preserved": {
+          "const": true
+        },
+        "xrefs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "xrefs_resolved": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
