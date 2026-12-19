@@ -131,6 +131,7 @@ from .commands import (
     schema_gen_cmd,
     extension_update_cmd,
     style_pack_cmd,
+    data_source_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7812,6 +7813,51 @@ def build_parser() -> argparse.ArgumentParser:
     p = _stp_leaf("verify", "只读零写 fail-closed：verify [STYLE] [--expect-digest HEX64] → 无 STYLE 全量核验 style-packs/*.json（canonical+LF/closed schema/语义/pack_digest/文件名=id）与 style-pack-state/docs/*.json（state_digest/history 链/末条一致/引用样式包摘要绑定/源文档 sha256+bytes 仍一致）；有 STYLE 只核验该样式包；→ nf-style-pack-verify/1 {schema,scope{kind:all|style,target},state:current|stale|invalid,verified,counts{packs,valid_packs,invalid_packs,docs,valid_docs,stale_docs,invalid_docs,issues},packs[{id,version,pack_digest,state}],docs[{doc_id,doc_format,style_id,style_version,pack_digest,state,state_digest}],issues[{code,kind:invalid|stale,message,target}],state_digest,result_digest}；任一篡改→NF-STY-003（error.result=完整报告）；源变/缺失/旧绑定/--expect-digest 不符→NF-STY-004（error.result=报告）；current exit0；不修复不写；verify STYLE 未找到→NF-STY-002", style_pack_cmd.cmd_verify)
     p.add_argument("style", nargs="?", default=None, metavar="STYLE", help="可选：只核验该样式包")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望当前 state_digest；不符→NF-STY-004 stale")
+
+    # ---------------------------------------------------------------- data-source (V7-84)
+    dsp = sub.add_parser(
+        "data-source",
+        help="V7-84 数据源适配器（nf-data-source/1，纯 Python）：数据槽位接本地 CSV/JSON/SQLite：配置 {schema_version:\"nf-data-source/1\",id ds_*,name,slot_id,kind csv|json|sqlite,locator 相对root,table|query?(只读 SELECT),schema{fields[{name,type string|integer|number|boolean,required?}],primary?},refresh{policy manual|on_open|ttl_seconds?},credential_ref? env:VAR 仅引用名,created_at,created_by,config_digest} → add --config FILE（closed 校验；inline password/token/api_key/secret/dsn 明文键拒；同 id 同内容幂等，异内容冲突）→ list/show/remove → refresh 离线解析 CSV 表头+typed rows / JSON 对象数组 / SQLite 只读查询，按 schema 校验类型/必填，写 data-source-cache/<id>.json {state connected|invalid_schema|disconnected,rows,row_count,rows_digest,rows_seen,issue_count,issues,reason,refreshed_at,expires_at,source_sha256,source_bytes,cache_digest} → read 仅 current 返回 typed rows/fields/rows_digest（manual 只读缓存；on_open 每次读取刷新；ttl 过期 status=stale、read NF-DSA-004 要求 refresh，不静默旧数据；源文件变了 stale；缺文件/坏 CSV/坏 JSON/DB 缺表/查询错误 disconnected+reason，不崩不返回假数据）→ status/verify（tamper config/cache/schema/rows/digest/refresh 时间/policy 失败；verify 全量/单源，--expect-digest；无效 NF-DSA-003、stale/未刷新/断连 NF-DSA-004）；credential_ref env:VAR 只存引用名，环境变量值永不写入 config/cache/status/error/output；错误码 NF-DSA-001..007。未接 Rust op/capability-registry/MCP/Studio/TUI",
+        description="V7-84 数据源适配器 nf-data-source/1：data-source add|list|show|remove|refresh|read|status|verify；本地 CSV/JSON/SQLite 离线可用、声明 schema 与刷新方式、凭据仅引用名、断连清晰提示",
+    )
+    _add_json_flag(dsp)
+    dsp.add_argument("--root", default=argparse.SUPPRESS, help="数据源数据根目录（data-sources/ 与 data-source-cache/ 所在；源 locator 相对此 root；缺省当前目录；只读命令不创建目录）")
+    dspsub = dsp.add_subparsers(dest="data_source_cmd", required=True, parser_class=NfParser)
+
+    def _dsp_leaf(name, help_text, func):
+        cp = leaf(dspsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _dsp_leaf("add", "写：add --config FILE [--at UTC] [--by HUMAN] → 读取 nf-data-source/1 配置草稿（可带/不带 created_at/created_by/config_digest）：closed 结构+语义校验（id/name/slot_id/kind/locator/schema.fields 名唯一且 type 已知/refresh policy/query 只读 SELECT），拒绝 inline password/token/api_key/secret/dsn 明文键（NF-DSA-001）；credential_ref 仅 env:VAR 引用名；补全 created_at/by/config_digest 后写 data-sources/<id>.json（canonical JSON+LF 原子）；同 id 同字节幂等 already=true，异内容 NF-DSA-007 零写 → nf-data-source-add/1", data_source_cmd.cmd_add)
+    p.add_argument("--config", required=True, metavar="FILE", help="nf-data-source/1 配置草稿 JSON 文件")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：created_at（草稿未给时）；UTC YYYY-MM-DDTHH:MM:SSZ")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="可选：created_by（草稿未给时；缺省 human:local；拒绝机器/占位身份）")
+
+    _dsp_leaf("list", "只读零写：list → nf-data-source-list/1 {schema,sources[{id,name,slot_id,kind,locator,policy,ttl_seconds,config_digest,state,connected,refreshed_at,expires_at,row_count,rows_digest,reason}],invalid[{file,code,message}],count,invalid_count,list_digest,result_digest}；空 root count=0 不建目录；坏配置/坏缓存列 invalid 不崩", data_source_cmd.cmd_list)
+
+    p = _dsp_leaf("show", "只读：show ID → 校验配置（canonical+LF/closed/语义/config_digest）并返回 nf-data-source-show/1 {schema,config,status(nf-data-source-status/1),result_digest}；未找到 NF-DSA-002；被篡改 NF-DSA-003", data_source_cmd.cmd_show)
+    p.add_argument("source_id", metavar="ID", help="数据源 id（^ds_[a-z0-9][a-z0-9_-]{2,47}$）")
+
+    p = _dsp_leaf("remove", "写：remove ID → 删除 data-sources/<id>.json 与 data-source-cache/<id>.json（不存在缓存则不删）→ nf-data-source-remove/1 {schema,id,removed_config,removed_cache,result_digest}；未找到 NF-DSA-002", data_source_cmd.cmd_remove)
+    p.add_argument("source_id", metavar="ID", help="要移除的数据源 id")
+
+    p = _dsp_leaf("refresh", "写缓存（离线零网络）：refresh ID [--at UTC] → 重新读取本地源：CSV（表头+行宽/类型解析）、JSON（对象数组）、SQLite（只读 URI mode=ro；table 选择声明字段或只读 SELECT query）；按 schema 校验必填/类型（CSV 解析 int/number/true|false，JSON 原生类型，SQLite 0/1→bool）→ 写 data-source-cache/<id>.json（canonical JSON+LF，cache_digest/rows_digest/expires_at）：state connected（rows/row_count/rows_digest）| invalid_schema（issues[{row,field,code,message}]，rows=[] 不返回假数据）| disconnected（reason 如 source_missing/csv_invalid/json_invalid/table_missing/query_error，不崩）→ nf-data-source-refresh/1 {schema,source_id,state,connected,reason,issues,issue_count,rows_seen,row_count,rows_digest,refreshed_at,expires_at,policy,ttl_seconds,source_sha256,source_bytes,credential_ref,config_digest,cache_digest,cache_path,result_digest}；状态为 disconnected/invalid_schema 时命令仍 exit0 并给 connected=false+reason/issues（read 才拒绝）；--at 为刷新时间也是 TTL 起点", data_source_cmd.cmd_refresh)
+    p.add_argument("source_id", metavar="ID", help="数据源 id")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：刷新时间（TTL 起点）；UTC YYYY-MM-DDTHH:MM:SSZ")
+
+    p = _dsp_leaf("read", "读（返回真实 typed rows）：read ID [--at UTC] → manual：只读经完整性校验的缓存，current 才返回；on_open：每次 read 先重新解析本地源（并写缓存）；ttl：过期/源文件 sha256 变化（覆盖 CSV/JSON/SQLite 文件字节）/配置变化→stale 拒绝旧数据；缓存缺失 not_refreshed→NF-DSA-004；断连→NF-DSA-005；行 schema 未过→NF-DSA-006；错误 result 均为 nf-data-source-status/1（不含 rows）→ 成功 nf-data-source-read/1 {schema,source_id,name,slot_id,kind,locator,policy,ttl_seconds,state:\"connected\",connected:true,fields,primary,rows,row_count,rows_digest,refreshed_at,expires_at,source_sha256,credential_ref,config_digest,cache_digest,result_digest}", data_source_cmd.cmd_read)
+    p.add_argument("source_id", metavar="ID", help="数据源 id")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：评估时间（TTL 过期判断）；UTC YYYY-MM-DDTHH:MM:SSZ")
+
+    p = _dsp_leaf("status", "只读：status ID [--at UTC] → 核验配置与缓存完整性，按当前时间/源文件 sha256 判定 state connected|stale（ttl_expired/source_changed/config_changed）|disconnected（source_missing 等）|invalid_schema|not_refreshed，connected/needs_refresh/reason/issues/row_count/rows_digest/refreshed_at/expires_at/source_sha256/cache_digest/evaluated_at → nf-data-source-status/1；不写缓存不返回 rows；缓存被篡改 NF-DSA-003", data_source_cmd.cmd_status)
+    p.add_argument("source_id", metavar="ID", help="数据源 id")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：评估时间（TTL 过期判断）；UTC YYYY-MM-DDTHH:MM:SSZ")
+
+    p = _dsp_leaf("verify", "只读零写 fail-closed：verify [ID] [--expect-digest HEX64] [--at UTC] → 全量或单源核验 data-sources/*.json（canonical JSON+LF/closed/语义/config_digest/文件名=id）与 data-source-cache/*.json（canonical/closed/cache_digest/rows_digest/row_count/类型/schema 绑定/expires_at=refreshed_at+ttl/源文件 sha256+bytes）；孤儿缓存/坏配置/篡改→invalid；未刷新/TTL 过期/源变/源缺失/配置变更/断连/invalid_schema→stale；--expect-digest 不符→stale；→ nf-data-source-verify/1 {schema,scope{kind:all|source,target},state:current|stale|invalid,verified,counts{configs,valid_configs,invalid_configs,caches,valid_caches,current,stale,invalid,issues},sources[...],issues[{code,kind:invalid|stale,message,target}],issue_count,state_digest,verified_at,result_digest}；invalid→NF-DSA-003（error.result=报告）；stale→NF-DSA-004（error.result=报告）；current exit0；空 root current 不建目录；单源未找到 NF-DSA-002", data_source_cmd.cmd_verify)
+    p.add_argument("source_id", nargs="?", default=None, metavar="ID", help="可选：只核验该数据源")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望当前 state_digest；不符→NF-DSA-004 stale")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：评估时间（TTL 过期判断）；UTC YYYY-MM-DDTHH:MM:SSZ")
 
     return parser
     return parser

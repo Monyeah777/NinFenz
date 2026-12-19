@@ -1,0 +1,194 @@
+{
+ "$defs": {
+  "field": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "maxLength": 64,
+     "minLength": 1,
+     "pattern": "^[^,\\x00-\\x1f\\x7f]{1,64}$",
+     "type": "string"
+    },
+    "required": {
+     "type": "boolean"
+    },
+    "type": {
+     "enum": [
+      "string",
+      "integer",
+      "number",
+      "boolean"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "type"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "nf-data-source-read.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "cache_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "config_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "connected": {
+   "const": true
+  },
+  "credential_ref": {
+   "anyOf": [
+    {
+     "pattern": "^env:[A-Z_][A-Z0-9_]{0,63}$",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "expires_at": {
+   "anyOf": [
+    {
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "fields": {
+   "items": {
+    "$ref": "#/$defs/field"
+   },
+   "maxItems": 64,
+   "minItems": 1,
+   "type": "array"
+  },
+  "kind": {
+   "enum": [
+    "csv",
+    "json",
+    "sqlite"
+   ],
+   "type": "string"
+  },
+  "locator": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "policy": {
+   "enum": [
+    "manual",
+    "on_open",
+    "ttl"
+   ],
+   "type": "string"
+  },
+  "primary": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "refreshed_at": {
+   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+   "type": "string"
+  },
+  "result_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "row_count": {
+   "minimum": 0,
+   "type": "integer"
+  },
+  "rows": {
+   "items": {
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "rows_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "schema": {
+   "const": "nf-data-source-read/1"
+  },
+  "slot_id": {
+   "type": "string"
+  },
+  "source_id": {
+   "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+   "type": "string"
+  },
+  "source_sha256": {
+   "anyOf": [
+    {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "state": {
+   "const": "connected"
+  },
+  "ttl_seconds": {
+   "anyOf": [
+    {
+     "maximum": 31536000,
+     "minimum": 1,
+     "type": "integer"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  }
+ },
+ "required": [
+  "schema",
+  "source_id",
+  "name",
+  "slot_id",
+  "kind",
+  "locator",
+  "policy",
+  "ttl_seconds",
+  "state",
+  "connected",
+  "fields",
+  "primary",
+  "rows",
+  "row_count",
+  "rows_digest",
+  "refreshed_at",
+  "expires_at",
+  "source_sha256",
+  "credential_ref",
+  "config_digest",
+  "cache_digest",
+  "result_digest"
+ ],
+ "title": "nf-data-source-read.schema.json",
+ "type": "object"
+}

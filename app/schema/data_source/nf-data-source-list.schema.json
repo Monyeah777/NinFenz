@@ -1,0 +1,199 @@
+{
+ "$defs": {
+  "invalid_item": {
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "file",
+    "code",
+    "message"
+   ],
+   "type": "object"
+  },
+  "list_source": {
+   "additionalProperties": false,
+   "properties": {
+    "config_digest": {
+     "pattern": "^[0-9a-f]{64}$",
+     "type": "string"
+    },
+    "connected": {
+     "type": "boolean"
+    },
+    "expires_at": {
+     "anyOf": [
+      {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "csv",
+      "json",
+      "sqlite"
+     ],
+     "type": "string"
+    },
+    "locator": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "policy": {
+     "enum": [
+      "manual",
+      "on_open",
+      "ttl"
+     ],
+     "type": "string"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "refreshed_at": {
+     "anyOf": [
+      {
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "row_count": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "rows_digest": {
+     "anyOf": [
+      {
+       "pattern": "^[0-9a-f]{64}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "slot_id": {
+     "type": "string"
+    },
+    "state": {
+     "enum": [
+      "connected",
+      "invalid_schema",
+      "disconnected",
+      "stale",
+      "not_refreshed"
+     ],
+     "type": "string"
+    },
+    "ttl_seconds": {
+     "anyOf": [
+      {
+       "maximum": 31536000,
+       "minimum": 1,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "slot_id",
+    "kind",
+    "locator",
+    "policy",
+    "ttl_seconds",
+    "config_digest",
+    "state",
+    "connected",
+    "refreshed_at",
+    "expires_at",
+    "row_count",
+    "rows_digest",
+    "reason"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "nf-data-source-list.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "count": {
+   "minimum": 0,
+   "type": "integer"
+  },
+  "invalid": {
+   "items": {
+    "$ref": "#/$defs/invalid_item"
+   },
+   "type": "array"
+  },
+  "invalid_count": {
+   "minimum": 0,
+   "type": "integer"
+  },
+  "list_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "result_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "schema": {
+   "const": "nf-data-source-list/1"
+  },
+  "sources": {
+   "items": {
+    "$ref": "#/$defs/list_source"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "schema",
+  "sources",
+  "invalid",
+  "count",
+  "invalid_count",
+  "list_digest",
+  "result_digest"
+ ],
+ "title": "nf-data-source-list.schema.json",
+ "type": "object"
+}

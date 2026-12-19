@@ -1,0 +1,33 @@
+{
+ "$id": "nf-data-source-remove.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+   "type": "string"
+  },
+  "removed_cache": {
+   "type": "boolean"
+  },
+  "removed_config": {
+   "type": "boolean"
+  },
+  "result_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "type": "string"
+  },
+  "schema": {
+   "const": "nf-data-source-remove/1"
+  }
+ },
+ "required": [
+  "schema",
+  "id",
+  "removed_config",
+  "removed_cache",
+  "result_digest"
+ ],
+ "title": "nf-data-source-remove.schema.json",
+ "type": "object"
+}

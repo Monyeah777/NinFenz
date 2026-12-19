@@ -1,0 +1,113 @@
+{
+ "at": "2026-12-20T03:00:00Z",
+ "by": "human:alice",
+ "expected_rows": [
+  {
+   "approved": true,
+   "owner": "alice",
+   "priority": 1,
+   "title": "星桥 3.0 发布",
+   "weight": 1.5
+  },
+  {
+   "approved": false,
+   "owner": "bob",
+   "priority": 2,
+   "title": "离线数据适配",
+   "weight": 2.0
+  },
+  {
+   "approved": true,
+   "owner": "carol",
+   "priority": 3,
+   "title": "本地源验收",
+   "weight": 3.25
+  }
+ ],
+ "files": {
+  "configs/ds_release_plan_csv.json": {
+   "bytes": 713,
+   "sha256": "d5e0a893df1c6186c3ebd66e0b8a84c86782d90b455a7b225c095c10593f2f07",
+   "text": true
+  },
+  "configs/ds_release_plan_json.json": {
+   "bytes": 660,
+   "sha256": "90954594157e7643b4daac7f8aeca622022e9b2b9ed34904f072a077f964a7d0",
+   "text": true
+  },
+  "configs/ds_release_plan_sqlite.json": {
+   "bytes": 688,
+   "sha256": "52d0765958859494892dca1353bf7cde4597ebeb686df7697dbd52d9aadf9f0c",
+   "text": true
+  },
+  "configs/ds_release_plan_sqlite_query.json": {
+   "bytes": 786,
+   "sha256": "66297f1e6511d4840a899b130ab06da8e7cbaa9d9d4280e918ad70b581567ec3",
+   "text": true
+  },
+  "source-data/release-plan.csv": {
+   "bytes": 141,
+   "sha256": "cab050e0597c638512e2caaf3a9be87a196013eb4e24fa34dd07e62b3e0e9a41",
+   "text": true
+  },
+  "source-data/release-plan.json": {
+   "bytes": 338,
+   "sha256": "fde350c39ea1125f03fc4719b79caab0881c8778aca54f930691cf25f957072c",
+   "text": true
+  },
+  "source-data/release-plan.sqlite": {
+   "bytes": 8192,
+   "sha256": "3b212ca5f921481c0b92e9235617d716d73f7f75983c908f5e09d8b8e62d31b3",
+   "text": false
+  }
+ },
+ "row_count": 3,
+ "rows_digest": "eccba1babc743c99c1e72106f556b8accb280c00a60b0a1eb0d76929d668df9a",
+ "schema": "nf-data-source-examples/1",
+ "sources": {
+  "ds_release_plan_csv": {
+   "cache_bytes": 1006,
+   "cache_digest": "e7ead88a75f6a9b64775279858e5ad448fefd0d5762d598ca6c289edd7e85db8",
+   "cache_sha256": "b1f8fa2c8ff7069874b29be76fedfb9a3f74558a5ab4d7e896dcd1396b415687",
+   "config_digest": "fb932b64a65eb8f373e6660f0bd3cda5325d2926b4776f7b2cc1c752fbd6f9c1",
+   "expires_at": "2026-12-20T04:00:00Z",
+   "read_result_digest": "bb29f0f735eed82232bfc7d69c1187216d70b2f167c0f3f13c5654320063489a",
+   "refresh_result_digest": "f69ff77b697f4d66d9762ae5ce601942825602a0c4d9edd5cd70750875c2cd58",
+   "row_count": 3,
+   "rows_digest": "eccba1babc743c99c1e72106f556b8accb280c00a60b0a1eb0d76929d668df9a"
+  },
+  "ds_release_plan_json": {
+   "cache_bytes": 970,
+   "cache_digest": "634fb724333d3a2157e607752b33263dae6344d0ee466a6101d31f0c28dad0d4",
+   "cache_sha256": "f7683935a4361b92c7a02f55cb0f499b34f1582f8116461b8f9f271de28c52a3",
+   "config_digest": "8f401f856cad20ec5b71cb72a403b0e20f00abe87854cad8a56a33026f9a5ba3",
+   "expires_at": null,
+   "read_result_digest": "de4a99a6453784f077e741a6e72e007f3d9d06fbe238c3950a89add3efed1d6b",
+   "refresh_result_digest": "b97b4c7e638b19b713e8fbf03ac268283418273d8a0732542172d47665dbe01c",
+   "row_count": 3,
+   "rows_digest": "eccba1babc743c99c1e72106f556b8accb280c00a60b0a1eb0d76929d668df9a"
+  },
+  "ds_release_plan_sqlite": {
+   "cache_bytes": 976,
+   "cache_digest": "c254c717ac8109d485373390ecefa5dafbc93a8eef0d0402ce13875eb1d7916a",
+   "cache_sha256": "d7cb1cf88649262ecda28394c84d03c0273024f1753ee9becbfe87fa1830cc04",
+   "config_digest": "c64313229001b319b8b72bce1df598b0b457fc2b5013302e8bdff828772257b3",
+   "expires_at": null,
+   "read_result_digest": "2a3735c9ffa4ecf36adb4861ebc2ba3ef2ef89adf8da91042ee31fc4b6509ace",
+   "refresh_result_digest": "0a3f58773b0239060736e404a138b97bf65677a62949e60d44b3ac4117a0ddfd",
+   "row_count": 3,
+   "rows_digest": "eccba1babc743c99c1e72106f556b8accb280c00a60b0a1eb0d76929d668df9a"
+  },
+  "ds_release_plan_sqlite_query": {
+   "cache_bytes": 996,
+   "cache_digest": "74956c3ae3d4651bf20e0260da2864cd13f719e130b0f9e6699cac4f4c30c201",
+   "cache_sha256": "c3eb70e554e320350110d94b99072bfb4715b8cdcc24871a120043fee6a7469e",
+   "config_digest": "05c0762593682a059e1eaffec961b3bd8930130cd5c9a9f17d0f196326599ccd",
+   "expires_at": "2026-12-20T03:10:00Z",
+   "read_result_digest": "5c786dcad9ba17e9eeeffb45bcf685fcf1de23a6604ed1cd424e047449be8760",
+   "refresh_result_digest": "787e78cf5c579ad711caa69363157db0a9c58d77f330d67504b318285361ebda",
+   "row_count": 3,
+   "rows_digest": "eccba1babc743c99c1e72106f556b8accb280c00a60b0a1eb0d76929d668df9a"
+  }
+ }
+}

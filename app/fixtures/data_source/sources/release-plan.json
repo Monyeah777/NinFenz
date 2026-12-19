@@ -1,0 +1,23 @@
+[
+ {
+  "title": "星桥 3.0 发布",
+  "priority": 1,
+  "owner": "alice",
+  "approved": true,
+  "weight": 1.5
+ },
+ {
+  "title": "离线数据适配",
+  "priority": 2,
+  "owner": "bob",
+  "approved": false,
+  "weight": 2.0
+ },
+ {
+  "title": "本地源验收",
+  "priority": 3,
+  "owner": "carol",
+  "approved": true,
+  "weight": 3.25
+ }
+]
