@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "nf-provider-trial-verify/1",
-  "description": "V7-59 verify 报告：state valid|invalid|stale；checks 9 类（schema/trial_digest/id/trials/summary/history/sources/candidates/expected_digest）；issues 全部列全；candidate_links 每 receipt 的 V7-17 候选链接事实；valid->exit0, invalid->NF-PRT-003 exit3, stale->NF-PRT-004 exit3。",
+  "description": "V7-59 verify 报告：state valid|invalid|stale；checks 9 类（schema/trial_digest/id/trials/summary/history/sources/candidates/expected_digest）；issues 全部列全；candidate_links 每 receipt 的 V7-17 候选链接事实；valid->exit0, invalid->NF-PTV-003 exit3, stale->NF-PTV-004 exit3。",
   "type": "object",
   "additionalProperties": false,
   "required": [

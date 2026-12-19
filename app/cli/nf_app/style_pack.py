@@ -106,7 +106,7 @@ def _norm_at(at: Any) -> str:
     if at is None:
         return _now()
     if not _valid_at(at):
-        _err("NF-STY-001", "--at 必须为 UTC ISO YYYY-MM-DDTHH:MM:SSZ（实际 %r）" % (at,), path="$.at")
+        _err("NF-SPK-001", "--at 必须为 UTC ISO YYYY-MM-DDTHH:MM:SSZ（实际 %r）" % (at,), path="$.at")
     return at
 
 
@@ -114,7 +114,7 @@ def _norm_hex(value: Any, flag: str) -> str | None:
     if value is None:
         return None
     if not _hex64(value):
-        _err("NF-STY-001", "%s 必须为 64 位小写十六进制 sha256（实际 %r）" % (flag, value), path="$.expect_digest")
+        _err("NF-SPK-001", "%s 必须为 64 位小写十六进制 sha256（实际 %r）" % (flag, value), path="$.expect_digest")
     return value
 
 
@@ -122,13 +122,13 @@ def _norm_by(by: Any) -> str:
     if by is None:
         return "human:local"
     if not isinstance(by, str):
-        _err("NF-STY-001", "--by 必须为具名人类（human:<name> 或 <name>）", path="$.by")
+        _err("NF-SPK-001", "--by 必须为具名人类（human:<name> 或 <name>）", path="$.by")
     v = by.strip()
     name = v[6:] if v.startswith("human:") else v
     if not BARE_RE.fullmatch(name):
-        _err("NF-STY-001", "--by 非具名人类: %r（须 human:<name> 或 <name>，仅字母数字 . _ -）" % (by,), path="$.by")
+        _err("NF-SPK-001", "--by 非具名人类: %r（须 human:<name> 或 <name>，仅字母数字 . _ -）" % (by,), path="$.by")
     if MACHINE_RE.search(name.lower()):
-        _err("NF-STY-001", "--by 拒绝机器/占位身份: %r；须具名人类" % (by,), path="$.by")
+        _err("NF-SPK-001", "--by 拒绝机器/占位身份: %r；须具名人类" % (by,), path="$.by")
     return "human:" + name
 
 
@@ -158,7 +158,7 @@ def _atomic_write_bytes(path: Path, data: bytes) -> None:
 
 def _check_style_id(style_id: Any) -> str:
     if not isinstance(style_id, str) or not STYLE_ID_RE.fullmatch(style_id):
-        _err("NF-STY-001", "样式 id 非法: %r（须 ^sty_[a-z0-9][a-z0-9_-]{2,47}$）" % (style_id,), path="$.style")
+        _err("NF-SPK-001", "样式 id 非法: %r（须 ^sty_[a-z0-9][a-z0-9_-]{2,47}$）" % (style_id,), path="$.style")
     return style_id
 
 
@@ -393,22 +393,22 @@ def _load_pack(root: Path, style_id: Any) -> dict:
     sid = _check_style_id(style_id)
     path = _pack_path(root, sid)
     if not path.is_file():
-        _err("NF-STY-002", "样式包未找到: %s（store 中不存在 %s/%s.json）" % (sid, PACKS_DIR, sid), path="$.style")
+        _err("NF-SPK-002", "样式包未找到: %s（store 中不存在 %s/%s.json）" % (sid, PACKS_DIR, sid), path="$.style")
     try:
         raw = path.read_bytes()
     except OSError as exc:
-        _err("NF-STY-003", "样式包不可读: %s (%s)" % (sid, exc), path=PACKS_DIR + "/" + sid + ".json")
+        _err("NF-SPK-003", "样式包不可读: %s (%s)" % (sid, exc), path=PACKS_DIR + "/" + sid + ".json")
     try:
         return _parse_pack_bytes(raw, expected_id=sid)
     except (ValueError, OSError) as exc:
-        _err("NF-STY-003", "样式包无效/被篡改: %s（%s）" % (sid, exc), path=PACKS_DIR + "/" + sid + ".json")
+        _err("NF-SPK-003", "样式包无效/被篡改: %s（%s）" % (sid, exc), path=PACKS_DIR + "/" + sid + ".json")
 
 
 def _load_state(root: Path, path: Path, expected_id: str) -> dict:
     try:
         raw = path.read_bytes()
     except OSError as exc:
-        _err("NF-STY-003", "样式状态记录不可读: %s (%s)" % (expected_id, exc), path=STATE_DOCS_DIR + "/" + expected_id + ".json")
+        _err("NF-SPK-003", "样式状态记录不可读: %s (%s)" % (expected_id, exc), path=STATE_DOCS_DIR + "/" + expected_id + ".json")
     try:
         obj = loads_strict(raw)
         validate_state(obj)
@@ -417,7 +417,7 @@ def _load_state(root: Path, path: Path, expected_id: str) -> dict:
         if obj["doc_id"] != expected_id:
             raise ValueError("状态记录文件名与 doc_id 不符: %s / %s" % (expected_id, obj["doc_id"]))
     except (ValueError, OSError) as exc:
-        _err("NF-STY-003", "样式状态记录无效/被篡改: %s（%s）" % (expected_id, exc),
+        _err("NF-SPK-003", "样式状态记录无效/被篡改: %s（%s）" % (expected_id, exc),
              path=STATE_DOCS_DIR + "/" + expected_id + ".json")
     return obj
 
@@ -866,7 +866,7 @@ def list_packs(root: str | Path | None = None) -> dict:
             try:
                 pack = _load_pack_file(rt, path, sid)
             except (ValueError, OSError) as exc:
-                invalid.append({"file": PACKS_DIR + "/" + path.name, "code": "NF-STY-003", "message": str(exc)})
+                invalid.append({"file": PACKS_DIR + "/" + path.name, "code": "NF-SPK-003", "message": str(exc)})
                 continue
             t = pack["tokens"]
             packs.append({"id": pack["id"], "name": pack["name"], "version": pack["version"],
@@ -987,28 +987,28 @@ def apply(root: str | Path | None, doc_path: Any, style_id: Any, *, at: str | No
     ats = _norm_at(at)
     actor = _norm_by(by)
     if not isinstance(doc_path, (str, Path)) or str(doc_path) == "":
-        _err("NF-STY-001", "--doc 必须为文档路径", path="$.doc")
+        _err("NF-SPK-001", "--doc 必须为文档路径", path="$.doc")
     dp = Path(doc_path).expanduser()
     if not dp.exists():
-        _err("NF-STY-002", "文档未找到: %s" % dp, path="$.doc")
+        _err("NF-SPK-002", "文档未找到: %s" % dp, path="$.doc")
     if not dp.is_file():
-        _err("NF-STY-001", "--doc 不是普通文件: %s" % dp, path="$.doc")
+        _err("NF-SPK-001", "--doc 不是普通文件: %s" % dp, path="$.doc")
     try:
         raw = dp.read_bytes()
     except OSError as exc:
-        _err("NF-STY-001", "文档不可读: %s (%s)" % (dp, exc), path="$.doc")
+        _err("NF-SPK-001", "文档不可读: %s (%s)" % (dp, exc), path="$.doc")
     try:
         doc_format, blocks = _parse_document(dp, raw)
     except JsonParseError as exc:
-        _err("NF-STY-001", "文档模型 JSON 非法: %s" % exc, path="$.doc")
+        _err("NF-SPK-001", "文档模型 JSON 非法: %s" % exc, path="$.doc")
     except ValueError as exc:
-        _err("NF-STY-001", "文档解析失败: %s" % exc, path="$.doc")
+        _err("NF-SPK-001", "文档解析失败: %s" % exc, path="$.doc")
     source_sha = sha256_hex(raw)
     doc_id = _doc_id(doc_format, raw)
     content = _content_from_blocks(blocks)
     pack = _load_pack(rt, sid)
     if exp is not None and exp != pack["pack_digest"]:
-        _err("NF-STY-004", "--expect-digest 与当前样式包 pack_digest 不符（stale）；零写", path="$.expect_digest")
+        _err("NF-SPK-004", "--expect-digest 与当前样式包 pack_digest 不符（stale）；零写", path="$.expect_digest")
     doc_source = _doc_source_display(rt, dp)
     style_ref = _style_ref(pack)
     spath = _state_path(rt, doc_id)
@@ -1017,7 +1017,7 @@ def apply(root: str | Path | None, doc_path: Any, style_id: Any, *, at: str | No
         old = _load_state(rt, spath, doc_id)
         if old["doc_format"] != doc_format or old["source_sha256"] != source_sha or old["source_bytes"] != len(raw) \
                 or old["content_digest"] != content["content_digest"]:
-            _err("NF-STY-003", "已存样式状态记录与当前文档不一致（被篡改或摘要不符）: %s" % doc_id,
+            _err("NF-SPK-003", "已存样式状态记录与当前文档不一致（被篡改或摘要不符）: %s" % doc_id,
                  path=STATE_DOCS_DIR + "/" + doc_id + ".json")
 
     # 渲染（纯函数，基于 tokens + 内容块）
@@ -1033,7 +1033,7 @@ def apply(root: str | Path | None, doc_path: Any, style_id: Any, *, at: str | No
         and [p["text"] for p in docx_proj["paragraphs"]] == [b["text"] for b in content["blocks"]]
     )
     if not preserved:
-        _err("NF-STY-003", "内部不变量失败：渲染输出未完整保留正文内容；零写")
+        _err("NF-SPK-003", "内部不变量失败：渲染输出未完整保留正文内容；零写")
 
     same_style = old is not None and old["style_ref"] == style_ref
     same_source = old is not None and old["doc_source"] == doc_source
@@ -1098,17 +1098,17 @@ def export(root: str | Path | None, style_id: Any, out_path: Any) -> dict:
     rt = _norm_root(root)
     pack = _load_pack(rt, style_id)
     if not isinstance(out_path, (str, Path)) or str(out_path) == "":
-        _err("NF-STY-001", "--out 必须为输出文件路径", path="$.out")
+        _err("NF-SPK-001", "--out 必须为输出文件路径", path="$.out")
     out = Path(out_path).expanduser()
     if out.exists():
         if out.is_dir():
-            _err("NF-STY-001", "--out 指向目录，必须为文件路径: %s" % out, path="$.out")
-        _err("NF-STY-005", "导出目标已存在，拒绝覆盖: %s（请换新路径）" % out, path="$.out")
+            _err("NF-SPK-001", "--out 指向目录，必须为文件路径: %s" % out, path="$.out")
+        _err("NF-SPK-005", "导出目标已存在，拒绝覆盖: %s（请换新路径）" % out, path="$.out")
     data = _lf_bytes(pack)
     try:
         _atomic_write_bytes(out, data)
     except OSError as exc:
-        _err("NF-STY-001", "导出写入失败: %s (%s)" % (out, exc), path="$.out")
+        _err("NF-SPK-001", "导出写入失败: %s (%s)" % (out, exc), path="$.out")
     ps = sha256_hex(data)
     body = {"schema": EXPORT_SCHEMA, "style_id": pack["id"], "style_version": pack["version"],
             "pack_digest": pack["pack_digest"], "pack_sha256": ps, "bytes": len(data),
@@ -1123,35 +1123,35 @@ def import_pack(root: str | Path | None, src_path: Any, *, expect_digest: str | 
     rt = _norm_root(root)
     exp = _norm_hex(expect_digest, "--expect-digest")
     if not isinstance(src_path, (str, Path)) or str(src_path) == "":
-        _err("NF-STY-001", "--import 必须为 pack 文件路径", path="$.file")
+        _err("NF-SPK-001", "--import 必须为 pack 文件路径", path="$.file")
     sp = Path(src_path).expanduser()
     if not sp.exists():
-        _err("NF-STY-002", "待导入样式包文件未找到: %s" % sp, path="$.file")
+        _err("NF-SPK-002", "待导入样式包文件未找到: %s" % sp, path="$.file")
     if not sp.is_file():
-        _err("NF-STY-001", "待导入路径不是普通文件: %s" % sp, path="$.file")
+        _err("NF-SPK-001", "待导入路径不是普通文件: %s" % sp, path="$.file")
     try:
         raw = sp.read_bytes()
     except OSError as exc:
-        _err("NF-STY-001", "待导入样式包不可读: %s (%s)" % (sp, exc), path="$.file")
+        _err("NF-SPK-001", "待导入样式包不可读: %s (%s)" % (sp, exc), path="$.file")
     try:
         pack = _parse_pack_bytes(raw)
     except (ValueError, JsonParseError) as exc:
-        _err("NF-STY-003", "待导入样式包无效/被篡改: %s" % exc, path="$.file")
+        _err("NF-SPK-003", "待导入样式包无效/被篡改: %s" % exc, path="$.file")
     ps = sha256_hex(raw)
     if exp is not None and exp != pack["pack_digest"]:
-        _err("NF-STY-004", "--expect-digest 与待导入 pack_digest 不符（stale）；零写", path="$.expect_digest")
+        _err("NF-SPK-004", "--expect-digest 与待导入 pack_digest 不符（stale）；零写", path="$.expect_digest")
     dest = _pack_path(rt, pack["id"])
     already = False
     if dest.exists():
         try:
             existing = _parse_pack_bytes(dest.read_bytes(), expected_id=pack["id"])
         except (ValueError, JsonParseError) as exc:
-            _err("NF-STY-003", "store 中同 id 样式包已损坏: %s（%s）；拒绝导入覆盖" % (pack["id"], exc),
+            _err("NF-SPK-003", "store 中同 id 样式包已损坏: %s（%s）；拒绝导入覆盖" % (pack["id"], exc),
                  path=PACKS_DIR + "/" + pack["id"] + ".json")
         if existing["pack_digest"] == pack["pack_digest"] and existing == pack:
             already = True
         else:
-            _err("NF-STY-005", "样式包冲突：store 已存在同 id %s 但内容/摘要不同（已有 %s / 待导入 %s）；零写"
+            _err("NF-SPK-005", "样式包冲突：store 已存在同 id %s 但内容/摘要不同（已有 %s / 待导入 %s）；零写"
                  % (pack["id"], existing["pack_digest"], pack["pack_digest"]), path=PACKS_DIR + "/" + pack["id"] + ".json")
     written = []
     if not already:
@@ -1185,7 +1185,7 @@ def verify(root: str | Path | None, style_id: Any = None, expect_digest: str | N
     if style_id is not None:
         path = _pack_path(rt, sid)
         if not path.is_file():
-            _err("NF-STY-002", "verify 目标样式包未找到: %s" % sid, path="$.style")
+            _err("NF-SPK-002", "verify 目标样式包未找到: %s" % sid, path="$.style")
         scope = {"kind": "style", "target": sid}
         try:
             pack = _load_pack_file(rt, path, sid)
@@ -1267,8 +1267,8 @@ def verify(root: str | Path | None, style_id: Any = None, expect_digest: str | N
             "state_digest": state_digest}
     body["result_digest"] = digest(body)
     if state == "invalid":
-        raise AppError("NF-STY-003", message="verify 未通过：完整性无效/被篡改（%d issue）" % len(issues), result=body)
+        raise AppError("NF-SPK-003", message="verify 未通过：完整性无效/被篡改（%d issue）" % len(issues), result=body)
     if state == "stale":
-        raise AppError("NF-STY-004", message="verify stale：存在过期绑定/源变化或 --expect-digest 不符（%d issue）" % len(issues), result=body)
+        raise AppError("NF-SPK-004", message="verify stale：存在过期绑定/源变化或 --expect-digest 不符（%d issue）" % len(issues), result=body)
     return body
 

@@ -97,12 +97,12 @@ DIFF_FIELDS = (
 )
 
 _FIX = {
-    "NF-PRT-001": "按 nf provider-trial --help 与 app/schema/provider_trial/ closed schema 修正输入：record 草稿须为 nf-provider-trial-draft/1（task_id att_|st_<16hex>、slot_id、input_digest HEX64、trials>=2 且 >=2 个不同 provider）；--expect-digest 须为 64 位小写 hex；choose/verify 引用须合法",
-    "NF-PRT-002": "核对 --root 与 PTR 引用（prt_<16hex> id 或 provider-trials/<id>.json 路径）：用 nf provider-trial list 查看已有记录；记录/候选集合不存在、不可读或不是合法严格 JSON 时不能继续",
-    "NF-PRT-003": "不要手改 provider-trials/*.json 或 sources；用 nf provider-trial verify PTR 看 issues[].code/path 定位；trial_digest/id/逐 trial digest/summary/history receipt/来源内容任一被改都会被重算检出；本工具不自动修复",
-    "NF-PRT-004": "记录已 stale：--expect-digest/--expect-set-digest 与当前存储摘要不符（调用方旧版本），或 provider-trials/sources/ 来源工件缺失/被改，或 V7-17 候选集合缺失/无效/被改/候选丢失/槽位或 provenance 不符；用 show/verify 取最新摘要，候选区重新走 V7-17 显式操作或重新 choose；勿手改",
-    "NF-PRT-005": "策略/人工闸拒绝（零写）：choose 需显式 --confirm + 具名人类 --by + 非空 --reason；只能 choose status=done 的 trial（failed 不可选）；需存在同 task/slot 且完整性通过的 V7-17 候选集合（或用 --set 指定）；候选总数上限 64",
-    "NF-PRT-006": "冲突（零写）：同一草稿内 provider.id 或 trial.id 重复（每 provider 一份、trial id 唯一）；同 prt id 已存在且 task/slot/input_digest/trials/summary 内容不同（同任务同输入只一份记录，不合并覆盖）；候选集合已有同 id 或同 provenance 但内容不一致的候选",
+    "NF-PTV-001": "按 nf provider-trial --help 与 app/schema/provider_trial/ closed schema 修正输入：record 草稿须为 nf-provider-trial-draft/1（task_id att_|st_<16hex>、slot_id、input_digest HEX64、trials>=2 且 >=2 个不同 provider）；--expect-digest 须为 64 位小写 hex；choose/verify 引用须合法",
+    "NF-PTV-002": "核对 --root 与 PTR 引用（prt_<16hex> id 或 provider-trials/<id>.json 路径）：用 nf provider-trial list 查看已有记录；记录/候选集合不存在、不可读或不是合法严格 JSON 时不能继续",
+    "NF-PTV-003": "不要手改 provider-trials/*.json 或 sources；用 nf provider-trial verify PTR 看 issues[].code/path 定位；trial_digest/id/逐 trial digest/summary/history receipt/来源内容任一被改都会被重算检出；本工具不自动修复",
+    "NF-PTV-004": "记录已 stale：--expect-digest/--expect-set-digest 与当前存储摘要不符（调用方旧版本），或 provider-trials/sources/ 来源工件缺失/被改，或 V7-17 候选集合缺失/无效/被改/候选丢失/槽位或 provenance 不符；用 show/verify 取最新摘要，候选区重新走 V7-17 显式操作或重新 choose；勿手改",
+    "NF-PTV-005": "策略/人工闸拒绝（零写）：choose 需显式 --confirm + 具名人类 --by + 非空 --reason；只能 choose status=done 的 trial（failed 不可选）；需存在同 task/slot 且完整性通过的 V7-17 候选集合（或用 --set 指定）；候选总数上限 64",
+    "NF-PTV-006": "冲突（零写）：同一草稿内 provider.id 或 trial.id 重复（每 provider 一份、trial id 唯一）；同 prt id 已存在且 task/slot/input_digest/trials/summary 内容不同（同任务同输入只一份记录，不合并覆盖）；候选集合已有同 id 或同 provenance 但内容不一致的候选",
 }
 
 _VALIDATORS: dict[str, Draft202012Validator] = {}
@@ -137,7 +137,7 @@ def _schema_issues(key: str, doc: Any, limit: int = 30) -> list[dict]:
     return [{"code": "schema_invalid", "path": "$" + _epath(e), "reason": str(e.message)[:300]} for e in errs[:limit]]
 
 
-def _schema_check(key: str, doc: Any, what: str, code: str = "NF-PRT-001") -> None:
+def _schema_check(key: str, doc: Any, what: str, code: str = "NF-PTV-001") -> None:
     issues = _schema_issues(key, doc)
     if issues:
         f = issues[0]
@@ -152,7 +152,7 @@ def _at_at(at: Any, what: str = "--at") -> str:
     if at is None:
         return now_iso()
     if not isinstance(at, str) or not AT_RE.fullmatch(at.strip()):
-        _err("NF-PRT-001", "%s 必须为 UTC ISO YYYY-MM-DDTHH:MM:SSZ" % what, path="$.at")
+        _err("NF-PTV-001", "%s 必须为 UTC ISO YYYY-MM-DDTHH:MM:SSZ" % what, path="$.at")
     return at.strip()
 
 
@@ -160,35 +160,35 @@ def _normalize_human(raw: Any, *, what: str = "by") -> dict:
     if isinstance(raw, str):
         text = raw.strip()
         if not text or len(text) > 120:
-            _err("NF-PRT-005", "%s 必须是非空具名人类标识（<=120），缺/空/类型错拒绝；零写" % what, path="$.by")
+            _err("NF-PTV-005", "%s 必须是非空具名人类标识（<=120），缺/空/类型错拒绝；零写" % what, path="$.by")
         if MACHINE_RE.search(text.lower()):
-            _err("NF-PRT-005", "%s=%r 看起来是机器/模型/自动身份；choose 只接受具名人类 principal；零写" % (what, text), path="$.by")
+            _err("NF-PTV-005", "%s=%r 看起来是机器/模型/自动身份；choose 只接受具名人类 principal；零写" % (what, text), path="$.by")
         return {"id": text, "kind": "human", "name": text}
     if isinstance(raw, dict):
         allowed = {"id", "kind", "name", "role"}
         extra = set(raw) - allowed
         if extra:
-            _err("NF-PRT-005", "%s 含未知字段：%s；只允许 id/kind/name/role；零写" % (what, sorted(extra)), path="$.by")
+            _err("NF-PTV-005", "%s 含未知字段：%s；只允许 id/kind/name/role；零写" % (what, sorted(extra)), path="$.by")
         if raw.get("kind") != "human":
-            _err("NF-PRT-005", "%s.kind 必须是 human（实际 %r）；机器/模型/自动身份拒绝；零写" % (what, raw.get("kind")), path="$.by.kind")
+            _err("NF-PTV-005", "%s.kind 必须是 human（实际 %r）；机器/模型/自动身份拒绝；零写" % (what, raw.get("kind")), path="$.by.kind")
         ident = raw.get("id")
         name = raw.get("name", ident)
         if not isinstance(ident, str) or not ident.strip() or len(ident) > 120:
-            _err("NF-PRT-005", "%s.id 必须是非空具名人类标识（<=120）；零写" % what, path="$.by.id")
+            _err("NF-PTV-005", "%s.id 必须是非空具名人类标识（<=120）；零写" % what, path="$.by.id")
         if not isinstance(name, str) or not name.strip() or len(name) > 120:
-            _err("NF-PRT-005", "%s.name 必须是非空字符串（<=120）；零写" % what, path="$.by.name")
+            _err("NF-PTV-005", "%s.name 必须是非空字符串（<=120）；零写" % what, path="$.by.name")
         ident = ident.strip()
         name = name.strip()
         if MACHINE_RE.search((ident + " " + name).lower()):
-            _err("NF-PRT-005", "%s 持有机器/模型/自动身份特征；只接受具名人类 principal；零写" % what, path="$.by")
+            _err("NF-PTV-005", "%s 持有机器/模型/自动身份特征；只接受具名人类 principal；零写" % what, path="$.by")
         out: dict[str, Any] = {"id": ident, "kind": "human", "name": name}
         role = raw.get("role")
         if role is not None:
             if not isinstance(role, str) or not role.strip() or len(role) > 80:
-                _err("NF-PRT-005", "%s.role 必须是非空字符串（<=80）；零写" % what, path="$.by.role")
+                _err("NF-PTV-005", "%s.role 必须是非空字符串（<=80）；零写" % what, path="$.by.role")
             out["role"] = role.strip()
         return out
-    _err("NF-PRT-005", "%s 缺失或类型非法（需具名人类字符串或 {id,kind:'human',name} 对象）；零写" % what, path="$.by")
+    _err("NF-PTV-005", "%s 缺失或类型非法（需具名人类字符串或 {id,kind:'human',name} 对象）；零写" % what, path="$.by")
     return {}  # pragma: no cover
 
 
@@ -327,11 +327,11 @@ def record(root: Path, draft: Any) -> dict:
     issues = _schema_issues("draft", draft)
     if issues:
         f = issues[0]
-        _err("NF-PRT-001", "record 草稿不符合 nf-provider-trial-draft/1 closed schema：%s %s（另 %d 项）" % (f["path"], f["reason"], max(0, len(issues) - 1)), path=f["path"])
+        _err("NF-PTV-001", "record 草稿不符合 nf-provider-trial-draft/1 closed schema：%s %s（另 %d 项）" % (f["path"], f["reason"], max(0, len(issues) - 1)), path=f["path"])
     assert isinstance(draft, dict)
     trials_in = draft["trials"]
     if len(trials_in) < 2:
-        _err("NF-PRT-001", "record 至少需要 2 个 trial（同槽位任务对 >=2 个 provider 各跑一份）", path="$.trials")
+        _err("NF-PTV-001", "record 至少需要 2 个 trial（同槽位任务对 >=2 个 provider 各跑一份）", path="$.trials")
     seen_t: set[str] = set()
     seen_p: set[str] = set()
     currencies: set[str] = set()
@@ -339,20 +339,20 @@ def record(root: Path, draft: Any) -> dict:
         tid = t["id"]
         pid = t["provider"]["id"]
         if tid in seen_t:
-            _err("NF-PRT-006", "trial.id 重复：%s（同 trial key 冲突，拒绝覆盖/合并；零写）" % tid, path="$.trials[%d].id" % i)
+            _err("NF-PTV-006", "trial.id 重复：%s（同 trial key 冲突，拒绝覆盖/合并；零写）" % tid, path="$.trials[%d].id" % i)
         seen_t.add(tid)
         if pid in seen_p:
-            _err("NF-PRT-006", "provider.id 重复：%s（每个 provider 在本记录中只允许一份 trial；要比较同 provider 另一模型请用不同 provider.id 或另起输入；零写）" % pid, path="$.trials[%d].provider.id" % i)
+            _err("NF-PTV-006", "provider.id 重复：%s（每个 provider 在本记录中只允许一份 trial；要比较同 provider 另一模型请用不同 provider.id 或另起输入；零写）" % pid, path="$.trials[%d].provider.id" % i)
         seen_p.add(pid)
         c = t["cost"]
         if "total_tokens" in c and c["total_tokens"] != _trial_cost_total(c):
-            _err("NF-PRT-001", "trial %s cost.total_tokens 必须等于 input_tokens+output_tokens" % tid, path="$.trials[%d].cost.total_tokens" % i)
+            _err("NF-PTV-001", "trial %s cost.total_tokens 必须等于 input_tokens+output_tokens" % tid, path="$.trials[%d].cost.total_tokens" % i)
         if "amount_micro" in c:
             currencies.add(c["currency"])
     if len(seen_p) < 2:
-        _err("NF-PRT-001", "record 至少需要 2 个不同 provider.id（实际 %d）" % len(seen_p), path="$.trials")
+        _err("NF-PTV-001", "record 至少需要 2 个不同 provider.id（实际 %d）" % len(seen_p), path="$.trials")
     if len(currencies) > 1:
-        _err("NF-PRT-001", "同一记录内计价 currency 必须一致（实际 %s）；不同币种请分开记录/换算后录入" % sorted(currencies), path="$.trials")
+        _err("NF-PTV-001", "同一记录内计价 currency 必须一致（实际 %s）；不同币种请分开记录/换算后录入" % sorted(currencies), path="$.trials")
     task_id = draft["task_id"]
     slot_id = draft["slot_id"]
     input_digest = draft["input_digest"]
@@ -363,7 +363,7 @@ def record(root: Path, draft: Any) -> dict:
         raw_doc = _raw_from_trial(raw)
         data = canonical_bytes(raw_doc)
         if len(data) > MAX_SOURCE_BYTES:
-            _err("NF-PRT-001", "trial %s 的来源工件超过 %d bytes 上限" % (raw["id"], MAX_SOURCE_BYTES), path="$.trials[%d]" % i)
+            _err("NF-PTV-001", "trial %s 的来源工件超过 %d bytes 上限" % (raw["id"], MAX_SOURCE_BYTES), path="$.trials[%d]" % i)
         tr = copy.deepcopy(raw)
         tr["source_ref"] = src_rel
         tr["source_digest"] = sha256_hex(data)
@@ -382,19 +382,19 @@ def record(root: Path, draft: Any) -> dict:
     target = root / TRIALS_DIR / (prt_id + ".json")
     rel = TRIALS_DIR + "/" + prt_id + ".json"
     if target.is_symlink():
-        _err("NF-PRT-002", "目标记录路径是 symlink，拒绝写入：" + rel, path=rel)
+        _err("NF-PTV-002", "目标记录路径是 symlink，拒绝写入：" + rel, path=rel)
     if target.is_file():
         rep = verify(root, prt_id)
         if rep["state"] == "invalid":
             f = rep["issues"][0] if rep["issues"] else {"path": "$", "reason": "完整性失败"}
-            _err("NF-PRT-003", "已存在的记录完整性校验失败（invalid）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+            _err("NF-PTV-003", "已存在的记录完整性校验失败（invalid）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
         if rep["state"] == "stale":
             f = rep["issues"][0] if rep["issues"] else {"path": "$", "reason": "stale"}
-            _err("NF-PRT-004", "已存在的记录 stale：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+            _err("NF-PTV-004", "已存在的记录 stale：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
         existing = _load_doc(root, prt_id)[1]
         same = all(existing.get(k) == doc.get(k) for k in ("task_id", "slot_id", "input_digest", "trials", "summary", "scoring", "ranking"))
         if not same:
-            _err("NF-PRT-006", "同 prt id 已存在且 trials/task/slot/input_digest 内容不同：%s（同任务同输入只一份记录；不合并、不覆盖；零写）" % rel, path=rel)
+            _err("NF-PTV-006", "同 prt id 已存在且 trials/task/slot/input_digest 内容不同：%s（同任务同输入只一份记录；不合并、不覆盖；零写）" % rel, path=rel)
         return _operation("record", False, True, rel, existing)
     # write source artifacts first, then the record (no cross-file transaction; retry is idempotent)
     try:
@@ -406,13 +406,13 @@ def record(root: Path, draft: Any) -> dict:
         write_bytes_atomic(target, canonical_bytes(doc))
         back = target.read_bytes()
     except OSError as exc:
-        _err("NF-PRT-002", "写入 provider-trial 记录/来源工件失败：%s" % str(exc)[:160], path=rel)
+        _err("NF-PTV-002", "写入 provider-trial 记录/来源工件失败：%s" % str(exc)[:160], path=rel)
     if back != canonical_bytes(doc):
-        _err("NF-PRT-003", "写入后字节/canonical 自检不符：" + rel, path=rel)
+        _err("NF-PTV-003", "写入后字节/canonical 自检不符：" + rel, path=rel)
     rep = verify(root, prt_id)
     if rep["state"] != "valid":
         f = rep["issues"][0] if rep["issues"] else {"path": "$", "reason": "完整性失败"}
-        _err("NF-PRT-003", "record 写入后自检未通过：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+        _err("NF-PTV-003", "record 写入后自检未通过：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
     return _operation("record", True, False, rel, doc)
 
 
@@ -448,15 +448,15 @@ def _doc_path(root: Path, ref: Any) -> Path:
 def _load_doc(root: Path, ref: Any) -> tuple[Path, Any, str]:
     p = _doc_path(root, ref)
     if p.is_symlink() or not p.is_file():
-        _err("NF-PRT-002", "provider-trial 记录不存在或不是普通文件：%s（可用 nf provider-trial list 查看已有 prt_ id）" % str(p), path=str(ref))
+        _err("NF-PTV-002", "provider-trial 记录不存在或不是普通文件：%s（可用 nf provider-trial list 查看已有 prt_ id）" % str(p), path=str(ref))
     try:
         raw = p.read_bytes()
     except OSError as exc:
-        _err("NF-PRT-002", "provider-trial 记录不可读：%s: %s" % (str(p), str(exc)), path=str(ref))
+        _err("NF-PTV-002", "provider-trial 记录不可读：%s: %s" % (str(p), str(exc)), path=str(ref))
     try:
         doc = loads_strict(raw)
     except (JsonParseError, CanonicalError, ValueError) as exc:
-        _err("NF-PRT-002", "provider-trial 记录不是合法严格 JSON（可能被改/坏文件）：%s" % str(exc)[:200], path=str(ref))
+        _err("NF-PTV-002", "provider-trial 记录不是合法严格 JSON（可能被改/坏文件）：%s" % str(exc)[:200], path=str(ref))
     rel = _rel_inside(root, p) or str(p.resolve())
     return p, doc, rel
 
@@ -700,7 +700,7 @@ def _verify_report(root: Path, doc: Any, rel: str, expect_digest: Any = None) ->
     exp = None
     if expect_digest is not None:
         if not isinstance(expect_digest, str) or not HEX_RE.fullmatch(expect_digest):
-            _err("NF-PRT-001", "--expect-digest 必须为 64 位小写 hex", path="$.expect_digest")
+            _err("NF-PTV-001", "--expect-digest 必须为 64 位小写 hex", path="$.expect_digest")
         exp = expect_digest
     issues, checks, links = _verify_doc(root, doc, rel)
     target_digest = doc.get("trial_digest") if isinstance(doc, dict) and isinstance(doc.get("trial_digest"), str) else ""
@@ -864,13 +864,13 @@ def _comparison_view(doc: dict, state: str = "valid", issues: list[dict] | None 
 
 
 def compare(root: Path, ref: Any, *, expect_digest: Any = None) -> dict:
-    """只读零写：并排事实（不评分/不排名/不自动选优）；invalid -> NF-PRT-003；stale 返回 state=stale 与 issues。"""
+    """只读零写：并排事实（不评分/不排名/不自动选优）；invalid -> NF-PTV-003；stale 返回 state=stale 与 issues。"""
     root = Path(root)
     _p, doc, rel = _load_doc(root, ref)
     rep = _verify_report(root, doc, rel, expect_digest)
     if rep["state"] == "invalid":
         f = rep["issues"][0] if rep["issues"] else {"code": "invalid", "path": "$", "reason": "完整性失败"}
-        _err("NF-PRT-003", "provider-trial 记录完整性校验失败（invalid）：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+        _err("NF-PTV-003", "provider-trial 记录完整性校验失败（invalid）：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
     return _comparison_view(doc, rep["state"], rep["issues"])
 
 
@@ -920,7 +920,7 @@ def list_records(root: Path) -> dict:
             if p.is_symlink() or not p.is_file():
                 row["error"] = "not_regular_file"
                 row["issues_count"] = 1
-                invalid.append({"path": rel, "code": "NF-PRT-002", "reason": "not a regular file"})
+                invalid.append({"path": rel, "code": "NF-PTV-002", "reason": "not a regular file"})
                 records.append(row)
                 continue
             try:
@@ -928,7 +928,7 @@ def list_records(root: Path) -> dict:
             except (OSError, JsonParseError, CanonicalError, ValueError) as exc:
                 row["error"] = ("unreadable: " if isinstance(exc, OSError) else "bad_json: ") + str(exc)[:160]
                 row["issues_count"] = 1
-                invalid.append({"path": rel, "code": "NF-PRT-002", "reason": row["error"]})
+                invalid.append({"path": rel, "code": "NF-PTV-002", "reason": row["error"]})
                 records.append(row)
                 continue
             issues, _checks, _links = _verify_doc(root, doc, rel)
@@ -951,7 +951,7 @@ def list_records(root: Path) -> dict:
                 row["history_count"] = len(doc.get("history") or []) if isinstance(doc.get("history"), list) else 0
             if state == "invalid":
                 first = issues[0] if issues else {"code": "invalid", "reason": "完整性失败"}
-                invalid.append({"path": rel, "code": "NF-PRT-003", "reason": "%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason"))})
+                invalid.append({"path": rel, "code": "NF-PTV-003", "reason": "%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason"))})
             records.append(row)
     res: dict[str, Any] = {
         "schema": LIST_SCHEMA, "root": str(root), "count": len(records),
@@ -985,64 +985,64 @@ def _load_set_for_choose(root: Path, doc: dict, set_id: Any) -> tuple[str, dict]
                 if rp.get("verified") and _slot_matches(doc, sd.get("slot")):
                     matches.append((p.stem, sd))
         if not matches:
-            _err("NF-PRT-005", "未找到与 task_id/slot_id 匹配且完整性通过的 V7-17 slot-candidate-set；先用 nf slot-candidates create 建立同槽位候选集合并用 --set 指定（零写）", path="$.set")
+            _err("NF-PTV-005", "未找到与 task_id/slot_id 匹配且完整性通过的 V7-17 slot-candidate-set；先用 nf slot-candidates create 建立同槽位候选集合并用 --set 指定（零写）", path="$.set")
         if len(matches) > 1:
-            _err("NF-PRT-001", "找到多个匹配的 V7-17 候选集合，请用 --set 显式指定：%s（零写）" % ", ".join(m[0] for m in matches), path="$.set")
+            _err("NF-PTV-001", "找到多个匹配的 V7-17 候选集合，请用 --set 显式指定：%s（零写）" % ", ".join(m[0] for m in matches), path="$.set")
         return matches[0]
     if not isinstance(set_id, str) or not sc.ID_RE.fullmatch(set_id):
-        _err("NF-PRT-001", "--set 必须是 scs_<16hex> id：%r（零写）" % (set_id,), path="$.set")
+        _err("NF-PTV-001", "--set 必须是 scs_<16hex> id：%r（零写）" % (set_id,), path="$.set")
     sp = root / SETS_DIR / (set_id + ".json")
     if sp.is_symlink() or not sp.is_file():
-        _err("NF-PRT-002", "V7-17 候选集合不存在：%s/%s.json（零写）" % (SETS_DIR, set_id), path="$.set")
+        _err("NF-PTV-002", "V7-17 候选集合不存在：%s/%s.json（零写）" % (SETS_DIR, set_id), path="$.set")
     try:
         sd = loads_strict(sp.read_bytes())
     except (OSError, JsonParseError, CanonicalError, ValueError) as exc:
-        _err("NF-PRT-004", "V7-17 候选集合不是合法严格 JSON（坏文件，stale）：%s（零写）" % str(exc)[:120], path="$.set")
+        _err("NF-PTV-004", "V7-17 候选集合不是合法严格 JSON（坏文件，stale）：%s（零写）" % str(exc)[:120], path="$.set")
     if not isinstance(sd, dict) or sd.get("id") != set_id:
-        _err("NF-PRT-004", "候选集合 id 与文件名不符（stale）；零写", path="$.set")
+        _err("NF-PTV-004", "候选集合 id 与文件名不符（stale）；零写", path="$.set")
     rp = sc._integrity_report(root, sd)
     if not rp.get("verified"):
         f = (rp.get("issues") or [{}])[0]
-        _err("NF-PRT-004", "V7-17 候选集合完整性校验失败（tamper/stale）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), path="$.set", result=rp)
+        _err("NF-PTV-004", "V7-17 候选集合完整性校验失败（tamper/stale）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), path="$.set", result=rp)
     return set_id, sd
 
 
 def choose(root: Path, ref: Any, trial_ref: Any, *, set_id: Any = None, confirm: Any = False, reason: Any = None, by: Any = None,
            at: Any = None, expect_digest: Any = None, expect_set_digest: Any = None) -> dict:
     root = Path(root)
-    # 1) explicit human gate first: missing confirm/reason/by -> NF-PRT-005 exit1, zero write.
+    # 1) explicit human gate first: missing confirm/reason/by -> NF-PTV-005 exit1, zero write.
     if confirm is not True:
-        _err("NF-PRT-005", "provider-trial choose 必须显式 --confirm；未写任何文件（trial/候选集合零变更）", path="$.confirm")
+        _err("NF-PTV-005", "provider-trial choose 必须显式 --confirm；未写任何文件（trial/候选集合零变更）", path="$.confirm")
     if not isinstance(reason, str) or not reason.strip() or len(reason.strip()) > 1000:
-        _err("NF-PRT-005", "provider-trial choose 必须给非空 --reason（<=1000）；未写任何文件", path="$.reason")
+        _err("NF-PTV-005", "provider-trial choose 必须给非空 --reason（<=1000）；未写任何文件", path="$.reason")
     principal = _normalize_human(by, what="by")
     at_text = _at_at(at, "--at")
     if not isinstance(trial_ref, str) or not TRIAL_ID_RE.fullmatch(trial_ref.strip()):
-        _err("NF-PRT-001", "choose 的 TRIAL 必须为 tr_<a-z0-9_-> id：%r；零写" % (trial_ref,), path="$.trial_id")
+        _err("NF-PTV-001", "choose 的 TRIAL 必须为 tr_<a-z0-9_-> id：%r；零写" % (trial_ref,), path="$.trial_id")
     trial_id = trial_ref.strip()
     for nm, val in (("--expect-digest", expect_digest), ("--expect-set-digest", expect_set_digest)):
         if val is not None and (not isinstance(val, str) or not HEX_RE.fullmatch(val)):
-            _err("NF-PRT-001", "%s 必须为 64 位小写 hex；零写" % nm, path="$.expect_digest")
+            _err("NF-PTV-001", "%s 必须为 64 位小写 hex；零写" % nm, path="$.expect_digest")
     # 2) load + verify trial record (invalid -> 003, stale -> 004, zero write)
     _p, doc, rel = _load_doc(root, ref)
     rep = _verify_report(root, doc, rel, expect_digest)
     if rep["state"] == "invalid":
         f = rep["issues"][0] if rep["issues"] else {"code": "invalid", "path": "$", "reason": "完整性失败"}
-        _err("NF-PRT-003", "choose 前 provider-trial 记录完整性校验失败（invalid）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+        _err("NF-PTV-003", "choose 前 provider-trial 记录完整性校验失败（invalid）：%s @ %s %s；零写" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
     if rep["state"] == "stale":
         f = rep["issues"][0] if rep["issues"] else {"code": "stale", "path": "$", "reason": "stale"}
-        _err("NF-PRT-004", "choose 前 provider-trial 记录 stale：%s @ %s %s；零写（重新 verify/show 取最新状态）" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
+        _err("NF-PTV-004", "choose 前 provider-trial 记录 stale：%s @ %s %s；零写（重新 verify/show 取最新状态）" % (f.get("code"), f.get("path"), f.get("reason")), result=rep)
     trial = next((t for t in doc["trials"] if t["id"] == trial_id), None)
     if trial is None:
-        _err("NF-PRT-001", "trial %r 不存在于记录 %s（可选：%s）；零写" % (trial_id, doc["id"], ", ".join(t["id"] for t in doc["trials"])), path="$.trial_id")
+        _err("NF-PTV-001", "trial %r 不存在于记录 %s（可选：%s）；零写" % (trial_id, doc["id"], ", ".join(t["id"] for t in doc["trials"])), path="$.trial_id")
     if trial["status"] != "done":
-        _err("NF-PRT-005", "只能 choose status=done 的 trial；trial %s status=%s 不能进入候选区（failed 不删、成本照记；零写）" % (trial_id, trial["status"]), path="$.trial_id")
+        _err("NF-PTV-005", "只能 choose status=done 的 trial；trial %s status=%s 不能进入候选区（failed 不删、成本照记；零写）" % (trial_id, trial["status"]), path="$.trial_id")
     # 3) real V7-17 candidate set: integrity verified, slot matched
     set_id_s, sdoc = _load_set_for_choose(root, doc, set_id)
     if expect_set_digest is not None and expect_set_digest != sdoc["set_digest"]:
-        _err("NF-PRT-004", "--expect-set-digest 与当前 V7-17 候选集合 set_digest 不一致（调用方旧版本，stale）；零写", path="$.expect_set_digest")
+        _err("NF-PTV-004", "--expect-set-digest 与当前 V7-17 候选集合 set_digest 不一致（调用方旧版本，stale）；零写", path="$.expect_set_digest")
     if not _slot_matches(doc, sdoc.get("slot")):
-        _err("NF-PRT-005", "V7-17 候选集合 %s 的 slot 与 trial 记录不匹配（要求 slot.slot_id=%s%s）；零写" % (
+        _err("NF-PTV-005", "V7-17 候选集合 %s 的 slot 与 trial 记录不匹配（要求 slot.slot_id=%s%s）；零写" % (
             set_id_s, doc["slot_id"], ("；task_id=%s 为 st_ 任务时还要求 slot.task_id 相同" % doc["task_id"]) if str(doc["task_id"]).startswith("st_") else ""), path="$.set")
     cand = _candidate_for(doc["id"], trial)
     cid = cand["id"]
@@ -1052,13 +1052,13 @@ def choose(root: Path, ref: Any, trial_ref: Any, *, set_id: Any = None, confirm:
     already_in_set = existing is not None
     if existing is not None:
         if existing != cand:
-            _err("NF-PRT-006", "候选 id %s 已在候选集合 %s 中但内容与选中 trial 不一致（冲突，不覆盖；零写）" % (cid, set_id_s), path="$.candidates")
+            _err("NF-PTV-006", "候选 id %s 已在候选集合 %s 中但内容与选中 trial 不一致（冲突，不覆盖；零写）" % (cid, set_id_s), path="$.candidates")
     else:
         same_ref = next((c for c in sdoc["candidates"] if isinstance(c, dict) and isinstance(c.get("source"), dict) and c["source"].get("ref") == cand["source"]["ref"]), None)
         if same_ref is not None:
-            _err("NF-PRT-006", "候选集合已有候选 %s 指向同一 provenance %s（冲突，拒绝重复；零写）" % (same_ref.get("id"), cand["source"]["ref"]), path="$.candidates")
+            _err("NF-PTV-006", "候选集合已有候选 %s 指向同一 provenance %s（冲突，拒绝重复；零写）" % (same_ref.get("id"), cand["source"]["ref"]), path="$.candidates")
         if len(sdoc["candidates"]) >= MAX_CANDIDATES:
-            _err("NF-PRT-005", "候选集合 %s 已有 %d 个候选，达到上限 %d；零写" % (set_id_s, len(sdoc["candidates"]), MAX_CANDIDATES), path="$.candidates")
+            _err("NF-PTV-005", "候选集合 %s 已有 %d 个候选，达到上限 %d；零写" % (set_id_s, len(sdoc["candidates"]), MAX_CANDIDATES), path="$.candidates")
     hist = doc["history"]
     chosen = doc.get("chosen_trial_id")
     same_receipt = bool(hist and chosen == trial_id and isinstance(hist[-1], dict) and hist[-1].get("trial_id") == trial_id
@@ -1071,13 +1071,13 @@ def choose(root: Path, ref: Any, trial_ref: Any, *, set_id: Any = None, confirm:
             add_res = sc.add_candidates(root, set_id_s, [cand])
         except AppError as exc:
             if exc.code == "NF-SCS-004":
-                _err("NF-PRT-006", "V7-17 候选集合追加冲突：%s（零写；若集合已被其他写入者改动请重读后重试）" % (exc.message or "")[:200], path="$.candidates", result=exc.result)
-            _err("NF-PRT-004", "V7-17 候选集合更新失败（tamper/stale）：%s（%s）；若尚未写入则零写" % ((exc.message or "")[:200], exc.code), path="$.set", result=exc.result)
+                _err("NF-PTV-006", "V7-17 候选集合追加冲突：%s（零写；若集合已被其他写入者改动请重读后重试）" % (exc.message or "")[:200], path="$.candidates", result=exc.result)
+            _err("NF-PTV-004", "V7-17 候选集合更新失败（tamper/stale）：%s（%s）；若尚未写入则零写" % ((exc.message or "")[:200], exc.code), path="$.set", result=exc.result)
         set_written = True
         set_after_doc = add_res["set"]
         srep = sc._integrity_report(root, set_after_doc)
         if not srep.get("verified"):
-            _err("NF-PRT-003", "追加候选后 V7-17 候选集合自检未通过：" + str((srep.get("issues") or [{}])[0].get("reason", ""))[:160], path="$.set")
+            _err("NF-PTV-003", "追加候选后 V7-17 候选集合自检未通过：" + str((srep.get("issues") or [{}])[0].get("reason", ""))[:160], path="$.set")
     # 5) trial doc receipt / chosen_trial_id
     trial_written = False
     final_doc = doc
@@ -1094,19 +1094,19 @@ def choose(root: Path, ref: Any, trial_ref: Any, *, set_id: Any = None, confirm:
         new_doc["history"] = copy.deepcopy(hist) + [entry]
         new_doc["chosen_trial_id"] = trial_id
         new_doc["trial_digest"] = _doc_digest(new_doc)
-        _schema_check("doc", new_doc, "choose 生成的 provider-trial 记录", code="NF-PRT-003")
+        _schema_check("doc", new_doc, "choose 生成的 provider-trial 记录", code="NF-PTV-003")
         v_issues, _vc, _vl = _verify_doc(root, new_doc, rel)
         if v_issues:
             f = v_issues[0]
-            _err("NF-PRT-003", "choose 写入前自检未通过：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), path=f.get("path"))
+            _err("NF-PTV-003", "choose 写入前自检未通过：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), path=f.get("path"))
         target = _doc_path(root, doc["id"]) if PRT_RE.fullmatch(str(doc.get("id"))) else root / rel
         try:
             write_bytes_atomic(target, canonical_bytes(new_doc))
             back_raw = target.read_bytes()
         except OSError as exc:
-            _err("NF-PRT-002", "写入 provider-trial 记录失败：%s" % str(exc)[:160], path=rel)
+            _err("NF-PTV-002", "写入 provider-trial 记录失败：%s" % str(exc)[:160], path=rel)
         if back_raw != canonical_bytes(new_doc):
-            _err("NF-PRT-003", "choose 写入后字节/canonical 自检不符：" + rel, path=rel)
+            _err("NF-PTV-003", "choose 写入后字节/canonical 自检不符：" + rel, path=rel)
         final_doc = new_doc
         receipt = entry
         trial_written = True
@@ -1114,7 +1114,7 @@ def choose(root: Path, ref: Any, trial_ref: Any, *, set_id: Any = None, confirm:
     rep2 = verify(root, doc["id"])
     if rep2["state"] != "valid":
         f = rep2["issues"][0] if rep2["issues"] else {"code": "invalid", "path": "$", "reason": "完整性失败", "stale": False}
-        code = "NF-PRT-004" if rep2["state"] == "stale" else "NF-PRT-003"
+        code = "NF-PTV-004" if rep2["state"] == "stale" else "NF-PTV-003"
         _err(code, "choose 写入后自检未通过：%s @ %s %s" % (f.get("code"), f.get("path"), f.get("reason")), result=rep2)
     set_digest_after = set_after_doc["set_digest"]
     written = bool(set_written or trial_written)

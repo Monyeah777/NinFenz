@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "nf-provider-trial-show/1",
-  "description": "V7-59 show（只读）：state/valid/stale/issues/checks/verify_digest + trial_digest/chosen_trial_id/history_count/summary；非 invalid 时含 doc 与 comparison（并排事实）+ human；stale 仍返回并明示。invalid -> NF-PRT-003 exit3。",
+  "description": "V7-59 show（只读）：state/valid/stale/issues/checks/verify_digest + trial_digest/chosen_trial_id/history_count/summary；非 invalid 时含 doc 与 comparison（并排事实）+ human；stale 仍返回并明示。invalid -> NF-PTV-003 exit3。",
   "type": "object",
   "additionalProperties": false,
   "required": [

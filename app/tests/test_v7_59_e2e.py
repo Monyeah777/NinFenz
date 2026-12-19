@@ -63,7 +63,7 @@ TB = "tr_provider_b"
 TC = "tr_provider_c"
 HEX_RE = __import__("re").compile(r"^[0-9a-f]{64}$")
 CODES = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
-PRT_CODES = ["NF-PRT-%03d" % i for i in range(1, 7)]
+PRT_CODES = ["NF-PTV-%03d" % i for i in range(1, 7)]
 FORBIDDEN_IMPORT = {"subprocess", "tempfile", "shutil", "zipfile", "socket", "urllib", "requests", "http", "ftplib", "telnetlib", "openai", "anthropic", "ctypes"}
 SUBS = ["record", "show", "list", "compare", "choose", "verify"]
 BOM = b"\xef\xbb\xbf"
@@ -363,12 +363,12 @@ def test_t02_record_two_providers_deterministic_idempotent_show_list(tmp_path: P
     rep = pt.verify(root, doc["id"])
     _validate("verify", rep)
     assert rep["state"] == "valid" and rep["summary"]["trial_count"] == 2 and rep["summary"]["done_count"] == 2
-    _raises("NF-PRT-002", lambda: pt.verify(root, "prt_" + "0" * 16))
+    _raises("NF-PTV-002", lambda: pt.verify(root, "prt_" + "0" * 16))
 
 
 # --------------------------------------------------------------------------- T03
 def test_t03_invalid_drafts_and_conflicts_zero_write(tmp_path: Path) -> None:
-    def bad(mutator, code: str = "NF-PRT-001") -> None:
+    def bad(mutator, code: str = "NF-PTV-001") -> None:
         d = _draft()
         mutator(d)
         fresh = tmp_path / ("bad_" + str(abs(hash(code + repr(mutator.__name__)))) + "_" + str(time.perf_counter_ns()))
@@ -380,11 +380,11 @@ def test_t03_invalid_drafts_and_conflicts_zero_write(tmp_path: Path) -> None:
 
     def dup_provider(d):
         d["trials"][1]["provider"] = copy.deepcopy(d["trials"][0]["provider"])
-    bad(dup_provider, "NF-PRT-006")
+    bad(dup_provider, "NF-PTV-006")
 
     def dup_trial(d):
         d["trials"][1]["id"] = d["trials"][0]["id"]
-    bad(dup_trial, "NF-PRT-006")
+    bad(dup_trial, "NF-PTV-006")
     bad(lambda d: d["trials"][0].pop("output"))
     bad(lambda d: d["trials"][0].__setitem__("error", "should not be here"))
     bad(lambda d: d["trials"][2].pop("error"))
@@ -412,11 +412,11 @@ def test_t03_invalid_drafts_and_conflicts_zero_write(tmp_path: Path) -> None:
     tree1 = _tree(root)
     d = _draft()
     d["trials"][0]["output"]["text"] = "被改写的另一份 trials 内容"
-    _raises("NF-PRT-006", lambda: pt.record(root, d))
+    _raises("NF-PTV-006", lambda: pt.record(root, d))
     assert _tree(root) == tree1
     d2 = _draft()
     d2["trials"][0]["cost"]["amount_micro"] = 9999
-    _raises("NF-PRT-006", lambda: pt.record(root, d2))
+    _raises("NF-PTV-006", lambda: pt.record(root, d2))
     assert _tree(root) == tree1
     # original still valid & idempotent after conflict attempts
     assert pt.verify(root, RID)["state"] == "valid"
@@ -716,7 +716,7 @@ def test_t09_failed_trial_records_error_and_spent_cost(tmp_path: Path) -> None:
     bad = _minimal_draft(input_digest="1f" * 32)
     bad["trials"][1]["status"] = "failed"; bad["trials"][1].pop("output"); bad["trials"][1].pop("cost")
     bad["trials"][1]["error"] = "x"
-    _raises("NF-PRT-001", lambda: pt.record(tmp_path / "badfail", bad))  # failed 无 cost 仍非法（成本照记）
+    _raises("NF-PTV-001", lambda: pt.record(tmp_path / "badfail", bad))  # failed 无 cost 仍非法（成本照记）
 
 
 # --------------------------------------------------------------------------- T10
@@ -766,17 +766,17 @@ def test_t11_choose_human_gates_and_refusals_zero_write(tmp_path: Path) -> None:
     for kw in ({"confirm": False}, {"confirm": "yes"}, {"by": None}, {"by": ""}, {"by": "gpt-4"}, {"by": "Auto System"},
                {"by": {"id": "bot", "kind": "human", "name": "Auto Agent"}}, {"by": {"id": "alice", "kind": "model", "name": "Alice"}},
                {"reason": None}, {"reason": "   "}, {"reason": "x" * 1001}):
-        _raises("NF-PRT-005", lambda kw=kw: _choose(root, **kw))
+        _raises("NF-PTV-005", lambda kw=kw: _choose(root, **kw))
         assert _tree(root) == tree0, kw
     # invalid trial id / unknown trial / bad at -> 001; failed trial -> 005
-    _raises("NF-PRT-001", lambda: _choose(root, trial="not-a-trial"))
-    _raises("NF-PRT-001", lambda: _choose(root, trial="tr_does_not_exist"))
-    _raises("NF-PRT-001", lambda: _choose(root, at="2026/12/19 06:10"))
-    _raises("NF-PRT-005", lambda: _choose(root, trial=TC))
+    _raises("NF-PTV-001", lambda: _choose(root, trial="not-a-trial"))
+    _raises("NF-PTV-001", lambda: _choose(root, trial="tr_does_not_exist"))
+    _raises("NF-PTV-001", lambda: _choose(root, at="2026/12/19 06:10"))
+    _raises("NF-PTV-005", lambda: _choose(root, trial=TC))
     assert _tree(root) == tree0
     # invalid --set shape / missing --set id -> 001 / 002, zero write
-    _raises("NF-PRT-001", lambda: _choose(root, set_id="not-a-set"))
-    _raises("NF-PRT-002", lambda: _choose(root, set_id="scs_" + "0" * 16))
+    _raises("NF-PTV-001", lambda: _choose(root, set_id="not-a-set"))
+    _raises("NF-PTV-002", lambda: _choose(root, set_id="scs_" + "0" * 16))
     assert _tree(root) == tree0
     # explicit set with a different slot -> 005 zero write
     other = sc.create_set(root, {"slot": {"slot_id": "other", "path": "units.other"},
@@ -784,7 +784,7 @@ def test_t11_choose_human_gates_and_refusals_zero_write(tmp_path: Path) -> None:
                           by="bob", at=AT)
     assert other["set_id"] != SETID
     before = _tree(root)
-    _raises("NF-PRT-005", lambda: _choose(root, set_id=other["set_id"]))
+    _raises("NF-PTV-005", lambda: _choose(root, set_id=other["set_id"]))
     assert _tree(root) == before
     # auto-discovery with exactly one matching valid set still works (other set is for other slot)
     ok = _choose(root, trial=TA, set_id=None)
@@ -793,7 +793,7 @@ def test_t11_choose_human_gates_and_refusals_zero_write(tmp_path: Path) -> None:
     r2 = _copy(tmp_path, "noset")
     shutil.rmtree(r2 / "slot-candidate-sets")
     tree2 = _tree(r2)
-    _raises("NF-PRT-005", lambda: _choose(r2, set_id=None))
+    _raises("NF-PTV-005", lambda: _choose(r2, set_id=None))
     assert _tree(r2) == tree2
     # tampered V7-17 candidate set -> 004 zero write (trial record unchanged)
     r3 = _copy(tmp_path, "badset")
@@ -803,13 +803,13 @@ def test_t11_choose_human_gates_and_refusals_zero_write(tmp_path: Path) -> None:
     _put(sp, sd)  # set_digest not recomputed -> V7-17 integrity fails
     assert sc._integrity_report(r3, sd)["verified"] is False
     tree3 = _tree(r3)
-    e = _raises("NF-PRT-004", lambda: _choose(r3))
+    e = _raises("NF-PTV-004", lambda: _choose(r3))
     assert e.result and e.result.get("verified") is False
     assert _tree(r3) == tree3
     # failed trial never enters candidate area even when set is fine
     r4 = _copy(tmp_path, "failchoose")
     tree4 = _tree(r4)
-    _raises("NF-PRT-005", lambda: _choose(r4, trial=TC))
+    _raises("NF-PTV-005", lambda: _choose(r4, trial=TC))
     assert _tree(r4) == tree4
     assert [c["id"] for c in _read(_set_path(r4))["candidates"]] == EX["candidate_set"]["candidate_ids"]
     assert _read(_doc_path(r4))["chosen_trial_id"] is None and _read(_doc_path(r4))["history"] == []
@@ -953,9 +953,9 @@ def test_t13_choose_idempotent_repeat_second_stale_conflict(tmp_path: Path) -> N
     ch5 = _choose(root, trial=TA, at=AT5)
     assert ch5["already"] is True and ch5["written"] is False and ch5["history_count"] == 3 and _tree(root) == tree4
     # stale preconditions: expect-digest / expect-set-digest wrong -> 004 zero write
-    _raises("NF-PRT-004", lambda: _choose(root, trial=TB, expect_digest="0" * 64))
+    _raises("NF-PTV-004", lambda: _choose(root, trial=TB, expect_digest="0" * 64))
     assert _tree(root) == tree4
-    _raises("NF-PRT-004", lambda: _choose(root, trial=TB, expect_set_digest="0" * 64))
+    _raises("NF-PTV-004", lambda: _choose(root, trial=TB, expect_set_digest="0" * 64))
     assert _tree(root) == tree4
     # current trial_digest + set_digest preconditions pass and choose works
     ch6 = _choose(root, trial=TB, at=AT5, expect_digest=doc4["trial_digest"], expect_set_digest=sd["set_digest"])
@@ -970,7 +970,7 @@ def test_t13_choose_idempotent_repeat_second_stale_conflict(tmp_path: Path) -> N
     add = sc.add_candidates(r2, SETID, [fake])
     assert add["added_ids"] == ["sc_dup_provider_a"] and sc.verify_set_doc(r2, add["set"])["verified"] is True
     tree_dup = _tree(r2)
-    _raises("NF-PRT-006", lambda: _choose(r2, trial=TA))
+    _raises("NF-PTV-006", lambda: _choose(r2, trial=TA))
     assert _tree(r2) == tree_dup and _read(_doc_path(r2))["chosen_trial_id"] is None and _read(_doc_path(r2))["history"] == []
 
 
@@ -986,10 +986,10 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     assert rep["state"] == "invalid" and rep["valid"] is False and rep["stale"] is False
     codes = {i["code"] for i in rep["issues"]}
     assert {"trial_digest_mismatch", "source_content_mismatch"} <= codes and rep["checks"]["trial_digest"] is False
-    _raises("NF-PRT-003", lambda: pt.compare(r, RID))
-    _err(_cli(r, "verify", RID), "NF-PRT-003")
-    _err(_cli(r, "show", RID), "NF-PRT-003")
-    _raises("NF-PRT-003", lambda: _choose(r))
+    _raises("NF-PTV-003", lambda: pt.compare(r, RID))
+    _err(_cli(r, "verify", RID), "NF-PTV-003")
+    _err(_cli(r, "show", RID), "NF-PTV-003")
+    _raises("NF-PTV-003", lambda: _choose(r))
     lst = pt.list_records(r)
     _validate("list", lst)
     assert lst["count"] == 1 and lst["invalid_count"] == 1 and lst["records"][0]["state"] == "invalid" and len(lst["invalid"]) == 1
@@ -1003,7 +1003,7 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     rep = pt.verify(r, RID)
     assert rep["state"] == "invalid" and "summary_mismatch" in {i["code"] for i in rep["issues"]}
     assert rep["checks"]["trial_digest"] is True and rep["checks"]["summary"] is False
-    _raises("NF-PRT-003", lambda: pt.compare(r, RID))
+    _raises("NF-PTV-003", lambda: pt.compare(r, RID))
     # --- tamper 3: chosen_trial_id changed without matching receipt -> invalid even after rehash
     r = _copy(tmp_path, "tamper_chosen")
     _choose(r, trial=TA)
@@ -1039,21 +1039,21 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     rep = pt.verify(r, RID)
     assert rep["state"] == "stale" and rep["stale"] is True and rep["valid"] is False
     assert "source_changed" in {i["code"] for i in rep["issues"]} and rep["checks"]["sources"] is False
-    _err(_cli(r, "verify", RID), "NF-PRT-004")
+    _err(_cli(r, "verify", RID), "NF-PTV-004")
     human_show = _cli(r, "show", RID, human=True)
     assert human_show.returncode == 0 and "[stale]" in human_show.stdout
     sh = _ok(_cli(r, "show", RID))
     assert sh["state"] == "stale" and sh["stale"] is True and sh["doc"]["trials"][0]["output"]["text"]
     assert _ok(_cli(r, "compare", RID))["state"] == "stale"
     tree_s = _tree(r)
-    _raises("NF-PRT-004", lambda: _choose(r))
+    _raises("NF-PTV-004", lambda: _choose(r))
     assert _tree(r) == tree_s
     # --- stale 2: source artifact deleted -> stale source_missing
     r = _copy(tmp_path, "missing_source")
     (r / EX["trials"][TB]["source_ref"]).unlink()
     rep = pt.verify(r, RID)
     assert rep["state"] == "stale" and "source_missing" in {i["code"] for i in rep["issues"]}
-    _raises("NF-PRT-004", lambda: _choose(r, trial=TB))
+    _raises("NF-PTV-004", lambda: _choose(r, trial=TB))
     # --- stale 3: V7-17 candidate set tampered after choose -> verify stale candidate_set_invalid; compare stale; choose 004
     r = _copy(tmp_path, "tamper_set_after")
     _choose(r, trial=TA)
@@ -1063,7 +1063,7 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     assert rep["state"] == "stale" and "candidate_set_invalid" in {i["code"] for i in rep["issues"]} and rep["checks"]["candidates"] is False
     assert pt.compare(r, RID)["state"] == "stale"
     tree_t = _tree(r)
-    _raises("NF-PRT-004", lambda: _choose(r, trial=TB))
+    _raises("NF-PTV-004", lambda: _choose(r, trial=TB))
     assert _tree(r) == tree_t
     # --- stale 4: candidate removed with V7-17 set_digest recomputed (valid V7-17 set, missing chosen candidate) -> stale candidate_missing
     r = _copy(tmp_path, "removed_candidate")
@@ -1079,19 +1079,19 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     r = _copy(tmp_path, "expect")
     rep = pt.verify(r, RID, expect_digest="0" * 64)
     assert rep["state"] == "stale" and "expected_digest_mismatch" in {i["code"] for i in rep["issues"]} and rep["checks"]["expected_digest"] is False
-    _err(_cli(r, "verify", RID, "--expect-digest", "0" * 64), "NF-PRT-004")
+    _err(_cli(r, "verify", RID, "--expect-digest", "0" * 64), "NF-PTV-004")
     cmp_exp = _ok(_cli(r, "compare", RID, "--expect-digest", "0" * 64))
     assert cmp_exp["state"] == "stale" and "expected_digest_mismatch" in {i["code"] for i in cmp_exp["issues"]}
     tree_e = _tree(r)
-    _raises("NF-PRT-004", lambda: _choose(r, expect_digest="0" * 64))
+    _raises("NF-PTV-004", lambda: _choose(r, expect_digest="0" * 64))
     assert _tree(r) == tree_e
     # --- bad JSON -> 002, list marks invalid not silently skipped (good record still shown)
     r = _copy(tmp_path, "badjson")
     good_id = RID
     bad_id = "prt_" + "1" * 16
     _doc_path(r, bad_id).write_bytes(b"{not valid json")
-    _raises("NF-PRT-002", lambda: pt.verify(r, bad_id))
-    _raises("NF-PRT-002", lambda: pt.show(r, bad_id))
+    _raises("NF-PTV-002", lambda: pt.verify(r, bad_id))
+    _raises("NF-PTV-002", lambda: pt.show(r, bad_id))
     lst = pt.list_records(r)
     _validate("list", lst)
     assert lst["count"] == 2 and lst["invalid_count"] == 1
@@ -1121,16 +1121,16 @@ def test_t14_tamper_stale_list_cli_perf_lf_regression(tmp_path: Path) -> None:
     assert hlist.returncode == 0 and RID in hlist.stdout and "只读零写" in hlist.stdout
     hver = _cli(rc, "verify", RID, human=True)
     assert hver.returncode == 0 and "verify valid" in hver.stdout and RID in hver.stdout
-    _err(_cli(rc, "choose", RID, TA, "--set", SETID, "--by", "alice", "--reason", "x", "--at", AT), "NF-PRT-005")
-    _err(_cli(rc, "choose", RID, TA, "--set", SETID, "--confirm", "--by", "gpt-4", "--reason", "x", "--at", AT), "NF-PRT-005")
-    _err(_cli(rc, "choose", RID, TC, "--set", SETID, "--confirm", "--by", "alice", "--reason", "x", "--at", AT), "NF-PRT-005")
+    _err(_cli(rc, "choose", RID, TA, "--set", SETID, "--by", "alice", "--reason", "x", "--at", AT), "NF-PTV-005")
+    _err(_cli(rc, "choose", RID, TA, "--set", SETID, "--confirm", "--by", "gpt-4", "--reason", "x", "--at", AT), "NF-PTV-005")
+    _err(_cli(rc, "choose", RID, TC, "--set", SETID, "--confirm", "--by", "alice", "--reason", "x", "--at", AT), "NF-PTV-005")
     cj = _ok(_cli(rc, "choose", RID, TA, "--set", SETID, "--confirm", "--by", "alice", "--reason", "CLI 人工选入", "--at", AT))
     _validate("choose", cj)
     assert cj["written"] is True and cj["chosen_trial_id"] == TA and cj["receipt"]["reason"] == "CLI 人工选入"
     assert _ok(_cli(rc, "verify", RID, root_last=True))["state"] == "valid"
     hch = _cli(rc, "choose", RID, TA, "--set", SETID, "--confirm", "--by", "alice", "--reason", "repeat", "--at", AT2, human=True)
     assert hch.returncode == 0 and "already" in hch.stdout and "幂等" in hch.stdout
-    _err(_cli(rc, "verify", "prt_" + "0" * 16), "NF-PRT-002")
+    _err(_cli(rc, "verify", "prt_" + "0" * 16), "NF-PTV-002")
     # --- performance: 16 trials record + verify + compare + show + list well under 20s
     perf = tmp_path / "perf"
     d = {"schema": "nf-provider-trial-draft/1", "task_id": "att_0123456789abcdef", "slot_id": "outline", "input_digest": "12" * 32, "trials": []}

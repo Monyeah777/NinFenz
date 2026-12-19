@@ -1,7 +1,7 @@
 """V7-83 样式包（nf-style-pack/1）e2e（14 道）。
 
 覆盖 S1–S5：pack/doc/doc-state/show/preview/apply/diff/export/import/verify/list
-11 份 closed schema + NF-STY-001..005；三格式真实内容文档（markdown / 真实 OOXML docx zip / html）；
+11 份 closed schema + NF-SPK-001..005；三格式真实内容文档（markdown / 真实 OOXML docx zip / html）；
 show/preview 输出真实 tokens + 精确 CSS + HTML 样张（封面/标题/正文/段落）；apply 只变
 style_ref/tokens/CSS/render，正文 content_digest 逐字节保持且 A→B→A 稳定、源文档不改、状态 history 链；
 diff 只读列 changed token paths old→new + 左右 preview，无差异 no_changes；export/import checksum/新 root/
@@ -67,7 +67,7 @@ SCHEMA_FILES = [
     "nf-style-pack-list.schema.json",
 ]
 SUBCOMMANDS = ["apply", "diff", "export", "import", "list", "preview", "show", "verify"]
-ERROR_CODES = {"NF-STY-001": 2, "NF-STY-002": 3, "NF-STY-003": 3, "NF-STY-004": 3, "NF-STY-005": 3}
+ERROR_CODES = {"NF-SPK-001": 2, "NF-SPK-002": 3, "NF-SPK-003": 3, "NF-SPK-004": 3, "NF-SPK-005": 3}
 EXPECTED_TESTS = [
     "test_t01_schemas_errorcodes_cli_docs_pure_python_exactly_14",
     "test_t02_fixtures_lf_pins_examples_replay_content_and_diff",
@@ -287,10 +287,10 @@ def test_t01_schemas_errorcodes_cli_docs_pure_python_exactly_14() -> None:
         assert old in sub.choices, old
 
     doc = CLI_DOC.read_text(encoding="utf-8")
-    assert "## 145." in doc and "nf style-pack" in doc and "NF-STY-001" in doc and "nf-style-pack/1" in doc
+    assert "## 145." in doc and "nf style-pack" in doc and "NF-SPK-001" in doc and "nf-style-pack/1" in doc
     plan = PLAN_DOC.read_text(encoding="utf-8")
     assert "## 10." in plan or "§10" in plan
-    assert "V7-83" in plan and "NF-STY-001" in plan
+    assert "V7-83" in plan and "NF-SPK-001" in plan
     names = [n.name for n in ast.parse(TEST_FILE.read_bytes()).body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")]
     assert names == EXPECTED_TESTS, names
     assert len(names) == 14
@@ -733,15 +733,15 @@ def test_t07_doc_models_bad_docs_and_bad_inputs_zero_write(tmp_path: Path) -> No
     }
     for fn, data in bad_cases.items():
         (docs / fn).write_bytes(data)
-        _expect(lambda fn=fn: _apply(root, docs / fn, FORMAL), "NF-STY-001", fn)
+        _expect(lambda fn=fn: _apply(root, docs / fn, FORMAL), "NF-SPK-001", fn)
     z = docs / "nodoc.docx"
     with zipfile.ZipFile(z, "w") as zf:
         zf.writestr("other.txt", b"x")
-    _expect(lambda: _apply(root, z, FORMAL), "NF-STY-001", "docx missing word/document.xml")
+    _expect(lambda: _apply(root, z, FORMAL), "NF-SPK-001", "docx missing word/document.xml")
     z2 = docs / "badxml.docx"
     with zipfile.ZipFile(z2, "w") as zf:
         zf.writestr("word/document.xml", b"<w:document><broken")
-    _expect(lambda: _apply(root, z2, FORMAL), "NF-STY-001", "docx bad xml")
+    _expect(lambda: _apply(root, z2, FORMAL), "NF-SPK-001", "docx bad xml")
 
     bad_models = [
         {"schema": "nf-style-pack-doc/2", "format": "markdown", "blocks": blocks},
@@ -757,18 +757,18 @@ def test_t07_doc_models_bad_docs_and_bad_inputs_zero_write(tmp_path: Path) -> No
     for i, bm in enumerate(bad_models):
         p = docs / ("bad_model_%d.json" % i)
         p.write_text(json.dumps(bm, ensure_ascii=False), encoding="utf-8")
-        _expect(lambda p=p: _apply(root, p, FORMAL), "NF-STY-001", "bad model %d" % i)
+        _expect(lambda p=p: _apply(root, p, FORMAL), "NF-SPK-001", "bad model %d" % i)
     (docs / "badjson.json").write_text("{not json", encoding="utf-8")
-    _expect(lambda: _apply(root, docs / "badjson.json", FORMAL), "NF-STY-001", "bad json")
-    _expect(lambda: _apply(root, docs / "missing.md", FORMAL), "NF-STY-002", "missing doc")
-    _expect(lambda: _apply(root, docs, FORMAL), "NF-STY-001", "dir doc")
-    _expect(lambda: _apply(root, model_md, "not a style id"), "NF-STY-001", "bad style id")
-    _expect(lambda: _apply(root, model_md, "sty_not_exist"), "NF-STY-002", "unknown style")
-    _expect(lambda: _apply(root, model_md, FORMAL, at="2026-12-20 03:00:00"), "NF-STY-001", "bad at")
+    _expect(lambda: _apply(root, docs / "badjson.json", FORMAL), "NF-SPK-001", "bad json")
+    _expect(lambda: _apply(root, docs / "missing.md", FORMAL), "NF-SPK-002", "missing doc")
+    _expect(lambda: _apply(root, docs, FORMAL), "NF-SPK-001", "dir doc")
+    _expect(lambda: _apply(root, model_md, "not a style id"), "NF-SPK-001", "bad style id")
+    _expect(lambda: _apply(root, model_md, "sty_not_exist"), "NF-SPK-002", "unknown style")
+    _expect(lambda: _apply(root, model_md, FORMAL, at="2026-12-20 03:00:00"), "NF-SPK-001", "bad at")
     for by in ("ai:bot", "gpt-4", "human:", "", "auto", "agent:writer", "bob smith", "x" * 70):
-        _expect(lambda by=by: _apply(root, model_md, FORMAL, by=by), "NF-STY-001", "bad by " + by)
-    _expect(lambda: _apply(root, model_md, FORMAL, expect_digest="0" * 63), "NF-STY-001", "bad hex")
-    _expect(lambda: _apply(root, model_md, FORMAL, expect_digest="0" * 64), "NF-STY-004", "stale expect")
+        _expect(lambda by=by: _apply(root, model_md, FORMAL, by=by), "NF-SPK-001", "bad by " + by)
+    _expect(lambda: _apply(root, model_md, FORMAL, expect_digest="0" * 63), "NF-SPK-001", "bad hex")
+    _expect(lambda: _apply(root, model_md, FORMAL, expect_digest="0" * 64), "NF-SPK-004", "stale expect")
     # 以上失败均零写：只有前面两次合法 apply 的状态
     assert _tree(state_dir) == before_states
     # 默认 --at/--by
@@ -859,18 +859,18 @@ def test_t09_diff_no_changes_and_unknown_notfound(tmp_path: Path) -> None:
         assert df["result_digest"] == digest(_res(df))
         assert df["diff_digest"] == digest({"left": df["left"], "right": df["right"], "changed": [],
                                             "meta_changes": []})
-    _expect(lambda: eu.diff(root, "sty_ghost", FORMAL), "NF-STY-002")
-    _expect(lambda: eu.diff(root, FORMAL, "sty_ghost"), "NF-STY-002")
-    _expect(lambda: eu.diff(root, "sty_ghost", "sty_ghost2"), "NF-STY-002")
-    _expect(lambda: eu.diff(root, "Bad Id", FORMAL), "NF-STY-001")
-    _expect(lambda: eu.diff(root, FORMAL, "Bad Id"), "NF-STY-001")
-    _expect(lambda: eu.show(root, "sty_ghost"), "NF-STY-002")
-    _expect(lambda: eu.preview(root, "sty_ghost"), "NF-STY-002")
-    _expect(lambda: eu.export(root, "sty_ghost", tmp_path / "x.json"), "NF-STY-002")
-    _expect(lambda: eu.verify(root, "sty_ghost"), "NF-STY-002")
-    _expect(lambda: eu.show(root, "Bad Id"), "NF-STY-001")
+    _expect(lambda: eu.diff(root, "sty_ghost", FORMAL), "NF-SPK-002")
+    _expect(lambda: eu.diff(root, FORMAL, "sty_ghost"), "NF-SPK-002")
+    _expect(lambda: eu.diff(root, "sty_ghost", "sty_ghost2"), "NF-SPK-002")
+    _expect(lambda: eu.diff(root, "Bad Id", FORMAL), "NF-SPK-001")
+    _expect(lambda: eu.diff(root, FORMAL, "Bad Id"), "NF-SPK-001")
+    _expect(lambda: eu.show(root, "sty_ghost"), "NF-SPK-002")
+    _expect(lambda: eu.preview(root, "sty_ghost"), "NF-SPK-002")
+    _expect(lambda: eu.export(root, "sty_ghost", tmp_path / "x.json"), "NF-SPK-002")
+    _expect(lambda: eu.verify(root, "sty_ghost"), "NF-SPK-002")
+    _expect(lambda: eu.show(root, "Bad Id"), "NF-SPK-001")
     doc = root / "docs" / "doc_release_notes.md"
-    _expect(lambda: _apply(root, doc, "sty_ghost"), "NF-STY-002")
+    _expect(lambda: _apply(root, doc, "sty_ghost"), "NF-SPK-002")
     assert not (root / "style-pack-state").exists()
     assert not (tmp_path / "x.json").exists()
     assert _tree(root) == before
@@ -896,10 +896,10 @@ def test_t10_export_checksum_import_new_root_idempotent_expect_digest(tmp_path: 
     assert ex["result_digest"] == digest(_res(ex))
 
     tree_before = _tree(root)
-    _expect(lambda: eu.export(root, FORMAL, out), "NF-STY-005", "no overwrite")
+    _expect(lambda: eu.export(root, FORMAL, out), "NF-SPK-005", "no overwrite")
     assert out.read_bytes() == data
-    _expect(lambda: eu.export(root, FORMAL, tmp_path), "NF-STY-001", "out dir")
-    _expect(lambda: eu.export(root, "sty_ghost", tmp_path / "y.json"), "NF-STY-002")
+    _expect(lambda: eu.export(root, FORMAL, tmp_path), "NF-SPK-001", "out dir")
+    _expect(lambda: eu.export(root, "sty_ghost", tmp_path / "y.json"), "NF-SPK-002")
     assert _tree(root) == tree_before
 
     root2 = tmp_path / "root2"
@@ -939,14 +939,14 @@ def test_t10_export_checksum_import_new_root_idempotent_expect_digest(tmp_path: 
     im3 = eu.import_pack(root3, out, expect_digest=exp["pack_digest"])
     assert im3["already"] is False and (root3 / "style-packs" / (FORMAL + ".json")).is_file()
     root4 = tmp_path / "root4"
-    _expect(lambda: eu.import_pack(root4, out, expect_digest="0" * 64), "NF-STY-004", "stale expect import")
+    _expect(lambda: eu.import_pack(root4, out, expect_digest="0" * 64), "NF-SPK-004", "stale expect import")
     assert not root4.exists()
     before2 = _tree(root2)
-    _expect(lambda: eu.import_pack(root2, out_m, expect_digest="f" * 64), "NF-STY-004")
+    _expect(lambda: eu.import_pack(root2, out_m, expect_digest="f" * 64), "NF-SPK-004")
     assert _tree(root2) == before2
-    _expect(lambda: eu.import_pack(root2, tmp_path / "nope.json"), "NF-STY-002")
-    _expect(lambda: eu.import_pack(root2, tmp_path), "NF-STY-001")
-    _expect(lambda: eu.import_pack(root2, out, expect_digest="XYZ"), "NF-STY-001")
+    _expect(lambda: eu.import_pack(root2, tmp_path / "nope.json"), "NF-SPK-002")
+    _expect(lambda: eu.import_pack(root2, tmp_path), "NF-SPK-001")
+    _expect(lambda: eu.import_pack(root2, out, expect_digest="XYZ"), "NF-SPK-001")
     assert _tree(root2) == before2
 
 
@@ -955,7 +955,7 @@ def test_t11_import_tamper_matrix_and_conflict_zero_write(tmp_path: Path) -> Non
     good = _pack(FORMAL)
     raw = (FX / "packs" / (FORMAL + ".json")).read_bytes()
 
-    def try_bytes(data: bytes, label: str, expect_code: str = "NF-STY-003"):
+    def try_bytes(data: bytes, label: str, expect_code: str = "NF-SPK-003"):
         root = tmp_path / ("case_" + re.sub(r"[^a-zA-Z0-9_]", "_", label))
         src = tmp_path / ("src_" + re.sub(r"[^a-zA-Z0-9_]", "_", label) + ".json")
         src.write_bytes(data)
@@ -1005,7 +1005,7 @@ def test_t11_import_tamper_matrix_and_conflict_zero_write(tmp_path: Path) -> Non
     src = tmp_path / "changed_formal.json"
     src.write_bytes(_pack_bytes(changed))
     _validate("nf-style-pack.schema.json", changed)
-    _expect(lambda: eu.import_pack(root, src), "NF-STY-005", "same id different digest")
+    _expect(lambda: eu.import_pack(root, src), "NF-SPK-005", "same id different digest")
     assert _tree(root) == before
     assert loads_strict((root / "style-packs" / (FORMAL + ".json")).read_bytes()) == good
 
@@ -1013,7 +1013,7 @@ def test_t11_import_tamper_matrix_and_conflict_zero_write(tmp_path: Path) -> Non
     dest = root / "style-packs" / (FORMAL + ".json")
     dest.write_bytes(b"{broken")
     before_broken = _tree(root)
-    _expect(lambda: eu.import_pack(root, FX / "packs" / (FORMAL + ".json")), "NF-STY-003", "corrupt existing")
+    _expect(lambda: eu.import_pack(root, FX / "packs" / (FORMAL + ".json")), "NF-SPK-003", "corrupt existing")
     assert _tree(root) == before_broken
 
     # 新 id 合法变体可导入（重签 + 新 id）
@@ -1058,14 +1058,14 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     assert vs["result_digest"] == digest(_res(vs))
 
     assert eu.verify(root, None, v["state_digest"]) == v
-    exc = _expect(lambda: eu.verify(root, None, "0" * 64), "NF-STY-004")
+    exc = _expect(lambda: eu.verify(root, None, "0" * 64), "NF-SPK-004")
     rep = exc.result
     _validate("nf-style-pack-verify.schema.json", rep)
     assert rep["state"] == "stale" and rep["verified"] is False
     assert rep["issues"][-1]["code"] == "expect_digest_mismatch" and rep["issues"][-1]["kind"] == "stale"
     assert rep["state_digest"] == v["state_digest"]
     assert rep["result_digest"] == digest(_res(rep))
-    exc2 = _expect(lambda: eu.verify(root, FORMAL, "f" * 64), "NF-STY-004")
+    exc2 = _expect(lambda: eu.verify(root, FORMAL, "f" * 64), "NF-SPK-004")
     _validate("nf-style-pack-verify.schema.json", exc2.result)
     assert exc2.result["state"] == "stale" and exc2.result["scope"]["kind"] == "style"
 
@@ -1076,7 +1076,7 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     tampered["tokens"]["font_size_pt"] = 12
     pformal.write_bytes(_pack_bytes(tampered))
     tree_before = _tree(root)
-    exc3 = _expect(lambda: eu.verify(root), "NF-STY-003")
+    exc3 = _expect(lambda: eu.verify(root), "NF-SPK-003")
     rt = exc3.result
     _validate("nf-style-pack-verify.schema.json", rt)
     assert rt["state"] == "invalid" and rt["verified"] is False
@@ -1085,13 +1085,13 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     assert any(i["kind"] == "invalid" and i["code"] == "pack_invalid" and i["target"] == "pack:" + FORMAL for i in rt["issues"])
     assert any(i["code"] == "style_missing" and i["target"] == "doc:" + r_md["doc_id"] for i in rt["issues"])
     assert rt["result_digest"] == digest(_res(rt))
-    _expect(lambda: eu.show(root, FORMAL), "NF-STY-003")
-    _expect(lambda: eu.preview(root, FORMAL), "NF-STY-003")
-    _expect(lambda: eu.diff(root, FORMAL, MODERN), "NF-STY-003")
-    _expect(lambda: eu.diff(root, MODERN, FORMAL), "NF-STY-003")
-    _expect(lambda: eu.verify(root, FORMAL), "NF-STY-003")
-    _expect(lambda: eu.export(root, FORMAL, tmp_path / "tampered_out.json"), "NF-STY-003")
-    _expect(lambda: _apply(root, root / "docs" / "doc_release_notes.md", FORMAL, at=AT4), "NF-STY-003")
+    _expect(lambda: eu.show(root, FORMAL), "NF-SPK-003")
+    _expect(lambda: eu.preview(root, FORMAL), "NF-SPK-003")
+    _expect(lambda: eu.diff(root, FORMAL, MODERN), "NF-SPK-003")
+    _expect(lambda: eu.diff(root, MODERN, FORMAL), "NF-SPK-003")
+    _expect(lambda: eu.verify(root, FORMAL), "NF-SPK-003")
+    _expect(lambda: eu.export(root, FORMAL, tmp_path / "tampered_out.json"), "NF-SPK-003")
+    _expect(lambda: _apply(root, root / "docs" / "doc_release_notes.md", FORMAL, at=AT4), "NF-SPK-003")
     assert not (tmp_path / "tampered_out.json").exists()
     assert _tree(root) == tree_before
     # modern 包仍可只读
@@ -1101,12 +1101,12 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
 
     # ---- pack 缺失（store 中移除）→ 旧绑定 stale 004（报告）；verify STYLE → 002
     pformal.unlink()
-    exc4 = _expect(lambda: eu.verify(root), "NF-STY-004")
+    exc4 = _expect(lambda: eu.verify(root), "NF-SPK-004")
     _validate("nf-style-pack-verify.schema.json", exc4.result)
     assert exc4.result["state"] == "stale" and exc4.result["counts"]["stale_docs"] == 2
     assert all(i["code"] == "style_missing" for i in exc4.result["issues"])
-    _expect(lambda: eu.verify(root, FORMAL), "NF-STY-002")
-    _expect(lambda: eu.show(root, FORMAL), "NF-STY-002")
+    _expect(lambda: eu.verify(root, FORMAL), "NF-SPK-002")
+    _expect(lambda: eu.show(root, FORMAL), "NF-SPK-002")
     pformal.write_bytes(original_formal_raw)
     assert eu.verify(root)["state"] == "current"
 
@@ -1116,7 +1116,7 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     resealed = _reseal(resealed)
     _validate("nf-style-pack.schema.json", resealed)
     pformal.write_bytes(_pack_bytes(resealed))
-    exc5 = _expect(lambda: eu.verify(root), "NF-STY-004")
+    exc5 = _expect(lambda: eu.verify(root), "NF-SPK-004")
     _validate("nf-style-pack-verify.schema.json", exc5.result)
     assert exc5.result["state"] == "stale" and exc5.result["counts"]["valid_packs"] == 2
     assert exc5.result["counts"]["stale_docs"] == 2 and exc5.result["counts"]["valid_docs"] == 1
@@ -1135,11 +1135,11 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
         data = obj_or_bytes if isinstance(obj_or_bytes, bytes) else _pack_bytes(obj_or_bytes)
         st_path.write_bytes(data)
         before = _tree(root)
-        exc_ = _expect(lambda: eu.verify(root), "NF-STY-003", label)
+        exc_ = _expect(lambda: eu.verify(root), "NF-SPK-003", label)
         _validate("nf-style-pack-verify.schema.json", exc_.result)
         assert exc_.result["state"] == "invalid" and exc_.result["counts"]["invalid_docs"] == 1, label
         assert any(i["kind"] == "invalid" and i["code"] == "doc_state_invalid" for i in exc_.result["issues"]), label
-        _expect(lambda: _apply(root, root / "docs" / "doc_release_notes.md", FORMAL, at=AT4), "NF-STY-003", label)
+        _expect(lambda: _apply(root, root / "docs" / "doc_release_notes.md", FORMAL, at=AT4), "NF-SPK-003", label)
         assert _tree(root) == before, label
         st_path.write_bytes(st_orig)
         assert eu.verify(root)["state"] == "current", label
@@ -1164,7 +1164,7 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     doc_md = root / "docs" / "doc_release_notes.md"
     orig_md = doc_md.read_bytes()
     doc_md.write_bytes(orig_md + "追加一行".encode("utf-8"))
-    exc6 = _expect(lambda: eu.verify(root), "NF-STY-004")
+    exc6 = _expect(lambda: eu.verify(root), "NF-SPK-004")
     _validate("nf-style-pack-verify.schema.json", exc6.result)
     assert exc6.result["state"] == "stale" and exc6.result["counts"]["stale_docs"] == 1
     codes = [i["code"] for i in exc6.result["issues"]]
@@ -1174,7 +1174,7 @@ def test_t12_verify_tamper_state_pack_source_stale_and_expect_digest(tmp_path: P
     assert eu.verify(root)["state"] == "current"
     orig_md = doc_md.read_bytes()
     doc_md.unlink()
-    exc7 = _expect(lambda: eu.verify(root), "NF-STY-004")
+    exc7 = _expect(lambda: eu.verify(root), "NF-SPK-004")
     assert [i["code"] for i in exc7.result["issues"]] == ["doc_source_missing"]
     doc_md.write_bytes(orig_md)
     assert eu.verify(root)["state"] == "current"
@@ -1204,7 +1204,7 @@ def test_t13_cross_root_list_invalid_apply_expect_stale_readonly(tmp_path: Path)
     before_b = _tree(root_b)
 
     # apply --expect-digest stale：零写
-    _expect(lambda: _apply(root_b, root_b / doc_rel, FORMAL, expect_digest="0" * 64), "NF-STY-004")
+    _expect(lambda: _apply(root_b, root_b / doc_rel, FORMAL, expect_digest="0" * 64), "NF-SPK-004")
     assert _tree(root_b) == before_b
     assert not (root_b / "style-pack-state").exists()
     rb = _apply(root_b, root_b / doc_rel, FORMAL, at=AT1, by="alice", expect_digest=ex["pack_digest"])
@@ -1218,9 +1218,9 @@ def test_t13_cross_root_list_invalid_apply_expect_stale_readonly(tmp_path: Path)
     _validate("nf-style-pack-verify.schema.json", vb)
     assert vb["state"] == "current" and vb["counts"]["docs"] == 1
     before_state = _tree(root_b)
-    _expect(lambda: _apply(root_b, root_b / doc_rel, FORMAL, at=AT2, expect_digest="f" * 64), "NF-STY-004")
+    _expect(lambda: _apply(root_b, root_b / doc_rel, FORMAL, at=AT2, expect_digest="f" * 64), "NF-SPK-004")
     assert _tree(root_b) == before_state
-    _expect(lambda: _apply(root_b, root_b / doc_rel, MODERN, at=AT2), "NF-STY-002")
+    _expect(lambda: _apply(root_b, root_b / doc_rel, MODERN, at=AT2), "NF-SPK-002")
     assert _tree(root_b) == before_state
 
     # list：坏包/篡改包列出 invalid 不崩，好包仍列出；只读
@@ -1236,15 +1236,15 @@ def test_t13_cross_root_list_invalid_apply_expect_stale_readonly(tmp_path: Path)
     assert lst["count"] == 2 and [p["id"] for p in lst["packs"]] == [FORMAL, MODERN]
     assert lst["invalid_count"] == 2
     assert [i["file"] for i in lst["invalid"]] == ["style-packs/sty_broken.json", "style-packs/sty_tampered.json"]
-    assert all(i["code"] == "NF-STY-003" and i["message"] for i in lst["invalid"])
+    assert all(i["code"] == "NF-SPK-003" and i["message"] for i in lst["invalid"])
     assert lst["list_digest"] == digest({"packs": lst["packs"], "invalid": lst["invalid"]})
     assert lst["result_digest"] == digest(_res(lst))
     assert _tree(root_d) == before_d
-    exc = _expect(lambda: eu.verify(root_d), "NF-STY-003")
+    exc = _expect(lambda: eu.verify(root_d), "NF-SPK-003")
     _validate("nf-style-pack-verify.schema.json", exc.result)
     assert exc.result["counts"]["invalid_packs"] == 2 and exc.result["counts"]["valid_packs"] == 2
     assert _tree(root_d) == before_d
-    _expect(lambda: eu.show(root_d, "sty_tampered"), "NF-STY-003")
+    _expect(lambda: eu.show(root_d, "sty_tampered"), "NF-SPK-003")
 
     # 空 root / 不存在 root 只读零写
     empty = tmp_path / "empty_root"
@@ -1256,9 +1256,9 @@ def test_t13_cross_root_list_invalid_apply_expect_stale_readonly(tmp_path: Path)
     _validate("nf-style-pack-verify.schema.json", ve)
     assert ve["state"] == "current" and ve["counts"]["docs"] == 0
     assert not empty.exists()
-    _expect(lambda: eu.show(empty, FORMAL), "NF-STY-002")
-    _expect(lambda: eu.preview(empty, FORMAL), "NF-STY-002")
-    _expect(lambda: eu.diff(empty, FORMAL, MODERN), "NF-STY-002")
+    _expect(lambda: eu.show(empty, FORMAL), "NF-SPK-002")
+    _expect(lambda: eu.preview(empty, FORMAL), "NF-SPK-002")
+    _expect(lambda: eu.diff(empty, FORMAL, MODERN), "NF-SPK-002")
 
 
 # ---------------------------------------------------------------- T14
@@ -1310,18 +1310,18 @@ def test_t14_cli_subprocess_json_human_help_exit_perf_regression_hygiene(tmp_pat
     assert "content_digest" in ha.stdout
 
     # 退出码：001→2 / 002→3 / 003→3 / 004→3 / 005→3
-    e1 = _reexpect("NF-STY-001", "show", "Bad Id", "--root", str(root))
+    e1 = _reexpect("NF-SPK-001", "show", "Bad Id", "--root", str(root))
     assert e1["exit"] == 2
-    e2 = _reexpect("NF-STY-002", "show", "sty_ghost", "--root", str(root))
+    e2 = _reexpect("NF-SPK-002", "show", "sty_ghost", "--root", str(root))
     assert e2["exit"] == 3
-    e4 = _reexpect("NF-STY-004", "verify", "--root", str(root), "--expect-digest", "0" * 64)
+    e4 = _reexpect("NF-SPK-004", "verify", "--root", str(root), "--expect-digest", "0" * 64)
     assert e4["exit"] == 3 and e4["result"]["state"] == "stale"
     _validate("nf-style-pack-verify.schema.json", e4["result"])
-    e5 = _reexpect("NF-STY-005", "export", FORMAL, "--out", out, "--root", str(root))
+    e5 = _reexpect("NF-SPK-005", "export", FORMAL, "--out", out, "--root", str(root))
     assert e5["exit"] == 3
     badp = tmp_path / "badpack.json"
     badp.write_bytes(b"{bad")
-    e3 = _reexpect("NF-STY-003", "import", str(badp), "--root", str(root))
+    e3 = _reexpect("NF-SPK-003", "import", str(badp), "--root", str(root))
     assert e3["exit"] == 3
 
     # 子进程 CLI：--json 信封单行、human、help

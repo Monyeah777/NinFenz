@@ -33,15 +33,15 @@ def _out(res: dict) -> Outcome:
 def _read_draft(path_text) -> object:
     p = Path(str(path_text)).expanduser()
     if p.is_symlink() or not p.is_file():
-        raise AppError("NF-PRT-002", message="record 草稿文件不存在或不是普通文件：%s（零写）" % str(p), fix=pt._FIX["NF-PRT-002"], path=str(path_text))
+        raise AppError("NF-PTV-002", message="record 草稿文件不存在或不是普通文件：%s（零写）" % str(p), fix=pt._FIX["NF-PTV-002"], path=str(path_text))
     try:
         raw = p.read_bytes()
     except OSError as exc:
-        raise AppError("NF-PRT-002", message="record 草稿不可读：%s（零写）" % str(exc)[:160], fix=pt._FIX["NF-PRT-002"], path=str(path_text)) from exc
+        raise AppError("NF-PTV-002", message="record 草稿不可读：%s（零写）" % str(exc)[:160], fix=pt._FIX["NF-PTV-002"], path=str(path_text)) from exc
     try:
         return loads_strict(raw)
     except (JsonParseError, CanonicalError, ValueError) as exc:
-        raise AppError("NF-PRT-002", message="record 草稿不是合法严格 JSON（禁浮点/重复键/BOM）：%s（零写）" % str(exc)[:200], fix=pt._FIX["NF-PRT-002"], path=str(path_text)) from exc
+        raise AppError("NF-PTV-002", message="record 草稿不是合法严格 JSON（禁浮点/重复键/BOM）：%s（零写）" % str(exc)[:200], fix=pt._FIX["NF-PTV-002"], path=str(path_text)) from exc
 
 
 def cmd_record(args) -> Outcome:
@@ -53,7 +53,7 @@ def cmd_show(args) -> Outcome:
     if res.get("state") == "invalid":
         issues = res.get("issues") or []
         first = issues[0] if issues else {"code": "invalid", "path": "$", "reason": "完整性失败"}
-        raise AppError("NF-PRT-003", message="provider-trial 记录完整性校验失败（invalid）：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PRT-003"], result=res)
+        raise AppError("NF-PTV-003", message="provider-trial 记录完整性校验失败（invalid）：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PTV-003"], result=res)
     return _out(res)
 
 
@@ -83,9 +83,9 @@ def cmd_verify(args) -> Outcome:
     issues = res.get("issues") or []
     first = issues[0] if issues else {"code": "invalid", "path": "$", "reason": "完整性失败"}
     if state == "invalid":
-        raise AppError("NF-PRT-003", message="provider-trial 校验未通过（invalid）：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PRT-003"], result=res)
+        raise AppError("NF-PTV-003", message="provider-trial 校验未通过（invalid）：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PTV-003"], result=res)
     if state == "stale":
-        raise AppError("NF-PRT-004", message="provider-trial 已 stale：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PRT-004"], result=res)
+        raise AppError("NF-PTV-004", message="provider-trial 已 stale：%s @ %s %s" % (first.get("code"), first.get("path"), first.get("reason")), fix=pt._FIX["NF-PTV-004"], result=res)
     s = res.get("summary") or {}
     tot = s.get("total") or {}
     return Outcome(result=res, human="verify valid：%s trial_digest=%s state=valid trials=%s (done=%s failed=%s) tokens total=%s priced=%s unpriced=%s history=%s" % (
