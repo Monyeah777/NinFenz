@@ -78,6 +78,7 @@ from .commands import (
     live_lint_cmd,
     term_change_cmd,
     outline_cmd,
+    duplicate_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5029,6 +5030,53 @@ def build_parser() -> argparse.ArgumentParser:
     p = _ol_leaf("verify", "只读 fail-closed：verify [TARGET] [--plan <JSON|FILE|->]；无目标=校验全部归档完整性/交叉引用/证据（tamper→NF-OL-004；stale 计入 counts.stale 不报错）；TARGET=outl_/omp_/omr_/omu_：存档自洽+证据+当前状态（计划未应用而文档不符、回执/撤销当前状态不符→NF-OL-005）；--plan：校验外部 preview 计划 closed/digest/id、当前文档字节仍等于 base_doc_sha256、按当前文档重算一致（stale→NF-OL-005，伪造/篡改→NF-OL-004）；返回 nf-outline-verify/1 {verified:true,scope{kind:all|doc|plan|receipt|undo|plan_input,target?},counts{docs,plans,receipts,undos,stale,invalid},items[{kind,id,digest,state:current|applied|undone|stale}],checks[],verify_digest}；不自动修复", outline_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：outl_/omp_/omr_/omu_ id（不给则全量校验归档）")
     p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-outline-move-preview/1（内联 JSON / 文件 / - stdin）")
+
+    # ---------------------------------------------------------------- duplicate (V7-31)
+    dpp = sub.add_parser("duplicate", help="V7-31 重复内容合并（nf-duplicate-scan/1 + merge-to-shared）：扫描 duplicate-docs/*.json 的真实 blocks（regularized exact + shingle/Jaccard near 相似组，每条 path/pointer/block_id 可定位、similarity/explain 可复算）→ 只读提示零写、永不阻断保存/不自动改；merge 需 --group + --confirm + 具名 --by + 非空 --reason，创建 V7-24 兼容 shared-blocks/<sbl>（id/body/revision/digest/history）并把组内出现块替换为 shared_block_ref，其他块不变，写 scan/plan/receipt（pre_state 原始字节快照）与历史；undo 精确恢复合并前全部文档字节并把新建共享块归档到 duplicate-undos/<drc>/；tamper→NF-DUP-004、stale→NF-DUP-005；show/list/verify fail-closed；纯 Python CLI")
+    _add_json_flag(dpp)
+    dpp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 duplicate-docs/、duplicate-scans|plans|receipts|undos/、shared-blocks/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    dpsub = dpp.add_subparsers(dest="duplicate_cmd", required=True, parser_class=NfParser)
+
+    def _dp_leaf(name: str, help_text: str, func):
+        pp = leaf(dpsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    def _dp_scan_args(pp):
+        pp.add_argument("--threshold", default=None, metavar="0..1", help="near 组的 Jaccard 阈值（0..1，最多 6 位小数；缺省 0.6）；低于阈值的对不组")
+        pp.add_argument("--shingle", type=int, default=3, metavar="K", help="shingle 长度 K（2..8；缺省 3）")
+        pp.add_argument("--min-tokens", dest="min_tokens", type=int, default=6, metavar="N", help="参与分组的最少 token 数（2..200 且 >= shingle；缺省 6；更短的 tiny 文本不计入分组）")
+
+    p = _dp_leaf("scan", "只读零写：scan [--threshold 0.6] [--shingle 3] [--min-tokens 6]；扫描 duplicate-docs/*.json 全部 nf-duplicate-doc/1 文档的可扫描文本块（para/note/quote；heading 跳过；shared_block_ref 跳过），返回 nf-duplicate-scan/1 {schema,id:dup_<16hex>,root_digest,method{normalization,tokenization,shingle,threshold,threshold_ppm,min_tokens,exact,near,score},inputs[],groups[{id:dg_<16hex>,kind:exact|near,similarity(0..1),similarity_ppm,occurrences[{id,doc_id,path,pointer:/blocks/N,block_id,digest,text,preview}],explain{members[{occurrence,digest,tokens,shingles}],pairs[{a,b,intersection,union,jaccard_ppm}]}}],counts{documents,blocks,groups,groups_exact,groups_near,occurrences,skipped_tiny,skipped_refs},scan_digest}；exact=正规化后文本相同 similarity=1；near=贪心 complete-linkage 每对 Jaccard>=threshold，组分数=两两最小值；不建目录/不改任何文件/不阻断保存", duplicate_cmd.cmd_scan)
+    _dp_scan_args(p)
+
+    p = _dp_leaf("merge", "写操作（须 --confirm + 具名 --by + 非空 --reason）：merge (--group dg_... | --plan <JSON|FILE|->) [--expect-scan-digest HEX] [--at T] [--threshold/--shingle/--min-tokens]；按当前文档重算扫描/计划并核对摘要（tamper→NF-DUP-004；root/expect 不符→NF-DUP-005 stale 零写），创建 V7-24 兼容共享块（shared-blocks/<sbl>.json + versions/<sbl>/v1.json，id 由 title 派生、body=组内首个出现原文、revision=1、digest、history[{revision,previous_digest:null,by,at,changed:['body'],reason}]），把组内所有出现块替换为 {id,type:shared_block_ref,block_id,revision,digest}，其他块原样不变，文档 revision+1 + 重算 doc_digest（canonical JSON + LF）；写 duplicate-scans/<dup>.json、duplicate-plans/<dpl>.json、duplicate-receipts/<drc>.json（内嵌组原文/共享块记录/pre_state base64 原字节快照/post_state/changes 逐路径 old/new sha+doc_digest）；返回 nf-duplicate-merge-result/1；缺 confirm/by/reason→NF-DUP-003 零写；同计划重复 merge→NF-DUP-003", duplicate_cmd.cmd_merge)
+    p.add_argument("--group", default=None, metavar="DG_ID", help="要合并的重复组 id（dg_...，来自当前 scan）")
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="merge 计划 nf-duplicate-plan/1（内联 JSON / 文件 / - stdin）；与 --group 二选一")
+    p.add_argument("--confirm", action="store_true", help="显式确认已审核该组并允许创建共享块/改写 duplicate-docs/写回执（缺→NF-DUP-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="具名操作人/批准人（必填 1..80 字符；缺→NF-DUP-003 零写）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="本次合并的理由（必填非空 1..200；缺→NF-DUP-003 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-scan-digest", dest="expect_scan_digest", default=None, metavar="HEX", help="期望的 scan_digest（不符→NF-DUP-005 stale 零写）")
+    _dp_scan_args(p)
+
+    p = _dp_leaf("show", "只读：show <dup_...|dpl_...|drc_...|dru_...>；返回 nf-duplicate-show/1 {schema,target,target_kind:scan|plan|receipt|undo,status:current|preview|applied|undone|stale,scan?,plan?,receipt?,undo?,current_root_digest,show_digest}；tamper→NF-DUP-004；stale 只作 status 返回", duplicate_cmd.cmd_show)
+    p.add_argument("target", metavar="ID", help="扫描 dup_ / 计划 dpl_ / 回执 drc_ / 撤销 dru_")
+
+    p = _dp_leaf("list", "只读：list 汇总 duplicate-scans|plans|receipts|undos，坏存档列入 invalid[{kind,file,message}] 不静默跳过；返回 nf-duplicate-list/1 + counts + list_digest；空 root 返回空清单且不建目录", duplicate_cmd.cmd_list)
+
+    p = _dp_leaf("undo", "写操作（须 --confirm）：undo <drc_...> [--by WHO] [--at T] [--reason TEXT] [--expect-receipt-digest HEX]；校验回执/计划/扫描/共享块证据（tamper→NF-DUP-004）、已有撤销→NF-DUP-003、当前文档 root_digest 必须等于 receipt.post_state.root_digest（合并后又被改→NF-DUP-005 stale 零写）、共享块被 uses 引用→NF-DUP-005；通过则按 receipt.pre_state 精确恢复全部文档原始字节，把新建共享块的当前/版本字节归档到 duplicate-undos/<drc>/shared-block.json|shared-block-v1.json 并从 shared-blocks/ 移除（store 回到合并前）；receipt/plan/scan 保留；返回 nf-duplicate-undo-result/1", duplicate_cmd.cmd_undo)
+    p.add_argument("target", metavar="RECEIPT", help="要撤销的合并回执 id（drc_...）")
+    p.add_argument("--confirm", action="store_true", help="显式确认把 receipt.pre_state 原始字节恢复回文档并归档新建共享块（缺→NF-DUP-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="谁执行撤销（缺省 user）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="撤销理由（缺省 undo <receipt_id>）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-receipt-digest", dest="expect_receipt_digest", default=None, metavar="HEX", help="期望的 receipt_digest（不符→NF-DUP-005 stale 零写）")
+
+    p = _dp_leaf("verify", "只读 fail-closed：verify [TARGET] [--scan <JSON|FILE|->] [--plan <JSON|FILE|->]；无目标=校验全部归档 closed/digest/证据/交叉引用/共享块与撤销归档（tamper→NF-DUP-004；历史/当前不一致计入 counts.stale 不报错）；TARGET=dup_/dpl_/drc_/dru_：校验存档自洽+证据+当前状态（计划未应用而文档不符、回执/撤销当前状态不符→NF-DUP-005）；--scan/--plan：校验外部 nf-duplicate-scan/1 / nf-duplicate-plan/1 closed/digest/id，root_digest 仍等当前且重算一致（stale→005、伪造→004）；返回 nf-duplicate-verify/1 {schema,verified,scope{kind,target},counts,items,checks,current_root_digest,verify_digest}", duplicate_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：dup_/dpl_/drc_/dru_ id（不给则全量校验归档）")
+    p.add_argument("--scan", default=None, metavar="JSON|FILE", help="校验外部 nf-duplicate-scan/1（内联 JSON / 文件 / - stdin）")
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-duplicate-plan/1（内联 JSON / 文件 / - stdin）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-duplicate-doc/1 重复内容合并扫描文档（closed；blocks 文本块或 shared_block_ref 引用块）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "revision",
+    "blocks",
+    "doc_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-duplicate-doc/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^doc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "blocks": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/text_block"
+          },
+          {
+            "$ref": "#/$defs/ref_block"
+          }
+        ]
+      }
+    },
+    "doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "text_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "type": {
+          "enum": [
+            "para",
+            "note",
+            "quote",
+            "heading"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
+    "ref_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "block_id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "type": {
+          "const": "shared_block_ref"
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

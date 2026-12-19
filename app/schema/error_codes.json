@@ -10955,6 +10955,41 @@
       "exit": 3,
       "message": "大纲 move stale/过期：apply 的 base_doc_sha256 与当前大纲文档字节不符（preview 后文档已变化或被改签）或 --expect-plan-digest 不符；undo 当前文档字节不等于 receipt.post_state（apply 后又被修改/叠加其他 move）或 --expect-receipt-digest 不符；verify TARGET/--plan 的当前状态与计划/回执/撤销记录不符",
       "fix": "重新运行 nf outline move-preview 生成新计划并确认后 apply；undo 前先 nf outline show/verify 核对；旧计划/回执仅作历史证据；不自动修复、本次零写"
+    },
+    {
+      "code": "NF-DUP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "duplicate 输入/文档结构非法：nf-duplicate-doc/1 非 closed、字段类型/块类型/文本范围不符、块 id 重复；扫描参数 threshold/shingle/min_tokens 非法；--by/--reason/--at/--expect 参数非法；--plan/--scan 坏 JSON 或非 closed schema；verify 同时给 TARGET 与 --scan/--plan 或同时给 --scan 与 --plan；undo 目标不是 drc_ 回执",
+      "fix": "按 nf duplicate --help 与 app/schema/duplicate/*.schema.json 修复 duplicate-docs/ 文档与参数；非法输入一律零写"
+    },
+    {
+      "code": "NF-DUP-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "duplicate 目标不存在：duplicate-docs/ 缺失或为空、--plan/--scan 指定文件不存在、未知的 dup_/dpl_/drc_/dru_ id、当前扫描中没有指定 --group、缺少 --group/--plan",
+      "fix": "核对 --root 与 duplicate-docs/*.json；用 nf duplicate scan / list / show 查看当前扫描与已有归档；先 merge 生成 dpl_/drc_ 归档"
+    },
+    {
+      "code": "NF-DUP-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "duplicate 写闸/重复拒绝：merge 缺 --confirm、缺具名 --by、缺非空 --reason；同一计划已有回执重复 merge；目标共享块 id 已存在；undo 缺 --confirm、该回执已有撤销记录重复 undo",
+      "fix": "merge 显式给 --confirm --by WHO --reason WHY；重复 merge/undo 零写，先 nf duplicate show/verify 查看当前状态，或重新 scan；undo 需 --confirm"
+    },
+    {
+      "code": "NF-DUP-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "duplicate 篡改/存档损坏：文档 doc_digest/id 复算不符或坏 JSON；duplicate-scans|plans|receipts|undos 非 closed/坏 JSON/scan_digest/plan_digest/receipt_digest/undo_digest/id 复算不符；计划与扫描重算不一致；回执 pre_state base64/sha/bytes/doc_digest 不符、按 pre_state+计划重算的扫描/changes/post_state/shared_block 与回执不一致；shared-blocks/ 中共享块缺失/字节或版本链/摘要与回执内嵌记录不一致；撤销归档副本缺失或不符",
+      "fix": "不要手改 duplicate-docs、duplicate-* 存档或共享块；从可信副本恢复或重新 scan/merge；verify 只校验不修复，fail-closed 零写"
+    },
+    {
+      "code": "NF-DUP-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "duplicate stale/过期：merge 的 --expect-scan-digest 不符、--plan 的 root_digest/scan_digest 与当前文档重算不符、不带着 plan 的 --expect-scan-digest 不符；undo 当前文档 root_digest 不等于 receipt.post_state.root_digest（合并后又被修改）或 --expect-receipt-digest 不符或共享块已被引用；verify TARGET/--scan/--plan 的当前状态与记录不一致；show 返回 status=stale",
+      "fix": "重新运行 nf duplicate scan 生成新扫描/计划并重新 merge；undo 前先 nf duplicate show/verify 核对；旧扫描/回执仅作历史证据；不自动修复、本次零写"
     }
   ]
 }

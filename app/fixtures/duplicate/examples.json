@@ -1,0 +1,139 @@
+{
+  "documents": [
+    {
+      "id": "doc_guide",
+      "path": "duplicate-docs/doc_guide.json",
+      "sha256": "88a57f18c5248a4327434a11c3d371cbde6130e1647fbf7cd81ef53b0242a64d",
+      "bytes": 1216,
+      "doc_digest": "fcf50afb008d483dc35ae5bb57f58086637ab3adbbdb1f5449dc9fa63b94e17b"
+    },
+    {
+      "id": "doc_handbook",
+      "path": "duplicate-docs/doc_handbook.json",
+      "sha256": "502973627010947b86ecca642d399da8915f5e11857ba84c65abe2e31f77bb7a",
+      "bytes": 1199,
+      "doc_digest": "ed539a95768acfa5908439ed6783df25b41d9ef87d0c2b8591e2af79816a17fb"
+    },
+    {
+      "id": "doc_release",
+      "path": "duplicate-docs/doc_release.json",
+      "sha256": "8421b0a15f951d27546c4a15285837d92ac21fbc283b6a0fe1af9fb7966ad8c0",
+      "bytes": 940,
+      "doc_digest": "3709966eca18f4751980f0d14d12af90b305c0e8baf7a0d0c27ef9605499cf28"
+    }
+  ],
+  "scan": {
+    "id": "dup_a38c1dbed607cf3d",
+    "scan_digest": "40271703878d897cfb3065eda9ecd501d29df3a15ddee0940c950753f8af313a",
+    "root_digest": "4358e19e6b26866d74d5e5cec5118ffa975c3e2c9fb5fdf14ac7052e7a52212a",
+    "counts": {
+      "documents": 3,
+      "blocks": 14,
+      "groups": 3,
+      "groups_exact": 2,
+      "groups_near": 1,
+      "occurrences": 8,
+      "skipped_tiny": 2,
+      "skipped_refs": 0
+    },
+    "groups": [
+      {
+        "id": "dg_92877422c556c5ae",
+        "kind": "exact",
+        "similarity_ppm": 1000000,
+        "occurrences": [
+          "occ_21e38e68bc68",
+          "occ_99c43f984421",
+          "occ_52671fdc81fd"
+        ]
+      },
+      {
+        "id": "dg_7f10f61b2d585231",
+        "kind": "exact",
+        "similarity_ppm": 1000000,
+        "occurrences": [
+          "occ_2c0cfe10897e",
+          "occ_24d09673df52"
+        ]
+      },
+      {
+        "id": "dg_80b0b3ecce48fb83",
+        "kind": "near",
+        "similarity_ppm": 836734,
+        "occurrences": [
+          "occ_dcc85a86c027",
+          "occ_229a62c37a82",
+          "occ_48d232c58c0d"
+        ]
+      }
+    ]
+  },
+  "merge": {
+    "group_id": "dg_92877422c556c5ae",
+    "by": "dup-owner",
+    "at": "2026-12-19T09:50:00Z",
+    "reason": "合并重复段落为单一共享块",
+    "plan_id": "dpl_9c068f04c1e26cb7",
+    "plan_digest": "860e4c7c1096ce15b1caf68cac55adb1df0ffe08edbd07588aef0f03921c3a35",
+    "receipt_id": "drc_f6b490a56a75c762",
+    "receipt_digest": "65b2e51a436f946936e3ec948168aaaf45a30d25c5907e9e9c9894d82afc33d2",
+    "block_id": "sbl_a147c083df9083a3",
+    "block_digest": "5701b05fa0224c4b30b5de66b532f63ced2d0276f3f10aa7561db9b159a8e761",
+    "pre_root_digest": "4358e19e6b26866d74d5e5cec5118ffa975c3e2c9fb5fdf14ac7052e7a52212a",
+    "post_root_digest": "82f594a2373799846439693495d5e3898e93e4c3f6ef07eae0893902a8c98dae",
+    "merge_digest": "c262fa18afd73583e092a590414c592e9adc1b90b441aaa2dd218fd923de4e15",
+    "changes": [
+      {
+        "path": "duplicate-docs/doc_guide.json",
+        "old_sha256": "88a57f18c5248a4327434a11c3d371cbde6130e1647fbf7cd81ef53b0242a64d",
+        "new_sha256": "1fff881fdbbafd50ff343e366569cfd2c3c3cac47546dd162761dc71568d7768",
+        "old_doc_digest": "fcf50afb008d483dc35ae5bb57f58086637ab3adbbdb1f5449dc9fa63b94e17b",
+        "new_doc_digest": "f727aa0eb966fea65ae6270c1718a2f3c0d61552106219aaf458d345462a03d9",
+        "replaced": 1
+      },
+      {
+        "path": "duplicate-docs/doc_handbook.json",
+        "old_sha256": "502973627010947b86ecca642d399da8915f5e11857ba84c65abe2e31f77bb7a",
+        "new_sha256": "6afd6f4df7a87d01aa2e1d1b716b2afc2a4a6189921cb793eef4f4d8131d75e8",
+        "old_doc_digest": "ed539a95768acfa5908439ed6783df25b41d9ef87d0c2b8591e2af79816a17fb",
+        "new_doc_digest": "c547e5f666a69fcd15d8abdf26e7688ef7668d2ed371ca00b1339b9e92efb2b8",
+        "replaced": 1
+      },
+      {
+        "path": "duplicate-docs/doc_release.json",
+        "old_sha256": "8421b0a15f951d27546c4a15285837d92ac21fbc283b6a0fe1af9fb7966ad8c0",
+        "new_sha256": "49954ab1582ec0e21d18124e870aaba64447628d9b97ae0a8f3503b734173e8b",
+        "old_doc_digest": "3709966eca18f4751980f0d14d12af90b305c0e8baf7a0d0c27ef9605499cf28",
+        "new_doc_digest": "d8946dee45fab6e1c286abc462ad30422eb168b19418d718dfd58a6703f7b06e",
+        "replaced": 1
+      }
+    ]
+  },
+  "undo": {
+    "by": "dup-owner",
+    "at": "2026-12-19T09:55:00Z",
+    "reason": "撤销重复内容合并",
+    "undo_id": "dru_afb8ba83bc662f3a",
+    "undo_digest": "d076f65e478b2e38cac840d220fb7ef1ee0d5c4af38fb4729e172cee873ed77e",
+    "undo_result_digest": "6c8b8ea87f695fa983689c0f09cb061ee8b9d451f3c2a0c4fdaad2b7a19613b7",
+    "restored_root_digest": "4358e19e6b26866d74d5e5cec5118ffa975c3e2c9fb5fdf14ac7052e7a52212a"
+  },
+  "verify": {
+    "after_merge": {
+      "scans": 1,
+      "plans": 1,
+      "receipts": 1,
+      "undos": 0,
+      "stale": 0,
+      "invalid": 0
+    },
+    "after_undo": {
+      "scans": 1,
+      "plans": 1,
+      "receipts": 1,
+      "undos": 1,
+      "stale": 0,
+      "invalid": 0
+    }
+  }
+}

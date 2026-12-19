@@ -1,0 +1,34 @@
+{
+  "schema": "nf-duplicate-doc/1",
+  "id": "doc_handbook",
+  "title": "星桥平台运维手册",
+  "revision": 1,
+  "blocks": [
+    {
+      "id": "h_title",
+      "type": "heading",
+      "text": "运维手册"
+    },
+    {
+      "id": "h_intro",
+      "type": "para",
+      "text": "  星桥平台的数据接入遵循统一登记、统一校验与统一审计三项原则，任何新数据源在进入生产环境前都必须完成登记。\n"
+    },
+    {
+      "id": "h_audit",
+      "type": "para",
+      "text": "每一次数据同步都会生成独立的审计记录，记录内容包括来源系统、目标表、同步时间以及处理的数据行数，便于事后追溯。"
+    },
+    {
+      "id": "h_offline",
+      "type": "para",
+      "text": "在本地开发环境中，可以使用离线模式启动控制台，此时所有校验仍会在本地执行，但不会向远端服务发送任何网络请求。"
+    },
+    {
+      "id": "h_release",
+      "type": "para",
+      "text": "发布前请核对版本号与变更说明，确认灰度范围与回滚方案均已准备完毕。"
+    }
+  ],
+  "doc_digest": "ed539a95768acfa5908439ed6783df25b41d9ef87d0c2b8591e2af79816a17fb"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": "nf-duplicate-doc/1",
+  "id": "doc_release",
+  "title": "星桥平台发布说明",
+  "revision": 1,
+  "blocks": [
+    {
+      "id": "r_intro",
+      "type": "para",
+      "text": "星桥平台的数据接入遵循统一登记、统一校验与统一审计三项原则，任何新数据源在进入生产环境前都必须完成登记。"
+    },
+    {
+      "id": "r_offline",
+      "type": "para",
+      "text": "在本地开发环境中，可以使用离线模式启动控制台，此时所有校验仍会在本地执行，但不会向远端服务发送网络请求。"
+    },
+    {
+      "id": "r_note",
+      "type": "para",
+      "text": "本次发布仅包含文档更新，不涉及任何接口变更，升级过程无需停机。"
+    },
+    {
+      "id": "r_thanks",
+      "type": "note",
+      "text": "感谢使用。"
+    }
+  ],
+  "doc_digest": "3709966eca18f4751980f0d14d12af90b305c0e8baf7a0d0c27ef9605499cf28"
+}

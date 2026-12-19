@@ -1,0 +1,1145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-duplicate-plan/1 重复内容合并计划（closed；绑定 scan/root + 选中组 + 新建共享块 title/body/block_id）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "scan_id",
+    "scan_digest",
+    "root_digest",
+    "method",
+    "group_id",
+    "group",
+    "title",
+    "block_id",
+    "body",
+    "body_digest",
+    "body_sha256",
+    "selected_occurrences",
+    "summary",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-duplicate-plan/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dpl_[0-9a-f]{16}$"
+    },
+    "scan_id": {
+      "type": "string",
+      "pattern": "^dup_[0-9a-f]{16}$"
+    },
+    "scan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "root_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "method": {
+      "$ref": "#/$defs/method"
+    },
+    "group_id": {
+      "type": "string",
+      "pattern": "^dg_[0-9a-f]{16}$"
+    },
+    "group": {
+      "$ref": "#/$defs/group"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "block_id": {
+      "type": "string",
+      "pattern": "^sbl_[0-9a-f]{16}$"
+    },
+    "body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    },
+    "body_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "body_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "selected_occurrences": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "pattern": "^occ_[0-9a-f]{12}$"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/plan_summary"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "text_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "type": {
+          "enum": [
+            "para",
+            "note",
+            "quote",
+            "heading"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        }
+      }
+    },
+    "ref_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "block_id",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "type": {
+          "const": "shared_block_ref"
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "normalization",
+        "tokenization",
+        "shingle",
+        "threshold",
+        "threshold_ppm",
+        "min_tokens",
+        "exact",
+        "near",
+        "score"
+      ],
+      "properties": {
+        "name": {
+          "const": "nf-dup-shingle-jaccard/1"
+        },
+        "normalization": {
+          "const": "NFKC+casefold+whitespace-collapse+strip"
+        },
+        "tokenization": {
+          "const": "cjk-char+unicode-word-runs"
+        },
+        "shingle": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "min_tokens": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 200
+        },
+        "exact": {
+          "const": "normalized-text-equal"
+        },
+        "near": {
+          "const": "greedy-complete-linkage-jaccard"
+        },
+        "score": {
+          "const": "min-pairwise-jaccard"
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^duplicate-docs/[a-z0-9][a-z0-9_.-]{0,60}\\.json$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "doc_id",
+        "path",
+        "pointer",
+        "block_id",
+        "digest",
+        "text",
+        "preview"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^occ_[0-9a-f]{12}$"
+        },
+        "doc_id": {
+          "type": "string",
+          "pattern": "^doc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^duplicate-docs/[a-z0-9][a-z0-9_.-]{0,60}\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/blocks/[0-9]+$"
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "preview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "explain_member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence",
+        "digest",
+        "tokens",
+        "shingles"
+      ],
+      "properties": {
+        "occurrence": {
+          "type": "string",
+          "pattern": "^occ_[0-9a-f]{12}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shingles": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "explain_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a",
+        "b",
+        "intersection",
+        "union",
+        "jaccard_ppm"
+      ],
+      "properties": {
+        "a": {
+          "type": "string",
+          "pattern": "^occ_[0-9a-f]{12}$"
+        },
+        "b": {
+          "type": "string",
+          "pattern": "^occ_[0-9a-f]{12}$"
+        },
+        "intersection": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "union": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "jaccard_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "explain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "members",
+        "pairs"
+      ],
+      "properties": {
+        "method": {
+          "const": "jaccard(shingle_sets)"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/explain_member"
+          }
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/explain_pair"
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "similarity",
+        "similarity_ppm",
+        "occurrences",
+        "explain"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dg_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "enum": [
+            "exact",
+            "near"
+          ]
+        },
+        "similarity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "similarity_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "occurrences": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/occurrence"
+          }
+        },
+        "explain": {
+          "$ref": "#/$defs/explain"
+        }
+      }
+    },
+    "scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "root_digest",
+        "method",
+        "inputs",
+        "groups",
+        "counts",
+        "scan_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-duplicate-scan/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dup_[0-9a-f]{16}$"
+        },
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "method": {
+          "$ref": "#/$defs/method"
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/input"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "documents",
+            "blocks",
+            "groups",
+            "groups_exact",
+            "groups_near",
+            "occurrences",
+            "skipped_tiny",
+            "skipped_refs"
+          ],
+          "properties": {
+            "documents": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "groups": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "groups_exact": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "groups_near": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "occurrences": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped_tiny": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped_refs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "scan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "plan_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrences",
+        "documents",
+        "kind",
+        "similarity_ppm"
+      ],
+      "properties": {
+        "occurrences": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "documents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "exact",
+            "near"
+          ]
+        },
+        "similarity_ppm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "scan_id",
+        "scan_digest",
+        "root_digest",
+        "method",
+        "group_id",
+        "group",
+        "title",
+        "block_id",
+        "body",
+        "body_digest",
+        "body_sha256",
+        "selected_occurrences",
+        "summary",
+        "plan_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-duplicate-plan/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dpl_[0-9a-f]{16}$"
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^dup_[0-9a-f]{16}$"
+        },
+        "scan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "method": {
+          "$ref": "#/$defs/method"
+        },
+        "group_id": {
+          "type": "string",
+          "pattern": "^dg_[0-9a-f]{16}$"
+        },
+        "group": {
+          "$ref": "#/$defs/group"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "body_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "body_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "selected_occurrences": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^occ_[0-9a-f]{12}$"
+          }
+        },
+        "summary": {
+          "$ref": "#/$defs/plan_summary"
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "block_history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "previous_digest",
+        "by",
+        "at",
+        "changed",
+        "reason"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previous_digest": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "changed": {
+          "const": [
+            "body"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "title",
+        "body",
+        "revision",
+        "digest",
+        "history"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-shared-block/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/block_history"
+          }
+        }
+      }
+    },
+    "old_new": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "bytes",
+        "doc_digest",
+        "revision"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "replaced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence",
+        "pointer",
+        "block_id",
+        "before_digest",
+        "after_ref"
+      ],
+      "properties": {
+        "occurrence": {
+          "type": "string",
+          "pattern": "^occ_[0-9a-f]{12}$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/blocks/[0-9]+$"
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,47}$"
+        },
+        "before_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "after_ref": {
+          "$ref": "#/$defs/ref_block"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "doc_id",
+        "old",
+        "new",
+        "replaced"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^duplicate-docs/[a-z0-9][a-z0-9_.-]{0,60}\\.json$"
+        },
+        "doc_id": {
+          "type": "string",
+          "pattern": "^doc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "old": {
+          "$ref": "#/$defs/old_new"
+        },
+        "new": {
+          "$ref": "#/$defs/old_new"
+        },
+        "replaced": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/replaced"
+          }
+        }
+      }
+    },
+    "pre_doc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "doc_id",
+        "sha256",
+        "bytes",
+        "doc_digest",
+        "content_b64"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^duplicate-docs/[a-z0-9][a-z0-9_.-]{0,60}\\.json$"
+        },
+        "doc_id": {
+          "type": "string",
+          "pattern": "^doc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "content_b64": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "post_doc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "doc_id",
+        "sha256",
+        "bytes",
+        "doc_digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^duplicate-docs/[a-z0-9][a-z0-9_.-]{0,60}\\.json$"
+        },
+        "doc_id": {
+          "type": "string",
+          "pattern": "^doc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "pre_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_digest",
+        "docs"
+      ],
+      "properties": {
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "docs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pre_doc"
+          }
+        }
+      }
+    },
+    "post_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_digest",
+        "docs"
+      ],
+      "properties": {
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "docs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/post_doc"
+          }
+        }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "plan_id",
+        "plan_digest",
+        "scan_id",
+        "scan_digest",
+        "root_digest",
+        "group",
+        "shared_block",
+        "changes",
+        "replaced",
+        "pre_state",
+        "post_state",
+        "by",
+        "at",
+        "reason",
+        "receipt_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-duplicate-receipt/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^drc_[0-9a-f]{16}$"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^dpl_[0-9a-f]{16}$"
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^dup_[0-9a-f]{16}$"
+        },
+        "scan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "group": {
+          "$ref": "#/$defs/group"
+        },
+        "shared_block": {
+          "$ref": "#/$defs/block"
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "replaced": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "pre_state": {
+          "$ref": "#/$defs/pre_state"
+        },
+        "post_state": {
+          "$ref": "#/$defs/post_state"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "receipt_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "archived_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "revision",
+        "archive_path",
+        "version_archive_path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sbl_[0-9a-f]{16}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "revision": {
+          "const": 1
+        },
+        "archive_path": {
+          "type": "string",
+          "pattern": "^duplicate-undos/drc_[0-9a-f]{16}/shared-block\\.json$"
+        },
+        "version_archive_path": {
+          "type": "string",
+          "pattern": "^duplicate-undos/drc_[0-9a-f]{16}/shared-block-v1\\.json$"
+        }
+      }
+    },
+    "undo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "receipt_id",
+        "receipt_digest",
+        "plan_id",
+        "plan_digest",
+        "scan_id",
+        "scan_digest",
+        "restored_root_digest",
+        "archived_shared_block",
+        "by",
+        "at",
+        "reason",
+        "undo_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-duplicate-undo/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dru_[0-9a-f]{16}$"
+        },
+        "receipt_id": {
+          "type": "string",
+          "pattern": "^drc_[0-9a-f]{16}$"
+        },
+        "receipt_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^dpl_[0-9a-f]{16}$"
+        },
+        "plan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "scan_id": {
+          "type": "string",
+          "pattern": "^dup_[0-9a-f]{16}$"
+        },
+        "scan_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "restored_root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "archived_shared_block": {
+          "$ref": "#/$defs/archived_block"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "undo_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
