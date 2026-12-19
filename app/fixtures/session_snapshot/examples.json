@@ -1,0 +1,393 @@
+{
+  "at": {
+    "night-review": "2026-12-19T13:07:00Z",
+    "work-a": "2026-12-19T13:05:00Z",
+    "work-a-v1": "2026-12-19T13:00:00Z",
+    "work-b": "2026-12-19T13:06:00Z"
+  },
+  "corrupt_names": [
+    "broken",
+    "odd-schema",
+    "tampered-notes"
+  ],
+  "default": {
+    "created_at": "1970-01-01T00:00:00Z",
+    "id": "ssn_37f4952aa4fdce6e",
+    "scene_digest": "87c335c224d7ae2ac610a099873fa27a4e212b8d864072256efb86de72cb36c5",
+    "snapshot_digest": "2199b2f78afcdc8eb0ad7e4f324f2be89f576992abd9f627cf4626c51a41151e"
+  },
+  "files": {
+    "session-snapshot-history/work-a/ssn_c117c9b09527554f.json": {
+      "bytes": 956,
+      "sha256": "30f9e31171a6814906850996fc04d3e205ab02452c3fa5648548b3935af35c8e"
+    },
+    "session-snapshots/broken.json": {
+      "bytes": 67,
+      "sha256": "b14c4e204a2123cbd561e9826e9cc843e7cc42d2754b3c157d0cb9c52274fad4"
+    },
+    "session-snapshots/night-review.json": {
+      "bytes": 1113,
+      "sha256": "e1f2b56752e99a720c6506131a1d1561cd69bf38aa0cb54fe281b62e6ef8fffc"
+    },
+    "session-snapshots/odd-schema.json": {
+      "bytes": 1244,
+      "sha256": "0dc494898b752da27e035e3c4da5a95738afdb022dc01a68450bb65572a2fc4c"
+    },
+    "session-snapshots/tampered-notes.json": {
+      "bytes": 1248,
+      "sha256": "eea1029dfb50ecbe2327880fec1571f39946cb7f34d533f472eec05c3266d100"
+    },
+    "session-snapshots/work-a.json": {
+      "bytes": 1116,
+      "sha256": "4305fc73a64a872251a1da97e594c260d97c69750298d4455b36a48413013462"
+    },
+    "session-snapshots/work-b.json": {
+      "bytes": 1240,
+      "sha256": "13b4a8494128cd36f0cdc116e3b1466280b29a017cd25f0082853c97acdbd49c"
+    }
+  },
+  "history_ids": {
+    "work-a": [
+      "ssn_c117c9b09527554f"
+    ]
+  },
+  "ids": {
+    "night-review": "ssn_24c8df6ee3eda03f",
+    "work-a": "ssn_6d0f7c1fcc35e011",
+    "work-a-v1": "ssn_c117c9b09527554f",
+    "work-b": "ssn_76140a55fb649c3e"
+  },
+  "scene_digests": {
+    "night-review": "b66119b856f0fc4b2423dd94eabfe875b6296e6824be3dca41bff44987579771",
+    "work-a": "578f7d547277d448ba32933979ce2d688a285c503ecfa6d6557dd88c9a3beca1",
+    "work-a-v1": "a896d731f48b0003f460bd2aa050be3368231e1a74703e7d8321b2e0974838f5",
+    "work-b": "3098e1a1697faa4f52a4293af19f1d56e5bfa85b739b3ed14d8ec2a58d165917"
+  },
+  "scenes": {
+    "night-review": {
+      "active_tab": "tab-ch1",
+      "expanded_nodes": [
+        "root",
+        "root/ch1",
+        "root/ch1/scene-2",
+        "root/ch2"
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "id": "outline",
+          "open": true,
+          "width": 280
+        },
+        {
+          "collapsed": false,
+          "id": "annotations",
+          "open": true,
+          "width": 360
+        },
+        {
+          "collapsed": true,
+          "id": "search",
+          "open": false
+        }
+      ],
+      "selected_ids": [
+        "p_101",
+        "p_108"
+      ],
+      "tabs": [
+        {
+          "active": true,
+          "id": "tab-ch1",
+          "object_ref": "/book/ch1",
+          "scroll": {
+            "anchor": "p_108",
+            "left": 0,
+            "top": 880
+          },
+          "selected_ids": [
+            "p_101",
+            "p_108"
+          ],
+          "title": "第一章 审阅"
+        },
+        {
+          "active": false,
+          "id": "tab-ch2",
+          "object_ref": "/book/ch2",
+          "scroll": {
+            "left": 0,
+            "top": 144
+          },
+          "selected_ids": [
+            "c_7"
+          ],
+          "title": "第二章 批注"
+        },
+        {
+          "active": false,
+          "id": "tab-glossary",
+          "object_ref": "/book/glossary",
+          "scroll": {
+            "anchor": "g_9",
+            "left": 0,
+            "top": 48
+          },
+          "selected_ids": [
+            "g_4",
+            "g_9"
+          ],
+          "title": "术语表"
+        }
+      ]
+    },
+    "work-a": {
+      "active_tab": "tab-release",
+      "expanded_nodes": [
+        "root",
+        "root/ch1",
+        "root/ch2",
+        "root/ch2/sec-3",
+        "root/ch4"
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "id": "outline",
+          "open": true,
+          "width": 260
+        },
+        {
+          "collapsed": false,
+          "id": "review",
+          "open": true,
+          "width": 380
+        },
+        {
+          "collapsed": true,
+          "id": "terminal",
+          "open": false
+        }
+      ],
+      "selected_ids": [
+        "sp_2",
+        "sp_7"
+      ],
+      "tabs": [
+        {
+          "active": true,
+          "id": "tab-release",
+          "object_ref": "/docs/release-checklist",
+          "scroll": {
+            "anchor": "p3",
+            "left": 0,
+            "top": 420
+          },
+          "selected_ids": [
+            "sp_2",
+            "sp_7"
+          ],
+          "title": "发布清单"
+        },
+        {
+          "active": false,
+          "id": "tab-notes",
+          "object_ref": "/notes/review-1219",
+          "scroll": {
+            "anchor": "n2",
+            "left": 12,
+            "top": 96
+          },
+          "selected_ids": [
+            "nt_11"
+          ],
+          "title": "评审记录"
+        },
+        {
+          "active": false,
+          "id": "tab-outline",
+          "object_ref": "/outlines/v7",
+          "scroll": {
+            "left": 0,
+            "top": 0
+          },
+          "selected_ids": [
+            "ol_root",
+            "ol_ch2",
+            "ol_ch2_3"
+          ],
+          "title": "结构大纲"
+        }
+      ]
+    },
+    "work-a-v1": {
+      "active_tab": "tab-release",
+      "expanded_nodes": [
+        "root",
+        "root/ch1"
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "id": "outline",
+          "open": true,
+          "width": 240
+        },
+        {
+          "collapsed": true,
+          "id": "review",
+          "open": false
+        }
+      ],
+      "selected_ids": [
+        "sp_1"
+      ],
+      "tabs": [
+        {
+          "active": true,
+          "id": "tab-release",
+          "object_ref": "/docs/release-checklist",
+          "scroll": {
+            "anchor": "p1",
+            "left": 0,
+            "top": 40
+          },
+          "selected_ids": [
+            "sp_1"
+          ],
+          "title": "发布清单"
+        },
+        {
+          "active": false,
+          "id": "tab-notes",
+          "object_ref": "/notes/review-1219",
+          "scroll": {
+            "left": 0,
+            "top": 0
+          },
+          "selected_ids": [
+            "nt_1"
+          ],
+          "title": "评审记录"
+        },
+        {
+          "active": false,
+          "id": "tab-outline",
+          "object_ref": "/outlines/v7",
+          "scroll": {
+            "left": 0,
+            "top": 0
+          },
+          "selected_ids": [],
+          "title": "结构大纲"
+        }
+      ]
+    },
+    "work-b": {
+      "active_tab": "tab-diff",
+      "expanded_nodes": [
+        "root",
+        "root/ch3",
+        "root/ch3/sec-1"
+      ],
+      "panels": [
+        {
+          "collapsed": true,
+          "id": "outline",
+          "open": false,
+          "width": 260
+        },
+        {
+          "collapsed": false,
+          "id": "review",
+          "open": true,
+          "width": 340
+        },
+        {
+          "id": "chat",
+          "open": true,
+          "width": 300
+        }
+      ],
+      "selected_ids": [
+        "df_3",
+        "df_4",
+        "df_5"
+      ],
+      "tabs": [
+        {
+          "active": false,
+          "id": "tab-draft",
+          "object_ref": "/docs/v7-68-draft",
+          "scroll": {
+            "anchor": "p12",
+            "left": 0,
+            "top": 1200
+          },
+          "selected_ids": [
+            "para_12"
+          ],
+          "title": "正文草稿"
+        },
+        {
+          "active": true,
+          "id": "tab-diff",
+          "object_ref": "/diffs/v7-68",
+          "scroll": {
+            "anchor": "hunk-2",
+            "left": 24,
+            "top": 64
+          },
+          "selected_ids": [
+            "df_3",
+            "df_4",
+            "df_5"
+          ],
+          "title": "差异对照"
+        },
+        {
+          "active": false,
+          "id": "tab-sources",
+          "object_ref": "/refs/v7-68",
+          "scroll": {
+            "left": 0,
+            "top": 320
+          },
+          "selected_ids": [],
+          "title": "引用来源"
+        },
+        {
+          "active": false,
+          "id": "tab-preview",
+          "object_ref": "/preview/v7-68",
+          "scroll": {
+            "anchor": "top",
+            "left": 0,
+            "top": 0
+          },
+          "selected_ids": [
+            "pv_a"
+          ],
+          "title": "预览"
+        }
+      ]
+    }
+  },
+  "schema": "nf-session-snapshot-examples/1",
+  "snapshot_digests": {
+    "night-review": "67c8b1a8690ad40690b220c639324fe2feae5d0fd244149be4a0aef61362bccc",
+    "work-a": "56d707eff6ef58c32606dfb710b18e0db187cca8614686eab4844d1ddcbb0203",
+    "work-a-v1": "dfe96a037a13d73619f01f6530e2262a2ce7a6c52ae02463e5adef01a8331104",
+    "work-b": "e5914460dd5663165a30d877588611d5d5dd635a0c4ad63f00fcbc5fb4bc1634"
+  },
+  "valid_names": [
+    "night-review",
+    "work-a",
+    "work-b"
+  ],
+  "workspace_id": {
+    "night-review": "ws-night-review",
+    "work-a": null,
+    "work-b": "ws-edit-desk"
+  }
+}

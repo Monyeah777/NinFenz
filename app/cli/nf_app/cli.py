@@ -115,6 +115,7 @@ from .commands import (
     provider_trial_cmd,
     task_thread_cmd,
     undo_tree_cmd,
+    session_snapshot_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6964,6 +6965,39 @@ def build_parser() -> argparse.ArgumentParser:
     p = _ut_leaf("verify", "只读零写 fail-closed：verify [TREE] [--expect-digest HEX64] → 指定树或缺省校验全部 undo-trees/*.json：closed schema、id 公式、tree_digest、root_state、nodes（id/seq/parent/children/tree_shape/kind/actor 策略/label/at/node_digest）、逐节点重放 changes（before 必须等于父状态当前值、before_digest/after_digest、无重复 target、kind 数量策略）、state_digest 复算、head、history 事件链与动作语义（commit 顺序/undo 父/redo 子/goto/最终= head）；tamper→invalid NF-UTR-003（exit3）；--expect-digest 不符→stale NF-UTR-004（exit3）；一次列全 issues → nf-undo-tree-verify/1；不修复不重建", undo_tree_cmd.cmd_verify)
     p.add_argument("tree", nargs="?", default=None, metavar="TREE", help="可选：只验指定 utr_<16hex> id 或树文件路径（缺省全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004（只能与 TREE 同用）")
+
+    # ---------------------------------------------------------------- session-snapshot (V7-68)
+    ssp = sub.add_parser("session-snapshot", help="V7-68 会话快照（nf-session-snapshot/1）：保存/恢复整个工作现场 scene——tabs 顺序/id/title?/object_ref?/active?/selected_ids[]/scroll{top,left?,anchor?}、active_tab、panels[{id,open,width?,collapsed?}]、expanded_nodes[]、selected_ids?、workspace_id?；scene_digest/snapshot_digest/id；save --name 命名多份（安全名）；重名且内容不同默认 NF-SSN-005 零写，--overwrite 归档旧字节到 session-snapshot-history 后写新快照；restore 新进程原样返回完整 scene；坏 JSON/坏 schema/摘要不符→corrupt NF-SSN-003 不返回半残，restore --fallback NAME|default 返回已知好快照或内建安全默认现场并警告、原坏文件不删；list 标 corrupt；verify/tamper；--expect-digest 不符→stale NF-SSN-004；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-68 会话快照 nf-session-snapshot/1：save|restore|list|show|verify；完整 tabs/选中/滚动/面板/展开态保存 + 新进程精确恢复 + 命名多份独立 + 重名冲突/--overwrite 归档历史 + 坏文件 corrupt/--fallback good|default 兜底 + tamper/stale")
+    _add_json_flag(ssp)
+    ssp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（session-snapshots/ 与 session-snapshot-history/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；缺根不创建）")
+    sssub = ssp.add_subparsers(dest="session_snapshot_cmd", required=True, parser_class=NfParser)
+
+    def _ss_leaf(name, help_text, func):
+        cp = leaf(sssub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _ss_leaf("save", "写：save NAME --scene SCENE.json|- [--at ISO8601] [--workspace-id ID] [--overwrite] → 读严格 JSON scene（closed schema：tabs[1..64]{id,title?,object_ref?,active?,selected_ids[],scroll{top,left?,anchor?}},active_tab,panels[{id,open,width?,collapsed?}],expanded_nodes[],selected_ids?；整数 top/left/width，禁浮点/未知键/重复 id；active_tab 必须是 tab id；tab.active 若给出必须与 active_tab 一致）；snapshot={schema,id:ssn_<16hex>,name,created_at,version:1,workspace_id?,scene,scene_digest:digest(scene),snapshot_digest:digest(记录去 snapshot_digest)}；id=ssn_+digest({schema:nf-session-snapshot-id/1,name,created_at,scene_digest})[:16]；写 canonical JSON <root>/session-snapshots/<name>.json；同名同 scene_digest+workspace_id 幂等 already（不重写）；同名不同内容默认 NF-SSN-005 零写，--overwrite 先把旧字节归档到 <root>/session-snapshot-history/<name>/ 再写；非法 scene/name/at → NF-SSN-001 零写 → nf-session-snapshot-operation/1", session_snapshot_cmd.cmd_save)
+    p.add_argument("name", metavar="NAME", help="快照名（安全文件名：[A-Za-z0-9][A-Za-z0-9_.-]{0,63}；不得 ..、末尾 .、Windows 保留名、保留字 default）")
+    p.add_argument("--scene", required=True, metavar="SCENE.json|-", help="完整工作现场 scene 严格 JSON 文件（或 - 读 stdin）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建时间（<=64；缺省 UTC now；参与 id 与 snapshot_digest）")
+    p.add_argument("--workspace-id", dest="workspace_id", default=None, metavar="ID", help="可选 workspace_id（1..200 字符，无控制字符）")
+    p.add_argument("--overwrite", action="store_true", help="显式覆盖同名快照：旧文件字节先归档到 session-snapshot-history/<name>/，再写新快照")
+
+    p = _ss_leaf("restore", "只读 fail-closed：restore NAME [--fallback NAME|default] [--expect-digest HEX64] → 独立复算快照（closed schema/scene 语义/id/scene_digest/snapshot_digest）；valid 时原样返回完整 scene（tabs 顺序/active/selected_ids/scroll top-left-anchor/panels open-width-collapsed/expanded_nodes/selected_ids 逐字段等价）→ nf-session-snapshot-restore/1 {schema,name,requested,restored,state:restored|fallback,fallback_used,fallback_for,fallback_source,warnings,primary_state:valid|corrupt|missing,primary_issues,id,created_at,version,workspace_id,scene,scene_digest,snapshot_digest,restore_digest}；坏 JSON/坏 schema/摘要不符 → NF-SSN-003 corrupt 且不返回任何 scene；带 --fallback NAME|default 时返回已知 good 快照/内建安全默认现场（fallback_used=true,fallback_for,警告），坏原文件不删；NAME=default 直接返回内建安全默认现场；--expect-digest 不符→NF-SSN-004 stale", session_snapshot_cmd.cmd_restore)
+    p.add_argument("name", metavar="NAME", help="要恢复的快照名（或 default 取内建安全默认现场）")
+    p.add_argument("--fallback", default=None, metavar="NAME|default", help="可选：原快照缺失/损坏(corrupt)时回退到的已知 good 快照名，或 default 内置安全默认现场")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与返回快照的 snapshot_digest 不符→stale NF-SSN-004")
+
+    p = _ss_leaf("list", "只读：list → 扫描 <root>/session-snapshots/*.json 逐份复算 → nf-session-snapshot-list/1 {schema,root,snapshots[{name,file,path,state:valid|corrupt,valid,issues,id,created_at,version,workspace_id,snapshot_digest,scene_digest,tab_count,panel_count,expanded_count,history_count}],count,counts{snapshots,valid,corrupt},corrupt,list_digest}；坏 JSON/坏 schema/被篡改/文件名非法一律标 corrupt 不静默跳过；空/缺失 root → 空清单 exit0 不建目录", session_snapshot_cmd.cmd_list)
+
+    p = _ss_leaf("show", "只读 fail-closed：show NAME [--expect-digest HEX64] → 先复算（corrupt→NF-SSN-003 带 verify 报告；stale→NF-SSN-004）；返回 nf-session-snapshot-show/1 {schema,name,id,created_at,version,workspace_id,snapshot_digest,scene_digest,summary{tab_count,selected_total,panel_count,open_panel_count,expanded_count,history_count},snapshot(完整记录),history_files[],show_digest}", session_snapshot_cmd.cmd_show)
+    p.add_argument("name", metavar="NAME", help="快照名")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 snapshot_digest 不符→stale NF-SSN-004")
+
+    p = _ss_leaf("verify", "只读零写 fail-closed：verify [NAME] [--expect-digest HEX64] → 指定快照或缺省校验全部 session-snapshots/*.json：closed schema、name 与文件名一致、安全名、created_at ISO、version=1、id 公式、scene 语义（tabs 非空/id 唯一/active_tab 在 tabs/tab.active 一致/panel id 唯一）、scene_digest 复算、snapshot_digest 复算；tamper→corrupt NF-SSN-003（exit3）；--expect-digest 不符→stale NF-SSN-004（exit3）；全部问题一次列全 → nf-session-snapshot-verify/1 {schema,scope:one|all,target,state:valid|corrupt|stale,valid,stale,counts{snapshots,valid,corrupt,stale},items[{name,file,path,state,valid,stale,issues,snapshot_digest,scene_digest,id}],issues,checks,verify_digest}；不修复不重建", session_snapshot_cmd.cmd_verify)
+    p.add_argument("name", nargs="?", default=None, metavar="NAME", help="可选：只验指定快照名（缺省全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 snapshot_digest 不符→stale NF-SSN-004（只能与 NAME 同用）")
 
     return parser
 

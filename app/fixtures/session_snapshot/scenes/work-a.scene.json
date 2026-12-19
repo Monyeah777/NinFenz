@@ -1,0 +1,79 @@
+{
+  "active_tab": "tab-release",
+  "expanded_nodes": [
+    "root",
+    "root/ch1",
+    "root/ch2",
+    "root/ch2/sec-3",
+    "root/ch4"
+  ],
+  "panels": [
+    {
+      "collapsed": false,
+      "id": "outline",
+      "open": true,
+      "width": 260
+    },
+    {
+      "collapsed": false,
+      "id": "review",
+      "open": true,
+      "width": 380
+    },
+    {
+      "collapsed": true,
+      "id": "terminal",
+      "open": false
+    }
+  ],
+  "selected_ids": [
+    "sp_2",
+    "sp_7"
+  ],
+  "tabs": [
+    {
+      "active": true,
+      "id": "tab-release",
+      "object_ref": "/docs/release-checklist",
+      "scroll": {
+        "anchor": "p3",
+        "left": 0,
+        "top": 420
+      },
+      "selected_ids": [
+        "sp_2",
+        "sp_7"
+      ],
+      "title": "发布清单"
+    },
+    {
+      "active": false,
+      "id": "tab-notes",
+      "object_ref": "/notes/review-1219",
+      "scroll": {
+        "anchor": "n2",
+        "left": 12,
+        "top": 96
+      },
+      "selected_ids": [
+        "nt_11"
+      ],
+      "title": "评审记录"
+    },
+    {
+      "active": false,
+      "id": "tab-outline",
+      "object_ref": "/outlines/v7",
+      "scroll": {
+        "left": 0,
+        "top": 0
+      },
+      "selected_ids": [
+        "ol_root",
+        "ol_ch2",
+        "ol_ch2_3"
+      ],
+      "title": "结构大纲"
+    }
+  ]
+}
