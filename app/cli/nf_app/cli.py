@@ -114,6 +114,7 @@ from .commands import (
     slot_task_template_cmd,
     provider_trial_cmd,
     task_thread_cmd,
+    undo_tree_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6903,6 +6904,66 @@ def build_parser() -> argparse.ArgumentParser:
     p = _tt_leaf("verify", "只读零写 fail-closed：verify [THREAD] [--expect-digest HEX64] → 指定线程或缺省校验全部 task-threads/*.json：closed schema/id 公式/thread_digest/task_ref/逐条 entry_digest/prev 链/seq 连续/entry id/kind 语义/actor/by 具名人类与 reason/refs（answer→本线程更早 question、result/decision→本线程更早 candidate、candidate/result/decision→真实 V7-17 候选且 digest 与槽位 object_ref 匹配、外 task provenance 拒）/counts/真实 board 完整性+board_digest+task+slot；tamper→invalid NF-THR-003（exit3）；board 缺失/变/坏、候选集合缺/坏/槽位变/候选缺或被改、--expect-digest 不符→stale NF-THR-004（exit3）；全部问题一次列全 → nf-task-thread-verify/1；不修复不重建", task_thread_cmd.cmd_verify)
     p.add_argument("thread", nargs="?", default=None, metavar="THREAD", help="可选：只验指定 thr_<16hex> id 或线程文件路径（缺省全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004（只能与 THREAD 同用）")
+
+    # ---------------------------------------------------------------- undo-tree (V7-67)
+    utp = sub.add_parser("undo-tree", help="V7-67 全局撤销树（nf-undo-tree/1）：手工 manual / 批量 batch（单节点多页原子）/ AI ai / 重跑 rerun 变更接入一棵全局树；节点 {id,seq,parent,children,kind,actor,at,label,changes[{path,pointer?,before,after,before_digest,after_digest}],state_digest,node_digest}；root_state={pages,objects} 共享多页状态；commit 从当前 head 建子节点，change.before 必须等于当前值否则冲突 NF-UTR-005 零写；undo 回父/redo 进子（多分支需 --child）/goto 跳任意祖先或分支 tip 并恢复完整多页状态；undo 后新 commit 保留旧分支；undoredo 只改 head+history 不改 nodes；verify 重算全树并重放状态，tamper→NF-UTR-003，--expect-digest 不符→NF-UTR-004；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-67 全局撤销树 nf-undo-tree/1：init|commit|undo|redo|goto|show|tree|branches|list|verify；manual/batch/ai/rerun 同树 + 跨页 change 原子 + before precondition + 50+ 步 undo/redo + 分支保留 goto 各自状态 + tamper/stale")
+    _add_json_flag(utp)
+    utp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（undo-trees/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；缺根不创建）")
+    utsub = utp.add_subparsers(dest="undo_tree_cmd", required=True, parser_class=NfParser)
+
+    def _ut_leaf(name, help_text, func):
+        cp = leaf(utsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _ut_leaf("init", "写：init --title TITLE --state STATE.json [--at ISO8601] [--root ROOT] → STATE 为严格 JSON {pages:{页名:文本,...}(非空),objects?:{名:JSON值,...}}（页名/对象名 [A-Za-z0-9][A-Za-z0-9_.-]{0,63}；禁浮点）；id=utr_+digest({schema:nf-undo-tree-id/1,title,root_state,created_at})[:16]；写 canonical JSON <root>/undo-trees/<id>.json，nodes[0]=root init（seq=0,parent=null,changes=[],state_digest=digest(root_state)），head=root；同 title/root_state/--at 重复 init 幂等 already；同 id 异内容拒 NF-UTR-006 零写 → nf-undo-tree-operation/1", undo_tree_cmd.cmd_init)
+    p.add_argument("--title", required=True, metavar="TITLE", help="树标题（非空 <=200，无控制字符/换行）")
+    p.add_argument("--state", required=True, metavar="STATE.json|-", help="初始多页状态严格 JSON 文件（或 - 读 stdin）：{pages:{...},objects?:{...}}")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建时间（<=64；缺省 UTC now；相同输入+--at 幂等）")
+
+    p = _ut_leaf("commit", "写：commit TREE --kind manual|batch|ai|rerun --actor KIND:ID --label LABEL --changes CHANGES.json [--at ISO] [--expect-digest HEX64] → 先 verify（invalid 003 / expect 不符 stale 004 零写）；CHANGES 为 JSON 数组或 {changes:[...]}，每项 {path:/pages/<name>|/objects/<name>, pointer?:RFC6901, before, after, before_digest?, after_digest?}（缺 digest 自动算；给了必须等于复算值）；before 必须等于当前状态该目标值（否则 NF-UTR-005 冲突零写）；manual 恰好 1 条、batch 至少 2 条（单节点多页/多目标原子）、ai/rerun 至少 1 条，<=50 条且同节点不得重复 target；manual actor 需 human、batch 需 human|system、ai 需 ai、rerun 任意；新节点 {id:un_...,seq,parent:旧 head,children:[],kind,actor,at,label,changes,before_digest/after_digest,state_digest:digest(新状态),node_digest}；旧父节点 children 追加新 id；head=新节点；history 追加 commit 事件；拒绝零写 → nf-undo-tree-operation/1", undo_tree_cmd.cmd_commit)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id（--root/undo-trees/<id>.json）或树文件路径")
+    p.add_argument("--kind", required=True, metavar="KIND", help="manual|batch|ai|rerun")
+    p.add_argument("--actor", required=True, metavar="KIND:ID", help="human:<id>|ai:<id>|system:<id>")
+    p.add_argument("--label", required=True, metavar="LABEL", help="节点标签（非空 <=200，无控制字符/换行）")
+    p.add_argument("--changes", required=True, metavar="CHANGES.json|-", help="changes 严格 JSON 文件（数组或 {changes:[...]}；- 读 stdin）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="提交时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004 零写")
+
+    p = _ut_leaf("undo", "写（只移动 head，不改 nodes）：undo TREE [--at ISO] [--expect-digest HEX64] → 先 verify；head 回 parent 并恢复该祖先完整多页状态；history 追加 undo{from,to}；已在根节点→NF-UTR-005 零写；旧子分支节点原样保留可 redo/goto → nf-undo-tree-operation/1", undo_tree_cmd.cmd_undo)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="操作时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004 零写")
+
+    p = _ut_leaf("redo", "写（只移动 head，不改 nodes）：redo TREE [--child NODE] [--at ISO] [--expect-digest HEX64] → 先 verify；head 进入子节点并恢复其完整多页状态；head 恰有一个子节点时自动选择，多子分支必须显式 --child NODE（否则 NF-UTR-001）；无子节点/--child 不是当前 head 的子节点→NF-UTR-005；history 追加 redo{from,to} → nf-undo-tree-operation/1", undo_tree_cmd.cmd_redo)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("--child", default=None, metavar="NODE", help="可选：redo 进入的子节点 un_<16hex>（head 多子分支时必填）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="操作时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004 零写")
+
+    p = _ut_leaf("goto", "写（切到任意祖先或分支 tip，只改 head+history）：goto TREE NODE [--at ISO] [--expect-digest HEX64] → 先 verify；NODE 为树内 un_<16hex>；重放 root→NODE 的 changes 恢复其完整 pages/objects 状态；不删不改任何节点；NODE==head 幂等 already 不写；NODE 不存在→NF-UTR-005；history 追加 goto{from,to} → nf-undo-tree-operation/1", undo_tree_cmd.cmd_goto)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("node", metavar="NODE", help="目标节点 un_<16hex>（任意祖先/分支节点/tip）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="操作时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004 零写")
+
+    p = _ut_leaf("show", "只读 fail-closed：show TREE [--expect-digest HEX64] → 先 verify（invalid 003 / stale 004）；返回 nf-undo-tree-show/1 {schema,id,title,state:valid,created_at,head,head_seq,head_state(当前完整多页状态),head_path,root_state,node_count,commit_count,branch_count,history_count,tips,nodes(完整节点),history,tree_digest,show_digest}；零写", undo_tree_cmd.cmd_show)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004")
+
+    p = _ut_leaf("tree", "只读 fail-closed：tree TREE [--expect-digest HEX64] → 先 verify；返回 nf-undo-tree-tree/1 {schema,id,title,state,head,head_seq,root,node_count,commit_count,branch_count,max_depth,head_path,tips,branches[{tip,fork,fork_seq,path,depth,is_head,kind,label}],nodes(摘要含 children/actor/at/label/change_count/depth/is_head/on_head_path),head_state,tree_digest,view_digest}；人类输出缩进拓扑", undo_tree_cmd.cmd_tree)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004")
+
+    p = _ut_leaf("branches", "只读 fail-closed（分支/children 视图）：branches TREE [--expect-digest HEX64] → 先 verify；返回 nf-undo-tree-branches/1 {schema,id,title,state,head,head_seq,head_path,branches[{tip,fork,fork_seq,path,depth,is_head,kind,label}],children{node_id:[child ids]},count,node_count,tree_digest,view_digest}；旧分支与新分支都列出且各自节点保留", undo_tree_cmd.cmd_branches)
+    p.add_argument("tree", metavar="TREE", help="utr_<16hex> id 或树文件路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004")
+
+    p = _ut_leaf("list", "只读：list → 扫描 --root/undo-trees/*.json 逐份复算 → nf-undo-tree-list/1 {schema,root,trees[{id,path,state:valid|invalid|stale,valid,stale,issues,tree_digest,head,node_count,title}],count,counts{valid,invalid,stale},invalid,stale,list_digest}；坏 JSON/被篡改进 invalid 不静默跳过；空/缺失 root→空清单 exit0 不建目录", undo_tree_cmd.cmd_list)
+
+    p = _ut_leaf("verify", "只读零写 fail-closed：verify [TREE] [--expect-digest HEX64] → 指定树或缺省校验全部 undo-trees/*.json：closed schema、id 公式、tree_digest、root_state、nodes（id/seq/parent/children/tree_shape/kind/actor 策略/label/at/node_digest）、逐节点重放 changes（before 必须等于父状态当前值、before_digest/after_digest、无重复 target、kind 数量策略）、state_digest 复算、head、history 事件链与动作语义（commit 顺序/undo 父/redo 子/goto/最终= head）；tamper→invalid NF-UTR-003（exit3）；--expect-digest 不符→stale NF-UTR-004（exit3）；一次列全 issues → nf-undo-tree-verify/1；不修复不重建", undo_tree_cmd.cmd_verify)
+    p.add_argument("tree", nargs="?", default=None, metavar="TREE", help="可选：只验指定 utr_<16hex> id 或树文件路径（缺省全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 tree_digest 不符→stale NF-UTR-004（只能与 TREE 同用）")
 
     return parser
 

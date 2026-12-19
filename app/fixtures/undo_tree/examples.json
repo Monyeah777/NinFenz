@@ -1,0 +1,141 @@
+{
+  "branch_count": 3,
+  "files": {
+    "undo-trees/utr_b73bf743d6b75a65.json": {
+      "bytes": 6373,
+      "sha256": "1365e838892fd1618045ad976d62b423637d1721d5ab685cfb069848831674e0"
+    }
+  },
+  "head": "un_91bbbd1b04a9de93",
+  "history_count": 9,
+  "node_count": 7,
+  "node_ids": {
+    "ai": "un_ff308108be0cddaa",
+    "batch": "un_d50f9001b41981da",
+    "manual": "un_069af8cafa880419",
+    "new_branch": "un_91bbbd1b04a9de93",
+    "old_branch": "un_ad9f222bd39d3a76",
+    "rerun": "un_7b790ab0fcf14aad",
+    "root": "un_c43f77d09afa72dc"
+  },
+  "schema": "nf-undo-tree-examples/1",
+  "state_digests": {
+    "ai": "6ad06af743e32b791199dabf5a365b62d10b37de67163c934ff6bb06c4e9b185",
+    "batch": "73e27906ea79cf1e4261aef589dba6c7b74459d17a1293b2650c1daae2325f32",
+    "manual": "bfd7ace7134c8cbfaa1c5530d512b154b1c2be3806a218d98d67b7c00a310283",
+    "new_branch": "c451a0543572ab8f99df747ebd426b89430b911c82c027c256a273d6f1220b9f",
+    "old_branch": "b70a579ed1276f04b7555ff07a1c2bb8dc4a02d42354a7d3d521dc67ae9f69f7",
+    "rerun": "1cfe251405af470c5ba3b7e1bc9c93e60b68f773252fec628ee5e9626e5f274a",
+    "root": "1ea9ba29b52ce5e8544b580734cabb8280fec6d3096ff6c75aa076540bdebc85"
+  },
+  "states": {
+    "ai": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：AI 润色候选版。",
+        "body": "正文：批量修订版。\n第二行保持。",
+        "intro": "开场白：手工修订版。"
+      }
+    },
+    "batch": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：批量修订版。",
+        "body": "正文：批量修订版。\n第二行保持。",
+        "intro": "开场白：手工修订版。"
+      }
+    },
+    "manual": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：原始版本。",
+        "body": "正文：原始版本。\n第二行保持。",
+        "intro": "开场白：手工修订版。"
+      }
+    },
+    "new_branch": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：批量修订版。",
+        "body": "正文：批量修订版。\n第二行保持。",
+        "intro": "开场白：AI 新分支版。"
+      }
+    },
+    "old_branch": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：旧分支手工补充。",
+        "body": "正文：批量修订版。\n第二行保持。",
+        "intro": "开场白：手工修订版。"
+      }
+    },
+    "rerun": {
+      "objects": {
+        "meta": {
+          "reviewer": "已审（rerun #1）",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：重跑采纳版。",
+        "body": "正文：批量修订版。\n第二行保持。",
+        "intro": "开场白：手工修订版。"
+      }
+    },
+    "root": {
+      "objects": {
+        "meta": {
+          "reviewer": "未审",
+          "tags": [
+            "draft"
+          ]
+        }
+      },
+      "pages": {
+        "appendix": "附录：原始版本。",
+        "body": "正文：原始版本。\n第二行保持。",
+        "intro": "开场白：原始版本。"
+      }
+    }
+  },
+  "title": "V7-67 全局撤销树样例",
+  "tree_digest": "7775a2b0dfeba16df4668cbc18c8dfb303679f468cc149b35c301b800fc3279f",
+  "tree_id": "utr_b73bf743d6b75a65"
+}
