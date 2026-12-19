@@ -1,0 +1,69 @@
+{
+  "schema": "nf-source-coloring-input/1",
+  "doc_id": "brief-v1",
+  "title": "离线发布说明（来源着色示例）",
+  "document": "source-coloring-docs/brief.md",
+  "spans": [
+    {
+      "id": "sp1",
+      "kind": "human_written",
+      "start": 0,
+      "end": 14,
+      "actor": {
+        "kind": "human",
+        "id": "human:alice"
+      },
+      "source": {
+        "path": "source-coloring-docs/brief.md",
+        "pointer": "/lines/0"
+      }
+    },
+    {
+      "id": "sp2",
+      "kind": "ai_candidate",
+      "start": 14,
+      "end": 30,
+      "actor": {
+        "kind": "ai",
+        "id": "agent:drafter"
+      },
+      "source": {
+        "path": "source-coloring-candidates/brief.ai.md",
+        "pointer": "/lines/0"
+      }
+    },
+    {
+      "id": "sp3",
+      "kind": "ai_accepted",
+      "start": 30,
+      "end": 52,
+      "actor": {
+        "kind": "ai",
+        "id": "agent:drafter"
+      },
+      "source": {
+        "path": "source-coloring-docs/brief.md",
+        "pointer": "/lines/0"
+      },
+      "accepted_by": {
+        "kind": "human",
+        "id": "human:alice"
+      },
+      "accepted_at": "2026-12-19T12:00:00Z"
+    },
+    {
+      "id": "sp4",
+      "kind": "source_quote",
+      "start": 52,
+      "end": 66,
+      "actor": {
+        "kind": "source",
+        "id": "source:release-guide"
+      },
+      "source": {
+        "path": "source-coloring-sources/release-guide.md",
+        "pointer": "/lines/2"
+      }
+    }
+  ]
+}

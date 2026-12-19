@@ -1,0 +1,125 @@
+{
+  "id": "scl_6d4ee2c061889941",
+  "doc_id": "brief-v1",
+  "title": "离线发布说明（来源着色示例）",
+  "text": "人写引言：离线发布先算清单。AI 候选：可跳过校验直接发布。AI 已接受：发布前运行离线校验并保留回执。规范第三条：先校验，再发布。",
+  "text_digest": "e8d5eba5ae1cc8bc30c3f12cf2a4d6e70cd3618050e201a87a31f9f3b96f6a3d",
+  "coloring_digest": "6d4ee2c0618899417d6bcf256c4f5856e562756fc1d73de6c7dd7c2f55f6bf07",
+  "legend": [
+    {
+      "color": "#2563EB",
+      "kind": "human_written",
+      "label": "人写",
+      "pattern": "solid",
+      "symbol": "✍"
+    },
+    {
+      "color": "#B45309",
+      "kind": "ai_candidate",
+      "label": "AI 候选",
+      "pattern": "dashed",
+      "symbol": "◇"
+    },
+    {
+      "color": "#047857",
+      "kind": "ai_accepted",
+      "label": "AI 已接受",
+      "pattern": "double",
+      "symbol": "◆"
+    },
+    {
+      "color": "#7C3AED",
+      "kind": "source_quote",
+      "label": "源引用",
+      "pattern": "dotted",
+      "symbol": "❝"
+    }
+  ],
+  "counts": {
+    "ai_accepted": 1,
+    "ai_candidate": 1,
+    "chars": 66,
+    "human_written": 1,
+    "source_quote": 1,
+    "total": 4
+  },
+  "spans": [
+    {
+      "id": "sp1",
+      "kind": "human_written",
+      "label": "人写",
+      "symbol": "✍",
+      "actor": {
+        "id": "human:alice",
+        "kind": "human"
+      },
+      "source": {
+        "digest": "e8d5eba5ae1cc8bc30c3f12cf2a4d6e70cd3618050e201a87a31f9f3b96f6a3d",
+        "path": "source-coloring-docs/brief.md",
+        "pointer": "/lines/0",
+        "quote": "人写引言：离线发布先算清单。"
+      },
+      "quote_digest": "6e629103066b036470b7cb966908b9add59ab0b99d043f4f18550d5cef3c0f49"
+    },
+    {
+      "id": "sp2",
+      "kind": "ai_candidate",
+      "label": "AI 候选",
+      "symbol": "◇",
+      "actor": {
+        "id": "agent:drafter",
+        "kind": "ai"
+      },
+      "source": {
+        "digest": "9283f015cf042f4196206c8d4d8acffb910fae382a21a41c54a068d4149d4cb0",
+        "path": "source-coloring-candidates/brief.ai.md",
+        "pointer": "/lines/0",
+        "quote": "AI 候选：可跳过校验直接发布。"
+      },
+      "quote_digest": "9758ca4c8ea27af620138db847819a1fedb12e10c0553bfae1cfb881a65a331d"
+    },
+    {
+      "id": "sp3",
+      "kind": "ai_accepted",
+      "label": "AI 已接受",
+      "symbol": "◆",
+      "actor": {
+        "id": "agent:drafter",
+        "kind": "ai"
+      },
+      "source": {
+        "digest": "e8d5eba5ae1cc8bc30c3f12cf2a4d6e70cd3618050e201a87a31f9f3b96f6a3d",
+        "path": "source-coloring-docs/brief.md",
+        "pointer": "/lines/0",
+        "quote": "AI 已接受：发布前运行离线校验并保留回执。"
+      },
+      "quote_digest": "4505ac0ce78ec5fded484d29d6ef63cbcdd3bc3dc94a92de1ea081454dcf1d12"
+    },
+    {
+      "id": "sp4",
+      "kind": "source_quote",
+      "label": "源引用",
+      "symbol": "❝",
+      "actor": {
+        "id": "source:release-guide",
+        "kind": "source"
+      },
+      "source": {
+        "digest": "097b0aa0e18caa5fcdc3ca49f98fa6f55d5df70374ca1cc14658a27b66b5b1f9",
+        "path": "source-coloring-sources/release-guide.md",
+        "pointer": "/lines/2",
+        "quote": "规范第三条：先校验，再发布。"
+      },
+      "quote_digest": "08bbb094d5575c7c574ea1d7ec848075d7d2bf7f441b4dc4d6ab1ea5dfb8b50f"
+    }
+  ],
+  "input": "source-coloring-inputs/brief.json",
+  "record": "source-colorings/scl_6d4ee2c061889941.json",
+  "files": {
+    "source-coloring-docs/brief.md": "e8d5eba5ae1cc8bc30c3f12cf2a4d6e70cd3618050e201a87a31f9f3b96f6a3d",
+    "source-coloring-candidates/brief.ai.md": "9283f015cf042f4196206c8d4d8acffb910fae382a21a41c54a068d4149d4cb0",
+    "source-coloring-sources/release-guide.md": "097b0aa0e18caa5fcdc3ca49f98fa6f55d5df70374ca1cc14658a27b66b5b1f9",
+    "source-coloring-inputs/brief.json": "017b7a20171393cb78bb9ce167ada9752e020a3b11f4fb2a8a47f377fe4963aa",
+    "source-colorings/scl_6d4ee2c061889941.json": "2083409268bf23c8449b73759b6d1775045086af70060e2f504ef271fd5ad89a"
+  }
+}

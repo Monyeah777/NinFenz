@@ -1,0 +1,319 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "colorings",
+    "count",
+    "counts",
+    "invalid",
+    "stale",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-source-coloring-list/1"
+    },
+    "colorings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "state",
+          "valid",
+          "issues"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "invalid",
+              "stale"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "doc_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "spans": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "coloring_digest": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/issue"
+            }
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "list_digest": {
+      "$ref": "#/$defs/sha"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "spanId": {
+      "type": "string",
+      "pattern": "^sp[1-9][0-9]{0,3}$"
+    },
+    "kind": {
+      "enum": [
+        "human_written",
+        "ai_candidate",
+        "ai_accepted",
+        "source_quote"
+      ]
+    },
+    "pattern": {
+      "enum": [
+        "solid",
+        "dashed",
+        "dotted",
+        "double"
+      ]
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-F]{6}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4
+    },
+    "aria": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "pointer": {
+      "type": "string",
+      "pattern": "^/[^\\s\\x00-\\x1f\\x7f]{1,240}$"
+    },
+    "srcPath": {
+      "type": "string",
+      "pattern": "^source-coloring-(?:docs|sources|candidates)/[A-Za-z0-9][A-Za-z0-9._-]{0,62}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,62}){0,3}\\.(?:md|txt|json)$"
+    },
+    "docPath": {
+      "type": "string",
+      "pattern": "^source-coloring-docs/[A-Za-z0-9][A-Za-z0-9._-]{0,62}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,62}){0,3}\\.(?:md|txt|json)$"
+    },
+    "inputPath": {
+      "type": "string",
+      "pattern": "^source-coloring-inputs/[A-Za-z0-9][A-Za-z0-9._-]{0,62}(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,62}){0,3}\\.json$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "human",
+            "ai",
+            "source"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^(?:human|agent|source):[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        }
+      }
+    },
+    "acceptedBy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "human"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        }
+      }
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "recordSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "pointer",
+        "quote",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/srcPath"
+        },
+        "pointer": {
+          "$ref": "#/$defs/pointer"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "digest": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    },
+    "recordStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "color",
+        "pattern",
+        "aria_label"
+      ],
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "pattern": {
+          "$ref": "#/$defs/pattern"
+        },
+        "aria_label": {
+          "$ref": "#/$defs/aria"
+        }
+      }
+    },
+    "legendEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "label",
+        "symbol",
+        "color",
+        "pattern"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "symbol": {
+          "$ref": "#/$defs/symbol"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "pattern": {
+          "$ref": "#/$defs/pattern"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "invalid",
+            "stale"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/source_coloring/nf-source-coloring-list",
+  "title": "nf-source-coloring-list"
+}

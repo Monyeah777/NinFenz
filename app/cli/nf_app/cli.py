@@ -110,6 +110,7 @@ from .commands import (
     handoff_cmd,
     permission_request_cmd,
     collab_edit_cmd,
+    source_coloring_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -6753,6 +6754,45 @@ def build_parser() -> argparse.ArgumentParser:
     p = _ce_leaf("verify", "只读零写 fail-closed：verify [COLLAB] [--expect-digest HEX64] → 独立复算全部或指定记录：closed schema/id 公式/edit_digest/base 由 base 段落重算摘要/revisions seq+id 公式+actor 身份（human:*/agent:*）+before/after 摘要+before 链+op/rollback_to 回退目标精确匹配+after 链/working==base+revisions 终态/attribution 逐段由 base+revisions 重算/initial_actor 身份/history seq+prev_digest+entry_digest+create/edit|rollback/accept 逐条/accept confirm=true+具名 human+非空 reason+accepted_digest==working 字节/真实 source 摘要（editing 不符→stale source_changed/missing；accepted 不符→invalid accepted_source_mismatch）；tamper→invalid NF-CED-003；--expect-digest 不符→stale NF-CED-004；不修复不重建 → nf-collab-edit-verify/1", collab_edit_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="COLLAB", help="可选：只校验指定 ced_<16hex>（缺省校验 collab-edits/ 全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→state=stale NF-CED-004 exit3")
+
+    # ---------------------------------------------------------------- source-coloring (V7-64)
+    scp = sub.add_parser("source-coloring", help="V7-64 AI 来源着色（nf-source-coloring/1）：create|show(view)|list|jump|export|verify；正文 spans 区分 human_written|ai_candidate|ai_accepted|source_quote，四类各自 label/symbol/color/pattern/aria_label（不只靠颜色）+ legend；show --color on|off / --no-color 只读开关颜色（关闭仍保留正文/文字标签/符号/pattern/aria-label 且无颜色）；jump SPAN_ID 回真实来源 path/pointer/quote/digest+actor/accepted_by；export --with-provenance HTML/JSON 带标签+图例+provenance 元数据，--without-provenance 纯正文与原文完全一致；verify 重算 schema/id/coloring_digest/正文/spans 精确连续覆盖/legend/actor/quote_digest/真实来源，tamper→invalid 003、来源或原文变化/expect-digest 不符→stale 004；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI", description="V7-64 AI 来源着色：四类来源可访问着色、可开关、可跳真实来源、导出可选带/不带 provenance、tamper/stale；纯 Python")
+    _add_json_flag(scp)
+    scp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 source-coloring-docs/、source-coloring-inputs/、source-colorings/ 等；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；缺根不创建）")
+    scsub = scp.add_subparsers(dest="source_coloring_cmd", required=True, parser_class=NfParser)
+
+    def _sc_leaf(name, help_text, func, aliases=None):
+        cp = leaf(scsub, name, help_text, func, aliases=aliases or ())
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _sc_leaf("create", "唯一写命令（不覆盖）：create --input source-coloring-inputs/<plan>.json [--root ROOT] → 读 root 内真实原文（document 在 source-coloring-docs/，UTF-8/LF/无 BOM）与 plan spans（sp1..spN，start/end 从 0 连续覆盖全文无空隙无重叠，text=精确切片）；每 span 声明 kind + actor（human_written→human:<name>；ai_candidate/ai_accepted→agent:<id>；source_quote→source:<slug>；ai_accepted 另需 accepted_by human:<name>+accepted_at UTC）+ source{path 在 source-coloring-docs|sources|candidates/，pointer=/lines/N 或 JSON Pointer}；引擎确认 quote=span.text 能在真实来源定位、计算 source.digest=sha256(来源原字节)、quote_digest=sha256(quote)、固定四类 legend（label/symbol/color/pattern 互异）与逐 span aria_label、counts；id=scl_+digest(core)[:16]、coloring_digest=digest(core)，写 source-colorings/<id>.json（canonical JSON+LF，原子写）；四类须各出现≥1；同内容幂等 already 不重写，同 id 异内容/损坏→NF-SCL-006 不覆盖 → nf-source-coloring-create-result/1", source_coloring_cmd.cmd_create)
+    p.add_argument("--input", default=None, metavar="PLAN", help="输入计划安全 root 相对路径（source-coloring-inputs/<name>.json；nf-source-coloring-input/1）")
+
+    p = _sc_leaf("show", "只读 fail-closed：show COLORING [--color on|off] [--no-color] [--expect-digest HEX64] → 先 verify（invalid→NF-SCL-003；stale→NF-SCL-004）；--color on（默认）或 --color off / --no-color 控制颜色（两者冲突→001），--no-color 等价 --color off；返回 nf-source-coloring-view/1 {schema,id,doc_id,title,color_mode,uses_color,text,segments[{span_id,kind,label,symbol,start,end,text,pattern,aria_label,css_class,style{pattern,aria_label,color?}}],legend,annotated_text,rendered_text,html,coloring_digest,view_digest}；on：segments.style.color/legend.color/ANSI rendered_text/HTML style=color；off：全文不含颜色值/ANSI/内联 color，正文、文字标签、符号、pattern、aria_label、legend、HTML 可见标签仍在；只读零写", source_coloring_cmd.cmd_show, aliases=["view"])
+    p.add_argument("coloring", metavar="COLORING", help="着色记录 id scl_<16hex>（--root/source-colorings/<id>.json）")
+    p.add_argument("--color", default=None, choices=["on", "off"], metavar="on|off", help="颜色开关：on（默认）带颜色值/ANSI/HTML style；off 无色但正文+标签+符号+pattern+aria_label 仍在；只读零写")
+    p.add_argument("--no-color", dest="no_color", action="store_true", help="等价 --color off（关闭颜色，不隐藏标签/符号）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 coloring_digest 不符→stale NF-SCL-004")
+
+    p = _sc_leaf("list", "只读：list → 扫描 --root/source-colorings/*.json 逐份重算校验 → nf-source-coloring-list/1 {schema,colorings[{id,path,state:valid|invalid|stale,valid,issues[],doc_id?,title?,spans?,coloring_digest?}],count,counts{valid,invalid,stale},invalid:[ids],stale:[ids],list_digest}；坏记录/被篡改进 invalid，原文/来源外部变化进 stale，不静默跳过；空/缺失 root→空清单 exit0 不建目录", source_coloring_cmd.cmd_list)
+
+    p = _sc_leaf("jump", "只读 fail-closed：jump COLORING SPAN_ID [--expect-digest HEX64] → 先 verify；SPAN_ID 必须在 spans 中（否则 NF-SCL-005 exit1）；返回 nf-source-coloring-jump/1 {schema,span_id,coloring_id,doc_id,kind,label,symbol,text,start,end,actor,accepted_by?,accepted_at?,source{path,pointer,quote,digest},quote_digest,source_status:ok,located{path,pointer,node 定位到的真实原文整行/节点,quote_offset},trace{kind,actor,source,quote_digest},jump_digest}；四类都可追 actor/ref；实时重读来源文件校验 sha256+pointer+quote，来源变化→NF-SCL-004", source_coloring_cmd.cmd_jump)
+    p.add_argument("coloring", metavar="COLORING", help="着色记录 id scl_<16hex>")
+    p.add_argument("span_id", metavar="SPAN_ID", help="span id sp1..spN")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 coloring_digest 不符→stale NF-SCL-004")
+
+    p = _sc_leaf("export", "只读 fail-closed：export COLORING (--with-provenance|--without-provenance) [--format html|json|text] [--expect-digest HEX64] → 先 verify；两种模式必选其一。--with-provenance：默认 --format html（或 json），输出含逐 span 可见标签/符号/style 颜色+aria-label+data-actor/data-source-path/pointer/digest/data-quote-digest、legend、provenance 列表与 metadata（doc_id/title/coloring_digest）→ nf-source-coloring-export/1 {schema,id,mode,format,text,text_digest,legend,spans[{id,kind,label,symbol,aria_label,start,end,text,actor,accepted_by?,accepted_at?,source,quote_digest}],metadata,html,export_digest}。--without-provenance：默认 --format text（或 json），纯正文与原文源文件字节完全一致，结果仅 {schema,id,mode,format,text,text_digest,export_digest} 无 legend/spans/metadata/html；两模式 text 字段相同、逐 span 不丢字；非 --json 时 stdout 直接输出 HTML 或纯正文（纯正文不加尾换行），--json 时输出信封", source_coloring_cmd.cmd_export)
+    p.add_argument("coloring", metavar="COLORING", help="着色记录 id scl_<16hex>")
+    grp = p.add_mutually_exclusive_group(required=True)
+    grp.add_argument("--with-provenance", dest="with_provenance", action="store_true", help="导出带 provenance：HTML/JSON 含 span 标签、图例、actor/来源/摘要元数据")
+    grp.add_argument("--without-provenance", dest="without_provenance", action="store_true", help="导出纯正文：与文档原文完全一致，不带任何标注/图例/元数据（text 或 json）")
+    p.add_argument("--format", default=None, choices=["html", "json", "text"], metavar="html|json|text", help="with→html（默认）|json；without→text（默认）|json；不匹配组合→NF-SCL-001")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 coloring_digest 不符→stale NF-SCL-004")
+
+    p = _sc_leaf("verify", "只读零写 fail-closed：verify [COLORING] [--expect-digest HEX64] → 独立复算指定记录或全部 source-colorings/*.json：closed schema、id=scl_+digest(core)[:16]、coloring_digest、text_digest、原文文档真实字节/摘要==text、spans id 顺序 sp1..spN+start/end 从 0 连续无隙无叠覆盖全文+span.text 精确切片、legend 四类 label/symbol/color/pattern 固定且互异、逐 span label/symbol/style.color/style.pattern/aria_label（含可见标签+正文）、counts、actor 身份规则（human_written→human:*；AI→agent:*；source_quote→source:*；ai_accepted 另需 human accepted_by+UTC accepted_at）、quote_digest、source.quote==span.text、source.kind 独立来源规则、真实来源 sha256+pointer+quote 定位；tamper（text/kind/source/quote digest/label/aria/color/pattern/legend/counts/digest 任一被改或重签）→invalid NF-SCL-003；--expect-digest 不符或原文/来源被外部改动/缺失/定位失败→stale NF-SCL-004；不修复不重建 → nf-source-coloring-verify/1 {schema,scope,target,state,valid,counts,items[{id,path,state,issues,coloring_digest}],issues,verify_digest}", source_coloring_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="COLORING", help="可选：只校验指定 scl_<16hex>（缺省校验 source-colorings/ 全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 coloring_digest 不符→state=stale NF-SCL-004 exit3（只能与 COLORING 同用）")
     return parser
 
 
