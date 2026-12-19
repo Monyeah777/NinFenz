@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-release-note-list.schema.json",
+  "title": "nf-release-note-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "notes",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-release-note-list/1"
+    },
+    "notes": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note_path",
+          "id",
+          "title",
+          "status",
+          "valid",
+          "state",
+          "note_digest",
+          "change_set_id",
+          "issue_codes"
+        ],
+        "properties": {
+          "note_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "note_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_set_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issue_codes": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notes",
+        "current",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "notes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -94,6 +94,7 @@ from .commands import (
     verify_only_cmd,
     repro_failure_cmd,
     change_set_cmd,
+    release_note_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5861,6 +5862,60 @@ def build_parser() -> argparse.ArgumentParser:
     p = _chs_leaf("verify", "只读 fail-closed（零写）：verify [SET] [--export FILE] [--root ROOT] → 省略 SET 扫描 root/change-set/sets/*.json；独立重算 set_digest/id/counts/逐条 change id/summary/kind 派生，重读 from/to 源快照原始字节 sha256 与 version、重算两版 diff 与 changes+pending 逐条比对，审阅/发布审计（history created/reviewed/linked）与封存策略，导出物（--export）重算 export_digest/content 与 accepted-only 一致 → nf-change-set-verify/1 {scope:set|root|export,verified,state:current|stale|invalid,counts{items,current,invalid,stale},items[{kind,path,id,valid,state,set_digest,format?,export_digest?,issues[{code,kind,message,path?}]}],verify_digest}；tamper/坏 JSON/schema→NF-CHS-003/002，stale→NF-CHS-004 exit1；全部通过 exit0", change_set_cmd.cmd_verify)
     p.add_argument("set", nargs="?", default=None, metavar="SET", help="可选：变更集文件路径或 chs_ id；省略=核验 --root 下全部集合")
     p.add_argument("--export", default=None, metavar="FILE", help="可选：核验 export --out 产出的 JSON/Markdown 导出物（须能按其中 set id 找到 --root 下集合）")
+
+    # ---------------------------------------------------------------- release-note (V7-47)
+    rln = sub.add_parser("release-note", help="V7-47 发布说明自动草稿（Release Note Draft）nf-release-note/1：读取 V7-46 change set 仅 accepted changes 按 category 自动起草 sections/items（带 change_ids + evidence_refs 指回 accepted change 的 path/kind/summary/why/impact/digest）→ 具名人类 edit 标题/条目文字/小节标题或追加绑定 accepted change 的条目，保留 original 初版与 history diff → finalize 显式 --confirm + human:<name> --by + 非空 --reason，写 final_digest 与 receipt 并封存禁改 → export Markdown → verify 重算 note/final/receipt/证据/历史回放，change set 变或源快照变 stale、任何篡改 fail-closed；纯 Python，未接 MCP/Studio", description="V7-47 发布说明自动草稿：draft|show|list|edit|finalize|export|verify；accepted-only；人改保留初版+history；证据引用/定稿回执/stale/tamper；纯 Python")
+    _add_json_flag(rln)
+    rln.add_argument("--root", default=argparse.SUPPRESS, help="根（含 change-set/{sources,sets}/ 与 release-note/{notes,receipts}/；缺省由路径布局推断，否则 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    rlnsub = rln.add_subparsers(dest="release_note_cmd", required=True, parser_class=NfParser)
+
+    def _rln_leaf(name: str, help_text: str, func):
+        pp = rlnsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _rln_leaf("draft", "写：draft CHANGE_SET [--title TEXT] [--version V] [--by NAME] [--at ISO8601] [--root ROOT] → 读取 V7-46 真实 change set（必须 current 且 pending=0、accepted>=1，否则 NF-RLN-005/004/003 零写）→ 仅 accepted changes 按 category 固定顺序 feat→fix→docs→refactor→perf→test→chore→build→ci→style→revert 分 sections（heading Added/Fixed/Docs/...）；每条 item text=summary+why+impact，带 change_ids[chg_] / source_text / edited=false / evidence_refs[{change_id,path,kind,summary,why,impact,digest=digest(accepted entry)}]；保留 original 初版；写 <root>/release-note/notes/<rnd_id>.json（canonical JSON+LF）→ nf-release-note-write-result/1；同参幂等 changed=false、同 id 不同内容拒绝覆盖；rejected/pending 永不进入", release_note_cmd.cmd_draft)
+    p.add_argument("set", metavar="CHANGE_SET", help="V7-46 变更集文件路径，或 --root 下 change-set/sets 的 chs_ id（可省 .json）")
+    p.add_argument("--title", default=None, metavar="TEXT", help="可选：发布说明标题（1..120 字符；缺省 from → to 发布说明）")
+    p.add_argument("--version", default=None, metavar="VERSION", help="可选：发布版本（如 v1.2.0，1..80 字符，写入 version）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：起草人（缺省 nf-release-note 生成器；给则须非占位名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：起草时间（确定性测试用；缺省当前 UTC）")
+
+    p = _rln_leaf("show", "只读 fail-closed：show NOTE [--root ROOT] → 与 verify 同一套校验 + 可读视图 → nf-release-note-show/1 {note_path,id,state:current|stale|invalid,verified,note,issues,human,show_digest}；human 含标题/状态/sections/items/证据/history/final；tamper→NF-RLN-003 exit3、坏 JSON→002、stale→004 exit1，--json 信封带完整结果；零写", release_note_cmd.cmd_show)
+    p.add_argument("note", metavar="NOTE", help="发布说明文件路径，或 --root 下 release-note/notes 的 rnd_ id（可省 .json）")
+
+    p = _rln_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/release-note/notes/*.json 逐份校验 → nf-release-note-list/1 {notes[{note_path,id,title,status,valid,state,note_digest,change_set_id,issue_codes}],counts{notes,current,invalid,stale},list_digest}；坏/被改标 invalid、change set 变标 stale 不静默；空/缺失 root→空清单 exit0 不建目录", release_note_cmd.cmd_list)
+
+    p = _rln_leaf("edit", "写（须具名人类 --by）：edit NOTE [--title TEXT] [--item ITEM_ID --text TEXT] [--section SEC_ID --heading TEXT] [--add-change-id chg_* --add-text TEXT] [--reason TEXT] [--at ISO8601] [--root ROOT] → 先校验/新鲜度（tamper→003、stale→004 零写）；已 final 封存→005；改标题/小节标题/条目文字时保留 source_text、把 edited 置为 text!=source_text，追加 history edit{by,at,reason,diff:[{op,before,after,...}]}（原文字/标题/heading 的 before 全留档）；--add-change-id 只接受当前 change set 中 accepted 的 change_id（unknown/rejected/pending→NF-RLN-005 零写），新增 item 仍由 accepted entry 派生 source_text/evidence_refs/item id；original 初版永不改；写回同文件并重算 note_digest", release_note_cmd.cmd_edit)
+    p.add_argument("note", metavar="NOTE", help="发布说明文件路径或 rnd_ id")
+    p.add_argument("--title", default=None, metavar="TEXT", help="改发布说明标题（1..120 字符）")
+    p.add_argument("--item", default=None, metavar="ITEM_ID", help="要改文字的条目 rni_ id（须与 --text 成对）")
+    p.add_argument("--text", default=None, metavar="TEXT", help="条目新文字（1..4000 字符；须与 --item 成对）")
+    p.add_argument("--section", default=None, metavar="SEC_ID", help="要改小节标题的 sec_ id（须与 --heading 成对）")
+    p.add_argument("--heading", default=None, metavar="TEXT", help="小节新标题（1..80 字符；须与 --section 成对）")
+    p.add_argument("--add-change-id", default=None, metavar="CHG", help="追加条目绑定的 accepted change_id（unknown/rejected/pending 拒绝；须与 --add-text 成对）")
+    p.add_argument("--add-text", default=None, metavar="TEXT", help="追加条目的文字（1..4000 字符）")
+    p.add_argument("--by", required=True, metavar="NAME", help="必须：具名人类编辑者（human:<name>；占位名/非人类→NF-RLN-001）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：编辑理由（1..500 字符，缺省 人工编辑，写入 history）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：编辑时间（缺省当前 UTC）")
+
+    p = _rln_leaf("finalize", "写（须显式 --confirm + 具名人类 --by + 非空 --reason）：finalize NOTE --by human:NAME --reason TEXT --confirm [--at ISO8601] [--root ROOT] → 先校验/新鲜度（tamper→003、stale→004 零写）；缺 confirm/空 reason/已 final→NF-RLN-005，占位 by→001；status=draft→final，写 final{by,at,reason,final_digest=digest(title,version?,sections)}、追加 history finalize、重算 note_digest 并封存（之后 edit/finalize→005）；写 <root>/release-note/receipts/<rnd_id>.json（nf-release-note-receipt/1，含 note_id/change_set/status=final/by/at/reason/final_digest/note_digest/receipt_digest，canonical JSON+LF）→ 返回 write-result（含 note 与 receipt）", release_note_cmd.cmd_finalize)
+    p.add_argument("note", metavar="NOTE", help="发布说明文件路径或 rnd_ id")
+    p.add_argument("--by", required=True, metavar="NAME", help="必须：具名人类定稿人（human:<name>）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="必须：非空定稿理由（1..500 字符）")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认定稿并封存（之后禁改）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：定稿时间（缺省当前 UTC）")
+
+    p = _rln_leaf("export", "写（仅 --out 时写该文件）：export NOTE [--format md] [--out FILE] [--root ROOT] → NOTE 须 current（tamper→003、stale→004 零写）→ nf-release-note-export/1 {format:md,note_id,note_digest,status,title,content,content_digest,export_digest}；content 为可读 Markdown（标题/状态/版本/变更集/各 section heading 与 item 文字/每条证据 change_id+path+kind+summary+digest；草稿/定稿均标状态）；--out 写 content+尾注 <!-- nf-release-note-export: digest=<export_digest> note=<rnd> note_digest=<note_digest> --> +LF；无 --out 零写仅返回并可 verify --export FILE", release_note_cmd.cmd_export)
+    p.add_argument("note", metavar="NOTE", help="发布说明文件路径或 rnd_ id")
+    p.add_argument("--format", default="md", choices=["md"], help="导出格式（仅 md）")
+    p.add_argument("--out", default=None, metavar="FILE", help="可选：写入 Markdown 文件（UTF-8 无 BOM + LF）")
+
+    p = _rln_leaf("verify", "只读 fail-closed（零写）：verify [NOTE] [--export FILE] [--root ROOT] → 省略 NOTE 扫描 root/release-note/notes/*.json；独立重算 note_digest/id，按绑定 change_set{id,digest} 重读 V7-46 change set（源快照 stale→stale；set_digest 变→stale；篡改→invalid）；核对 original==自动初稿、每条 item 只引当前 accepted change 且 evidence_refs(path/kind/summary/why/impact/digest) 能解析回该条、source_text/edited/item id 复算、accepted 全覆盖；从 original 逐条重放 history.diff 必须等于当前 title/sections；final 状态必须 final_digest 复算 + finalize history 一致 + receipt 存在且 receipt_digest/字段一致；--export 校验 Markdown 尾注/正文/note_digest（导出后 NOTE 变→stale）→ nf-release-note-verify/1 {scope:note|root|export,verified,state:current|stale|invalid,counts,items[{kind,path,id,valid,state,status,note_digest,export_digest,issues[{code,kind,message,path?}]}],verify_digest}；tamper→NF-RLN-003 exit3、坏 JSON/缺文件→002、stale→004 exit1；全部 current exit0", release_note_cmd.cmd_verify)
+    p.add_argument("note", nargs="?", default=None, metavar="NOTE", help="可选：发布说明文件路径或 rnd_ id；省略=核验 --root 下全部发布说明")
+    p.add_argument("--export", default=None, metavar="FILE", help="可选：核验 export --out 产出的 Markdown 导出物（按尾注 note id 找到 --root 下发布说明）")
 
     return parser
 

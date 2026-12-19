@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-release-note-write-result.schema.json",
+  "title": "nf-release-note-write-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "note_path",
+    "id",
+    "status",
+    "note_digest",
+    "note",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-release-note-write-result/1"
+    },
+    "action": {
+      "enum": [
+        "drafted",
+        "edited",
+        "finalized"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "note_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^rnd_[0-9a-f]{16}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "final"
+      ]
+    },
+    "note_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

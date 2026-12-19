@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-release-note-export.schema.json",
+  "title": "nf-release-note-export/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "format",
+    "note_id",
+    "note_digest",
+    "status",
+    "title",
+    "content",
+    "content_digest",
+    "export_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-release-note-export/1"
+    },
+    "format": {
+      "const": "md"
+    },
+    "note_id": {
+      "type": "string",
+      "pattern": "^rnd_[0-9a-f]{16}$"
+    },
+    "note_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "final"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "export_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

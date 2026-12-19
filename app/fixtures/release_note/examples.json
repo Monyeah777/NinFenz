@@ -1,0 +1,200 @@
+{
+  "schema": "nf-release-note-examples/1",
+  "root": "root",
+  "change_set": {
+    "id": "chs_110c1e1f1fd127aa",
+    "set_digest": "fe1aeacb8a829487a3436d2929f5757afe50499dc6f1160940e6c0a639e44e87",
+    "path": "change-set/sets/chs_110c1e1f1fd127aa.json",
+    "sha256": "592ffebb8f5aabcea0f31f581ecb47e94521276d18441907bab69a95e7762f82",
+    "bytes": 3642,
+    "accepted_count": 4,
+    "rejected_count": 2,
+    "pending_count": 0,
+    "accepted_ids": [
+      "chg_1b97ce63b5e9d182",
+      "chg_356b25b370f1745b",
+      "chg_a5ee3c29684b1aa4",
+      "chg_5097b92c82bc4a5b"
+    ],
+    "rejected_ids": [
+      "chg_349c56d0f9185d9e",
+      "chg_c96a80094bccca7c"
+    ],
+    "accepted_paths": [
+      "/docs/changelog",
+      "/features/export/format",
+      "/features/search",
+      "/limits/max_items"
+    ],
+    "rejected_paths": [
+      "/features/legacy_toc",
+      "/internal/debug"
+    ]
+  },
+  "draft": {
+    "id": "rnd_cfc142060bbe6003",
+    "note_digest": "6ef4ae94478666c46261799d6ed7ad0c5da54208f717c06bc96099c661df6ced",
+    "original_digest": "6bb7b29dcd87c909ef8fa5c5a8dea813fede1d30906cf64e0dc835da7be774b1",
+    "status": "draft",
+    "generated_at": "2026-12-19T07:00:00Z",
+    "by": "nf-release-note",
+    "title": "星桥文档助手 v1.2.0 发布说明",
+    "version": "v1.2.0",
+    "sections": [
+      {
+        "id": "sec_feat",
+        "heading": "Added",
+        "category": "feat",
+        "item_ids": [
+          "rni_784d44ba7bf7f6fc",
+          "rni_8f71bb748908eb44"
+        ],
+        "change_ids": [
+          "chg_a5ee3c29684b1aa4",
+          "chg_5097b92c82bc4a5b"
+        ]
+      },
+      {
+        "id": "sec_fix",
+        "heading": "Fixed",
+        "category": "fix",
+        "item_ids": [
+          "rni_38c52ba5a03e2a83"
+        ],
+        "change_ids": [
+          "chg_356b25b370f1745b"
+        ]
+      },
+      {
+        "id": "sec_docs",
+        "heading": "Docs",
+        "category": "docs",
+        "item_ids": [
+          "rni_d5692142db95e7ea"
+        ],
+        "change_ids": [
+          "chg_1b97ce63b5e9d182"
+        ]
+      }
+    ]
+  },
+  "edit": {
+    "by": "human:alice",
+    "at": "2026-12-19T07:05:00Z",
+    "reason": "润色标题与条目文字，使发布说明更易读",
+    "diff": [
+      {
+        "after": "星桥文档助手 v1.2.0 更新说明",
+        "before": "星桥文档助手 v1.2.0 发布说明",
+        "op": "title"
+      },
+      {
+        "after": "新增内容",
+        "before": "Added",
+        "op": "heading",
+        "section_id": "sec_feat"
+      },
+      {
+        "after": "新增语义搜索：可在长文档中按语义检索段落，不改变既有写作流程。",
+        "before": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}。用户可在长文档中按语义检索段落 影响：新增搜索开关与语义索引配置；不改变既有写作流程",
+        "item_id": "rni_784d44ba7bf7f6fc",
+        "op": "item_text"
+      }
+    ]
+  },
+  "final": {
+    "path": "release-note/notes/rnd_cfc142060bbe6003.json",
+    "sha256": "cad82c27f1060d31f8ce6c5c02599f214e64147c6ea1382c905b41b127fde9e4",
+    "bytes": 8974,
+    "id": "rnd_cfc142060bbe6003",
+    "note_digest": "6ef4ae94478666c46261799d6ed7ad0c5da54208f717c06bc96099c661df6ced",
+    "final_digest": "105aac8c5b53dd2ce77780c4c44a33642dbd0681c8e7dbaa1824054206db3a60",
+    "title": "星桥文档助手 v1.2.0 更新说明",
+    "version": "v1.2.0",
+    "status": "final",
+    "generated_at": "2026-12-19T07:00:00Z",
+    "by": "nf-release-note",
+    "final": {
+      "at": "2026-12-19T07:10:00Z",
+      "by": "human:alice",
+      "final_digest": "105aac8c5b53dd2ce77780c4c44a33642dbd0681c8e7dbaa1824054206db3a60",
+      "reason": "已核对 accepted 变更与证据引用，同意发布"
+    },
+    "history_actions": [
+      "draft",
+      "edit",
+      "finalize"
+    ],
+    "sections": [
+      {
+        "id": "sec_feat",
+        "heading": "新增内容",
+        "category": "feat",
+        "item_count": 2
+      },
+      {
+        "id": "sec_fix",
+        "heading": "Fixed",
+        "category": "fix",
+        "item_count": 1
+      },
+      {
+        "id": "sec_docs",
+        "heading": "Docs",
+        "category": "docs",
+        "item_count": 1
+      }
+    ],
+    "receipt": {
+      "path": "release-note/receipts/rnd_cfc142060bbe6003.json",
+      "sha256": "0d5287f56c6ee1a7d2bdd780e081d94522b99dd3cd1b13d68bf2b2bc6b7fec58",
+      "bytes": 569,
+      "receipt_digest": "21d8d3368e4562569be58dca2d2dd59124feeceb33468810ddac0fe434693bc4",
+      "note_id": "rnd_cfc142060bbe6003",
+      "note_digest": "6ef4ae94478666c46261799d6ed7ad0c5da54208f717c06bc96099c661df6ced"
+    }
+  },
+  "export": {
+    "path": "release-note/exports/final.md",
+    "sha256": "a751d328b45ad8d3271ac35b2f52f2603ab71b5622e19e25c1d50c12d6d3b73c",
+    "bytes": 2093,
+    "format": "md",
+    "note_id": "rnd_cfc142060bbe6003",
+    "note_digest": "6ef4ae94478666c46261799d6ed7ad0c5da54208f717c06bc96099c661df6ced",
+    "status": "final",
+    "title": "星桥文档助手 v1.2.0 更新说明",
+    "content_digest": "61e5a89bd1e01ae0fa8264c9d6365ead1dbe7bb903fd194b864ba4e2c554e1eb",
+    "export_digest": "4f67c91ccdb0cbe00743823acdb7d935d76a723f71ee4b637ecf95f781084fcc",
+    "trailer": "<!-- nf-release-note-export: digest=4f67c91ccdb0cbe00743823acdb7d935d76a723f71ee4b637ecf95f781084fcc note=rnd_cfc142060bbe6003 note_digest=6ef4ae94478666c46261799d6ed7ad0c5da54208f717c06bc96099c661df6ced -->"
+  },
+  "files": {
+    "change-set/sets/chs_110c1e1f1fd127aa.json": {
+      "sha256": "592ffebb8f5aabcea0f31f581ecb47e94521276d18441907bab69a95e7762f82",
+      "bytes": 3642
+    },
+    "change-set/sources/v1.1.0.json": {
+      "sha256": "b32fb072db49bf8e1c22520f61b3e534ec8d3a890f2a62734a673f4d3d867dc5",
+      "bytes": 337
+    },
+    "change-set/sources/v1.2.0.json": {
+      "sha256": "965e87f7d743a9d21d54bd422856ae27886b280a2fef109b747e1694d69b1724",
+      "bytes": 397
+    },
+    "change-set/sources/v1.2.1.json": {
+      "sha256": "8750170931382aaa8ef12599b4e00abc1c2cbb5e050c05683b03671b244000cc",
+      "bytes": 397
+    },
+    "release-note/exports/final.md": {
+      "sha256": "a751d328b45ad8d3271ac35b2f52f2603ab71b5622e19e25c1d50c12d6d3b73c",
+      "bytes": 2093
+    },
+    "release-note/notes/rnd_cfc142060bbe6003.json": {
+      "sha256": "cad82c27f1060d31f8ce6c5c02599f214e64147c6ea1382c905b41b127fde9e4",
+      "bytes": 8974
+    },
+    "release-note/receipts/rnd_cfc142060bbe6003.json": {
+      "sha256": "0d5287f56c6ee1a7d2bdd780e081d94522b99dd3cd1b13d68bf2b2bc6b7fec58",
+      "bytes": 569
+    }
+  }
+}
