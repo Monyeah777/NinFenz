@@ -11221,6 +11221,55 @@
       "exit": 3,
       "message": "delivery-spec 冲突：add 的 spec id 已存在任意版本（请用 update 递增新版本）、目标版本文件已存在、或 output id 已存在但内容不同（异常碰撞/被改）不覆盖",
       "fix": "新增规格换唯一 id；修改规格用 update（写新版本、保留旧版本与旧输出）；输出异常碰撞先 verify 排查篡改，不要手删/手改旧文件"
+    },
+    {
+      "code": "NF-I18N-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "i18n 输入/参数非法：id/locale/segment/text 不合规、lookup/import 草稿 closed 不符或 id 非派生、trace 多源歧义、verify 参数不成对",
+      "fix": "按 nf i18n --help：源 id 形如 isrc_<小写标识符>，locale 形如 en-US/zh-CN/ja-JP，segment id 形如 s2；import 用 closed nf-i18n-translation/1（id=itr_<source 去掉 isrc_>_<locale>）；trace 多源歧义加 --source"
+    },
+    {
+      "code": "NF-I18N-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "i18n 目标不存在：多语言源/译文/segment/输入文件缺失",
+      "fix": "确认 --root 下有 i18n-sources/<isrc>.json；先 nf i18n build <SOURCE> <LOCALE> --confirm；检查 trace 的 locale/segment 与 --source"
+    },
+    {
+      "code": "NF-I18N-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "多语言同源存档被篡改或损坏：坏 JSON/重复键/closed 不符/摘要不符/source_ref 无法解析/文件名与 id 不符/引用缺失源",
+      "fix": "用 nf i18n verify 定位；恢复被改字节后重新校验；不要手改译文/源/术语表/TM 摘要；合法修改源请重签 source_digest 后 retranslate"
+    },
+    {
+      "code": "NF-I18N-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "i18n 写闸：build/retranslate/import 缺 --confirm，零写",
+      "fix": "显式加 --confirm 才会写 i18n-translations/<source>.<locale>.json"
+    },
+    {
+      "code": "NF-I18N-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "i18n 校验失败：结构不对齐（missing/extra/duplicate/wrong_order/order/parent/kind）、required 术语缺译/用错（term_untranslated/term_wrong）、provenance 与 TM/术语表不一致，或指定 verify 仍有缺译",
+      "fix": "按 result.issues[].path/segment_id/term_id 定位修复：结构用 build 对齐；术语按 expected 翻译；provenance 用真实 TM/term 重译或 retranslate；缺译用 import 人工译文或 TM 精确复用"
+    },
+    {
+      "code": "NF-I18N-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "i18n stale：源段已改，旧译文 source_segment_digest/source_ref 与当前源不符（旧 target 仍保留可见）；verify SOURCE LOCALE 要求 fresh",
+      "fix": "为当前源句补 TM 条目（重签 tm_digest）后 nf i18n retranslate <SOURCE> <LOCALE> --confirm；或 import 人工新译；旧 target/旧源句 diff 可在 nf i18n status/trace 查看"
+    },
+    {
+      "code": "NF-I18N-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "i18n 写入冲突：同 source+locale 的 translation 文件已存在且内容不同，import 不覆盖",
+      "fix": "人工核对现有译文；需合并/刷新请用 nf i18n build 或 retranslate --confirm（保留新鲜人工译文，只重译 stale/missing）；不要手改覆盖"
     }
   ]
 }

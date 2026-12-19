@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-i18n-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "complete",
+    "scope",
+    "counts",
+    "items",
+    "issues",
+    "checks",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "source_id",
+        "locale"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "translation"
+          ]
+        },
+        "source_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "translations",
+        "termbases",
+        "tms",
+        "segments",
+        "translated",
+        "missing",
+        "stale",
+        "misaligned",
+        "alignment_issues",
+        "term_violations",
+        "provenance_violations",
+        "issues"
+      ],
+      "properties": {
+        "sources": {
+          "type": "integer"
+        },
+        "translations": {
+          "type": "integer"
+        },
+        "termbases": {
+          "type": "integer"
+        },
+        "tms": {
+          "type": "integer"
+        },
+        "segments": {
+          "type": "integer"
+        },
+        "translated": {
+          "type": "integer"
+        },
+        "missing": {
+          "type": "integer"
+        },
+        "stale": {
+          "type": "integer"
+        },
+        "misaligned": {
+          "type": "integer"
+        },
+        "alignment_issues": {
+          "type": "integer"
+        },
+        "term_violations": {
+          "type": "integer"
+        },
+        "provenance_violations": {
+          "type": "integer"
+        },
+        "issues": {
+          "type": "integer"
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "digest",
+          "locale",
+          "source_id",
+          "state"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "source",
+              "translation",
+              "termbase",
+              "tm"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "missing",
+              "misaligned"
+            ]
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "translation_id",
+          "locale",
+          "segment_id",
+          "path",
+          "message",
+          "term_id",
+          "tm_id",
+          "expected",
+          "actual"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "translation_missing",
+              "missing_segment",
+              "extra_segment",
+              "duplicate_segment",
+              "wrong_order",
+              "order_mismatch",
+              "hierarchy_mismatch",
+              "kind_mismatch",
+              "term_untranslated",
+              "term_wrong",
+              "provenance_mismatch"
+            ]
+          },
+          "translation_id": {
+            "type": "string",
+            "pattern": "^itr_[A-Za-z0-9][A-Za-z0-9_-]{0,80}$"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "segment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "term_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tm_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actual": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

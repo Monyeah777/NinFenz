@@ -85,6 +85,7 @@ from .commands import (
     card_writeback_cmd,
     multiform_cmd,
     delivery_spec_cmd,
+    i18n_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5495,6 +5496,50 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--reason", default="", help="本次运行原因（confirmation_level=explicit 必填非空，写入 run 记录）")
     p.add_argument("--by", default="cli", help="调用方标签（写入 run 记录，默认 cli）")
     p.add_argument("--at", default=None, help="时间（ISO8601；缺省当前 UTC）")
+
+    # ---------------------------------------------------------------- i18n (V7-38)
+    i18n = sub.add_parser("i18n", help="V7-38 多语言同源版本：nf-i18n-source/1 + nf-i18n-translation/1 + 术语表 + 翻译记忆 → 源 segment 结构（id/parent/order/kind）↔ 译文同构对齐；TM 精确复用带 provenance tm_id；术语表 required 校验/命中；translated/missing/stale 可见；源段改→旧译 stale 且保留旧 target/旧源句 diff；每段 source_ref 可回原句；tamper fail-closed；纯 Python CLI，未接 MCP/Studio", description="V7-38 多语言同源版本 nf-i18n-source/1 + nf-i18n-translation/1：build|retranslate|import|status|lookup|trace|verify|list；结构对齐；TM/术语复用 provenance；缺译/旧译可见；源改→stale；回原句 source_ref；写须 --confirm")
+    _add_json_flag(i18n)
+    i18n.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 i18n-sources/i18n-translations/i18n-terms/i18n-tm；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    i18nsub = i18n.add_subparsers(dest="i18n_cmd", required=True, parser_class=NfParser)
+
+    def _i18n_leaf(name: str, help_text: str, func):
+        pp = leaf(i18nsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _i18n_leaf("build", "写（须 --confirm）：build <SOURCE> <LOCALE> → 读 i18n-sources/<isrc>.json（closed/digest/结构校验）+ 术语表 + TM + 已有译文 → 按源 segment 顺序同构生成译文段：新鲜已有译文保留；stale/missing 用 TM source_text 精确匹配填充（provenance kind=tm, tm_id, term_ids）；整句等于术语表 source_term 时用它填充（kind=term, term_ids）；无命中保持 missing（target=null，不假翻）；已有旧译且无新 TM 命中时保留旧 target 并标 state=stale（旧 source_segment_digest/source_ref 保留，结构对齐到当前源）→ 写 i18n-translations/<SOURCE>.<LOCALE>.json（canonical+LF 原子写；同内容幂等不写）；缺 --confirm→NF-I18N-004 零写；结果 nf-i18n-build-result/1", i18n_cmd.cmd_build)
+    p.add_argument("source", metavar="SOURCE", help="多语言源 id isrc_<小写标识符>")
+    p.add_argument("locale", metavar="LOCALE", help="目标 locale（BCP-47，如 en-US/ja-JP）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 translation 文件（缺→NF-I18N-004 零写）")
+
+    p = _i18n_leaf("retranslate", "写（须 --confirm）：retranslate <SOURCE> <LOCALE> → 与 build 同一确定性合并：源改后旧译 stale；补齐/更新 TM 后把 stale 段用新的精确 TM 匹配重译为 translated（provenance tm_id 更新，source_ref/pinned digest 重新钉当前源）；无 TM 命中仍保留旧 target 为 stale（不编造）；idempotent 不重写；结果 nf-i18n-build-result/1（action=retranslate）", i18n_cmd.cmd_retranslate)
+    p.add_argument("source", metavar="SOURCE", help="多语言源 id isrc_<小写标识符>")
+    p.add_argument("locale", metavar="LOCALE", help="目标 locale（BCP-47）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 translation 文件（缺→NF-I18N-004 零写）")
+
+    p = _i18n_leaf("import", "写（须 --confirm）：import <translation.json|-> 读 nf-i18n-translation/1 草稿（closed/schema/id 派生/摘要校验；可省略 translation_digest 由系统计算）→ 允许导入人工/import 种子或故意错位的草稿（结构对齐/术语一致性留待 status/verify 判定）→ 写 i18n-translations/<source_id>.<locale>.json；已存在且不同→NF-I18N-007 零写不覆盖；源不存在→NF-I18N-002；结果 nf-i18n-import-result/1", i18n_cmd.cmd_import)
+    p.add_argument("file", metavar="translation.json", help="nf-i18n-translation/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入 translation 文件（缺→NF-I18N-004 零写）")
+
+    p = _i18n_leaf("status", "只读：status <SOURCE> <LOCALE> → nf-i18n-status/1 {state:current|stale|missing|misaligned, ready, aligned, alignment{aligned,issues[{kind,path,segment_id,message,expected,actual}]}, counts{source_segments,translated,missing,stale,alignment_issues,term_violations,provenance_violations}, translated_ids/missing_ids/stale_ids, segments[{id,parent,order,kind,source_text,source_segment_digest,state,target,provenance,source_ref,current_source_ref,pinned_source_segment_digest,stale_reason,diff{old_source_text,new_source_text,old_source_segment_digest,new_source_segment_digest},term_hits,stored_state}], term_violations[{term_id,source_term,expected_target_term,segment_id,path,kind:term_untranslated|term_wrong,actual_target,message}], provenance_violations, status_digest}；无 translation 文件→全部 missing（不报错）；tamper→NF-I18N-003", i18n_cmd.cmd_status)
+    p.add_argument("source", metavar="SOURCE", help="多语言源 id")
+    p.add_argument("locale", metavar="LOCALE", help="目标 locale")
+
+    p = _i18n_leaf("lookup", "只读：lookup <LOCALE> <TEXT> → nf-i18n-lookup/1 {locale,text,tm:{tm_id,source_text,target_text}|null,terms[{term_id,source_term,target_term,required}],tm_matched,term_matched,matched,lookup_digest}；TM 仅 source_text 精确相等；terms 为 source_term 出现在 TEXT 的术语表命中；无 store/无命中返回 null/空不编造", i18n_cmd.cmd_lookup)
+    p.add_argument("locale", metavar="LOCALE", help="目标 locale")
+    p.add_argument("text", metavar="TEXT", help="待查源文本（单参数，shell 中加引号）")
+
+    p = _i18n_leaf("trace", "只读：trace <LOCALE> <SEGMENT> [--source SOURCE] → nf-i18n-trace/1 {source,segment,translation{id,path,translation_digest,aligned,state},state,target,provenance,stored_source_ref,stored_ref_resolves,current_source{path,pointer,quote,digest},stale_reason,diff,term_hits,term_violations,provenance_violations,alignment_issues,trace_digest}；按当前源文件实际解析 source_ref/current_source 回原句；stale 段保留旧 target/旧源句 quote 并与当前源句 diff；缺 --source 且多源同含 segment→NF-I18N-001，找不到→NF-I18N-002", i18n_cmd.cmd_trace)
+    p.add_argument("locale", metavar="LOCALE", help="目标 locale")
+    p.add_argument("segment", metavar="SEGMENT", help="segment id（如 s2）")
+    p.add_argument("--source", default=None, metavar="SOURCE", help="可选：明确指定源 id（缺省在 locale 内查找唯一含该 segment 的译文）")
+
+    p = _i18n_leaf("verify", "只读 fail-closed：verify [SOURCE LOCALE] → nf-i18n-verify/1 {verified,complete,scope{kind:all|translation,source_id,locale},counts{sources,translations,termbases,tms,segments,translated,missing,stale,misaligned,alignment_issues,term_violations,provenance_violations,issues},items[{kind,id,digest,locale,source_id,state}],issues[{kind,translation_id,locale,segment_id,path,message,term_id,tm_id,expected,actual}],checks,verify_digest}；校验 closed/digest/id、结构对齐、source_ref 实时解析、provenance（TM/term 实际一致）、required 术语一致性；任何结构/术语/provenance issue→NF-I18N-005 exit1（result 仍带完整 issues）；指定 SOURCE LOCALE 且 stale→NF-I18N-006 exit3，缺译→NF-I18N-005 exit1；全量 verify 的 stale/missing 只进 counts（verified=true 表示档案/结构/术语自洽，complete 表示全 fresh 且无缺译）；tamper→NF-I18N-003；不写任何文件", i18n_cmd.cmd_verify)
+    p.add_argument("source", nargs="?", default=None, metavar="SOURCE", help="可选：目标源 id（与 LOCALE 成对；都不给=全量校验）")
+    p.add_argument("locale", nargs="?", default=None, metavar="LOCALE", help="可选：目标 locale（与 SOURCE 成对）")
+
+    p = _i18n_leaf("list", "只读零写：list → nf-i18n-list/1 {sources[{id,source_locale,segments,source_digest,path}],translations[{id,locale,source_id,translation_digest,path,state,aligned,counts{translated,missing,stale},stale,missing}],termbases[{locale,terms,termbase_digest,path}],tms[{locale,entries,tm_digest,path}],invalid[{kind,path,code,message}],counts{sources,translations,termbases,tms,invalid},list_digest}；坏源/译文/术语表/TM 列 invalid 不静默跳过；空 root 返回空清单且不建目录", i18n_cmd.cmd_list)
 
     return parser
 

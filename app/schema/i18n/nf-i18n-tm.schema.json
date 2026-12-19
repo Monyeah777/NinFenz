@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-i18n-tm/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "locale",
+    "entries",
+    "tm_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-tm/1"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tm_id",
+          "source_text",
+          "target_text"
+        ],
+        "properties": {
+          "tm_id": {
+            "type": "string",
+            "pattern": "^tm_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "source_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "target_text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        }
+      }
+    },
+    "tm_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

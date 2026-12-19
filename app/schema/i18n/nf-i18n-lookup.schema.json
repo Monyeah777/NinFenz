@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-i18n-lookup/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "locale",
+    "text",
+    "tm",
+    "terms",
+    "tm_matched",
+    "term_matched",
+    "matched",
+    "lookup_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-lookup/1"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000
+    },
+    "tm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tm_id",
+            "source_text",
+            "target_text"
+          ],
+          "properties": {
+            "tm_id": {
+              "type": "string",
+              "pattern": "^tm_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            "source_text": {
+              "type": "string"
+            },
+            "target_text": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term_id",
+          "source_term",
+          "target_term",
+          "required"
+        ],
+        "properties": {
+          "term_id": {
+            "type": "string",
+            "pattern": "^term_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "source_term": {
+            "type": "string"
+          },
+          "target_term": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "tm_matched": {
+      "type": "boolean"
+    },
+    "term_matched": {
+      "type": "boolean"
+    },
+    "matched": {
+      "type": "boolean"
+    },
+    "lookup_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

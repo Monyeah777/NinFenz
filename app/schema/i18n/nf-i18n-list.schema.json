@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-i18n-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sources",
+    "translations",
+    "termbases",
+    "tms",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-list/1"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "source_locale",
+          "segments",
+          "source_digest",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^isrc_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "source_locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+          },
+          "segments": {
+            "type": "integer"
+          },
+          "source_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "translations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "locale",
+          "source_id",
+          "translation_digest",
+          "path",
+          "state",
+          "aligned",
+          "counts",
+          "stale",
+          "missing"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^itr_[A-Za-z0-9][A-Za-z0-9_-]{0,80}$"
+          },
+          "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^isrc_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "translation_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "missing",
+              "misaligned"
+            ]
+          },
+          "aligned": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "translated",
+              "missing",
+              "stale"
+            ],
+            "properties": {
+              "translated": {
+                "type": "integer"
+              },
+              "missing": {
+                "type": "integer"
+              },
+              "stale": {
+                "type": "integer"
+              }
+            }
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "missing": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "termbases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locale",
+          "terms",
+          "termbase_digest",
+          "path"
+        ],
+        "properties": {
+          "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+          },
+          "terms": {
+            "type": "integer"
+          },
+          "termbase_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "locale",
+          "entries",
+          "tm_digest",
+          "path"
+        ],
+        "properties": {
+          "locale": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+          },
+          "entries": {
+            "type": "integer"
+          },
+          "tm_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "source",
+              "translation",
+              "termbase",
+              "tm"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-I18N-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "translations",
+        "termbases",
+        "tms",
+        "invalid"
+      ],
+      "properties": {
+        "sources": {
+          "type": "integer"
+        },
+        "translations": {
+          "type": "integer"
+        },
+        "termbases": {
+          "type": "integer"
+        },
+        "tms": {
+          "type": "integer"
+        },
+        "invalid": {
+          "type": "integer"
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

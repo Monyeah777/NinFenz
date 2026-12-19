@@ -1,0 +1,63 @@
+{
+  "schema": "nf-i18n-examples/1",
+  "source_id": "isrc_intro",
+  "locale": "en-US",
+  "translation_id": "itr_intro_en-US",
+  "source_path": "i18n-sources/isrc_intro.json",
+  "translation_path": "i18n-translations/isrc_intro.en-US.json",
+  "termbase_path": "i18n-terms/en-US.json",
+  "tm_path": "i18n-tm/en-US.json",
+  "source_digest": "016baa82867d6f34e7651ff73bf083450fd959177e7828036cf21082b6da1959",
+  "segment_digests": {
+    "s1": "1db207d53bde279519e8c4383921d62fc772560281be77726bd734764cf056c6",
+    "s2": "bd052126e77f1b7d5c953b832526fef8ed60e78be2650a6d556a4371d24fe8a2",
+    "s3": "7ae13617eed34d109e8e39bb6541c3f0f4409362848d81c77aaa73e08d7e0e7d",
+    "s4": "d3197abe020c939e66b0f9054db98372115086edb8d71d35acecd52bbc407fb2",
+    "s5": "3facc3669cdfaad2e88e624553cbfefbe45d09a4c8d096b14dd941d514b05d5b"
+  },
+  "termbase_digest": "8152736b1de8f3089ff48bf9f3cf9c39422b11719b726439fcc3eea1facedbb6",
+  "tm_digest": "d1501503c970d67777ed93221e84c3a274f38b9999e5b4ed53f260c40aaac284",
+  "translation_digest": "0bb6a77d07c4569bab3a41573ec8e86fcdd7946f0c7fd4c668c5fceeb96e7c14",
+  "counts": {
+    "segments": 5,
+    "translated": 4,
+    "missing": 1,
+    "stale": 0
+  },
+  "translated_ids": [
+    "s1",
+    "s2",
+    "s4",
+    "s5"
+  ],
+  "missing_ids": [
+    "s3"
+  ],
+  "stale_ids": [],
+  "tm_ids": {
+    "s1": "tm_s1",
+    "s2": "tm_s2",
+    "s4": "tm_s4"
+  },
+  "term_ids": {
+    "s1": [
+      "term_starbridge"
+    ],
+    "s2": [
+      "term_starbridge",
+      "term_masterdata",
+      "term_platform"
+    ],
+    "s4": [],
+    "s5": [
+      "term_masterdata"
+    ]
+  },
+  "status_state": "missing",
+  "status_digest": "76541b721a4f2d16244679b31d506ef4ef8898584e47dec918815da4e9c0d027",
+  "list_digest": "f43fab92da90e2fa0caca2ec970c5f84d08243f866df1126fcd67259f566356c",
+  "verify_digest": "72900259a98260e52e95f176c2c16b392fc25df3003de82ef593af404e17e204",
+  "trace_s2_digest": "42ae477e30c8228db469653d3b9b91c51906b2444a881a650685b9eedb798be9",
+  "lookup_s2_digest": "9f7310837350dce4bdd2d3fcee23e76d3e43d583371100e26cc878a3cbad576d",
+  "lookup_s5_digest": "fd71c950e3bec10f32826d8a1c27e1a53ecac114232371dc766d3a9786912fd2"
+}

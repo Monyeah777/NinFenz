@@ -1,0 +1,512 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-i18n-build-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "source_id",
+    "locale",
+    "translation_id",
+    "path",
+    "written",
+    "idempotent",
+    "counts",
+    "translation",
+    "translation_digest",
+    "result_digest"
+  ],
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "human",
+            "tm",
+            "term",
+            "import"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "tm_id": {
+          "type": "string",
+          "pattern": "^tm_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "term_ids": {
+          "type": "array",
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^term_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tm"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "tm_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "term"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "term_ids"
+            ],
+            "properties": {
+              "term_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "pointer",
+        "quote",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/segments/(0|[1-9][0-9]{0,3})/text$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "translation": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "nf-i18n-translation/1",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "locale",
+        "source_id",
+        "source_digest",
+        "segments",
+        "translation_digest"
+      ],
+      "$defs": {
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "human",
+                "tm",
+                "term",
+                "import"
+              ]
+            },
+            "ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "tm_id": {
+              "type": "string",
+              "pattern": "^tm_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            "term_ids": {
+              "type": "array",
+              "maxItems": 500,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^term_[a-z0-9][a-z0-9_-]{0,40}$"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "tm"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "tm_id"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "term"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "required": [
+                  "term_ids"
+                ],
+                "properties": {
+                  "term_ids": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "source_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "pointer",
+            "quote",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "pointer": {
+              "type": "string",
+              "pattern": "^/segments/(0|[1-9][0-9]{0,3})/text$"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10000
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      "properties": {
+        "schema": {
+          "const": "nf-i18n-translation/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^itr_[A-Za-z0-9][A-Za-z0-9_-]{0,80}$"
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^isrc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "segments": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "parent",
+              "order",
+              "kind",
+              "source_segment_digest",
+              "target",
+              "state",
+              "provenance",
+              "source_ref"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+              },
+              "parent": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000
+              },
+              "kind": {
+                "enum": [
+                  "heading",
+                  "para",
+                  "list",
+                  "quote",
+                  "code"
+                ]
+              },
+              "source_segment_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "target": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 10000
+              },
+              "state": {
+                "enum": [
+                  "translated",
+                  "missing",
+                  "stale"
+                ]
+              },
+              "provenance": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/provenance"
+                  }
+                ]
+              },
+              "source_ref": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "pointer",
+                  "quote",
+                  "digest"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "pointer": {
+                    "type": "string",
+                    "pattern": "^/segments/(0|[1-9][0-9]{0,3})/text$"
+                  },
+                  "quote": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000
+                  },
+                  "digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "missing"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "target": {
+                      "type": "null"
+                    },
+                    "provenance": {
+                      "type": "null"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "translated",
+                        "stale"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "target": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    "provenance": {
+                      "$ref": "#/$defs/provenance"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "translation_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-build-result/1"
+    },
+    "action": {
+      "enum": [
+        "build",
+        "retranslate"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^isrc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(?:-[A-Z][a-z]{3})?(?:-[A-Z]{2}|-[0-9]{3})?$"
+    },
+    "translation_id": {
+      "type": "string",
+      "pattern": "^itr_[A-Za-z0-9][A-Za-z0-9_-]{0,80}$"
+    },
+    "path": {
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "segments",
+        "translated",
+        "missing",
+        "stale",
+        "tm_reused",
+        "term_reused",
+        "kept"
+      ],
+      "properties": {
+        "segments": {
+          "type": "integer"
+        },
+        "translated": {
+          "type": "integer"
+        },
+        "missing": {
+          "type": "integer"
+        },
+        "stale": {
+          "type": "integer"
+        },
+        "tm_reused": {
+          "type": "integer"
+        },
+        "term_reused": {
+          "type": "integer"
+        },
+        "kept": {
+          "type": "integer"
+        }
+      }
+    },
+    "translation": {
+      "$ref": "#/$defs/translation"
+    },
+    "translation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
