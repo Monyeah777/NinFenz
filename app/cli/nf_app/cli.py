@@ -90,6 +90,7 @@ from .commands import (
     form_pack_cmd,
     multiform_export_cmd,
     form_a11y_cmd,
+    build_receipt_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5663,6 +5664,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = _mfx_leaf("verify", "只读 fail-closed：verify [MANIFEST] [--root ROOT] → 核验单个 MANIFEST（路径或 id）或 --root 下全部清单：closed schema/manifest_digest/id 派生/受控路径/targets 条目对齐/counts/status/history attempt/路径逃逸与符号链接/每个 done 输出存在且 bytes+sha256 对/按源重投射 output_digest 与重渲染字节对/源原始字节摘要新鲜；failed 项 error 与原因自洽 → nf-multiform-export-verify/1 {verified,scope{kind:manifest|root,target},counts{manifests,valid,invalid,stale,targets,done,failed,checked_outputs},checks[],items[],issues[],verify_digest}；integrity→NF-MFX-003 exit3 且 result 为 verified=false 报告；源变→NF-MFX-006 exit3 报告；诚实 partial 清单的完整性可 verified=true exit0（status 仍 partial）；空 root→verified=true 零写", multiform_export_cmd.cmd_verify)
     p.add_argument("manifest", nargs="?", default=None, metavar="MANIFEST", help="可选：清单路径或 mfx id；缺省=核验 --root 下全部清单")
 
+    # V7-43：生产证明等价入口（与 nf build-receipt verify 同一实现；不改已有 order 命令语义）
+    p = _order_leaf("verify-receipt", "V7-43 生产证明等价入口：verify-receipt --receipt FILE [--root ROOT] → 与 nf build-receipt verify 同一独立只读校验（重算 receipt_digest/id/human/步骤派生 + 重读实际 order/inputs/outputs/recipe lock/gate 报告/受控目录集合）；篡改→NF-BRC-003 exit3、stale/不符→NF-BRC-004 exit3、成功 exit0；不写盘、不改已有 order 命令语义", build_receipt_cmd.cmd_verify)
+    p.add_argument("--receipt", required=True, metavar="FILE", help="生产证明 nf-build-receipt/1 JSON 文件路径（或 root/build-receipt/receipts 下的 brc id）")
+
     # ---------------------------------------------------------------- form-a11y (V7-42)
     faa = sub.add_parser("form-a11y", help="V7-42 形态可访问性检查 nf-form-a11y/1：长文/卡片/问答同一套 a11y 规则集（图片缺 alt/alt 空、标题多 h1/跳级、阅读顺序缺失/非法/异常、卡片/问答必填为空）；每条 violation 带 id/rule_id/severity/form/path/pointer/message/why/fix；per_form pass/errors/warns + overall pass|fail；fix-preview 给 changes[{issue_id,rule_id,form,path,pointer,old,new}]/diff/preview_digest 且不可修列 unrepairable；fix-apply 须 --confirm --by 具名人类 --reason 只改目标 alt 并写复检报告+receipt（保留 old/digests）；show/verify/check 只读（check/fix-preview 的 --out 只写该报告/预览文件）；tamper→NF-FAA-003、源变/过期→NF-FAA-006；纯 Python，未接 MCP/Studio）", description="V7-42 形态可访问性检查：check|show|fix-preview|fix-apply|verify；三形态同一规则集、per-form+overall 状态、违规定位、修复预览/确认应用/复检、tamper/stale；纯 Python")
     _add_json_flag(faa)
@@ -5700,6 +5705,37 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _faa_leaf("verify", "只读 fail-closed：verify [ARTIFACT] [--root ROOT] → 自动识别 report(nf-a11y-result/1)/preview(nf-a11y-fix-preview/1)/receipt(nf-a11y-receipt/1) 或 args 缺省时扫描 root/form-a11y/{reports,receipts,previews}/*.json → 核验 closed schema/digest/id/规则集/docs 新鲜（sha256）/按当前文档重算报告与预览/由当前文档回退 receipt.changes 旧值得到 docs_before 并重算修复前结果/复检报告一致 → nf-a11y-verify/1 {verified,scope{kind:artifact|root,artifact,target},counts{artifacts,valid,invalid,stale},checks[],items[{artifact,path,id,valid,stale,overall?,issues[{code,message,path?}]}],verify_digest}；篡改/损坏→NF-FAA-003 exit3 且 result.verified=false；仅源变/缺失 stale→NF-FAA-006 exit3 报告；空 root→verified=true counts 0 零写", form_a11y_cmd.cmd_verify)
     p.add_argument("artifact", nargs="?", default=None, metavar="ARTIFACT", help="可选：report/preview/receipt 路径或 store 下 id；缺省=核验 --root 下全部产物")
+
+    # ---------------------------------------------------------------- build-receipt (V7-43)
+    brc = sub.add_parser("build-receipt", help="V7-43 生产证明（Build Receipt）nf-build-receipt/1：从真实订单/源文件/做法锁/步骤/门报告生成每单一份自包含证明（输入 sha256+bytes、recipe lock、steps input/output digest、输出 sha256+bytes、已过 gates report digest、human 可读摘要、receipt_digest 可复算）；独立只读 verify 重读实际文件逐项比对（被改/缺/多具体 path 定位）、tamper→NF-BRC-003/stale→NF-BRC-004、恢复通过；generate|show|list|verify|render；另提供等价入口 nf order verify-receipt；本地 canonical sha256 链非签名；纯 Python，未接 MCP/Studio", description="V7-43 生产证明：generate|show|list|verify|render；真实文件 digests、做法锁、步骤、门、human 可读、独立只读校验、tamper/stale 定位；纯 Python")
+    _add_json_flag(brc)
+    brc.add_argument("--root", default=argparse.SUPPRESS, help="构建根（含 orders/ 与 build-receipt/{inputs,artifacts,recipe.lock.json,gates,records,receipts}；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    brcsub = brc.add_subparsers(dest="build_receipt_cmd", required=True, parser_class=NfParser)
+
+    def _brc_leaf(name: str, help_text: str, func):
+        pp = brcsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _brc_leaf("generate", "写：generate RECORD [--root ROOT] [--out FILE] [--by NAME] [--at ISO8601] → 读真实构建记录 nf-build-record/1（root/build-receipt/records 下的 id 或 JSON 文件路径）→ 校验真实 nf-production-order/1 订单、做法锁 nf-build-recipe-lock/1（lock_digest 复算且与订单 recipe 绑定）、gate 报告 nf-build-gate-report/1（gate_digest 复算且 status 必须 passed，否则 NF-BRC-005）→ 重新量实际 inputs/outputs sha256+bytes 并与记录声明比对（不符→NF-BRC-004 stale，拒绝编造）；受控目录出现记录未声明文件→NF-BRC-001；steps input_digest/output_digest 由实际输入/输出清单派生（digest([{path,sha256,bytes}]))；写 nf-build-receipt/1（id=brc_*、human=确定性可读摘要、receipt_digest=digest(去 receipt_digest)）到 root/build-receipt/receipts/<id>.json 或 --out（canonical JSON+LF）→ nf-build-receipt-generate-result/1；缺文件→NF-BRC-002", build_receipt_cmd.cmd_generate)
+    p.add_argument("record", metavar="RECORD", help="构建记录：nf-build-record/1 JSON 文件路径，或 root/build-receipt/records 下的 brd id")
+    p.add_argument("--out", default=None, metavar="FILE", help="可选：证明输出文件（缺省 root/build-receipt/receipts/<brc_id>.json）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：证明人 by（1..80 字符；缺省 nf-build-receipt）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at 时间（确定性测试用；缺省当前 UTC）")
+
+    p = _brc_leaf("verify", "只读 fail-closed（零写）：verify --receipt FILE [--root ROOT]（或省略 --receipt 扫描 root/build-receipt/receipts/*.json）→ 独立重算 receipt_digest/id/human/步骤派生摘要（receipt closed/schema/重复路径/步骤覆盖），再重新读实际 order 文件（sha256/bytes/schema/id/revision/recipe 绑定）、inputs/outputs（sha256+bytes）、recipe lock 文件（sha256/bytes/schema/lock_digest/id/version）、gate 报告（report_digest/bytes/schema/gate_digest/id/status）、受控目录集合（多余文件 unexpected）逐项比对 → nf-build-receipt-verify/1 {scope,verified,state:current|stale|invalid,checks,counts,issues[{code,kind,message,path,file?}],items,receipt_digest,verify_digest}；篡改/坏 JSON→NF-BRC-003 exit3，stale/文件被改/缺/多→NF-BRC-004 exit3（JSON 信封带 verified=false 完整报告），全部通过 exit0；--root 缺省从 root/build-receipt/receipts/<id>.json 推断", build_receipt_cmd.cmd_verify)
+    p.add_argument("--receipt", default=None, metavar="FILE", help="可选：nf-build-receipt/1 证明文件路径或 root/build-receipt/receipts 下的 brc id；省略=校验 --root 下全部证明")
+
+    p = _brc_leaf("show", "只读 fail-closed：show RECEIPT [--root ROOT] → 与 verify 同一套校验，再给可读证明 → nf-build-receipt-show/1 {receipt_path,root,state,verified,id,receipt_digest,receipt,checks,issues,verify,show_digest}；human 输出=receipt.human + receipt_digest；篡改→NF-BRC-003 exit3、stale→NF-BRC-004 exit3、通过 exit0；零写", build_receipt_cmd.cmd_show)
+    p.add_argument("receipt", metavar="RECEIPT", help="证明文件路径或 root/build-receipt/receipts 下的 brc id")
+
+    p = _brc_leaf("render", "只读（可选 --out 只写可读文本文件）：render RECEIPT [--root ROOT] [--out FILE.md] → 先跑与 verify 相同校验（篡改→003、stale→004，exit3 不输出可读文本），通过后给 receipt.human 可读 Markdown（订单/输入/做法锁/步骤/输出/门 + digests）→ nf-build-receipt-render/1 {id,receipt_digest,text,out?,render_digest}；非 JSON 输出=可读文本 + receipt_digest 尾注", build_receipt_cmd.cmd_render)
+    p.add_argument("receipt", metavar="RECEIPT", help="证明文件路径或 root/build-receipt/receipts 下的 brc id")
+    p.add_argument("--out", default=None, metavar="FILE.md", help="可选：把可读摘要（UTF-8 LF）写到该文本文件")
+
+    p = _brc_leaf("list", "只读零写：list [--root ROOT] → 逐份校验 root/build-receipt/receipts/*.json → nf-build-receipt-list/1 {root,receipts[{receipt_path,id,state,valid,receipt_digest,order_id,created_at,by,counts,issues}],counts{receipts,valid,invalid,stale},list_digest}；坏/被改证明标 invalid、stale 标 stale 不静默；空 root→空清单 counts 0 exit0", build_receipt_cmd.cmd_list)
 
     return parser
     return parser

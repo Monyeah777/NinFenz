@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-19T12:22:00Z",
+  "by": "style-checker",
+  "gate_digest": "a6ca9ace4a82d6d2643757abd6ad02c1cd1abb4128c688c03c3c6d39ae6b6f2f",
+  "id": "style",
+  "rule": "style-release-notes",
+  "schema": "nf-build-gate-report/1",
+  "status": "passed",
+  "summary": "标题层级与语气检查通过"
+}

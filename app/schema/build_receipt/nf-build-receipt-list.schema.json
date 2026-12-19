@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/build_receipt/nf-build-receipt-list.schema.json",
+  "title": "V7-43 nf-build-receipt-list/1 — list 结果（只读）：root/build-receipt/receipts/*.json 逐份校验的 id/state/valid/order_id/digest/issues 与 counts",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-build-receipt-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "receipt_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "receipt_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "order_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "inputs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outputs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "gates": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "issues": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "inputs",
+              "outputs",
+              "steps",
+              "gates",
+              "issues"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "enum": [
+                    "integrity",
+                    "stale"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200,
+                  "description": "证明内 JSON Pointer（如 /inputs/0/sha256、/recipe_lock/digest、/gates/1/status）"
+                },
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              },
+              "required": [
+                "code",
+                "kind",
+                "message",
+                "path"
+              ]
+            }
+          }
+        },
+        "required": [
+          "receipt_path",
+          "id",
+          "state",
+          "valid",
+          "receipt_digest",
+          "order_id",
+          "created_at",
+          "by",
+          "counts",
+          "issues"
+        ]
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "receipts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "receipts",
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 位小写 sha256 十六进制"
+    }
+  },
+  "required": [
+    "schema",
+    "root",
+    "receipts",
+    "counts",
+    "list_digest"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/build_receipt/nf-build-receipt-show.schema.json",
+  "title": "V7-43 nf-build-receipt-show/1 — show 结果（只读校验 + 证明对象 + human 摘要由 receipt.human 给出）；篡改→NF-BRC-003、stale→NF-BRC-004",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-build-receipt-show/1"
+    },
+    "receipt_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "receipt": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "integrity",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "证明内 JSON Pointer（如 /inputs/0/sha256、/recipe_lock/digest、/gates/1/status）"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "message",
+          "path"
+        ]
+      }
+    },
+    "verify": {
+      "type": "object"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 位小写 sha256 十六进制"
+    }
+  },
+  "required": [
+    "schema",
+    "receipt_path",
+    "root",
+    "state",
+    "verified",
+    "id",
+    "receipt_digest",
+    "receipt",
+    "checks",
+    "issues",
+    "verify",
+    "show_digest"
+  ]
+}

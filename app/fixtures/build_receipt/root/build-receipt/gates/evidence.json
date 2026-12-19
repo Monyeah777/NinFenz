@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-19T12:20:00Z",
+  "by": "evidence-checker",
+  "gate_digest": "b3e9bf2397f9c0367c0788cf7e586c9b7d6cee6ece4c6084326aac115e59c029",
+  "id": "evidence",
+  "rule": "evidence-sources-complete",
+  "schema": "nf-build-gate-report/1",
+  "status": "passed",
+  "summary": "两条要点均可回溯到 brief.md 与 source-notes.md"
+}

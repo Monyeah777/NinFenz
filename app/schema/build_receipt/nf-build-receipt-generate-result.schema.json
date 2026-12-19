@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/build_receipt/nf-build-receipt-generate-result.schema.json",
+  "title": "V7-43 nf-build-receipt-generate-result/1 — generate 结果：receipt_path + 完整 receipt + receipt_digest/generate_digest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-build-receipt-generate-result/1"
+    },
+    "action": {
+      "const": "generate"
+    },
+    "receipt_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^brc_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 位小写 sha256 十六进制"
+    },
+    "receipt": {
+      "type": "object"
+    },
+    "generate_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "64 位小写 sha256 十六进制"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "receipt_path",
+    "id",
+    "receipt_digest",
+    "receipt",
+    "generate_digest"
+  ]
+}

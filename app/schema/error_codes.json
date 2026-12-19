@@ -11439,6 +11439,41 @@
       "message": "form-a11y 报告/预览/回执 stale 或预览已过期：源文档原始字节 sha256 与记录不符、源缺失，或 fix-apply 的 at 晚于 preview.expires_at；旧报告/旧预览不可继续信任，show/verify/fix-preview/fix-apply 零写",
       "fix": "恢复源文档字节，或对当前文档重新 nf form-a11y check --out REPORT 与 fix-preview --report REPORT --out PREVIEW；旧报告保留但 state=stale"
     }
+,
+    {
+      "code": "NF-BRC-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "build-receipt 输入非法：构建记录不是合法 nf-build-record/1、记录文件损坏缺字段、order/recipe_lock/inputs/outputs/gates 路径越界或不在受控目录、order id/recipe 绑定不符、step 无覆盖重复/seq 不连续、受控目录出现记录未声明文件、--at/--by/--out 参数非法；零写",
+      "fix": "按 app/schema/build_receipt/nf-build-record.schema.json 与 nf build-receipt --help 修正构建记录；输入/输出放 build-receipt/inputs|artifacts，门报告放 build-receipt/gates，做法锁固定 build-receipt/recipe.lock.json；订单 recipe{id,version,digest} 必须等于做法锁 lock_digest"
+    },
+    {
+      "code": "NF-BRC-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "build-receipt 目标不存在或不可读：构建记录、证明文件、订单文件、input/output 文件、做法锁或门报告缺失/不是普通文件；零写",
+      "fix": "确认 --root 指向含 orders/ 与 build-receipt/ 的构建根、--receipt/--out 路径正确；用 nf build-receipt list --root ROOT 看已有证明 id；缺的被引用文件必须恢复，不要伪造"
+    },
+    {
+      "code": "NF-BRC-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "build-receipt 证明被篡改或损坏：坏 JSON/重复键/浮点/BOM、不符合 nf-build-receipt/1 closed schema、receipt_digest/id/human 不复算、重复路径、步骤 input_digest/output_digest 与 inputs/outputs 清单派生不符、inputs/outputs 未覆盖、gate 非 passed、做法锁或门报告文件自身 lock_digest/gate_digest/schema 不符；verify/show/render/list 零写",
+      "fix": "不要手改证明的 receipt_digest/human/steps/字段；用 nf build-receipt verify --receipt FILE --root ROOT 看 issues[].path 定位；按真实文件重新 nf build-receipt generate 生成新证明"
+    },
+    {
+      "code": "NF-BRC-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "build-receipt 证明 stale：实际 order/input/output/recipe lock/gate 报告文件的 sha256 或 bytes 与证明不符、文件缺失、受控目录出现未声明的额外文件（input/output/gate unexpected）、订单 id/revision 或 recipe 绑定不符；旧证明不可继续信任，或构建记录声明与实际文件不符时拒绝生成；零写",
+      "fix": "恢复被改/缺失的文件字节，删除受控目录中证明未声明的额外文件，再 verify；若构建确实变更，修正 nf-build-record/1 的声明并重新生成新证明；issues[].path 指向证明内字段、issues[].file 指向实际文件"
+    },
+    {
+      "code": "NF-BRC-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "build-receipt 门未通过：gate 报告 status=failed（或非 passed），拒绝签发声称已过该门的 nf-build-receipt/1；零写",
+      "fix": "先修复真实产物并重新运行该门得到 status=passed 的新报告，再 nf build-receipt generate；不得手改门报告 status（gate_digest 会失配）"
+    }
   ]
 }
-
