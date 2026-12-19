@@ -86,6 +86,7 @@ from .commands import (
     multiform_cmd,
     delivery_spec_cmd,
     i18n_cmd,
+    form_consistency_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5540,6 +5541,46 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("locale", nargs="?", default=None, metavar="LOCALE", help="可选：目标 locale（与 SOURCE 成对）")
 
     p = _i18n_leaf("list", "只读零写：list → nf-i18n-list/1 {sources[{id,source_locale,segments,source_digest,path}],translations[{id,locale,source_id,translation_digest,path,state,aligned,counts{translated,missing,stale},stale,missing}],termbases[{locale,terms,termbase_digest,path}],tms[{locale,entries,tm_digest,path}],invalid[{kind,path,code,message}],counts{sources,translations,termbases,tms,invalid},list_digest}；坏源/译文/术语表/TM 列 invalid 不静默跳过；空 root 返回空清单且不建目录", i18n_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- form-consistency (V7-39)
+    fcons = sub.add_parser("form-consistency", help="V7-39 多形态一致性修复：consistency-docs/{source,long,card,qa}.json facts 键值（doc_digest）→ check 定位 value_mismatch/missing → fix-preview 两路（authority 以某形态为准重投影其它形态 / manual 同时改全部形态为同一新值）看 changes+diff → fix-apply（--confirm + --by human:<name> + 非空 --reason + preview digest）只改目标 facts/写 receipt 留旧值/写后复检 issue 消除 → stale/tamper fail-closed；receipts 历史；verify 全量或核验 report/preview 产物；纯 Python CLI，未接 MCP/Studio", description="V7-39 多形态一致性修复 nf-consistency-doc/1 + report/preview/receipt：check|show|fix-preview|fix-apply|receipts|verify；只读零写预览；只应用 preview changes；旧值留痕；stale/tamper")
+    _add_json_flag(fcons)
+    fcons.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 consistency-docs/consistency-receipts；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    fconssub = fcons.add_subparsers(dest="form_consistency_cmd", required=True, parser_class=NfParser)
+
+    def _fcons_leaf(name: str, help_text: str, func):
+        pp = leaf(fconssub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _fcons_leaf("check", "只读零写：check → nf-consistency-report/1 {id,checked_docs[{form,path,id,doc_digest}],facts{fact:{consistent,values{source,long,card,qa}}},issues[{id:csi_<fact>,fact,kind:value_mismatch|missing,forms[{form,path,pointer,value,digest}],distinct_values}],consistent,counts,docs,report_digest}；按 facts 逐键比较四形态，值不同→value_mismatch，某形态缺键→missing，全部一致→consistent=true issues=[]；文档坏/closed/digest 不符→NF-FCO-003", form_consistency_cmd.cmd_check)
+
+    p = _fcons_leaf("show", "只读零写：show [RECEIPT_ID] → 省略=当前 nf-consistency-report/1；给 cfr_<16hex> 回执 id=核验后返回该 nf-consistency-receipt/1（旧值/前后 digest/复检）；回执不存在→NF-FCO-002，回执被改→NF-FCO-003", form_consistency_cmd.cmd_show)
+    p.add_argument("target", nargs="?", default=None, metavar="RECEIPT_ID", help="可选：回执 id（cfr_...）；省略显示当前检查报告")
+
+    p = _fcons_leaf("fix-preview", "只读零写：fix-preview ISSUE_ID --mode authority --authority-form FORM | --mode manual --manual FORM=VALUE（四次覆盖 source/long/card/qa，全部新值须一致）→ nf-consistency-fix-preview/1 {report_id,report_digest,issue_id,fact,mode,authority_form|null,manual|null,base[{form,path,doc_digest}],changes[{form,path,pointer,fact,old,new}],affected,diff,preview_digest}；authority 以该形态现有值为准重投影其它形态（authority 缺值/非法→001）；manual 同时改全部形态（缺目标/新值不一致→001）；只读不写任何文件", form_consistency_cmd.cmd_fix_preview)
+    p.add_argument("issue_id", metavar="ISSUE_ID", help="issue id（csi_<fact>，来自 check）")
+    p.add_argument("--mode", required=True, choices=("authority", "manual"), help="authority=以某形态为准重投影；manual=同时改全部形态为同一新值")
+    p.add_argument("--authority-form", default=None, metavar="FORM", help="authority 模式：source|long|card|qa")
+    p.add_argument("--manual", action="append", default=None, metavar="FORM=VALUE", help="manual 模式：可重复，须覆盖 source/long/card/qa 且新值一致")
+
+    p = _fcons_leaf("fix-apply", "写（须 --confirm + 具名 --by human:<name> + 非空 --reason + 匹配的预览摘要）：fix-apply ISSUE_ID --mode ... --preview-digest HEX64 [--authority-form FORM | --manual FORM=VALUE ...] | fix-apply --preview preview.json → 只应用该预览 changes 的 /facts/<fact>（其它 facts/title/文档不动），写前后 doc_digest、旧值、preview/report digest、by/reason 进 nf-consistency-receipt/1（consistency-receipts/<id>.json，保留历史），写后复检 consistent/target issue 消除 → nf-consistency-apply-result/1；过期/重复/文档变形→NF-FCO-006 零写；被改 preview→NF-FCO-003 零写；缺 --confirm→NF-FCO-004 零写；by/reason 非法→NF-FCO-001 零写", form_consistency_cmd.cmd_fix_apply)
+    p.add_argument("issue_id", nargs="?", default=None, metavar="ISSUE_ID", help="issue id（--preview 时可省略）")
+    p.add_argument("--mode", default=None, choices=("authority", "manual"), help="authority|manual（--preview 时可省略）")
+    p.add_argument("--authority-form", default=None, metavar="FORM", help="authority 模式：source|long|card|qa")
+    p.add_argument("--manual", action="append", default=None, metavar="FORM=VALUE", help="manual 模式：可重复，须覆盖四形态且新值一致")
+    p.add_argument("--preview-digest", default=None, metavar="HEX64", help="fix-preview 输出的 preview_digest")
+    p.add_argument("--preview", default=None, metavar="preview.json", help="可选：fix-preview 保存的 nf-consistency-fix-preview/1 文件（closed/digest/base 校验）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-FCO-004 零写）")
+    p.add_argument("--by", default=None, metavar="human:NAME", help="操作人，须 human:<name>")
+    p.add_argument("--reason", default=None, help="非空原因（写入回执）")
+    p.add_argument("--at", default=None, help="可选：ISO8601 时间（确定性测试用；缺省当前 UTC）")
+
+    p = _fcons_leaf("receipts", "只读零写：receipts → nf-consistency-receipts/1 {receipts[{id,schema,preview_digest,report_id,report_digest,issue_id,fact,mode,authority_form,manual,by,reason,applied_at,changes[{form,path,pointer,fact,old,new}],diff,before,after,recheck,receipt_digest}],counts{receipts},receipts_digest}；每条回执 closed+digest+id 派生复核，坏回执→NF-FCO-003", form_consistency_cmd.cmd_receipts)
+
+    p = _fcons_leaf("verify", "只读 fail-closed：verify [--report report.json | --preview preview.json] → nf-consistency-verify/1 {verified,scope{kind:all|report|preview,target},consistent,report_id,report_digest,artifact_digest,counts{docs,facts,issues,receipts},checks,items,issue_ids,verify_digest}；默认全量=docs closed/digest + 一致性 + receipts 校验，仍有 issues→NF-FCO-005（result 带完整 verify）；--report/--preview 复核保存产物：摘要不符/伪造→NF-FCO-003，文档已变→NF-FCO-006 stale；不写任何文件", form_consistency_cmd.cmd_verify)
+    p.add_argument("--report", default=None, metavar="report.json", help="可选：check 保存的 nf-consistency-report/1 产物")
+    p.add_argument("--preview", default=None, metavar="preview.json", help="可选：fix-preview 保存的 nf-consistency-fix-preview/1 产物")
 
     return parser
 

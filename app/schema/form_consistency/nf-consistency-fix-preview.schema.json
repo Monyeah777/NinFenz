@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-consistency-fix-preview/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_id",
+    "report_digest",
+    "issue_id",
+    "fact",
+    "mode",
+    "authority_form",
+    "manual",
+    "base",
+    "changes",
+    "affected",
+    "diff",
+    "preview_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consistency-fix-preview/1"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^crs_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^csi_[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "fact": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "mode": {
+      "enum": [
+        "authority",
+        "manual"
+      ]
+    },
+    "authority_form": {
+      "enum": [
+        "source",
+        "long",
+        "card",
+        "qa",
+        null
+      ]
+    },
+    "manual": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "long",
+            "card",
+            "qa"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "long": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "card": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "qa": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          }
+        }
+      ]
+    },
+    "base": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/baseEntry"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/change"
+      }
+    },
+    "affected": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/affected"
+      }
+    },
+    "diff": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preview_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "form": {
+      "enum": [
+        "source",
+        "long",
+        "card",
+        "qa"
+      ]
+    },
+    "baseEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "path",
+        "doc_digest"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/form"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^consistency-docs/(source|long|card|qa)\\.json$"
+        },
+        "doc_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "path",
+        "pointer",
+        "fact",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/form"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^consistency-docs/(source|long|card|qa)\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/facts/[a-z][a-z0-9_.-]{1,63}$"
+        },
+        "fact": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+        },
+        "old": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "new": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "path",
+        "pointer"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/form"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^consistency-docs/(source|long|card|qa)\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/facts/[a-z][a-z0-9_.-]{1,63}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-consistency-doc/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "form",
+    "title",
+    "facts",
+    "doc_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consistency-doc/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fcd_(source|long|card|qa)$"
+    },
+    "form": {
+      "$ref": "#/$defs/form"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "facts": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 200,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    },
+    "doc_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "form": {
+      "enum": [
+        "source",
+        "long",
+        "card",
+        "qa"
+      ]
+    }
+  }
+}

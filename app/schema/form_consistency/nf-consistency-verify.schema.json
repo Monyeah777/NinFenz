@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-consistency-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "consistent",
+    "report_id",
+    "report_digest",
+    "artifact_digest",
+    "counts",
+    "checks",
+    "items",
+    "issue_ids",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-consistency-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "report",
+            "preview"
+          ]
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "consistent": {
+      "type": "boolean"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^crs_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "artifact_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docs",
+        "facts",
+        "issues",
+        "receipts"
+      ],
+      "properties": {
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "facts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "receipts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "digest"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "doc",
+              "receipt"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "$ref": "#/$defs/hex64"
+          }
+        }
+      }
+    },
+    "issue_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "form": {
+      "enum": [
+        "source",
+        "long",
+        "card",
+        "qa"
+      ]
+    },
+    "reportId": {
+      "type": "string",
+      "pattern": "^crs_[0-9a-f]{16}$"
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "nf-consistency-examples/1",
+  "docs": [
+    {
+      "form": "source",
+      "path": "consistency-docs/source.json",
+      "id": "fcd_source",
+      "doc_digest": "aefb4619e4e3477dd57394389a0ddf485b80c5d575dd0010f60ac9a6f10f9652"
+    },
+    {
+      "form": "long",
+      "path": "consistency-docs/long.json",
+      "id": "fcd_long",
+      "doc_digest": "33cb3105037b885d20475c0714df8c1d24f751baf53279e0fd79f57311879e60"
+    },
+    {
+      "form": "card",
+      "path": "consistency-docs/card.json",
+      "id": "fcd_card",
+      "doc_digest": "245f6769da6613398180acbc3d85b3fa34c230e62ac8be984ccc83b0427804fc"
+    },
+    {
+      "form": "qa",
+      "path": "consistency-docs/qa.json",
+      "id": "fcd_qa",
+      "doc_digest": "20468646b64719c4d6c693966f87ffb5d79252b6faf1b6510d22f6495b4eff0f"
+    }
+  ],
+  "doc_digests": {
+    "source": "aefb4619e4e3477dd57394389a0ddf485b80c5d575dd0010f60ac9a6f10f9652",
+    "long": "33cb3105037b885d20475c0714df8c1d24f751baf53279e0fd79f57311879e60",
+    "card": "245f6769da6613398180acbc3d85b3fa34c230e62ac8be984ccc83b0427804fc",
+    "qa": "20468646b64719c4d6c693966f87ffb5d79252b6faf1b6510d22f6495b4eff0f"
+  },
+  "report_id": "crs_35c999aefc7f6a3d",
+  "report_digest": "de8e73f064677fe4b593c5119b0eaf665633187bcf50b624faaef7205573e7ce",
+  "consistent": false,
+  "issue_ids": [
+    "csi_launch_date",
+    "csi_price",
+    "csi_support_level"
+  ],
+  "issue_kinds": {
+    "csi_launch_date": "value_mismatch",
+    "csi_price": "value_mismatch",
+    "csi_support_level": "missing"
+  },
+  "counts": {
+    "docs": 4,
+    "facts": 5,
+    "issues": 3,
+    "value_mismatch": 2,
+    "missing": 1
+  },
+  "preview_launch_date_authority_source_digest": "4526b720afaac2a999e71c32c5ac052f00ea9df3b1335933f9e5c2646f6d3cad",
+  "preview_price_authority_source_digest": "2832b176d50e40a66b0277ba1f3f13146d53a6efca3203f5f26737569d1af88d",
+  "preview_price_manual_209_digest": "f85775058ddb95eace561d9918ac8ef4744076f1f35c02b8d483af8cbf2450da",
+  "preview_support_level_authority_source_digest": "d8b99791281c5f59466310356be38350b15070d4ec133477f2396f13eb69ec3f",
+  "post_fix_report_id": "crs_8ac3bb17d44fd356",
+  "post_fix_report_digest": "9bb2320cedb78f2d7c67b2f14922cb9e40929b1fd163d891ceb5f0573288bbec",
+  "post_fix_consistent": true,
+  "simulated_fix_receipt_digests": [
+    "8fa76f21e86c45fef2e3be5575304178e310b08ca52be6f02c8155099eab809b",
+    "781557a1f51eff56bee8f68aa0c06937f8e33bd50421c4f7f61c2b177a8002c4",
+    "1cc6ed26db9f4d8ba028d7a97be16455fa3473b87a3ebe851962773a5f8018c4"
+  ]
+}

@@ -11270,6 +11270,48 @@
       "exit": 3,
       "message": "i18n 写入冲突：同 source+locale 的 translation 文件已存在且内容不同，import 不覆盖",
       "fix": "人工核对现有译文；需合并/刷新请用 nf i18n build 或 retranslate --confirm（保留新鲜人工译文，只重译 stale/missing）；不要手改覆盖"
+    },
+    {
+      "code": "NF-FCO-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-consistency 输入/参数非法：mode/issue_id/authority_form/manual 覆盖或新值不一致、authority 形态缺值、by 非 human:<name>、reason 空、verify 互斥参数、at 非法",
+      "fix": "按 nf form-consistency --help：先 fix-preview 固定 ISSUE_ID 与两路之一——authority 选有值的形态，manual 用 --manual FORM=VALUE 覆盖 source/long/card/qa 且四值一致；fix-apply 加 --by human:<name> --reason 非空；issue id 来自 check 的 issues[].id"
+    },
+    {
+      "code": "NF-FCO-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "form-consistency 目标不存在：consistency-docs 目录或某个形态文档缺失、issue 不在当前报告、回执或产物文件不存在",
+      "fix": "确认 --root 下 consistency-docs/{source,long,card,qa}.json 四份 nf-consistency-doc/1 齐全；用 nf form-consistency check 看当前 issue id；用 receipts 看回执 id"
+    },
+    {
+      "code": "NF-FCO-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "一致性修复存档被篡改或损坏：文档/回执/报告/预览 closed 不符、doc_digest/receipt_digest/report_digest/preview_digest 复算不符、id 派生不符、坏 JSON/重复键/符号链接/额外 json、自洽但与当前文档重算不符的伪造报告/预览",
+      "fix": "用 nf form-consistency check / verify 定位；恢复被改字节，合法改文档须本人重算 doc_digest；不要手改 report/preview/receipt 摘要；重新 fix-preview 取得新摘要"
+    },
+    {
+      "code": "NF-FCO-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-consistency 写闸：fix-apply 缺 --confirm，零写",
+      "fix": "显式加 --confirm --by human:<name> --reason <非空> --preview-digest <64 hex>（或 --preview <file>）才会写形态文档与回执"
+    },
+    {
+      "code": "NF-FCO-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "一致性校验失败：verify 时仍有 value_mismatch/missing issues（result 带完整 verify/issue_ids），或写后复检目标 issue 未消除",
+      "fix": "按 result.issue_ids 逐项 nf form-consistency fix-preview 后 fix-apply --confirm；全部消除后重跑 nf form-consistency verify"
+    },
+    {
+      "code": "NF-FCO-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-consistency stale：预览/报告所依据的形态文档已变化、issue 已消除、重复 apply、preview_digest 或选择与当前重算不符、预览 base 过期，零写",
+      "fix": "重新 nf form-consistency check 与 fix-preview 取得新的 preview_digest 后再 fix-apply；已 apply 的预览不要重放；用 receipts 看历史"
     }
   ]
 }
