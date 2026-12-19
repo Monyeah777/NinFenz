@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/style_pack/nf-style-pack-list.schema.json",
+  "title": "nf style-pack: list（只读列出 store 样式包；坏包列 invalid）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "packs",
+    "invalid",
+    "count",
+    "invalid_count",
+    "list_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-style-pack-list/1"
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "version",
+          "pack_digest",
+          "formats",
+          "font_family",
+          "font_size_pt",
+          "heading_sizes_pt",
+          "line_height",
+          "paragraph_spacing_pt",
+          "created_at",
+          "created_by",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^sty_[a-z0-9][a-z0-9_-]{2,47}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 100,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "pack_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "formats": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "const": "markdown"
+              },
+              {
+                "const": "docx"
+              },
+              {
+                "const": "html"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "items": false
+          },
+          "font_family": {
+            "type": "string"
+          },
+          "font_size_pt": {
+            "type": "integer"
+          },
+          "heading_sizes_pt": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "line_height": {
+            "type": "integer"
+          },
+          "paragraph_spacing_pt": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "created_by": {
+            "type": "string",
+            "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "state": {
+            "const": "current"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

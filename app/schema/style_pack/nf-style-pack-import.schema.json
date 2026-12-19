@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/style_pack/nf-style-pack-import.schema.json",
+  "title": "nf style-pack: import 结果（新 root 校验 + 幂等/冲突）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "style_id",
+    "style_version",
+    "pack_digest",
+    "pack_sha256",
+    "bytes",
+    "source_file",
+    "source_sha256",
+    "already",
+    "written",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-style-pack-import/1"
+    },
+    "action": {
+      "const": "import"
+    },
+    "style_id": {
+      "type": "string",
+      "pattern": "^sty_[a-z0-9][a-z0-9_-]{2,47}$"
+    },
+    "style_version": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "pack_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pack_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

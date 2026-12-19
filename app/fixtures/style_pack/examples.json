@@ -1,0 +1,126 @@
+{
+ "docs": {
+  "doc_release_notes.docx": {
+   "blocks_count": 8,
+   "bytes": 738,
+   "chars": 136,
+   "content_digest": "d12056bfca1ef0b4671d1e6bda3de3dcda413e081207a9e795ff188a45cd7751",
+   "document_xml_sha256": "573775c192fafb075d3b31338c01f5acc950c70ead5f7393e0efaa5586a4b803",
+   "format": "docx",
+   "headings_count": 4,
+   "sha256": "56fb025444e85bcb57717475be2fceb8392270d9e12a6589d89b485cbe4a12fa",
+   "title": "星桥 3.0 发布说明",
+   "words": 10
+  },
+  "doc_release_notes.html": {
+   "blocks_count": 8,
+   "bytes": 606,
+   "chars": 136,
+   "content_digest": "d12056bfca1ef0b4671d1e6bda3de3dcda413e081207a9e795ff188a45cd7751",
+   "format": "html",
+   "headings_count": 4,
+   "sha256": "162371791148a27ae2fb11c9892eeca68de78145ba2a0fb9ecff16a6fb70dbc1",
+   "title": "星桥 3.0 发布说明",
+   "words": 10
+  },
+  "doc_release_notes.md": {
+   "blocks_count": 8,
+   "bytes": 404,
+   "chars": 136,
+   "content_digest": "d12056bfca1ef0b4671d1e6bda3de3dcda413e081207a9e795ff188a45cd7751",
+   "format": "markdown",
+   "headings_count": 4,
+   "sha256": "99f38f45fd71ce3c624a8083f4a5b9ddd1e8edef82a39e59b6fb24f444d68987",
+   "title": "星桥 3.0 发布说明",
+   "words": 10
+  }
+ },
+ "docx_build": {
+  "document_xml": "docs/doc_release_notes.document.xml",
+  "entry": "word/document.xml",
+  "zip_bytes": 738,
+  "zip_date_time": [
+   2026,
+   12,
+   19,
+   8,
+   0,
+   0
+  ],
+  "zip_sha256": "56fb025444e85bcb57717475be2fceb8392270d9e12a6589d89b485cbe4a12fa"
+ },
+ "expected_diff": {
+  "changed_count": 16,
+  "changed_paths": [
+   "tokens.colors.accent",
+   "tokens.colors.heading",
+   "tokens.colors.text",
+   "tokens.cover.footer_size_pt",
+   "tokens.cover.rule",
+   "tokens.cover.subtitle_size_pt",
+   "tokens.cover.title_size_pt",
+   "tokens.font_family",
+   "tokens.font_size_pt",
+   "tokens.heading_sizes_pt",
+   "tokens.line_height",
+   "tokens.margins_pt.bottom",
+   "tokens.margins_pt.left",
+   "tokens.margins_pt.right",
+   "tokens.margins_pt.top",
+   "tokens.paragraph_spacing_pt"
+  ],
+  "from": "sty_formal_paper",
+  "meta_changes": [
+   {
+    "new": "现代简报风",
+    "old": "正式皮书风",
+    "path": "name"
+   },
+   {
+    "new": "2.0.0",
+    "old": "1.0.0",
+    "path": "version"
+   }
+  ],
+  "to": "sty_modern_brief"
+ },
+ "packs": {
+  "sty_formal_paper": {
+   "bytes": 742,
+   "name": "正式皮书风",
+   "pack_digest": "d4f1606780e35def1d45b3be940c556b1d0de52ae7b4a5d348d1d808e015fc19",
+   "pack_sha256": "8cf2a2af2ff3819a738cfdc55d9a4dfc5aaaa0b50a7d2565f134194d88790a62",
+   "version": "1.0.0"
+  },
+  "sty_modern_brief": {
+   "bytes": 742,
+   "name": "现代简报风",
+   "pack_digest": "8837a5f446a0e04b0727d4b50a0a415a1d3fd0941b93fcbe9a3d6f8ed86dbd3d",
+   "pack_sha256": "9da6bf856a2d00d95ebbdf13fe3849f49c342244b7d900ee5ef554242a1ceb6c",
+   "version": "2.0.0"
+  }
+ },
+ "pins": {
+  "docs/doc_release_notes.document.xml": {
+   "bytes": 1281,
+   "sha256": "573775c192fafb075d3b31338c01f5acc950c70ead5f7393e0efaa5586a4b803"
+  },
+  "docs/doc_release_notes.html": {
+   "bytes": 606,
+   "sha256": "162371791148a27ae2fb11c9892eeca68de78145ba2a0fb9ecff16a6fb70dbc1"
+  },
+  "docs/doc_release_notes.md": {
+   "bytes": 404,
+   "sha256": "99f38f45fd71ce3c624a8083f4a5b9ddd1e8edef82a39e59b6fb24f444d68987"
+  },
+  "packs/sty_formal_paper.json": {
+   "bytes": 742,
+   "sha256": "8cf2a2af2ff3819a738cfdc55d9a4dfc5aaaa0b50a7d2565f134194d88790a62"
+  },
+  "packs/sty_modern_brief.json": {
+   "bytes": 742,
+   "sha256": "9da6bf856a2d00d95ebbdf13fe3849f49c342244b7d900ee5ef554242a1ceb6c"
+  }
+ },
+ "schema": "nf-style-pack-examples/1"
+}

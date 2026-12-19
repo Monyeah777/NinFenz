@@ -1,0 +1,584 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/style_pack/nf-style-pack-apply.schema.json",
+  "title": "nf style-pack: apply 结果（内容保持 + 样式渲染 + 状态摘要）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "doc_id",
+    "doc_format",
+    "doc_source",
+    "source_sha256",
+    "source_bytes",
+    "content_digest",
+    "content_preserved",
+    "source_modified",
+    "title",
+    "words",
+    "chars",
+    "blocks_count",
+    "headings_count",
+    "style_ref",
+    "previous_style_ref",
+    "style_changed",
+    "tokens",
+    "css",
+    "styled_html",
+    "styled_markdown",
+    "docx_projection",
+    "render_digest",
+    "applied_at",
+    "applied_by",
+    "already",
+    "changed",
+    "state_path",
+    "state_digest",
+    "history_digest",
+    "history_count",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-style-pack-apply/1"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^doc_[0-9a-f]{16}$"
+    },
+    "doc_format": {
+      "enum": [
+        "markdown",
+        "docx",
+        "html"
+      ]
+    },
+    "doc_source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "content_preserved": {
+      "const": true
+    },
+    "source_modified": {
+      "const": false
+    },
+    "title": {
+      "type": "string"
+    },
+    "words": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chars": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "blocks_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "headings_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "style_ref": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "pack_digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sty_[a-z0-9][a-z0-9_-]{2,47}$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+        },
+        "pack_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "previous_style_ref": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "id",
+        "version",
+        "pack_digest"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sty_[a-z0-9][a-z0-9_-]{2,47}$"
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+        },
+        "pack_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "style_changed": {
+      "type": "boolean"
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font_family",
+        "font_size_pt",
+        "heading_sizes_pt",
+        "line_height",
+        "paragraph_spacing_pt",
+        "margins_pt",
+        "cover",
+        "colors"
+      ],
+      "properties": {
+        "font_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "非空字体名；不得含换行/引号/分号/花括号/尖括号/反斜杠/逗号（语义校验）"
+        },
+        "font_size_pt": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 72
+        },
+        "heading_sizes_pt": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 144
+          },
+          "description": "[h1,h2,h3] 严格递减且 h1 > font_size_pt（语义校验）"
+        },
+        "line_height": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 300,
+          "description": "行高百分比整数：160 = CSS line-height 1.6（canonical 禁浮点）"
+        },
+        "paragraph_spacing_pt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 72
+        },
+        "margins_pt": {
+          "type": "object",
+          "required": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 200
+            },
+            "right": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 200
+            },
+            "bottom": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 200
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 12,
+              "maximum": 200
+            }
+          }
+        },
+        "cover": {
+          "type": "object",
+          "required": [
+            "title_size_pt",
+            "subtitle_size_pt",
+            "footer_size_pt",
+            "rule"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title_size_pt": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 96
+            },
+            "subtitle_size_pt": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 72
+            },
+            "footer_size_pt": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 24
+            },
+            "rule": {
+              "type": "boolean"
+            }
+          }
+        },
+        "colors": {
+          "type": "object",
+          "required": [
+            "text",
+            "heading",
+            "accent",
+            "background"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "heading": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "css": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styled_html": {
+      "type": "string",
+      "minLength": 1
+    },
+    "styled_markdown": {
+      "type": "string",
+      "minLength": 1
+    },
+    "docx_projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "style_ref",
+        "page",
+        "defaults",
+        "colors",
+        "cover",
+        "paragraphs"
+      ],
+      "properties": {
+        "format": {
+          "const": "docx"
+        },
+        "style_ref": {
+          "type": "object",
+          "required": [
+            "id",
+            "version",
+            "pack_digest"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^sty_[a-z0-9][a-z0-9_-]{2,47}$"
+            },
+            "version": {
+              "type": "string",
+              "maxLength": 100,
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+            },
+            "pack_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "margins_pt"
+          ],
+          "properties": {
+            "size": {
+              "const": "A4"
+            },
+            "margins_pt": {
+              "type": "object",
+              "required": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "top": {
+                  "type": "integer",
+                  "minimum": 12,
+                  "maximum": 200
+                },
+                "right": {
+                  "type": "integer",
+                  "minimum": 12,
+                  "maximum": 200
+                },
+                "bottom": {
+                  "type": "integer",
+                  "minimum": 12,
+                  "maximum": 200
+                },
+                "left": {
+                  "type": "integer",
+                  "minimum": 12,
+                  "maximum": 200
+                }
+              }
+            }
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "font_family",
+            "font_size_pt",
+            "line_height",
+            "color"
+          ],
+          "properties": {
+            "font_family": {
+              "type": "string",
+              "minLength": 1
+            },
+            "font_size_pt": {
+              "type": "integer"
+            },
+            "line_height": {
+              "type": "integer"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        },
+        "colors": {
+          "type": "object",
+          "required": [
+            "text",
+            "heading",
+            "accent",
+            "background"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "heading": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        },
+        "cover": {
+          "type": "object",
+          "required": [
+            "title_size_pt",
+            "subtitle_size_pt",
+            "footer_size_pt",
+            "rule"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "title_size_pt": {
+              "type": "integer",
+              "minimum": 16,
+              "maximum": 96
+            },
+            "subtitle_size_pt": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 72
+            },
+            "footer_size_pt": {
+              "type": "integer",
+              "minimum": 6,
+              "maximum": 24
+            },
+            "rule": {
+              "type": "boolean"
+            }
+          }
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "kind",
+              "level",
+              "style",
+              "text",
+              "font_family",
+              "font_size_pt",
+              "color",
+              "line_height",
+              "space_after_pt"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "heading",
+                  "paragraph"
+                ]
+              },
+              "level": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "style": {
+                "enum": [
+                  "Heading1",
+                  "Heading2",
+                  "Heading3",
+                  "Normal"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "font_family": {
+                "type": "string",
+                "minLength": 1
+              },
+              "font_size_pt": {
+                "type": "integer",
+                "minimum": 6,
+                "maximum": 144
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "line_height": {
+                "type": "integer"
+              },
+              "space_after_pt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 72
+              }
+            }
+          }
+        }
+      }
+    },
+    "render_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "applied_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "applied_by": {
+      "type": "string",
+      "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "state_path": {
+      "type": "string",
+      "pattern": "^style-pack-state/docs/doc_[0-9a-f]{16}\\.json$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/style_pack/nf-style-pack-verify.schema.json",
+  "title": "nf style-pack: verify（全量/单样式 fail-closed 报告）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "state",
+    "verified",
+    "counts",
+    "packs",
+    "docs",
+    "issues",
+    "state_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-style-pack-verify/1"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "style"
+          ]
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packs",
+        "valid_packs",
+        "invalid_packs",
+        "docs",
+        "valid_docs",
+        "stale_docs",
+        "invalid_docs",
+        "issues"
+      ],
+      "properties": {
+        "packs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_packs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_packs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_docs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "pack_digest",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pack_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "invalid"
+            ]
+          }
+        }
+      }
+    },
+    "docs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "doc_id",
+          "doc_format",
+          "style_id",
+          "style_version",
+          "pack_digest",
+          "state",
+          "state_digest"
+        ],
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "doc_format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "style_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "style_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pack_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "stale",
+              "invalid"
+            ]
+          },
+          "state_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message",
+          "target"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "invalid",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
