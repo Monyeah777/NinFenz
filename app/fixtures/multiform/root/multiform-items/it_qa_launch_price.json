@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_qa_launch_price",
+  "form": "qa",
+  "projects": [
+    "u_launch_price"
+  ],
+  "question": "个人版和团队版怎么收费？",
+  "answer": "个人版每年 199 元；团队版每年 999 元，含 10 个席位，超出部分每人每年 99 元。",
+  "item_digest": "c11b35556997de5291d67607f415fb53e347261541c260e5fb8c3349590194a1"
+}

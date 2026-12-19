@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_long_launch_price",
+  "form": "long",
+  "title": "定价（长文）",
+  "projects": [
+    "u_launch_price"
+  ],
+  "text": "个人版每年 199 元，团队版每年 999 元；团队版包含 10 个席位，超出席位按每人每年 99 元计费；续费与首购同价，不设隐藏费用。",
+  "item_digest": "b940f6da020ff54f71ee401feb9c857d8362bdf2616f9d9205812cb1c3b3dc54"
+}

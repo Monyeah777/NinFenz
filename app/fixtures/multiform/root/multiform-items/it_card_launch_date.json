@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_card_launch_date",
+  "form": "card",
+  "title": "发布日期",
+  "projects": [
+    "u_launch_date"
+  ],
+  "text": "2026-03-18 正式发布，个人与团队用户同步开放。",
+  "item_digest": "9c61500a57e6187d49ae09a4783529e22aca928bf6c032662e89602cd3e17928"
+}

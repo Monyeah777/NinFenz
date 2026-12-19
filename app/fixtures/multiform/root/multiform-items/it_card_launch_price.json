@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_card_launch_price",
+  "form": "card",
+  "title": "定价",
+  "projects": [
+    "u_launch_price"
+  ],
+  "text": "个人版 199 元/年，团队版 999 元/年（含 10 席位）。",
+  "item_digest": "5fd636bc759c9310008c3c3504f47ea8c88e3623be5b0badac583645717d1060"
+}

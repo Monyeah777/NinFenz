@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_card_launch_date_short",
+  "form": "card",
+  "title": "发布日",
+  "projects": [
+    "u_launch_date"
+  ],
+  "text": "3 月 18 日见。",
+  "item_digest": "8377054d1192c7dffaf7d7879238cdfd0af32425345b01409193e83c36f2d54a"
+}

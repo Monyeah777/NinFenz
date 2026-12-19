@@ -1,0 +1,1490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-multiform-source/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "paragraphs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-source/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "paragraphs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      },
+      "minItems": 1,
+      "maxItems": 300
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "projects": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+      }
+    },
+    "source_ref_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "pointer",
+        "quote",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^multiform-sources/[a-z0-9][a-z0-9_.-]*\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/paragraphs/(0|[1-9][0-9]{0,2})/text$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "source_ref_stored": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "path",
+        "pointer",
+        "quote",
+        "digest"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^multiform-sources/[a-z0-9][a-z0-9_.-]*\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/paragraphs/(0|[1-9][0-9]{0,2})/text$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "paragraph",
+        "ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "paragraph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "ref": {
+          "$ref": "#/$defs/source_ref_pin"
+        }
+      }
+    },
+    "forms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "card",
+        "qa"
+      ],
+      "properties": {
+        "long": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        },
+        "card": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        },
+        "qa": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "units",
+        "items",
+        "long",
+        "card",
+        "qa",
+        "links"
+      ],
+      "properties": {
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "long": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qa": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "links": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "form_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "long",
+        "card",
+        "qa",
+        "total"
+      ],
+      "properties": {
+        "long": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qa": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source_ref_stored"
+      },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "item_long": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "title",
+        "text",
+        "projects",
+        "item_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "long"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "item_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "title",
+        "text",
+        "projects",
+        "item_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "card"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "item_qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "question",
+        "answer",
+        "projects",
+        "item_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "qa"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "compiled_long": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "title",
+        "text",
+        "projects",
+        "item_digest",
+        "source_refs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "long"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        }
+      }
+    },
+    "compiled_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "title",
+        "text",
+        "projects",
+        "item_digest",
+        "source_refs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "card"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        }
+      }
+    },
+    "compiled_qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "form",
+        "question",
+        "answer",
+        "projects",
+        "item_digest",
+        "source_refs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-multiform-item/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "const": "qa"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/source_refs"
+        }
+      }
+    },
+    "source_ref_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "path",
+        "pointer",
+        "quote",
+        "digest",
+        "status",
+        "reason",
+        "detail"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "pointer": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "broken"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "source_missing",
+            "digest_mismatch",
+            "source_invalid_json",
+            "pointer_unresolved",
+            "quote_mismatch",
+            null
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "unit_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "paragraph",
+        "ref"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "paragraph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "ref": {
+          "$ref": "#/$defs/source_ref_view"
+        }
+      }
+    },
+    "item_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "form",
+        "title",
+        "text",
+        "question",
+        "answer",
+        "projects",
+        "item_digest",
+        "is_self",
+        "source_ref",
+        "source_refs",
+        "link_status",
+        "broken_reasons"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "question": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "is_self": {
+          "type": "boolean"
+        },
+        "source_ref": {
+          "$ref": "#/$defs/source_ref_view"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref_view"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "link_status": {
+          "enum": [
+            "ok",
+            "broken"
+          ]
+        },
+        "broken_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "source_missing",
+              "digest_mismatch",
+              "source_invalid_json",
+              "pointer_unresolved",
+              "quote_mismatch"
+            ]
+          }
+        }
+      }
+    },
+    "broken_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "unit_id",
+        "item_id",
+        "path",
+        "pointer",
+        "quote",
+        "expected_digest",
+        "actual_digest",
+        "affected_items",
+        "message"
+      ],
+      "properties": {
+        "reason": {
+          "enum": [
+            "source_missing",
+            "digest_mismatch",
+            "source_invalid_json",
+            "pointer_unresolved",
+            "quote_mismatch",
+            "unit_missing"
+          ]
+        },
+        "unit_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "item_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "actual_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "affected_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "link_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "unit_id",
+        "kind",
+        "cross_form"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "kind": {
+          "const": "same_unit"
+        },
+        "cross_form": {
+          "type": "boolean"
+        }
+      }
+    },
+    "node_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "kind": {
+          "const": "source"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "node_unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "kind": {
+          "const": "unit"
+        }
+      }
+    },
+    "node_form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "form",
+        "count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^form:(long|card|qa)$"
+        },
+        "kind": {
+          "const": "form"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "node_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "form",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "kind": {
+          "const": "item"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "kind"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "enum": [
+            "contains",
+            "contained_by",
+            "projects_form",
+            "projected_from",
+            "has_item",
+            "in_form",
+            "projected_to",
+            "projects",
+            "same_unit"
+          ]
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "cross_form": {
+          "type": "boolean"
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/node_source"
+              },
+              {
+                "$ref": "#/$defs/node_unit"
+              },
+              {
+                "$ref": "#/$defs/node_form"
+              },
+              {
+                "$ref": "#/$defs/node_item"
+              }
+            ]
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit_id",
+        "forms",
+        "item_ids",
+        "ref"
+      ],
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "forms": {
+          "$ref": "#/$defs/forms"
+        },
+        "item_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+          }
+        },
+        "ref": {
+          "$ref": "#/$defs/source_ref_view"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "item_id",
+        "unit_id",
+        "forms"
+      ],
+      "properties": {
+        "step": {
+          "enum": [
+            "item",
+            "unit",
+            "other_forms",
+            "return"
+          ]
+        },
+        "item_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "forms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/forms"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "return_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "via_item",
+        "via_form",
+        "unit_id",
+        "path",
+        "closed",
+        "forward_edge",
+        "reverse_edge"
+      ],
+      "properties": {
+        "via_item": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "via_form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "unit_id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "(u[a-z0-9_][a-z0-9_-]{0,39})|(it_[a-z0-9][a-z0-9_-]{0,40})"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "forward_edge": {
+          "type": "boolean"
+        },
+        "reverse_edge": {
+          "type": "boolean"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "map_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "map"
+          ]
+        },
+        "map_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^mfm_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "check_map_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "map_id",
+        "source_id",
+        "state",
+        "stale",
+        "stale_reasons",
+        "broken_count"
+      ],
+      "properties": {
+        "map_id": {
+          "type": "string",
+          "pattern": "^mfm_[0-9a-f]{16}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "broken"
+          ]
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "stale_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "items_added",
+              "items_removed",
+              "items_changed"
+            ]
+          }
+        },
+        "broken_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verify_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maps",
+        "sources",
+        "units",
+        "items",
+        "long",
+        "card",
+        "qa",
+        "links",
+        "broken",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "maps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "long": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "card": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "qa": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "links": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "broken": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "verify_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "digest",
+        "state"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "map",
+            "source",
+            "item"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "broken"
+          ]
+        }
+      }
+    },
+    "list_map": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "map_id",
+        "source_id",
+        "valid",
+        "state",
+        "map_digest",
+        "counts",
+        "broken_count",
+        "stale",
+        "stale_reasons",
+        "issues"
+      ],
+      "properties": {
+        "map_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "broken",
+            "invalid"
+          ]
+        },
+        "map_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hex64"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "counts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/counts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "broken_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "stale_reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "items_added",
+              "items_removed",
+              "items_changed"
+            ]
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "list_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "paragraphs",
+        "raw_digest",
+        "path"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "list_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "form",
+        "item_digest",
+        "projects"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "item_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "projects": {
+          "$ref": "#/$defs/projects"
+        }
+      }
+    },
+    "invalid_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^NF-MFM-[0-9]{3}$"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "list_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maps",
+        "sources",
+        "items"
+      ],
+      "properties": {
+        "maps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u[a-z0-9_][a-z0-9_-]{0,39}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    }
+  }
+}

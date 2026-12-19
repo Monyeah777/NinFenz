@@ -83,6 +83,7 @@ from .commands import (
     version_matrix_cmd,
     length_variant_cmd,
     card_writeback_cmd,
+    multiform_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5251,6 +5252,49 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _cw_leaf("verify", "只读 fail-closed：verify [TARGET]；无目标=全量扫描校验 unit closed/digest 与 history 摘要链、card closed/digest/history 链/provenance 可解析、receipt closed/digest/id 派生、undo closed/digest 与回执一致、history 引用回执存在；tamper→NF-CWB-003；stale 卡只计入 counts.stale；TARGET（wc_/wu_）要求其 current（stale→NF-CWB-005）；返回 nf-writeback-verify/1 {verified,scope{kind:all|card|unit,target},counts{units,cards,receipts,undos,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", card_writeback_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：wc_<卡片> 或 wu_<要点单元>（不给则全量校验）")
+
+    # ---------------------------------------------------------------- multiform (V7-36)
+    # ---------------------------------------------------------------- multiform (V7-36)
+    mfp = sub.add_parser("multiform", help="V7-36 多形互链：multiform-sources/<src>.json（nf-multiform-source/1 原文 paragraphs=unit）→ multiform-items/<it>.json（nf-multiform-item/1 long|card|qa，projects 指向 unit）→ build 编译 multiform-maps/<mfm>.json（nf-multiform-map/1 快照：units+ref{path,pointer,quote,digest}/items/forms/graph/links/broken_links/map_digest）。show/links/trace/graph/check/verify/list 全部只读零写：links <unit|item> 返回同一 unit 的全部 long/card/qa 形态项及可解析 source_ref；trace <item> 走 item→unit→其他形态→回原 item（同 unit 链接对称双向、edge 可逆）；graph 展示 source→unit→form→item 投影；源文件被删/改字节→broken_links 明确 source_missing|digest_mismatch 与 affected_items，不静默；item 改动→stale；tamper map/items→fail-closed；纯 Python CLI；未接 Rust op/MCP/Studio", description="V7-36 多形互链 nf-multiform-source/1 + nf-multiform-item/1 + nf-multiform-map/1：build|show|links|trace|graph|check|verify|list；只读不改源，断链/篡改/stale 显式提示")
+    _add_json_flag(mfp)
+    mfp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 multiform-sources/multiform-items/multiform-maps；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    mfsub = mfp.add_subparsers(dest="multiform_cmd", required=True, parser_class=NfParser)
+
+    def _mf_leaf(name: str, help_text: str, func):
+        pp = leaf(mfsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _mf_leaf("build", "唯一写命令（须 --confirm）：build <src_...> → 读取 multiform-sources/<src>.json 原文段落（units，ref 钉住源文件原始字节 sha256/path/pointer/quote）+ 全部 multiform-items/*.json（形状/digest 校验，坏→003/001）→ 选 projects 指向本源 units 的项（long/card/qa）编译 nf-multiform-map/1：units、items(source_refs)、forms、links(same_unit 双向)、graph(nodes/edges 全可逆)、broken_links=[]、map_digest；确定性 map id mfm_<16hex>；写 multiform-maps/<id>.json（canonical+LF 原子写）；同 id 等价→idempotent 不写；缺 --confirm→NF-MFM-004 零写；不写/不改源与 items；投影含未知 unit→NF-MFM-005 零写", multiform_cmd.cmd_build)
+    p.add_argument("source", metavar="SRC", help="源文档 id src_<小写标识符>（multiform-sources/<id>.json）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写 map 文件（缺→NF-MFM-004 零写）")
+
+    p = _mf_leaf("show", "只读零写：show [MAP] [--map MAP]；默认=唯一 current map（多候选歧义→001 请 --map）→ nf-multiform-show/1 {schema,map_id,source_id,title,source_digest,state:current|stale|broken,stale,stale_reasons,broken,broken_links[],affected_items[],units[{id,paragraph,ref}],items[编译投影项+source_refs],forms,links,graph,counts,map_digest,show_digest}；实时解析每个 ref；源缺失/改字节→broken_links 列出；item 变动→stale；map/items 篡改→003", multiform_cmd.cmd_show)
+    p.add_argument("map_pos", nargs="?", default=None, metavar="MAP", help="可选 map id mfm_<16hex>（等价 --map）")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("links", "只读零写：links <UNIT|ITEM> [--map MAP] → nf-multiform-links/1 {target,target_kind:unit|item,state,unit,item,units,items(同 unit 全部形态项 long/card/qa，含 source_ref{path,pointer,quote,digest,status,reason,detail} 与 source_refs/is_self/link_status),neighbors,links(同 unit 对称有向链接),counts{长/卡/问/total},broken_links[],affected_items[],links_digest}；UNIT=u<...> 返回投影到该 unit 的所有形态项；ITEM=it_<...> 返回其 unit 的全部形态项（含自身 is_self）；断链仍列出项并标 broken，不静默漏项；未知→002；歧义→001", multiform_cmd.cmd_links)
+    p.add_argument("target", metavar="TARGET", help="unit id u<...> 或形态项 id it_<...>")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("trace", "只读零写：trace <it_...> [--map MAP] → nf-multiform-trace/1 {item_id,state,start,units,other_items,groups{long/card/qa},steps[item→unit→other_forms→return],return_paths[{via_item,via_form,unit_id,path[item,unit,other,item],closed,forward_edge,reverse_edge}],broken_links,affected_items,trace_digest}；item→unit→其他形态项→回原 item，逐条验证正向/逆向 edge 均存在且闭合；同 unit 链接对称双向", multiform_cmd.cmd_trace)
+    p.add_argument("item", metavar="ITEM", help="形态项 id it_<...>")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("graph", "只读零写：graph [MAP] [--map MAP] → nf-multiform-graph/1 {source_id,state,nodes(source|unit|form|item),edges(contains/projects_form/has_item/projected_to/projects/same_unit 及各自反向边),projections[{unit_id,forms{long/card/qa},item_ids,ref}],forms,counts,broken_links,affected_items,graph_digest}；展示 源→unit→形态→形态项 投影关系与同 unit 双向边；每条 edge from/to 均解析到真实 node", multiform_cmd.cmd_graph)
+    p.add_argument("map_pos", nargs="?", default=None, metavar="MAP", help="可选 map id mfm_<16hex>（等价 --map）")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("check", "只读 fail-closed：check [MAP] [--map MAP] → nf-multiform-check/1 {ok,state:current|stale|broken,scope,maps[{map_id,source_id,state,stale,stale_reasons,broken_count}],broken_links[],affected_items[],stale_maps[],checks[],check_digest}；无 MAP=检查全部 map + 孤儿 item（projects 指向任何源都不存在的 unit→unit_missing）；broken→NF-MFM-005 exit1（result 仍带 broken_links/affected_items）；stale→NF-MFM-006 exit3；全 current→exit0；不写任何文件", multiform_cmd.cmd_check)
+    p.add_argument("map_pos", nargs="?", default=None, metavar="MAP", help="可选 map id（不给=全部）")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("verify", "只读 fail-closed：verify [MAP] [--map MAP] → nf-multiform-verify/1 {verified,scope{kind:all|map,map_id},counts{maps,sources,units,items,long,card,qa,links,broken,stale,invalid},items[{kind:map|source|item,id,digest,state}],checks[],broken_links[],affected_items[],stale_maps[],verify_digest}；校验 map closed/digest/id/graph 可逆/links 对称/source refs 实时解析/item digest；任何断链→NF-MFM-005 exit1（带 result）；目标 MAP stale→NF-MFM-006 exit3；全量 verify 的 stale 只计 counts.stale；tamper→003；不写任何文件", multiform_cmd.cmd_verify)
+    p.add_argument("map_pos", nargs="?", default=None, metavar="MAP", help="可选 map id（不给=全量）")
+    p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
+
+    p = _mf_leaf("list", "只读零写：list → nf-multiform-list/1 {maps[{map_id,source_id,valid,state,map_digest,counts,broken_count,stale,stale_reasons,issues}],sources[{id,title,paragraphs,raw_digest,path}],items[{id,form,item_digest,projects}],invalid[{path,code,message}],counts,list_digest}；坏 map/源/item 列 invalid 不静默跳过；实时评估每张 map 的 state", multiform_cmd.cmd_list)
+
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

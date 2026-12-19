@@ -1,0 +1,83 @@
+{
+  "source_id": "src_launch",
+  "map_id": "mfm_57a82c4dec741464",
+  "map_digest": "85d3ca4be5d582d8056f1f2a5a687ef50e5af9416be0fb239bdb1eb46891542a",
+  "source_digest": "923c5c55e8b0d93b5e448908162af54bbc275628509ef08399efc759e04d605e",
+  "unit_ids": [
+    "u_launch_date",
+    "u_launch_scope",
+    "u_launch_price"
+  ],
+  "item_digests": {
+    "it_card_launch_date": "9c61500a57e6187d49ae09a4783529e22aca928bf6c032662e89602cd3e17928",
+    "it_card_launch_date_short": "8377054d1192c7dffaf7d7879238cdfd0af32425345b01409193e83c36f2d54a",
+    "it_card_launch_price": "5fd636bc759c9310008c3c3504f47ea8c88e3623be5b0badac583645717d1060",
+    "it_card_launch_scope": "ee3637db75ab16fe71bec36d2ad1b44d0d9f2ae3ae9b937183838a708e8f2db6",
+    "it_long_launch_date": "92ba41a574aa3f562bbc3bf1326b84f0f36e40e1d5adab08b02296dddfc779a1",
+    "it_long_launch_price": "b940f6da020ff54f71ee401feb9c857d8362bdf2616f9d9205812cb1c3b3dc54",
+    "it_long_launch_scope": "a50646a6ae6cfabbae788de7ec5a5232b47b808edcc48bc20aca0428fa091421",
+    "it_qa_launch_date": "a8d1e333f11f543128726babf573791a893a35f47cfa66a1cfa87b5561efd683",
+    "it_qa_launch_price": "c11b35556997de5291d67607f415fb53e347261541c260e5fb8c3349590194a1",
+    "it_qa_launch_scope": "981b7e60aac55c36992098ab86c7bb332d85a135224a4e141cca62df6e6082d3"
+  },
+  "forms": {
+    "card": [
+      "it_card_launch_date",
+      "it_card_launch_date_short",
+      "it_card_launch_price",
+      "it_card_launch_scope"
+    ],
+    "long": [
+      "it_long_launch_date",
+      "it_long_launch_price",
+      "it_long_launch_scope"
+    ],
+    "qa": [
+      "it_qa_launch_date",
+      "it_qa_launch_price",
+      "it_qa_launch_scope"
+    ]
+  },
+  "counts": {
+    "units": 3,
+    "items": 10,
+    "long": 3,
+    "card": 4,
+    "qa": 3,
+    "links": 24
+  },
+  "links_count": 24,
+  "affected_items_if_source_broken": [
+    "it_card_launch_date",
+    "it_card_launch_date_short",
+    "it_card_launch_price",
+    "it_card_launch_scope",
+    "it_long_launch_date",
+    "it_long_launch_price",
+    "it_long_launch_scope",
+    "it_qa_launch_date",
+    "it_qa_launch_price",
+    "it_qa_launch_scope"
+  ],
+  "show_digest": "ef13594c3d87c8bdf09923c370c1d37cef0dd06def1c4f1bc36a255c1ad6e29d",
+  "links_unit_date_digest": "d543eb72c5864f7682b8eca2ae139a442e8bf5e7a2045fdcca6e057988160a3b",
+  "links_item_card_date_digest": "c338a036564ca5bbbc1a0c25c4ad5b9d241c22c0c0835f5d4cbf887d6e6bdd20",
+  "trace_card_date_digest": "fd8a47829489b1339a753875ce073b05556cfc1e7705990223de2d059e3f3410",
+  "graph_digest": "95c8329e0c4bd1045c940dd7d46c7cd876bd0c78e46e80890d3448344e78980f",
+  "check_digest": "1a521fb5e814ac36718b64a2e60cbbe0ba8ba4d3321b4efa224a65c944674aa5",
+  "verify_digest": "cacfdf6595eb7c44580b4df2a44e5966eec76074480ea9cd9200544379caec4f",
+  "verify_counts": {
+    "maps": 1,
+    "sources": 1,
+    "units": 3,
+    "items": 10,
+    "long": 3,
+    "card": 4,
+    "qa": 3,
+    "links": 24,
+    "broken": 0,
+    "stale": 0,
+    "invalid": 0
+  },
+  "list_digest": "3fe903a96859c2a35525e8aa82031d595241f523aad62768ae6f24a6608926ec"
+}

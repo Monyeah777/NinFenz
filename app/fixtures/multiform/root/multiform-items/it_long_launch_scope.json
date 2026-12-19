@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_long_launch_scope",
+  "form": "long",
+  "title": "离线能力（长文）",
+  "projects": [
+    "u_launch_scope"
+  ],
+  "text": "本次发布支持离线编辑、本地保存与按需同步：所有草稿默认留在本机，联网后由用户显式触发同步，不会在后台自动上传。",
+  "item_digest": "a50646a6ae6cfabbae788de7ec5a5232b47b808edcc48bc20aca0428fa091421"
+}

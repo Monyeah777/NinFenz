@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_qa_launch_scope",
+  "form": "qa",
+  "projects": [
+    "u_launch_scope"
+  ],
+  "question": "离线时草稿会去哪？",
+  "answer": "草稿默认留在本机，联网后由用户显式触发同步，不会后台自动上传。",
+  "item_digest": "981b7e60aac55c36992098ab86c7bb332d85a135224a4e141cca62df6e6082d3"
+}

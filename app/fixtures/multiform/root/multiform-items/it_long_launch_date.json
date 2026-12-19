@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_long_launch_date",
+  "form": "long",
+  "title": "发布日期（长文）",
+  "projects": [
+    "u_launch_date"
+  ],
+  "text": "星桥离线版将于 2026 年 3 月 18 日正式发布，面向个人与团队用户开放；发布当日同步上线桌面端与命令行工具，旧版本用户可免费升级。",
+  "item_digest": "92ba41a574aa3f562bbc3bf1326b84f0f36e40e1d5adab08b02296dddfc779a1"
+}

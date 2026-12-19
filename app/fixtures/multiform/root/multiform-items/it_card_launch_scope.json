@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_card_launch_scope",
+  "form": "card",
+  "title": "离线能力",
+  "projects": [
+    "u_launch_scope"
+  ],
+  "text": "离线编辑 + 本地保存；草稿默认留在本机，联网后由用户显式触发同步。",
+  "item_digest": "ee3637db75ab16fe71bec36d2ad1b44d0d9f2ae3ae9b937183838a708e8f2db6"
+}

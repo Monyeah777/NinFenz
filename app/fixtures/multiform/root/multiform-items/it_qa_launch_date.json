@@ -1,0 +1,11 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_qa_launch_date",
+  "form": "qa",
+  "projects": [
+    "u_launch_date"
+  ],
+  "question": "星桥离线版什么时候发布？",
+  "answer": "2026 年 3 月 18 日正式发布，面向个人与团队用户开放。",
+  "item_digest": "a8d1e333f11f543128726babf573791a893a35f47cfa66a1cfa87b5561efd683"
+}

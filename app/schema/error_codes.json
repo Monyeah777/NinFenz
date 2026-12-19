@@ -11130,6 +11130,48 @@
       "exit": 3,
       "message": "card-writeback stale：apply 给的 preview_digest 与按当前卡片/源/文本重算的 preview 不符（改卡/改源/用了旧预览）；或非 only_this_form 卡片 provenance 落后于当前 unit（source-unit-changed）而仍要 preview/apply/verify 目标；或 undo 时卡片/源当前摘要已不等于回执 applied 快照（之后又被修改或已撤销）",
       "fix": "重新 nf card-writeback preview <card> --mode ... --text ... 取得新 preview_digest 再 apply；卡片因同源其他卡回写而 stale 时先 nf card-writeback reproject <wu_...> --confirm --by human:<name> --reason <原因> 只刷新受影响卡片（only_this_form 本地覆盖卡不动）；undo 仅在回执后未再改动时有效"
+    },
+    {
+      "code": "NF-MFM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform 输入/参数/存档形状非法：id 非 src_/u<...>/it_/mfm_，源或形态项非 closed JSON 形状（字段缺/多、form 非 long|card|qa、qa 缺 question/answer、long/card 缺 title/text、projects 为空/重复/非法 unit id、文本空/超长/含 NUL、item_digest 非 64hex），map 位置参数与 --map 同时给出，或存在多个候选 map 未用 --map 指定",
+      "fix": "按 app/schema/multiform/*.schema.json 与 nf multiform --help 修正输入；源放 multiform-sources/<src>.json、形态项放 multiform-items/<it>.json；多张候选 map 时加 --map <mfm_...>；全部失败路径零写"
+    },
+    {
+      "code": "NF-MFM-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "multiform 目标不存在：源文档 multiform-sources/<src>.json 缺失，或 map mfm_<16hex> 缺失，或指定/派生的 map 中不存在该 unit / 形态项",
+      "fix": "确认 id 与 --root；先放好 multiform-sources/ multiform-items/ 并运行 nf multiform build <src> --confirm；links/trace 目标须为已有 map 中的 u<...>/it_<...>"
+    },
+    {
+      "code": "NF-MFM-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "multiform 存档被篡改或损坏：map 坏 JSON/重复键/非 closed/字段类型不符/map_digest 或 map id 复算不符/graph 缺边或不可逆/links 不对称/items 顺序或 source_refs 被改/broken_links 非空；或形态项 item_digest 复算不符；一律 fail-closed",
+      "fix": "不要手改 multiform-maps/*.json 或 multiform-items/*.json；从完好的源/形态项重新 nf multiform build <src> --confirm 生成新 map；源文件字节变更属于断链（NF-MFM-005 digest_mismatch），恢复原文或重建 map"
+    },
+    {
+      "code": "NF-MFM-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform 写闸：build 会写 multiform-maps/<map_id>.json，缺少显式 --confirm（或 id 已存在但内容不同不覆盖），零写",
+      "fix": "确认源与形态项后运行 nf multiform build <src_id> --confirm；只读命令 show/links/trace/graph/check/verify/list 不需要 --confirm"
+    },
+    {
+      "code": "NF-MFM-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform 断链（broken_links）：源文件缺失 source_missing、源文件字节与钉住 digest 不符 digest_mismatch、摘要一致但 JSON 非法 source_invalid_json、JSON Pointer 无法解析 pointer_unresolved、解析到的原文与 quote 不符 quote_mismatch、形态项投影的 unit 不在任何源 unit_missing；check/verify 的 result 仍带 broken_links[] 与 affected_items[]，build 遇不完整投影也拒绝零写",
+      "fix": "按 result.broken_links[].path/pointer/quote/expected_digest/actual_digest/affected_items 恢复源文件原字节或修正 multiform-items 的 projects；恢复后重新运行 check/verify；源本来就要改时从新源重新 build 生成新 map（旧 map 保留为 stale/断链快照）"
+    },
+    {
+      "code": "NF-MFM-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "multiform stale：存档 map 的 items/forms/links/graph 与当前 multiform-items 已不一致（items_added|items_removed|items_changed），check 或 verify 指定 map 目标要求 current",
+      "fix": "运行 nf multiform build <src_id> --confirm 从当前形态项重新编译新 map（新 map id）；旧 map 仍可用 --map 查看其 stale 状态；不要手改旧 map"
     }
   ]
 }
