@@ -1,0 +1,225 @@
+{
+  "title": "nf-delivery-spec/1",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rule_length": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "kind": {
+          "enum": [
+            "max_chars",
+            "min_chars",
+            "max_words",
+            "max_lines"
+          ]
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "rule_id",
+        "kind",
+        "field",
+        "limit",
+        "message"
+      ]
+    },
+    "rule_required_field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "kind": {
+          "const": "required_field"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "rule_id",
+        "kind",
+        "field",
+        "message"
+      ]
+    },
+    "rule_card_size": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "kind": {
+          "const": "card_size"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "rule_id",
+        "kind",
+        "width",
+        "height",
+        "message"
+      ]
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/rule_length"
+        },
+        {
+          "$ref": "#/$defs/rule_required_field"
+        },
+        {
+          "$ref": "#/$defs/rule_card_size"
+        }
+      ]
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "nf-delivery-spec/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\r\\n\\t\\u0000]+$"
+        },
+        "form": {
+          "enum": [
+            "card",
+            "qa",
+            "long"
+          ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1,
+          "maxItems": 20
+        },
+        "spec_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "name",
+        "form",
+        "version",
+        "rules",
+        "spec_digest"
+      ]
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-spec/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ds_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\r\\n\\t\\u0000]+$"
+    },
+    "form": {
+      "enum": [
+        "card",
+        "qa",
+        "long"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99999
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "spec_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "form",
+    "version",
+    "rules",
+    "spec_digest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

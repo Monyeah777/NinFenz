@@ -1,0 +1,184 @@
+{
+  "source_id": "dsrc_launch",
+  "source_digest": "4c3ad922decb3135f389e5cfff1f1f44218014f9524102d836316944d83ead6f",
+  "source_file_sha256": "979a423de80a670f1dacbc088077e01a0713d23dd7ec77ff0b9cc3303f53b3b4",
+  "spec_ids_by_form": {
+    "card": [
+      "ds_card_standard",
+      "ds_card_short",
+      "ds_card_portrait",
+      "ds_card_terse"
+    ],
+    "qa": [
+      "ds_qa_standard",
+      "ds_qa_brief"
+    ],
+    "long": [
+      "ds_long_standard",
+      "ds_long_extended",
+      "ds_long_tight"
+    ]
+  },
+  "spec_digests": {
+    "ds_card_standard": "659d4ffcc8d925d86dc7a28afe7b2d0825ac269e90acdffd62c5d278007254ad",
+    "ds_card_short": "3f480e54cf296d4681996bc6a38a8a6f02492780ca170cd87f483f89c9689fe4",
+    "ds_card_portrait": "eda04bfed3850ec6e3d1e430b7d95d837d0a76fb46aeda5750747c296e4802d0",
+    "ds_card_terse": "8e7261d8a26fb9f735c66a5d593e319a2b9f1b2afaf400ee1a9f02cd179f18af",
+    "ds_qa_standard": "f9c3b117af81a4db75d981eb6c262a39cb9cc893869f07fbed88c9a1a015cc83",
+    "ds_qa_brief": "ebf24631632c23c6d5da2b39428f4bbcf25411af523f94bb1d991417bd9a1bd2",
+    "ds_long_standard": "fceef5d4b8383c2c008613d403c50dbc1b1a60b764b51345c59476bb2add6495",
+    "ds_long_extended": "bd7af25c781bf6474335cbb79b9c89399232eeb10203dffb4f115a406354208f",
+    "ds_long_tight": "12705250496401e64c308fecc00c9158efe6acbeb9a692e2b3f12793cc8da785"
+  },
+  "outputs": {
+    "ds_card_portrait": {
+      "output_id": "dso_47571b8cdf5d34fa",
+      "output_digest": "60eca68bf84d4c7fed17bb61c59513c52866193ec7125ec5a922c5094faed9ea",
+      "status": "violated",
+      "issues_count": 1,
+      "issues": [
+        {
+          "actual": 1080,
+          "limit": 1350,
+          "message": "卡片尺寸必须为 1080x1350",
+          "path": "/content/height",
+          "rule_id": "card_size"
+        }
+      ]
+    },
+    "ds_long_standard": {
+      "output_id": "dso_527d62c15204448f",
+      "output_digest": "05e4b7d0c0de0ee9f121d4222ede1b01fba5d802b80e520858a83d274f68de16",
+      "status": "compliant",
+      "issues_count": 0,
+      "issues": []
+    },
+    "ds_long_extended": {
+      "output_id": "dso_5f480704f2b12cd0",
+      "output_digest": "6b6ee25c7595beb8774c9e9ffba1ee62352ef0c88b0e56c1665e7818997baa37",
+      "status": "compliant",
+      "issues_count": 0,
+      "issues": []
+    },
+    "ds_card_terse": {
+      "output_id": "dso_6821eb96f7eb4692",
+      "output_digest": "7a6cca282678ec541c978f3bda74adf33fc1c1631c4b10c78e46fea9270bd327",
+      "status": "violated",
+      "issues_count": 1,
+      "issues": [
+        {
+          "actual": 12,
+          "limit": 10,
+          "message": "正文不超过 10 个词（空白分词）",
+          "path": "/content/text",
+          "rule_id": "max_words_text"
+        }
+      ]
+    },
+    "ds_qa_brief": {
+      "output_id": "dso_c0331c0ffdfa943b",
+      "output_digest": "093e7c936a82e10374deb72df28999da177e2bd00d88a06e931778584aa2940f",
+      "status": "violated",
+      "issues_count": 1,
+      "issues": [
+        {
+          "actual": 72,
+          "limit": 60,
+          "message": "回答不超过 60 字符",
+          "path": "/content/answer",
+          "rule_id": "max_chars_answer"
+        }
+      ]
+    },
+    "ds_card_short": {
+      "output_id": "dso_c147aad321d0f1a2",
+      "output_digest": "1edbc01d755757316b6d86fce919d92f62e2b29d2943a5e937c29c49a27f413b",
+      "status": "violated",
+      "issues_count": 1,
+      "issues": [
+        {
+          "actual": 129,
+          "limit": 120,
+          "message": "正文不超过 120 字符",
+          "path": "/content/text",
+          "rule_id": "max_chars_text"
+        }
+      ]
+    },
+    "ds_card_standard": {
+      "output_id": "dso_d7ca086902b9db62",
+      "output_digest": "5de1d769051c3722f428f249ef3f9ae4b40df3050a2468b362e92874c0bd9651",
+      "status": "compliant",
+      "issues_count": 0,
+      "issues": []
+    },
+    "ds_long_tight": {
+      "output_id": "dso_d8414e4ae1c671ab",
+      "output_digest": "5f8e7b44667e4b1c5eaff6e01e4b78d731e99fecaa286d7d2c64700896fb8f77",
+      "status": "violated",
+      "issues_count": 1,
+      "issues": [
+        {
+          "actual": 129,
+          "limit": 100,
+          "message": "正文不超过 100 字符",
+          "path": "/content/text",
+          "rule_id": "max_chars_text"
+        }
+      ]
+    },
+    "ds_qa_standard": {
+      "output_id": "dso_f05149fae1bb8df4",
+      "output_digest": "d811b0f220992dedf4f06a010faa89d91424a59ea6a8da526b6133399e61a45a",
+      "status": "compliant",
+      "issues_count": 0,
+      "issues": []
+    }
+  },
+  "compliant_specs": [
+    "ds_long_standard",
+    "ds_long_extended",
+    "ds_card_standard",
+    "ds_qa_standard"
+  ],
+  "violated_specs": [
+    "ds_card_portrait",
+    "ds_card_terse",
+    "ds_qa_brief",
+    "ds_card_short",
+    "ds_long_tight"
+  ],
+  "outputs_counts": {
+    "outputs": 9,
+    "compliant": 4,
+    "violated": 5,
+    "current": 9,
+    "stale": 0,
+    "specs": 9
+  },
+  "list_digest": "fe92bee3fc8bac6b0ee6848710647aea5ed3d2b1c77d10b00489361f72301939",
+  "outputs_digest": "787a06eefda5630b925301384d97a92a5cadb58d8b082ba0e639e62cf53d400a",
+  "verify_digest": "80b3ec29520b1927d43598eb7c550a3f6709f11538d633a898f27c4f1e391e68",
+  "verify_counts": {
+    "sources": 1,
+    "spec_ids": 9,
+    "spec_versions": 9,
+    "outputs": 9,
+    "compliant": 4,
+    "violated": 5,
+    "stale": 0,
+    "invalid": 0
+  },
+  "check_digest_compliant": "57fee940c80986990645c74683e5dd729ea69e5e7c1388dd92a61ddfce5fba87",
+  "output_order": [
+    "dso_47571b8cdf5d34fa",
+    "dso_527d62c15204448f",
+    "dso_5f480704f2b12cd0",
+    "dso_6821eb96f7eb4692",
+    "dso_c0331c0ffdfa943b",
+    "dso_c147aad321d0f1a2",
+    "dso_d7ca086902b9db62",
+    "dso_d8414e4ae1c671ab",
+    "dso_f05149fae1bb8df4"
+  ]
+}

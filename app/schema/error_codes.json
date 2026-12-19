@@ -11172,6 +11172,55 @@
       "exit": 3,
       "message": "multiform stale：存档 map 的 items/forms/links/graph 与当前 multiform-items 已不一致（items_added|items_removed|items_changed），check 或 verify 指定 map 目标要求 current",
       "fix": "运行 nf multiform build <src_id> --confirm 从当前形态项重新编译新 map（新 map id）；旧 map 仍可用 --map 查看其 stale 状态；不要手改旧 map"
+    },
+    {
+      "code": "NF-DSP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "delivery-spec 输入/规格非法：nf-delivery-spec/1 草稿或规则 closed 形状不符、kind 未知、rule_id 重复、field/limit/width/height/version 非法、card_size 用于非 card 形态、缺 name/rules/message、spec_digest 与草稿内容不符等",
+      "fix": "按 nf delivery-spec --help 与 app/docs/CLI.md §99 修正：kind 取 max_chars|min_chars|max_words|max_lines|required_field|card_size；长度规则用 field+limit；required_field 用 field；card_size 用 width+height 且仅 form=card；草稿 spec_digest 可省略由 add 计算"
+    },
+    {
+      "code": "NF-DSP-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "delivery-spec 目标不存在：找不到投递源 delivery-sources/<dsrc>.json、规格 delivery-specs/<ds>.v<version>.json 或输出 delivery-spec-outputs/<dso>.json；或 show/update/generate 指向的规格 id 不存在",
+      "fix": "先 nf delivery-spec list 查看已有规格与源；源按 nf-delivery-source/1 放入 delivery-sources/；生成输出用 nf delivery-spec generate <spec> <source> --confirm"
+    },
+    {
+      "code": "NF-DSP-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "delivery-spec 篡改/存档损坏：坏 UTF-8 JSON/重复键/浮点、closed 字段不符、source_digest/spec_digest/output_digest 复算不符、output id 派生不符、output 与 source/spec 重算不一致（自洽重签伪造）、source_refs 与 content 不一致、符号链接等",
+      "fix": "不要手改 delivery-sources/delivery-specs/delivery-spec-outputs 下的存档；恢复原字节或从合法源/规格重新 generate 新输出；verify 只检不修"
+    },
+    {
+      "code": "NF-DSP-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "delivery-spec 写闸：add / update / generate 缺少显式 --confirm，全部零写（不建目录不改任何文件）",
+      "fix": "补 --confirm 后重跑；update 只新增规格版本文件（旧版本保留），generate 只新增输出文件（旧输出不覆盖）"
+    },
+    {
+      "code": "NF-DSP-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "delivery-spec 不合规：status=violated；result 仍带完整 issues[{rule_id,path,actual,limit,message}]、output/content 与 output_digest（不假 pass）；check 对违规输出或违规预览返回本码",
+      "fix": "按 result.issues[].path（/content/<field>）定位到具体字段并修源或换契合的规格；generate 仍会落盘 violated 输出作为诚实记录，不会伪造 compliant"
+    },
+    {
+      "code": "NF-DSP-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "delivery-spec stale：输出钉住的 source_digest 与当前源不符（source_changed/source_missing），或规格已更新/被越过/不一致（spec_changed/spec_superseded/spec_missing）；check 或 verify 指定输出时要求 current",
+      "fix": "用当前规格重新 nf delivery-spec generate <spec> <source> --confirm 生成新输出（新 id）；旧输出保留并标 stale，不覆盖旧文件；不要手改旧输出"
+    },
+    {
+      "code": "NF-DSP-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "delivery-spec 冲突：add 的 spec id 已存在任意版本（请用 update 递增新版本）、目标版本文件已存在、或 output id 已存在但内容不同（异常碰撞/被改）不覆盖",
+      "fix": "新增规格换唯一 id；修改规格用 update（写新版本、保留旧版本与旧输出）；输出异常碰撞先 verify 排查篡改，不要手删/手改旧文件"
     }
   ]
 }

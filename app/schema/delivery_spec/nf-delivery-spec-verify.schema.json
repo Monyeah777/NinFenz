@@ -1,0 +1,158 @@
+{
+  "title": "nf-delivery-spec-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-spec-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "output"
+          ]
+        },
+        "output_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "output_id"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spec_ids": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spec_versions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outputs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compliant": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "violated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "sources",
+        "spec_ids",
+        "spec_versions",
+        "outputs",
+        "compliant",
+        "violated",
+        "stale",
+        "invalid"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "source",
+              "spec",
+              "output"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "superseded"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "digest",
+          "version",
+          "state"
+        ]
+      }
+    },
+    "stale_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^dso_[0-9a-f]{16}$"
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "counts",
+    "items",
+    "stale_outputs",
+    "checks",
+    "verify_digest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

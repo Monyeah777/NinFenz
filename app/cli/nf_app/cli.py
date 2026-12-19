@@ -84,6 +84,7 @@ from .commands import (
     length_variant_cmd,
     card_writeback_cmd,
     multiform_cmd,
+    delivery_spec_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5294,6 +5295,48 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--map", dest="map_id", default=None, metavar="MAP", help="可选：明确指定 map id")
 
     p = _mf_leaf("list", "只读零写：list → nf-multiform-list/1 {maps[{map_id,source_id,valid,state,map_digest,counts,broken_count,stale,stale_reasons,issues}],sources[{id,title,paragraphs,raw_digest,path}],items[{id,form,item_digest,projects}],invalid[{path,code,message}],counts,list_digest}；坏 map/源/item 列 invalid 不静默跳过；实时评估每张 map 的 state", multiform_cmd.cmd_list)
+
+
+    # ---------------------------------------------------------------- delivery-spec (V7-37)
+    dsp = sub.add_parser("delivery-spec", help="V7-37 交付规格包：nf-delivery-spec/1 可加多规格（card|qa|long × 多目标：card_size/max_chars/min_chars/max_words/max_lines/required_field）→ 同一真实源 delivery-sources/<dsrc>.json 针对每个规格各 generate 一份独立 nf-delivery-output/1（钉 spec_id/spec_version/spec_digest + source{id,digest} + content + source_refs + status + issues[{rule_id,path,actual,limit,message}] + output_digest）→ outputs <source> 同源查全部输出/规格；不合规定位到 /content/<field> 不假 pass；规格 update 写新版本保留旧版本与旧输出；源/规格变→旧输出 stale；tamper fail-closed；纯 Python CLI；未接 MCP/Studio", description="V7-37 交付规格包 nf-delivery-spec/1 + nf-delivery-output/1：add|update|list|show|generate|outputs|check|verify；多规格同源各出一份；违规 actual/limit/path 定位；stale/tamper；写须 --confirm")
+    _add_json_flag(dsp)
+    dsp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 delivery-sources/delivery-specs/delivery-spec-outputs；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    dspsub = dsp.add_subparsers(dest="delivery_spec_cmd", required=True, parser_class=NfParser)
+
+    def _dsp_leaf(name: str, help_text: str, func):
+        pp = leaf(dspsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _dsp_leaf("add", "写（须 --confirm）：add <draft.json|-> 读 nf-delivery-spec/1 草稿（schema/id/name/form/version?/rules；spec_digest 可省略由 add 计算，version 缺省 1）→ 校验 closed 形状/规则/唯一 rule_id/spec_digest → 写 delivery-specs/<id>.v<version>.json（canonical+LF 原子写）；同一 id 已存在任意版本→NF-DSP-007 请改 update；缺 --confirm→NF-DSP-004 零写；坏规则/重复/缺字段→NF-DSP-001 零写；结果 nf-delivery-spec-write-result/1", delivery_spec_cmd.cmd_add)
+    p.add_argument("file", metavar="SPEC.json", help="nf-delivery-spec/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-DSP-004 零写）")
+
+    p = _dsp_leaf("update", "写（须 --confirm）：update <SPEC> <draft.json|-> → 在现有最新版本上递增新版本（旧版本文件保留、旧输出不覆盖；draft.version/spec_digest 被系统覆盖）→ 写 delivery-specs/<id>.v<新版本>.json；草稿 id 须等于 SPEC；不存在→NF-DSP-002；缺 --confirm→NF-DSP-004 零写；结果 nf-delivery-spec-write-result/1（action=update, previous_version）；更新后旧输出 state=stale（spec_superseded）", delivery_spec_cmd.cmd_update)
+    p.add_argument("spec", metavar="SPEC", help="目标规格 id ds_<小写标识符>")
+    p.add_argument("file", metavar="SPEC.json", help="新版本规格草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-DSP-004 零写）")
+
+    p = _dsp_leaf("list", "只读零写：list → nf-delivery-spec-list/1 {specs[{id,version,name,form,rules_count,spec_digest,path,latest}],sources[{id,title,fields_count,source_digest,path}],invalid[{path,code,message}],counts{specs,versions,sources,invalid},list_digest}；坏规格/源列 invalid 不静默跳过", delivery_spec_cmd.cmd_list)
+
+    p = _dsp_leaf("show", "只读零写：show <SPEC> [--version V] → nf-delivery-spec-show/1 {id,version,latest_version,is_latest,versions,spec,path,show_digest}；缺省=最新版本；--version 可查看 update 保留的旧版本；未知 id/版本→NF-DSP-002；篡改→NF-DSP-003", delivery_spec_cmd.cmd_show)
+    p.add_argument("spec", metavar="SPEC", help="规格 id ds_<小写标识符>")
+    p.add_argument("--version", type=int, default=None, metavar="V", help="可选：指定历史版本号")
+
+    p = _dsp_leaf("generate", "写（须 --confirm）：generate <SPEC> <SOURCE> → 取 SPEC 最新版本规则 + 真实源 delivery-sources/<SOURCE>.json 投影（card→title/text/width/height；qa→question/answer；long→title/text）→ 评估规则 → 写独立输出 delivery-spec-outputs/<output_id>.json（nf-delivery-output/1：spec_id/spec_version/spec_digest/source{id,digest}/content/source_refs/status compliant|violated/issues[{rule_id,path,actual,limit,message}]/output_digest）；violated 也诚实落盘并定位；同 spec+source 幂等不重写；不覆盖任何旧输出；缺 --confirm→NF-DSP-004 零写；结果 nf-delivery-generate-result/1", delivery_spec_cmd.cmd_generate)
+    p.add_argument("spec", metavar="SPEC", help="规格 id ds_<小写标识符>（取最新版本）")
+    p.add_argument("source", metavar="SOURCE", help="交付源 id dsrc_<小写标识符>")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入输出（缺→NF-DSP-004 零写）")
+
+    p = _dsp_leaf("outputs", "只读零写：outputs [SOURCE] → nf-delivery-outputs/1 {source_id,source{id,source_digest,raw_digest,path,state current|missing}|null,outputs[{output_id,output_digest,path,source_id,spec_id,spec_version,spec_digest,spec_name,form,status,compliant,issues[],state current|stale,stale,stale_reasons}],specs[{spec_id,spec_version,name,form,spec_digest,resolved,latest_version,is_latest,output_ids}],counts{outputs,compliant,violated,current,stale,specs},outputs_digest}；给 SOURCE=同源查全部输出/规格（含 stale 旧输出，不静默）；源缺失但仍有输出→source.state=missing 并列出；无 SOURCE=全部输出", delivery_spec_cmd.cmd_outputs)
+    p.add_argument("source", nargs="?", default=None, metavar="SOURCE", help="可选：交付源 id（不给=全部输出）")
+
+    p = _dsp_leaf("check", "只读 fail-closed：check <OUTPUT> → 对已落盘输出实时校验 integrity/current/合规：compliant→exit0 nf-delivery-spec-check/1 {mode:stored,state:current,compliant:true,status:compliant,issues:[]...}；violated→NF-DSP-005 exit1（result 仍带 issues[{rule_id,path,actual,limit,message}] 与 output）；stale→NF-DSP-006 exit3（result.state=stale, stale_reasons）；tamper→NF-DSP-003；另 check <SPEC> <SOURCE> 为不落盘实时预览（同样违规→005，result.mode=live）", delivery_spec_cmd.cmd_check)
+    p.add_argument("target", metavar="TARGET", help="输出 id dso_<16hex>；或实时预览时的规格 id ds_<...>")
+    p.add_argument("source", nargs="?", default=None, metavar="SOURCE", help="可选：实时预览的源 id（与 TARGET=SPEC 配对）")
+
+    p = _dsp_leaf("verify", "只读 fail-closed：verify [OUTPUT] → nf-delivery-spec-verify/1 {verified,scope{kind all|output,output_id},counts{sources,spec_ids,spec_versions,outputs,compliant,violated,stale,invalid},items[{kind source|spec|output,id,digest,version,state current|stale|superseded}],stale_outputs,checks,verify_digest}；全量=校验 sources/specs/outputs closed+digest+派生一致（自洽重签伪造也 003）；stale 旧输出只计入 counts.stale/stale_outputs；指定 OUTPUT 且 stale→NF-DSP-006 exit3；任何篡改→NF-DSP-003；不写任何文件", delivery_spec_cmd.cmd_verify)
+    p.add_argument("output", nargs="?", default=None, metavar="OUTPUT", help="可选：输出 id dso_<16hex>（不给=全量校验）")
 
 
     # ---------------------------------------------------------------- compat (V6-63)

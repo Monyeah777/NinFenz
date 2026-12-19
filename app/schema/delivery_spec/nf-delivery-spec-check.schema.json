@@ -1,0 +1,372 @@
+{
+  "title": "nf-delivery-spec-check/1",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "field_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "pattern": "\\S"
+    },
+    "content_card": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ]
+    },
+    "content_qa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "content_long": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "content": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/content_card"
+        },
+        {
+          "$ref": "#/$defs/content_qa"
+        },
+        {
+          "$ref": "#/$defs/content_long"
+        }
+      ]
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^delivery-sources/dsrc_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/(fields/[a-z][a-z0-9_]{0,31}|width|height)$"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "value": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        }
+      },
+      "required": [
+        "field",
+        "path",
+        "pointer",
+        "digest",
+        "value"
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/content/[a-z][a-z0-9_]{0,31}$"
+        },
+        "actual": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "rule_id",
+        "path",
+        "actual",
+        "limit",
+        "message"
+      ]
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "nf-delivery-output/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dso_[0-9a-f]{16}$"
+        },
+        "spec_id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "spec_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999
+        },
+        "spec_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+            },
+            "digest": {
+              "$ref": "#/$defs/hex64"
+            }
+          },
+          "required": [
+            "id",
+            "digest"
+          ]
+        },
+        "form": {
+          "enum": [
+            "card",
+            "qa",
+            "long"
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "source_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source_ref"
+          }
+        },
+        "status": {
+          "enum": [
+            "compliant",
+            "violated"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "output_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "spec_id",
+        "spec_version",
+        "spec_digest",
+        "source",
+        "form",
+        "content",
+        "source_refs",
+        "status",
+        "issues",
+        "output_digest"
+      ]
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-spec-check/1"
+    },
+    "mode": {
+      "enum": [
+        "stored",
+        "live"
+      ]
+    },
+    "output_id": {
+      "type": "string",
+      "pattern": "^dso_[0-9a-f]{16}$"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale"
+      ]
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "stale_reasons": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "source_missing",
+          "source_changed",
+          "spec_missing",
+          "spec_changed",
+          "spec_superseded"
+        ]
+      }
+    },
+    "compliant": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "compliant",
+        "violated",
+        "stale"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "output": {
+      "$ref": "#/$defs/output"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ds_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99999
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "required": [
+        "id",
+        "digest"
+      ]
+    },
+    "check_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "mode",
+    "output_id",
+    "state",
+    "stale",
+    "stale_reasons",
+    "compliant",
+    "status",
+    "issues",
+    "output",
+    "spec",
+    "source",
+    "check_digest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,66 @@
+{
+  "title": "nf-delivery-source/1",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "field_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "pattern": "\\S"
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-source/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\r\\n\\t\\u0000]+$"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9_]{0,31}$": {
+          "$ref": "#/$defs/field_text"
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 40
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20000
+    },
+    "source_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "fields",
+    "width",
+    "height",
+    "source_digest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

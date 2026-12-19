@@ -1,0 +1,169 @@
+{
+  "title": "nf-delivery-spec-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-spec-list/1"
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ds_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\r\\n\\t\\u0000]+$"
+          },
+          "form": {
+            "enum": [
+              "card",
+              "qa",
+              "long"
+            ]
+          },
+          "rules_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "spec_digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "path": {
+            "type": "string"
+          },
+          "latest": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "name",
+          "form",
+          "rules_count",
+          "spec_digest",
+          "path",
+          "latest"
+        ]
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\r\\n\\t\\u0000]+$"
+          },
+          "fields_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "fields_count",
+          "source_digest",
+          "path"
+        ]
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "code",
+          "message"
+        ]
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "specs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "versions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "specs",
+        "versions",
+        "sources",
+        "invalid"
+      ]
+    },
+    "list_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "specs",
+    "sources",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}
