@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-term-change-apply-result/1 应用结果（closed）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "applied",
+    "plan_id",
+    "plan_digest",
+    "receipt_id",
+    "receipt_digest",
+    "plan_path",
+    "receipt_path",
+    "changes",
+    "summary",
+    "post_root_digest",
+    "apply_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-term-change-apply-result/1"
+    },
+    "applied": {
+      "const": true
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^tcp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^tcr_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "plan_path": {
+      "type": "string",
+      "pattern": "^term-change-plans/tcp_[0-9a-f]{16}\\.json$"
+    },
+    "receipt_path": {
+      "type": "string",
+      "pattern": "^term-change-receipts/tcr_[0-9a-f]{16}\\.json$"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before_sha256",
+          "after_sha256",
+          "replaced"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^term-docs/.+$"
+          },
+          "before_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "replaced": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrences",
+        "replaced",
+        "kept",
+        "protected",
+        "files_changed"
+      ],
+      "properties": {
+        "occurrences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replaced": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "kept": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "protected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_changed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "post_root_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "apply_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -76,6 +76,7 @@ from .commands import (
     refactor_cmd,
     saved_view_cmd,
     live_lint_cmd,
+    term_change_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -4939,6 +4940,48 @@ def build_parser() -> argparse.ArgumentParser:
     p = _ll_leaf("resolve", "只读零写：resolve <nf://live-lint-doc/<id>#<pointer>|doc_ref 或 doc id> [--pointer P]；按 doc_ref 片段或 --pointer（根为 /，其余 /blocks/2/text 形式）在真实文档 JSON 上遍历并解引用（~1→/、~0→~、数组下标）；返回 nf-live-lint-resolve/1 {resolved:true,doc_ref,doc_id,path,pointer,digest(文件 sha256),value,block?{index,id,type},resolve_digest}；指针落在 /blocks/<i>/… 时回传 block 的 index/id/type 供点击定位；非法 ref/pointer→NF-LL-001；文档/指针/下标不存在→NF-LL-002", live_lint_cmd.cmd_resolve)
     p.add_argument("ref", metavar="DOC_REF", help="nf://live-lint-doc/<doc_id>#<pointer>、live-lint-docs/<id>.json 或 <doc_id>")
     p.add_argument("--pointer", default=None, metavar="PTR", help="可选 JSON pointer（根为 /，如 /blocks/2/text）；与 doc_ref 片段同时给出必须一致")
+
+    # ---------------------------------------------------------------- term-change (V7-29)
+    tcp = sub.add_parser("term-change", help="V7-29 术语替换影响预检：nf-term-change-plan/1 全量扫描 term-docs 中旧术语每一处出现（path/pointer/range line/col/start/end/context/before→after）；protected 分类（proper_name/locked_term/code_block/code_span/reference/identifier，带 reason）绝不改；preview 只读零写；apply 需 --confirm+具名 --by+非空 --reason+逐处 decisions replace|keep（缺/未知/对 protected 给 replace 均拒且零写），只改 replaceable+replace，写 receipt/pre_state/base64 快照；undo 精确恢复字节；show/list/verify；tamper→NF-TCP-004、stale→NF-TCP-005；纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-29 术语替换影响预检（term change impact preflight）：preview|apply|show|list|undo|verify（逐处 occurrence+受保护分类、逐处 decisions、批量替换可撤销、禁改项被排除）")
+    _add_json_flag(tcp)
+    tcp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 term-docs/、term-protection.json、term-change-plans|receipts|undos/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    tcsub = tcp.add_subparsers(dest="term_change_cmd", required=True, parser_class=NfParser)
+
+    def _tc_leaf(name: str, help_text: str, func):
+        pp = leaf(tcsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _tc_leaf("preview", "只读零写：preview --old OLD --new NEW；扫描 term-docs/**/*.md|txt 中旧术语每一处字面出现（非重叠、从左到右、多次不漏），返回 closed nf-term-change-plan/1 {schema,id:tcp_<16hex>,old_term,new_term,root_digest,inputs{docs[{path,sha256,bytes}],protection{path,sha256,bytes}},occurrences[{id:occ_0001按序,path,pointer:/text,range{line,column,end_line,end_column,start,end},context,before,after,classification,protected_kind?,reason?}],protected[occ ids],summary{docs,occurrences,replaceable,protected,protected_by_kind},plan_digest}；line/column 为 1-based、end 排他、start/end 为解码后 Unicode 字符偏移（text[start:end]==old_term）；context 为所在整行（>240 字符取出现位置两侧窗口带…）；分类：term-protection.json protected_phrases→proper_name、locked_terms→locked_term，围栏代码块→code_block、行内反引号→code_span、[[...]]→reference、紧邻 ASCII 字母数字下划线→identifier；任一受保护 span 与出现相交即 protected（fail-safe）；old==new/空/多行→NF-TCP-001；无命中 occurrences=[] 合法 no-op；缺 term-docs/protection→NF-TCP-002；同输入 plan_digest 确定、只读零写", term_change_cmd.cmd_preview)
+    p.add_argument("--old", required=True, metavar="TERM", help="旧术语（单行、非空、≤120 字符；与 --new 不同）")
+    p.add_argument("--new", required=True, metavar="TERM", help="新术语/新译名（单行、非空、≤120 字符）")
+
+    p = _tc_leaf("apply", "写操作（须 --confirm + 具名 --by + 非空 --reason）：apply (--plan <JSON|FILE|-> | --old OLD --new NEW) --decisions <JSON|FILE|-> [--expect-plan-digest HEX] [--at T]；decisions 为 {occ_id:replace|keep}：每个 replaceable 必给（缺/未知 id/非法值→NF-TCP-003 零写）；protected 自动 keep、可省略或显式 keep，给 replace→NF-TCP-003 零写（protected 绝不改）；仅 replaceable+replace 的 occurrence 按 range 从后往前替换为 new_term，keep、未选中项、protected 与其他文本字节保持；校验 plan closed/digest/id（tamper→NF-TCP-004）→ 该计划已有回执重复 apply→NF-TCP-003 → root_digest 与当前不符/expect 不符→NF-TCP-005 stale → 按当前源重算计划比对（不符→NF-TCP-004）；通过才写：term-change-plans/<tcp>.json、逐文件原子写回、term-change-receipts/<tcr>.json（decisions[{occurrence,path,range,classification,decision,applied,protected_kind?,reason?}]/applied/kept/changes/pre_state{root_digest,docs[base64 全部文档],protection[base64]}/post_state/by/at/reason/receipt_digest）；返回 nf-term-change-apply-result/1；无可替换项→NF-TCP-003", term_change_cmd.cmd_apply)
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="preview 生成的 nf-term-change-plan/1（内联 JSON / 文件 / - stdin）；与 --old/--new 二选一")
+    p.add_argument("--old", default=None, metavar="TERM", help="不给 --plan 时按当前文档重算 plan 的旧术语")
+    p.add_argument("--new", default=None, metavar="TERM", help="不给 --plan 时按当前文档重算 plan 的新术语")
+    p.add_argument("--decisions", default=None, metavar="JSON|FILE", help="逐处决定 {occ_id:replace|keep}（内联 JSON / 文件 / - stdin）；replaceable 每处必须给；protected 可省略（自动 keep）")
+    p.add_argument("--confirm", action="store_true", help="显式确认已逐处审核 decisions 并允许批量替换（缺→NF-TCP-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="具名操作人/批准人（必填，1..80 字符；缺→NF-TCP-003 零写）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="本次术语替换的理由（必填非空，1..300 字符；缺→NF-TCP-003 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-plan-digest", dest="expect_plan_digest", default=None, metavar="HEX", help="期望的 plan_digest（不符→NF-TCP-005 stale 零写）")
+
+    p = _tc_leaf("show", "只读：show <tcp_...|tcr_...|tcu_...>；返回 nf-term-change-show/1 {target,target_kind:plan|receipt|undo,status:preview|applied|undone|stale,plan?,receipt?,undo?,current_root_digest,show_digest}；存档/证据被篡改→NF-TCP-004；未知 id→NF-TCP-002；非法 id→NF-TCP-001", term_change_cmd.cmd_show)
+    p.add_argument("target", metavar="ID", help="计划 tcp_... / 回执 tcr_... / 撤销 tcu_... 的 16 位 hex id")
+
+    p = _tc_leaf("list", "只读：list 汇总 term-change-plans|receipts|undos 全部归档（id/digest/old→new/status/...），坏存档列入 invalid[] 不静默跳过；返回 nf-term-change-list/1 + list_digest；空 root 返回空清单", term_change_cmd.cmd_list)
+
+    p = _tc_leaf("undo", "写操作（须 --confirm）：undo <tcr_...> [--by WHO] [--at T] [--reason TEXT]；校验回执/计划/证据（tamper→NF-TCP-004）、已有撤销→NF-TCP-003、当前 root_digest 与 receipt.post_state 不符（apply 后又被改）→NF-TCP-005 stale 零写；通过则把 receipt.pre_state 里全部文档按原字节精确写回（含非 canonical 空白与换行），receipt/plan 存档保留不变，写 term-change-undos/<tcr>.json（nf-term-change-undo/1 tcu_...），返回 nf-term-change-undo-result/1；重复 undo 拒绝零写；undo 后再改文档→verify/undo stale", term_change_cmd.cmd_undo)
+    p.add_argument("target", metavar="RECEIPT", help="要撤销的回执 id（tcr_...）")
+    p.add_argument("--confirm", action="store_true", help="显式确认把 receipt.pre_state 字节恢复回文档（缺→NF-TCP-003 零写）")
+    p.add_argument("--by", default=None, metavar="WHO", help="谁执行撤销（缺省 user）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="撤销理由（缺省 undo <receipt_id>）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+
+    p = _tc_leaf("verify", "只读 fail-closed：verify [TARGET] [--plan <JSON|FILE|->]；无目标=校验全部归档完整性/交叉引用/证据（tamper→NF-TCP-004，stale 计入 counts.stale 不报错）；TARGET=tcp_/tcr_/tcu_：存档自洽+证据+当前状态（计划未应用且 root 不符→NF-TCP-005；回执/撤销当前既不等于 post_state 也不等于 pre_state→NF-TCP-005）；--plan：校验外部计划 closed/digest/id、root_digest 是否仍等于当前、按当前源重算一致（stale→NF-TCP-005，伪造/篡改→NF-TCP-004）；返回 nf-term-change-verify/1 {verified:true,scope{kind:all|plan|receipt|undo|plan_input,target?},counts{plans,receipts,undos,stale,invalid},items[{kind,id,digest,state:current|applied|undone|stale}],checks[],current_root_digest,verify_digest}；不自动修复", term_change_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：tcp_/tcr_/tcu_ id（不给则全量校验归档）")
+    p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-term-change-plan/1（内联 JSON / 文件 / - stdin）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

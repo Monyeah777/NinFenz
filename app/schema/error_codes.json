@@ -10885,6 +10885,41 @@
       "exit": 3,
       "message": "live-lint tamper/结果被篡改：传入的 nf-live-lint/1 非 closed、字段类型/issue.pointer/doc_ref/range/fix 非法、counts 与 issues 不一致、can_save/save_blocked_by 与 error 不一致、digest 复算不符、id 派生不符；或同源重算 digest 与传入不符（伪造/改字段后自签）；或 issue.rule_id 不在当前规则集",
       "fix": "不要手改 lint 结果；重新运行 nf live-lint check；verify 只校验不修复"
+    },
+    {
+      "code": "NF-TCP-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "term-change 输入/结构非法：--old/--new 为空/相同/超长/含换行；--by/--reason/--at/--expect-plan-digest 非法；--plan/--decisions 不是合法 JSON；term-protection.json 非 closed/字段非法/重复短语；文档不是合法 UTF-8",
+      "fix": "按 nf term-change --help 与 app/schema/term-change/*.schema.json 修正参数与 term-protection.json；本次未写任何文件"
+    },
+    {
+      "code": "NF-TCP-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "term-change 目标不存在：term-docs/ 目录缺失或没有 .md/.txt 文档、term-protection.json 缺失、--plan/--decisions 指定文件不存在、未知的 tcp_/tcr_/tcu_ id",
+      "fix": "核对 --root、term-docs/ 与 term-protection.json；nf term-change list 查看已归档计划/回执/撤销；未知 id 先 preview/apply 生成；本次零写"
+    },
+    {
+      "code": "NF-TCP-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "term-change 写闸/决策拒绝：apply 缺 --confirm、缺具名 --by、缺非空 --reason、缺 --decisions；decisions 非对象/含未知 occurrence id/非法值、缺少任一 replaceable 的逐处决定、对 protected 项给 replace；该计划已有回执（重复 apply）、该回执已撤销（重复 undo）；计划无可替换项",
+      "fix": "apply 显式给 --confirm --by WHO --reason WHY 与覆盖全部 replaceable 的 decisions（protected 自动 keep，绝不可 replace）；被拒时本次零写；重复 apply 请重新 preview 生成新计划"
+    },
+    {
+      "code": "NF-TCP-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "term-change tamper/存档或计划被篡改：传入计划非 closed/字段类型非法/plan_digest 或 id 复算不符/与当前源重算不一致；term-change-plans|receipts|undos 存档坏 JSON/非 closed/receipt_digest/undo_digest 不符、pre_state base64 或摘要不符、按 pre_state+decisions 重算的 post_state/changes 不一致、文件集/文件名与 id 不符、交叉引用/绑定不符",
+      "fix": "不要手改计划、回执、撤销记录或 term-change-* 存档；从可信副本恢复或重新 preview/apply；verify 只校验不修复，fail-closed 零写"
+    },
+    {
+      "code": "NF-TCP-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "term-change stale/过期：apply 的 root_digest 与当前 term-docs/term-protection.json 不符（preview 后已修改）或 --expect-plan-digest 不符；undo 当前 root_digest 与 receipt.post_state 不符（apply 后又被修改）；verify TARGET/--plan 的当前状态与计划/回执/撤销记录不符",
+      "fix": "重新运行 nf term-change preview 生成新计划并重新逐处 decisions；undo 前先 show/verify 核对；旧计划/回执仅作历史证据；不自动修复、本次零写"
     }
   ]
 }

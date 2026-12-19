@@ -1,0 +1,10 @@
+{
+  "schema": "nf-term-protection/1",
+  "protected_phrases": [
+    {"phrase": "主数据平台", "reason": "产品正式名称（主数据平台），对外文档与标题都保留原名"},
+    {"phrase": "主数据治理白皮书", "reason": "已发布文献标题，引用时保留原标题"}
+  ],
+  "locked_terms": [
+    {"term": "主数据标准", "reason": "2026-12 术语委员会批准并冻结的规范名，本轮不改"}
+  ]
+}

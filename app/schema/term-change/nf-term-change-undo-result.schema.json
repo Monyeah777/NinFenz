@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-term-change-undo-result/1 撤销结果（closed）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "undone",
+    "receipt_id",
+    "receipt_digest",
+    "undo_id",
+    "undo_digest",
+    "undo_path",
+    "restored_root_digest",
+    "files",
+    "undo_result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-term-change-undo-result/1"
+    },
+    "undone": {
+      "const": true
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^tcr_[0-9a-f]{16}$"
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_id": {
+      "type": "string",
+      "pattern": "^tcu_[0-9a-f]{16}$"
+    },
+    "undo_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "undo_path": {
+      "type": "string",
+      "pattern": "^term-change-undos/tcr_[0-9a-f]{16}\\.json$"
+    },
+    "restored_root_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^term-docs/.+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "undo_result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

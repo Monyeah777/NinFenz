@@ -1,0 +1,391 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-term-change-receipt/1 术语替换应用回执（closed，含 pre_state/base64 字节快照）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "plan_id",
+    "plan_digest",
+    "old_term",
+    "new_term",
+    "root_digest",
+    "decisions",
+    "applied",
+    "kept",
+    "changes",
+    "pre_state",
+    "post_state",
+    "by",
+    "at",
+    "reason",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-term-change-receipt/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^tcr_[0-9a-f]{16}$"
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^tcp_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "old_term": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "new_term": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "root_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "occurrence",
+          "path",
+          "range",
+          "classification",
+          "decision",
+          "applied"
+        ],
+        "properties": {
+          "occurrence": {
+            "type": "string",
+            "pattern": "^occ_[0-9]{4,}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^term-docs/.+$"
+          },
+          "range": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start",
+              "end"
+            ],
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "classification": {
+            "enum": [
+              "replaceable",
+              "protected"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "replace",
+              "keep"
+            ]
+          },
+          "applied": {
+            "type": "boolean"
+          },
+          "protected_kind": {
+            "enum": [
+              "proper_name",
+              "locked_term",
+              "code_block",
+              "code_span",
+              "reference",
+              "identifier"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "classification": {
+                  "const": "protected"
+                }
+              },
+              "required": [
+                "classification"
+              ]
+            },
+            "then": {
+              "required": [
+                "protected_kind",
+                "reason"
+              ],
+              "properties": {
+                "decision": {
+                  "const": "keep"
+                },
+                "applied": {
+                  "const": false
+                }
+              }
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "protected_kind"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "keep"
+                }
+              },
+              "required": [
+                "decision"
+              ]
+            },
+            "then": {
+              "required": [
+                "reason"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "replace"
+                }
+              },
+              "required": [
+                "decision"
+              ]
+            },
+            "then": {
+              "properties": {
+                "classification": {
+                  "const": "replaceable"
+                },
+                "applied": {
+                  "const": true
+                }
+              },
+              "not": {
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^occ_[0-9]{4,}$"
+      }
+    },
+    "kept": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^occ_[0-9]{4,}$"
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before_sha256",
+          "after_sha256",
+          "replaced"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^term-docs/.+$"
+          },
+          "before_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "replaced": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^occ_[0-9]{4,}$"
+            }
+          }
+        }
+      }
+    },
+    "pre_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_digest",
+        "docs",
+        "protection"
+      ],
+      "properties": {
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "docs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "content_b64"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^term-docs/.+$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "content_b64": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+              }
+            }
+          }
+        },
+        "protection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "bytes",
+            "content_b64"
+          ],
+          "properties": {
+            "path": {
+              "const": "term-protection.json"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "content_b64": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]*={0,2}$"
+            }
+          }
+        }
+      }
+    },
+    "post_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_digest",
+        "docs"
+      ],
+      "properties": {
+        "root_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "docs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^term-docs/.+$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "receipt_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "old_term": "主数据",
+  "new_term": "基准数据",
+  "root_digest": "855bcac63ed39466f54ebdff8ffb8eb276f6ff1e1659a88433b603f1fb8b68c0",
+  "plan": {
+    "id": "tcp_585eb19c77cc0928",
+    "plan_digest": "e88739a454e5b52cdc613044643cf6af514e52e46103a3633f8f7ce344ba9514",
+    "summary": {
+      "docs": 3,
+      "occurrences": 39,
+      "replaceable": 17,
+      "protected": 22,
+      "protected_by_kind": {
+        "code_block": 5,
+        "code_span": 3,
+        "identifier": 2,
+        "locked_term": 2,
+        "proper_name": 7,
+        "reference": 3
+      }
+    }
+  },
+  "occurrences": [
+    {
+      "id": "occ_0001",
+      "path": "term-docs/glossary.txt",
+      "line": 3,
+      "column": 1,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0002",
+      "path": "term-docs/glossary.txt",
+      "line": 4,
+      "column": 19,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0003",
+      "path": "term-docs/glossary.txt",
+      "line": 5,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0004",
+      "path": "term-docs/glossary.txt",
+      "line": 6,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "locked_term"
+    },
+    {
+      "id": "occ_0005",
+      "path": "term-docs/glossary.txt",
+      "line": 7,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0006",
+      "path": "term-docs/glossary.txt",
+      "line": 8,
+      "column": 8,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0007",
+      "path": "term-docs/guide.md",
+      "line": 1,
+      "column": 3,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0008",
+      "path": "term-docs/guide.md",
+      "line": 3,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0009",
+      "path": "term-docs/guide.md",
+      "line": 3,
+      "column": 16,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0010",
+      "path": "term-docs/guide.md",
+      "line": 7,
+      "column": 1,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0011",
+      "path": "term-docs/guide.md",
+      "line": 7,
+      "column": 24,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0012",
+      "path": "term-docs/guide.md",
+      "line": 8,
+      "column": 8,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0013",
+      "path": "term-docs/guide.md",
+      "line": 10,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0014",
+      "path": "term-docs/guide.md",
+      "line": 10,
+      "column": 16,
+      "classification": "protected",
+      "protected_kind": "reference"
+    },
+    {
+      "id": "occ_0015",
+      "path": "term-docs/guide.md",
+      "line": 10,
+      "column": 33,
+      "classification": "protected",
+      "protected_kind": "reference"
+    },
+    {
+      "id": "occ_0016",
+      "path": "term-docs/guide.md",
+      "line": 12,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0017",
+      "path": "term-docs/guide.md",
+      "line": 12,
+      "column": 18,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0018",
+      "path": "term-docs/guide.md",
+      "line": 16,
+      "column": 6,
+      "classification": "protected",
+      "protected_kind": "code_span"
+    },
+    {
+      "id": "occ_0019",
+      "path": "term-docs/guide.md",
+      "line": 19,
+      "column": 11,
+      "classification": "protected",
+      "protected_kind": "code_block"
+    },
+    {
+      "id": "occ_0020",
+      "path": "term-docs/guide.md",
+      "line": 22,
+      "column": 17,
+      "classification": "protected",
+      "protected_kind": "identifier"
+    },
+    {
+      "id": "occ_0021",
+      "path": "term-docs/guide.md",
+      "line": 22,
+      "column": 32,
+      "classification": "protected",
+      "protected_kind": "identifier"
+    },
+    {
+      "id": "occ_0022",
+      "path": "term-docs/guide.md",
+      "line": 26,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0023",
+      "path": "term-docs/guide.md",
+      "line": 26,
+      "column": 14,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0024",
+      "path": "term-docs/guide.md",
+      "line": 27,
+      "column": 5,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0025",
+      "path": "term-docs/guide.md",
+      "line": 27,
+      "column": 14,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0026",
+      "path": "term-docs/guide.md",
+      "line": 28,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0027",
+      "path": "term-docs/reference.md",
+      "line": 3,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0028",
+      "path": "term-docs/reference.md",
+      "line": 5,
+      "column": 7,
+      "classification": "protected",
+      "protected_kind": "locked_term"
+    },
+    {
+      "id": "occ_0029",
+      "path": "term-docs/reference.md",
+      "line": 6,
+      "column": 8,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0030",
+      "path": "term-docs/reference.md",
+      "line": 6,
+      "column": 29,
+      "classification": "protected",
+      "protected_kind": "reference"
+    },
+    {
+      "id": "occ_0031",
+      "path": "term-docs/reference.md",
+      "line": 7,
+      "column": 7,
+      "classification": "protected",
+      "protected_kind": "proper_name"
+    },
+    {
+      "id": "occ_0032",
+      "path": "term-docs/reference.md",
+      "line": 12,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "code_block"
+    },
+    {
+      "id": "occ_0033",
+      "path": "term-docs/reference.md",
+      "line": 12,
+      "column": 8,
+      "classification": "protected",
+      "protected_kind": "code_block"
+    },
+    {
+      "id": "occ_0034",
+      "path": "term-docs/reference.md",
+      "line": 13,
+      "column": 1,
+      "classification": "protected",
+      "protected_kind": "code_block"
+    },
+    {
+      "id": "occ_0035",
+      "path": "term-docs/reference.md",
+      "line": 13,
+      "column": 10,
+      "classification": "protected",
+      "protected_kind": "code_block"
+    },
+    {
+      "id": "occ_0036",
+      "path": "term-docs/reference.md",
+      "line": 16,
+      "column": 7,
+      "classification": "protected",
+      "protected_kind": "code_span"
+    },
+    {
+      "id": "occ_0037",
+      "path": "term-docs/reference.md",
+      "line": 16,
+      "column": 20,
+      "classification": "protected",
+      "protected_kind": "code_span"
+    },
+    {
+      "id": "occ_0038",
+      "path": "term-docs/reference.md",
+      "line": 18,
+      "column": 6,
+      "classification": "replaceable",
+      "protected_kind": ""
+    },
+    {
+      "id": "occ_0039",
+      "path": "term-docs/reference.md",
+      "line": 18,
+      "column": 19,
+      "classification": "replaceable",
+      "protected_kind": ""
+    }
+  ],
+  "decisions": {
+    "occ_0001": "replace",
+    "occ_0002": "replace",
+    "occ_0003": "keep",
+    "occ_0004": "keep",
+    "occ_0005": "keep",
+    "occ_0006": "replace",
+    "occ_0007": "replace",
+    "occ_0008": "replace",
+    "occ_0009": "keep",
+    "occ_0010": "keep",
+    "occ_0011": "replace",
+    "occ_0012": "replace",
+    "occ_0013": "replace",
+    "occ_0014": "keep",
+    "occ_0015": "keep",
+    "occ_0016": "keep",
+    "occ_0017": "keep",
+    "occ_0018": "keep",
+    "occ_0019": "keep",
+    "occ_0020": "keep",
+    "occ_0021": "keep",
+    "occ_0022": "replace",
+    "occ_0023": "replace",
+    "occ_0024": "replace",
+    "occ_0025": "replace",
+    "occ_0026": "replace",
+    "occ_0027": "keep",
+    "occ_0028": "keep",
+    "occ_0029": "keep",
+    "occ_0030": "keep",
+    "occ_0031": "keep",
+    "occ_0032": "keep",
+    "occ_0033": "keep",
+    "occ_0034": "keep",
+    "occ_0035": "keep",
+    "occ_0036": "keep",
+    "occ_0037": "keep",
+    "occ_0038": "replace",
+    "occ_0039": "keep"
+  },
+  "apply": {
+    "by": "term-owner",
+    "at": "2026-12-19T05:30:00Z",
+    "reason": "统一术语：主数据→基准数据（保留专名/代码/引用与指定 keep）",
+    "receipt_id": "tcr_3c0d47f2b2666cd1",
+    "receipt_digest": "d6840b04e63eaad269fe3ff15311cd31335c29a3db0deac642b2253918994764",
+    "post_root_digest": "f79229007a2de15bfeec5f0b06b511bea31c9cfc918cff52e2f3c61c7a6efa12",
+    "applied": [
+      "occ_0001",
+      "occ_0002",
+      "occ_0006",
+      "occ_0007",
+      "occ_0008",
+      "occ_0011",
+      "occ_0012",
+      "occ_0013",
+      "occ_0022",
+      "occ_0023",
+      "occ_0024",
+      "occ_0025",
+      "occ_0026",
+      "occ_0038"
+    ],
+    "kept": [
+      "occ_0003",
+      "occ_0004",
+      "occ_0005",
+      "occ_0009",
+      "occ_0010",
+      "occ_0014",
+      "occ_0015",
+      "occ_0016",
+      "occ_0017",
+      "occ_0018",
+      "occ_0019",
+      "occ_0020",
+      "occ_0021",
+      "occ_0027",
+      "occ_0028",
+      "occ_0029",
+      "occ_0030",
+      "occ_0031",
+      "occ_0032",
+      "occ_0033",
+      "occ_0034",
+      "occ_0035",
+      "occ_0036",
+      "occ_0037",
+      "occ_0039"
+    ],
+    "changes": [
+      {
+        "path": "term-docs/glossary.txt",
+        "replaced": [
+          "occ_0001",
+          "occ_0002",
+          "occ_0006"
+        ]
+      },
+      {
+        "path": "term-docs/guide.md",
+        "replaced": [
+          "occ_0007",
+          "occ_0008",
+          "occ_0011",
+          "occ_0012",
+          "occ_0013",
+          "occ_0022",
+          "occ_0023",
+          "occ_0024",
+          "occ_0025",
+          "occ_0026"
+        ]
+      },
+      {
+        "path": "term-docs/reference.md",
+        "replaced": [
+          "occ_0038"
+        ]
+      }
+    ],
+    "apply_digest": "3cb951f68fef5332ed666b098446ccc7e0cccc0669c3e3d2da6e92f4bc92d969"
+  },
+  "undo": {
+    "by": "release-manager",
+    "at": "2026-12-19T05:40:00Z",
+    "reason": "回滚验证：恢复应用前字节",
+    "undo_id": "tcu_8a9acb02a8ebeeb9",
+    "undo_digest": "779f9f89917a780ee5c962d8428d3c1ffe37060ce1b6003d9f833543fb437d2f",
+    "restored_root_digest": "855bcac63ed39466f54ebdff8ffb8eb276f6ff1e1659a88433b603f1fb8b68c0",
+    "undo_result_digest": "628e1cc455e14493e6823039136029c5007bc310e9855ae76ba9398b69ee3d7f"
+  },
+  "no_hits": {
+    "old_term": "不存在的术语",
+    "new_term": "基准数据",
+    "id": "tcp_9dec13207091f3c5",
+    "plan_digest": "507b63057b9cd23fbf72d8a184ac2b59a21ccc4aa0a54c0dd5b0960df96be2b3",
+    "occurrences": 0
+  }
+}
