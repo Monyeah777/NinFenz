@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-domain:{{name}}",
+  "title": "{{title}} 领域数据",
+  "description": "{{name}} 域包的领域数据 schema（由 {{template_name}}@{{template_version}} 生成；1.2.0 起 labels 可选）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "status", "owner"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "status": {"type": "string", "enum": ["draft", "active", "done"]},
+    "priority": {"type": "integer", "minimum": 1, "maximum": 5},
+    "owner": {"type": "string", "minLength": 1, "maxLength": 80},
+    "labels": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 40}, "maxItems": 8}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "{{title}} 样例",
+  "status": "active",
+  "priority": 2,
+  "owner": "release captain",
+  "labels": ["release", "v1"]
+}

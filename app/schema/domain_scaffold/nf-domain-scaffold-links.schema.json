@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-domain-scaffold-links.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "nf-domain-scaffold-links/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_present": {
+      "type": "boolean"
+    },
+    "registry_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9][a-z0-9-]{1,38}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "package_id": {
+            "type": "string",
+            "pattern": "^dpkg_[a-z0-9][a-z0-9_]{1,47}$"
+          },
+          "package_version": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+          },
+          "package_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "current",
+                  "stale",
+                  "invalid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual_package_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issue_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "path",
+          "target",
+          "package_id",
+          "package_version",
+          "package_digest",
+          "state",
+          "reason",
+          "hint",
+          "target_state",
+          "actual_package_digest"
+        ]
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "current_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "stale_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "registry_path",
+    "registry_present",
+    "registry_digest",
+    "links",
+    "count",
+    "current_count",
+    "stale_count",
+    "list_digest",
+    "result_digest"
+  ]
+}

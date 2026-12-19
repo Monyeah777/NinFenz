@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-domain-scaffold-dev-link.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "nf-domain-scaffold-dev-link/1"
+    },
+    "action": {
+      "const": "dev-link"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "registry_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "link": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9][a-z0-9-]{1,38}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "package_id": {
+          "type": "string",
+          "pattern": "^dpkg_[a-z0-9][a-z0-9_]{1,47}$"
+        },
+        "package_version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "package_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "path",
+        "package_id",
+        "package_version",
+        "package_digest"
+      ]
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "link_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "registry_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "global_env_modified": {
+      "const": false
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "root",
+    "registry_path",
+    "link",
+    "target",
+    "already",
+    "written",
+    "link_count",
+    "registry_digest",
+    "global_env_modified",
+    "result_digest"
+  ]
+}

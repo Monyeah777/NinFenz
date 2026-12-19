@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-domain-scaffold-diff.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "nf-domain-scaffold-diff/1"
+    },
+    "template": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9][a-z0-9-]{1,47}$"
+    },
+    "from": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest"
+      ]
+    },
+    "to": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest"
+      ]
+    },
+    "changes": {
+      "type": "object",
+      "properties": {
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "readme",
+                  "schema",
+                  "example",
+                  "contract_test",
+                  "doc"
+                ]
+              },
+              "old_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "new_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "old_bytes": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "new_bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "role",
+              "old_sha256",
+              "new_sha256",
+              "old_bytes",
+              "new_bytes"
+            ]
+          }
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "readme",
+                  "schema",
+                  "example",
+                  "contract_test",
+                  "doc"
+                ]
+              },
+              "new_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "new_bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "role",
+              "new_sha256",
+              "new_bytes"
+            ]
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "readme",
+                  "schema",
+                  "example",
+                  "contract_test",
+                  "doc"
+                ]
+              },
+              "old_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "old_bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "role",
+              "old_sha256",
+              "old_bytes"
+            ]
+          }
+        },
+        "unchanged": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "unchanged"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "removed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unchanged": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "added",
+        "removed",
+        "unchanged"
+      ]
+    },
+    "identical": {
+      "type": "boolean"
+    },
+    "diff_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "template",
+    "from",
+    "to",
+    "changes",
+    "counts",
+    "identical",
+    "diff_digest",
+    "result_digest"
+  ]
+}

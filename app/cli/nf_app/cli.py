@@ -132,6 +132,7 @@ from .commands import (
     extension_update_cmd,
     style_pack_cmd,
     data_source_cmd,
+    domain_scaffold_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7858,6 +7859,60 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("source_id", nargs="?", default=None, metavar="ID", help="可选：只核验该数据源")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：期望当前 state_digest；不符→NF-DSA-004 stale")
     p.add_argument("--at", default=None, metavar="UTC", help="可选：评估时间（TTL 过期判断）；UTC YYYY-MM-DDTHH:MM:SSZ")
+
+    # ---------------------------------------------------------------- domain-scaffold (V7-85)
+    dscp = sub.add_parser(
+        "domain-scaffold",
+        help="V7-85 域包脚手架（nf-domain-scaffold/1，纯 Python）：版本化模板 registry（nf-scaffold-template/1：name/version SemVer/description/parameters/files/managed_paths/template_digest）→ templates/show-template/diff-template 只读列多版本、digest 与差异 → new NAME --template NAME[@X.Y.Z] --out DIR 生成域包骨架（nf-domain-package/1：manifest + schema/domain.schema.json + examples/sample.json + tests/test_contract.py + README.md，pin template name/version/digest，固定变量与摘要可复现；已有 out 拒绝零写）→ validate DIR 生成即 current（canonical+LF/closed/package_digest/files_manifest/schema/样例/模板 pin 与源重渲染）；模板源被改→stale；篡改 manifest/schema/sample/contracts/files/pin/摘要→invalid fail-closed → test DIR 实际运行生成的契约测试（pass/fail）→ upgrade DIR --to-template X.Y.Z [--dry-run|--confirm] 预览 managed changed/added/removed 零写；--confirm 只更新 managed 文件并重 pin，保留自定义 authored 文件，冲突则 NF-DSC-005 零写 → dev-link DIR 在 <root>/dev-links.json（nf-dev-links/1）本地登记 name/path/package_digest，不改 PATH/PYTHONPATH/site-packages/全局环境 → links 列链接并校验 target（移走/篡改/摘要变→stale+reason+hint）→ unlink NAME 只删本地链接不动包文件与其他链接 → verify 全量核验注册表与链接目标。错误码 NF-DSC-001..007。未接 Rust op/capability-registry/MCP/Studio/TUI",
+        description="V7-85 域包脚手架 nf-domain-scaffold/1：版本化模板、生成含样例与契约测试的域包骨架、生成即校验/测试、模板升级 dry-run/confirm、本地 dev-link/unlink/links/verify；不改全局环境",
+    )
+    _add_json_flag(dscp)
+    dscp.add_argument("--root", default=argparse.SUPPRESS, help="本地 dev-link 注册表根目录（dev-links.json 所在；缺省当前目录；不改全局环境）")
+    dscp.add_argument("--templates", default=argparse.SUPPRESS, metavar="DIR", help="脚手架模板目录（<name>/<version>/template.json + files/；缺省内置 app/fixtures/domain_scaffold/templates）")
+    dscsub = dscp.add_subparsers(dest="domain_scaffold_cmd", required=True, parser_class=NfParser)
+
+    def _dsc_leaf(name, help_text, func):
+        cp = leaf(dscsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--templates", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    _dsc_leaf("templates", "只读零写：templates → nf-domain-scaffold-templates/1 {schema,templates_dir,templates[{name,description,latest_version,version_count,versions[{version,digest,description,change_summary,file_count,managed_paths,latest}]}],count,version_count,names,list_digest,result_digest}；多 SemVer 版本 distinct digest；模板源被改（template_digest 不符）→NF-DSC-007；模板目录缺失→NF-DSC-002", domain_scaffold_cmd.cmd_templates)
+
+    p = _dsc_leaf("show-template", "只读：show-template TEMPLATE[@VERSION]（缺省 latest）→ nf-domain-scaffold-show-template/1 {schema,state:current,template{name,version,description,change_summary,parameters,managed_paths,files[{path,role,sha256,bytes}],template_digest},available_versions,latest_version,result_digest}；未找到→NF-DSC-002；模板被篡改→NF-DSC-007", domain_scaffold_cmd.cmd_show_template)
+    p.add_argument("template", metavar="NAME[@VERSION]", help="模板名，可选 @SemVer 版本（缺省取最新版本）")
+
+    p = _dsc_leaf("diff-template", "只读：diff-template NAME VERSION_A VERSION_B → nf-domain-scaffold-diff/1 {schema,template,from{version,digest},to{version,digest},changes{changed[{path,role,old_sha256,new_sha256,old_bytes,new_bytes}],added[...],removed[...],unchanged[]},counts,identical,diff_digest,result_digest}；两个模板版本 distinct digest + 逐文件 diff；模板被篡改→NF-DSC-007", domain_scaffold_cmd.cmd_diff_template)
+    p.add_argument("name", metavar="NAME", help="模板名")
+    p.add_argument("version_a", metavar="VERSION_A", help="源版本 SemVer")
+    p.add_argument("version_b", metavar="VERSION_B", help="目标版本 SemVer")
+
+    p = _dsc_leaf("new", "写：new NAME [--template NAME[@X.Y.Z]] --out DIR → 先在内存校验名字/模板（缺省 nf-domain-basic@latest）并渲染全部文件，再一次性写出 DIR（manifest.json + schema/domain.schema.json + examples/sample.json + tests/test_contract.py + README.md）；pin template name/version/digest；固定变量 name/id/title/version 与摘要可复现（无时间戳）；out 已存在→NF-DSC-005 零写；名字非法/版本非 SemVer→NF-DSC-001 零写；模板缺失→NF-DSC-002 零写 → nf-domain-scaffold-new/1 {schema,action,name,id,title,version,out,template_ref,files,managed_paths,manifest_path,package_digest,validation{state:current,valid:true,current:true},result_digest}", domain_scaffold_cmd.cmd_new)
+    p.add_argument("name", metavar="NAME", help="域包名（^[a-z][a-z0-9][a-z0-9-]{1,38}$）")
+    p.add_argument("--template", default="nf-domain-basic", metavar="NAME[@X.Y.Z]", help="脚手架模板（缺省 nf-domain-basic@latest）")
+    p.add_argument("--out", required=True, metavar="DIR", help="输出目录（必须不存在；拒绝覆盖，坏输入零写）")
+
+    p = _dsc_leaf("validate", "只读零写：validate DIR → nf-domain-scaffold-validate/1 {schema,package_dir,state:current|stale|invalid,valid,current,package{name,id,title,version,package_digest,template_ref},template{name,version,digest,present,recorded_digest,actual_digest,checked},issues[{kind:invalid|stale,code,message,path?}],issue_count,checks{manifest,files_checked,files_ok,schema,examples_checked,examples_ok,contract_tests},result_digest}；重验 canonical JSON+LF/closed manifest/package_digest/files_manifest 字节/schema 子集/样例对 schema/模板 pin 与模板源真实 digest 及重渲染一致性；篡改 manifest/schema/sample/contracts/受管文件/pin/摘要→NF-DSC-003（模板源本身非法→NF-DSC-007）；模板源被改/缺模板→stale NF-DSC-004；生成后即 current exit0；缺失目录→NF-DSC-002", domain_scaffold_cmd.cmd_validate)
+    p.add_argument("package_dir", metavar="DIR", help="域包目录（含 manifest.json）")
+
+    p = _dsc_leaf("test", "只读（运行契约测试）：test DIR → 先 validate current（否则 003/004/007），再以当前 Python 解释器 -I 实际运行 manifest.contract_tests[]（如 tests/test_contract.py），解析其 JSON 输出并核对 ok=true/checks → nf-domain-scaffold-test/1 {schema,package_dir,package,state:passed|failed,passed,passed_count,failed_count,tests[{path,ok,returncode,checks?,contract_digest?,error?}],result_digest}；失败→NF-DSC-006（error.result=报告）", domain_scaffold_cmd.cmd_test)
+    p.add_argument("package_dir", metavar="DIR", help="域包目录")
+
+    p = _dsc_leaf("upgrade", "写（预览零写/确认才写）：upgrade DIR --to-template X.Y.Z [--dry-run|--confirm] → 先 validate current；目标模板必须是同模板名的 SemVer 版本且源完整；按当前包 name/title/version 重渲染目标模板 → nf-domain-scaffold-upgrade/1 {schema,mode:dry-run|confirm,dry_run,confirmed,package_dir,from{name,version,digest},to{...},already_current,changes{changed[{path,role,old_sha256,new_sha256,old_bytes,new_bytes}],added,removed,unchanged},counts,conflicts[{code:locally_modified_managed|authored_path_collision,path,message}],authored_preserved[],would_write[],would_remove[],plan_digest,applied,changed,written[],removed[],state_before,state_after,validation?,result_digest}；缺省/dry-run 零写只列 managed 变化；--confirm 重验后只写 changed+added 与 manifest（重 pin template_ref/digest）并删 removed，保留全部自定义 authored 文件，若有冲突→NF-DSC-005 零写；应用后 state_after=current", domain_scaffold_cmd.cmd_upgrade)
+    p.add_argument("package_dir", metavar="DIR", help="域包目录")
+    p.add_argument("--to-template", dest="to_template", required=True, metavar="X.Y.Z", help="目标模板版本 SemVer（或 NAME@X.Y.Z，仅允许同模板名）")
+    p.add_argument("--dry-run", dest="dry_run", action="store_true", help="只预览变化（缺省行为），零写")
+    p.add_argument("--confirm", dest="confirm", action="store_true", help="真正应用 managed 文件升级与重 pin（冲突时零写）")
+
+    p = _dsc_leaf("dev-link", "写本地：dev-link DIR [--root ROOT] → 先 validate DIR current，再把域包登记到 <root>/dev-links.json（nf-dev-links/1：links[{name,path,package_id,package_version,package_digest}],registry_digest；canonical JSON+LF），name=manifest.name，DIR 在 root 内时存相对 POSIX 路径，否则存绝对路径；同 name 同 path 同 digest 幂等 already=true，同 name 异目标→NF-DSC-005 零写；全程不写 PATH/PYTHONPATH/site-packages/任何全局环境 → nf-domain-scaffold-dev-link/1 {schema,action,root,registry_path,link,target,already,written,link_count,registry_digest,global_env_modified:false,result_digest}", domain_scaffold_cmd.cmd_dev_link)
+    p.add_argument("package_dir", metavar="DIR", help="要登记的本地域包目录")
+
+    p = _dsc_leaf("unlink", "写本地：unlink NAME [--root ROOT] → 只从 <root>/dev-links.json 删除该链接项并重算 registry_digest；不删除/不改动任何域包文件，不动其他 links；name 未登记→NF-DSC-002（零写）；注册表缺失→NF-DSC-002 → nf-domain-scaffold-unlink/1 {schema,action,root,registry_path,name,removed,remaining,registry_digest,package_files_touched:false,result_digest}", domain_scaffold_cmd.cmd_unlink)
+    p.add_argument("name", metavar="NAME", help="要移除的本地链接名（即域包 manifest.name）")
+
+    p = _dsc_leaf("links", "只读零写：links [--root ROOT] → 读取并校验 dev-links.json（registry_digest/closed），对每条链接重验目标：目标缺失→state=stale reason=target_missing+hint；目标被篡改/过期→stale reason=target_invalid|target_stale+issue_codes+hint；域包摘要/版本变→stale reason=package_changed+hint；路径换成另一个包→stale reason=target_replaced+hint；current 才 state=current → nf-domain-scaffold-links/1 {schema,root,registry_path,registry_present,registry_digest,links[{name,path,target,package_id,package_version,package_digest,state,reason,hint,target_state,actual_package_digest,issue_codes?}],count,current_count,stale_count,list_digest,result_digest}；注册表被篡改→NF-DSC-003；links 本身 exit0 并如实列出 stale+hint（verify 才非零）", domain_scaffold_cmd.cmd_links)
+
+    _dsc_leaf("verify", "只读零写 fail-closed：verify [--root ROOT] → 全量核验 dev-links.json 与全部链接目标；空 root/无注册表→state=current counts 0 不建文件；任一链接 stale（target_missing/target_invalid/target_stale/package_changed/target_replaced）→state=stale 并 NF-DSC-004（error.result=完整报告）；注册表非 canonical/closed/digest 不符→state=invalid 并 NF-DSC-003（error.result=报告）；current exit0 → nf-domain-scaffold-verify/1 {schema,root,registry_path,registry_present,registry_digest,state:current|stale|invalid,valid,current,verified,links[],counts{links,current,stale,invalid},issues[{kind,code,message,target?}],issue_count,state_digest,result_digest}；不修复不写", domain_scaffold_cmd.cmd_verify)
 
     return parser
     return parser

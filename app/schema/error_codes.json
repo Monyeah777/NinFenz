@@ -11762,6 +11762,55 @@
     {"code": "NF-DSA-004", "severity": "error", "exit": 3, "message": "data-source 已 stale / 未刷新（fail-closed，拒绝静默旧数据；error.result 为 nf-data-source-status/1，verify 为完整报告）：read 时无缓存 not_refreshed；ttl 策略 expires_at <= now（ttl_expired）；源文件字节在上次 refresh 后变化（source_changed，覆盖 CSV/JSON/SQLite 文件 sha256/bytes）；配置在上次 refresh 后变化（config_changed，cache.source_digest≠当前 config_digest）；verify 发现 not_refreshed/ttl_expired/source_changed/config_changed/schema_validation_failed/disconnected 等 stale issue；--expect-digest 与当前 state_digest 不符（expect_digest_mismatch）", "fix": "运行 nf data-source refresh ID [--at UTC] 重新读取本地源并重写缓存，再 read；verify 的 --expect-digest 用最近一次返回的 state_digest；TTL 过期不会自动返回旧 rows，on_open 策略可每次 read 自动刷新；源文件变化后必须 refresh 才可 read"},
     {"code": "NF-DSA-005", "severity": "error", "exit": 3, "message": "data-source 断连（本地源不可用，refresh 写 state=disconnected connected=false 并 exit0 给 reason，不崩不返回假数据；read exit3 error.result=nf-data-source-status/1）：源文件不存在/不可读/是目录/权限/符号链接越出 root/超过 8MiB（source_missing/source_unreadable/locator_escape/source_too_large）；CSV 为空/坏 UTF-8/表头为空或重复/行宽不符/坏语法（csv_empty/csv_invalid/source_encoding）；JSON 坏语法/非对象数组/数组项非对象（json_invalid/json_not_array/json_item_not_object）；SQLite 无法只读打开/损坏非数据库/缺表或缺视图/表缺声明字段/查询报错/超 2000 行（db_open_error/db_invalid/table_missing/table_column_missing/query_error/row_limit_exceeded）", "fix": "按 refresh/status 返回的 reason 修复本地源（放回文件、修 CSV 表头/行宽、修 JSON 语法、建表/改 query/补字段）后重新 nf data-source refresh ID；read 仅在 state=connected 时返回 rows；缺失源不返回空 rows 冒充成功"},
     {"code": "NF-DSA-006", "severity": "error", "exit": 3, "message": "data-source 源数据未通过声明 schema（refresh 写 state=invalid_schema connected=false rows=[] rows_digest=digest([])，issues[{row(1-based 数据行),field,code,message}] 最多 200 条 + issue_count，exit0；read exit3 error.result=nf-data-source-status/1 含 issues）：required 字段缺失/空（required_missing）；CSV integer 无法解析（invalid_integer）、number 无法解析/非有限（invalid_number）、boolean 非 true|false（invalid_boolean）；JSON/SQLite 原生类型不符（type_mismatch）；出现未声明字段（unexpected_field）", "fix": "按 refresh/status 的 issues[].row/field/code 修正源数据或调整 nf-data-source/1 的 schema 后重新 add+refresh；invalid_schema 不返回任何 rows，不会把坏行静默丢弃或强转；修复后 refresh 回到 connected"},
-    {"code": "NF-DSA-007", "severity": "error", "exit": 3, "message": "data-source 冲突（零写）：add 的 id 已存在于 data-sources/<id>.json 且规范化后字节与本次不同（不静默覆盖已有配置）", "fix": "换一个新的 ds_* id，或先 nf data-source show ID 核对后 nf data-source remove ID 再 add；同 id 同内容重复 add 幂等 already=true"}
+    {"code": "NF-DSA-007", "severity": "error", "exit": 3, "message": "data-source 冲突（零写）：add 的 id 已存在于 data-sources/<id>.json 且规范化后字节与本次不同（不静默覆盖已有配置）", "fix": "换一个新的 ds_* id，或先 nf data-source show ID 核对后 nf data-source remove ID 再 add；同 id 同内容重复 add 幂等 already=true"},
+    {
+      "code": "NF-DSC-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "domain-scaffold 输入非法（零写）：new 的 NAME 非 ^[a-z][a-z0-9][a-z0-9-]{1,38}$；--template 引用非 NAME 或 NAME@SemVer / SemVer 非法；模板名非法；--to-template 非 SemVer 或跨模板名；--dry-run 与 --confirm 同时给；--out 缺失/父路径非目录；unlink 的 link 名非法；模板目录不存在或参数非法",
+      "fix": "按 nf domain-scaffold --help 修正；NAME 用小写短横线（如 release-ops）；版本用 SemVer X.Y.Z；--dry-run 与 --confirm 二选一；坏输入零写"
+    },
+    {
+      "code": "NF-DSC-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "domain-scaffold 未找到（零写）：模板 name@version（或 latest）不存在；validate/test/upgrade/dev-link 的域包目录不存在；--templates 目录不存在；unlink 的 name 不在 dev-links.json；dev-link 注册表不存在时 unlink 也无从删",
+      "fix": "用 nf domain-scaffold templates 查看可用模板与版本；确认域包目录与 --root/--templates 路径；用 nf domain-scaffold links 查看已登记链接；先 dev-link 再 unlink"
+    },
+    {
+      "code": "NF-DSC-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "domain-scaffold 域包/注册表完整性无效或被篡改（invalid，fail-closed；error.result=完整 validate/verify 报告）：manifest.json 缺失、非 canonical JSON+LF（BOM/CRLF/重排）、非 closed 字段或语义非法；package_digest 与内容不符；files_manifest 的 sha256/bytes 与实际受管文件不符、受管文件缺失或被改（schema/sample/contract tests/README/任意受管文件）；schema 子集非法；样例不符合 schema；template pin/digest 被改；受管文件被改后重签 manifest 但与模板重渲染不一致；dev-links.json 非 canonical/closed 字段非法/registry_digest 不符/link.path 含 ..",
+      "fix": "不要手改 manifest.json、受管文件或 dev-links.json；用 nf domain-scaffold validate DIR --json / verify --json 看 issues[].code；用 new 重新生成，或从可信模板 upgrade --confirm 重建；dev-link 注册表损坏则从备份恢复或人工移走后重新登记"
+    },
+    {
+      "code": "NF-DSC-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "domain-scaffold 已 stale（fail-closed；error.result=完整 validate/verify 报告）：模板源文件在生成后被修改（template_source_changed，template_digest 实际值与 pin 不符）；模板清单摘要与域包 pin 不一致（template_pin_mismatch，模板已发布新内容或 pin 过期）；pin 的模板版本在模板目录中缺失（template_missing）；dev-link 链接目标被移走/缺失（target_missing）、被 link 的域包已 invalid 或被改/过期（target_invalid/target_stale）、摘要或版本已变化（package_changed）、路径换成另一个包（target_replaced）",
+      "fix": "用 nf domain-scaffold upgrade DIR --dry-run 预览再 --confirm 升级到目标模板版本（重 pin 并只改 managed 文件）；模板源改动请恢复原始模板夹具或升级模板版本；dev-link 目标失效按 links[].hint 处理：先 unlink 再 dev-link 新路径/摘要；verify 不自动修复不写"
+    },
+    {
+      "code": "NF-DSC-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "domain-scaffold 冲突（零写）：new 的 --out 目录已存在（拒绝覆盖）；upgrade --confirm 存在冲突（locally_modified_managed：受管文件被本地修改且不等于目标渲染，authored_path_collision：新模板受管路径被已有自定义文件占用且内容不同）；dev-link 的 name 已登记但 path/package_digest 不同（不静默覆盖已有链接）",
+      "fix": "new 换新的 --out；upgrade 先用 --dry-run 看 conflicts，人工备份/移走被修改的受管文件或占用路径再 --confirm（自定义 authored 文件默认原样保留）；dev-link 先 unlink 同名旧链接再重新登记"
+    },
+    {
+      "code": "NF-DSC-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "domain-scaffold 契约测试未通过（error.result=nf-domain-scaffold-test/1 报告）：生成的或之后的契约测试进程非零退出、超时 30s、未输出 ok=true JSON、或 manifest.contract_tests[] 有未通过项",
+      "fix": "查看 result.tests[].error 与实际运行输出；修复受管契约测试/样例/模板源后重新生成或升级，再运行 nf domain-scaffold test DIR；不要手改受管测试并假装通过"
+    },
+    {
+      "code": "NF-DSC-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "domain-scaffold 模板源无效或被篡改（fail-closed）：template.json 非 canonical JSON+LF/BOM/CRLF、非 closed 字段、schema/name/version 与目录不一致、description/parameters/files/managed_paths 非法、template_digest 与模板文件实际字节不符（模板源被改）、模板文件缺失/含 CR/非 UTF-8、未知占位符、角色/数量不满足（恰 1 schema，至少各 1 readme/example/contract_test）",
+      "fix": "不要手改脚手架模板 template.json 或 files/；从仓库原始夹具 app/fixtures/domain_scaffold/templates 恢复，或用 --templates 指向完整可信模板目录后重试；templates/show-template/diff-template 与 validate 都会 fail-closed"
+    }
   ]
 }

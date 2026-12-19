@@ -1,0 +1,195 @@
+{
+  "schema": "nf-domain-scaffold-examples/1",
+  "templates": [
+    {
+      "name": "nf-domain-basic",
+      "version": "1.0.0",
+      "digest": "a1b399c180eecad14c3e0df4d6169f1bc14f1636cbd8ae6f59616fcfc5b8aae7",
+      "files": {
+        "README.md": {
+          "sha256": "b006c16c521fe928fddee81aad12e11c55501327995e3a16447bd1014baebdee",
+          "bytes": 1415
+        },
+        "examples/sample.json": {
+          "sha256": "1b434393226ee3a23e120fc108c1b6d016ec8c478c35772d7100d39d8b15af32",
+          "bytes": 72
+        },
+        "schema/domain.schema.json": {
+          "sha256": "71f722c979e5e1fbafb5cc47f08ab4495689db6a8657b6cd89f2d0a83846181c",
+          "bytes": 558
+        },
+        "tests/test_contract.py": {
+          "sha256": "350f428f088dba81d313f6c0bf6b4554d7fad1674a2c73d0157a6ced5b66d16f",
+          "bytes": 5323
+        }
+      }
+    },
+    {
+      "name": "nf-domain-basic",
+      "version": "1.1.0",
+      "digest": "50b2fdf08997de96e4218f32255136879d94fc7324551536f98cc9573ebdea32",
+      "files": {
+        "README.md": {
+          "sha256": "9bddfd91084714daf5dfd1a19274e1dcf10cf8a63da3ff3da5f64482d656cbd5",
+          "bytes": 1493
+        },
+        "examples/sample.json": {
+          "sha256": "7899a862e8ea85d3b85a0106b8a70aa185e77d2e85d5ee5f548f10583d74b0be",
+          "bytes": 103
+        },
+        "schema/domain.schema.json": {
+          "sha256": "2971cb83af0dfecc84b1377ddf5a92a327a2115c7dae1bfeb21271cbfa41853c",
+          "bytes": 658
+        },
+        "tests/test_contract.py": {
+          "sha256": "4c7061fe8155d383d14f92a93b39121ba5effafc3421dc16635da2ca6c2f987a",
+          "bytes": 5510
+        }
+      }
+    },
+    {
+      "name": "nf-domain-basic",
+      "version": "1.2.0",
+      "digest": "9ab825d168fbd7099305a6ac6c561838af6788e71cb468f2c80f742edea16acb",
+      "files": {
+        "README.md": {
+          "sha256": "5fd24693ac6e39eba9384271be8025330764734add865c00c984fa56aecdb96d",
+          "bytes": 1681
+        },
+        "docs/fields.md": {
+          "sha256": "fade1fbd4af0dfe734ffd25bee169d020cd63c2dd978cea94b41b098230fcb90",
+          "bytes": 582
+        },
+        "examples/sample.json": {
+          "sha256": "7163152be87822fb313071ce3a0752bd9abc05d8d200dbd66326755d50eac6a5",
+          "bytes": 134
+        },
+        "schema/domain.schema.json": {
+          "sha256": "cfd4a4055ff65895f46e1b3531ea3e94fb224aa9187a837c948251ff5e868df5",
+          "bytes": 769
+        },
+        "tests/test_contract.py": {
+          "sha256": "71dd94a8a5f56567e960c2d1c57fba0fedb5b34ee84783a21e46bca987a0e157",
+          "bytes": 5741
+        }
+      }
+    }
+  ],
+  "packages": {
+    "schema": "nf-domain-scaffold-packages/1",
+    "name": "release-ops",
+    "template": "nf-domain-basic",
+    "versions": {
+      "1.0.0": {
+        "package_digest": "28d9965e1d2c7ebd69dadec27d707532afcdf7c5c6963c43c14e1540b41dafaf",
+        "template_ref": {
+          "digest": "a1b399c180eecad14c3e0df4d6169f1bc14f1636cbd8ae6f59616fcfc5b8aae7",
+          "name": "nf-domain-basic",
+          "version": "1.0.0"
+        },
+        "managed_paths": [
+          "README.md",
+          "examples/sample.json",
+          "schema/domain.schema.json",
+          "tests/test_contract.py"
+        ],
+        "files": {
+          "README.md": {
+            "sha256": "0f5968d791ae85433d60fa812c237cd0758a1119a450d4616538158a5c8d82bb",
+            "bytes": 1375
+          },
+          "examples/sample.json": {
+            "sha256": "9a0b54fe7b2d9f6ffd11c6c752cff7db4fa021d15a78ca9ba046bf477d251072",
+            "bytes": 74
+          },
+          "schema/domain.schema.json": {
+            "sha256": "f068920802af136422f1dc2fc0eebe2f000cf7d39790e32c25801e7d0f6d09c1",
+            "bytes": 549
+          },
+          "tests/test_contract.py": {
+            "sha256": "610c1a656f02bebb9cc5fab216f1d4eeedd5f82bb50ce26c1e79b7f9b7d1009e",
+            "bytes": 5302
+          }
+        }
+      },
+      "1.1.0": {
+        "package_digest": "d4331168e906cc2fe3758fff88725510f7e9d0fede1b537860eaf6c1c91eda43",
+        "template_ref": {
+          "digest": "50b2fdf08997de96e4218f32255136879d94fc7324551536f98cc9573ebdea32",
+          "name": "nf-domain-basic",
+          "version": "1.1.0"
+        },
+        "managed_paths": [
+          "README.md",
+          "examples/sample.json",
+          "schema/domain.schema.json",
+          "tests/test_contract.py"
+        ],
+        "files": {
+          "README.md": {
+            "sha256": "105430674038609bca11e4935abd61abbcb3cd26240791bb23f919a5f684fb5a",
+            "bytes": 1453
+          },
+          "examples/sample.json": {
+            "sha256": "7424e3d5468eb7af20b78d6440cd567a71c167c2a1b45b6c75198818f432dcba",
+            "bytes": 105
+          },
+          "schema/domain.schema.json": {
+            "sha256": "7c829be06f31cf1f398ad9650953ee7c096f74912747781e2c767365c18a09b3",
+            "bytes": 649
+          },
+          "tests/test_contract.py": {
+            "sha256": "628dd6f67ede421e026f46c7cf23bd68c0eb3a11935d23b4e3c14891b522670d",
+            "bytes": 5489
+          }
+        }
+      },
+      "1.2.0": {
+        "package_digest": "6ccfc03a6ec22df9d1dbfebb22145996679a3f6265878042024034528c5f82e3",
+        "template_ref": {
+          "digest": "9ab825d168fbd7099305a6ac6c561838af6788e71cb468f2c80f742edea16acb",
+          "name": "nf-domain-basic",
+          "version": "1.2.0"
+        },
+        "managed_paths": [
+          "README.md",
+          "docs/fields.md",
+          "examples/sample.json",
+          "schema/domain.schema.json",
+          "tests/test_contract.py"
+        ],
+        "files": {
+          "README.md": {
+            "sha256": "95555a93869368a7c683d34fb6df2e3ba51049a6953c9194cf452219e4def8b9",
+            "bytes": 1641
+          },
+          "docs/fields.md": {
+            "sha256": "ab49ad661ac1f1ee91fc3cce177eb443c0206266bcc62422d9902cab79b6d010",
+            "bytes": 580
+          },
+          "examples/sample.json": {
+            "sha256": "56f952b3e9b3e756bd070b7030105fba0f480c38f6336ba6806290471403acd3",
+            "bytes": 136
+          },
+          "schema/domain.schema.json": {
+            "sha256": "6f4315a3319b9d8b5f0945f9b71b662b113b1ec389723062b274f30d3cbbbfe8",
+            "bytes": 760
+          },
+          "tests/test_contract.py": {
+            "sha256": "f6c210a2d270a6bc3b396c1c84acb2f3ed02e18a23f86d2daa5b395847fa4962",
+            "bytes": 5720
+          }
+        }
+      }
+    }
+  },
+  "error_codes": {
+    "NF-DSC-001": 2,
+    "NF-DSC-002": 3,
+    "NF-DSC-003": 3,
+    "NF-DSC-004": 3,
+    "NF-DSC-005": 3,
+    "NF-DSC-006": 1,
+    "NF-DSC-007": 3
+  }
+}
