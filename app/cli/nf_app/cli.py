@@ -80,6 +80,7 @@ from .commands import (
     outline_cmd,
     duplicate_cmd,
     fact_conflict_cmd,
+    version_matrix_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5113,6 +5114,41 @@ def build_parser() -> argparse.ArgumentParser:
     p = _fc_leaf("verify", "只读 fail-closed：verify [TARGET] [--report <JSON|FILE|->]；无目标=校验全部 claims 文档/resolution 存档 closed+digest+history 链+可复算（tamper→NF-FCT-004；stale 计入 counts.stale 不报错）；TARGET=<fct_...|fact_key> 要求当前内容与 current 一致（stale→NF-FCT-005）；--report 校验外部 nf-fact-conflict/1 closed/digest/可复算，并与当前事实/存档一致（tamper→004；stale→005）；返回 nf-fact-verify/1 {schema,verified,scope{kind:all|fact|report_input,target},counts{facts,resolutions,conflicts,resolved,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", fact_conflict_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="ID|FACT_KEY", help="可选：fct_<16hex> 或 fact_key（不给则全量校验）")
     p.add_argument("--report", default=None, metavar="JSON|FILE", help="校验外部 nf-fact-conflict/1（内联 JSON / 文件 / - stdin）")
+
+    # ---------------------------------------------------------------- version-matrix (V7-33)
+    vmp = sub.add_parser("version-matrix", help="V7-33 版本矩阵（受众 × 语言 × 篇幅）：matrix-sources/<src>.json（nf-matrix-source/1：dimensions{audience[],language[],length[]} + units[{id,audiences[],lengths[],texts{lang:text},...}]）→ 按笛卡尔积逐格确定性派生 version-matrices/<vmt>.json（nf-version-matrix/1）：每格 status done|failed、text/summary 或 error{code,message}、source_unit_ids/depends_on、conditions[{dimension,value,rule}]、cell_digest；单格缺译文/无支持 locale/无单元仅该格 failed，其他格仍 done，build 不整体抛错；show 一眼看全（grid 行=audience×length 列=language，每格 conditions/units/digest/summary/error）；源变未重建→state=stale；impact 对当前源重算 affected（旧/新 cell_digest、reasons、changed_unit_ids）与 unaffected；rebuild --affected-only --confirm 只替换 affected 格、保留 unaffected cell/cell_digest、更新 source digest/revision/history/matrix_digest；tamper→NF-VM-003、stale→NF-VM-005、写闸→NF-VM-004；build|show|list|impact|rebuild|verify 纯 Python CLI；未接 Rust op/MCP/Studio")
+    _add_json_flag(vmp)
+    vmp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 matrix-sources/、version-matrices/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    vmsub = vmp.add_subparsers(dest="version_matrix_cmd", required=True, parser_class=NfParser)
+
+    def _vm_leaf(name: str, help_text: str, func):
+        pp = leaf(vmsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _vm_leaf("build", "写（须 --confirm）：build <src_...|matrix-sources/*.json> → 校验 nf-matrix-source/1 closed/doc_digest，按 audience×language×length 全笛卡尔积确定性派生每格（audience/length 选 units；language 取 unit.texts[language] 原文逐字选择、绝不翻译；full 用空行连接、其它用换行），单格失败写入该格 error 不影响其他格；写 version-matrices/<vmt>.json（canonical + LF；含 source{id,digest,path}、source_snapshot、cells、counts、revision/mode/affected_keys/history、matrix_digest）；已存在且内容等价→幂等不写，源已变→按 full 重建 revision+1；缺 --confirm→NF-VM-004 零写", version_matrix_cmd.cmd_build)
+    p.add_argument("source", metavar="SOURCE", help="源文档：src_<id> 或 <root>/matrix-sources/<id>.json（须在 root 下）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入矩阵存档（缺→NF-VM-004 零写）")
+
+    p = _vm_leaf("show", "只读：show [vmt_<16hex>|src_<...>] [--matrix ID] → nf-version-matrix-show/1 {state:current|stale, stale, stale_reasons, matrix(完整 nf-version-matrix/1), impact(可能 null), grid{columns,rows[{audience,length,cells[{language,key,status,conditions,source_unit_ids,depends_on,cell_digest,error?}]}]}, show_digest}；失败格原样显示不拖累；源变未重建→state=stale 不报错；tamper→NF-VM-003；不存在→NF-VM-002", version_matrix_cmd.cmd_show)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="vmt_<16hex> 或 src_<...>（也可用 --matrix）")
+    p.add_argument("--matrix", default=None, metavar="ID", help="矩阵 id vmt_<16hex> 或源 id src_<...>")
+
+    p = _vm_leaf("impact", "只读：impact [ID] [--matrix ID] → nf-version-matrix-impact/1 {matrix_id,source_id,old/current_source_digest,source_changed,dimensions_changed,changed_units[{id,kind:added|removed|changed,old_digest,new_digest}],changed_unit_ids,added_keys,removed_keys,affected[{key,old_digest,new_digest,old_status,new_status,reasons[cell_added|cell_removed|dependency_changed|digest_changed|conditions_changed],changed_unit_ids}],unaffected_keys,counts,stale,impact_digest}；按当前源重算全部格：依赖变更 unit / 条件变化 / 重算摘要变 / 增删格→affected，其余 unaffected 且 old_digest==new_digest；tamper→NF-VM-003；源缺失→NF-VM-002", version_matrix_cmd.cmd_impact)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="vmt_<16hex> 或 src_<...>（也可用 --matrix）")
+    p.add_argument("--matrix", default=None, metavar="ID", help="矩阵 id vmt_<16hex> 或源 id src_<...>")
+
+    p = _vm_leaf("list", "只读：扫描 version-matrices/*.json → nf-version-matrix-list/1 {matrices[{matrix_id,source_id,title,revision,mode,state:current|stale,stale_reasons,counts,affected,unaffected,matrix_digest}], invalid[{kind:matrix|source,file,message}], counts{matrices,current,stale,invalid}, list_digest}；坏存档/被篡改进 invalid 不静默跳过；空 root 返回空清单且不建目录", version_matrix_cmd.cmd_list)
+
+    p = _vm_leaf("rebuild", "写（须 --confirm）：rebuild [ID] [--matrix ID] [--affected-only] --confirm → 取当前源重算 impact；--affected-only 只替换 affected 格（含新增/移除/条件变化），unaffected 的 cell 对象与 cell_digest 原样保留（重算相等才保留，否则 NF-VM-003 零写）；更新 source digest/source_snapshot/dimensions/title/counts/revision/mode/affected_keys/history/matrix_digest；未带 --affected-only 为 full 全量重算；源未变→幂等不写；缺 --confirm→NF-VM-004 零写；tamper→NF-VM-003；不存在的矩阵/源→NF-VM-002；返回 nf-version-matrix-build-result/1", version_matrix_cmd.cmd_rebuild)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="vmt_<16hex> 或 src_<...>（也可用 --matrix）")
+    p.add_argument("--matrix", default=None, metavar="ID", help="矩阵 id vmt_<16hex> 或源 id src_<...>")
+    p.add_argument("--affected-only", dest="affected_only", action="store_true", help="只重算 affected 格并保留 unaffected 的 cell/cell_digest")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入矩阵存档（缺→NF-VM-004 零写）")
+
+    p = _vm_leaf("verify", "只读 fail-closed：verify [ID] [--matrix ID]；无目标=全量扫描 version-matrices/*.json，校验 closed/各层 digest/cell_digest/counts/history/基于 source_snapshot 可复算 + 源 doc_digest（tamper→NF-VM-003；源缺失/source digest 变化计入 counts.stale 不报错）；TARGET/--matrix 要求矩阵 current（stale→NF-VM-005）；返回 nf-version-matrix-verify/1 {schema,verified,scope{kind:all|matrix,target},counts{matrices,sources,cells,done,failed,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", version_matrix_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：vmt_<16hex> 或 src_<...>（不给则全量校验）")
+    p.add_argument("--matrix", default=None, metavar="ID", help="矩阵 id vmt_<16hex> 或源 id src_<...>")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

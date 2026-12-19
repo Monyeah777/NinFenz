@@ -11025,6 +11025,41 @@
       "exit": 3,
       "message": "fact-conflict stale/过期：select 的 --expect-conflict-digest 与当前 conflict_digest 不符；verify TARGET 的 resolution 当前内容与选定时不一致；verify --report 传入的旧报告/旧 resolution/history 与当前事实或存档不一致；show/history 只返回 state=stale 不报错",
       "fix": "重新运行 nf fact-conflict show <fact_key> 查看当前并列内容与来源状态（source_status/quote）；确认后重新 select（同 id 且内容已变会以新 conflict_digest 追加 reaffirm receipt）；旧报告/旧选择仅作历史证据；不自动修复、本次零写"
+    },
+    {
+      "code": "NF-VM-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "version-matrix 输入/结构非法：matrix-source 或 version-matrix closed 形状/字段/类型/范围不符，dimensions 为空/重复/非法值/未知维度，unit id 重复或 audiences/lengths 含未声明维度值、texts 非法，language 非 BCP47 风格标签，目标不是 vmt_<16hex>|src_<...>，TARGET 与 --matrix 冲突，文件名≠id.json，或笛卡尔积超过上限",
+      "fix": "按 app/schema/version_matrix/*.schema.json 修复 matrix-sources/<src_id>.json：dimensions 恰含 audience/language/length 各 1..8 个唯一取值、units[{id:u_...,audiences[],lengths[],texts{lang:text}}] 恰含 closed 字段；unit 的 audiences/lengths 必须取自 dimensions；语言标签小写主语言（zh/en/zh-CN）；重建源文档 doc_digest"
+    },
+    {
+      "code": "NF-VM-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "version-matrix 目标不存在：找不到 matrix-sources/<src_id>.json 源文档、version-matrices/<vmt_id>.json 矩阵存档、--matrix/TARGET 指向的矩阵，或矩阵引用的源文档缺失（impact/rebuild 需要源文件；show 会把 source-missing 记为 stale）",
+      "fix": "确认 --root 下 matrix-sources/ 与 version-matrices/ 的文件名（<id>.json）；先运行 nf version-matrix build <src_...> --confirm / list 查看现有矩阵；源文档必须位于 <root>/matrix-sources/ 下"
+    },
+    {
+      "code": "NF-VM-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "version-matrix 篡改/存档损坏：坏 UTF-8 JSON/重复键/浮点，matrix-source 的 doc_digest 与内容不符，矩阵 closed/摘要（matrix_digest/cell_digest/conditions/units）复算不符，cells 与 source_snapshot 重算不一致，counts/history 链不符，id 与 source 派生不符，文件名与 id 不一致，或 unaffected cell 与当前源重算不一致",
+      "fix": "不要手改 matrix-sources/version-matrices 存档；从备份恢复或重新按 schema 生成源文档并 nf version-matrix build <src_...> --confirm 重建矩阵（verify 只检不修，fail-closed 零写）"
+    },
+    {
+      "code": "NF-VM-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "version-matrix 写闸：build / rebuild 缺少显式 --confirm（build 与 rebuild 是写操作），全部零写不建目录不改任何文件",
+      "fix": "显式运行 nf version-matrix build <src_...> --confirm 或 nf version-matrix rebuild <vmt_...> --confirm [--affected-only]；先用 impact 只读查看受影响格"
+    },
+    {
+      "code": "NF-VM-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "version-matrix stale：源文档内容/字节已变（source-diff 或 source-missing）而矩阵未重建；verify TARGET/--matrix 要求矩阵 current（show 只返回 state=stale 不报错，全量 verify 把 stale 计入 counts.stale）",
+      "fix": "先 nf version-matrix impact <vmt_...> 查看受影响格及旧/新 cell_digest，再 nf version-matrix rebuild <vmt_...> --affected-only --confirm 只重算受影响格并更新 source digest；show 确认 state=current 后 verify"
     }
   ]
 }

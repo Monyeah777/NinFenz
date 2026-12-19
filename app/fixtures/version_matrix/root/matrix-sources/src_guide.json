@@ -1,0 +1,76 @@
+{
+  "schema": "nf-matrix-source/1",
+  "id": "src_guide",
+  "title": "星桥产品手册（版本矩阵）",
+  "dimensions": {
+    "audience": [
+      "beginner",
+      "expert"
+    ],
+    "language": [
+      "zh",
+      "en"
+    ],
+    "length": [
+      "short",
+      "full"
+    ]
+  },
+  "units": [
+    {
+      "id": "u_intro",
+      "audiences": [
+        "beginner",
+        "expert"
+      ],
+      "lengths": [
+        "short",
+        "full"
+      ],
+      "texts": {
+        "zh": "星桥是一款离线优先的团队知识库，所有数据保存在本机。",
+        "en": "Xingqiao is an offline-first team knowledge base; all data stays on this device."
+      }
+    },
+    {
+      "id": "u_steps",
+      "audiences": [
+        "beginner"
+      ],
+      "lengths": [
+        "short",
+        "full"
+      ],
+      "texts": {
+        "zh": "第一步：创建知识库。\n第二步：导入文档并检查引用。",
+        "en": "Step 1: Create a knowledge base.\nStep 2: Import documents and check references."
+      }
+    },
+    {
+      "id": "u_deep",
+      "audiences": [
+        "expert"
+      ],
+      "lengths": [
+        "full"
+      ],
+      "texts": {
+        "zh": "进阶：版本矩阵按受众、语言与篇幅确定性派生，所有单元格都可独立校验。",
+        "en": "Advanced: the version matrix derives cells deterministically by audience, language, and length; every cell is independently verifiable."
+      }
+    },
+    {
+      "id": "u_glossary",
+      "audiences": [
+        "expert"
+      ],
+      "lengths": [
+        "short"
+      ],
+      "texts": {
+        "zh": "术语表：矩阵（matrix）是一份源内容按维度展开的派生版本集合。"
+      }
+    }
+  ],
+  "doc_digest": "b03197610f2678938fc19c218b347ff08af3e32ad43a26a1f04c897aa2e9298c"
+}
