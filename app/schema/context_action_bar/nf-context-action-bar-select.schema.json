@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-context-action-bar-select.schema.json",
+  "title": "nf-context-action-bar-select/1",
+  "description": "V7-73 select 结果：已持久化/幂等（already）选择状态 + state_path + select_digest=digest(去 select_digest)。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "already",
+    "state",
+    "state_path",
+    "select_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-action-bar-select/1"
+    },
+    "action": {
+      "const": "select"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "state": {
+      "$ref": "#/$defs/state"
+    },
+    "state_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "select_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "selection",
+        "updated_at",
+        "selection_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-context-action-bar-selection/1"
+        },
+        "selection": {
+          "$ref": "#/$defs/selection"
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 40
+        },
+        "selection_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    }
+  }
+}

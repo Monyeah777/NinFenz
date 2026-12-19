@@ -1,0 +1,301 @@
+{
+  "actions": [
+    {
+      "command_path": [
+        "slot-task",
+        "show"
+      ],
+      "command_template": "nf --json slot-task show {id}",
+      "id": "slot-task-show",
+      "object_kinds": [
+        "slot_task"
+      ],
+      "parser_digest": "46f9f05c5bc528d85c5c4b3c1d631527cdc6051116e4a98cf3b25bf7619c61f1",
+      "registry_entry_digest": "51c74a850e0304cbb48122e503304a7959f0e2ea4e6347d10f38f19545596906",
+      "shortcut": "Alt+1",
+      "title": "显示槽位任务"
+    },
+    {
+      "command_path": [
+        "slot-task",
+        "verify"
+      ],
+      "command_template": "nf --json slot-task verify {id}",
+      "id": "slot-task-verify",
+      "object_kinds": [
+        "slot_task"
+      ],
+      "parser_digest": "2d8ea69f8ff2a4bd86de92949de23903603b8576539254f6d791f900a8dfab3b",
+      "registry_entry_digest": "c54dd72e9f123d1d0f3260d94cb73a35f6951ec96ced3865d91ebed0bed37887",
+      "shortcut": "Alt+2",
+      "title": "校验槽位任务"
+    },
+    {
+      "command_path": [
+        "slot-task",
+        "chain"
+      ],
+      "command_template": "nf --json slot-task chain {id}",
+      "id": "slot-task-chain",
+      "object_kinds": [
+        "slot_task"
+      ],
+      "parser_digest": "52558c09495e66725e005e8e442c5cce9340e6b8b239439178f2f916f43fdc01",
+      "registry_entry_digest": "df34c953088c87a2585f80c4181fce937b4951173cc3a2a03069d020ca2bd319",
+      "shortcut": "Alt+3",
+      "title": "追溯任务链"
+    },
+    {
+      "command_path": [
+        "slot-task",
+        "list"
+      ],
+      "command_template": "nf --json slot-task list",
+      "id": "slot-task-list",
+      "object_kinds": [
+        "slot_task"
+      ],
+      "parser_digest": "bb6352c980436210c99785c02b1d84dd6f2b54dce9a7c655991ea79f5758c6f9",
+      "registry_entry_digest": "acdf31dc15d77dab328e1a93dd1885b21c2cc0b8ce46b68407e733f974523363",
+      "shortcut": "Alt+4",
+      "title": "列出槽位任务"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "show"
+      ],
+      "command_template": "nf --json task-center show --id {id}",
+      "id": "task-center-show",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "3230a941c5d600bf88211889560d81383628c668ef57a2bb446d895d66d67438",
+      "registry_entry_digest": "88f93eaf1938fd27c6098a7058eceec7bd1bc478f645be18d4d1bba8b6c5715a",
+      "shortcut": "Alt+1",
+      "title": "查看任务详情"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "verify"
+      ],
+      "command_template": "nf --json task-center verify --id {id}",
+      "id": "task-center-verify",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "37bdfae4510046df625f4120223509666e0cd31275ad849fc948fcf5dd03489a",
+      "registry_entry_digest": "01415a109c254fc0e4be804281765c9b68fc9a24347176dd9c24168de5a55f36",
+      "shortcut": "Alt+2",
+      "title": "校验任务完整性"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "logs"
+      ],
+      "command_template": "nf --json task-center logs --id {id}",
+      "id": "task-center-logs",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "ca1b9af3f3d1aa8ba79e61ea9f1c84ca4ed50ba0aaf2bc971ab09d50b431f910",
+      "registry_entry_digest": "6cdafcd42ab777ecdfa46277d2d017848b7b382fad6c59536e94a7b3fc112dc0",
+      "shortcut": "Alt+3",
+      "title": "查看任务日志"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "run"
+      ],
+      "command_template": "nf --json task-center run --id {id} --confirm --reason \"run from action bar\"",
+      "id": "task-center-run",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "ee5b519201e334f100f5c657a20585fd18a341b7dc3a06ff46edbb3015eaad1d",
+      "registry_entry_digest": "69361d68933433e4dedd8b0f22072d3b6ec44b271f2e438166a02b6da68c8d54",
+      "shortcut": "Alt+4",
+      "title": "运行任务"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "retry"
+      ],
+      "command_template": "nf --json task-center retry --id {id} --confirm --reason \"retry from action bar\"",
+      "id": "task-center-retry",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "9dbbca5b333441a3b417db1eb20fe2e3c8429da585885f08b3ccc7066029317b",
+      "registry_entry_digest": "f41e8f6fd0578e1878ffd4ac62fb2c75df0eef0dac7756cfcf3bf23e45c7be7e",
+      "shortcut": "Alt+5",
+      "title": "重试失败任务"
+    },
+    {
+      "command_path": [
+        "task-center",
+        "cancel"
+      ],
+      "command_template": "nf --json task-center cancel --id {id} --confirm --reason \"cancel from action bar\"",
+      "id": "task-center-cancel",
+      "object_kinds": [
+        "task_center_task"
+      ],
+      "parser_digest": "1c06bbabb29255c9b665b73403958b355f37c91949406d995721383f7a2c528c",
+      "registry_entry_digest": "f212c9add1315c63ae9993257ec49760daca380ccf8b50b83b44f04d78560a8c",
+      "shortcut": "Alt+6",
+      "title": "取消任务"
+    },
+    {
+      "command_path": [
+        "candidate",
+        "show"
+      ],
+      "command_template": "nf --json candidate show {id}",
+      "id": "candidate-show",
+      "object_kinds": [
+        "candidate"
+      ],
+      "parser_digest": "55fc616621ed93aaf344e7928307b7c613dcbb8f1604ccd43611618238cfa9a4",
+      "registry_entry_digest": "c1681072ba381dcf2357f73acb26e50c8972aeac03caebdc05652ae9cba0380e",
+      "shortcut": "Alt+1",
+      "title": "查看候选"
+    },
+    {
+      "command_path": [
+        "candidate",
+        "diff"
+      ],
+      "command_template": "nf --json candidate diff {id}",
+      "id": "candidate-diff",
+      "object_kinds": [
+        "candidate"
+      ],
+      "parser_digest": "ffee967173a3c8c9ae49602b738a35608f8edb01b3db88477a9ecddfb1ef2127",
+      "registry_entry_digest": "30642e29d8611c2a8626b3e0452b8646d77affeb626a903e793d9036d199c019",
+      "shortcut": "Alt+2",
+      "title": "对照候选基线"
+    },
+    {
+      "command_path": [
+        "candidate",
+        "verify"
+      ],
+      "command_template": "nf --json candidate verify {id}",
+      "id": "candidate-verify",
+      "object_kinds": [
+        "candidate"
+      ],
+      "parser_digest": "8d4f7586582b3a446f67a8c0f40e494c7c41c9c459db04532034b8a2f49fead0",
+      "registry_entry_digest": "a1fb34ab40dae798627ae0680452245c0517cb7f476061332a6c183397ff9163",
+      "shortcut": "Alt+3",
+      "title": "校验候选"
+    },
+    {
+      "command_path": [
+        "candidate",
+        "list"
+      ],
+      "command_template": "nf --json candidate list",
+      "id": "candidate-list",
+      "object_kinds": [
+        "candidate"
+      ],
+      "parser_digest": "906a9c868544256adfa19a9037015793607c4d1161362227b0eb71bd00d5bb1e",
+      "registry_entry_digest": "3d45b1e287933cde11d925da22a1c1c892bcced1e83d321ce21db18327688b10",
+      "shortcut": "Alt+4",
+      "title": "列出候选与批次"
+    },
+    {
+      "command_path": [
+        "reading-set",
+        "show"
+      ],
+      "command_template": "nf --json reading-set show --set-id {id}",
+      "id": "reading-set-show",
+      "object_kinds": [
+        "reading_set"
+      ],
+      "parser_digest": "44bb462b55b3c74ecbcc06cc5164435626b5d2c2d32cabe658de024940497488",
+      "registry_entry_digest": "dbb203f5f48bec48fd7fa472355c47d5263f88d3282a6aa4708d1e7b42632da6",
+      "shortcut": "Alt+1",
+      "title": "查看阅读读集"
+    },
+    {
+      "command_path": [
+        "reading-set",
+        "verify"
+      ],
+      "command_template": "nf --json reading-set verify --set-id {id}",
+      "id": "reading-set-verify",
+      "object_kinds": [
+        "reading_set"
+      ],
+      "parser_digest": "b088cb892b9d8afeb758f140994e11042cdb2aa45563c8fa8885e6d13bb6b429",
+      "registry_entry_digest": "b6ab66e613ea092135fb7a5f7b9ad33f8b5cd7cab329ee6c9879bf9c2e576679",
+      "shortcut": "Alt+2",
+      "title": "校验阅读读集"
+    },
+    {
+      "command_path": [
+        "reading-set",
+        "gate"
+      ],
+      "command_template": "nf --json reading-set gate --set-id {id}",
+      "id": "reading-set-gate",
+      "object_kinds": [
+        "reading_set"
+      ],
+      "parser_digest": "573ee11da6f3e85f889dd8eca40b513bea4fd58484b83fc1367f4c70dc60676e",
+      "registry_entry_digest": "431f1ec6406d8bcb90d645e458bc081a4630cfae503c1097b9b65bbe46ed7e41",
+      "shortcut": "Alt+3",
+      "title": "读集门禁放行"
+    },
+    {
+      "command_path": [
+        "reading-set",
+        "list"
+      ],
+      "command_template": "nf --json reading-set list",
+      "id": "reading-set-list",
+      "object_kinds": [
+        "reading_set"
+      ],
+      "parser_digest": "ff12a0efb1f111fd951a819c922fca03e9ac0294d7c59b570793b5ac06b3e51b",
+      "registry_entry_digest": "f401cdf12bbe1b15f48cafcde99df4c114bc22abfda7bbddba1ed1b49d8aafca",
+      "shortcut": "Alt+4",
+      "title": "列出阅读读集"
+    }
+  ],
+  "bindings_digest": "c7b2989c67c649f3b086d56b9cc90ee59deead1f13be0b6f85c2e4004b42d575",
+  "object_kinds": [
+    {
+      "description": "V6-45 槽位任务（st_<16hex>）：查看/校验/追溯 AI 槽位任务合同与提交。",
+      "kind": "slot_task",
+      "title": "槽位任务"
+    },
+    {
+      "description": "V6-58 统一任务中心任务（tc_<16hex>）：查看进度与日志、校验、运行、重试或取消。",
+      "kind": "task_center_task",
+      "title": "任务中心任务"
+    },
+    {
+      "description": "V6-46 候选区候选（cd_<16hex>）：查看、对照基线并校验候选，不直接改真源。",
+      "kind": "candidate",
+      "title": "候选稿"
+    },
+    {
+      "description": "阅读读集（rd_<16hex>）：查看、校验读集并按读集做门禁放行。",
+      "kind": "reading_set",
+      "title": "阅读读集"
+    }
+  ],
+  "registry_digest": "ee5838660dee2a8a08544c3ffa3d1022417ec7e9fba17d7d151aca4910ca3793",
+  "registry_sha256": "9a614b9cdff41504a1e4df969090254d2b56b26e8a114fa67ac533b0df5b22e4",
+  "registry_version": "cap-reg-2026-12-18.12",
+  "schema": "nf-context-action-bar-bindings/1"
+}

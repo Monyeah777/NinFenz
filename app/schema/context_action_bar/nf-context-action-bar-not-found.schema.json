@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-context-action-bar-not-found.schema.json",
+  "title": "nf-context-action-bar-not-found/1",
+  "description": "V7-73 not_found（NF-CAB-002 exit3 的 result）：无持久 selection 时 bar/actions/show/search；verify TARGET_KIND 未登记对象 kind。不编造动作。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "context",
+    "found",
+    "message",
+    "searched",
+    "not_found_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-action-bar-not-found/1"
+    },
+    "state": {
+      "const": "not_found"
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "key"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "selection",
+            "verify_target"
+          ]
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "found": {
+      "const": false
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "searched": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "not_found_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -120,6 +120,7 @@ from .commands import (
     side_by_side_cmd,
     window_object_cmd,
     inline_help_cmd,
+    context_action_bar_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7215,6 +7216,61 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：topic 名或错误码（缺省校验全部 topic+error 绑定及 settings）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-IHL-004")
     p.add_argument("--help-file", dest="help_file", default=None, metavar="FILE|-", help="校验一份 nf-inline-help/1 记录（篡改→invalid；源漂移→stale）；与 TARGET 不可同给")
+
+    # ---------------------------------------------------------------- context-action-bar (V7-73)
+    cabp = sub.add_parser(
+        "context-action-bar",
+        help="V7-73 上下文动作条（nf-context-action-bar/1）：选中对象(kind/id/digest)持久到 <root>/context-action-bar/selection.json；bar/actions/show 只返回该 object kind 可用的动作（来自 V6-04 能力注册表 app/capability-registry.json + 真实 CLI parser 叶子命令 + bindings 的 shortcut/title/command_template/object_kinds 数据绑定；description 取注册表 summary）；search 只在当前对象可用动作内按 id/title/description/shortcut 大小写不敏感子串匹配；未知 kind 返回空动作诚实说明；actions 含快捷键(bar 内唯一)、requires(consent)、enabled、command_path；verify 复算 bindings/registry/parser 摘要与模板 parse、selection/bar tamper→NF-CAB-003、stale→NF-CAB-004；纯 Python，未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-73 上下文动作条 nf-context-action-bar/1：select|bar|actions|search|show|verify|list；按选中对象过滤注册表动作 + 快捷键 + 范围内搜索 + tamper/stale",
+    )
+    _add_json_flag(cabp)
+    cabp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（context-action-bar/selection.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令缺根不创建）")
+    cabp.add_argument("--bindings", default=argparse.SUPPRESS, metavar="FILE", help="可选：替代 bindings JSON（默认 app/fixtures/context_action_bar/bindings.json；须 bindings_digest 自洽且 registry/parser 摘要 pin 住）")
+    cabp.add_argument("--registry", default=argparse.SUPPRESS, metavar="FILE", help="可选：替代能力注册表 JSON（默认 app/capability-registry.json；须 registry_digest 自洽）")
+    cabsub = cabp.add_subparsers(dest="context_action_bar_cmd", required=True, parser_class=NfParser)
+
+    def _cab_leaf(name, help_text, func):
+        cp = leaf(cabsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--bindings", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--registry", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    def _cab_context(cp):
+        cp.add_argument("--kind", dest="kind_opt", default=None, metavar="KIND", help="可选：显式对象 kind（与 --id 同给；缺省用持久 selection）")
+        cp.add_argument("--id", dest="id_opt", default=None, metavar="ID", help="可选：显式对象 id（与 --kind 同给；不写 selection）")
+        cp.add_argument("--digest", dest="digest_opt", default=None, metavar="HEX64", help="可选：显式对象 digest（必须配 --kind --id；不写 selection）")
+
+    p = _cab_leaf("select", "写（持久选择）：select --kind KIND --id ID [--digest HEX64] [--at ISO8601] → 校验 bindings，读/验 <root>/context-action-bar/selection.json（损坏/篡改→NF-CAB-003 不覆盖）；写入 canonical+LF {schema:nf-context-action-bar-selection/1,selection{kind,id,digest?},updated_at,selection_digest}；同选择幂等 already=true changed=false 零写；未知 kind 也合法持久（bar 将空动作诚实说明）；返回 nf-context-action-bar-select/1 {schema,action:select,changed,already,state,state_path,select_digest}", context_action_bar_cmd.cmd_select)
+    p.add_argument("--kind", required=True, metavar="KIND", help="选中对象类型（如 slot_task / task_center_task / candidate / reading_set；未登记 kind 也接受→空动作）")
+    p.add_argument("--id", required=True, metavar="ID", help="选中对象 id（1..160 字符，无首尾空白/控制字符）")
+    p.add_argument("--digest", default=None, metavar="HEX64", help="可选：对象内容摘要（64 位小写 hex）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="选择时间（缺省 UTC now；须带时区 ISO8601）")
+
+    p = _cab_leaf("bar", "只读：bar [--kind KIND --id ID [--digest HEX64]] [--expect-digest HEX64] [--root] → 读持久 selection（缺失→NF-CAB-002 无选择）；从能力注册表+真实 parser+bindings 生成 nf-context-action-bar/1 {schema,selection,actions[{id,title,description,shortcut,command_template,command_path,object_kinds,requires,enabled,read_only,consent_required,capability}],count,known_kind,message,registry_digest,registry_version,bindings_digest,sources,bar_digest}；只含该 kind 可用动作；未知 kind→count:0,known_kind:false 空动作 exit0；tamper→003、源漂移→004；--expect-digest 与 bar_digest 不符→stale 004", context_action_bar_cmd.cmd_bar)
+    _cab_context(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 bar_digest 不符→stale NF-CAB-004")
+
+    p = _cab_leaf("actions", "只读：actions 同 bar（显式动作列表视图，仍返回 nf-context-action-bar/1 相同记录与 bar_digest）", context_action_bar_cmd.cmd_actions)
+    _cab_context(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 bar_digest 不符→stale NF-CAB-004")
+
+    p = _cab_leaf("show", "只读：show 同 bar（显式查看当前对象动作条）", context_action_bar_cmd.cmd_show)
+    _cab_context(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 bar_digest 不符→stale NF-CAB-004")
+
+    p = _cab_leaf("search", "只读范围内搜：search [QUERY] [--query QUERY] [--kind KIND --id ID] [--expect-digest HEX64] → 只在当前对象可用动作内按 id/title/description/shortcut 大小写不敏感子串匹配；空/纯空白 query 按设计返回空 matches（不返回全部）；其它对象专属动作搜不到；返回 nf-context-action-bar-search/1 {schema,selection,query,matches,count,total_available,bar_digest,search_digest}", context_action_bar_cmd.cmd_search)
+    _cab_context(p)
+    p.add_argument("query_pos", nargs="?", default=None, metavar="QUERY", help="搜索词（0..200 字符；与 --query 二选一）")
+    p.add_argument("--query", dest="query_opt", default=None, metavar="QUERY", help="搜索词（与位置参数 QUERY 二选一；空串→空结果）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 search_digest 不符→stale NF-CAB-004")
+
+    p = _cab_leaf("verify", "只读零写 fail-closed：verify [TARGET_KIND] [--expect-digest HEX64] | verify --bar FILE|- [--expect-digest HEX64] → 复算 bindings closed schema/bindings_digest、能力注册表 registry_digest/原始字节 sha256、每个 action 的 registry_entry_digest/parser_digest（命令缺失/描述参数变化/模板不被 parser 接受→stale 004）、selection 状态 closed schema/digest；verify --bar 复算 bar closed schema/bar_digest 并与当前权威源重建逐字节比较（篡改/重签→invalid 003；源漂移→stale 004）；返回 nf-context-action-bar-verify/1 {schema,state:current|stale|invalid,verified,scope:all|one|bar,target,counts{kinds,actions,issues,invalid,stale},issues[{code,kind,message,path?}],bindings_digest,registry_digest,verify_digest}；invalid→NF-CAB-003 exit3 带报告；stale→NF-CAB-004 exit3 带报告；--expect-digest 与 verify_digest 不符→stale；未知 TARGET kind→NF-CAB-002", context_action_bar_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET_KIND", help="可选：只校验该 object kind 的 action 绑定（scope=one）；缺省校验全部")
+    p.add_argument("--bar", dest="bar_file", default=None, metavar="FILE|-", help="校验一份 nf-context-action-bar/1 记录（篡改→invalid；源漂移→stale）；与 TARGET 不可同给")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-CAB-004")
+
+    p = _cab_leaf("list", "只读目录：list → 读取 bindings/注册表/parser 并列出已登记 object kinds 与各自可用动作（id,title,shortcut）+当前 selection（缺失为 null）；返回 nf-context-action-bar-list/1 {schema,selection,kinds[{kind,title,description,action_count,actions}],bindings_digest,registry_digest,list_digest}", context_action_bar_cmd.cmd_list)
 
     return parser
 

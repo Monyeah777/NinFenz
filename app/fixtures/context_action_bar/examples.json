@@ -1,0 +1,145 @@
+{
+  "bars": {
+    "candidate": {
+      "action_ids": [
+        "candidate-show",
+        "candidate-diff",
+        "candidate-verify",
+        "candidate-list"
+      ],
+      "bar_digest": "27f80f12eb0b3388eed252b2e7f610b3a3b473b3cc843d84a7f34dbaa84b3004",
+      "count": 4,
+      "selection": {
+        "id": "cd_0123456789abcdef",
+        "kind": "candidate"
+      },
+      "shortcuts": [
+        "Alt+1",
+        "Alt+2",
+        "Alt+3",
+        "Alt+4"
+      ]
+    },
+    "reading_set": {
+      "action_ids": [
+        "reading-set-show",
+        "reading-set-verify",
+        "reading-set-gate",
+        "reading-set-list"
+      ],
+      "bar_digest": "3f8737e938e5e4d277f3dbfb02b782c83dd55187042c04a27ec8df54067d0d34",
+      "count": 4,
+      "selection": {
+        "digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "id": "rd_0123456789abcdef",
+        "kind": "reading_set"
+      },
+      "shortcuts": [
+        "Alt+1",
+        "Alt+2",
+        "Alt+3",
+        "Alt+4"
+      ]
+    },
+    "slot_task": {
+      "action_ids": [
+        "slot-task-show",
+        "slot-task-verify",
+        "slot-task-chain",
+        "slot-task-list"
+      ],
+      "bar_digest": "2905296fbb2bf38aebb82f22836dbf76b79ede49530709bbb744cf543cb84516",
+      "count": 4,
+      "selection": {
+        "digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "id": "st_0123456789abcdef",
+        "kind": "slot_task"
+      },
+      "shortcuts": [
+        "Alt+1",
+        "Alt+2",
+        "Alt+3",
+        "Alt+4"
+      ]
+    },
+    "task_center_task": {
+      "action_ids": [
+        "task-center-show",
+        "task-center-verify",
+        "task-center-logs",
+        "task-center-run",
+        "task-center-retry",
+        "task-center-cancel"
+      ],
+      "bar_digest": "86c447c5cc0bd128ccc059d87710e8c24758c2816c6f7f5225074b782fa4765d",
+      "count": 6,
+      "selection": {
+        "id": "tc_0123456789abcdef",
+        "kind": "task_center_task"
+      },
+      "shortcuts": [
+        "Alt+1",
+        "Alt+2",
+        "Alt+3",
+        "Alt+4",
+        "Alt+5",
+        "Alt+6"
+      ]
+    },
+    "unknown_kind": {
+      "action_ids": [],
+      "bar_digest": "e15c540fea64192b744783cc55d312f517b967f5140ce8cd329108ebef4da9e8",
+      "count": 0,
+      "selection": {
+        "id": "wh_0001",
+        "kind": "webhook_endpoint"
+      },
+      "shortcuts": []
+    }
+  },
+  "bindings_digest": "c7b2989c67c649f3b086d56b9cc90ee59deead1f13be0b6f85c2e4004b42d575",
+  "bindings_sha256": "1daa1c2fb5b37f3c64a68b416fa6e6e7e07dccca838c48fec5413a1d7782520b",
+  "list_digest": "06b0aed88d8bbbda9124f774b54f26fdc3807f83a6173e9b7090c8873162be4b",
+  "registry_digest": "ee5838660dee2a8a08544c3ffa3d1022417ec7e9fba17d7d151aca4910ca3793",
+  "registry_sha256": "9a614b9cdff41504a1e4df969090254d2b56b26e8a114fa67ac533b0df5b22e4",
+  "schema": "nf-context-action-bar-examples/1",
+  "searches": [
+    {
+      "kind": "slot_task",
+      "match_ids": [
+        "slot-task-verify"
+      ],
+      "query": "verify",
+      "search_digest": "d3e52d94c62de17f49323b6884abe691aecefca5e28d1d088fd370d5402be37b"
+    },
+    {
+      "kind": "slot_task",
+      "match_ids": [],
+      "query": "retry",
+      "search_digest": "40a0e1f8af98fe5deafe6b919881b84db7117927d6d82c2ac95ccf935fc9aabf"
+    },
+    {
+      "kind": "task_center_task",
+      "match_ids": [
+        "task-center-retry"
+      ],
+      "query": "retry",
+      "search_digest": "994ad42f1abe83e3cf437d442b28535ed273122e1dfd44e0a9d1ae958cc5846f"
+    },
+    {
+      "kind": "candidate",
+      "match_ids": [
+        "candidate-diff"
+      ],
+      "query": "ALT+2",
+      "search_digest": "76f0996fcfd04b4e5ca4b609bf038437e6147708951ec4df657df12d40b70275"
+    },
+    {
+      "kind": "slot_task",
+      "match_ids": [],
+      "query": "",
+      "search_digest": "f1824d19f873a71bf9f1132ca037ae3b6f17bae7f2900cf73c58c273cba0ddcc"
+    }
+  ],
+  "verify_digest": "9e4d901dafb081ba8b69bfab751978ea99fa00670eee622388c5ec4a2e432ddf"
+}
