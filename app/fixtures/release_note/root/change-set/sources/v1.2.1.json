@@ -1,0 +1,1 @@
+{"content":{"docs":{"changelog":"新版变更说明","faq":"常见问题","readme":"快速开始"},"features":{"export":{"enabled":true,"format":"docx"},"outline":{"enabled":true,"max_depth":3},"search":{"enabled":true,"mode":"semantic"}},"internal":{"debug":true},"limits":{"max_items":300,"timeout_seconds":30},"title":"星桥文档助手"},"schema":"nf-change-set-source/1","version":"v1.2.1"}

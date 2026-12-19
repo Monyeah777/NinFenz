@@ -1,0 +1,1 @@
+{"content":{"docs":{"faq":"常见问题","readme":"快速开始"},"features":{"export":{"enabled":true,"format":"md"},"legacy_toc":true,"outline":{"enabled":true,"max_depth":3}},"internal":{"debug":false},"limits":{"max_items":100,"timeout_seconds":30},"title":"星桥文档助手"},"schema":"nf-change-set-source/1","version":"v1.1.0"}
