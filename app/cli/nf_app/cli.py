@@ -106,6 +106,7 @@ from .commands import (
     ai_retry_cmd,
     project_memory_cmd,
     context_budget_cmd,
+    cost_limit_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -6486,6 +6487,81 @@ def build_parser() -> argparse.ArgumentParser:
     p = _pt_leaf("verify", "只读零写 fail-closed：verify PTR [--expect-digest HEX64] → 独立复算 closed schema/trial_digest/id 公式(prt_+digest({task_id,slot_id,input_digest})[:16])/>=2 不同 provider/逐 trial id+provider 唯一+digest+cost.total_tokens+status 对应 output/error/summary 按 provider 与总量复算/history seq+receipt entry_digest+trial_digest 链+chosen=末条/每 receipt 的 V7-17 候选链接（set 文件存在+id 匹配+_integrity_report 通过+candidate 存在且等于按 trial 复算的候选+source kind=ai_task/ref=provider-trial:<id>:<trial>/digest=trial.digest+slot 匹配）/source 工件字节 sha256+长度+内容==内嵌 trial（缺失/被改→stale）；--expect-digest 不符→stale；全部问题一次列全 → nf-provider-trial-verify/1；valid exit0；invalid→NF-PRT-003 exit3；stale→NF-PRT-004 exit3；不修复不重建", provider_trial_cmd.cmd_verify)
     p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或路径")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 trial_digest 不符 → state=stale NF-PRT-004 exit3")
+
+    # ---------------------------------------------------------------- cost-limit (V7-60 single-run cost limit)
+    clp = sub.add_parser("cost-limit", help="V7-60 单次成本上限（nf-cost-ledger/1）：create|authorize|record|status|bill|raise|raise-limit|verify；生产单(order)级与任务级 token/amount_micro 预算；authorize 只读预检（allowed / denied 具明 which/kind/limit/used/remaining/projected/over_by/reason），record 记录实际 usage（含 failed 的 tokens+成本）累计 per-task/order totals，达到→limit_reached/超过→stopped+stop 说明，之后 authorize/record 一律拒绝零写；raise 需 --confirm+具名人类 --by+--reason 只提高既有额度并留 history 旧值，提高后 used<新 limit 恢复 active；status/bill 回看逐次 usage/subtotal/totals/remaining/overage/stop/history；verify 复算 ledger_digest/id/limits/usage entry_digest/totals/state/stop/history，tamper→invalid、--expect-digest 不符→stale；纯 Python，未接 Rust op/MCP/Studio/TUI", description="V7-60 单次成本上限 nf-cost-ledger/1：order/task 预算、authorize 预检、record 实际消耗含失败、达线停手说明+后续拒零写、bill 回看、raise 人工闸与 history、verify tamper/stale；纯 Python")
+    _add_json_flag(clp)
+    clp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（cost-ledgers/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    clsub = clp.add_subparsers(dest="cost_limit_cmd", required=True, parser_class=NfParser)
+
+    def _cl_leaf(name: str, help_text: str, func):
+        cp = leaf(clsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _cl_leaf("create", "写：create --order ORDER_ID --currency USD [--order-token-limit N] [--order-cost-limit N] [--task TASK ...] [--task-token-limit TASK=N ...] [--task-cost-limit TASK=N ...] [--by NAME] [--at ISO] → 创建 nf-cost-ledger/1（id=cst_+digest({order_id,currency})[:16]）；限额非负整数且至少一个非空；声明了任务限额/--task 时 limits.tasks 为已声明任务集（authorize/record 拒绝未知 task），未声明任何任务则订单级账本接受任意 att_|st_ 任务；同 order+currency 同限额重复 create 幂等 already，限额不同 NF-CST-007 冲突零写；非法/负值/非法 task id 零写 NF-CST-001 → nf-cost-create/1", cost_limit_cmd.cmd_create)
+    p.add_argument("--order", required=True, metavar="ORDER_ID", help="生产单 id（po_[a-z0-9][a-z0-9-]{1,62}）")
+    p.add_argument("--currency", required=True, metavar="CUR", help="3 位大写币种（如 USD）；一个账本一种 currency，amount_micro 为其微单位")
+    p.add_argument("--order-token-limit", dest="order_token_limit", type=int, default=None, metavar="N", help="订单级 token 上限（非负整数）")
+    p.add_argument("--order-cost-limit", dest="order_cost_limit", type=int, default=None, metavar="N", help="订单级费用上限（amount_micro 微单位，非负整数）")
+    p.add_argument("--task", action="append", default=None, metavar="TASK", help="声明参与任务（att_|st_<16hex>，可重复）；声明后 authorize/record 仅接受已声明任务")
+    p.add_argument("--task-token-limit", dest="task_token_limit", action="append", default=None, metavar="TASK=N", help="任务级 token 上限（可重复；并声明该任务）")
+    p.add_argument("--task-cost-limit", dest="task_cost_limit", action="append", default=None, metavar="TASK=N", help="任务级费用上限 amount_micro（可重复；并声明该任务）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选 create 操作者（具名人类；缺省 system actor）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now；固定可重放）")
+
+    p = _cl_leaf("authorize", "只读零写预检：authorize LEDGER --task TASK [--estimated-tokens N] [--estimated-cost-micro M] [--at ISO] [--expect-digest HEX64] → 预计用量 + 已用 与 order 及该 task 的限额逐项比较：未超过剩余 → allowed（reason=within_limits；恰好等于 limit 仍 allowed，record 后达线停手）；超过 → denied（reason=projected_exceeds_limit），limit/breaches 逐条给 which/scope/task_id/kind/limit/used/remaining/estimated/projected/over_by/reason；账本非 active → denied already_stopped 并附现存 stop/breach；不写账本 → nf-cost-authorize/1（CLI denied → NF-CST-006 exit1，result 为完整 authorize 文档）", cost_limit_cmd.cmd_authorize)
+    p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+    p.add_argument("--task", required=True, metavar="TASK", help="任务 id（att_|st_<16hex>；订单级账本任意合法 id，声明式账本仅已声明任务）")
+    p.add_argument("--estimated-tokens", dest="estimated_tokens", type=int, default=0, metavar="N", help="预计调用 tokens（tokens_in+tokens_out，非负整数，缺省 0）")
+    p.add_argument("--estimated-cost-micro", dest="estimated_cost", type=int, default=0, metavar="M", help="预计调用费用（amount_micro 微单位，非负整数，缺省 0）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间（checked_at；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → NF-CST-004 stale 零写/拒绝")
+
+    p = _cl_leaf("record", "写：record LEDGER --task TASK --purpose TEXT [--tokens-in N] [--tokens-out N] [--amount-micro M] [--status succeeded|failed] [--provider ID] [--ref TEXT] [--error TEXT] [--usage-id cus_...] [--at ISO] [--expect-digest HEX64] → 记录一次实际消耗（tokens=tokens_in+tokens_out；失败调用 failed 必带 error 且 tokens/成本照记；零消耗拒绝）；追加 usage{id,task_id,purpose,ref?,provider?,status,error?,tokens_in,tokens_out,tokens,amount_micro,at,entry_digest}，重算 totals/by_task；达到任一适用限额 → limit_reached（恰好）或 stopped（超额）并写 stop{which,scope,task_id,kind,limit,used,over_by,at,breaches,message}；已达线/已停止时 record 一律 NF-CST-006 零写；相同 --usage-id 同内容幂等 already，不同内容 NF-CST-007；写入前校验 invalid→003、stale→004 → nf-cost-record/1", cost_limit_cmd.cmd_record)
+    p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+    p.add_argument("--task", required=True, metavar="TASK", help="任务 id（att_|st_<16hex>）")
+    p.add_argument("--purpose", required=True, metavar="TEXT", help="用途/阶段（如 outline / draft / trial:provider-a；非空<=120）")
+    p.add_argument("--tokens-in", dest="tokens_in", type=int, default=0, metavar="N", help="输入 tokens（非负整数，缺省 0）")
+    p.add_argument("--tokens-out", dest="tokens_out", type=int, default=0, metavar="N", help="输出 tokens（非负整数，缺省 0）")
+    p.add_argument("--amount-micro", dest="amount_micro", type=int, default=0, metavar="M", help="实际费用（amount_micro 微单位，非负整数，缺省 0）")
+    p.add_argument("--status", choices=["succeeded", "failed"], default="succeeded", help="调用结果（缺省 succeeded；failed 必带 --error 且成本照记）")
+    p.add_argument("--provider", default=None, metavar="ID", help="可选 provider id（<=80）")
+    p.add_argument("--ref", dest="ref", default=None, metavar="TEXT", help="可选来源引用（trial id / run id / 证据 ref，<=500）")
+    p.add_argument("--error", default=None, metavar="TEXT", help="status=failed 时的非空错误（<=2000）；succeeded 不得带")
+    p.add_argument("--usage-id", dest="usage_id", default=None, metavar="CUS_ID", help="可选幂等 usage id（cus_...）；同 id 同内容 already 零写，不同内容 NF-CST-007")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now；固定可重放）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → NF-CST-004 stale 零写")
+
+    p = _cl_leaf("status", "只读零写：status LEDGER [--expect-digest HEX64] → 先 verify（invalid→NF-CST-003 exit3；stale→NF-CST-004 exit3），返回 nf-cost-status/1：state(active|limit_reached|stopped)/active/accepts_spend/stop/limits/totals/remaining/overage/by_task subtotal(limits/remaining/overage/effective_remaining/own_state/can_spend)/usage_count/failed_usage_count/history(create+raise 旧值 retention)/human/status_digest", cost_limit_cmd.cmd_status)
+    p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → NF-CST-004 stale")
+
+    p = _cl_leaf("bill", "只读零写账单回看：bill LEDGER [--expect-digest HEX64] → 先 verify；返回 nf-cost-bill/1：usage 逐次明细（按入账顺序，含 failed 的 error+tokens+amount_micro+entry_digest）/by_task 每任务 subtotal（usage_count/failed_count/tokens_in/out/tokens/amount_micro/limits/remaining/overage/effective_remaining/own_state/can_spend）/totals/limits/remaining/overage/stop/history/human/bill_digest；无当前时间，同账本多次回看逐字节一致（bill_digest 相同）；invalid→003、stale→004", cost_limit_cmd.cmd_bill)
+    p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → NF-CST-004 stale")
+
+    def _add_raise_args(pp):
+        pp.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+        pp.add_argument("--order-token-limit", dest="order_token_limit", type=int, default=None, metavar="N", help="把既有订单 tokens 限额提高到 N（必须严格大于旧值）")
+        pp.add_argument("--order-cost-limit", dest="order_cost_limit", type=int, default=None, metavar="N", help="把既有订单 amount_micro 限额提高到 N（必须严格大于旧值）")
+        pp.add_argument("--task-token-limit", dest="task_token_limit", action="append", default=None, metavar="TASK=N", help="把既有任务 tokens 限额提高到 N（必须已声明且已配置，严格大于旧值）")
+        pp.add_argument("--task-cost-limit", dest="task_cost_limit", action="append", default=None, metavar="TASK=N", help="把既有任务 amount_micro 限额提高到 N（必须已声明且已配置，严格大于旧值）")
+        pp.add_argument("--confirm", action="store_true", help="必须显式给出：确认由具名人类提高成本限额")
+        pp.add_argument("--by", default=None, metavar="NAME", help="具名人类操作者（非空<=120；机器/模型样身份拒绝）")
+        pp.add_argument("--reason", default=None, metavar="TEXT", help="非空提高限额原因（<=1000）")
+        pp.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now；固定可重放）")
+        pp.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → NF-CST-004 stale 零写")
+
+    raise_help = "写（人工闸）：raise LEDGER [--order-token-limit N] [--order-cost-limit N] [--task-token-limit TASK=N ...] [--task-cost-limit TASK=N ...] --confirm --by NAME --reason TEXT [--at ISO] [--expect-digest HEX64] → 缺 --confirm/具名人类 --by/非空 --reason 或机器样身份 → NF-CST-005 零写；只提高既有 order/task 限额且新值必须严格大于旧值（降低/不变/低于已用均拒绝 NF-CST-005；未配置/未声明任务 NF-CST-001）；追加 history{seq,action:raise,at,by(human),reason,changes[{scope,task_id,kind,from,to}],limits_before,limits_after,totals_at,state_before,state_after,entry_digest} 旧值保留；按新限额+当前 totals 重算：used<新 limit 恢复 active(resumed=true)，否则仍 limit_reached/stopped(resumed=false,still_stopped=true) 并更新 stop；写入前 invalid→003、stale→004 → nf-cost-raise/1（别名 raise-limit）"
+    p = _cl_leaf("raise", raise_help, cost_limit_cmd.cmd_raise)
+    _add_raise_args(p)
+    p = _cl_leaf("raise-limit", raise_help, cost_limit_cmd.cmd_raise)
+    _add_raise_args(p)
+
+    p = _cl_leaf("verify", "只读零写 fail-closed：verify LEDGER [--expect-digest HEX64] → 独立复算 closed schema/ledger_digest/id 公式(cst_+digest({order_id,currency})[:16])/limits 非空与取值/逐 usage id 唯一+entry_digest+tokens=in+out+failed error 规则/totals 按 usage 重算/state+stop 由 limits+totals 重算/stop.at 为触发 usage 或 raise/history seq 连续+entry_digest+首条 create 其余 raise+limits_before/after 链+changes==diff+by(human for raise)+reason+totals_at 快照下 state_before/after 复算+末条 limits_after==limits；--expect-digest 不符→stale（expected_digest_mismatch）；全部问题一次列全 → nf-cost-verify/1；valid exit0；invalid→NF-CST-003 exit3；stale→NF-CST-004 exit3；不修复不重建", cost_limit_cmd.cmd_verify)
+    p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → state=stale NF-CST-004 exit3")
 
     return parser
 

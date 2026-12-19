@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-cost-verify/1",
+  "description": "V7-60 verify 只读 fail-closed 报告：独立复算 ledger_digest/id/limits/usage entry_digest/tokens+error 规则/totals/state/stop/history 链并列出全部 issues；valid|invalid|stale。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "ledger_path",
+    "id",
+    "order_id",
+    "currency",
+    "ledger_digest",
+    "state",
+    "valid",
+    "stale",
+    "ledger_state",
+    "totals",
+    "stop",
+    "counts",
+    "checks",
+    "issues",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-cost-verify/1"
+    },
+    "ledger_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "order_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "currency": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ledger_digest": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "ledger_state": {
+      "anyOf": [
+        {
+          "enum": [
+            "active",
+            "limit_reached",
+            "stopped"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "totals": {
+      "type": "object"
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "errors",
+        "stale",
+        "issues"
+      ]
+    },
+    "checks": {
+      "$ref": "#/$defs/verify_checks"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verify_issue"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "verify_checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "ledger_digest": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "boolean"
+        },
+        "limits": {
+          "type": "boolean"
+        },
+        "usage": {
+          "type": "boolean"
+        },
+        "totals": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "boolean"
+        },
+        "stop": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "expected_digest": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema",
+        "ledger_digest",
+        "id",
+        "limits",
+        "usage",
+        "totals",
+        "state",
+        "stop",
+        "history",
+        "expected_digest"
+      ]
+    },
+    "verify_issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ]
+    }
+  }
+}

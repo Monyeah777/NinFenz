@@ -1,0 +1,205 @@
+{
+  "bill_digest": "b96c48df00c609c275f5252080ebdd4d0b833ef67a8979fb7555728dfb296b3f",
+  "create": {
+    "at": "2026-12-19T05:59:00Z",
+    "order_amount_micro": 500000,
+    "order_tokens": 5000,
+    "task_limits": {
+      "att_0123456789abcdef": {
+        "amount_micro": 120000,
+        "tokens": 4000
+      },
+      "att_fedcba9876543210": {
+        "amount_micro": 100000
+      }
+    }
+  },
+  "currency": "USD",
+  "expected": {
+    "order_totals": {
+      "amount_micro": 162000,
+      "failed_count": 1,
+      "tokens": 5270,
+      "tokens_in": 4200,
+      "tokens_out": 1070,
+      "usage_count": 4
+    },
+    "stop_limit": 4000,
+    "stop_over_by": 120,
+    "stop_used": 4120,
+    "stop_which": "task.att_0123456789abcdef.tokens",
+    "task_a_overage": {
+      "amount_micro": 6000,
+      "tokens": 120
+    },
+    "task_a_remaining": {
+      "amount_micro": 0,
+      "tokens": 0
+    },
+    "task_a_totals": {
+      "amount_micro": 126000,
+      "failed_count": 1,
+      "tokens": 4120,
+      "tokens_in": 3300,
+      "tokens_out": 820,
+      "usage_count": 3
+    },
+    "task_b_totals": {
+      "amount_micro": 36000,
+      "failed_count": 0,
+      "tokens": 1150,
+      "tokens_in": 900,
+      "tokens_out": 250,
+      "usage_count": 1
+    }
+  },
+  "failed_usage_id": "cus_70ec9bce807e45d5",
+  "files": {
+    "cost-ledgers/cst_d7ea586b3269087d.json": {
+      "bytes": 4981,
+      "sha256": "824f05bcf10ab4bc1cbeed38600e4bfa49617ebd032b602e2df81ad2dd18f6e3"
+    }
+  },
+  "history_count": 2,
+  "ledger_digest": "3cc68008418477b74af8b351df528c9bde51d73b963a1233f449257b13401fa9",
+  "ledger_id": "cst_d7ea586b3269087d",
+  "ledger_path": "cost-ledgers/cst_d7ea586b3269087d.json",
+  "limits": {
+    "order": {
+      "amount_micro": 500000,
+      "tokens": 10000
+    },
+    "tasks": {
+      "att_0123456789abcdef": {
+        "amount_micro": 120000,
+        "tokens": 4000
+      },
+      "att_fedcba9876543210": {
+        "amount_micro": 100000
+      }
+    }
+  },
+  "order_id": "po_cost-limit-0001",
+  "overage": {
+    "by_task": {
+      "att_0123456789abcdef": {
+        "amount_micro": 6000,
+        "tokens": 120
+      },
+      "att_fedcba9876543210": {
+        "amount_micro": 0,
+        "tokens": 0
+      }
+    },
+    "order": {
+      "amount_micro": 0,
+      "tokens": 0
+    }
+  },
+  "raise": {
+    "at": "2026-12-19T06:02:30Z",
+    "by": "alice",
+    "changes": [
+      {
+        "from": 5000,
+        "kind": "tokens",
+        "scope": "order",
+        "task_id": null,
+        "to": 10000
+      }
+    ],
+    "reason": "追加订单 token 额度以完成收尾",
+    "seq": 2
+  },
+  "remaining": {
+    "by_task": {
+      "att_0123456789abcdef": {
+        "amount_micro": 0,
+        "tokens": 0
+      },
+      "att_fedcba9876543210": {
+        "amount_micro": 64000,
+        "tokens": null
+      }
+    },
+    "order": {
+      "amount_micro": 338000,
+      "tokens": 4730
+    }
+  },
+  "state": "stopped",
+  "status_digest": "603410bfcd70025b6167daee719e0c342d2a568a6edeb9b9dd44cdec3be5bca7",
+  "stop": {
+    "at": "2026-12-19T06:03:00Z",
+    "breaches": [
+      {
+        "kind": "tokens",
+        "limit": 4000,
+        "over_by": 120,
+        "remaining": 0,
+        "scope": "task",
+        "task_id": "att_0123456789abcdef",
+        "used": 4120,
+        "which": "task.att_0123456789abcdef.tokens"
+      },
+      {
+        "kind": "amount_micro",
+        "limit": 120000,
+        "over_by": 6000,
+        "remaining": 0,
+        "scope": "task",
+        "task_id": "att_0123456789abcdef",
+        "used": 126000,
+        "which": "task.att_0123456789abcdef.amount_micro"
+      }
+    ],
+    "kind": "tokens",
+    "limit": 4000,
+    "message": "任务 att_0123456789abcdef tokens 已超限：used=4120 limit=4000 over_by=120；已停止继续消耗，raise 提高限额后方可继续",
+    "over_by": 120,
+    "scope": "task",
+    "task_id": "att_0123456789abcdef",
+    "used": 4120,
+    "which": "task.att_0123456789abcdef.tokens"
+  },
+  "totals": {
+    "by_task": {
+      "att_0123456789abcdef": {
+        "amount_micro": 126000,
+        "failed_count": 1,
+        "tokens": 4120,
+        "tokens_in": 3300,
+        "tokens_out": 820,
+        "usage_count": 3
+      },
+      "att_fedcba9876543210": {
+        "amount_micro": 36000,
+        "failed_count": 0,
+        "tokens": 1150,
+        "tokens_in": 900,
+        "tokens_out": 250,
+        "usage_count": 1
+      }
+    },
+    "order": {
+      "amount_micro": 162000,
+      "failed_count": 1,
+      "tokens": 5270,
+      "tokens_in": 4200,
+      "tokens_out": 1070,
+      "usage_count": 4
+    }
+  },
+  "usage_ids": [
+    "cus_2e371b3a826eac3e",
+    "cus_70ec9bce807e45d5",
+    "cus_c40dcaeffed5ee22",
+    "cus_a092fa538999139c"
+  ],
+  "usage_statuses": [
+    "succeeded",
+    "failed",
+    "succeeded",
+    "succeeded"
+  ]
+}

@@ -1,0 +1,1001 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-cost-authorize/1",
+  "description": "V7-60 authorize 只读预检输出：allowed/decision/reason + estimated/used/remaining/projected + limit(which,kind,limit,used,remaining,estimated,projected,over_by,reason) + breaches + stop；超出预计→denied 且 limit 给全量明细。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "allowed",
+    "decision",
+    "reason",
+    "id",
+    "order_id",
+    "currency",
+    "ledger_digest",
+    "state",
+    "task_id",
+    "estimated",
+    "used",
+    "remaining",
+    "projected",
+    "limit",
+    "breaches",
+    "stop",
+    "checked_at",
+    "human",
+    "authorize_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-cost-authorize/1"
+    },
+    "allowed": {
+      "type": "boolean"
+    },
+    "decision": {
+      "enum": [
+        "allowed",
+        "denied"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "within_limits",
+        "projected_exceeds_limit",
+        "already_stopped"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cst_[0-9a-f]{16}$"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "ledger_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "limit_reached",
+        "stopped"
+      ]
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^(att|st)_[0-9a-f]{16}$"
+    },
+    "estimated": {
+      "$ref": "#/$defs/est_obj"
+    },
+    "used": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/account"
+        },
+        "task": {
+          "$ref": "#/$defs/account"
+        }
+      },
+      "required": [
+        "order",
+        "task"
+      ]
+    },
+    "remaining": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/rem_pair"
+        },
+        "task": {
+          "$ref": "#/$defs/rem_pair"
+        }
+      },
+      "required": [
+        "order",
+        "task"
+      ]
+    },
+    "projected": {
+      "$ref": "#/$defs/projected_obj"
+    },
+    "limit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/limit_detail"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "breaches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/limit_detail"
+      }
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/stop"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checked_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorize_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        },
+        "tokens_in": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        },
+        "tokens_out": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        },
+        "usage_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        },
+        "failed_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000000000000000
+        }
+      },
+      "required": [
+        "tokens",
+        "amount_micro",
+        "tokens_in",
+        "tokens_out",
+        "usage_count",
+        "failed_count"
+      ]
+    },
+    "limit_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/limit_set"
+        },
+        "tasks": {
+          "type": "object",
+          "maxProperties": 256,
+          "propertyNames": {
+            "pattern": "^(att|st)_[0-9a-f]{16}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/limit_set"
+          }
+        }
+      },
+      "required": [
+        "order",
+        "tasks"
+      ]
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/account"
+        },
+        "by_task": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(att|st)_[0-9a-f]{16}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/account"
+          }
+        }
+      },
+      "required": [
+        "order",
+        "by_task"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "system"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ]
+    },
+    "breach": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "which": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scope": {
+          "enum": [
+            "order",
+            "task"
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(att|st)_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "tokens",
+            "amount_micro"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over_by": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "which",
+        "scope",
+        "task_id",
+        "kind",
+        "limit",
+        "used",
+        "remaining",
+        "over_by"
+      ]
+    },
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "which": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scope": {
+          "enum": [
+            "order",
+            "task"
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(att|st)_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "tokens",
+            "amount_micro"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "breaches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/breach"
+          }
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "which",
+        "scope",
+        "task_id",
+        "kind",
+        "limit",
+        "used",
+        "over_by",
+        "at",
+        "breaches",
+        "message"
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "order",
+            "task"
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(att|st)_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "tokens",
+            "amount_micro"
+          ]
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "scope",
+        "task_id",
+        "kind",
+        "from",
+        "to"
+      ]
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "enum": [
+            "create",
+            "raise"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "by": {
+          "$ref": "#/$defs/actor"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/change"
+          }
+        },
+        "limits_before": {
+          "$ref": "#/$defs/limits"
+        },
+        "limits_after": {
+          "$ref": "#/$defs/limits"
+        },
+        "totals_at": {
+          "$ref": "#/$defs/totals"
+        },
+        "state_before": {
+          "enum": [
+            "active",
+            "limit_reached",
+            "stopped"
+          ]
+        },
+        "state_after": {
+          "enum": [
+            "active",
+            "limit_reached",
+            "stopped"
+          ]
+        },
+        "entry_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "seq",
+        "action",
+        "at",
+        "by",
+        "reason",
+        "changes",
+        "limits_before",
+        "limits_after",
+        "totals_at",
+        "state_before",
+        "state_after",
+        "entry_digest"
+      ]
+    },
+    "usage_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cus_[a-z0-9][a-z0-9_-]{0,31}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^(att|st)_[0-9a-f]{16}$"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "failed"
+          ]
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "tokens_in": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        "tokens_out": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000000000000000
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000000
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "entry_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "task_id",
+        "purpose",
+        "status",
+        "tokens_in",
+        "tokens_out",
+        "tokens",
+        "amount_micro",
+        "at",
+        "entry_digest"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "rem_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount_micro": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tokens",
+        "amount_micro"
+      ]
+    },
+    "ov_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "tokens",
+        "amount_micro"
+      ]
+    },
+    "remaining": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/rem_pair"
+        },
+        "by_task": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(att|st)_[0-9a-f]{16}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/rem_pair"
+          }
+        }
+      },
+      "required": [
+        "order",
+        "by_task"
+      ]
+    },
+    "overage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/ov_pair"
+        },
+        "by_task": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(att|st)_[0-9a-f]{16}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ov_pair"
+          }
+        }
+      },
+      "required": [
+        "order",
+        "by_task"
+      ]
+    },
+    "own_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount_micro": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "tokens",
+        "amount_micro"
+      ]
+    },
+    "task_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^(att|st)_[0-9a-f]{16}$"
+        },
+        "declared": {
+          "type": "boolean"
+        },
+        "usage_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_in": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens_out": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limits": {
+          "$ref": "#/$defs/own_limits"
+        },
+        "remaining": {
+          "$ref": "#/$defs/rem_pair"
+        },
+        "overage": {
+          "$ref": "#/$defs/ov_pair"
+        },
+        "effective_remaining": {
+          "$ref": "#/$defs/rem_pair"
+        },
+        "own_state": {
+          "enum": [
+            "active",
+            "limit_reached",
+            "stopped"
+          ]
+        },
+        "can_spend": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "task_id",
+        "declared",
+        "usage_count",
+        "failed_count",
+        "tokens_in",
+        "tokens_out",
+        "tokens",
+        "amount_micro",
+        "limits",
+        "remaining",
+        "overage",
+        "effective_remaining",
+        "own_state",
+        "can_spend"
+      ]
+    },
+    "by_task_view": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(att|st)_[0-9a-f]{16}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/task_view"
+      }
+    },
+    "doc": {
+      "type": "object"
+    },
+    "limit_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "which": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scope": {
+          "enum": [
+            "order",
+            "task"
+          ]
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(att|st)_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "tokens",
+            "amount_micro"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "estimated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "projected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "over_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "enum": [
+            "projected_exceeds_limit",
+            "already_stopped"
+          ]
+        }
+      },
+      "required": [
+        "which",
+        "scope",
+        "task_id",
+        "kind",
+        "limit",
+        "used",
+        "remaining",
+        "estimated",
+        "projected",
+        "over_by",
+        "reason"
+      ]
+    },
+    "est_obj": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "amount_micro": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "tokens",
+        "amount_micro"
+      ]
+    },
+    "projected_obj": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": {
+          "$ref": "#/$defs/est_obj"
+        },
+        "task": {
+          "$ref": "#/$defs/est_obj"
+        }
+      },
+      "required": [
+        "order",
+        "task"
+      ]
+    }
+  }
+}
