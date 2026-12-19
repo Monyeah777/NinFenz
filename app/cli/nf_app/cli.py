@@ -128,6 +128,7 @@ from .commands import (
     adapter_matrix_cmd,
     recipe_pack_cmd,
     review_pack_cmd,
+    schema_gen_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7656,6 +7657,43 @@ def build_parser() -> argparse.ArgumentParser:
     p = _rvp_leaf("verify", "只读零写 fail-closed：verify [PACKAGE|IMPORT] [--expect-digest HEX64] → 无目标扫描全 root；复算 package 原始字节/closed schema/pack_digest/id/块摘要/readonly/source_editable、index.html 重渲染、sidecar return_digest、回传与导入记录（result_digest/id/counts/anchors 与包复算一致）、合并 store（store_digest/merge_digest/history_digest/anchor offset 与包复算一致）、真源源文件 sha256/doc_digest/blocks 仍与包 pin 一致；tamper/语义不自洽→NF-RVP-003 invalid，源/包变或 --expect-digest 不一致→NF-RVP-004 stale（error.result=完整 nf-review-verify/1 报告）；空 root→state=current exit0；不自动修复 → nf-review-verify/1 {schema,scope{kind,target},state,verified,counts,packages,imports,stores,issues[{code,kind,message,path}],state_digest,result_digest}", review_pack_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：只核验某审阅包（rvp_id/路径）或某导入记录（rvi_id）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-RVP-004")
+
+    # ---------------------------------------------------------------- schema-gen (V7-81)
+    sgp = sub.add_parser(
+        "schema-gen",
+        help="V7-81 声明式 schema 生成器（nf-declarative-schema/1，纯 Python）：唯一真源 source schema（canonical JSON+LF 的 JSON Schema Draft 2020-12 子集 + x-form：顶层 $schema/$id nf-generated:<slug>/title/version/description?/type object/properties/required?/additionalProperties:false/examples；字段 type string|integer|boolean 与 title/description/pattern/minLength/maxLength/minimum/maximum/enum/default、x-form widget(text|textarea|email|select|radio|checkbox|number)/label/options[{value,label}]/section/order；未知/不支持关键字明确 NF-SCG-001 拒绝）→ generate [--write] 确定性生成四件 types.py（TypedDict total=False + Required/NotRequired/Literal，__required_keys__/__optional_keys__ 反映必填/可选）+ validator.py（自包含可导入 validate(obj) 返回 [] 或 [{path,keyword,message}]，合法接受、required 缺失/类型/pattern/enum/min/max/minLength/maxLength/额外字段给 JSON Pointer path）+ form.json（fields 按有效顺序含 label/type/required/widget/options/section/constraints/default，sections 分组，与 schema 一致）+ docs.md（标题/字段表/类型/必填/分组/约束/示例）及 manifest.json{source_sha256,source_digest,artifacts[{kind types|validator|form|docs,path,sha256,bytes}],manifest_digest}；每产物头 GENERATED from digest <source_digest> DO NOT EDIT；无时间戳/随机，重复 generate 幂等。check 只读重算对比逐 artifact 报 artifact/path/mismatch/line；verify 校验 manifest/marker/摘要/缺多文件，--expect-digest；篡改→NF-SCG-003 invalid，改 schema 未重生成/漂移/缺件/多件→NF-SCG-004 drift（error.result=完整报告）；regen 后四件全同步。show 只读；validate --data FILE 跑生成器校验（不过→NF-SCG-005 exit1）；init NAME 写 starter schema.json。纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-81 声明式 schema 生成器 nf-declarative-schema/1：init|generate [--write]|check|verify|show|validate；一份 schema 生成类型/校验器/表单/文档四件，deterministic+marker+drift/tamper",
+    )
+    _add_json_flag(sgp)
+    sgp.add_argument("--project", default=argparse.SUPPRESS, help="schema 项目目录（内含 schema.json 与 generated/；缺省当前目录）")
+    sgp.add_argument("--source", default=argparse.SUPPRESS, help="可选：source schema 文件路径（缺省 <project>/schema.json；必须 canonical JSON+LF）")
+    sgp.add_argument("--out", default=argparse.SUPPRESS, help="可选：生成物目录（缺省 <project>/generated）")
+    sgsub = sgp.add_subparsers(dest="schema_gen_cmd", required=True, parser_class=NfParser)
+
+    def _sg_leaf(name, help_text, func):
+        cp = leaf(sgsub, name, help_text, func)
+        cp.add_argument("--project", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--source", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--out", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _sg_leaf("init", "写：init NAME [--project DIR] [--title TITLE] → 在 <project>/schema.json 写 canonical JSON+LF starter source schema（$id=nf-generated:<NAME>，单字段 name 必填，含示例）；已存在拒绝覆盖→NF-SCG-001；不自动 generate → nf-schema-gen-init/1 {schema,action,project_dir,source_path,source_sha256,source_digest,id,title,version,written,changed,result_digest}", schema_gen_cmd.cmd_init)
+    p.add_argument("name", metavar="NAME", help="schema slug（^[a-z][a-z0-9-]{1,47}$，用于 $id=nf-generated:<NAME> 与 TypedDict 类名）")
+    p.add_argument("--title", default=None, metavar="TITLE", help="可选：表单标题（缺省 NAME）")
+
+    p = _sg_leaf("generate", "写/预演：generate [--write] → 从唯一 source 确定性重算四件 {types.py,validator.py,form.json,docs.md} 与 manifest.json（GENERATED from digest <source_digest> DO NOT EDIT；artifacts sha256/bytes；manifest_digest=sha256(canonical manifest 去 manifest_digest + LF)）；不带 --write 为 dry-run 零写；--write 原子写全部（同源重复幂等 changed=false/written=[]，不删额外文件）；源非法→NF-SCG-001，缺源→NF-SCG-002 → nf-schema-gen-generate/1 {schema,action,dry_run,written,changed,already,source{path,name,sha256,digest,bytes,id,title,version,field_count},out_dir,artifacts[{kind,path,sha256,bytes,status}],manifest{path,name,sha256,bytes,manifest_digest,changed},result_digest}", schema_gen_cmd.cmd_generate)
+    p.add_argument("--write", action="store_true", help="写入四件与 manifest.json（缺省仅预演，不创建目录/不写文件）")
+
+    p = _sg_leaf("check", "只读零写：check [--expect-digest HEX64] → 从 source 重算四件+manifest 并与磁盘逐字节比较，报逐 artifact expected/actual sha256/bytes/status 与 issues[{code,kind invalid|drift,artifact,path,mismatch,message,line?,expected_sha256?,actual_sha256?}]；current→exit0 返回 nf-schema-gen-check/1；生成物任一人为改动/陈旧、缺 manifest/生成物、多余文件、manifest 摘要不符→NF-SCG-004 drift（error.result=完整报告）；check 是纯重算对比器，不做完整性 invalid 分类（篡改/marker/manifest 完整性 invalid 003 由 verify 负责）；不修复不写", schema_gen_cmd.cmd_check)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 manifest_digest 不符→drift NF-SCG-004")
+
+    p = _sg_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → 同 check 重算对比，并校验 manifest closed 字段/canonical+LF/manifest_digest/_generated marker/source 绑定、每生成物首行或 _generated 的 GENERATED from digest marker 与 manifest.source_digest、manifest 记录的各 artifact sha256/bytes 与实际文件；tamper（改生成物/marker/digest/manifest/缺件重签）→NF-SCG-003 invalid，改 source 未 regen/artifacts 旧/额外文件/缺 manifest→NF-SCG-004 drift，--expect-digest 过期→NF-SCG-004；current→exit0 返回 nf-schema-gen-verify/1；不修复不重建", schema_gen_cmd.cmd_verify)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 manifest_digest 不符→drift NF-SCG-004")
+
+    p = _sg_leaf("show", "只读：show → 编译 source 返回 nf-schema-gen-show/1 {schema,id,title,version,description,project_dir,source{path,sha256,digest,bytes,field_count},fields[{name,label,type,required,widget,section,order,options,constraints,description?,default?}],sections[],examples[],state current|stale|ungenerated,generated{present,manifest_digest,artifact_status},issues[],show_digest}；源非法→NF-SCG-001；manifest/生成物 invalid→NF-SCG-003；drift 仍 exit0 标 state=stale", schema_gen_cmd.cmd_show)
+
+    p = _sg_leaf("validate", "只读：validate --data FILE|- → 用当前 source 编译的校验规则校验待校验对象（与生成 validator.py 相同规则）；合法→exit0 返回 nf-schema-gen-validate/1 {schema,valid:true,error_count:0,errors:[],source_digest,data_sha256,result_digest}；非法→NF-SCG-005 exit1（error.result=完整 nf-schema-gen-validate/1，errors[{path,keyword,message}] 给 JSON Pointer）；数据文件缺失→NF-SCG-002，非法 JSON→NF-SCG-001", schema_gen_cmd.cmd_validate)
+    p.add_argument("--data", required=True, metavar="FILE", help="待校验 JSON 对象文件路径；- 表示从 stdin 读取")
 
     return parser
     return parser
