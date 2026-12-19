@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-collab-edit-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "already",
+    "collab",
+    "revision",
+    "accepted_digest",
+    "source_written",
+    "source_digest",
+    "human",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-collab-edit-result/1"
+    },
+    "action": {
+      "enum": [
+        "create",
+        "edit",
+        "ai-edit",
+        "rollback",
+        "accept"
+      ]
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "collab": {
+      "type": "object"
+    },
+    "revision": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "accepted_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_written": {
+      "type": "boolean"
+    },
+    "source_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

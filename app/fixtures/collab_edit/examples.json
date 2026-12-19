@@ -1,0 +1,72 @@
+{
+  "accepted": {
+    "accept_by": "human:carol",
+    "accepted_digest": "6d04e5fe8e17fc9c7566bfaef12c952af371a33323e5c2ea9717a99a420dd979",
+    "base_digest": "6d863edadd83fe1ed7187841e834d2a0f6be5032601c9328e25f978158dbc2b5",
+    "candidate_digest": "c8e7e6dfcf50eae6652701a401843e6bacc86f9779fd955a576422adbddc3e3a",
+    "edit_digest": "cfb55f5190a59746187f7883634019b1592036dc83f8449b78558d05980a9f44",
+    "history": 4,
+    "id": "ced_3c0706c17be2e21b",
+    "revisions": 2
+  },
+  "counts": {
+    "collabs": 2,
+    "history": 8,
+    "paragraphs": 5,
+    "revisions": 5
+  },
+  "editing": {
+    "ai_edited": [
+      "p1"
+    ],
+    "base_digest": "a1b56f5e06382b117335fe5f413e40ad8dc06db7f21384ea88eab0711594ea64",
+    "candidate_digest": "97d56fcf7b57fac89a4c4926263fea85bdef46a7663b1ccae401449ecf3bf515",
+    "changed_paragraphs": [
+      "p1"
+    ],
+    "edit_digest": "ad2576974967ae9df8fbd8256d9b379bf47a0b096b44f82abc713c46d32e24e3",
+    "history": 4,
+    "human_edited": [
+      "p2"
+    ],
+    "id": "ced_cc270da494af077c",
+    "last_actor": {
+      "p1": "agent:editor",
+      "p2": "human:bob",
+      "p3": "agent:drafter"
+    },
+    "revisions": 3,
+    "source_digest": "a1b56f5e06382b117335fe5f413e40ad8dc06db7f21384ea88eab0711594ea64"
+  },
+  "error_examples": [
+    {
+      "code": "NF-CED-001",
+      "detail": "bad_input"
+    },
+    {
+      "code": "NF-CED-002",
+      "detail": "missing_record"
+    },
+    {
+      "code": "NF-CED-003",
+      "detail": "tamper_invalid"
+    },
+    {
+      "code": "NF-CED-004",
+      "detail": "source_changed"
+    },
+    {
+      "code": "NF-CED-005",
+      "detail": "accept_missing_confirm"
+    },
+    {
+      "code": "NF-CED-006",
+      "detail": "edit_after_accept"
+    },
+    {
+      "code": "NF-CED-007",
+      "detail": "unknown_paragraph"
+    }
+  ],
+  "schema": "nf-collab-edit-fixtures/1"
+}

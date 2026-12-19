@@ -11595,6 +11595,55 @@
     {"code":"NF-PRM-004","severity":"error","exit":3,"message":"permission 已 stale：--expect-digest 与当前 request_digest 不一致（调用方持旧版本），approve/deny/revoke/execute/show/verify 拒绝且零写（受保护资源与审计都不动）；verify 返回 state=stale + expected_digest_mismatch","fix":"用 nf permission show REQUEST 或 verify REQUEST 取最新 request_digest 后重试；不要用旧摘要覆盖推进；stale 时不自动重试不自动修复"},
     {"code":"NF-PRM-005","severity":"error","exit":1,"message":"人工闸拒绝（零写）：approve/deny 缺显式 --confirm、缺 --by、--by 非具名人类或为机器/模型/自动样身份（ai/bot/model/gpt/llm/agent/machine/auto/system/robot/assistant/claude/deepseek 等）、--by 与 requester 相同（自批/自决，AI 不得批准自己的申请）、缺非空 --reason","fix":"由具名人类执行 nf permission approve REQUEST --confirm --by <人名> --reason <原因>（或 deny ...）；不要用 requester agent id 或 ai/agent/system 样身份自批；缺少人类确认时只能保持 pending"},
     {"code":"NF-PRM-006","severity":"error","exit":1,"message":"permission 状态/范围冲突（零写）：仅 pending 可 approve/deny；仅 approved 可 revoke；批准范围不得宽于请求（requested_scope=once 不能批为 class；allowed_class 必须等于请求 class；allowed_targets 必须为请求 targets 的非空精确子集，不支持通配符/新增对象）；同一 request id 已存在但内容不同不覆盖不合并；授权已使用/已过期/已撤销后不可再批准；grant id 冲突；history/audit 达上限","fix":"用 nf permission show REQUEST 查看 status/requested_scope/targets；要 class 授权请在 request 时声明 --scope class；缩窄范围用 --scope once 或 --allow-target 子集；被拒绝/已用请求需重新 request 再走人工批准；不要覆盖已有文件"},
-    {"code":"NF-PRM-007","severity":"error","exit":1,"message":"未获有效授权，execute 被拒且受保护资源零字节改动（但追加 execute_denied 审计与 history）：无请求（request_not_found）/pending/denied/used/expired/revoked、目标不在 allowed_targets（target_not_allowed）、操作 class 与 grant.action_class 不符（class_mismatch）、payload_digest 不匹配（payload_digest_mismatch）、执行时间早于批准（before_approval）或达到/晚于 expires_at（expired，同时标记 grant/request expired）；result.detail/audit_entry 给出原因","fix":"看 nf permission show REQUEST 的 status/decision/grant(allowed_targets/expires_at)/uses 与 error.result.detail；pending 需具名人类 approve；denied/expired/revoked/used 需重新发 request；越 target/class 重新明确申请；不要绕过 grant 直接写 permission-protected"}
+    {"code":"NF-PRM-007","severity":"error","exit":1,"message":"未获有效授权，execute 被拒且受保护资源零字节改动（但追加 execute_denied 审计与 history）：无请求（request_not_found）/pending/denied/used/expired/revoked、目标不在 allowed_targets（target_not_allowed）、操作 class 与 grant.action_class 不符（class_mismatch）、payload_digest 不匹配（payload_digest_mismatch）、执行时间早于批准（before_approval）或达到/晚于 expires_at（expired，同时标记 grant/request expired）；result.detail/audit_entry 给出原因","fix":"看 nf permission show REQUEST 的 status/decision/grant(allowed_targets/expires_at)/uses 与 error.result.detail；pending 需具名人类 approve；denied/expired/revoked/used 需重新发 request；越 target/class 重新明确申请；不要绕过 grant 直接写 permission-protected"},
+    {
+      "code": "NF-CED-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "collab-edit 输入非法（零写）：create 缺 --source/--candidate/--task/--slot/--agent 或路径非安全 root 相对引用/真源或候选为空或含 BOM/CR/首尾空行/连续空行/段落数不一致/超限；edit/ai-edit 缺 --text 或 --text 含 CR/NUL/连续空行/超限，缺 --reason 或空/超限；--paragraph 非 p1..pN 形状；--to 非 base|revision:<seq>；--at 非 UTC YYYY-MM-DDTHH:MM:SSZ；--expect-digest 非 64 位小写 hex；自身产物不符合 closed schema",
+      "fix": "按 nf collab-edit --help 与 app/schema/collab_edit/ closed schema 修正输入：create --source collab-sources/x.md --candidate collab-candidates/x.ai.md --task T --slot S --agent agent:drafter；edit COLLAB --paragraph p2 --by human:alice --text TEXT --reason TEXT；ai-edit COLLAB --paragraph p2 --agent agent:writer --text TEXT --reason TEXT；rollback COLLAB --paragraph p2 --to base|revision:N --by human:alice --reason TEXT；accept COLLAB --confirm --by human:alice --reason TEXT；--at 用 UTC；--expect-digest 用 64 位小写 hex；写失败零写"
+    },
+    {
+      "code": "NF-CED-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "collab-edit 目标不存在/不可读/不是普通文件/坏 JSON（禁 BOM/重复键/浮点）/写入失败：collab-edits/<ced_id>.json 记录、--source 真源文档、--candidate 候选文档缺失/坏文件/不是对象；不创建不编造",
+      "fix": "核对 --root 与 rel 路径：source_path/candidate_path 相对 --root（如 collab-sources/brief.md、collab-candidates/brief.ai.md）；用 nf collab-edit list 查看已有记录；坏 JSON 不修复不重建，从备份恢复；缺失记录不要猜测 id"
+    },
+    {
+      "code": "NF-CED-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "collab-edit 完整性校验失败/篡改（invalid）：closed schema/id 公式/edit_digest/base_digest/base 段落摘要/revisions seq+id 公式+before/after 摘要+before 链+op/rollback_to 目标+after 链/working 与 base+revisions 最终状态一致/attribution 逐段 last_actor+contributors+human_edited+ai_edited+digests/initial_actor+revision actor 人类或 AI 身份规则/history seq+prev_digest+entry_digest+逐条与派生状态一致（create + revisions + accept）/accept confirm=true+具名 human+reason+accepted_digest/source 在 accepted 后摘要（accepted_source_mismatch/missing）任一不符；edit/show/rollback/accept/verify 先复算并以 003 拒绝，不修复不重建",
+      "fix": "不要手改 collab-edits/*.json、真源文档对应摘要或重签 edit_digest；用 nf collab-edit verify [COLLAB] 看 issues[].code/path 定位；从备份恢复或重新 create 走完整编辑/接受"
+    },
+    {
+      "code": "NF-CED-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "collab-edit 已 stale：--expect-digest 与当前 edit_digest 不一致（读到旧版本），或 editing 状态真源 source 被外部修改/缺失（source_changed/source_missing，base_digest 不符）；edit/ai-edit/rollback/accept/show/verify 拒绝且零写；accept 绝不覆盖外部改动、不自动 merge；verify 返回 state=stale + issues",
+      "fix": "用 nf collab-edit show COLLAB 或 verify COLLAB 取最新 edit_digest 后重试；真源被外部修改时先人工核对差异，重新 create 生成新候选；stale 不自动重试不自动修复"
+    },
+    {
+      "code": "NF-CED-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "人工闸/身份拒绝（零写）：edit/rollback 的 --by 缺失或为机器/模型/自动样身份（ai/bot/model/gpt/llm/agent/machine/auto/system/robot/assistant/claude/deepseek 等，含 agent:*/ai:*/system:* 前缀）或非具名人类；ai-edit 的 --agent 缺失/格式非法或试图使用 human 身份（AI 不能冒充 human）；accept 缺显式 --confirm、缺 --by/机器 by、缺非空 --reason；create --agent 使用 human 身份",
+      "fix": "由具名人类执行 edit/rollback/accept：--by human:<name>（或 <name>，规范化为 human:<name>）+ 非空 --reason；accept 须 --confirm；AI 用 ai-edit --agent agent:<id>；不要用 agent:*/ai:*/bot:* 作为人类 by 或 human:* 作为 agent"
+    },
+    {
+      "code": "NF-CED-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "collab-edit 状态/冲突拒绝（零写）：仅 editing 可 edit/ai-edit/rollback/accept；已 accepted 后再编辑/回退/重复 accept 一律拒；同一 collab id 已存在但内容不同不覆盖不合并；revisions/history 达上限",
+      "fix": "用 nf collab-edit show COLLAB 查看 status；accepted 记录已写入真源，如需再改请以新真源/候选重新 create 新协作记录；不要覆盖已有记录文件"
+    },
+    {
+      "code": "NF-CED-007",
+      "severity": "error",
+      "exit": 1,
+      "message": "collab-edit 引用不存在（零写）：--paragraph 不是该记录 base 中存在的段落 p1..pN；rollback --to revision:<seq> 的 seq 不存在或属于其他段落；先 show 查看段落与 revisions",
+      "fix": "用 nf collab-edit show COLLAB 查看 paragraphs/revisions；--paragraph 用 p1..pN；rollback --to revision:<seq> 只能指向该段落已有的 prior revision，或 --to base"
+    }
   ]
 }

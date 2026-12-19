@@ -1,0 +1,493 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-collab-edit/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "slot_id",
+    "source_path",
+    "candidate_path",
+    "candidate_digest",
+    "created_at",
+    "base_digest",
+    "base",
+    "draft",
+    "working",
+    "initial_actor",
+    "status",
+    "revisions",
+    "attribution",
+    "history",
+    "accept",
+    "edit_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-collab-edit/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ced_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "candidate_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "candidate_digest": {
+      "$ref": "#/$defs/hex"
+    },
+    "created_at": {
+      "$ref": "#/$defs/at"
+    },
+    "base_digest": {
+      "$ref": "#/$defs/hex"
+    },
+    "base": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      }
+    },
+    "draft": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      }
+    },
+    "working": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/paragraph"
+      }
+    },
+    "initial_actor": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/actor"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "ai"
+            }
+          }
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "editing",
+        "accepted"
+      ]
+    },
+    "revisions": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/revision"
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 200,
+      "propertyNames": {
+        "pattern": "^p[1-9][0-9]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/attribution"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10002,
+      "items": {
+        "$ref": "#/$defs/history_entry"
+      }
+    },
+    "accept": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/accept"
+        }
+      ]
+    },
+    "edit_digest": {
+      "$ref": "#/$defs/hex"
+    }
+  },
+  "$defs": {
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ai",
+            "human"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "human": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "const": "human"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^human:\\S.*$",
+          "maxLength": 120
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
+      }
+    },
+    "paragraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph_id",
+        "text"
+      ],
+      "properties": {
+        "paragraph_id": {
+          "type": "string",
+          "pattern": "^p[1-9][0-9]*$"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        }
+      }
+    },
+    "rollback_to": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "base"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "seq"
+          ],
+          "properties": {
+            "kind": {
+              "const": "revision"
+            },
+            "seq": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "paragraph_id",
+        "actor",
+        "at",
+        "reason",
+        "op",
+        "before",
+        "after",
+        "before_digest",
+        "after_digest",
+        "rollback_to"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^rev_[0-9a-f]{16}$"
+        },
+        "paragraph_id": {
+          "type": "string",
+          "pattern": "^p[1-9][0-9]*$"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "op": {
+          "enum": [
+            "edit",
+            "rollback"
+          ]
+        },
+        "before": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "after": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "before_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "after_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "rollback_to": {
+          "$ref": "#/$defs/rollback_to"
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paragraph_id",
+        "last_actor",
+        "last_seq",
+        "last_op",
+        "contributors",
+        "human_edited",
+        "ai_edited",
+        "changed_from_base",
+        "base_digest",
+        "current_digest"
+      ],
+      "properties": {
+        "paragraph_id": {
+          "type": "string",
+          "pattern": "^p[1-9][0-9]*$"
+        },
+        "last_actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "last_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_op": {
+          "enum": [
+            "draft",
+            "edit",
+            "rollback"
+          ]
+        },
+        "contributors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/actor"
+          }
+        },
+        "human_edited": {
+          "type": "boolean"
+        },
+        "ai_edited": {
+          "type": "boolean"
+        },
+        "changed_from_base": {
+          "type": "boolean"
+        },
+        "base_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "current_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "action",
+        "at",
+        "actor",
+        "reason",
+        "paragraph_id",
+        "revision_id",
+        "detail",
+        "prev_digest",
+        "entry_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "enum": [
+            "create",
+            "edit",
+            "rollback",
+            "accept"
+          ]
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "paragraph_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^p[1-9][0-9]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^rev_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "detail": {
+          "oneOf": [
+            {
+              "type": "string",
+              "maxLength": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "prev_digest": {
+          "$ref": "#/$defs/hex"
+        },
+        "entry_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    },
+    "accept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "at",
+        "reason",
+        "confirm",
+        "accepted_digest"
+      ],
+      "properties": {
+        "by": {
+          "$ref": "#/$defs/human"
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "confirm": {
+          "const": true
+        },
+        "accepted_digest": {
+          "$ref": "#/$defs/hex"
+        }
+      }
+    }
+  }
+}

@@ -109,6 +109,7 @@ from .commands import (
     cost_limit_cmd,
     handoff_cmd,
     permission_request_cmd,
+    collab_edit_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -182,8 +183,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version=f"nf-app {__version__}")
     sub = parser.add_subparsers(dest="command", required=True, parser_class=NfParser)
 
-    def leaf(parent, name: str, help_text: str, func):
-        sp = parent.add_parser(name, help=help_text, description=help_text)
+    def leaf(parent, name: str, help_text: str, func, aliases=()):
+        sp = parent.add_parser(name, help=help_text, description=help_text, aliases=list(aliases))
         _add_json_flag(sp)
         sp.set_defaults(func=func)
         return sp
@@ -6689,6 +6690,69 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", nargs="?", default=None, metavar="REQUEST", help="可选：只校验指定 prq_<16hex>（缺省校验全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→state=stale NF-PRM-004 exit3")
 
+    # ---------------------------------------------------------------- collab-edit (V7-63)
+    cep = sub.add_parser("collab-edit", help="V7-63 人机协作编辑（nf-collab-edit/1）：create|show|list|edit|ai-edit|rollback|accept|verify；真源 base 与 AI 候选 working 分离，show 并排 base/working+段落 diff+逐段 attribution；具名 human --by 可改 AI 候选段，AI --agent 编辑同样署名 revision{seq,id,paragraph_id,actor{kind ai|human,id},at,reason,op edit|rollback,before,after,before_digest,after_digest,rollback_to}；接受前真源字节不变；accept 必须 --confirm+具名人类 --by+非空 --reason 才把 working 写入真实 source 并记 accepted_digest；接受后编辑/回退拒绝 006；外部改真源→stale 004 拒覆盖不自动 merge；rollback 整段回 base 或 prior revision 恢复精确文字/digest、只影响该段、追加 rollback revision+history 不删、可再编辑；verify 复算 closed schema/id/edit_digest/base/revisions/rollback 目标/working/attribution/history/accept/source，tamper→invalid 003，expect-digest 不符→stale 004；纯 Python，未接 Rust op / MCP / Studio / TUI", description="V7-63 人机协作编辑：候选与正文并排、双方编辑有来源署名、接受闸写真实源、整段回退留史、tamper/stale；纯 Python")
+    _add_json_flag(cep)
+    cep.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（collab-edits/ 与 source/candidate 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    cesub = cep.add_subparsers(dest="collab_edit_cmd", required=True, parser_class=NfParser)
+
+    def _ce_leaf(name, help_text, func, aliases=None):
+        cp = leaf(cesub, name, help_text, func, aliases=aliases or ())
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _ce_leaf("create", "写（AI 起草）：create --source REF --candidate REF --task TASK --slot SLOT --agent agent:<id> [--at ISO] → 读真实 source 按空行分段作 base（base_digest=sha256(source bytes)），AI 候选按同段数初始化 working（段落 p1..pN 对齐），initial_actor=agent；写 collab-edits/<ced_id>.json（status=editing，revisions=[]，history[create]，每段 attribution=initial AI draft）绝不动 source；id=ced_+digest(task,slot,source,base_digest,candidate_digest,agent,created_at)[:16]；同参数同 at 幂等 already；同 id 异内容 006；非法输入 001 零写 → nf-collab-edit-result/1", collab_edit_cmd.cmd_create)
+    p.add_argument("--source", default=None, metavar="REF", help="真源文档安全 root 相对路径（如 collab-sources/brief.md；必须存在、UTF-8/LF、非空、无首尾/连续空行）")
+    p.add_argument("--candidate", default=None, metavar="REF", help="AI 起草候选文档安全 root 相对路径（如 collab-candidates/brief.ai.md；段落数必须与真源一致）")
+    p.add_argument("--task", dest="task_id", default=None, metavar="TASK", help="任务 id（非空<=120）")
+    p.add_argument("--slot", dest="slot_id", default=None, metavar="SLOT", help="槽位 id（非空<=120）")
+    p.add_argument("--agent", default=None, metavar="AGENT", help="初始 AI 起草者 agent:<小写字母数字._->（不能 human）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（created_at；缺省 now）")
+
+    p = _ce_leaf("show", "只读 fail-closed：show COLLAB [--expect-digest HEX64] → 先 verify（invalid→NF-CED-003；stale→NF-CED-004）；返回 nf-collab-edit-show/1：base/working 并排段落 paragraphs[{paragraph_id,base,working,changed,base_digest,current_digest}]、diff{changed,unchanged,entries[{paragraph_id,changed,unified}]}、attribution 逐段{last_actor,last_seq,last_op,contributors,human_edited,ai_edited,changed_from_base,base/current_digest}、revisions、history、accept、source_digest、edit_digest、human 并排名单、show_digest", collab_edit_cmd.cmd_show)
+    p.add_argument("collab", metavar="COLLAB", help="协作记录 id ced_<16hex>（--root/collab-edits/<id>.json）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→stale NF-CED-004")
+
+    p = _ce_leaf("list", "只读：list → 列出 --root/collab-edits/*.json → nf-collab-edit-list/1 {collabs[{id,task_id,slot_id,source_path,status,base_digest,edit_digest,paragraphs,revisions,changed_paragraphs,human_edited,ai_edited,acceptance}],count,invalid[{id,path,reason}],stale[{id,path,reason}],human,list_digest}；坏记录/被篡改进 invalid、真源被外部改动进 stale，不静默跳过", collab_edit_cmd.cmd_list)
+
+    p = _ce_leaf("edit", "写（具名人类）：edit COLLAB --paragraph pN --by human:<name> --text TEXT --reason TEXT [--at ISO] [--expect-digest HEX64] → 先 verify（tamper 003 / stale 004 零写）；仅 editing（accepted→006）；--by 机器/模型/agent 身份拒 005；人类可编辑 AI 候选任意段（含清空空文本、与原文相同也记事件）；生成 revision{seq,id,paragraph_id,actor{kind:human,id:human:<name>},at,reason,op:edit,before,after,before_digest,after_digest,rollback_to:null}，working 更新，attribution 实时重算（last_actor=human、contributors 保留 AI+human），追加 history(edit) 并重签 edit_digest；绝不写 source → nf-collab-edit-result/1", collab_edit_cmd.cmd_edit)
+    p.add_argument("collab", metavar="COLLAB", help="协作记录 id ced_<16hex>")
+    p.add_argument("--paragraph", default=None, metavar="pN", help="目标段落 p1..pN（必须存在，否则 NF-CED-007）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类编辑者 human:<name> 或 <name>（机器/模型/agent 身份拒 NF-CED-005）")
+    p.add_argument("--text", default=None, metavar="TEXT", help="整段新文本（允许空字符串=显式清空；禁 CR/NUL/连续空行；<=20000）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空编辑原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→NF-CED-004 零写")
+
+    p = _ce_leaf("ai-edit", "写（AI 编辑）：ai-edit COLLAB --paragraph pN --agent agent:<id> --text TEXT --reason TEXT [--at ISO] [--expect-digest HEX64] → 与 edit 同一闸/同一 revision 结构，actor{kind:ai,id:agent:<id>} 署名；attribution last_actor=agent、ai_edited=true、contributors 保留历史参与者；--agent 使用 human 身份→NF-CED-005（AI 不能冒充 human）；仅 editing；绝不写 source → nf-collab-edit-result/1", collab_edit_cmd.cmd_ai_edit)
+    p.add_argument("collab", metavar="COLLAB", help="协作记录 id ced_<16hex>")
+    p.add_argument("--paragraph", default=None, metavar="pN", help="目标段落 p1..pN（必须存在，否则 NF-CED-007）")
+    p.add_argument("--agent", default=None, metavar="AGENT", help="AI 编辑者 agent:<小写字母数字._->（不能 human）")
+    p.add_argument("--text", default=None, metavar="TEXT", help="整段新文本（允许空字符串；禁 CR/NUL/连续空行；<=20000）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空编辑原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→NF-CED-004 零写")
+
+    p = _ce_leaf("rollback", "写（具名人类整段回退）：rollback COLLAB --paragraph pN --to base|revision:<seq> --by human:<name> --reason TEXT [--at ISO] [--expect-digest HEX64]（别名 rollback-paragraph）→ 先 verify；仅 editing；--by 必须具名人类；把该段恢复到 base 原文或指定 prior revision 的 after 精确文字/digest，其他段原样；追加 op:rollback revision（含 rollback_to{kind:base|revision,seq}、before/after/digests、actor/at/reason）与 history，不删除任何既有 revision/history；可继续 edit/ai-edit；同样不写 source → nf-collab-edit-result/1", collab_edit_cmd.cmd_rollback, aliases=["rollback-paragraph"])
+    p.add_argument("collab", metavar="COLLAB", help="协作记录 id ced_<16hex>")
+    p.add_argument("--paragraph", default=None, metavar="pN", help="目标段落 p1..pN")
+    p.add_argument("--to", default=None, metavar="TARGET", help="回退目标：base 或 revision:<seq>（该段之前某条 revision 的序号；不存在/属于他段→NF-CED-007）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类回退者（机器/模型/agent 身份拒 NF-CED-005）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空回退原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→NF-CED-004 零写")
+
+    p = _ce_leaf("accept", "写（人工闸，唯一写真源操作）：accept COLLAB --confirm --by human:<name> --reason TEXT [--at ISO] [--expect-digest HEX64] → 先 verify（invalid 003 / stale 004 零写）；必须显式 --confirm + 具名人类 --by（拒机器/模型/自动样身份）+ 非空 --reason（缺/机器 by/空 reason→NF-CED-005 零写）；仅 editing（accepted→006）；accept 前真源字节/digest 与 base_digest 不符→NF-CED-004 stale 拒覆盖不自动 merge；成功把 working 按段落以空行 join 的字节写入真实 source，记录 accept{by{kind:human,id:human:<name>,name},at,reason,confirm:true,accepted_digest}、status=accepted，追加 history(accept)，重签 edit_digest；返回 source_written=true/accepted_digest/source_digest → nf-collab-edit-result/1", collab_edit_cmd.cmd_accept)
+    p.add_argument("collab", metavar="COLLAB", help="协作记录 id ced_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认由具名人类把 working 接受写入真实 source")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类接受者 human:<name> 或 <name>（机器/模型/agent 身份拒 NF-CED-005）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空接受原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（accept.at；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→NF-CED-004 零写")
+
+    p = _ce_leaf("verify", "只读零写 fail-closed：verify [COLLAB] [--expect-digest HEX64] → 独立复算全部或指定记录：closed schema/id 公式/edit_digest/base 由 base 段落重算摘要/revisions seq+id 公式+actor 身份（human:*/agent:*）+before/after 摘要+before 链+op/rollback_to 回退目标精确匹配+after 链/working==base+revisions 终态/attribution 逐段由 base+revisions 重算/initial_actor 身份/history seq+prev_digest+entry_digest+create/edit|rollback/accept 逐条/accept confirm=true+具名 human+非空 reason+accepted_digest==working 字节/真实 source 摘要（editing 不符→stale source_changed/missing；accepted 不符→invalid accepted_source_mismatch）；tamper→invalid NF-CED-003；--expect-digest 不符→stale NF-CED-004；不修复不重建 → nf-collab-edit-verify/1", collab_edit_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="COLLAB", help="可选：只校验指定 ced_<16hex>（缺省校验 collab-edits/ 全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 edit_digest 不符→state=stale NF-CED-004 exit3")
     return parser
 
 

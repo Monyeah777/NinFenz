@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-collab-edit-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "slot_id",
+    "status",
+    "source_path",
+    "source_digest",
+    "base_digest",
+    "accepted_digest",
+    "edit_digest",
+    "base",
+    "working",
+    "paragraphs",
+    "diff",
+    "attribution",
+    "revisions",
+    "history",
+    "accept",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-collab-edit-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ced_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "slot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "editing",
+        "accepted"
+      ]
+    },
+    "source_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "base_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "accepted_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "edit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "base": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paragraph_id",
+          "text"
+        ],
+        "properties": {
+          "paragraph_id": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]*$"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "working": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paragraph_id",
+          "text"
+        ],
+        "properties": {
+          "paragraph_id": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]*$"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "paragraphs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "paragraph_id",
+          "base",
+          "working",
+          "changed",
+          "base_digest",
+          "current_digest"
+        ],
+        "properties": {
+          "paragraph_id": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]*$"
+          },
+          "base": {
+            "type": "string"
+          },
+          "working": {
+            "type": "string"
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "base_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "current_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed",
+        "unchanged",
+        "entries"
+      ],
+      "properties": {
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]*$"
+          }
+        },
+        "unchanged": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^p[1-9][0-9]*$"
+          }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "paragraph_id",
+              "changed",
+              "unified"
+            ],
+            "properties": {
+              "paragraph_id": {
+                "type": "string",
+                "pattern": "^p[1-9][0-9]*$"
+              },
+              "changed": {
+                "type": "boolean"
+              },
+              "unified": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "attribution": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    },
+    "accept": {
+      "oneOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
