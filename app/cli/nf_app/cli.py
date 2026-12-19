@@ -89,6 +89,7 @@ from .commands import (
     form_consistency_cmd,
     form_pack_cmd,
     multiform_export_cmd,
+    form_a11y_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5662,6 +5663,45 @@ def build_parser() -> argparse.ArgumentParser:
     p = _mfx_leaf("verify", "只读 fail-closed：verify [MANIFEST] [--root ROOT] → 核验单个 MANIFEST（路径或 id）或 --root 下全部清单：closed schema/manifest_digest/id 派生/受控路径/targets 条目对齐/counts/status/history attempt/路径逃逸与符号链接/每个 done 输出存在且 bytes+sha256 对/按源重投射 output_digest 与重渲染字节对/源原始字节摘要新鲜；failed 项 error 与原因自洽 → nf-multiform-export-verify/1 {verified,scope{kind:manifest|root,target},counts{manifests,valid,invalid,stale,targets,done,failed,checked_outputs},checks[],items[],issues[],verify_digest}；integrity→NF-MFX-003 exit3 且 result 为 verified=false 报告；源变→NF-MFX-006 exit3 报告；诚实 partial 清单的完整性可 verified=true exit0（status 仍 partial）；空 root→verified=true 零写", multiform_export_cmd.cmd_verify)
     p.add_argument("manifest", nargs="?", default=None, metavar="MANIFEST", help="可选：清单路径或 mfx id；缺省=核验 --root 下全部清单")
 
+    # ---------------------------------------------------------------- form-a11y (V7-42)
+    faa = sub.add_parser("form-a11y", help="V7-42 形态可访问性检查 nf-form-a11y/1：长文/卡片/问答同一套 a11y 规则集（图片缺 alt/alt 空、标题多 h1/跳级、阅读顺序缺失/非法/异常、卡片/问答必填为空）；每条 violation 带 id/rule_id/severity/form/path/pointer/message/why/fix；per_form pass/errors/warns + overall pass|fail；fix-preview 给 changes[{issue_id,rule_id,form,path,pointer,old,new}]/diff/preview_digest 且不可修列 unrepairable；fix-apply 须 --confirm --by 具名人类 --reason 只改目标 alt 并写复检报告+receipt（保留 old/digests）；show/verify/check 只读（check/fix-preview 的 --out 只写该报告/预览文件）；tamper→NF-FAA-003、源变/过期→NF-FAA-006；纯 Python，未接 MCP/Studio）", description="V7-42 形态可访问性检查：check|show|fix-preview|fix-apply|verify；三形态同一规则集、per-form+overall 状态、违规定位、修复预览/确认应用/复检、tamper/stale；纯 Python")
+    _add_json_flag(faa)
+    faa.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 form-a11y/reports|receipts；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    faasub = faa.add_subparsers(dest="form_a11y_cmd", required=True, parser_class=NfParser)
+
+    def _faa_leaf(name: str, help_text: str, func):
+        pp = faasub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _faa_leaf("check", "只读（--out 只写该报告文件，不写 store、不改文档）：check DOC DOC DOC [--root ROOT] [--at ISO8601] [--out REPORT.json] → DOC 须恰好为 long/card/qa 三形态各一份 nf-a11y-doc/1（closed schema + doc_digest）→ nf-a11y-result/1 {schema,id,at,ruleset{id,version,digest},docs[{form,path,sha256,doc_digest,doc_id}],issues[{id,rule_id,severity,form,doc_id,path,pointer,message,why,fix{repairable,suggested_alt?,from?,reason?}}],per_form{long|card|qa:{pass,errors,warns}},counts{issues,errors,warns,forms_checked,forms_passed},overall:pass|fail,result_digest}；任一 error→该形态 fail→overall fail；坏 schema→NF-FAA-001、缺文件→002、doc_digest 被改→003；overall 为状态不改变 exit0", form_a11y_cmd.cmd_check)
+    p.add_argument("docs", nargs="+", metavar="DOC", help="恰好三份形态文档（long/card/qa 各一份；nf-a11y-doc/1）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：报告时间（确定性测试用；缺省当前 UTC）")
+    p.add_argument("--out", default=None, metavar="REPORT.json", help="可选：把 nf-a11y-result/1 报告写到该路径（canonical JSON+LF；只写报告，不写 store、不改文档）；缺省完全零写")
+
+    p = _faa_leaf("fix-preview", "只读零写（--out 只写预览文件，不改文档/不写 store）：fix-preview DOC DOC DOC [--report REPORT] [--root ROOT] [--at ISO8601] [--expires-at ISO8601] [--out PREVIEW.json] → 校验三形态文档；给了 --report 时先核验其未篡改且不过期/不过时 → nf-a11y-fix-preview/1 {schema,id,at,expires_at?,ruleset,result{id,result_digest,at},docs[...],changes[{issue_id,rule_id,form,path,pointer,old:null|string,new}],unrepairable[{issue_id,rule_id,form,path,pointer,reason}],counts{changes,unrepairable},diff,preview_digest}；只有 alt 缺/空且能从 title→caption→alt_hints→文件名主干 得到候选才进 changes（old=null 表示 alt 原缺失）；标题/阅读顺序/卡片/问答结构等列入 unrepairable 不假装可修", form_a11y_cmd.cmd_fix_preview)
+    p.add_argument("docs", nargs="+", metavar="DOC", help="恰好三份形态文档（long/card/qa 各一份）")
+    p.add_argument("--report", default=None, metavar="REPORT", help="可选：check --out 保存的报告路径或 root/form-a11y/reports 下的 id；须与当前三份文档一致（否则 NF-FAA-006 stale）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：预览时间（缺省当前 UTC）")
+    p.add_argument("--expires-at", default=None, metavar="ISO8601", help="可选：过期时间（须晚于 --at；fix-apply 的 --at 晚于它→NF-FAA-006 零写）")
+    p.add_argument("--out", default=None, metavar="PREVIEW.json", help="可选：把预览写到该路径；缺省完全零写")
+
+    p = _faa_leaf("fix-apply", "写（须 --confirm --by 具名人类 --reason，缺/占位名→NF-FAA-004 exit1 零写）：fix-apply PREVIEW.json --confirm --by NAME --reason TEXT [--root ROOT] [--at ISO8601] → 核验预览 closed/id/preview_digest/与当前文档重算一致、未过期、源未变（tamper→003、stale/过期→006 零写；changes 为空→005 exit1 零写）→ 仅把 changes 指向的 alt 字段写入对应形态文档（top-level image 的 /items/i/alt 或 card/qa 嵌入图的 /items/i/image/alt），重算 doc_digest，其他字段逐字节语义不变；重算复检结果并写 root/form-a11y/reports/<id>.json，写 receipt root/form-a11y/receipts/<id>.json（保留 changes.old/docs_before/预览 digest）→ nf-a11y-fix-apply-result/1 {schema,action,changed,at,receipt_path,receipt,recheck,resolved_issue_ids,remaining_issues,all_applied_resolved,overall,apply_digest}；复检通过→overall=pass，尚有不可修违规→overall=fail 且 remaining_issues 诚实列出", form_a11y_cmd.cmd_fix_apply)
+    p.add_argument("preview", metavar="PREVIEW", help="fix-preview --out 保存的预览路径（或 root/form-a11y/previews 下的 id）")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认应用预览中的目标修复")
+    p.add_argument("--by", default=None, metavar="NAME", help="必须：具名人类批准人（非空、非 ai/agent/bot/system 等占位名）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="必须：修复理由（非空，写入 receipt）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：应用时间（缺省当前 UTC；晚于 preview.expires_at→NF-FAA-006）")
+
+    p = _faa_leaf("show", "只读 fail-closed：show REPORT [--root ROOT] → 报告路径或 root/form-a11y/reports 下的 id → 核验 closed schema/result_digest/id/规则集/逐 issue 派生/per_form/overall 与按文档重算，再核验 docs 原始字节 sha256 新鲜度 → nf-a11y-show/1 {report_path,state:current|stale,overall,per_form,counts,issues,problems[],report,show_digest}；篡改→NF-FAA-003 exit3；源变/缺失 stale→NF-FAA-006 exit3 且 result.state=stale；零写", form_a11y_cmd.cmd_show)
+    p.add_argument("report", metavar="REPORT", help="报告路径或 root/form-a11y/reports 下的 id")
+
+    p = _faa_leaf("verify", "只读 fail-closed：verify [ARTIFACT] [--root ROOT] → 自动识别 report(nf-a11y-result/1)/preview(nf-a11y-fix-preview/1)/receipt(nf-a11y-receipt/1) 或 args 缺省时扫描 root/form-a11y/{reports,receipts,previews}/*.json → 核验 closed schema/digest/id/规则集/docs 新鲜（sha256）/按当前文档重算报告与预览/由当前文档回退 receipt.changes 旧值得到 docs_before 并重算修复前结果/复检报告一致 → nf-a11y-verify/1 {verified,scope{kind:artifact|root,artifact,target},counts{artifacts,valid,invalid,stale},checks[],items[{artifact,path,id,valid,stale,overall?,issues[{code,message,path?}]}],verify_digest}；篡改/损坏→NF-FAA-003 exit3 且 result.verified=false；仅源变/缺失 stale→NF-FAA-006 exit3 报告；空 root→verified=true counts 0 零写", form_a11y_cmd.cmd_verify)
+    p.add_argument("artifact", nargs="?", default=None, metavar="ARTIFACT", help="可选：report/preview/receipt 路径或 store 下 id；缺省=核验 --root 下全部产物")
+
+    return parser
     return parser
 
 

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/form_a11y/nf-a11y-verify.schema.json",
+  "title": "nf-a11y-verify/1 — 形态可访问性产物核验（V7-42 form-a11y：closed/digest/id/docs_fresh/recompute，tamper→NF-FAA-003、stale→NF-FAA-006）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-a11y-verify/1"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "artifact",
+            "root"
+          ]
+        },
+        "artifact": {
+          "enum": [
+            "report",
+            "preview",
+            "receipt",
+            "root",
+            "unknown"
+          ]
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "artifact",
+        "target"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifacts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "artifacts",
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verifyItem"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "counts",
+    "checks",
+    "items",
+    "verify_digest"
+  ],
+  "$defs": {
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 400
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ]
+    },
+    "verifyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "enum": [
+            "report",
+            "preview",
+            "receipt",
+            "unknown"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "overall": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        }
+      },
+      "required": [
+        "artifact",
+        "path",
+        "id",
+        "valid",
+        "stale",
+        "issues"
+      ]
+    }
+  }
+}

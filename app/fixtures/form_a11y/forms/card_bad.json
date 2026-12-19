@@ -1,0 +1,56 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "card",
+  "id": "a11y_card_bad",
+  "title": "星桥 3.0 学习卡片（草稿）",
+  "items": [
+    {
+      "id": "c0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 学习卡片"
+    },
+    {
+      "id": "c1",
+      "type": "heading",
+      "level": 3,
+      "text": "离线写作"
+    },
+    {
+      "id": "c2",
+      "type": "card",
+      "front": "断网时还能编辑吗？",
+      "back": "",
+      "image": {
+        "src": "media/offline-card.png"
+      }
+    },
+    {
+      "id": "c3",
+      "type": "card",
+      "front": "一次导出能产出哪些形态？",
+      "back": "长文、卡片与问答。",
+      "image": {
+        "src": "media/export-card.png",
+        "alt": ""
+      }
+    },
+    {
+      "id": "c4",
+      "type": "heading",
+      "level": 1,
+      "text": "重复的一级标题"
+    }
+  ],
+  "reading_order": [
+    "c0",
+    "c2",
+    "c1",
+    "c3",
+    "c4"
+  ],
+  "alt_hints": {
+    "c2": "离线写作卡片插图"
+  },
+  "doc_digest": "584a7a9fc57eeb9d513b933f9a8511b34427206684b78b506037aac6c80ca304"
+}

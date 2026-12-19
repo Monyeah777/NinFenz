@@ -1,0 +1,49 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "card",
+  "id": "a11y_card_fix",
+  "title": "星桥 3.0 学习卡片（待补替代文本）",
+  "items": [
+    {
+      "id": "g0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 学习卡片"
+    },
+    {
+      "id": "g1",
+      "type": "heading",
+      "level": 2,
+      "text": "离线写作"
+    },
+    {
+      "id": "g2",
+      "type": "card",
+      "front": "断网时还能编辑吗？",
+      "back": "可以：草稿、校验与导出都在本地完成。",
+      "image": {
+        "src": "media/offline-card.png",
+        "alt": "离线写作卡片插图"
+      }
+    },
+    {
+      "id": "g3",
+      "type": "card",
+      "front": "如何命名导出文件？",
+      "back": "导出文件按形态与目标 id 命名。",
+      "image": {
+        "src": "media/export-file.png"
+      }
+    }
+  ],
+  "reading_order": [
+    "g0",
+    "g1",
+    "g2",
+    "g3"
+  ],
+  "alt_hints": {
+    "g3": "导出文件命名示意"
+  },
+  "doc_digest": "7a956c503053cbf18879a9983a105b51b3a1cff0b8acca913f87b128ad9b7b5c"
+}

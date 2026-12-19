@@ -1,0 +1,52 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "qa",
+  "id": "a11y_qa_launch",
+  "title": "星桥 3.0 发布问答",
+  "items": [
+    {
+      "id": "q0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 发布问答"
+    },
+    {
+      "id": "q1",
+      "type": "heading",
+      "level": 2,
+      "text": "上手与兼容"
+    },
+    {
+      "id": "q2",
+      "type": "qa",
+      "question": "升级到 3.0 需要重新导入草稿吗？",
+      "answer": "不需要。旧草稿在工作区打开时会按新结构校验并保留原始内容。",
+      "image": {
+        "src": "media/upgrade-faq.png",
+        "alt": "升级示意图：旧草稿经过校验后进入星桥 3.0 工作区",
+        "title": "升级流程",
+        "caption": "升级流程示意"
+      }
+    },
+    {
+      "id": "q3",
+      "type": "heading",
+      "level": 2,
+      "text": "可访问性"
+    },
+    {
+      "id": "q4",
+      "type": "qa",
+      "question": "可访问性检查覆盖哪些形态？",
+      "answer": "长文、卡片与问答使用同一套规则集检查图片替代文本、标题层级与阅读顺序。"
+    }
+  ],
+  "reading_order": [
+    "q0",
+    "q1",
+    "q2",
+    "q3",
+    "q4"
+  ],
+  "doc_digest": "ae07af731569572a1e1abcc474bc67f713ee51f2fa6c6b5e96013260b5bd219e"
+}

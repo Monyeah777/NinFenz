@@ -1,0 +1,81 @@
+{
+  "schema": "nf-a11y-ruleset/1",
+  "id": "wcag-forms-struct",
+  "version": 1,
+  "title": "跨形态结构化可访问性规则集（long/card/qa 同一套）",
+  "rules": [
+    {
+      "rule_id": "image_alt_missing",
+      "severity": "error",
+      "fixable": true,
+      "title": "图片缺少替代文本",
+      "why": "WCAG 2.2 1.1.1 非文本内容：图片必须提供等价的文本替代；PDF/UA 同样要求为图片提供替代描述。",
+      "fix": "由 title -> caption -> alt_hints -> 文件名主干 生成候选 alt；经 fix-preview 预览、fix-apply 确认后只写入该图片的 alt 字段。"
+    },
+    {
+      "rule_id": "image_alt_empty",
+      "severity": "error",
+      "fixable": true,
+      "title": "图片 alt 为空或仅空白",
+      "why": "WCAG 2.2 1.1.1 非文本内容：空的替代文本无法传达图片信息；装饰性图片需显式标记，本规则集要求内容图片有非空 alt。",
+      "fix": "由 title -> caption -> alt_hints -> 文件名主干 生成候选 alt；经 fix-preview 预览、fix-apply 确认后只替换该图片的 alt 字段。"
+    },
+    {
+      "rule_id": "heading_multiple_h1",
+      "severity": "error",
+      "fixable": false,
+      "title": "同一文档出现多个一级标题",
+      "why": "WCAG 2.2 1.3.1 信息与关系 / 2.4.6 标题和标签：每篇文档应有单一顶层标题，多个 h1 会破坏大纲语义。",
+      "fix": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+    },
+    {
+      "rule_id": "heading_level_skip",
+      "severity": "error",
+      "fixable": false,
+      "title": "标题层级跳级",
+      "why": "WCAG 2.2 1.3.1 信息与关系 / 2.4.6 标题和标签：标题层级应按顺序递进，首个标题为 h1，后续标题较前一个有标题的层级最多加 1。",
+      "fix": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+    },
+    {
+      "rule_id": "reading_order_missing",
+      "severity": "error",
+      "fixable": false,
+      "title": "阅读顺序缺失",
+      "why": "WCAG 2.2 1.3.2 有意义的顺序 / PDF/UA 阅读顺序：长文、卡片、问答都需要明确的阅读顺序，且应覆盖全部条目。",
+      "fix": "人工修订：在文档顶层补充覆盖全部条目 id 的 reading_order 数组；顺序代表语义，本工具不自动编排。"
+    },
+    {
+      "rule_id": "reading_order_invalid",
+      "severity": "error",
+      "fixable": false,
+      "title": "阅读顺序非法",
+      "why": "WCAG 2.2 1.3.2 有意义的顺序：reading_order 必须恰好是全部条目 id 的一次排列（无未知 id、无重复、无遗漏）。",
+      "fix": "人工修订：把 reading_order 改为 items 中全部 id 的一次排列；本工具不自动编排语义顺序。"
+    },
+    {
+      "rule_id": "reading_order_anomaly",
+      "severity": "error",
+      "fixable": false,
+      "title": "阅读顺序与标题归属异常",
+      "why": "WCAG 2.2 1.3.2 有意义的顺序：标题必须先于其所属内容被读到；reading_order 把标题所属内容排在标题之前会破坏阅读顺序。",
+      "fix": "人工修订：把该内容条目移回其所属标题之后（或调整标题结构）；顺序修正涉及语义，本工具不自动修复。"
+    },
+    {
+      "rule_id": "card_fields_missing",
+      "severity": "error",
+      "fixable": false,
+      "title": "卡片 front/back 为空",
+      "why": "WCAG 2.2 4.1.2 名称、角色、值：每张卡片都必须有非空的正面提示 front 与背面解释 back，空字段会让卡片不可理解。",
+      "fix": "人工补全该卡片的 front/back 文本；内容需作者撰写，本工具不自动生成。"
+    },
+    {
+      "rule_id": "qa_fields_missing",
+      "severity": "error",
+      "fixable": false,
+      "title": "问答 question/answer 为空",
+      "why": "WCAG 2.2 4.1.2 名称、角色、值 / 1.3.1 信息与关系：每条问答都必须有非空的问题 question 与答案 answer。",
+      "fix": "人工补全该问答的 question/answer 文本；内容需作者撰写，本工具不自动生成。"
+    }
+  ],
+  "ruleset_digest": "df3f30fcee3d9c10419654a31daaec5925363921a88b2931f04d07762b9ed868"
+}

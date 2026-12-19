@@ -1,0 +1,52 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "card",
+  "id": "a11y_card_launch",
+  "title": "星桥 3.0 学习卡片",
+  "items": [
+    {
+      "id": "c0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 学习卡片"
+    },
+    {
+      "id": "c1",
+      "type": "heading",
+      "level": 2,
+      "text": "离线写作"
+    },
+    {
+      "id": "c2",
+      "type": "card",
+      "front": "断网时还能编辑和校验吗？",
+      "back": "可以：草稿、校验与导出都在本地工作区完成。",
+      "image": {
+        "src": "media/offline-card.png",
+        "alt": "离线写作卡片插图：一台没有连接网络的笔记本电脑",
+        "title": "离线写作",
+        "caption": "离线写作卡片"
+      }
+    },
+    {
+      "id": "c3",
+      "type": "heading",
+      "level": 2,
+      "text": "多形导出"
+    },
+    {
+      "id": "c4",
+      "type": "card",
+      "front": "一次导出能产出哪些形态？",
+      "back": "长文、卡片与问答三种形态可以来自同一份真实源。"
+    }
+  ],
+  "reading_order": [
+    "c0",
+    "c1",
+    "c2",
+    "c3",
+    "c4"
+  ],
+  "doc_digest": "78fedf8f63b05995855310975605941b09ef0e1cd03f24ed3695ecab730d11db"
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "qa",
+  "id": "a11y_qa_fix",
+  "title": "星桥 3.0 发布问答（待补替代文本）",
+  "items": [
+    {
+      "id": "h0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 发布问答"
+    },
+    {
+      "id": "h1",
+      "type": "heading",
+      "level": 2,
+      "text": "上手与兼容"
+    },
+    {
+      "id": "h2",
+      "type": "qa",
+      "question": "升级到 3.0 需要重新导入草稿吗？",
+      "answer": "不需要。旧草稿会保留。",
+      "image": {
+        "src": "media/upgrade-faq.png",
+        "alt": ""
+      }
+    }
+  ],
+  "reading_order": [
+    "h0",
+    "h1",
+    "h2"
+  ],
+  "doc_digest": "e7240a72caed9a08ac4d1dcd727a88381adfd4d63aadec8995398f6e6f6ad5e7"
+}

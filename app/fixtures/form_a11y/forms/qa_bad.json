@@ -1,0 +1,49 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "qa",
+  "id": "a11y_qa_bad",
+  "title": "星桥 3.0 发布问答（草稿）",
+  "items": [
+    {
+      "id": "q0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 发布问答"
+    },
+    {
+      "id": "q1",
+      "type": "heading",
+      "level": 2,
+      "text": "上手与兼容"
+    },
+    {
+      "id": "q2",
+      "type": "qa",
+      "question": "",
+      "answer": "不需要。旧草稿会保留。"
+    },
+    {
+      "id": "q3",
+      "type": "qa",
+      "question": "升级需要重新导入吗？",
+      "answer": "",
+      "image": {
+        "src": "media/upgrade-faq.png",
+        "alt": ""
+      }
+    },
+    {
+      "id": "q4",
+      "type": "heading",
+      "level": 4,
+      "text": "可访问性"
+    },
+    {
+      "id": "q5",
+      "type": "heading",
+      "level": 1,
+      "text": "重复的一级标题"
+    }
+  ],
+  "doc_digest": "bf031b7bd53c4f7fef4269613b219f45dbe85aa13a4427aee3f6d2b081941269"
+}

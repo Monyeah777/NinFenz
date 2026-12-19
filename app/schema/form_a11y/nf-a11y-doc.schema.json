@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/form_a11y/nf-a11y-doc.schema.json",
+  "title": "nf-a11y-doc/1 — 形态可访问性文档（V7-42 form-a11y：long/card/qa 结构化条目 + reading_order + doc_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-a11y-doc/1"
+    },
+    "form": {
+      "enum": [
+        "long",
+        "card",
+        "qa"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,47}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/headingItem"
+          },
+          {
+            "$ref": "#/$defs/paraItem"
+          },
+          {
+            "$ref": "#/$defs/imageItem"
+          },
+          {
+            "$ref": "#/$defs/cardItem"
+          },
+          {
+            "$ref": "#/$defs/qaItem"
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "reading_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "maxItems": 64
+    },
+    "alt_hints": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,47}$"
+      }
+    },
+    "doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "form",
+    "id",
+    "title",
+    "items",
+    "doc_digest"
+  ],
+  "$defs": {
+    "itemId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+    },
+    "headingItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "type": {
+          "const": "heading"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "level",
+        "text"
+      ]
+    },
+    "paraItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "type": {
+          "const": "para"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "text"
+      ]
+    },
+    "imageItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "type": {
+          "const": "image"
+        },
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "src"
+      ]
+    },
+    "imageRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "src"
+      ]
+    },
+    "cardItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "type": {
+          "const": "card"
+        },
+        "front": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "back": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "image": {
+          "$ref": "#/$defs/imageRef"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "front",
+        "back"
+      ]
+    },
+    "qaItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/itemId"
+        },
+        "type": {
+          "const": "qa"
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "image": {
+          "$ref": "#/$defs/imageRef"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "question",
+        "answer"
+      ]
+    }
+  }
+}

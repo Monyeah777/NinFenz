@@ -1,0 +1,699 @@
+{
+  "ruleset": {
+    "id": "wcag-forms-struct",
+    "version": 1,
+    "digest": "df3f30fcee3d9c10419654a31daaec5925363921a88b2931f04d07762b9ed868",
+    "sha256": "36a985aadcc8dfab9c33957e92548a3adf9d75c5c5c6c566a6a1f6cd8ca482aa",
+    "bytes": 4371
+  },
+  "docs": {
+    "long.json": {
+      "form": "long",
+      "path": "forms/long.json",
+      "sha256": "f6d859b23ddf4d2f6315c94c9a0dd33ce43d6a207c149519eb89e4c7afb5e2cc",
+      "doc_digest": "3109d482cf3b3a10f27020f535ed40b778a6ab38667f6f492318b0ac0fe74b9c",
+      "doc_id": "a11y_long_launch",
+      "bytes": 1677
+    },
+    "card.json": {
+      "form": "card",
+      "path": "forms/card.json",
+      "sha256": "805b79e5230b41b7b0a48e376032b50c2a94017cdb709d1af453eb1f7cc091d4",
+      "doc_digest": "78fedf8f63b05995855310975605941b09ef0e1cd03f24ed3695ecab730d11db",
+      "doc_id": "a11y_card_launch",
+      "bytes": 1222
+    },
+    "qa.json": {
+      "form": "qa",
+      "path": "forms/qa.json",
+      "sha256": "4f3a829a76a0372ba6e40d8e747574e41a7aa386f70fd35cf6dedd6588c3eb75",
+      "doc_digest": "ae07af731569572a1e1abcc474bc67f713ee51f2fa6c6b5e96013260b5bd219e",
+      "doc_id": "a11y_qa_launch",
+      "bytes": 1296
+    },
+    "long_bad.json": {
+      "form": "long",
+      "path": "forms/long_bad.json",
+      "sha256": "e834e3900e1519e079b4b42634d73b335848aa354cfd3ba1a961dddf2d133a1c",
+      "doc_digest": "ca7e2ee8895a36ac1079f1576ad569a2aab35df7b66e06c416ccb36fddd711e6",
+      "doc_id": "a11y_long_bad",
+      "bytes": 1076
+    },
+    "card_bad.json": {
+      "form": "card",
+      "path": "forms/card_bad.json",
+      "sha256": "e29b349ebb206f6df361f77a43376242a71d1e949559bd793d2cbff0e56db252",
+      "doc_digest": "584a7a9fc57eeb9d513b933f9a8511b34427206684b78b506037aac6c80ca304",
+      "doc_id": "a11y_card_bad",
+      "bytes": 1107
+    },
+    "qa_bad.json": {
+      "form": "qa",
+      "path": "forms/qa_bad.json",
+      "sha256": "6d5cc27119ef9a86b93e4e8fba7f7e0a108452c8c25eced54232dbb03d96ad53",
+      "doc_digest": "bf031b7bd53c4f7fef4269613b219f45dbe85aa13a4427aee3f6d2b081941269",
+      "doc_id": "a11y_qa_bad",
+      "bytes": 988
+    },
+    "fix_long.json": {
+      "form": "long",
+      "path": "forms/fix_long.json",
+      "sha256": "b0425fdbf47698652089e921bc3642689e874174dfcc3d9f124d4579a9d74713",
+      "doc_digest": "e4145b37473af9cdc97116ffde009470e29a8d5e5abb34f900ee446fae5371e2",
+      "doc_id": "a11y_long_fix",
+      "bytes": 836
+    },
+    "fix_card.json": {
+      "form": "card",
+      "path": "forms/fix_card.json",
+      "sha256": "f41fb10d266e86023e3485f39b26ff243348267c38af5cb1f2d063eb05529c15",
+      "doc_digest": "7a956c503053cbf18879a9983a105b51b3a1cff0b8acca913f87b128ad9b7b5c",
+      "doc_id": "a11y_card_fix",
+      "bytes": 1082
+    },
+    "fix_qa.json": {
+      "form": "qa",
+      "path": "forms/fix_qa.json",
+      "sha256": "ef3259d453d5e34976b3a641a947aa2b3776e6b8be03f0d8eff4946e58a1ea0b",
+      "doc_digest": "e7240a72caed9a08ac4d1dcd727a88381adfd4d63aadec8995398f6e6f6ad5e7",
+      "doc_id": "a11y_qa_fix",
+      "bytes": 762
+    }
+  },
+  "clean": {
+    "at": "2026-12-19T12:00:00Z",
+    "docs": [
+      "forms/long.json",
+      "forms/card.json",
+      "forms/qa.json"
+    ],
+    "result_id": "aar_7b127d6774dabee6",
+    "result_digest": "7ad95c3c27dffd2c326d87af1042f494eed29aca2503a47a555f22206ddbd50b",
+    "overall": "pass",
+    "per_form": {
+      "long": {
+        "pass": true,
+        "errors": 0,
+        "warns": 0
+      },
+      "card": {
+        "pass": true,
+        "errors": 0,
+        "warns": 0
+      },
+      "qa": {
+        "pass": true,
+        "errors": 0,
+        "warns": 0
+      }
+    },
+    "counts": {
+      "issues": 0,
+      "errors": 0,
+      "warns": 0,
+      "forms_checked": 3,
+      "forms_passed": 3
+    },
+    "issues": []
+  },
+  "bad": {
+    "at": "2026-12-19T12:00:00Z",
+    "docs": [
+      "forms/long_bad.json",
+      "forms/card_bad.json",
+      "forms/qa_bad.json"
+    ],
+    "result_id": "aar_a04cb67f2107e7c7",
+    "result_digest": "9596c625b82e1759766780b54437c2d388665281c363b60acc092990453ce471",
+    "overall": "fail",
+    "per_form": {
+      "long": {
+        "pass": false,
+        "errors": 5,
+        "warns": 0
+      },
+      "card": {
+        "pass": false,
+        "errors": 6,
+        "warns": 0
+      },
+      "qa": {
+        "pass": false,
+        "errors": 6,
+        "warns": 0
+      }
+    },
+    "counts": {
+      "issues": 17,
+      "errors": 17,
+      "warns": 0,
+      "forms_checked": 3,
+      "forms_passed": 0
+    },
+    "issues": [
+      {
+        "issue_id": "aai_6368d6a5d0cb9691",
+        "rule_id": "heading_multiple_h1",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/1/level",
+        "message": "标题 b1 是本文档第 2 个 h1（同一文档只允许一个一级标题）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_1e6ec06486262073",
+        "rule_id": "heading_level_skip",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/2/level",
+        "message": "标题 b2 由 b1 的 h1 跳到 h3（层级不得跳级）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_d088b70f3cd6cc8c",
+        "rule_id": "image_alt_missing",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/4/alt",
+        "message": "图片 b4 缺少 alt 替代文本（src=media/rocket.svg）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "发射准备",
+          "from": "title"
+        }
+      },
+      {
+        "issue_id": "aai_ff72a38f420b070c",
+        "rule_id": "image_alt_empty",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/5/alt",
+        "message": "图片 b5 的 alt 为空或仅空白（src=media/blank.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "空白插图",
+          "from": "caption"
+        }
+      },
+      {
+        "issue_id": "aai_4a3f342b6369f5a9",
+        "rule_id": "reading_order_anomaly",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/reading_order/1",
+        "message": "reading_order 把条目 b3（属于标题 b2 的内容）排在标题之前（位置 1 < 3）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：把该内容条目移回其所属标题之后（或调整标题结构）；顺序修正涉及语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_de4078087051ce29",
+        "rule_id": "heading_level_skip",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/1/level",
+        "message": "标题 c1 由 c0 的 h1 跳到 h3（层级不得跳级）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_c68d78a9e9801c79",
+        "rule_id": "card_fields_missing",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/2/back",
+        "message": "卡片 c2 的 back 为空",
+        "fix": {
+          "repairable": false,
+          "reason": "人工补全该卡片的 front/back 文本；内容需作者撰写，本工具不自动生成。"
+        }
+      },
+      {
+        "issue_id": "aai_97151d0d0e65c385",
+        "rule_id": "image_alt_missing",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/2/image/alt",
+        "message": "图片 c2 缺少 alt 替代文本（src=media/offline-card.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "离线写作卡片插图",
+          "from": "alt_hints"
+        }
+      },
+      {
+        "issue_id": "aai_1340ce7255fd3738",
+        "rule_id": "image_alt_empty",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/3/image/alt",
+        "message": "图片 c3 的 alt 为空或仅空白（src=media/export-card.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "export card",
+          "from": "filename"
+        }
+      },
+      {
+        "issue_id": "aai_5341dc3e58c3cb4e",
+        "rule_id": "heading_multiple_h1",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/4/level",
+        "message": "标题 c4 是本文档第 2 个 h1（同一文档只允许一个一级标题）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_4ad1f1723f446029",
+        "rule_id": "reading_order_anomaly",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/reading_order/1",
+        "message": "reading_order 把条目 c2（属于标题 c1 的内容）排在标题之前（位置 1 < 2）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：把该内容条目移回其所属标题之后（或调整标题结构）；顺序修正涉及语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_54827cd0fe128208",
+        "rule_id": "qa_fields_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/2/question",
+        "message": "问答 q2 的 question 为空",
+        "fix": {
+          "repairable": false,
+          "reason": "人工补全该问答的 question/answer 文本；内容需作者撰写，本工具不自动生成。"
+        }
+      },
+      {
+        "issue_id": "aai_a64161f00a94fa2e",
+        "rule_id": "qa_fields_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/3/answer",
+        "message": "问答 q3 的 answer 为空",
+        "fix": {
+          "repairable": false,
+          "reason": "人工补全该问答的 question/answer 文本；内容需作者撰写，本工具不自动生成。"
+        }
+      },
+      {
+        "issue_id": "aai_5cec51078164f6be",
+        "rule_id": "image_alt_empty",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/3/image/alt",
+        "message": "图片 q3 的 alt 为空或仅空白（src=media/upgrade-faq.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "upgrade faq",
+          "from": "filename"
+        }
+      },
+      {
+        "issue_id": "aai_26ffd2d00ac1fd3d",
+        "rule_id": "heading_level_skip",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/4/level",
+        "message": "标题 q4 由 q1 的 h2 跳到 h4（层级不得跳级）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_5a2411110689f0eb",
+        "rule_id": "heading_multiple_h1",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/5/level",
+        "message": "标题 q5 是本文档第 2 个 h1（同一文档只允许一个一级标题）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+        }
+      },
+      {
+        "issue_id": "aai_d1f9d81091575d55",
+        "rule_id": "reading_order_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/reading_order",
+        "message": "缺少 reading_order：无法确定该形态的阅读顺序（应为覆盖全部条目 id 的序列）",
+        "fix": {
+          "repairable": false,
+          "reason": "人工修订：在文档顶层补充覆盖全部条目 id 的 reading_order 数组；顺序代表语义，本工具不自动编排。"
+        }
+      }
+    ]
+  },
+  "fix": {
+    "at": "2026-12-19T12:00:00Z",
+    "docs": [
+      "forms/fix_long.json",
+      "forms/fix_card.json",
+      "forms/fix_qa.json"
+    ],
+    "result_id": "aar_47dd934d6288a098",
+    "result_digest": "64288e80d9c5131c9527331f95c229e127b4ca5d172702a78521d2307a5d1819",
+    "overall": "fail",
+    "per_form": {
+      "long": {
+        "pass": false,
+        "errors": 2,
+        "warns": 0
+      },
+      "card": {
+        "pass": false,
+        "errors": 1,
+        "warns": 0
+      },
+      "qa": {
+        "pass": false,
+        "errors": 1,
+        "warns": 0
+      }
+    },
+    "counts": {
+      "issues": 4,
+      "errors": 4,
+      "warns": 0,
+      "forms_checked": 3,
+      "forms_passed": 0
+    },
+    "issues": [
+      {
+        "issue_id": "aai_1e7733defd48e7fb",
+        "rule_id": "image_alt_missing",
+        "form": "long",
+        "path": "forms/fix_long.json",
+        "pointer": "/items/2/alt",
+        "message": "图片 f2 缺少 alt 替代文本（src=media/rocket.svg）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "发射准备",
+          "from": "title"
+        }
+      },
+      {
+        "issue_id": "aai_f9b3ad0736b820ad",
+        "rule_id": "image_alt_empty",
+        "form": "long",
+        "path": "forms/fix_long.json",
+        "pointer": "/items/3/alt",
+        "message": "图片 f3 的 alt 为空或仅空白（src=media/checklist.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "上线检查清单",
+          "from": "caption"
+        }
+      },
+      {
+        "issue_id": "aai_1c0496f3f3235417",
+        "rule_id": "image_alt_missing",
+        "form": "card",
+        "path": "forms/fix_card.json",
+        "pointer": "/items/3/image/alt",
+        "message": "图片 g3 缺少 alt 替代文本（src=media/export-file.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "导出文件命名示意",
+          "from": "alt_hints"
+        }
+      },
+      {
+        "issue_id": "aai_1a466d2853936056",
+        "rule_id": "image_alt_empty",
+        "form": "qa",
+        "path": "forms/fix_qa.json",
+        "pointer": "/items/2/image/alt",
+        "message": "图片 h2 的 alt 为空或仅空白（src=media/upgrade-faq.png）",
+        "fix": {
+          "repairable": true,
+          "suggested_alt": "upgrade faq",
+          "from": "filename"
+        }
+      }
+    ]
+  },
+  "bad_preview": {
+    "at": "2026-12-19T12:00:00Z",
+    "expires_at": "2026-12-19T13:00:00Z",
+    "id": "aap_c3f3baf4919f1177",
+    "preview_digest": "dfcf5ab6e7b907b40c68e2509bd43f9b4f37c7f9b77c833d88b2941ce5738524",
+    "result_id": "aar_a04cb67f2107e7c7",
+    "result_digest": "9596c625b82e1759766780b54437c2d388665281c363b60acc092990453ce471",
+    "counts": {
+      "changes": 5,
+      "unrepairable": 12
+    },
+    "changes": [
+      {
+        "issue_id": "aai_d088b70f3cd6cc8c",
+        "rule_id": "image_alt_missing",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/4/alt",
+        "old": null,
+        "new": "发射准备"
+      },
+      {
+        "issue_id": "aai_ff72a38f420b070c",
+        "rule_id": "image_alt_empty",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/5/alt",
+        "old": "   ",
+        "new": "空白插图"
+      },
+      {
+        "issue_id": "aai_97151d0d0e65c385",
+        "rule_id": "image_alt_missing",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/2/image/alt",
+        "old": null,
+        "new": "离线写作卡片插图"
+      },
+      {
+        "issue_id": "aai_1340ce7255fd3738",
+        "rule_id": "image_alt_empty",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/3/image/alt",
+        "old": "",
+        "new": "export card"
+      },
+      {
+        "issue_id": "aai_5cec51078164f6be",
+        "rule_id": "image_alt_empty",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/3/image/alt",
+        "old": "",
+        "new": "upgrade faq"
+      }
+    ],
+    "unrepairable": [
+      {
+        "issue_id": "aai_6368d6a5d0cb9691",
+        "rule_id": "heading_multiple_h1",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/1/level",
+        "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_1e6ec06486262073",
+        "rule_id": "heading_level_skip",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/items/2/level",
+        "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_4a3f342b6369f5a9",
+        "rule_id": "reading_order_anomaly",
+        "form": "long",
+        "path": "forms/long_bad.json",
+        "pointer": "/reading_order/1",
+        "reason": "人工修订：把该内容条目移回其所属标题之后（或调整标题结构）；顺序修正涉及语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_de4078087051ce29",
+        "rule_id": "heading_level_skip",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/1/level",
+        "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_c68d78a9e9801c79",
+        "rule_id": "card_fields_missing",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/2/back",
+        "reason": "人工补全该卡片的 front/back 文本；内容需作者撰写，本工具不自动生成。"
+      },
+      {
+        "issue_id": "aai_5341dc3e58c3cb4e",
+        "rule_id": "heading_multiple_h1",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/items/4/level",
+        "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_4ad1f1723f446029",
+        "rule_id": "reading_order_anomaly",
+        "form": "card",
+        "path": "forms/card_bad.json",
+        "pointer": "/reading_order/1",
+        "reason": "人工修订：把该内容条目移回其所属标题之后（或调整标题结构）；顺序修正涉及语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_54827cd0fe128208",
+        "rule_id": "qa_fields_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/2/question",
+        "reason": "人工补全该问答的 question/answer 文本；内容需作者撰写，本工具不自动生成。"
+      },
+      {
+        "issue_id": "aai_a64161f00a94fa2e",
+        "rule_id": "qa_fields_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/3/answer",
+        "reason": "人工补全该问答的 question/answer 文本；内容需作者撰写，本工具不自动生成。"
+      },
+      {
+        "issue_id": "aai_26ffd2d00ac1fd3d",
+        "rule_id": "heading_level_skip",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/4/level",
+        "reason": "人工修订：按内容语义补齐中间层级或调整标题级别；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_5a2411110689f0eb",
+        "rule_id": "heading_multiple_h1",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/items/5/level",
+        "reason": "人工修订：保留一个 h1，把其余 h1 按语义改为合适的下级标题；自动改级会改变文档语义，本工具不自动修复。"
+      },
+      {
+        "issue_id": "aai_d1f9d81091575d55",
+        "rule_id": "reading_order_missing",
+        "form": "qa",
+        "path": "forms/qa_bad.json",
+        "pointer": "/reading_order",
+        "reason": "人工修订：在文档顶层补充覆盖全部条目 id 的 reading_order 数组；顺序代表语义，本工具不自动编排。"
+      }
+    ],
+    "diff": "--- a/forms/long_bad.json#/items/4/alt\n+++ b/forms/long_bad.json#/items/4/alt\n- alt: (missing)\n+ alt: \"发射准备\"\n--- a/forms/long_bad.json#/items/5/alt\n+++ b/forms/long_bad.json#/items/5/alt\n- alt: \"   \"\n+ alt: \"空白插图\"\n--- a/forms/card_bad.json#/items/2/image/alt\n+++ b/forms/card_bad.json#/items/2/image/alt\n- alt: (missing)\n+ alt: \"离线写作卡片插图\"\n--- a/forms/card_bad.json#/items/3/image/alt\n+++ b/forms/card_bad.json#/items/3/image/alt\n- alt: \"\"\n+ alt: \"export card\"\n--- a/forms/qa_bad.json#/items/3/image/alt\n+++ b/forms/qa_bad.json#/items/3/image/alt\n- alt: \"\"\n+ alt: \"upgrade faq\"\n"
+  },
+  "fix_preview": {
+    "at": "2026-12-19T12:00:00Z",
+    "expires_at": "2026-12-19T13:00:00Z",
+    "id": "aap_e359a1db6d3f6717",
+    "preview_digest": "576b2d93c5102e8c5b771acaaccaeb040870921352658a89bdd4c2f3a38c70ce",
+    "result_id": "aar_47dd934d6288a098",
+    "result_digest": "64288e80d9c5131c9527331f95c229e127b4ca5d172702a78521d2307a5d1819",
+    "counts": {
+      "changes": 4,
+      "unrepairable": 0
+    },
+    "changes": [
+      {
+        "issue_id": "aai_1e7733defd48e7fb",
+        "rule_id": "image_alt_missing",
+        "form": "long",
+        "path": "forms/fix_long.json",
+        "pointer": "/items/2/alt",
+        "old": null,
+        "new": "发射准备"
+      },
+      {
+        "issue_id": "aai_f9b3ad0736b820ad",
+        "rule_id": "image_alt_empty",
+        "form": "long",
+        "path": "forms/fix_long.json",
+        "pointer": "/items/3/alt",
+        "old": "",
+        "new": "上线检查清单"
+      },
+      {
+        "issue_id": "aai_1c0496f3f3235417",
+        "rule_id": "image_alt_missing",
+        "form": "card",
+        "path": "forms/fix_card.json",
+        "pointer": "/items/3/image/alt",
+        "old": null,
+        "new": "导出文件命名示意"
+      },
+      {
+        "issue_id": "aai_1a466d2853936056",
+        "rule_id": "image_alt_empty",
+        "form": "qa",
+        "path": "forms/fix_qa.json",
+        "pointer": "/items/2/image/alt",
+        "old": "",
+        "new": "upgrade faq"
+      }
+    ],
+    "unrepairable": [],
+    "diff": "--- a/forms/fix_long.json#/items/2/alt\n+++ b/forms/fix_long.json#/items/2/alt\n- alt: (missing)\n+ alt: \"发射准备\"\n--- a/forms/fix_long.json#/items/3/alt\n+++ b/forms/fix_long.json#/items/3/alt\n- alt: \"\"\n+ alt: \"上线检查清单\"\n--- a/forms/fix_card.json#/items/3/image/alt\n+++ b/forms/fix_card.json#/items/3/image/alt\n- alt: (missing)\n+ alt: \"导出文件命名示意\"\n--- a/forms/fix_qa.json#/items/2/image/alt\n+++ b/forms/fix_qa.json#/items/2/image/alt\n- alt: \"\"\n+ alt: \"upgrade faq\"\n"
+  },
+  "fix_apply": {
+    "at": "2026-12-19T12:10:00Z",
+    "by": "王敏",
+    "reason": "补齐长文、卡片与问答的图片替代文本",
+    "receipt_id": "aac_9618e65e45927ba7",
+    "receipt_digest": "0fb47519536b008269c434f6769c6670828e91a0416a48998f682afd5e3084ab",
+    "receipt_path": "form-a11y/receipts/aac_9618e65e45927ba7.json",
+    "receipt_sha256": "976389276443f8aa55cb2e41d9c5ec32674f26ac902098f938d3c60d7a280ebe",
+    "recheck_id": "aar_eba9ca7fdcfe5a5b",
+    "recheck_result_digest": "467dd4fbf263bccb406fbd0f0278f5a510cec69e33c14ecb1b020669ef90e508",
+    "overall": "pass",
+    "resolved_issue_ids": [
+      "aai_1e7733defd48e7fb",
+      "aai_f9b3ad0736b820ad",
+      "aai_1c0496f3f3235417",
+      "aai_1a466d2853936056"
+    ],
+    "all_applied_resolved": true,
+    "docs_after": {
+      "long": {
+        "sha256": "541b9858e809a43ad79c2cecfe545cbde8d2bec9b4521039d5735260135e2d87",
+        "doc_digest": "bff9e9b60c1a6f74504c3c0bf324009d6911535e01f69175fa49657b5d8f8d50"
+      },
+      "card": {
+        "sha256": "5e603eac912e90cc720391f474a8a8bfaefccb0f1304e373cb886a8d95cd6849",
+        "doc_digest": "61c6ab467bf70de0a4f639e34c1c59fad458f66b32e30d571f4df27744bcbe3b"
+      },
+      "qa": {
+        "sha256": "ef2237450782d7f107c55d22916f992d660e475337472ac1d86da309796fd917",
+        "doc_digest": "0b8cb89d4019912cf3e7110f89851f7d8882b36512687cf7d7cf2140eac632d3"
+      }
+    },
+    "apply_digest": "13c5ce6aed6c933aa5d4f417384bb7ae578c4403d9bc5a65e811708fc20554de",
+    "report_path": "form-a11y/reports/aar_eba9ca7fdcfe5a5b.json"
+  }
+}

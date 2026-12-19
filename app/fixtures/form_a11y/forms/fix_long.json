@@ -1,0 +1,40 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "long",
+  "id": "a11y_long_fix",
+  "title": "星桥 3.0 发布说明（待补替代文本）",
+  "items": [
+    {
+      "id": "f0",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 发布说明"
+    },
+    {
+      "id": "f1",
+      "type": "para",
+      "text": "这一段是正常段落，不需要修改。"
+    },
+    {
+      "id": "f2",
+      "type": "image",
+      "src": "media/rocket.svg",
+      "title": "发射准备",
+      "caption": "发射前检查清单"
+    },
+    {
+      "id": "f3",
+      "type": "image",
+      "src": "media/checklist.png",
+      "alt": "",
+      "caption": "上线检查清单"
+    }
+  ],
+  "reading_order": [
+    "f0",
+    "f1",
+    "f2",
+    "f3"
+  ],
+  "doc_digest": "e4145b37473af9cdc97116ffde009470e29a8d5e5abb34f900ee446fae5371e2"
+}

@@ -11396,6 +11396,48 @@
       "exit": 3,
       "message": "multiform-export 清单 stale：源文档原始字节 sha256 与 manifest.source.digest 不符或源已缺失；旧清单/旧输出不可继续信任，retry/verify/show 零写",
       "fix": "旧 manifest 保留但 stale；恢复源字节后可重新 verify，否则基于当前源重新 nf multiform-export run 生成新导出与新清单"
+    },
+    {
+      "code": "NF-FAA-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-a11y 输入非法：形态文档不是恰好 long/card/qa 各一份、不符合 nf-a11y-doc/1 closed schema、坏 JSON、条目 id 重复或 --at/--expires-at/--out 参数非法；零写",
+      "fix": "按 nf form-a11y check 报错定位文档字段：每份文档须符合 nf-a11y-doc/1（form long|card|qa、items 结构化条目、doc_digest=digest(去 doc_digest)）；恰好给 long/card/qa 三份；--at/--expires-at 用 2026-12-19T12:00:00Z 形式且 expires-at 晚于 at"
+    },
+    {
+      "code": "NF-FAA-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "form-a11y 目标不存在或不可读：形态文档、报告、预览、回执（路径或 root/form-a11y 下的 id）缺失/不是普通文件；零写",
+      "fix": "确认文档/报告/预览/回执路径存在；用 nf form-a11y verify --root ROOT 查看 root/form-a11y 下已有产物 id；--out 指向普通文件路径"
+    },
+    {
+      "code": "NF-FAA-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-a11y 文档或产物被篡改/损坏：doc_digest 不复算、报告/预览/回执 JSON 不可解析或不符合 closed schema、artifact id/digest 不复算、ruleset/issue 派生/per_form/overall/counts 不一致、按当前文档重算结果不一致、preview changes/diff/unrepairable 重算不一致、receipt 旧值回退/复检不一致；check/show/verify/fix-preview/fix-apply 零写（源头也不改）",
+      "fix": "不要手改 docs 的 doc_digest 或 form-a11y 下报告/预览/回执；用 nf form-a11y verify REPORT|PREVIEW|RECEIPT 定位 code；重跑 nf form-a11y check 生成新报告、fix-preview 生成新预览"
+    },
+    {
+      "code": "NF-FAA-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-a11y 写闸：fix-apply 缺 --confirm，或缺 --by 具名人类批准人（空或 ai/agent/bot/system 等占位名），或缺 --reason 修复理由；零写",
+      "fix": "先 fix-preview 预览 changes/diff，再执行 nf form-a11y fix-apply PREVIEW --confirm --by <具名人类> --reason <修复理由> [--at ISO8601]"
+    },
+    {
+      "code": "NF-FAA-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-a11y 没有可应用的修复候选：preview.changes 为空（文档已 clean 或只有标题/阅读顺序/卡片/问答结构等 unrepairable 项，不假装可修）；零写",
+      "fix": "读 preview.unrepairable 的 reason：标题层级、阅读顺序、卡片/问答字段需人工修订源文档后重新 nf form-a11y check；只有 alt 缺/空会给出 changes"
+    },
+    {
+      "code": "NF-FAA-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-a11y 报告/预览/回执 stale 或预览已过期：源文档原始字节 sha256 与记录不符、源缺失，或 fix-apply 的 at 晚于 preview.expires_at；旧报告/旧预览不可继续信任，show/verify/fix-preview/fix-apply 零写",
+      "fix": "恢复源文档字节，或对当前文档重新 nf form-a11y check --out REPORT 与 fix-preview --report REPORT --out PREVIEW；旧报告保留但 state=stale"
     }
   ]
 }

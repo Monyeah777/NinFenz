@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/form_a11y/nf-a11y-ruleset.schema.json",
+  "title": "nf-a11y-ruleset/1 — 跨形态可访问性规则集（V7-42 form-a11y：long/card/qa 同一套规则）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-a11y-ruleset/1"
+    },
+    "id": {
+      "const": "wcag-forms-struct"
+    },
+    "version": {
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/rule"
+      },
+      "minItems": 9,
+      "maxItems": 9
+    },
+    "ruleset_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "title",
+    "rules",
+    "ruleset_digest"
+  ],
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "enum": [
+            "image_alt_missing",
+            "image_alt_empty",
+            "heading_multiple_h1",
+            "heading_level_skip",
+            "reading_order_missing",
+            "reading_order_invalid",
+            "reading_order_anomaly",
+            "card_fields_missing",
+            "qa_fields_missing"
+          ]
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warn"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "fix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "fixable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_id",
+        "severity",
+        "title",
+        "why",
+        "fix",
+        "fixable"
+      ]
+    }
+  }
+}

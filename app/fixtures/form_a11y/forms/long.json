@@ -1,0 +1,72 @@
+{
+  "schema": "nf-a11y-doc/1",
+  "form": "long",
+  "id": "a11y_long_launch",
+  "title": "星桥 3.0 发布说明",
+  "items": [
+    {
+      "id": "p1",
+      "type": "heading",
+      "level": 1,
+      "text": "星桥 3.0 发布说明"
+    },
+    {
+      "id": "p2",
+      "type": "para",
+      "text": "星桥 3.0 把离线写作、多形导出与可访问性检查放进同一条发布链路。"
+    },
+    {
+      "id": "p3",
+      "type": "heading",
+      "level": 2,
+      "text": "离线优先的写作台"
+    },
+    {
+      "id": "p4",
+      "type": "para",
+      "text": "所有草稿先落在本地工作区，断网时仍可编辑、校验与导出。"
+    },
+    {
+      "id": "p5",
+      "type": "image",
+      "src": "media/workspace.png",
+      "alt": "星桥 3.0 离线写作台界面：左侧目录树与右侧草稿编辑区",
+      "title": "离线写作台",
+      "caption": "离线写作台界面"
+    },
+    {
+      "id": "p6",
+      "type": "heading",
+      "level": 2,
+      "text": "一次导出，三种形态"
+    },
+    {
+      "id": "p7",
+      "type": "para",
+      "text": "同一份真实源可以同时导出长文、卡片与问答，并保持引用一致。"
+    },
+    {
+      "id": "p8",
+      "type": "heading",
+      "level": 3,
+      "text": "可访问性检查"
+    },
+    {
+      "id": "p9",
+      "type": "para",
+      "text": "图片替代文本、标题层级与阅读顺序在三种形态中按同一规则集检查。"
+    }
+  ],
+  "reading_order": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9"
+  ],
+  "doc_digest": "3109d482cf3b3a10f27020f535ed40b778a6ab38667f6f492318b0ac0fe74b9c"
+}
