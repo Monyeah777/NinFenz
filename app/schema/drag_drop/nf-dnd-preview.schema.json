@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-dnd-preview",
+  "description": "V7-74 drag-drop closed schema (nf-drag-drop-transfer/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "preview",
+    "allowed",
+    "conflict",
+    "requires_confirmation",
+    "already",
+    "reasons",
+    "effect",
+    "from_window",
+    "to_window",
+    "target_key",
+    "workspace_digest",
+    "state_digest",
+    "preview_digest"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "nf-dnd-preview/1"
+    },
+    "preview": {
+      "type": "boolean",
+      "const": true
+    },
+    "allowed": {
+      "type": "boolean"
+    },
+    "conflict": {
+      "type": "boolean"
+    },
+    "requires_confirmation": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "window_missing",
+              "same_window",
+              "unsupported_type",
+              "source_missing",
+              "source_not_in_window",
+              "target_missing",
+              "target_kind_mismatch",
+              "target_not_in_window",
+              "stale_digest"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      },
+      "maxItems": 9
+    },
+    "effect": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "from_window",
+            "to_window",
+            "source",
+            "target",
+            "assignment_key",
+            "previous_occupant",
+            "unassign_from",
+            "add_to_window",
+            "remove_from_window"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "assign",
+                "noop"
+              ]
+            },
+            "from_window": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+            },
+            "to_window": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+            },
+            "source": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "id",
+                "type",
+                "digest"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "asset",
+                    "block",
+                    "slot"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "type": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            },
+            "target": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "object",
+                "kind",
+                "field",
+                "accepts",
+                "capacity"
+              ],
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "slot",
+                    "block"
+                  ]
+                },
+                "field": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+                },
+                "accepts": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 16
+                },
+                "capacity": {
+                  "type": "integer",
+                  "const": 1
+                }
+              }
+            },
+            "assignment_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "previous_occupant": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "unassign_from": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64
+            },
+            "add_to_window": {
+              "type": "boolean"
+            },
+            "remove_from_window": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "from_window": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+    },
+    "to_window": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+    },
+    "target_key": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "preview_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-dnd-transfers",
+  "description": "V7-74 drag-drop closed schema (nf-drag-drop-transfer/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "workspace_id",
+    "status_filter",
+    "count",
+    "counts",
+    "transfers",
+    "workspace_digest",
+    "transfers_digest"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "nf-dnd-transfers/1"
+    },
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^dnd_[a-z0-9_]{1,48}$"
+    },
+    "status_filter": {
+      "type": "string",
+      "enum": [
+        "all",
+        "committed",
+        "undone"
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "committed",
+        "undone"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "committed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "undone": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "transfers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "id",
+          "seq",
+          "from_window",
+          "to_window",
+          "source",
+          "target",
+          "conflict",
+          "previous_occupant",
+          "confirmed",
+          "confirmation",
+          "before_digest",
+          "after_digest",
+          "before",
+          "after",
+          "status",
+          "created_at",
+          "undo",
+          "tx_digest"
+        ],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "const": "nf-dnd-transfer/1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^dnt_[0-9a-f]{16}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "from_window": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+          },
+          "to_window": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "type",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "asset",
+                  "block",
+                  "slot"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "object",
+              "kind",
+              "field",
+              "accepts",
+              "capacity"
+            ],
+            "properties": {
+              "object": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "slot",
+                  "block"
+                ]
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,31}$"
+              },
+              "accepts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                },
+                "minItems": 1,
+                "maxItems": 16
+              },
+              "capacity": {
+                "type": "integer",
+                "const": 1
+              }
+            }
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "previous_occupant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "confirmation": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "by",
+                  "reason",
+                  "at"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "at": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 40,
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+                  }
+                }
+              }
+            ]
+          },
+          "before_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "after_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "before": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_window",
+              "to_window"
+            ],
+            "properties": {
+              "from_window": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "objects",
+                  "assignments"
+                ],
+                "properties": {
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "maxItems": 64
+                  },
+                  "assignments": {
+                    "type": "object",
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}(#[a-z][a-z0-9_-]{0,31})?$"
+                    },
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "to_window": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "objects",
+                  "assignments"
+                ],
+                "properties": {
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "maxItems": 64
+                  },
+                  "assignments": {
+                    "type": "object",
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}(#[a-z][a-z0-9_-]{0,31})?$"
+                    },
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "after": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from_window",
+              "to_window"
+            ],
+            "properties": {
+              "from_window": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "objects",
+                  "assignments"
+                ],
+                "properties": {
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "maxItems": 64
+                  },
+                  "assignments": {
+                    "type": "object",
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}(#[a-z][a-z0-9_-]{0,31})?$"
+                    },
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "to_window": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "objects",
+                  "assignments"
+                ],
+                "properties": {
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                    },
+                    "maxItems": 64
+                  },
+                  "assignments": {
+                    "type": "object",
+                    "propertyNames": {
+                      "pattern": "^[a-z][a-z0-9_]{0,63}(#[a-z][a-z0-9_-]{0,31})?$"
+                    },
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "committed",
+              "undone"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 40,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+          },
+          "undo": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "at",
+                  "before_state_digest",
+                  "after_state_digest"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "minLength": 4,
+                    "maxLength": 40,
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"
+                  },
+                  "before_state_digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "after_state_digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "by": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  }
+                }
+              }
+            ]
+          },
+          "tx_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "transfers_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

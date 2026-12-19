@@ -121,6 +121,7 @@ from .commands import (
     window_object_cmd,
     inline_help_cmd,
     context_action_bar_cmd,
+    drag_drop_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7271,6 +7272,61 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-CAB-004")
 
     p = _cab_leaf("list", "只读目录：list → 读取 bindings/注册表/parser 并列出已登记 object kinds 与各自可用动作（id,title,shortcut）+当前 selection（缺失为 null）；返回 nf-context-action-bar-list/1 {schema,selection,kinds[{kind,title,description,action_count,actions}],bindings_digest,registry_digest,list_digest}", context_action_bar_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- drag-drop (V7-74)
+    dndp = sub.add_parser(
+        "drag-drop",
+        help="V7-74 窗口间拖对象（nf-dnd-workspace/1 + nf-dnd-transfer/1）：纯 Python 工作区 <root>/drag-drop/workspace.json 有 windows(objects/assignments) + objects 注册表(asset|block|slot 带 type/digest/metadata，容器 slot/block 带 accepts/capacity=1) + transfers + history + workspace_digest。preview 只读判定 allowed/conflict/reasons(same_window/unsupported_type/source_missing/source_not_in_window/target_missing/target_kind_mismatch/target_not_in_window/stale_digest/window_missing)并给 effect；drop 合法无冲突才移动落位并写 before/after/state digest/tx_digest；目标占用→conflict 需 --confirm --by 具名人类 --reason，未确认零写，确认覆盖记录 previous_occupant/confirmation；undo TX 只恢复该次 placement 影响的切片，重复 undo/目标已被后来 transfer 改变则拒零写，历史保留、其他 transfer 不受影响；verify/tamper→NF-DND-003 invalid、--digest/--expect-digest 过期→NF-DND-004 stale；未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-74 窗口间拖对象 nf-drag-drop-transfer/1：init|windows|preview|drop|undo|transfers|show|verify；跨窗口资产/块/槽位落位 + 合法/非法提示 + 冲突确认 + 可撤销 + tamper/stale",
+    )
+    _add_json_flag(dndp)
+    dndp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（drag-drop/workspace.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令缺根不创建）")
+    dndsub = dndp.add_subparsers(dest="drag_drop_cmd", required=True, parser_class=NfParser)
+
+    def _dnd_leaf(name, help_text, func):
+        cp = leaf(dndsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _dnd_leaf("init", "写（初始化）：init --from FILE|- → 读取严格 JSON 种子并完整验 closed schema/摘要/语义；写 <root>/drag-drop/workspace.json（canonical+LF）；同内容重复 init 幂等 already 零写；已有不同内容或损坏→NF-DND-005/003 不覆盖；返回 nf-dnd-init/1", drag_drop_cmd.cmd_init)
+    p.add_argument("--from", dest="from_file", required=True, metavar="FILE|-", help="种子 workspace JSON（nf-dnd-workspace/1，最终 LF，摘要自洽）")
+
+    p = _dnd_leaf("windows", "只读：windows → 列两窗口 objects/assignments 与对象注册表（kind/type/digest/metadata/container/accepts/capacity）；返回 nf-dnd-windows/1；不创建 root", drag_drop_cmd.cmd_windows)
+
+    def _dnd_args(cp, *, with_drop: bool = False):
+        cp.add_argument("--from-window", required=True, metavar="WIN", help="源窗口（必须 != --to-window）")
+        cp.add_argument("--object", required=True, metavar="KIND:ID", help="源对象引用，如 asset:asset_hero / block:block_intro / slot:slot_task_a")
+        cp.add_argument("--to-window", required=True, metavar="WIN", help="目标窗口")
+        cp.add_argument("--target", required=True, metavar="OBJECT", help="目标容器对象 id（注册表 slot/block 且声明 accepts）")
+        cp.add_argument("--field", default=None, metavar="FIELD", help="目标槽位字段（缺省 slot；键 TARGET 或 TARGET#FIELD）")
+        cp.add_argument("--digest", default=None, metavar="HEX64", help="可选：调用方持有的源对象摘要；过期/不符→stale_digest（preview invalid；drop NF-DND-004 零写）")
+        if with_drop:
+            cp.add_argument("--confirm", action="store_true", help="覆盖已占用目标必须显式确认（冲突时必须与 --by --reason 同用；未给则零写拒绝）")
+            cp.add_argument("--by", default=None, metavar="HUMAN", help="确认/撤销人：具名人类（机器/模型样 token 被拒）")
+            cp.add_argument("--reason", default=None, metavar="TEXT", help="确认覆盖原因（非空 <=500，无 CR/NUL）")
+            cp.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+
+    p = _dnd_leaf("preview", "只读零写：preview --from-window W --object KIND:ID --to-window W --target OBJECT [--field FIELD] [--digest HEX64] → 返回 nf-dnd-preview/1 {allowed,conflict,requires_confirmation,already,reasons[{code,message}],effect|null,from_window,to_window,target_key,workspace_digest,state_digest,preview_digest}；reason 覆盖 window_missing/same_window/unsupported_type/source_missing/source_not_in_window/target_missing/target_kind_mismatch/target_not_in_window/stale_digest；合法给 effect（assign 的源/目标/accepts/previous_occupant/unassign_from）；非法 allowed=false 且不写", drag_drop_cmd.cmd_preview)
+    _dnd_args(p)
+
+    p = _dnd_leaf("drop", "写（提交放置）：drop --from-window W --object KIND:ID --to-window W --target OBJECT [--field] [--digest] [--confirm --by HUMAN --reason TEXT] [--at ISO] → 合法无冲突：把 source 从源窗口移到目标窗口并占目标槽，写 transfer（before/after 两窗口精确快照、before_digest/after_digest/state_digest/tx_digest、id dnt_<16hex>）+ history；非法→NF-DND-005（stale→004）result 为 nf-dnd-drop/1 rejected 零写；目标已占用→conflict，无 --confirm 零写 NF-DND-005；有 --confirm 必须 --by 具名人类 --reason，覆盖并记录 previous_occupant/confirmation；重复 drop 源已不在源窗口→005 零写", drag_drop_cmd.cmd_drop)
+    _dnd_args(p, with_drop=True)
+
+    p = _dnd_leaf("undo", "写（撤销单次放置）：undo TX [--at ISO] [--by HUMAN] [--reason TEXT] → 校验 workspace，仅 committed 可撤销；恢复该 transfer before 的目标占位/源窗口成员与原 assignment（隔离场景 restored_before=true 且 state==before_digest），transfer.status=undone + undo 信息、追加 undo 历史并保留全部 transfer/history；重复 undo→NF-DND-005 零写；目标已被后续 transfer 改变/占用、旧占位/原槽冲突→NF-DND-005 零写不动其他；返回 nf-dnd-undo/1", drag_drop_cmd.cmd_undo)
+    p.add_argument("tx", metavar="TX", help="要撤销的 transfer id（dnt_<16hex>）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="撤销时间（缺省 UTC now）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="可选：撤销人（具名人类）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：撤销原因")
+
+    p = _dnd_leaf("transfers", "只读：transfers [--status all|committed|undone] → 列全部/过滤后的 nf-dnd-transfer/1 + counts{total,committed,undone}; 返回 nf-dnd-transfers/1", drag_drop_cmd.cmd_transfers)
+    p.add_argument("--status", default="all", choices=["all", "committed", "undone"], help="按 status 过滤")
+
+    p = _dnd_leaf("show", "只读：show [TX] → 返回 nf-dnd-show/1 {workspace(完整),transfer(指定或 null),workspace_digest,state_digest,show_digest}", drag_drop_cmd.cmd_show)
+    p.add_argument("tx", nargs="?", default=None, metavar="TX", help="可选 transfer id")
+
+    p = _dnd_leaf("verify", "只读零写 fail-closed：verify [TX] [--expect-digest HEX64] → 复算 workspace closed schema、objects 内容 digest、windows 成员/占位、transfers before/after 快照/digest/语义/id/tx_digest、history 链/尾摘要、workspace_digest；tamper→NF-DND-003 exit3 result 为 nf-dnd-verify/1 报告；--expect-digest 与 workspace_digest（或指定 TX 的 tx_digest）不符→NF-DND-004 stale exit3；current exit0", drag_drop_cmd.cmd_verify)
+    p.add_argument("tx", nargs="?", default=None, metavar="TX", help="可选：以该 transfer 的 tx_digest 为 --expect-digest 基准（scope=transfer）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="期望当前摘要（不符→stale NF-DND-004）")
 
     return parser
 

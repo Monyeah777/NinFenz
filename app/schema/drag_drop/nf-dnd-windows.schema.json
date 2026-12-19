@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-dnd-windows",
+  "description": "V7-74 drag-drop closed schema (nf-drag-drop-transfer/1)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "workspace_id",
+    "windows",
+    "objects",
+    "counts",
+    "workspace_digest",
+    "state_digest",
+    "windows_digest"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "nf-dnd-windows/1"
+    },
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^dnd_[a-z0-9_]{1,48}$"
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "window",
+          "objects",
+          "assignments"
+        ],
+        "properties": {
+          "window": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,31}$"
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            },
+            "maxItems": 64
+          },
+          "assignments": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}(#[a-z][a-z0-9_-]{0,31})?$"
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "type",
+          "digest",
+          "metadata",
+          "container"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "asset",
+              "block",
+              "slot"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "metadata": {
+            "type": "object",
+            "maxProperties": 32,
+            "propertyNames": {
+              "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,47}$"
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "integer",
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "container": {
+            "type": "boolean"
+          },
+          "accepts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+            },
+            "minItems": 1,
+            "maxItems": 16
+          },
+          "capacity": {
+            "type": "integer",
+            "const": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "windows",
+        "objects",
+        "transfers"
+      ],
+      "properties": {
+        "windows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "transfers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "windows_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

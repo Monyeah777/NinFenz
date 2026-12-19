@@ -1,0 +1,121 @@
+{
+  "schema": "nf-dnd-workspace/1",
+  "id": "dnd_studio_demo",
+  "created_at": "2026-12-19T12:00:00Z",
+  "updated_at": "2026-12-19T12:00:00Z",
+  "windows": {
+    "winA": {
+      "objects": [
+        "block_intro",
+        "asset_hero",
+        "slot_task_a",
+        "block_summary"
+      ],
+      "assignments": {}
+    },
+    "winB": {
+      "objects": [
+        "slot_notes",
+        "slot_gallery",
+        "asset_logo",
+        "slot_publish"
+      ],
+      "assignments": {
+        "slot_gallery": "asset_logo"
+      }
+    }
+  },
+  "objects": {
+    "asset_hero": {
+      "kind": "asset",
+      "type": "image_png",
+      "metadata": {
+        "title": "Hero image",
+        "width": 1600
+      },
+      "digest": "5d09cbba9f583b17031ea2ae1fe37d1087ce11ee2fa5717ed87febb91ca2b890"
+    },
+    "asset_logo": {
+      "kind": "asset",
+      "type": "image_png",
+      "metadata": {
+        "title": "Brand logo",
+        "width": 64
+      },
+      "digest": "ed8ff46d2f2fa49d493363085e02cc04550196261a7cace9cfaa3b10d6cf621d"
+    },
+    "block_intro": {
+      "kind": "block",
+      "type": "rich_text",
+      "metadata": {
+        "title": "Intro block",
+        "text": "A short opening."
+      },
+      "digest": "291990c427e8510e534bc02f0afb48875e9e90285ee8aa8b809662ad177a4505"
+    },
+    "block_summary": {
+      "kind": "block",
+      "type": "rich_text",
+      "metadata": {
+        "title": "Summary block",
+        "text": "Recap in one paragraph."
+      },
+      "digest": "8e30660fd21c104cd372416a877f4b45780cb389de2e57240c380dc09dac6057"
+    },
+    "slot_task_a": {
+      "kind": "slot",
+      "type": "task_slot",
+      "metadata": {
+        "title": "Draft task slot",
+        "owner": "winA"
+      },
+      "accepts": [
+        "task_slot"
+      ],
+      "digest": "42dcbb4d3b9205f270339e9928c2b82424c72054613ee438145ca79e2491efd9"
+    },
+    "slot_notes": {
+      "kind": "slot",
+      "type": "task_slot",
+      "metadata": {
+        "title": "Notes slot",
+        "label": "Notes"
+      },
+      "accepts": [
+        "rich_text",
+        "task_slot",
+        "image_png"
+      ],
+      "capacity": 1,
+      "digest": "23c8abef32d816ec53a605ef256dd179bb42d85905af5a04a9edb831dd34d154"
+    },
+    "slot_gallery": {
+      "kind": "slot",
+      "type": "task_slot",
+      "metadata": {
+        "title": "Gallery slot"
+      },
+      "accepts": [
+        "image_png",
+        "rich_text"
+      ],
+      "capacity": 1,
+      "digest": "f09048cf83ab9525f0453047d78142b3a381182fc07fd5e1db1045d38c1d0b23"
+    },
+    "slot_publish": {
+      "kind": "slot",
+      "type": "task_slot",
+      "metadata": {
+        "title": "Publish slot"
+      },
+      "accepts": [
+        "task_slot"
+      ],
+      "capacity": 1,
+      "digest": "89ba56c50040390609cee735b26e876d09797654264e191a3d3aa3ca6be51e13"
+    }
+  },
+  "transfers": [],
+  "history": [],
+  "workspace_digest": "6c6ba91d23e7e3ad2ab8c5bb38e1e54d572172249d2ef9c602dcfb8a20b01e76"
+}

@@ -1,0 +1,96 @@
+{
+  "schema": "nf-dnd-examples/1",
+  "name": "V7-74 drag-drop demo (two windows, asset/block/slot sources, slot targets)",
+  "workspace_sha256": "d48686915fe144fc671bc2bbeb3dca916b8efa23847815b90d6db664d3b9ed62",
+  "workspace_digest": "6c6ba91d23e7e3ad2ab8c5bb38e1e54d572172249d2ef9c602dcfb8a20b01e76",
+  "state_digest": "b9f1c7ebed7184e611d348566725225af844d178b02bc5e4f39866c8f42307d3",
+  "workspace_bytes": 2943,
+  "previews": {
+    "valid_asset_to_empty_slot": {
+      "allowed": true,
+      "conflict": false,
+      "reason_codes": [],
+      "preview_digest": "e57d32a26594a253cee149ac1f9fc5607501e2d247150e92ae4b9a50df38f133"
+    },
+    "valid_block_to_empty_slot": {
+      "allowed": true,
+      "conflict": false,
+      "reason_codes": [],
+      "preview_digest": "b83d545740193b2d61fdf5e2a92730fda50755d54c80053d9360032ca5498f1a"
+    },
+    "valid_slot_to_publish": {
+      "allowed": true,
+      "conflict": false,
+      "reason_codes": [],
+      "preview_digest": "a478570c005ef0998c14c87e095f2ef70230a5320746d27681881bfde0d49b4b"
+    },
+    "conflict_asset_to_gallery": {
+      "allowed": true,
+      "conflict": true,
+      "reason_codes": [],
+      "preview_digest": "b4445083d8c776e0d8ae1656d75ce81f1fd0f70195dd322064be699e253fea74"
+    },
+    "invalid_same_window": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "same_window"
+      ],
+      "preview_digest": "c2b60c40ebcc65541feb7f244dda6ffe7cd5a12072174262b199aa4b9b6ff41f"
+    },
+    "invalid_unsupported_type": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "unsupported_type"
+      ],
+      "preview_digest": "02b9a9f0cb0c9d05da6b8699e46323a0b690f665f708d88a98b9122a90027377"
+    },
+    "invalid_target_missing": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "target_missing"
+      ],
+      "preview_digest": "ab73c5529efc850b301ab7e273daf0e856075acc8b8af480620bef4b2c48d8c8"
+    },
+    "invalid_target_kind_mismatch": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "target_kind_mismatch"
+      ],
+      "preview_digest": "e4ab683cbf75ef84b7232f4cfd2e83eb795f4a84fcd5d1854662264d6c4f5543"
+    },
+    "invalid_source_missing": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "source_missing"
+      ],
+      "preview_digest": "872b37f9fcad86c8cb08c6e28fc510b76b0dace353d6fb3c6d0f54c107171c1c"
+    },
+    "invalid_stale_digest": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "stale_digest"
+      ],
+      "preview_digest": "eb9182e1e352d1f4df56be316ba93686e703454333c1acded10c12b4cd8bdf61"
+    },
+    "invalid_source_not_in_window": {
+      "allowed": false,
+      "conflict": false,
+      "reason_codes": [
+        "source_not_in_window"
+      ],
+      "preview_digest": "6ceabd73654a8852f356d6965cf178f03d00afb040ed148ddc3bcea73a2cd141"
+    }
+  },
+  "files": {
+    "workspace.json": {
+      "bytes": 2943,
+      "sha256": "d48686915fe144fc671bc2bbeb3dca916b8efa23847815b90d6db664d3b9ed62"
+    }
+  }
+}
