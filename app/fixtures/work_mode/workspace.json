@@ -1,0 +1,79 @@
+{
+  "workspace_id": "studio-demo",
+  "docs": {
+    "doc_1": {
+      "title": "星港纪事",
+      "path": "docs/ch01.md",
+      "revision": 3,
+      "body": "第一章 星港来信。主角在码头收到一封没有署名的信。",
+      "saved": false
+    },
+    "doc_2": {
+      "title": "交付说明",
+      "path": "docs/delivery.md",
+      "revision": 1,
+      "body": "交付清单：正文、封面、元数据、回执。",
+      "saved": true
+    }
+  },
+  "drafts": {
+    "draft_1": {
+      "doc": "doc_1",
+      "range": [
+        12,
+        48
+      ],
+      "text": "未保存的改写片段：信纸边缘有星图暗纹。",
+      "saved": false,
+      "updated_rev": 3
+    },
+    "draft_2": {
+      "doc": "doc_1",
+      "range": [
+        80,
+        112
+      ],
+      "text": "备选结尾：潮声盖过了汽笛。",
+      "saved": false,
+      "updated_rev": 3
+    }
+  },
+  "selection": {
+    "doc": "doc_1",
+    "from": 10,
+    "to": 24,
+    "text": "收到一封没有署名的信",
+    "kind": "text"
+  },
+  "tabs": [
+    {
+      "id": "tab_1",
+      "doc": "doc_1",
+      "active": true
+    },
+    {
+      "id": "tab_2",
+      "doc": "doc_2",
+      "active": false
+    }
+  ],
+  "unsaved": {
+    "doc_1": "有未保存修改（draft_1、draft_2）",
+    "tab_1": "dirty"
+  },
+  "comments": [
+    {
+      "id": "cm_1",
+      "doc": "doc_1",
+      "anchor": "星港来信",
+      "author": "reviewer",
+      "resolved": false
+    }
+  ],
+  "settings": {
+    "font_size": 15,
+    "spellcheck": true,
+    "theme": "paper"
+  },
+  "version": 7
+}

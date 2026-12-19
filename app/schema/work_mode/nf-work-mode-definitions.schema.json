@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-definitions",
+  "description": "V7-75 模式定义源 closed schema（nf-work-mode-definitions/1）：universe 全集 + required_entries + 5 个两两 distinct 的模式 + definitions_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "title",
+    "description",
+    "universe",
+    "required_entries",
+    "modes",
+    "definitions_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-definitions/1"
+    },
+    "version": {
+      "const": "1"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 256
+        }
+      }
+    },
+    "required_entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true,
+          "maxItems": 64
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 256
+        }
+      }
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "id",
+          "mode",
+          "title",
+          "description",
+          "visible_panels",
+          "visible_actions",
+          "required_entries",
+          "mode_digest"
+        ],
+        "properties": {
+          "schema": {
+            "const": "nf-work-mode/1"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^wmd_[a-z]+$"
+          },
+          "mode": {
+            "enum": [
+              "gathering",
+              "writing",
+              "review",
+              "delivery",
+              "all"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visible_panels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 64
+          },
+          "visible_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+            },
+            "uniqueItems": true,
+            "minItems": 1,
+            "maxItems": 256
+          },
+          "required_entries": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "panels",
+              "actions"
+            ],
+            "properties": {
+              "panels": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+                },
+                "uniqueItems": true,
+                "maxItems": 64
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+                },
+                "uniqueItems": true,
+                "minItems": 1,
+                "maxItems": 256
+              }
+            }
+          },
+          "mode_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

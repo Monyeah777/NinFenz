@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-verify",
+  "description": "V7-75 work-mode verify closed schema（nf-work-mode-verify/1）：state current|stale|invalid、verified、counts、issues[{code,kind,message,path?}]、pin 摘要与 verify_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "verified",
+    "scope",
+    "counts",
+    "issues",
+    "active_mode",
+    "workspace_digest",
+    "definitions_digest",
+    "definitions_sha256",
+    "state_digest",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-verify/1"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "all"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "modes",
+        "panels",
+        "actions",
+        "history",
+        "issues",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "modes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "integrity",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "active_mode": {
+      "anyOf": [
+        {
+          "enum": [
+            "gathering",
+            "writing",
+            "review",
+            "delivery",
+            "all"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "workspace_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "definitions_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "definitions_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-modes",
+  "description": "V7-75 work-mode modes closed schema（nf-work-mode-modes/1）：5 个模式目录（visible/hidden 面板动作、counts、mode_digest）+ universe/required_entries + 定义源摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "count",
+    "universe",
+    "required_entries",
+    "modes",
+    "definitions_digest",
+    "definitions_sha256",
+    "modes_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-modes/1"
+    },
+    "count": {
+      "const": 5
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 256
+        }
+      }
+    },
+    "required_entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true,
+          "maxItems": 64
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 256
+        }
+      }
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "mode",
+          "title",
+          "description",
+          "visible_panels",
+          "visible_actions",
+          "hidden_panels",
+          "hidden_actions",
+          "counts",
+          "mode_digest"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^wmd_[a-z]+$"
+          },
+          "mode": {
+            "enum": [
+              "gathering",
+              "writing",
+              "review",
+              "delivery",
+              "all"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "visible_panels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+            },
+            "uniqueItems": true
+          },
+          "visible_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+            },
+            "uniqueItems": true
+          },
+          "hidden_panels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+            },
+            "uniqueItems": true
+          },
+          "hidden_actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+            },
+            "uniqueItems": true
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "panels_visible",
+              "panels_hidden",
+              "actions_visible",
+              "actions_hidden"
+            ],
+            "properties": {
+              "panels_visible": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "panels_hidden": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "actions_visible": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "actions_hidden": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "mode_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "definitions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "modes_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

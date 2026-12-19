@@ -1,0 +1,409 @@
+{
+  "schema": "nf-work-mode-examples/1",
+  "description": "V7-75 固定示例摘要：全部按最终 LF 磁盘字节（modes_sha256/workspace_sha256）与固定 --at 时间序列计算。",
+  "modes_sha256": "529c6d201966ee71ce45685e7e23d78c0ea8ae4c10bc4ead3b46737146f1378b",
+  "workspace_sha256": "a41082dbc47f728e146b4ac682bf82586680218af16294454d779c7bba75808f",
+  "definitions_digest": "646104f5319d79a012d742eee36d72b8dba73e721583e2642501159510b82780",
+  "definitions_sha256": "529c6d201966ee71ce45685e7e23d78c0ea8ae4c10bc4ead3b46737146f1378b",
+  "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+  "modes": [
+    {
+      "mode": "gathering",
+      "title": "采集",
+      "mode_digest": "84ae184193c3ea53bfca7909cfd29b6c24504146b51f0e89beb4fcaab8162995",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "preview",
+        "assets",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "inspector:metadata",
+        "preview:render",
+        "timeline:add-event"
+      ],
+      "hidden_panels": [
+        "review"
+      ],
+      "hidden_actions": [
+        "redo",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:export",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "counts": {
+        "panels_visible": 6,
+        "panels_hidden": 1,
+        "actions_visible": 13,
+        "actions_hidden": 14
+      },
+      "essential_entries_visible": true
+    },
+    {
+      "mode": "writing",
+      "title": "写作",
+      "mode_digest": "71eb7158da2aa6361f601284b176f66f6b6f5e148066f92e14d8cc5ca6c7d897",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "preview"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "outline:add-node",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "preview:render"
+      ],
+      "hidden_panels": [
+        "review",
+        "assets",
+        "timeline"
+      ],
+      "hidden_actions": [
+        "redo",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:reorder",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "counts": {
+        "panels_visible": 4,
+        "panels_hidden": 3,
+        "actions_visible": 11,
+        "actions_hidden": 16
+      },
+      "essential_entries_visible": true
+    },
+    {
+      "mode": "review",
+      "title": "审阅",
+      "mode_digest": "75a3742fbd59648a3aa64672d73e059040058b8e2178b601c2aa474a1fd403ff",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "review",
+        "preview"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:render"
+      ],
+      "hidden_panels": [
+        "assets",
+        "timeline"
+      ],
+      "hidden_actions": [
+        "redo",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "counts": {
+        "panels_visible": 5,
+        "panels_hidden": 2,
+        "actions_visible": 11,
+        "actions_hidden": 16
+      },
+      "essential_entries_visible": true
+    },
+    {
+      "mode": "delivery",
+      "title": "交付",
+      "mode_digest": "f02167859b60ed549423803fa5856e2a3c2cdf06a0bbe7824c6b3c582d4271f3",
+      "visible_panels": [
+        "editor",
+        "inspector",
+        "preview",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "preview:render",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "hidden_panels": [
+        "outline",
+        "review",
+        "assets"
+      ],
+      "hidden_actions": [
+        "redo",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare"
+      ],
+      "counts": {
+        "panels_visible": 4,
+        "panels_hidden": 3,
+        "actions_visible": 12,
+        "actions_hidden": 15
+      },
+      "essential_entries_visible": true
+    },
+    {
+      "mode": "all",
+      "title": "全量",
+      "mode_digest": "50e7a7c3a763ed59dbea83b9671afec78fb1c79f51146438484ba752b496007c",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "review",
+        "preview",
+        "assets",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "redo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:render",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "hidden_panels": [],
+      "hidden_actions": [],
+      "counts": {
+        "panels_visible": 7,
+        "panels_hidden": 0,
+        "actions_visible": 27,
+        "actions_hidden": 0
+      },
+      "essential_entries_visible": true
+    }
+  ],
+  "sequence": [
+    {
+      "step": "init",
+      "at": "2026-12-19T12:00:00Z",
+      "action": "init",
+      "active_mode": "gathering",
+      "state_digest": "d0007c765334f360b65bac0e90158ce6faeece8f1faaf13164d4556e12311b32",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 0,
+      "init_digest": "799b9eb615357d1a6079180d9f6718020106a1e5d9658bb5c4aee10579498eef"
+    },
+    {
+      "step": "switch",
+      "mode": "writing",
+      "at": "2026-12-19T12:01:00Z",
+      "action": "switched",
+      "from_mode": "gathering",
+      "to_mode": "writing",
+      "state_digest": "60ff3ef74a6c6b93816dc500f2838704b8346f6b000b8c5f9bab664bd755a8be",
+      "switch_digest": "fea5878fcc7a8eaab527e2d5c38c790522bbd6df0ef278891d3c822af8a94ae0",
+      "view_digest": "d65b9389cbf39627378c8b9ffd8a7b8f14ca8b004aaac1fe908dae067c4dcd44",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 1
+    },
+    {
+      "step": "switch",
+      "mode": "review",
+      "at": "2026-12-19T12:02:00Z",
+      "action": "switched",
+      "from_mode": "writing",
+      "to_mode": "review",
+      "state_digest": "0f51cbb1448d2c65f40a117a827209c3e53498760c09503fbccd0d8a4b7669af",
+      "switch_digest": "e688f79f330f14bbdab08c2949dd5f62690c2e5d01e317a521ac0f67c50cd258",
+      "view_digest": "dc02ec5c48a77c2833e6bbe80e22658250e5e1cbd77e3f5ba5a4a3aa355d25cf",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 2
+    },
+    {
+      "step": "switch",
+      "mode": "delivery",
+      "at": "2026-12-19T12:03:00Z",
+      "action": "switched",
+      "from_mode": "review",
+      "to_mode": "delivery",
+      "state_digest": "9abdde28544ede6035771b2d050e961bf1df5cb41ae2ece50db362c5cd3fc09d",
+      "switch_digest": "15573f559c43b0aa5b86ae049a8cbbc43487f2e05eac37ed78ef9a8fc45f69a8",
+      "view_digest": "7093c522bd02a148a413d156ccc0e8e29917eab5ac7b1c09012d0069f6ea3174",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 3
+    },
+    {
+      "step": "switch",
+      "mode": "all",
+      "at": "2026-12-19T12:04:00Z",
+      "action": "switched",
+      "from_mode": "delivery",
+      "to_mode": "all",
+      "state_digest": "69edd88fc5a9cf71a9913a68f88f6ce5ffbc6b65bf9708a2e5933e2177c5f7dd",
+      "switch_digest": "afd07e05643c87af1d357c18f88c8de2c078acc95e2c5e7587035a81eddee76d",
+      "view_digest": "91769a91d62905d4e97ddc14eadb4ab48f3348bdcb8c8f8172563df60e8579e0",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 4
+    },
+    {
+      "step": "switch",
+      "mode": "gathering",
+      "at": "2026-12-19T12:05:00Z",
+      "action": "switched",
+      "from_mode": "all",
+      "to_mode": "gathering",
+      "state_digest": "90ecdd5c17c6b4e26ccbba34a2838d9d91521cd259bd9a794e85b859017c3ff6",
+      "switch_digest": "0ed00196efd6a9bf62066057b182436faec7b5dc3db8071d30eb64bd79102dc7",
+      "view_digest": "88168b6e40db6ab6f6187f2a59e208e65fca13ef81ec1a46d0a66e408e3ad0a7",
+      "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc",
+      "history_count": 5
+    }
+  ],
+  "final": {
+    "active_mode": "gathering",
+    "state_digest": "90ecdd5c17c6b4e26ccbba34a2838d9d91521cd259bd9a794e85b859017c3ff6",
+    "current_digest": "441ec8c0bac332eeb6f8136f3196433b83faef37b33230295d1ae46938f6479a",
+    "history_digest": "9e4abf6d2be2c466fc38f056504d09f75d8665d00fd866d87f34bb2a52adae7e",
+    "verify_digest": "a669a3f025a6e5625be9f760e706110f667d7712ad48b6c8d5e69df1fe1c24d3",
+    "history_count": 5,
+    "workspace_digest": "9499532a63cc1af52ad7e4f63fa8eb9af4a6787924ad9fc856dde82e0cad12dc"
+  },
+  "all_view": {
+    "mode": "all",
+    "visible_panels": [
+      "outline",
+      "editor",
+      "inspector",
+      "review",
+      "preview",
+      "assets",
+      "timeline"
+    ],
+    "visible_actions": [
+      "save",
+      "undo",
+      "redo",
+      "help:inline-help",
+      "mode:all",
+      "mode:menu",
+      "assets:import",
+      "assets:tag",
+      "assets:link-source",
+      "outline:add-node",
+      "outline:reorder",
+      "editor:write",
+      "editor:insert-citation",
+      "editor:polish",
+      "inspector:edit",
+      "inspector:metadata",
+      "review:comment",
+      "review:approve",
+      "review:request-changes",
+      "review:compare",
+      "preview:render",
+      "preview:export",
+      "timeline:add-event",
+      "delivery:package",
+      "delivery:publish",
+      "delivery:receipt",
+      "delivery:check"
+    ],
+    "hidden_panels": [],
+    "hidden_actions": [],
+    "view_digest": "70540a61fe0a01d87233bdefef0d01a7accbe39abb1ee4ece6591dc0634446b5"
+  }
+}

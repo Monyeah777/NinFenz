@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-current",
+  "description": "V7-75 work-mode current closed schema（nf-work-mode-current/1）：新进程读持久 state 返回上次 active_mode、完整 state（含 workspace_state）、last_switch、current_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "initialized",
+    "active_mode",
+    "mode",
+    "title",
+    "state",
+    "workspace_digest",
+    "history_count",
+    "last_switch",
+    "definitions_digest",
+    "definitions_sha256",
+    "state_digest",
+    "current_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-current/1"
+    },
+    "initialized": {
+      "const": true
+    },
+    "active_mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "active_mode",
+        "workspace_state",
+        "workspace_digest",
+        "history",
+        "created_at",
+        "updated_at",
+        "definitions_digest",
+        "definitions_sha256",
+        "state_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-work-mode-state/1"
+        },
+        "active_mode": {
+          "enum": [
+            "gathering",
+            "writing",
+            "review",
+            "delivery",
+            "all"
+          ]
+        },
+        "workspace_state": {},
+        "workspace_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "from",
+              "to",
+              "at",
+              "workspace_digest"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "from": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "gathering",
+                      "writing",
+                      "review",
+                      "delivery",
+                      "all"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "to": {
+                "enum": [
+                  "gathering",
+                  "writing",
+                  "review",
+                  "delivery",
+                  "all"
+                ]
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "workspace_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "maxItems": 1000
+        },
+        "created_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "updated_at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "definitions_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "definitions_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "last_switch": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seq",
+            "from",
+            "to",
+            "at",
+            "workspace_digest"
+          ],
+          "properties": {
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "from": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "gathering",
+                    "writing",
+                    "review",
+                    "delivery",
+                    "all"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "enum": [
+                "gathering",
+                "writing",
+                "review",
+                "delivery",
+                "all"
+              ]
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "workspace_digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "definitions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "current_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

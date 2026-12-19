@@ -122,6 +122,7 @@ from .commands import (
     inline_help_cmd,
     context_action_bar_cmd,
     drag_drop_cmd,
+    work_mode_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7327,6 +7328,50 @@ def build_parser() -> argparse.ArgumentParser:
     p = _dnd_leaf("verify", "只读零写 fail-closed：verify [TX] [--expect-digest HEX64] → 复算 workspace closed schema、objects 内容 digest、windows 成员/占位、transfers before/after 快照/digest/语义/id/tx_digest、history 链/尾摘要、workspace_digest；tamper→NF-DND-003 exit3 result 为 nf-dnd-verify/1 报告；--expect-digest 与 workspace_digest（或指定 TX 的 tx_digest）不符→NF-DND-004 stale exit3；current exit0", drag_drop_cmd.cmd_verify)
     p.add_argument("tx", nargs="?", default=None, metavar="TX", help="可选：以该 transfer 的 tx_digest 为 --expect-digest 基准（scope=transfer）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="期望当前摘要（不符→stale NF-DND-004）")
+
+    # ---------------------------------------------------------------- work-mode (V7-75)
+    wmp = sub.add_parser(
+        "work-mode",
+        help="V7-75 工作模式切换（nf-work-mode/1）：内置 gathering|writing|review|delivery|all，数据源 app/fixtures/work_mode/modes.json（--definitions/--modes-file 可覆盖）。universe.panels/actions 为全集，各模式 visible_panels/visible_actions 必须是子集且两两 distinct；required_entries 必要入口（mode:all/help:inline-help/undo/save + editor 面板）每模式必须包含，缺任一/universe 未声明 id/重复/all 非全量/非 all 未收窄/单模式削弱 required_entries/摘要不符 → 定义无效 NF-WM-003 拒（零写）。init --workspace FILE|- 把任意 JSON 工作现场（docs/drafts/selection/unsaved 等）原样写入 <root>/work-mode/state.json（workspace_digest=digest(workspace_state)）；switch 只改 active_mode/updated_at 并追加 history，workspace_state/workspace_digest 不变；view 给 visible/hidden 面板动作 + essential_entries_visible；current 新进程记住上次 mode；modes 只读定义全集；history 追加不覆盖；verify/tamper→NF-WM-003 invalid、定义源漂移/pin 不符或 --expect-digest 过期→NF-WM-004 stale；unknown switch → NF-WM-005 exit1 零写；already 同模式成功零写；未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-75 工作模式切换 nf-work-mode/1：init|switch|current|view|modes|history|verify；按阶段收窄可见面板与动作、切换保留 workspace_state、必要入口始终可见、随时回 all、记上次选择、tamper/stale",
+    )
+    _add_json_flag(wmp)
+    wmp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（work-mode/state.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；只读/校验命令缺根不创建）")
+    wmp.add_argument("--definitions", "--modes-file", dest="definitions", default=None, metavar="FILE", help="可选：模式定义源 JSON（缺省 app/fixtures/work_mode/modes.json）；源字节漂移→stale NF-WM-004")
+    wmsub = wmp.add_subparsers(dest="work_mode_cmd", required=True, parser_class=NfParser)
+
+    def _wm_leaf(name, help_text, func):
+        cp = leaf(wmsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--definitions", "--modes-file", dest="definitions", default=None, metavar="FILE", help=argparse.SUPPRESS)
+        return cp
+
+    p = _wm_leaf("init", "写（初始化）：init --workspace FILE|- [--mode gathering|writing|review|delivery|all] [--at ISO8601] → 严格 JSON 读工作现场（任意 JSON：docs/drafts/selection/unsaved/tabs 等），写 <root>/work-mode/state.json（canonical+LF）：active_mode=--mode（缺省 gathering）、workspace_state 原样、workspace_digest=digest(workspace_state)、history=[]、definitions pin、state_digest；同内容重复 init 幂等 already 零写；已有不同内容/损坏→NF-WM-005/003 不覆盖；未知 mode→NF-WM-005 零写；返回 nf-work-mode-init/1", work_mode_cmd.cmd_init)
+    p.add_argument("--workspace", required=True, metavar="FILE|-", help="工作现场 JSON 种子（任意 JSON；- 读 stdin）")
+    p.add_argument("--mode", default="gathering", metavar="MODE", help="初始模式（gathering|writing|review|delivery|all；缺省 gathering）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+
+    p = _wm_leaf("switch", "写（切换模式）：switch MODE [--at ISO8601] [--expect-digest HEX64] → 校验定义/state/源 pin；只把 active_mode 改到 MODE、updated_at 更新、history 追加 {seq,from,to,at,workspace_digest}；workspace_state/workspace_digest 原样不变（workspace_preserved=true）；同模式→action=already 成功零写不追加 history；未知 MODE→NF-WM-005 exit1 零写；--expect-digest 与切换前 state_digest 不符→NF-WM-004 stale 零写；返回 nf-work-mode-switch/1 含完整 view；每次切换后随时可 switch all 回全量", work_mode_cmd.cmd_switch)
+    p.add_argument("mode", metavar="MODE", help="目标模式 gathering|writing|review|delivery|all")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：调用方持有的切换前 state_digest；不符→stale NF-WM-004 零写")
+
+    p = _wm_leaf("current", "只读：current [--expect-digest HEX64] → 新进程读持久 state，返回 nf-work-mode-current/1 {schema,initialized:true,active_mode,mode,title,state(完整含 workspace_state/workspace_digest/history),workspace_digest,history_count,last_switch,definitions_digest,definitions_sha256,state_digest,current_digest}；未初始化→NF-WM-002；tamper→NF-WM-003、源漂移/expect 不符→NF-WM-004", work_mode_cmd.cmd_current)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 current_digest 不符→stale NF-WM-004")
+
+    p = _wm_leaf("view", "只读投影：view [MODE] [--mode MODE] [--expect-digest HEX64] → 按 active_mode（或 MODE 只读预览，不改 state）给 nf-work-mode-view/1 {schema,active_mode,mode,title,description,universe,visible_panels,visible_actions,hidden_panels,hidden_actions,counts,essential_entries{panels,actions},essential_entries_visible,mode_digest,definitions_digest,workspace_digest,state_digest,view_digest}；隐藏面板/动作仍存在（hidden_* 列出，全集-可见），切回 all 全量恢复；未知 MODE→NF-WM-005 零写；--expect-digest 与 view_digest 不符→stale NF-WM-004", work_mode_cmd.cmd_view)
+    p.add_argument("mode_pos", nargs="?", default=None, metavar="MODE", help="可选：只读投影该模式（不改 active_mode）")
+    p.add_argument("--mode", dest="mode_opt", default=None, metavar="MODE", help="可选：同位置参数 MODE（两者都给须一致）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 view_digest 不符→stale NF-WM-004")
+
+    p = _wm_leaf("modes", "只读目录：modes [--expect-digest HEX64] → 读并校验定义源，返回 nf-work-mode-modes/1 {schema,count:5,universe,required_entries,modes[{id,mode,title,description,visible_panels,visible_actions,hidden_panels,hidden_actions,counts,mode_digest}],definitions_digest,definitions_sha256,modes_digest}；不读/不写 root，不需要初始化", work_mode_cmd.cmd_modes)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 modes_digest 不符→stale NF-WM-004")
+
+    p = _wm_leaf("history", "只读：history [--expect-digest HEX64] → 返回 nf-work-mode-history/1 {schema,active_mode,count,history[{seq,from,to,at,workspace_digest}],workspace_digest,state_digest,definitions_digest,history_digest}；历史追加不覆盖；未初始化→NF-WM-002", work_mode_cmd.cmd_history)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 history_digest 不符→stale NF-WM-004")
+
+    p = _wm_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → 复算定义源（closed schema/5 内置模式 distinct/每模式含必要入口/可见 id 均在 universe 无重复/all 全量/非 all 真收窄/mode_digest/definitions_digest）、state（closed schema/active/workspace_digest=digest(workspace_state)/history seq 链尾与 workspace_digest/definitions pin/state_digest）；定义源漂移→stale NF-WM-004；篡改（含重签后语义不自洽）→invalid NF-WM-003；--expect-digest 不符→stale NF-WM-004；返回 nf-work-mode-verify/1 报告（失败时 error.result 为完整报告）；current exit0；未初始化→NF-WM-002", work_mode_cmd.cmd_verify)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-WM-004")
 
     return parser
 

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-view",
+  "description": "V7-75 模式投影 view closed schema（nf-work-mode-view/1）：visible/hidden 面板与动作（补集）+ essential_entries 始终可见 + pin 与摘要。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "active_mode",
+    "mode",
+    "title",
+    "description",
+    "universe",
+    "visible_panels",
+    "visible_actions",
+    "hidden_panels",
+    "hidden_actions",
+    "counts",
+    "essential_entries",
+    "essential_entries_visible",
+    "mode_digest",
+    "definitions_digest",
+    "workspace_digest",
+    "state_digest",
+    "view_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-view/1"
+    },
+    "active_mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "universe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 256
+        }
+      }
+    },
+    "visible_panels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+      },
+      "uniqueItems": true
+    },
+    "visible_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+      },
+      "uniqueItems": true
+    },
+    "hidden_panels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+      },
+      "uniqueItems": true
+    },
+    "hidden_actions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+      },
+      "uniqueItems": true
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels_visible",
+        "panels_hidden",
+        "actions_visible",
+        "actions_hidden",
+        "panels_total",
+        "actions_total"
+      ],
+      "properties": {
+        "panels_visible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panels_hidden": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actions_visible": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actions_hidden": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "panels_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actions_total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "essential_entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "panels",
+        "actions"
+      ],
+      "properties": {
+        "panels": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,47}$"
+          },
+          "uniqueItems": true
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      }
+    },
+    "essential_entries_visible": {
+      "type": "boolean"
+    },
+    "mode_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

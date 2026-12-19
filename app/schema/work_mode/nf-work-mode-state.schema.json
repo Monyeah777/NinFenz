@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-state",
+  "description": "V7-75 工作模式持久 state closed schema（nf-work-mode-state/1）：active_mode 指针 + workspace_state 任意 JSON + workspace_digest + 追加式 history + definitions pin + state_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "active_mode",
+    "workspace_state",
+    "workspace_digest",
+    "history",
+    "created_at",
+    "updated_at",
+    "definitions_digest",
+    "definitions_sha256",
+    "state_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-state/1"
+    },
+    "active_mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "workspace_state": {},
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "from",
+          "to",
+          "at",
+          "workspace_digest"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "from": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gathering",
+                  "writing",
+                  "review",
+                  "delivery",
+                  "all"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "enum": [
+              "gathering",
+              "writing",
+              "review",
+              "delivery",
+              "all"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "workspace_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "maxItems": 1000
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "definitions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-work-mode-init",
+  "description": "V7-75 work-mode init closed schema（nf-work-mode-init/1）：action init|already、changed/already/written、workspace_digest、state_digest、init_digest。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "already",
+    "written",
+    "mode",
+    "active_mode",
+    "workspace_digest",
+    "workspace_state_keys",
+    "history_count",
+    "definitions_digest",
+    "definitions_sha256",
+    "state_digest",
+    "message",
+    "init_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-work-mode-init/1"
+    },
+    "action": {
+      "enum": [
+        "init",
+        "already"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "active_mode": {
+      "enum": [
+        "gathering",
+        "writing",
+        "review",
+        "delivery",
+        "all"
+      ]
+    },
+    "workspace_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "workspace_state_keys": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "history_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "definitions_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "definitions_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "init_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

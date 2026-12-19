@@ -1,0 +1,281 @@
+{
+  "schema": "nf-work-mode-definitions/1",
+  "version": "1",
+  "title": "NF Studio 工作模式定义（V7-75 内置）",
+  "description": "gathering|writing|review|delivery|all 五种工作模式：面板/动作全集来自 universe，每模式只显示其子集且必须保留 required_entries 必要入口，all 为全量。",
+  "universe": {
+    "panels": [
+      "outline",
+      "editor",
+      "inspector",
+      "review",
+      "preview",
+      "assets",
+      "timeline"
+    ],
+    "actions": [
+      "save",
+      "undo",
+      "redo",
+      "help:inline-help",
+      "mode:all",
+      "mode:menu",
+      "assets:import",
+      "assets:tag",
+      "assets:link-source",
+      "outline:add-node",
+      "outline:reorder",
+      "editor:write",
+      "editor:insert-citation",
+      "editor:polish",
+      "inspector:edit",
+      "inspector:metadata",
+      "review:comment",
+      "review:approve",
+      "review:request-changes",
+      "review:compare",
+      "preview:render",
+      "preview:export",
+      "timeline:add-event",
+      "delivery:package",
+      "delivery:publish",
+      "delivery:receipt",
+      "delivery:check"
+    ]
+  },
+  "required_entries": {
+    "panels": [
+      "editor"
+    ],
+    "actions": [
+      "save",
+      "undo",
+      "help:inline-help",
+      "mode:all",
+      "mode:menu"
+    ]
+  },
+  "modes": [
+    {
+      "schema": "nf-work-mode/1",
+      "id": "wmd_gathering",
+      "mode": "gathering",
+      "title": "采集",
+      "description": "广收素材与线索：资产/大纲/时间线/预览可见，写作与审阅动作收起",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "preview",
+        "assets",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "inspector:metadata",
+        "preview:render",
+        "timeline:add-event"
+      ],
+      "required_entries": {
+        "panels": [
+          "editor"
+        ],
+        "actions": [
+          "save",
+          "undo",
+          "help:inline-help",
+          "mode:all",
+          "mode:menu"
+        ]
+      },
+      "mode_digest": "84ae184193c3ea53bfca7909cfd29b6c24504146b51f0e89beb4fcaab8162995"
+    },
+    {
+      "schema": "nf-work-mode/1",
+      "id": "wmd_writing",
+      "mode": "writing",
+      "title": "写作",
+      "description": "专注成稿：大纲/编辑/检查器/预览与写作动作可见，采集与交付动作收起",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "preview"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "outline:add-node",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "preview:render"
+      ],
+      "required_entries": {
+        "panels": [
+          "editor"
+        ],
+        "actions": [
+          "save",
+          "undo",
+          "help:inline-help",
+          "mode:all",
+          "mode:menu"
+        ]
+      },
+      "mode_digest": "71eb7158da2aa6361f601284b176f66f6b6f5e148066f92e14d8cc5ca6c7d897"
+    },
+    {
+      "schema": "nf-work-mode/1",
+      "id": "wmd_review",
+      "mode": "review",
+      "title": "审阅",
+      "description": "评审批注：审阅/检查器/编辑/预览/大纲可见，写作与交付动作收起",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "review",
+        "preview"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:render"
+      ],
+      "required_entries": {
+        "panels": [
+          "editor"
+        ],
+        "actions": [
+          "save",
+          "undo",
+          "help:inline-help",
+          "mode:all",
+          "mode:menu"
+        ]
+      },
+      "mode_digest": "75a3742fbd59648a3aa64672d73e059040058b8e2178b601c2aa474a1fd403ff"
+    },
+    {
+      "schema": "nf-work-mode/1",
+      "id": "wmd_delivery",
+      "mode": "delivery",
+      "title": "交付",
+      "description": "打包发布：编辑/检查器/预览/时间线与交付动作可见，采集与审阅动作收起",
+      "visible_panels": [
+        "editor",
+        "inspector",
+        "preview",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "preview:render",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "required_entries": {
+        "panels": [
+          "editor"
+        ],
+        "actions": [
+          "save",
+          "undo",
+          "help:inline-help",
+          "mode:all",
+          "mode:menu"
+        ]
+      },
+      "mode_digest": "f02167859b60ed549423803fa5856e2a3c2cdf06a0bbe7824c6b3c582d4271f3"
+    },
+    {
+      "schema": "nf-work-mode/1",
+      "id": "wmd_all",
+      "mode": "all",
+      "title": "全量",
+      "description": "全量工作台：全部面板与动作可见，任何阶段都能随时回来",
+      "visible_panels": [
+        "outline",
+        "editor",
+        "inspector",
+        "review",
+        "preview",
+        "assets",
+        "timeline"
+      ],
+      "visible_actions": [
+        "save",
+        "undo",
+        "redo",
+        "help:inline-help",
+        "mode:all",
+        "mode:menu",
+        "assets:import",
+        "assets:tag",
+        "assets:link-source",
+        "outline:add-node",
+        "outline:reorder",
+        "editor:write",
+        "editor:insert-citation",
+        "editor:polish",
+        "inspector:edit",
+        "inspector:metadata",
+        "review:comment",
+        "review:approve",
+        "review:request-changes",
+        "review:compare",
+        "preview:render",
+        "preview:export",
+        "timeline:add-event",
+        "delivery:package",
+        "delivery:publish",
+        "delivery:receipt",
+        "delivery:check"
+      ],
+      "required_entries": {
+        "panels": [
+          "editor"
+        ],
+        "actions": [
+          "save",
+          "undo",
+          "help:inline-help",
+          "mode:all",
+          "mode:menu"
+        ]
+      },
+      "mode_digest": "50e7a7c3a763ed59dbea83b9671afec78fb1c79f51146438484ba752b496007c"
+    }
+  ],
+  "definitions_digest": "646104f5319d79a012d742eee36d72b8dba73e721583e2642501159510b82780"
+}
