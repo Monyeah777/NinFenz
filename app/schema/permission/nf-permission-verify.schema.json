@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-permission-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "target",
+    "state",
+    "valid",
+    "stale",
+    "issues",
+    "checks",
+    "request_digest",
+    "grant_digest",
+    "audit_digest",
+    "effective_status",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-permission-verify/1"
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^prq_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests",
+        "grants",
+        "resources",
+        "audit_entries"
+      ],
+      "properties": {
+        "requests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "grants": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audit_entries": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "request_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grant_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "audit_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effective_status": {
+      "anyOf": [
+        {
+          "enum": [
+            "pending",
+            "approved",
+            "denied",
+            "used",
+            "expired",
+            "revoked"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

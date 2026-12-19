@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-permission-execute/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "executed",
+    "request_id",
+    "grant_id",
+    "target",
+    "action_class",
+    "status",
+    "grant_status",
+    "use",
+    "use_digest",
+    "payload_digest",
+    "resource",
+    "resource_digest",
+    "request",
+    "grant",
+    "request_digest",
+    "grant_digest",
+    "audit_digest",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-permission-execute/1"
+    },
+    "action": {
+      "const": "execute"
+    },
+    "executed": {
+      "const": true
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^prq_[0-9a-f]{16}$"
+    },
+    "grant_id": {
+      "type": "string",
+      "pattern": "^pgr_[0-9a-f]{16}$"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,62}(/[a-z0-9][a-z0-9._-]{0,62}){0,3}$"
+    },
+    "action_class": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "used"
+      ]
+    },
+    "grant_status": {
+      "enum": [
+        "active",
+        "used"
+      ]
+    },
+    "use": {
+      "type": "object"
+    },
+    "use_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "payload_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resource": {
+      "type": "object"
+    },
+    "resource_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "request": {
+      "type": "object"
+    },
+    "grant": {
+      "type": "object"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "grant_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

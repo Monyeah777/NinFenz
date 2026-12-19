@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-permission-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "request",
+    "grant",
+    "uses",
+    "history",
+    "decision",
+    "effective_status",
+    "expires_at",
+    "audit_entries",
+    "audit_entries_count",
+    "audit_digest",
+    "request_digest",
+    "grant_digest",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-permission-show/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prq_[0-9a-f]{16}$"
+    },
+    "request": {
+      "type": "object"
+    },
+    "grant": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "effective_status": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied",
+        "used",
+        "expired",
+        "revoked"
+      ]
+    },
+    "expires_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "audit_entries": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "audit_entries_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "audit_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "grant_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

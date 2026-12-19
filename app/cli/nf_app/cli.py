@@ -108,6 +108,7 @@ from .commands import (
     context_budget_cmd,
     cost_limit_cmd,
     handoff_cmd,
+    permission_request_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -6615,6 +6616,78 @@ def build_parser() -> argparse.ArgumentParser:
     p = _hl_leaf("verify", "只读零写 fail-closed：verify TARGET [--expect-digest HEX64] → 复算 pack（closed schema/pack_digest/manifest_digest/id=公式/files sha256+bytes+counts+无额外文件/state action-chain 语义/state 必须未完成/SBAR 由 state+context 复算/task/source）或导入 record（record_digest/pack 快照/record与pack一致/history seq+entry_digest+import→accept→resume 状态链+state_digests 衔接/acceptance 人工闸/work 文件 sha+bytes 与 record.state_digests/无额外 work 文件/work action chain 语义与 cursor 一致）；--expect-digest 不符或 work state 相对 record 漂移→stale（expected_digest_mismatch/state_digest_mismatch）；其余篡改→invalid；全部问题列全 → nf-handoff-verify/1；valid exit0；invalid→NF-HND-003 exit3；stale→NF-HND-004 exit3；不修复不重建", handoff_cmd.cmd_verify)
     p.add_argument("target", metavar="TARGET", help="交接包目录/handoff.json 或 hfp_<16hex> 导入 id（配 --root）/record.json")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 pack_digest/record_digest 不符 → state=stale NF-HND-004 exit3")
+
+    # ---------------------------------------------------------------- permission (V7-62)
+    plp = sub.add_parser("permission", help="V7-62 权限升级请求（nf-permission-request/1 + grants/audit）：request|show|list|approve|deny|revoke|execute|audit|verify；AI/agent 对未授予的写操作只能 request（requester/op=write/class/targets[]/reason/scope once|class，可选 payload_digest），状态 pending 零写受保护资源；approve/deny 必须 --confirm+具名人类 --by+非空 --reason，requester 自批/机器身份拒，deny 无 grant，批准不得宽于请求（once 不可批 class、class 必须 --expires-at、allowed_targets 为请求 targets 子集），class 可缩窄；revoke 撤销 approved grant；execute 受保护写前检查有效 grant（class+target+payload_digest+时间窗），未批/denied/used/expired/revoked/越界一律拒且受保护资源零写但追加 execute_denied 审计；once 首次成功即消耗第二次拒、class 在 allowed_targets+expires_at 内可多次；request/approve/deny/revoke/execute_success/execute_denied 每次留审计（actor/at/reason/request_digest/grant_digest），request.history+uses 逐条摘要链，verify 复算 tamper→invalid、expect-digest→stale；纯 Python，未接 Rust op/MCP/Studio/TUI", description="V7-62 权限升级请求：AI 只发明确申请、人类确认批准/驳回、once/class+targets+expiry 有限授权、execute 强校验零写、使用消耗、审计留痕、tamper/stale；纯 Python")
+    _add_json_flag(plp)
+    plp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（permission-* 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    plsub = plp.add_subparsers(dest="permission_cmd", required=True, parser_class=NfParser)
+
+    def _pm_leaf(name: str, help_text: str, func):
+        cp = leaf(plsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _pm_leaf("request", "写（AI 申请）：request --agent NAME --op write --class CLASS --target REF ... --reason TEXT --scope once|class [--payload-digest HEX64] [--at ISO] → 明确申请：requester/agent、动作 class、目标 targets（非空安全 root 相对引用）、目的 reason、请求范围 once|class；状态 pending；只写 permission-requests/<prq>+audit，绝不触碰受保护资源；同参数同 at 幂等 already；非法输入 NF-PRM-001 零写 → nf-permission-request-result/1", permission_request_cmd.cmd_request)
+    p.add_argument("--agent", default=None, metavar="NAME", help="申请者 agent id（必填，如 agent:writer）")
+    p.add_argument("--op", default="write", metavar="OP", help="操作类型（仅支持 write）")
+    p.add_argument("--class", dest="action_class", default=None, metavar="CLASS", help="动作类别（^[a-z][a-z0-9_]{1,63}$，必填）")
+    p.add_argument("--target", dest="targets", action="append", default=None, metavar="REF", help="要碰的目标对象（安全 root 相对引用；可重复，至少一个）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="申请目的/理由（必填 <=1000）")
+    p.add_argument("--scope", default=None, choices=["once", "class"], help="请求授权范围 once|class（必填）")
+    p.add_argument("--payload-digest", dest="payload_digest", default=None, metavar="HEX64", help="可选：预承诺 execute payload 的 canonical sha256")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+
+    p = _pm_leaf("show", "只读：show REQUEST [--at ISO] [--expect-digest HEX64] → 先 fail-closed verify（invalid→003；stale→004）；返回 nf-permission-show/1：request/decision/grant/uses/history/effective_status（approved 且 at>=expires_at 时为 expired）/audit_entries/show_digest", permission_request_cmd.cmd_show)
+    p.add_argument("request", metavar="REQUEST", help="权限申请 id prq_<16hex>")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间（计算 effective_status；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→stale NF-PRM-004")
+
+    p = _pm_leaf("list", "只读：list [--at ISO] → 列出 permission-requests/*.json：nf-permission-list/1 {requests[{id,requester,action_class,targets,requested_scope,status,effective_status,grant_id,grant_status,uses_count,created_at,request_digest}],count,invalid[{id,path,reason}],human,list_digest}；坏申请/失配 grant 收进 invalid 不静默跳过", permission_request_cmd.cmd_list)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间（计算 effective_status；缺省 now）")
+
+    p = _pm_leaf("approve", "写（人工闸）：approve REQUEST --confirm --by NAME --reason TEXT [--scope once|class] [--class CLASS] [--allow-target REF ...] [--expires-at ISO] [--at ISO] [--expect-digest HEX64] → 必须显式 --confirm + 具名人类 --by（拒绝机器/模型/自动样身份与 requester 本人自批）+ 非空 --reason；仅 pending；批准范围不得宽于请求（requested once 不能批 class；allowed_class 必须等于请求 class；allowed_targets 必须为请求 targets 的非空精确子集，无通配符）；class 必须 --expires-at 且晚于 --at；写 permission-grants/<pgr>（scope/class/allowed_targets/expires_at/status active/uses_count 0）+ request status approved/decision + history/audit 重签 → nf-permission-decision/1", permission_request_cmd.cmd_approve)
+    p.add_argument("request", metavar="REQUEST", help="权限申请 id prq_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：具名人类确认该决定")
+    p.add_argument("--by", default=None, metavar="NAME", help="具名人类操作者（非空<=120；机器/模型/自动身份拒绝）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空批准原因（<=1000）")
+    p.add_argument("--scope", default=None, choices=["once", "class"], help="批准范围（缺省=请求范围；class 请求可缩窄为 once；once 请求不可放宽为 class）")
+    p.add_argument("--class", dest="allowed_class", default=None, metavar="CLASS", help="允许的 class（缺省=请求 class；必须等于请求 class）")
+    p.add_argument("--allow-target", dest="allow_targets", action="append", default=None, metavar="REF", help="允许的目标（可重复；缺省=请求全部 targets；必须为请求 targets 的非空子集）")
+    p.add_argument("--expires-at", dest="expires_at", default=None, metavar="ISO8601", help="授权到期时间（UTC；scope=class 必填且晚于 --at；once 可选）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（决定时间；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→stale NF-PRM-004 零写")
+
+    p = _pm_leaf("deny", "写（人工闸）：deny REQUEST --confirm --by NAME --reason TEXT [--at ISO] [--expect-digest HEX64] → 必须显式 --confirm + 具名人类 --by（拒绝机器身份/自决）+ 非空 --reason；仅 pending；status=denied + decision{outcome:denied,...}；不产生任何 grant；execute 之后拒且审计 → nf-permission-decision/1", permission_request_cmd.cmd_deny)
+    p.add_argument("request", metavar="REQUEST", help="权限申请 id prq_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：具名人类确认驳回")
+    p.add_argument("--by", default=None, metavar="NAME", help="具名人类操作者（非空<=120；机器/模型/自动身份拒绝）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空驳回原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（决定时间；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→stale NF-PRM-004 零写")
+
+    p = _pm_leaf("revoke", "写：revoke REQUEST --by NAME --reason TEXT [--at ISO] [--expect-digest HEX64] → 仅 approved 可撤销；写 request status=revoked/revoked{by,at,reason} + grant status=revoked + history/audit（保留既有 uses/history）；之后 execute 一律拒绝零写并审计 → nf-permission-decision/1", permission_request_cmd.cmd_revoke)
+    p.add_argument("request", metavar="REQUEST", help="已批准的权限申请 id prq_<16hex>")
+    p.add_argument("--by", default=None, metavar="NAME", help="撤销操作者（缺省 agent:permission）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空撤销原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→stale NF-PRM-004 零写")
+
+    p = _pm_leaf("execute", "写（受保护）：execute REQUEST --target REF --value JSON [--by NAME] [--class CLASS] [--at ISO] [--expect-digest HEX64] → 受保护写操作前检查有效 grant：request 必须 approved、grant active、目标在 allowed_targets、操作 class 匹配 grant.action_class、payload sha256 匹配请求 payload_digest（若已承诺）、at 在 [approval.at, expires_at) 内；pending/denied/used/expired/revoked/越界/无请求→NF-PRM-007 且受保护资源零字节改动，但追加 execute_denied 审计+history（expired 同时标记 grant/request expired）；成功写 permission-protected/<target>.json（revision+1, content_digest）+ uses+history+audit；once 用一次即消耗（status=used），第二次拒；class 在有效期内可多次；→ nf-permission-execute/1", permission_request_cmd.cmd_execute)
+    p.add_argument("request", metavar="REQUEST", help="权限申请 id prq_<16hex>")
+    p.add_argument("--target", required=True, metavar="REF", help="本次要写的受保护对象（必须已在 grant allowed_targets 内）")
+    p.add_argument("--value", required=True, metavar="JSON", help="写入 payload（严格 JSON，禁浮点）")
+    p.add_argument("--by", default=None, metavar="NAME", help="执行者（缺省 agent:executor）")
+    p.add_argument("--class", dest="action_class", default=None, metavar="CLASS", help="可选：本次操作声明的动作 class（缺省=请求 class；与 grant class 不符即 class_mismatch 拒）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC YYYY-MM-DDTHH:MM:SSZ（执行时间，用于时间窗判断；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→stale NF-PRM-004 零写")
+
+    p = _pm_leaf("audit", "只读：audit [--request REQUEST] → 先 verify（invalid→003）；返回 nf-permission-audit-view/1：全部或按 request 过滤的 entries（每次 request/approve/deny/revoke/execute_success/execute_denied 含 actor/at/reason/request_id/request_digest/grant_id/grant_digest/action_class/targets/detail/prev_digest/entry_digest）、count/total_count/head_digest/audit_digest/human/view_digest", permission_request_cmd.cmd_audit)
+    p.add_argument("--request", dest="request_id", default=None, metavar="REQUEST", help="可选：只列该 prq_ id 的审计条目")
+
+    p = _pm_leaf("verify", "只读零写 fail-closed：verify [REQUEST] [--expect-digest HEX64] → 独立复算全部或指定 request：closed schema/request id 公式/request_digest/grant id 公式/grant_digest/decision 人工闸（confirm+human 且非本人/非机器）/grant 绑定不宽于请求/uses+history 链与状态机/audit 链 seq+prev+entry_digest+audit_digest+head/audit 与 request.history 逐条及最新 request_digest+grant_digest 快照/resource content_digest+revision+use 链；tamper→invalid NF-PRM-003；--expect-digest 不符→stale NF-PRM-004；不修复不重建 → nf-permission-verify/1", permission_request_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="REQUEST", help="可选：只校验指定 prq_<16hex>（缺省校验全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 request_digest 不符→state=stale NF-PRM-004 exit3")
 
     return parser
 

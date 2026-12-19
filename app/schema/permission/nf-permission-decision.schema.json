@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-permission-decision/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "id",
+    "status",
+    "decision",
+    "request",
+    "grant",
+    "request_digest",
+    "grant_digest",
+    "audit_digest",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-permission-decision/1"
+    },
+    "action": {
+      "enum": [
+        "approve",
+        "deny",
+        "revoke"
+      ]
+    },
+    "written": {
+      "const": true
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prq_[0-9a-f]{16}$"
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "denied",
+        "revoked"
+      ]
+    },
+    "decision": {
+      "type": "object"
+    },
+    "request": {
+      "type": "object"
+    },
+    "grant": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "grant_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "audit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

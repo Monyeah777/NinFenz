@@ -1,0 +1,93 @@
+{
+  "audit": {
+    "actions": [
+      "request",
+      "approve",
+      "execute_success",
+      "request",
+      "approve",
+      "execute_success",
+      "request",
+      "deny"
+    ],
+    "audit_digest": "acab1b2e814de344b25feab1609b6158af3de2578eeb8fe54c637257d223f8ac",
+    "count": 8,
+    "head_digest": "12fb0afbb5d1fc607e75ae488310c95e212dd362c8887f5f6990918fa615221b"
+  },
+  "class": {
+    "allowed_targets": [
+      "docs/draft"
+    ],
+    "expires_at": "2026-12-19T04:00:00Z",
+    "grant_digest": "e713bbb4eadaeb45951cbbf7590ff1a9ae382f1d180cad887c13b2201d22f09a",
+    "grant_id": "pgr_aee8dbb823c20c9c",
+    "grant_status": "active",
+    "id": "prq_1a1b3e61e66334fa",
+    "request_digest": "377cd2ce396917e867f92fc2f1b0c56bd9c4997b4b096e97b269a46a37207195",
+    "resource_digest": "e80edf3519145f1486567f5aae00da3c901984fbc775ee14f845978c311a2abf",
+    "resource_revision": 2,
+    "status": "approved",
+    "uses_count": 1,
+    "value": {
+      "revision": "r2",
+      "text": "V7-62 权限升级请求草稿（修订）"
+    }
+  },
+  "counts": {
+    "audit_entries": 8,
+    "grants": 2,
+    "requests": 3,
+    "resources": 1
+  },
+  "denied": {
+    "id": "prq_b5055891049ddb23",
+    "request_digest": "56253feb19a9719bcc7e2c46d9a1a8d5e37e563d08de83b82c0945b579983f45",
+    "status": "denied"
+  },
+  "error_examples": [
+    {
+      "code": "NF-PRM-007",
+      "detail": "pending"
+    },
+    {
+      "code": "NF-PRM-007",
+      "detail": "target_not_allowed"
+    },
+    {
+      "code": "NF-PRM-006",
+      "detail": "widen"
+    },
+    {
+      "code": "NF-PRM-005",
+      "detail": "self_approval"
+    }
+  ],
+  "expires_at": "2026-12-19T04:00:00Z",
+  "note": "fixture root generated via V7-62 engine API; digests recomputed from final LF disk bytes",
+  "once": {
+    "grant_digest": "6c353b79ea6ed251b9fde5e6c466e3be1b946e63e45539d239620cf6df419433",
+    "grant_id": "pgr_6081f5d48c96d49f",
+    "grant_status": "used",
+    "id": "prq_785f2286b45f63d9",
+    "request_digest": "6be0fef15580d2c88d2d9734c35ac08137e5e99de4bbba4e818418acd8d3d300",
+    "resource_digest": "0bc9cb1b3c5b66272b7e377d7528ee9bc2f4f3b2d14bc71f59c24a9991a2b071",
+    "resource_revision": 1,
+    "status": "used",
+    "uses_count": 1,
+    "value": {
+      "revision": "r1",
+      "text": "V7-62 权限升级请求草稿"
+    }
+  },
+  "resource": {
+    "content_digest": "e80edf3519145f1486567f5aae00da3c901984fbc775ee14f845978c311a2abf",
+    "revision": 2,
+    "target": "docs/draft",
+    "value": {
+      "revision": "r2",
+      "text": "V7-62 权限升级请求草稿（修订）"
+    }
+  },
+  "schema": "nf-permission-fixtures/1",
+  "view_at": "2026-12-19T03:10:00Z"
+}

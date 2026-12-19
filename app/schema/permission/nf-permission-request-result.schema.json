@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-permission-request-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "id",
+    "status",
+    "request",
+    "request_digest",
+    "audit_digest",
+    "protected_touched",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-permission-request-result/1"
+    },
+    "action": {
+      "const": "request"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^prq_[0-9a-f]{16}$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approved",
+        "denied",
+        "used",
+        "expired",
+        "revoked"
+      ]
+    },
+    "request": {
+      "type": "object"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "protected_touched": {
+      "const": false
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
