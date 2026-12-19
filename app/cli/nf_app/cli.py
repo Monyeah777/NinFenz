@@ -104,6 +104,7 @@ from .commands import (
     clarification_box_cmd,
     action_chain_cmd,
     ai_retry_cmd,
+    project_memory_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6327,6 +6328,90 @@ def build_parser() -> argparse.ArgumentParser:
     p = _rty_leaf("verify", "只读零写 fail-closed：verify RUN [--expect-digest HEX64] → 独立复算 closed schema/run_digest/run_id（task_ref+schema_id+schema_digest+constraints+max_attempts 种子）/target（schema_digest、嵌入 schema 合法、constraints 规范化）/attempts（seq 连续、output_digest 复算、逐份按目标重新校验候选并与记录 status/issues 精确比对）/feedback_text（由重新校验 issues 确定性生成比对）/state（attempt_count、max_attempts 一致、running/succeeded/exhausted 对应 needs_human/stop_reason/next_action、valid 后无 attempt、exhausted 恰好用满上限、updated_at）/expected_digest（不符 -> stale）；全部问题一次列全 → nf-retry-verify/1 {state:valid|invalid|stale,valid,stale,summary,counts,checks,issues,verify_digest}；valid exit0；invalid -> NF-RTY-003 exit3；stale -> NF-RTY-004 exit3；不修复不重建", ai_retry_cmd.cmd_verify)
     p.add_argument("run", metavar="RUN", help="重试运行 id（rty_<16hex>）或 ai-retry-runs/<id>.json 路径")
     p.add_argument("--expect-digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前存储 run_digest 不符 -> state=stale（NF-RTY-004 exit3）")
+
+    # ---------------------------------------------------------------- memory (V7-57 project memory)
+    memp = sub.add_parser("memory", help="V7-57 项目记忆（nf-project-memory-entry/1）：add|propose|accept|list|show|search|conflict-check|resolve|refresh|revalidate|context|verify；accepted 需真实本地 source（path/pointer/quote/digest）与具名 human accepted_by/at；proposed 永不入 context；context --as-of 仅 accepted 且有效期内的条目带来源/有效期/entry_digest/context_digest；过期→stale；同 key 不同值自动 disputed+conflict_group、resolve 选权威 loser superseded/history；verify/tamper；纯 Python，未接 MCP/Studio", description="V7-57 项目记忆 nf-project-memory-entry/1：可追溯的事实/术语/决定；accepted 需真实来源+具名人类；proposed 不当事实；context --as-of 按有效期过滤并带来源；冲突 disputed/resolve；过期 stale/revalidate；search/verify/tamper")
+    _add_json_flag(memp)
+    memp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（project-memory/entries/ 与 project-memory-sources/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    memsub = memp.add_subparsers(dest="memory_cmd", required=True, parser_class=NfParser)
+
+    def _mem_leaf(name: str, help_text: str, func):
+        pp = leaf(memsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    def _mem_source_args(pp, required_hint: str = "") -> None:
+        pp.add_argument("--source-path", dest="source_path", default=None, metavar="REL", help="本地来源相对路径（project-memory-sources/...；须在 --root 下真实存在、非符号链接）" + required_hint)
+        pp.add_argument("--pointer", default=None, metavar="PTR", help="JSON 源为 / 开头 JSON Pointer（如 /limits/daily）；文本源为 /lines/<n>（0 基）")
+        pp.add_argument("--quote", default=None, metavar="TEXT", help="来源原文子串（单行非空；必须能在 pointer 定位的文本中找到）")
+        pp.add_argument("--digest", default=None, metavar="HEX64", help="可选来源文件 sha256（给则必须等于真实文件字节摘要；缺省按文件实际字节计算）")
+
+    p = _mem_leaf("add", "写（accepted 事实）：add KIND KEY --value TEXT --statement TEXT --source-path REL --pointer PTR --quote TEXT [--digest HEX64] --by NAME [--at ISO] [--valid-from ISO] [--valid-until ISO] → add 直接登记 accepted：缺/坏 source（不存在/越界/--digest 与文件 sha256 不符/pointer 或 quote 定位失败）一律 NF-PMEM-001 零写；--by 必填具名 human（alice→human:alice；拒绝 ai:/bot:/auto 等）；id=pme_+digest({kind,key,value,statement})[:16] 确定性；entry_digest 覆盖除自身外全文；写 canonical JSON+LF project-memory/entries/<id>.json；同种子同内容幂等 written=false,already=true；同 id 不同内容 NF-PMEM-005 不覆盖；接受后自动扫描同 key 冲突：不同 value 的 accepted 全部标 disputed+pmc_ group 并写 history；返回 nf-project-memory-operation/1", project_memory_cmd.cmd_add)
+    p.add_argument("kind", metavar="KIND", help="记忆类型 fact|term|decision")
+    p.add_argument("key", metavar="KEY", help="记忆键（小写字母开头 [a-z0-9_.-]，1..64；如 limit.daily / term.context-window / decision.storage）")
+    p.add_argument("--value", required=True, metavar="TEXT", help="记忆值（非空<=2000；同 key 不同 value 即冲突）")
+    p.add_argument("--statement", required=True, metavar="TEXT", help="可读陈述（非空<=4000）")
+    _mem_source_args(p)
+    p.add_argument("--by", required=True, metavar="NAME", help="具名 human（如 alice 或 human:alice）；写 accepted_by=human:<name>")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="接受时间（缺省 UTC now；accepted_at 与 history.at）")
+    p.add_argument("--valid-from", dest="valid_from", default=None, metavar="ISO8601", help="可选生效起点（含）；日期按 UTC 00:00:00 规范化")
+    p.add_argument("--valid-until", dest="valid_until", default=None, metavar="ISO8601", help="可选失效终点（含）；context as_of 超过即过期排除")
+
+    p = _mem_leaf("propose", "写（推测/待确认，不当作事实）：propose KIND KEY --value TEXT --statement TEXT [--source-path ... --pointer ... --quote ... [--digest]] [--by NAME] [--at ISO] [--valid-from] [--valid-until] → 登记 status=proposed（source 可省略；若给则须真实可解析）；accepted_by/accepted_at=null；永不进入 context.items（只在 excluded.proposed 列出）；同种子幂等；不触发冲突标记；→ nf-project-memory-operation/1", project_memory_cmd.cmd_propose)
+    p.add_argument("kind", metavar="KIND", help="记忆类型 fact|term|decision")
+    p.add_argument("key", metavar="KEY", help="记忆键（小写字母开头 [a-z0-9_.-]）")
+    p.add_argument("--value", required=True, metavar="TEXT", help="提议值（非空<=2000）")
+    p.add_argument("--statement", required=True, metavar="TEXT", help="可读陈述（非空<=4000）")
+    _mem_source_args(p, "（可选）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选提议人（具名 human；缺省 null）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+    p.add_argument("--valid-from", dest="valid_from", default=None, metavar="ISO8601", help="可选生效起点")
+    p.add_argument("--valid-until", dest="valid_until", default=None, metavar="ISO8601", help="可选失效终点")
+
+    p = _mem_leaf("accept", "写：accept ENTRY --by NAME [--at ISO] [--source-path ... --pointer ... --quote ... [--digest]] → 仅 status=proposed 可 accept（其他 NF-PMEM-005 零写）；需具名 human --by 与真实可解析 source：proposed 已带 source 则 accept 时不可再给（重校验 digest/pointer/quote）；proposed 无 source 时必须在 accept 给全套 --source-path/--pointer/--quote；缺/坏 source NF-PMEM-001 零写；proposed→accepted，accepted_by/at=本次，history 追加 accept，再自动冲突扫描（同 key 不同 value → 双方 disputed+conflict_group）→ nf-project-memory-operation/1", project_memory_cmd.cmd_accept)
+    p.add_argument("entry", metavar="ENTRY", help="条目 pme_<16hex> id 或路径")
+    p.add_argument("--by", required=True, metavar="NAME", help="具名 human（如 alice 或 human:alice）")
+    _mem_source_args(p, "（仅当条目无 source 时必填）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选接受时间（缺省 UTC now）")
+
+    p = _mem_leaf("list", "只读零写：list [--kind fact|term|decision] [--status accepted|proposed|disputed|stale|superseded] [--key KEY] → 扫 <root>/project-memory/entries/*.json：每条 id/entry_path/kind/key/value/statement/status/valid_from/valid_until/accepted_by/conflict_group/state(valid|invalid|stale)/issues_count + summary；坏 JSON/被改条目标 invalid 不静默跳过 → nf-project-memory-list/1", project_memory_cmd.cmd_list)
+    p.add_argument("--kind", default=None, help="按 kind 过滤")
+    p.add_argument("--status", default=None, help="按 status 过滤")
+    p.add_argument("--key", default=None, help="按 key 精确过滤")
+
+    p = _mem_leaf("show", "只读零写：show ENTRY → 复算完整性并返回 entry（含 source/validity/accepted_by/at/supersedes/conflict_group/history/entry_digest）、state、issues、checks、verify_digest → nf-project-memory-show/1；invalid/被改 → NF-PMEM-003 exit3（不修复）；source 文件缺失/被改 → state=stale exit0 并明示（NF-PMEM-004 仅 verify/写操作）", project_memory_cmd.cmd_show)
+    p.add_argument("entry", metavar="ENTRY", help="条目 pme_<16hex> id 或路径")
+
+    p = _mem_leaf("search", "只读零写：search QUERY [--kind] [--status] [--key] → 在 key/value/statement/id 中大小写不敏感子串检索（key 精确/包含得分更高），返回命中行 + state/issues_count；含 proposed/disputed/stale/superseded（以 status 标注）；坏 JSON 条目如命中路径会以 state=invalid 标出不静默跳过 → nf-project-memory-search/1", project_memory_cmd.cmd_search)
+    p.add_argument("query", metavar="QUERY", help="检索词（非空<=200）")
+    p.add_argument("--kind", default=None, help="按 kind 过滤")
+    p.add_argument("--status", default=None, help="按 status 过滤")
+    p.add_argument("--key", default=None, help="按 key 精确过滤")
+
+    p = _mem_leaf("conflict-check", "只读零写：conflict-check → 扫描同 key 的 accepted/disputed 条目：若存在 >1 个不同 value → conflicts[{key,conflict_group,entry_ids,values,flagged}]；已全部 disputed 且同 pmc_ 组则 flagged=true；未标冲突（accepted 并存）flagged=false 且 clean=false；invalid 坏 JSON 计数；→ nf-project-memory-conflict-check/1", project_memory_cmd.cmd_conflict_check)
+
+    p = _mem_leaf("resolve", "写：resolve --winner ENTRY --by NAME --reason TEXT [--at ISO] → 仅 accepted|disputed 的 winner 可 resolve（proposed/stale/superseded → NF-PMEM-005；winner source stale → NF-PMEM-004）；必须存在同 key 冲突条目（同 conflict_group 或不同 value 的 accepted/disputed），否则 NF-PMEM-005 零写；winner→accepted（conflict_group=null，supersedes 追加败者 id，history 追加 resolve by/reason）；其余冲突条目→superseded（history 保留并追加 superseded 含 winner/reason）；具名 human --by 与 --reason 必填 → nf-project-memory-operation/1", project_memory_cmd.cmd_resolve)
+    p.add_argument("--winner", required=True, metavar="ENTRY", help="胜出条目 pme_<16hex> id 或路径（须为 accepted|disputed）")
+    p.add_argument("--by", required=True, metavar="NAME", help="具名 human（如 alice 或 human:alice）")
+    p.add_argument("--reason", required=True, metavar="TEXT", help="解决理由（非空<=300；写 winner history.detail 与败者 detail）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选时间戳（缺省 UTC now）")
+
+    p = _mem_leaf("refresh", "写：refresh [ENTRY] --at ISO → 扫描 accepted 条目：valid_until < at 的过期条目→stale（history expire，by system:refresh）+ source 缺失/被改/quote 不符→stale（history source_stale）；只标 stale 不删除；已 stale/disputed/proposed/superseded 不改；指定 ENTRY 只刷新该条；写前存储 invalid → NF-PMEM-003 零写；无变更 written=false → nf-project-memory-operation/1", project_memory_cmd.cmd_refresh)
+    p.add_argument("entry", nargs="?", default=None, metavar="ENTRY", help="可选：只刷新该条目（pme_ id 或路径）；缺省全量 refresh")
+    p.add_argument("--at", required=True, metavar="ISO8601", help="刷新基准时间（判断 valid_until < at 过期；缺省不取 now 以保证确定性）")
+
+    p = _mem_leaf("revalidate", "写：revalidate ENTRY --by NAME --at ISO [--valid-until ISO] → 仅 status=stale 可 revalidate（其他 NF-PMEM-005）；具名 human 必填；重新校验 source（digest/pointer/quote 必须仍一致，否则 NF-PMEM-005 零写）；at 须 <= 有效 valid_until：已过期须用 --valid-until 延长（或省略有效期末尾=不限期），未到 valid_from 拒绝；通过后 stale→accepted（history revalidate by/at，保留原 accepted_by/at），并重新做同 key 冲突扫描 → nf-project-memory-operation/1", project_memory_cmd.cmd_revalidate)
+    p.add_argument("entry", metavar="ENTRY", help="stale 条目 pme_<16hex> id 或路径")
+    p.add_argument("--by", required=True, metavar="NAME", help="具名 human（如 alice 或 human:alice）")
+    p.add_argument("--at", required=True, metavar="ISO8601", help="重新校验基准时间")
+    p.add_argument("--valid-until", dest="valid_until", default=None, metavar="ISO8601", help="可选新的失效终点（延长有效期；须 >= --at 且 >= valid_from）")
+
+    p = _mem_leaf("context", "只读零写 fail-closed：context [--as-of ISO] → 仅 status=accepted 且 source 仍可解析、valid_from<=as_of<=valid_until 的条目进入 items（每项 id/kind/key/value/statement/source{path,pointer,quote,digest}/valid_from/valid_until/accepted_by/accepted_at/entry_digest）；proposed/disputed/stale/superseded 及未生效(not_yet_valid)/已过期(expired) 全部排除并分列 excluded（带 reason）；context_digest=digest({schema,as_of,items,excluded})；存储被改 invalid → NF-PMEM-003 exit3；--as-of 缺省 now → nf-project-memory-context/1", project_memory_cmd.cmd_context)
+    p.add_argument("--as-of", dest="as_of", default=None, metavar="ISO8601", help="上下文基准时间（缺省 UTC now；有效区间为闭区间 valid_from<=as_of<=valid_until）")
+
+    p = _mem_leaf("verify", "只读零写 fail-closed：verify [ENTRY] [--expect-digest HEX64] → 无 ENTRY 校验全 store（store_digest），有 ENTRY 校验单条（entry_digest）：独立复算 closed schema/entry_digest/entry id 公式与文件名/history seq+状态机转移+by 人机制/accepted_by-at 与首个 add|accept 事件一致/conflict_group 派生与末条 conflict/accepted|disputed 的 source 文件 digest+pointer+quote 可解析（失效→stale）；全 store 检查同 key 不同值未标 conflict_not_flagged；--expect-digest 不符 → state=stale（唯一 expected_digest_mismatch）；全问题一次列全 → nf-project-memory-verify/1；valid exit0；invalid → NF-PMEM-003 exit3；stale → NF-PMEM-004 exit3；不修复不重建", project_memory_cmd.cmd_verify)
+    p.add_argument("entry", nargs="?", default=None, metavar="ENTRY", help="可选：条目 pme_<16hex> id 或路径；缺省校验全 store")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：ENTRY 时为 entry_digest，全 store 时为 store_digest（在 verify 结果 target_digest）；不符 → state=stale NF-PMEM-004 exit3")
 
     return parser
 

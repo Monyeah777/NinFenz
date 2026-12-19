@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/project_memory/nf-project-memory-show.schema.json",
+  "title": "nf-project-memory-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "valid",
+    "stale",
+    "entry_path",
+    "entry",
+    "issues",
+    "checks",
+    "verify_digest",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-project-memory-show/1"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "entry_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "entry": {
+      "type": "object"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "entry_digest",
+        "entry_id",
+        "history",
+        "source",
+        "conflict",
+        "expected_digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "entry_digest": {
+          "type": "boolean"
+        },
+        "entry_id": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "boolean"
+        },
+        "conflict": {
+          "type": "boolean"
+        },
+        "expected_digest": {
+          "type": "boolean"
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    }
+  }
+}

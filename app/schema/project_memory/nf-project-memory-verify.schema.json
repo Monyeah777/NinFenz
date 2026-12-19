@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/project_memory/nf-project-memory-verify.schema.json",
+  "title": "nf-project-memory-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "target",
+    "target_digest",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "counts",
+    "checks",
+    "issues",
+    "verify_digest",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-project-memory-verify/1"
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "entry",
+        "store"
+      ]
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "target_digest": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 64
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries",
+        "accepted",
+        "proposed",
+        "disputed",
+        "stale",
+        "superseded",
+        "issues"
+      ],
+      "properties": {
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proposed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disputed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "superseded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errors",
+        "stale"
+      ],
+      "properties": {
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "entry_digest",
+        "entry_id",
+        "history",
+        "source",
+        "conflict",
+        "expected_digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "entry_digest": {
+          "type": "boolean"
+        },
+        "entry_id": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "boolean"
+        },
+        "conflict": {
+          "type": "boolean"
+        },
+        "expected_digest": {
+          "type": "boolean"
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000
+    }
+  }
+}

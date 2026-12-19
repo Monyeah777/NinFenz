@@ -1,0 +1,302 @@
+{
+  "schema": "nf-project-memory-fixture/1",
+  "description": "V7-57 project_memory fixture：sources(policy.json/glossary.txt/decisions.md/roadmap.txt) + 11 条由引擎确定性生成（--at 固定）的条目；覆盖 accepted+valid、accepted 已过期未 refresh、stale、proposed 无来源、未来未生效、disputed 冲突组、已 resolve（winner accepted/supersedes，loser superseded）。",
+  "names": {
+    "fact_daily": "pme_9e79e21c54fd06a4",
+    "fact_export_new": "pme_0c0bfddabd46948b",
+    "fact_export_old": "pme_175e9e8b941ec597",
+    "term_project_memory": "pme_7f1b5a4795f76c90",
+    "decision_storage": "pme_7f09da25a387bea9",
+    "fact_trial_expired": "pme_07d0bf0470c0fc2f",
+    "fact_session_stale": "pme_0286195158e6f6a7",
+    "fact_future": "pme_5cb27cb9c54a3d89",
+    "proposed_auto_extract": "pme_a64305045949cef3",
+    "fact_retention_winner": "pme_903cbb723ea375ff",
+    "fact_retention_loser": "pme_ac7063097f562f41"
+  },
+  "root": "root",
+  "files": {
+    "project-memory/entries/pme_0286195158e6f6a7.json": {
+      "sha256": "20a2aa13ff1817fd0cfbab9b93d7df5a5a67fcae45f5a0fff7612d59d9c73424",
+      "bytes": 899
+    },
+    "project-memory/entries/pme_07d0bf0470c0fc2f.json": {
+      "sha256": "c22a3910b79d21178c4868e96456b28fa9c89c8db58874b2c7dbf96e150db5cb",
+      "bytes": 762
+    },
+    "project-memory/entries/pme_0c0bfddabd46948b.json": {
+      "sha256": "23085cf6ca00288171e5f7077f9add9fa7b26935db4b9209763fe4a18aaab93c",
+      "bytes": 906
+    },
+    "project-memory/entries/pme_175e9e8b941ec597.json": {
+      "sha256": "bc7adf4cfb61d5474f3153f5bf74966e5e48e8ce499fa08838b317bf938e26a1",
+      "bytes": 909
+    },
+    "project-memory/entries/pme_5cb27cb9c54a3d89.json": {
+      "sha256": "c34accfe48ef04ac942d7a6d0577316eae9c9cb63a99812ecc41933a4bfab479",
+      "bytes": 779
+    },
+    "project-memory/entries/pme_7f09da25a387bea9.json": {
+      "sha256": "91cef38885e9f7444831c9902060e725681ba483a7670cfc6523b30f11bf12cf",
+      "bytes": 898
+    },
+    "project-memory/entries/pme_7f1b5a4795f76c90.json": {
+      "sha256": "5ec2aa557ef0d19ef09d4dc5c5b7a499d8cb326f1d32c2de8096b7b1a2855319",
+      "bytes": 873
+    },
+    "project-memory/entries/pme_903cbb723ea375ff.json": {
+      "sha256": "77370af6b6a157ef519b9873419cf8030eac43465a475fa328cdca190bd3d786",
+      "bytes": 1069
+    },
+    "project-memory/entries/pme_9e79e21c54fd06a4.json": {
+      "sha256": "8dbb63ed9c70b7c0b4d590743e586f890b5880349848db56112680fca911ba2c",
+      "bytes": 771
+    },
+    "project-memory/entries/pme_a64305045949cef3.json": {
+      "sha256": "b6e621d272b0c92a4f4136b68acc026f42f49949a056210206a51d50f5b31781",
+      "bytes": 543
+    },
+    "project-memory/entries/pme_ac7063097f562f41.json": {
+      "sha256": "bf6a1c477d248798ff4c231bdd3eb566e4273996634774d22bda3384c9604a7d",
+      "bytes": 1131
+    },
+    "project-memory-sources/decisions.md": {
+      "sha256": "21779695be10b141b187d626f533c461e8fb7d73f1d1ed8a084911752082435e",
+      "bytes": 178
+    },
+    "project-memory-sources/glossary.txt": {
+      "sha256": "a2bd2934e6f14bc48090d349df50fd3136dbffed73b15f444cdcf058acb4fdd4",
+      "bytes": 200
+    },
+    "project-memory-sources/policy.json": {
+      "sha256": "dd182c0f0cd083ac111f04a5f0a369be62e90663d1d4185eaf0ddfe28b553eac",
+      "bytes": 383
+    },
+    "project-memory-sources/roadmap.txt": {
+      "sha256": "a6c4b88fb428d1431db19dbd1aff658729d747d82592c09a244df4829457979a",
+      "bytes": 64
+    }
+  },
+  "entries": {
+    "pme_0286195158e6f6a7": {
+      "name": "fact_session_stale",
+      "entry_digest": "2bc5fb09e803fe10ad18e581c086f481b6bed7d4882eba760d98a4477eb56dd2",
+      "status": "stale",
+      "kind": "fact",
+      "key": "session.max",
+      "value": "8",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-06-30T00:00:00Z",
+      "conflict_group": null,
+      "history_actions": [
+        "add",
+        "expire"
+      ]
+    },
+    "pme_07d0bf0470c0fc2f": {
+      "name": "fact_trial_expired",
+      "entry_digest": "927517169636ff9a7faa74d1454be26c175862aa9ec17abaf0cd42de0d797634",
+      "status": "accepted",
+      "kind": "fact",
+      "key": "limit.trial",
+      "value": "30",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-06-30T00:00:00Z",
+      "conflict_group": null,
+      "history_actions": [
+        "add"
+      ]
+    },
+    "pme_0c0bfddabd46948b": {
+      "name": "fact_export_new",
+      "entry_digest": "c2894bcf48796ba4995b76fed6f6ace628588c5b9b33c48fc6467c93c49a9880",
+      "status": "disputed",
+      "kind": "fact",
+      "key": "limit.export_rows",
+      "value": "5000",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": "pmc_4112de4071e7c4d2",
+      "history_actions": [
+        "add",
+        "conflict"
+      ]
+    },
+    "pme_175e9e8b941ec597": {
+      "name": "fact_export_old",
+      "entry_digest": "7a09da2f538d8e8f23e4937e54e896c8372f99ed8d69f767e90dafca2a936512",
+      "status": "disputed",
+      "kind": "fact",
+      "key": "limit.export_rows",
+      "value": "10000",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": "pmc_4112de4071e7c4d2",
+      "history_actions": [
+        "add",
+        "conflict"
+      ]
+    },
+    "pme_5cb27cb9c54a3d89": {
+      "name": "fact_future",
+      "entry_digest": "1bebc219df82ea26a653f3f42ff4e46a1d269f41f1cfbea3961450a5df43977f",
+      "status": "accepted",
+      "kind": "fact",
+      "key": "promo.batch",
+      "value": "20000",
+      "source_path": "project-memory-sources/roadmap.txt",
+      "valid_from": "2027-01-01T00:00:00Z",
+      "valid_until": null,
+      "conflict_group": null,
+      "history_actions": [
+        "add"
+      ]
+    },
+    "pme_7f09da25a387bea9": {
+      "name": "decision_storage",
+      "entry_digest": "ed42f091f6399e61a7bbcdd7bc9b57611c3908f06291763836310c62a50adfd3",
+      "status": "accepted",
+      "kind": "decision",
+      "key": "decision.storage",
+      "value": "project-memory/entries/<id>.json",
+      "source_path": "project-memory-sources/decisions.md",
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": null,
+      "history_actions": [
+        "add"
+      ]
+    },
+    "pme_7f1b5a4795f76c90": {
+      "name": "term_project_memory",
+      "entry_digest": "10b452dc125f4fa002e11f3ef7b9a2e202082368fc53c69c0c93c6abcd8df5a9",
+      "status": "accepted",
+      "kind": "term",
+      "key": "term.project-memory",
+      "value": "项目记忆",
+      "source_path": "project-memory-sources/glossary.txt",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": null,
+      "conflict_group": null,
+      "history_actions": [
+        "add"
+      ]
+    },
+    "pme_903cbb723ea375ff": {
+      "name": "fact_retention_winner",
+      "entry_digest": "04e744015aba706669f07ba613cbefbd266f108040722224e9dc8c87b42144e8",
+      "status": "accepted",
+      "kind": "fact",
+      "key": "retention.days",
+      "value": "30",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": null,
+      "history_actions": [
+        "add",
+        "conflict",
+        "resolve"
+      ]
+    },
+    "pme_9e79e21c54fd06a4": {
+      "name": "fact_daily",
+      "entry_digest": "06502305d8142c5d6a07b34c720245555014fed590b6be8067030e2d7545a24d",
+      "status": "accepted",
+      "kind": "fact",
+      "key": "limit.daily",
+      "value": "100",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "valid_until": "2026-12-31T23:59:59Z",
+      "conflict_group": null,
+      "history_actions": [
+        "add"
+      ]
+    },
+    "pme_a64305045949cef3": {
+      "name": "proposed_auto_extract",
+      "entry_digest": "690ba48c1972c14fa82e3ac54949137fe531276449e85e6ec51d698f6c412834",
+      "status": "proposed",
+      "kind": "fact",
+      "key": "feature.auto_extract",
+      "value": "enabled",
+      "source_path": null,
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": null,
+      "history_actions": [
+        "propose"
+      ]
+    },
+    "pme_ac7063097f562f41": {
+      "name": "fact_retention_loser",
+      "entry_digest": "e962bee570e0f4a182c8c74aa167b227b75f8b8c19fa87cace66532fa7c578d7",
+      "status": "superseded",
+      "kind": "fact",
+      "key": "retention.days",
+      "value": "90",
+      "source_path": "project-memory-sources/policy.json",
+      "valid_from": null,
+      "valid_until": null,
+      "conflict_group": "pmc_7bf9d1704dcee4e0",
+      "history_actions": [
+        "add",
+        "conflict",
+        "superseded"
+      ]
+    }
+  },
+  "conflict_group_export_rows": "pmc_4112de4071e7c4d2",
+  "context_as_of": "2026-12-19T02:30:00Z",
+  "context": {
+    "included_ids": [
+      "pme_9e79e21c54fd06a4",
+      "pme_903cbb723ea375ff",
+      "pme_7f1b5a4795f76c90",
+      "pme_7f09da25a387bea9"
+    ],
+    "counts": {
+      "included": 4,
+      "proposed": 1,
+      "disputed": 2,
+      "stale": 1,
+      "superseded": 1,
+      "not_yet_valid": 1,
+      "expired": 1
+    },
+    "context_digest": "791c8c57755d064ed7e504493101c451059dd776377ecf15cfe4171169937d00"
+  },
+  "conflict_check": {
+    "schema": "nf-project-memory-conflict-check/1",
+    "clean": false,
+    "scanned": 11,
+    "invalid": 0,
+    "conflicts": [
+      {
+        "key": "limit.export_rows",
+        "conflict_group": "pmc_4112de4071e7c4d2",
+        "entry_ids": [
+          "pme_0c0bfddabd46948b",
+          "pme_175e9e8b941ec597"
+        ],
+        "values": [
+          "10000",
+          "5000"
+        ],
+        "flagged": true
+      }
+    ],
+    "counts": {
+      "conflicts": 1,
+      "flagged": 1,
+      "unflagged": 0,
+      "invalid": 0
+    },
+    "human": "memory conflict-check：clean=False conflicts=1 invalid=0\n- key=limit.export_rows group=pmc_4112de4071e7c4d2 values=['10000', '5000'] ids=['pme_0c0bfddabd46948b', 'pme_175e9e8b941ec597'] flagged=True"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/project_memory/nf-project-memory-search.schema.json",
+  "title": "nf-project-memory-search/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "query",
+    "filters",
+    "count",
+    "total",
+    "results",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-project-memory-search/1"
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "filters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "status",
+        "key"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "fact",
+                "term",
+                "decision"
+              ]
+            }
+          ]
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "accepted",
+                "proposed",
+                "disputed",
+                "stale",
+                "superseded"
+              ]
+            }
+          ]
+        },
+        "key": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          ]
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "entry_path",
+          "kind",
+          "key",
+          "value",
+          "statement",
+          "status",
+          "score",
+          "state",
+          "issues_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 40
+          },
+          "entry_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "term",
+                  "decision"
+                ]
+              }
+            ]
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              }
+            ]
+          },
+          "statement": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "accepted",
+                  "proposed",
+                  "disputed",
+                  "stale",
+                  "superseded"
+                ]
+              }
+            ]
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "valid",
+              "invalid",
+              "stale"
+            ]
+          },
+          "issues_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    }
+  }
+}

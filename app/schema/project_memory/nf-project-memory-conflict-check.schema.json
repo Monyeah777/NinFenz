@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/project_memory/nf-project-memory-conflict-check.schema.json",
+  "title": "nf-project-memory-conflict-check/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "clean",
+    "scanned",
+    "invalid",
+    "conflicts",
+    "counts",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-project-memory-conflict-check/1"
+    },
+    "clean": {
+      "type": "boolean"
+    },
+    "scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "invalid": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "conflict_group",
+          "entry_ids",
+          "values",
+          "flagged"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "conflict_group": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^pmc_[0-9a-f]{16}$"
+              }
+            ]
+          },
+          "entry_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^pme_[0-9a-f]{16}$"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "flagged": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflicts",
+        "flagged",
+        "unflagged",
+        "invalid"
+      ],
+      "properties": {
+        "conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flagged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unflagged": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100000
+    }
+  }
+}
