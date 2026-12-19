@@ -96,6 +96,7 @@ from .commands import (
     change_set_cmd,
     release_note_cmd,
     compare_version_cmd,
+    evidence_snapshot_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5964,6 +5965,45 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _cpv_leaf("verify", "只读 fail-closed（零写）：verify [REPORT] [--root ROOT] → 省略 REPORT 扫描 root/compare-reports/*.json；独立重算 report_digest 与 id，校验 closed schema；重读当前 catalog 与 side a/b 命名版本源文件（缺失/不可解析/快照 digest 或元数据变→stale source_unavailable/source_changed/catalog_unavailable），源新鲜时由当前源重算整份报告逐字段对比（rows/old/new/counts/summary/view 被改→invalid report_recompute_mismatch）；→ nf-compare-verify/1 {scope:report|root,verified,state:current|stale|invalid,counts{items,current,invalid,stale},items[{kind:report,path,id,valid,state,report_digest,issues[{code,kind,message,path?}]}],verify_digest}；tamper→NF-CPV-003 exit3、坏 JSON/缺文件→002、stale→NF-CPV-004 exit1；全部 current exit0", compare_version_cmd.cmd_verify)
     p.add_argument("report", nargs="?", default=None, metavar="REPORT", help="可选：比较报告文件路径或 cmp_ id；省略=核验 --root 下全部报告")
+
+    # ---------------------------------------------------------------- evidence-snapshot (V7-49)
+    evs = sub.add_parser("evidence-snapshot", help="V7-49 证据快照（as-of）nf-evidence-snapshot/1：把 --root 内真实本地来源在显式 --as-of 时点冻结成快照（每条 source{path,role?}+captured{sha256,bytes,path} 原始字节副本存 evidence-snapshots/blobs/<id>/、清单存 evidence-snapshots/<id>.json canonical+LF、snapshot_digest 含 as_of、created_at/created_by）；源后改/删后 open 仍返回冻结旧内容（只读副本不读现源）；compare 逐项对比现源 same|changed(old/new sha256+bytes+可读 unified diff)|missing，可 --save 到 evidence-compares/<evc_id>.json；show|list|open|compare|verify；篡改快照/副本/digest/as_of/报告→invalid，报告绑定快照缺失或当前源漂移→stale；纯 Python，未接 MCP/Studio", description="V7-49 证据快照（as-of）nf-evidence-snapshot/1 + nf-evidence-compare-report/1：capture|show|list|open|compare|verify；把 --root 内真实本地来源在显式 --as-of 时点冻结成受控副本（sha256/bytes/as_of/snapshot_digest），源改/删后 open 仍返回旧内容；compare-current 逐项 same|changed+可读 diff|missing；tamper/stale；纯 Python，MCP/Studio 如实未做")
+    _add_json_flag(evs)
+    evs.add_argument("--root", default=argparse.SUPPRESS, help="根（含 evidence-sources/ 来源、evidence-snapshots/ 快照清单与 blobs/ 受控副本、evidence-compares/ 已存对比报告；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    evssub = evs.add_subparsers(dest="evidence_snapshot_cmd", required=True, parser_class=NfParser)
+
+    def _evs_leaf(name: str, help_text: str, func):
+        pp = evssub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _evs_leaf("capture", "写一次（同内容幂等、不覆盖）：capture --source PATH [--source PATH ...] --as-of ISO [--by NAME] [--at ISO] [--item-id ID] [--role ROLE] [--root ROOT] → 读 --root 内真实本地来源当前字节，逐来源 items[{id,kind:file,source{path,role?},captured{sha256,bytes,path}}]，副本原样写 <root>/evidence-snapshots/blobs/<evs_id>/<item_id>.bin，快照写 <root>/evidence-snapshots/<evs_id>.json（nf-evidence-snapshot/1，canonical JSON+LF）→ nf-evidence-capture-result/1 {action:captured,changed,snapshot_path,id,snapshot_digest,as_of,snapshot,result_digest}；as_of 必填合法 ISO 日期/带时区时间并进入 id+snapshot_digest；id=evs_+digest({as_of,created_at,created_by,items 摘要})[:16]；snapshot_digest=digest(去 snapshot_digest)；同 id 同内容 changed=false 零写，同 id 不同内容/已有副本字节不同拒绝覆盖→NF-EVS-005；缺来源→002、非法输入→001", evidence_snapshot_cmd.cmd_capture)
+    p.add_argument("--source", action="append", default=[], metavar="PATH", help="真实本地来源文件（--root 内相对路径或 root 内绝对路径；可重复多次；每个来源一个 item，缺省 id evi_01..；不接受符号链接/root 外路径/受控目录内路径）")
+    p.add_argument("--as-of", default=None, metavar="ISO", help="必填：快照时点 as_of（合法 ISO 日期 YYYY-MM-DD 或带时区时间如 2026-12-19T08:00:00Z；进入 id/snapshot_digest；缺省/空/非法→NF-EVS-001）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：created_by（缺省 nf-evidence-snapshot；须 1..80 字符非占位名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（缺省当前 UTC；须带时区 ISO8601）")
+    p.add_argument("--item-id", default=None, metavar="ID", help="可选：仅单个 --source 时指定 item id（缺省 evi_01）")
+    p.add_argument("--role", default=None, metavar="ROLE", help="可选：来源角色（写入每个 item.source.role）")
+
+    p = _evs_leaf("show", "只读 fail-closed（零写）：show SNAPSHOT [--root ROOT] → 对证据快照做完整性校验（closed schema、canonical 字节、snapshot_digest、id、as_of、counts、受控副本 sha256/bytes/路径）并给可读视图 → nf-evidence-show/1 {snapshot_path,id,state:valid|invalid,verified,as_of?,snapshot?,issues[{code,kind,message,path?}],human,show_digest}；human 列 id/as_of/created_at/created_by/snapshot_digest/每条 source+captured；篡改/副本不符→NF-EVS-003 exit3（--json 信封带完整 show 结果），缺文件/坏 JSON→002；不读现源、不因源改删而失败", evidence_snapshot_cmd.cmd_show)
+    p.add_argument("snapshot", metavar="SNAPSHOT", help="快照 evs_ id 或证据快照 JSON 文件路径（相对 root 或绝对）")
+
+    p = _evs_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/evidence-snapshots/*.json 逐份完整性校验 → nf-evidence-list/1 {snapshots[{snapshot_path,id,state:valid|invalid,valid,as_of?,created_at?,created_by?,items,bytes,snapshot_digest?,issue_codes[]}],counts{snapshots,valid,invalid},list_digest}；invalid 如实标出不静默；空/缺失 root→空清单 exit0 不建目录", evidence_snapshot_cmd.cmd_list)
+
+    p = _evs_leaf("open", "只读 fail-closed（零写、只读冻结副本不读现源）：open SNAPSHOT [ITEM] [--root ROOT] → 先校验快照完整性与副本 sha256/bytes，再返回冻结时原始内容 → nf-evidence-open/1 {snapshot_id,snapshot_digest,as_of,item,encoding:utf-8|binary,text?(utf-8 时),verified:true,sha256,bytes,open_digest}；源文件之后被改/删除不影响返回的旧 text/sha256/bytes；单 item 可省略 ITEM，多 item 必须给出 ITEM（缺省→001，未知→002）；篡改快照/副本→003", evidence_snapshot_cmd.cmd_open)
+    p.add_argument("snapshot", metavar="SNAPSHOT", help="快照 evs_ id 或证据快照 JSON 文件路径")
+    p.add_argument("item", nargs="?", default=None, metavar="ITEM", help="可选 item id（单 item 快照可省略；多 item 必给）")
+
+    p = _evs_leaf("compare", "只读（--save 才写报告）：compare SNAPSHOT [--save] [--by NAME] [--at ISO8601] [--root ROOT] → 以快照冻结副本为旧值、当前源文件为新值逐项对比：status same（未改，new==old）/changed（old/new sha256+bytes 与可读 diff{kind:text,unified,added,removed} 或 binary）/missing（当前源缺失，仅 old）→ nf-evidence-compare-report/1 {snapshot_id,snapshot_digest,as_of,checked_at,by,items[{id,source_path,status,old{sha256,bytes},new?,diff?}],summary{items,same,changed,missing,drifted},id:evc_*,compare_digest}；--save 写 <root>/evidence-compares/<evc_id>.json（canonical JSON+LF；同 id 不同内容→005）；不修改快照/副本/当前源；快照篡改→003", evidence_snapshot_cmd.cmd_compare)
+    p.add_argument("snapshot", metavar="SNAPSHOT", help="快照 evs_ id 或证据快照 JSON 文件路径")
+    p.add_argument("--save", action="store_true", help="写：把对比报告保存到 <root>/evidence-compares/<evc_id>.json（canonical JSON+LF）；缺省零写")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：报告 by（缺省 nf-evidence-compare）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：checked_at（缺省当前 UTC）")
+
+    p = _evs_leaf("verify", "只读 fail-closed（零写）：verify [TARGET] [--root ROOT] → TARGET 可为 evs_ 快照（校验 schema/canonical/digest/id/as_of/counts/副本 sha256+bytes）、evc_ 报告（再校验 digest/id/summary/old 绑定/重算：快照缺失→stale snapshot_missing、快照损坏→invalid snapshot_invalid、当前源漂移→stale source_changed/source_missing/source_appeared、当前源未变但报告被改→invalid report_recompute_mismatch）；省略 TARGET 扫描 root/evidence-snapshots/*.json 与 root/evidence-compares/*.json → nf-evidence-verify/1 {scope:snapshot|report|root,verified,state:valid|current|stale|invalid,counts{items,valid,current,stale,invalid},items[{kind,path,id,valid,state,digest?,issues[]}],verify_digest}；invalid→NF-EVS-003 exit3、stale→NF-EVS-004 exit1、通过 exit0；空/缺失 root→空清单 exit0 不建目录", evidence_snapshot_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：evs_ 快照 id、evc_ 报告 id 或文件路径；省略=核验 --root 下全部快照与对比报告")
 
     return parser
 

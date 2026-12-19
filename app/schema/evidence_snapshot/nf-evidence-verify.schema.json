@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-evidence-verify/1",
+  "title": "nf-evidence-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "verified",
+    "state",
+    "counts",
+    "items",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-evidence-verify/1"
+    },
+    "scope": {
+      "enum": [
+        "snapshot",
+        "report",
+        "root"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "valid",
+        "current",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path",
+          "id",
+          "valid",
+          "state",
+          "issues"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "snapshot",
+              "report"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "kind",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{2,63}$"
+                },
+                "kind": {
+                  "enum": [
+                    "integrity",
+                    "stale"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
