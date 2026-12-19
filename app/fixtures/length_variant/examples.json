@@ -1,0 +1,327 @@
+{
+  "source_id": "ls_guide",
+  "source_path": "length-sources/ls_guide.json",
+  "title": "星桥写作助手使用手册（长短版派生）",
+  "source_doc_digest": "631f8d8aa40d332c00aaf64c9bb0fbcc000e337d96f57a3dcb1b515db4433078",
+  "source_sha256": "b6baf637c74ebbe640a19c103dc52b60e924ec2be8f9a71485601d3fb1c65fa9",
+  "set_id": "lvs_479665590ed9bb40",
+  "set_path": "length-variants/lvs_479665590ed9bb40.json",
+  "revision": 1,
+  "mode": "build",
+  "targets": [
+    {
+      "kind": "short",
+      "target": 200
+    },
+    {
+      "kind": "long",
+      "target": 800
+    },
+    {
+      "kind": "full",
+      "target": null
+    }
+  ],
+  "counts": {
+    "done": 3,
+    "failed": 0,
+    "total": 3
+  },
+  "unit_char_counts": {
+    "u_what": 84,
+    "u_who": 52,
+    "u_before": 75,
+    "u_how": 92,
+    "u_review": 117,
+    "u_export": 105,
+    "u_team": 113,
+    "u_limit": 142,
+    "u_faq": 131,
+    "u_note": 74
+  },
+  "total_unit_char_count": 985,
+  "char_count_rule": "non-whitespace Unicode code points: sum(1 for ch in text if not ch.isspace())",
+  "variants": {
+    "short": {
+      "id": "lv_short",
+      "status": "done",
+      "target": 200,
+      "actual": 184,
+      "variant_digest": "0683db2c89e2fedbf181b3ba54dc5e52b3bdab3025e6a9d611a62d1e484b77d1",
+      "links": {
+        "full": "lv_full",
+        "long": "lv_long"
+      },
+      "unit_refs": [
+        {
+          "digest": "7746e9495b1f2f8cdfb61824013b20ce1bedb7f87627522e0a79730261fc6ce6",
+          "excerpted": false,
+          "range": [
+            0,
+            84
+          ],
+          "unit_id": "u_what"
+        },
+        {
+          "digest": "88e1570899b489aa4b54de3d9d7b657179a77a52f057e10fe5f42eca93c9aa86",
+          "excerpted": false,
+          "range": [
+            0,
+            52
+          ],
+          "unit_id": "u_who"
+        },
+        {
+          "digest": "4091e987c23b39494e06f0f5247edcdb396ab8904c3b9516c7b9817bd8f6d0d4",
+          "excerpted": true,
+          "range": [
+            0,
+            48
+          ],
+          "unit_id": "u_before"
+        }
+      ],
+      "text_sha256": "95c9dac802bc383732d1a41feb280b05d4965e565954fa11bed48377220d820a"
+    },
+    "long": {
+      "id": "lv_long",
+      "status": "done",
+      "target": 800,
+      "actual": 796,
+      "variant_digest": "2b8fb790e0c6cff50deeaea1b6c0206f3433af43b9607680ce07ffd639e18137",
+      "links": {
+        "full": "lv_full",
+        "short": "lv_short"
+      },
+      "unit_refs": [
+        {
+          "digest": "7746e9495b1f2f8cdfb61824013b20ce1bedb7f87627522e0a79730261fc6ce6",
+          "excerpted": false,
+          "range": [
+            0,
+            84
+          ],
+          "unit_id": "u_what"
+        },
+        {
+          "digest": "88e1570899b489aa4b54de3d9d7b657179a77a52f057e10fe5f42eca93c9aa86",
+          "excerpted": false,
+          "range": [
+            0,
+            52
+          ],
+          "unit_id": "u_who"
+        },
+        {
+          "digest": "50ad468f5099c3a89833e4562d1c681c0d22b5e7579d5ca54d922b39a9158b46",
+          "excerpted": false,
+          "range": [
+            0,
+            75
+          ],
+          "unit_id": "u_before"
+        },
+        {
+          "digest": "89b0604c8905fb3d4cd32a8d665a11ec38058fbcaf3c7fc851aa1354ba1a9ee4",
+          "excerpted": false,
+          "range": [
+            0,
+            92
+          ],
+          "unit_id": "u_how"
+        },
+        {
+          "digest": "d1c272a33fb86049ae3747842b758b3f7caacca38b9c95bc1a1298fce7ca82e3",
+          "excerpted": false,
+          "range": [
+            0,
+            117
+          ],
+          "unit_id": "u_review"
+        },
+        {
+          "digest": "a9120b30def8e303f9542a64a529440e80cc8d75f21f89bad9e73d507f6d6998",
+          "excerpted": false,
+          "range": [
+            0,
+            107
+          ],
+          "unit_id": "u_export"
+        },
+        {
+          "digest": "48a647be2079355d134acb0ace26354654aa63694e0ab6ab0174dcadcbd88411",
+          "excerpted": false,
+          "range": [
+            0,
+            113
+          ],
+          "unit_id": "u_team"
+        },
+        {
+          "digest": "dd8b747468e568745140338a44d547a61a93c30a7a79a7e26f4b127df3c15753",
+          "excerpted": false,
+          "range": [
+            0,
+            142
+          ],
+          "unit_id": "u_limit"
+        },
+        {
+          "digest": "f43f4d2b11c09f40f875b627ffad0fa4445c8d11e066b31cf2ec53e3ace8760a",
+          "excerpted": true,
+          "range": [
+            0,
+            16
+          ],
+          "unit_id": "u_faq"
+        }
+      ],
+      "text_sha256": "db444a51abbbbc6fc4b6b4f2cf3cda67b484ba9725886b3e4ecdbc7c432c0399"
+    },
+    "full": {
+      "id": "lv_full",
+      "status": "done",
+      "target": 985,
+      "actual": 985,
+      "variant_digest": "1d1f355e8b19a2dfee4c9effd89e0b55172d699e119cf6feaf35dd5ae97e9fe0",
+      "links": {
+        "long": "lv_long",
+        "short": "lv_short"
+      },
+      "unit_refs": [
+        {
+          "digest": "7746e9495b1f2f8cdfb61824013b20ce1bedb7f87627522e0a79730261fc6ce6",
+          "excerpted": false,
+          "range": [
+            0,
+            84
+          ],
+          "unit_id": "u_what"
+        },
+        {
+          "digest": "88e1570899b489aa4b54de3d9d7b657179a77a52f057e10fe5f42eca93c9aa86",
+          "excerpted": false,
+          "range": [
+            0,
+            52
+          ],
+          "unit_id": "u_who"
+        },
+        {
+          "digest": "50ad468f5099c3a89833e4562d1c681c0d22b5e7579d5ca54d922b39a9158b46",
+          "excerpted": false,
+          "range": [
+            0,
+            75
+          ],
+          "unit_id": "u_before"
+        },
+        {
+          "digest": "89b0604c8905fb3d4cd32a8d665a11ec38058fbcaf3c7fc851aa1354ba1a9ee4",
+          "excerpted": false,
+          "range": [
+            0,
+            92
+          ],
+          "unit_id": "u_how"
+        },
+        {
+          "digest": "d1c272a33fb86049ae3747842b758b3f7caacca38b9c95bc1a1298fce7ca82e3",
+          "excerpted": false,
+          "range": [
+            0,
+            117
+          ],
+          "unit_id": "u_review"
+        },
+        {
+          "digest": "a9120b30def8e303f9542a64a529440e80cc8d75f21f89bad9e73d507f6d6998",
+          "excerpted": false,
+          "range": [
+            0,
+            107
+          ],
+          "unit_id": "u_export"
+        },
+        {
+          "digest": "48a647be2079355d134acb0ace26354654aa63694e0ab6ab0174dcadcbd88411",
+          "excerpted": false,
+          "range": [
+            0,
+            113
+          ],
+          "unit_id": "u_team"
+        },
+        {
+          "digest": "dd8b747468e568745140338a44d547a61a93c30a7a79a7e26f4b127df3c15753",
+          "excerpted": false,
+          "range": [
+            0,
+            142
+          ],
+          "unit_id": "u_limit"
+        },
+        {
+          "digest": "b6b0f82631eb0b4abbd127359924370e8016f128fd00355612045937b70067c2",
+          "excerpted": false,
+          "range": [
+            0,
+            131
+          ],
+          "unit_id": "u_faq"
+        },
+        {
+          "digest": "c411fe8fbc8b9af38061c1edb1c4557274f43f30e18ba58283b5408f58b05ac6",
+          "excerpted": false,
+          "range": [
+            0,
+            74
+          ],
+          "unit_id": "u_note"
+        }
+      ],
+      "text_sha256": "4edd22135fa50a97e1ac60cce86fdf906df48795392591a961673394c1b03de3"
+    }
+  },
+  "set_digest": "1f606c8eb76f3faf029f3efa5ab2e25639073eabd1b131ea883a02af17ff1735",
+  "show_digest_current": "783f945cd5857976606e08a6013bb7b24851d13c9ce5501d935568cfeb06ceef",
+  "impact_digest_current": "e839d3ce1a3cd7dba55c0e10e00f8f1257ffc37f915a13376a0722a299cba1be",
+  "links_digest_current": "074825c71480d38a9d89fbc7396b53b25adaf6f80a801274aa053745fce6e4de",
+  "verify_digest_target": "ddcd523b809339e6dbc441d5f4fd53f11f77c9acc2cccdbb397d548ae4e1bcf8",
+  "build_result_digest_fresh": "88b46d2f8b2b70e00118cae7832959225bbe335168c4a2baf189faf4c98d8510",
+  "build_result_digest_idempotent": "e7df17ac5c5d2781b02296c3d8443e13fad2f1e00d8b1aaa2377d04b45a4f58b",
+  "reproject_result_digest_idempotent": "79241599225a4153ce97b261ac4d27f72fb0bca27f0783a7680bae17d23b5ace",
+  "full_only_change_example": {
+    "unit_id": "u_note",
+    "append": "（修订）",
+    "changed_unit_ids": [
+      "u_note"
+    ],
+    "affected": [
+      {
+        "variant_id": "lv_full",
+        "kind": "full",
+        "reasons": [
+          "dependency_changed",
+          "target_changed",
+          "digest_changed"
+        ]
+      }
+    ],
+    "unaffected_ids": [
+      "lv_short",
+      "lv_long"
+    ]
+  },
+  "title_only_change_example": {
+    "changed_unit_ids": [],
+    "affected": [],
+    "unaffected_ids": [
+      "lv_short",
+      "lv_long",
+      "lv_full"
+    ],
+    "source_changed": true,
+    "stale": true
+  }
+}

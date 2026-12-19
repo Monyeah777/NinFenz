@@ -1,0 +1,13 @@
+
+## 10. 执行记录（2026-12-19，V7-34 / task-102）
+
+- 状态：S1–S5 已落地并自测；HEAD 79ba4354d 之上未提交，未改 V7-01–33/V6 语义；仅改本任务文件与方案。
+- 文件：`app/cli/nf_app/length_variant.py`（纯 Python 引擎）；`app/cli/nf_app/commands/length_variant_cmd.py` + `app/cli/nf_app/cli.py`（注册 `length-variant build|list|show|links|impact|reproject|verify`）；`app/schema/length_variant/` 8 个 closed schema；`app/schema/error_codes.json` 增 `NF-LV-001..005`；`app/fixtures/length_variant/`（`root/length-sources/ls_guide.json`、`root/length-variants/lvs_479665590ed9bb40.json`、`examples.json`）；`app/tests/test_v7_34_e2e.py` 14 道；`app/docs/CLI.md` §96。
+- 模型：nf-length-source/1 units[{id,order,priority,text}] → 默认 targets short=200/long=800/full（可 --targets 改/加一个 custom）；字数=非空白 Unicode 码点；short/long/custom 按 (priority,order) greedy 整段，放不下取最长安全句末/换行或从句标点前缀（记 unit_refs.range/excerpted）后停止；full 按 order 取全部整段；text 严格等于 refs 切片以空行连接；放不下→failed target_too_small/no_units，不编造填充；actual≤target（full 相等）。
+- 夹具实测：源 10 units 共 985 字；short done 184/200（u_what[0,84],u_who[0,52],u_before[0,48] excerpted）；long done 796/800（9 段整段 + u_faq[0,16] excerpted）；full done 985/985（10 段整段）。set_digest `1f606c8eb76f3faf029f3efa5ab2e25639073eabd1b131ea883a02af17ff1735`；变体摘要/示例全部见 examples.json 与 CLI §96。
+- 互链：默认 3 variants → 6 条有向边，all_bidirectional=true（4 variants custom → 12 条）。
+- 影响/重投影：u_note 尾部追加「（修订）」并重签 → changed_unit_ids=[u_note]，affected 仅 lv_full（dependency_changed,target_changed,digest_changed，985→989），unaffected lv_short,lv_long；`reproject --affected-only --confirm` → revision 2 / mode affected-only / affected_ids [lv_full] / recomputed 1 / preserved 2，short/long 对象与 variant_digest 原样、full 更新、history 追加 rev1、source digest 更新、verify current。只改 title → stale 但 affected=[]。
+- 安全面：text 加新句并重签仍 003（text≠refs 切片/重算不一致）；refs/links/counts/history/snapshot/源未重签/坏 JSON/重复键/浮点/改名→003；非法结构/targets→001；缺 --confirm→004 零写；stale（源重签/缺失）→ show state=stale、全量 verify 计 stale、TARGET/--set → 005。
+- 14 道（test_v7_34_e2e.py）：Q01 schema/夹具/示例摘要/help/错误码/§96+§10/LF；Q02 默认 build/幂等/写闸；Q03 targets 自定义/非法；Q04 抽取式/无新事实/可追；Q05 refs+digest+trace 篡改；Q06 links 双向/篡改；Q07 impact 精确 affected；Q08 affected-only 保留 unaffected；Q09 stale/full reproject/源缺失；Q10 不可能目标/空源/超大目标；Q11 tamper 矩阵；Q12 CLI 全流程；Q13 增删/reorder/priority/target 变化；Q14 大源性能+前序回归+LF。
+- 测试命令：`python -X utf8 -m pytest app/tests/test_v7_34_e2e.py -q`（应为 14 passed）；`python -X utf8 -m pytest app/tests/test_text_hygiene.py -q`（无事后换行转换全绿）。
+- 未做/偏差：纯 Python，未接 Rust op/能力注册/MCP/Studio/TUI；不做 LLM 摘要改写翻译；安全前缀只在标点/换行切（否则跳过或 failed），不保证 actual 最接近 target（无回溯/DP）；最多一个 custom kind，affected-only reproject 不允许增删 kind（可改现有 target 值）；full target=actual；变更 unit 被 refs 引用但文本未变仍 dependency_changed affected；本地 canonical sha256 模型无签名/外部锚点；未跑全量 check12。细节见 `app/docs/CLI.md` §96 未做/偏差。

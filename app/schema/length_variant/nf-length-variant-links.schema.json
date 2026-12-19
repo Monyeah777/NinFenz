@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/length_variant/nf-length-variant-links.schema.json",
+  "title": "nf-length-variant-links/1 同 source group 各长度 variant 双向互链视图",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "set_id",
+    "source_id",
+    "state",
+    "nodes",
+    "edges",
+    "all_bidirectional",
+    "counts",
+    "links_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-variant-links/1"
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^lvs_[0-9a-f]{16}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^ls_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "current",
+        "stale"
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "all_bidirectional": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variants",
+        "edges"
+      ],
+      "properties": {
+        "variants": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        }
+      }
+    },
+    "links_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "target",
+        "status",
+        "links"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^lv_(short|long|full|custom)$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "short",
+            "long",
+            "full",
+            "custom"
+          ]
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "done",
+            "failed"
+          ]
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "short": {
+              "const": "lv_short"
+            },
+            "long": {
+              "const": "lv_long"
+            },
+            "full": {
+              "const": "lv_full"
+            },
+            "custom": {
+              "const": "lv_custom"
+            }
+          },
+          "description": "指向同组其它全部 kind 的 variant id（双向互链）"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "from_kind",
+        "to",
+        "to_kind",
+        "bidirectional"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^lv_(short|long|full|custom)$"
+        },
+        "from_kind": {
+          "type": "string",
+          "enum": [
+            "short",
+            "long",
+            "full",
+            "custom"
+          ]
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^lv_(short|long|full|custom)$"
+        },
+        "to_kind": {
+          "type": "string",
+          "enum": [
+            "short",
+            "long",
+            "full",
+            "custom"
+          ]
+        },
+        "bidirectional": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

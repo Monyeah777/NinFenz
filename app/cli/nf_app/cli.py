@@ -81,6 +81,7 @@ from .commands import (
     duplicate_cmd,
     fact_conflict_cmd,
     version_matrix_cmd,
+    length_variant_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5149,6 +5150,48 @@ def build_parser() -> argparse.ArgumentParser:
     p = _vm_leaf("verify", "只读 fail-closed：verify [ID] [--matrix ID]；无目标=全量扫描 version-matrices/*.json，校验 closed/各层 digest/cell_digest/counts/history/基于 source_snapshot 可复算 + 源 doc_digest（tamper→NF-VM-003；源缺失/source digest 变化计入 counts.stale 不报错）；TARGET/--matrix 要求矩阵 current（stale→NF-VM-005）；返回 nf-version-matrix-verify/1 {schema,verified,scope{kind:all|matrix,target},counts{matrices,sources,cells,done,failed,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", version_matrix_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：vmt_<16hex> 或 src_<...>（不给则全量校验）")
     p.add_argument("--matrix", default=None, metavar="ID", help="矩阵 id vmt_<16hex> 或源 id src_<...>")
+
+    # ---------------------------------------------------------------- length-variant (V7-34)
+    lvp = sub.add_parser("length-variant", help="V7-34 长短版派生：length-sources/<ls>.json（nf-length-source/1：units[{id,order,priority,text}]，order 文档顺序，priority 越小越优先）→ 抽取式派生 length-variants/<lvs>.json（nf-length-variant-set/1）：short=200 字 / long=800 字 / full 全版 / custom=N（--targets 可改）；按 (priority,order) 取整段 unit，放不下仅在 unit 内取不超过剩余预算的最长句末/换行（优先）或从句标点（回退）安全前缀并记 unit_refs.range；text 逐字由源切片空行连接（不新增句子/token，不需 LLM）；字数=非空白 Unicode 码点数；target 放不下任何整段/安全前缀→status=failed+error（不编造填充）；各长度 variant 双向 links；源改→impact changed_units/affected/reasons 与 reproject --affected-only --confirm 只更 affected、unaffected 对象/digest 原样保留；stale/tamper/verify；纯 Python CLI；未接 Rust op/MCP/Studio")
+    _add_json_flag(lvp)
+    lvp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 length-sources/、length-variants/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    lvsub = lvp.add_subparsers(dest="length_variant_cmd", required=True, parser_class=NfParser)
+
+    def _lv_leaf(name: str, help_text: str, func):
+        pp = leaf(lvsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _lv_leaf("build", "写（须 --confirm）：build <ls_...|length-sources/*.json> [--targets SPEC] → 校验 nf-length-source/1 closed/doc_digest；默认 target 200/800/full；按 (priority 升序, order 升序) 取整段 unit，放不下取最长安全句末/从句前缀（记 range/excerpted）并停止，text 逐字由源切片空行连接；full 取全部 unit（order 序）target=actual；不编造事实，放不下→failed error{no_units|target_too_small}；各 variant links 双向；写 length-variants/<lvs>.json（canonical+LF）；已有等价→幂等不写，变化→full 重建 revision+1；缺 --confirm→NF-LV-004 零写", length_variant_cmd.cmd_build)
+    p.add_argument("source", metavar="SOURCE", help="源文档：ls_<id> 或 <root>/length-sources/<id>.json（须在 root 下）")
+    p.add_argument("--targets", default=None, metavar="SPEC", help="目标配置（缺省 short=200,long=800,full）：逗号分隔 short=N|long=N|custom=N|full")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入变体组存档（缺→NF-LV-004 零写）")
+
+    p = _lv_leaf("show", "只读：show [TARGET] [--set ID] → nf-length-variant-show/1 {state:current|stale, stale, stale_reasons, set(完整 nf-length-variant-set/1), impact(可能 null), show_digest}；TARGET/--set 接受 lvs_<16hex> 或 ls_<...>；stale 不报错；tamper→NF-LV-003；不存在→NF-LV-002", length_variant_cmd.cmd_show)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="lvs_<16hex> 或 ls_<...>（也可用 --set）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
+
+    p = _lv_leaf("links", "只读：links [TARGET] [--set ID] → nf-length-variant-links/1 {set_id,source_id,state,nodes[{id,kind,target,status,links}],edges[{from,from_kind,to,to_kind,bidirectional}],all_bidirectional,counts{variants,edges},links_digest}；检查同 source group 各长度 variant 双向互链", length_variant_cmd.cmd_links)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="lvs_<16hex> 或 ls_<...>（也可用 --set）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
+
+    p = _lv_leaf("impact", "只读：impact [TARGET] [--set ID] [--targets SPEC] → nf-length-variant-impact/1 {set_id,source_id,old/current_source_digest,source_changed,targets_changed,changed_units[{id,kind:added|removed|changed,old_digest,new_digest}],changed_unit_ids,added_ids,removed_ids,affected[{variant_id,kind,old_digest,new_digest,old_status,new_status,old_target,new_target,reasons[variant_added|variant_removed|dependency_changed|target_changed|digest_changed],changed_unit_ids}],unaffected_ids,counts,stale,impact_digest}；按当前源/目标重算并与存档比较；源缺失→NF-LV-002", length_variant_cmd.cmd_impact)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="lvs_<16hex> 或 ls_<...>（也可用 --set）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
+    p.add_argument("--targets", default=None, metavar="SPEC", help="预览目标配置变化（缺省用存档 targets）")
+
+    p = _lv_leaf("list", "只读：扫描 length-variants/*.json → nf-length-variant-list/1 {sets[{set_id,source_id,title,revision,mode,state,stale_reasons,counts,affected,unaffected,set_digest}],invalid[{kind:set|source,file,message}],counts{sets,current,stale,invalid},list_digest}；坏存档/被篡改进 invalid；空 root 返回空清单且不写", length_variant_cmd.cmd_list)
+
+    p = _lv_leaf("reproject", "写（须 --confirm）：reproject [TARGET] [--set ID] [--affected-only] [--targets SPEC] --confirm → 取当前源重算 impact；--affected-only 只替换 affected variants，unaffected variant 对象与 variant_digest 原样保留（并断言与重算相等，否则 NF-LV-003 零写）；--affected-only 不能增删 variant 种类；可 --targets 改现有目标值；更新 source digest/source_snapshot/title/targets/counts/revision/mode/affected_ids/history/set_digest；源未变且 targets 未变→幂等不写；缺 --confirm→NF-LV-004 零写；返回 nf-length-variant-build-result/1", length_variant_cmd.cmd_reproject)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="lvs_<16hex> 或 ls_<...>（也可用 --set）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
+    p.add_argument("--affected-only", dest="affected_only", action="store_true", help="只重投影 affected variants 并保留 unaffected 对象/variant_digest")
+    p.add_argument("--targets", default=None, metavar="SPEC", help="可选：重投影使用的目标配置（缺省沿用存档 targets）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入变体组存档（缺→NF-LV-004 零写）")
+
+    p = _lv_leaf("verify", "只读 fail-closed：verify [TARGET] [--set ID]；无目标=全量扫描 length-variants/*.json，校验 closed/各层 digest/variant_digest/links 双向/抽取式可追（text==切片拼接）/基于 source_snapshot 可复算/counts/history + 源 doc_digest（tamper→NF-LV-003；源缺失/source digest 变化计入 counts.stale 不报错）；TARGET/--set 要求 current（stale→NF-LV-005）；返回 nf-length-variant-verify/1 {schema,verified,scope{kind:all|set,target},counts{sets,sources,variants,done,failed,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", length_variant_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：lvs_<16hex> 或 ls_<...>（不给则全量校验）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

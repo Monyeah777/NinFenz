@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/length_variant/nf-length-variant-build-result.schema.json",
+  "title": "nf-length-variant-build-result/1 build|reproject 结果（canonical/LF；idempotent + affected/recomputed/preserved）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "mode",
+    "idempotent",
+    "set_id",
+    "source_id",
+    "revision",
+    "previous_revision",
+    "previous_set_digest",
+    "set_digest",
+    "path",
+    "counts",
+    "failed_variants",
+    "affected_ids",
+    "recomputed",
+    "preserved",
+    "preserved_ids",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-variant-build-result/1"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "build",
+        "reproject"
+      ]
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "build",
+        "full",
+        "affected-only"
+      ]
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "set_id": {
+      "type": "string",
+      "pattern": "^lvs_[0-9a-f]{16}$"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^ls_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_revision": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "previous_set_digest": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^length-variants/lvs_[0-9a-f]{16}\\.json$"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "failed_variants": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/failed_variant"
+      }
+    },
+    "affected_ids": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^lv_(short|long|full|custom)$"
+      }
+    },
+    "recomputed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "preserved": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "preserved_ids": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^lv_(short|long|full|custom)$"
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "failed_variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "code",
+        "message"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^lv_(short|long|full|custom)$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "short",
+            "long",
+            "full",
+            "custom"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "enum": [
+            "no_units",
+            "target_too_small"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

@@ -11060,6 +11060,41 @@
       "exit": 3,
       "message": "version-matrix stale：源文档内容/字节已变（source-diff 或 source-missing）而矩阵未重建；verify TARGET/--matrix 要求矩阵 current（show 只返回 state=stale 不报错，全量 verify 把 stale 计入 counts.stale）",
       "fix": "先 nf version-matrix impact <vmt_...> 查看受影响格及旧/新 cell_digest，再 nf version-matrix rebuild <vmt_...> --affected-only --confirm 只重算受影响格并更新 source digest；show 确认 state=current 后 verify"
+    },
+    {
+      "code": "NF-LV-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "length-variant 输入/结构非法：nf-length-source/1 或 nf-length-variant-set/1 closed 形状/字段/类型/范围不符，unit id/order 重复或 priority/text 非法，targets 非法（kind 未知/重复/非正整数/full 带数值/顺序非 short→long→full→custom），target 不是 lvs_<16hex>|ls_<...>，TARGET 与 --set 冲突，源不在 length-sources/ 下或文件名≠id.json，targets 项无法解析",
+      "fix": "按 app/schema/length_variant/*.schema.json 修 length-sources/<ls_id>.json：units[{id:u_...,order:1..200 唯一,priority:1..100 整数（越小越优先）,text:1..4000 字非空原文}] 恰含 closed 字段并重算 doc_digest；--targets 用 short=N,long=N,custom=N,full（full 不带 =N），默认 short=200,long=800,full"
+    },
+    {
+      "code": "NF-LV-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "length-variant 目标不存在：找不到 length-sources/<ls_id>.json 源文档、length-variants/<lvs_id>.json 变体组存档、TARGET/--set 指向的存档，或存档引用的源文档缺失（impact/reproject 需要源文件；show/links 把 source-missing 记为 stale）",
+      "fix": "确认 --root 下 length-sources/ 与 length-variants/ 的文件名（<id>.json）；先运行 nf length-variant build <ls_...> --confirm / list 查看现有变体组；源文档必须位于 <root>/length-sources/ 下"
+    },
+    {
+      "code": "NF-LV-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "length-variant 篡改/存档损坏：坏 UTF-8 JSON/重复键/浮点，length-source.doc_digest 与内容不符，set closed/摘要（set_digest/variant_digest/unit_refs.digest/links/targets/counts/history）不符，variant.text 非 unit_refs 切片逐字拼接或新增句子/token，variants 与 source_snapshot 确定性重算不一致，id 与 source 派生不符，文件名≠id，或 unaffected variant 与当前源重算不一致",
+      "fix": "不要手改 length-sources/length-variants 存档；从备份恢复或修源后重算 doc_digest 并 nf length-variant build <ls_...> --confirm 重建（verify 只检不修，fail-closed 零写）"
+    },
+    {
+      "code": "NF-LV-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "length-variant 写闸：build / reproject 缺少显式 --confirm（均为写操作），全部零写不建目录不改任何文件",
+      "fix": "显式运行 nf length-variant build <ls_...> --confirm 或 nf length-variant reproject <lvs_...> --affected-only --confirm；先用 impact 只读查看 affected variants"
+    },
+    {
+      "code": "NF-LV-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "length-variant stale：源文档字节已变（source-digest-mismatch）或源缺失（source-missing）而变体组未重投影；verify TARGET/--set 要求变体组 current（show/links 只返回 state=stale 不报错，全量 verify 把 stale 计入 counts.stale）",
+      "fix": "先 nf length-variant impact <lvs_...> 查看 changed_units 与 affected variants，再 nf length-variant reproject <lvs_...> --affected-only --confirm 只重投影 affected 并更新 source digest；show 确认 state=current 后 verify"
     }
   ]
 }

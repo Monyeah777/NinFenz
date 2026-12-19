@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/length_variant/nf-length-source.schema.json",
+  "title": "nf-length-source/1 长短版派生源文档（closed：真实要点单元 units[{id,order,priority,text}]）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "units",
+    "doc_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-source/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ls_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "\\S"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/unit"
+      },
+      "description": "0..200 个要点单元；order 唯一（文档顺序）；priority 1..100（越小越优先）；text 为原文，不含生成/改写"
+    },
+    "doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "order",
+        "priority",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^u_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "越小越优先"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

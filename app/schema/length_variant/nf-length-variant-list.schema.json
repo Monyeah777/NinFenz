@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/length_variant/nf-length-variant-list.schema.json",
+  "title": "nf-length-variant-list/1 变体组清单（sets/invalid/counts/list_digest）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sets",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-length-variant-list/1"
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/set_summary"
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/invalid_entry"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sets",
+        "current",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "sets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "set_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "set_id",
+        "source_id",
+        "title",
+        "revision",
+        "mode",
+        "state",
+        "stale_reasons",
+        "counts",
+        "affected",
+        "unaffected",
+        "set_digest"
+      ],
+      "properties": {
+        "set_id": {
+          "type": "string",
+          "pattern": "^lvs_[0-9a-f]{16}$"
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^ls_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "title": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "build",
+            "full",
+            "affected-only"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "current",
+            "stale"
+          ]
+        },
+        "stale_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "done",
+            "failed"
+          ],
+          "properties": {
+            "total": {
+              "type": "integer"
+            },
+            "done": {
+              "type": "integer"
+            },
+            "failed": {
+              "type": "integer"
+            }
+          }
+        },
+        "affected": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unaffected": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "set_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "invalid_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "file",
+        "message"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "set",
+            "source"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
