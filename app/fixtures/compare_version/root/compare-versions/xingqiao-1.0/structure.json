@@ -1,0 +1,25 @@
+{
+  "docs": {
+    "changelog": false
+  },
+  "features": {
+    "export": {
+      "enabled": true,
+      "formats": [
+        "md"
+      ]
+    },
+    "legacy_toc": {
+      "enabled": true
+    },
+    "search": {
+      "enabled": false,
+      "mode": "keyword"
+    }
+  },
+  "limits": {
+    "max_file_mb": 20,
+    "max_items": 100
+  },
+  "product": "星桥文档助手"
+}

@@ -95,6 +95,7 @@ from .commands import (
     repro_failure_cmd,
     change_set_cmd,
     release_note_cmd,
+    compare_version_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5916,6 +5917,53 @@ def build_parser() -> argparse.ArgumentParser:
     p = _rln_leaf("verify", "只读 fail-closed（零写）：verify [NOTE] [--export FILE] [--root ROOT] → 省略 NOTE 扫描 root/release-note/notes/*.json；独立重算 note_digest/id，按绑定 change_set{id,digest} 重读 V7-46 change set（源快照 stale→stale；set_digest 变→stale；篡改→invalid）；核对 original==自动初稿、每条 item 只引当前 accepted change 且 evidence_refs(path/kind/summary/why/impact/digest) 能解析回该条、source_text/edited/item id 复算、accepted 全覆盖；从 original 逐条重放 history.diff 必须等于当前 title/sections；final 状态必须 final_digest 复算 + finalize history 一致 + receipt 存在且 receipt_digest/字段一致；--export 校验 Markdown 尾注/正文/note_digest（导出后 NOTE 变→stale）→ nf-release-note-verify/1 {scope:note|root|export,verified,state:current|stale|invalid,counts,items[{kind,path,id,valid,state,status,note_digest,export_digest,issues[{code,kind,message,path?}]}],verify_digest}；tamper→NF-RLN-003 exit3、坏 JSON/缺文件→002、stale→004 exit1；全部 current exit0", release_note_cmd.cmd_verify)
     p.add_argument("note", nargs="?", default=None, metavar="NOTE", help="可选：发布说明文件路径或 rnd_ id；省略=核验 --root 下全部发布说明")
     p.add_argument("--export", default=None, metavar="FILE", help="可选：核验 export --out 产出的 Markdown 导出物（按尾注 note id 找到 --root 下发布说明）")
+
+    # ---------------------------------------------------------------- compare-version (V7-48)
+    cpv = sub.add_parser("compare-version", help="V7-48 任意两版比较（Compare any two named versions）nf-compare-report/1：在 compare-versions/catalog.json 登记的命名版本中任取 A/B（不要求相邻）→ 四维比较 text 行级 diff、structure JSON Pointer diff、references targets、manifest files sha256/bytes；每行 path/pointer/old/new + 两侧 source_ref{side,path,pointer,digest,value_digest}；默认 --only-changes 只列变化项（counts 仍按全量）；缺维度如实 available=false；save 落 compare-reports/<cmp_id>.json → list/show/verify/jump；源变 stale、篡改 invalid；纯 Python，未接 MCP/Studio", description="V7-48 任意两版比较：versions|diff|save|jump|list|show|verify；四维 diff/only-changes/两侧 source_ref 可跳回/stale/tamper；纯 Python")
+    _add_json_flag(cpv)
+    cpv.add_argument("--root", default=argparse.SUPPRESS, help="根（含 compare-versions/catalog.json 与命名版本目录、compare-reports/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    cpvsub = cpv.add_subparsers(dest="compare_version_cmd", required=True, parser_class=NfParser)
+
+    def _cpv_leaf(name: str, help_text: str, func):
+        pp = cpvsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _cpv_leaf("versions", "只读零写：versions [--root ROOT] → 读 compare-versions/catalog.json 并逐个计算命名版本快照 → nf-compare-versions/1 {versions[{schema:nf-version-ref/1,name,version,kind,path,digest,dimensions,sources{dim{path,sha256,bytes}}}],counts{versions},versions_digest}；catalog/版本目录缺失或源不合格→NF-CPV-002；零写", compare_version_cmd.cmd_versions)
+
+    p = _cpv_leaf("diff", "只读零写（--save 时才写 store）：diff A B [--only-changes] [--all-rows] [--save] [--by NAME] [--at ISO8601] [--root ROOT] → A/B 为 catalog 中命名版本 name（任意两版，不要求相邻）→ nf-compare-report/1：dimensions{text?,structure?,references?,manifest?} 各维 available/changed/counts{added,removed,changed,equal,compared,total_changes}/rows[{dimension,op:added|removed|changed|equal,path,pointer,old,new,old_line?,new_line?,a_ref?,b_ref?}]；source_ref={side,path,pointer,digest(sha256 源文件),value_digest(digest 原值)} 可 jump 回原值；默认 --only-changes 只列变化项（equal 省略、counts 仍按全量），--all-rows 完整视图；缺维度 available=false + reason=missing_in_a|missing_in_b|missing_in_both 不伪造；summary{changed,total_changes,available_dimensions,unavailable_dimensions,changed_dimensions,changes_by_dimension}；id=cmp_+digest(a,b,view,by,created_at)[:16]；report_digest=digest(去 report_digest)；--save 同 save 落盘返回 nf-compare-write-result/1", compare_version_cmd.cmd_diff)
+    p.add_argument("a", metavar="A", help="命名版本 A 的 name（catalog 登记，如 xingqiao-1.0）")
+    p.add_argument("b", metavar="B", help="命名版本 B 的 name（catalog 登记，如 xingqiao-2.0；可与 A 不相邻）")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--only-changes", action="store_true", help="只列变化项（默认即是；equal 行省略，counts 仍按全量统计）")
+    g.add_argument("--all-rows", action="store_true", help="完整视图：同时列出 equal 行（view.only_changes=false）")
+    p.add_argument("--save", action="store_true", help="写：把报告保存到 <root>/compare-reports/<cmp_id>.json（canonical JSON+LF）并返回 nf-compare-write-result/1")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：报告 by（缺省 nf-compare-version；给则须 1..80 字符非占位名）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（确定性测试用；缺省当前 UTC）")
+
+    p = _cpv_leaf("save", "写：save A B [--only-changes|--all-rows] [--by NAME] [--at ISO8601] [--root ROOT] → 重新从当前源比较并写 <root>/compare-reports/<cmp_id>.json（canonical JSON + LF，UTF-8 无 BOM）→ nf-compare-write-result/1 {schema,action:saved,changed,report_path,id,report_digest,report,result_digest}；同 id 同内容幂等 changed=false 零写，同 id 不同内容拒绝覆盖→NF-CPV-005；id/摘要确定；源目录只读", compare_version_cmd.cmd_save)
+    p.add_argument("a", metavar="A", help="命名版本 A 的 name")
+    p.add_argument("b", metavar="B", help="命名版本 B 的 name")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--only-changes", action="store_true", help="只列变化项（默认）")
+    g.add_argument("--all-rows", action="store_true", help="保存完整视图（含 equal 行）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：报告 by（缺省 nf-compare-version）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（确定性测试用）")
+
+    p = _cpv_leaf("jump", "只读 fail-closed（零写）：jump REPORT ROW --side a|b [--root ROOT] → REPORT 为 compare-reports 的 cmp_ id 或文件路径；ROW 为报告按维度 text→structure→references→manifest 展平后 0-based 行号；先校验 report_digest/id/重算（invalid→NF-CPV-003），再按该行 a_ref/b_ref 的 source_ref{path,pointer,digest,value_digest} 重读当前源文件核对 sha256、解析 pointer（text 为 /lines/N 1-based 行；structure 为 JSON Pointer；references 为 /references/i/target；manifest 为 /files/i 返回整条 entry）→ 值摘要须等于 value_digest 且等于该行 old/new；源文件已变/缺失→NF-CPV-004 stale 不返回旧值；该侧无源值（added 只有 b / removed 只有 a）→NF-CPV-005 → nf-compare-jump/1 {report_id,report_digest,row_index,dimension,op,path,pointer,side,ref,value,value_digest,verified:true,state:current,human,jump_digest}", compare_version_cmd.cmd_jump)
+    p.add_argument("report", metavar="REPORT", help="比较报告文件路径，或 --root 下 compare-reports 的 cmp_ id（可省 .json）")
+    p.add_argument("row", type=int, metavar="ROW", help="0-based 行号：报告维度按 text→structure→references→manifest 展平后的行索引")
+    p.add_argument("--side", required=True, choices=["a", "b"], help="跳转侧：a 取该行 old / b 取该行 new")
+
+    p = _cpv_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/compare-reports/*.json 逐份校验（同 verify）→ nf-compare-list/1 {reports[{report_path,id,a_name,b_name,created_at,only_changes,changed,total_changes,valid,state,report_digest,issue_codes}],counts{reports,current,invalid,stale},list_digest}；stale/invalid 如实标出不静默；空/缺失 root→空清单 exit0 不建目录", compare_version_cmd.cmd_list)
+
+    p = _cpv_leaf("show", "只读 fail-closed：show REPORT [--root ROOT] → 与 verify 同一套校验 + 可读视图 → nf-compare-show/1 {report_path,id,state:current|stale|invalid,verified,report,issues,human,show_digest}；human 含 A/B 名称与摘要、每维 counts、每行 old/new 与两侧 source_ref；tamper→NF-CPV-003 exit3、坏 JSON→002、stale→004 exit1；零写", compare_version_cmd.cmd_show)
+    p.add_argument("report", metavar="REPORT", help="比较报告文件路径，或 --root 下 compare-reports 的 cmp_ id（可省 .json）")
+
+    p = _cpv_leaf("verify", "只读 fail-closed（零写）：verify [REPORT] [--root ROOT] → 省略 REPORT 扫描 root/compare-reports/*.json；独立重算 report_digest 与 id，校验 closed schema；重读当前 catalog 与 side a/b 命名版本源文件（缺失/不可解析/快照 digest 或元数据变→stale source_unavailable/source_changed/catalog_unavailable），源新鲜时由当前源重算整份报告逐字段对比（rows/old/new/counts/summary/view 被改→invalid report_recompute_mismatch）；→ nf-compare-verify/1 {scope:report|root,verified,state:current|stale|invalid,counts{items,current,invalid,stale},items[{kind:report,path,id,valid,state,report_digest,issues[{code,kind,message,path?}]}],verify_digest}；tamper→NF-CPV-003 exit3、坏 JSON/缺文件→002、stale→NF-CPV-004 exit1；全部 current exit0", compare_version_cmd.cmd_verify)
+    p.add_argument("report", nargs="?", default=None, metavar="REPORT", help="可选：比较报告文件路径或 cmp_ id；省略=核验 --root 下全部报告")
 
     return parser
 

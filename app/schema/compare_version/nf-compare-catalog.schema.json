@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compare-catalog.schema.json",
+  "title": "nf-compare-catalog/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "versions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compare-catalog/1"
+    },
+    "versions": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "kind",
+          "path"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "doc",
+              "bundle"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^compare-versions/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          }
+        }
+      }
+    }
+  }
+}

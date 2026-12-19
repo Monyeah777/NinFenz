@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compare-show.schema.json",
+  "title": "nf-compare-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_path",
+    "id",
+    "state",
+    "verified",
+    "report",
+    "issues",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compare-show/1"
+    },
+    "report_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "report": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {}
+    },
+    "issues": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "kind": {
+            "enum": [
+              "integrity",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          }
+        }
+      }
+    },
+    "human": {
+      "type": "string"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

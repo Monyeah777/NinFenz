@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compare-write-result.schema.json",
+  "title": "nf-compare-write-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "report_path",
+    "id",
+    "report_digest",
+    "report",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compare-write-result/1"
+    },
+    "action": {
+      "enum": [
+        "saved"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "report_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^cmp_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

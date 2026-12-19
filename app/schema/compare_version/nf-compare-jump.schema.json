@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compare-jump.schema.json",
+  "title": "nf-compare-jump/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "report_id",
+    "report_digest",
+    "row_index",
+    "dimension",
+    "op",
+    "path",
+    "pointer",
+    "side",
+    "ref",
+    "value",
+    "value_digest",
+    "verified",
+    "state",
+    "human",
+    "jump_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compare-jump/1"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^cmp_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "row_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dimension": {
+      "enum": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ]
+    },
+    "op": {
+      "enum": [
+        "added",
+        "removed",
+        "changed",
+        "equal"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "pointer": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "side": {
+      "enum": [
+        "a",
+        "b"
+      ]
+    },
+    "ref": {
+      "$ref": "#/$defs/sourceRef"
+    },
+    "value": {},
+    "value_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verified": {
+      "const": true
+    },
+    "state": {
+      "const": "current"
+    },
+    "human": {
+      "type": "string"
+    },
+    "jump_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sourceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "side",
+        "path",
+        "pointer",
+        "digest",
+        "value_digest"
+      ],
+      "properties": {
+        "side": {
+          "enum": [
+            "a",
+            "b"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "pointer": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^(/|$)"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+        }
+      }
+    }
+  }
+}

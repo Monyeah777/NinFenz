@@ -1,0 +1,25 @@
+{
+  "references": [
+    {
+      "id": "install-guide",
+      "target": "docs/install.md"
+    },
+    {
+      "id": "changelog",
+      "target": "release/changelog-1.2.md"
+    },
+    {
+      "id": "api-export",
+      "target": "docs/export.md"
+    },
+    {
+      "id": "legacy-toc",
+      "target": "docs/toc.md"
+    },
+    {
+      "id": "search-guide",
+      "target": "docs/search.md"
+    }
+  ],
+  "schema": "nf-version-references/1"
+}

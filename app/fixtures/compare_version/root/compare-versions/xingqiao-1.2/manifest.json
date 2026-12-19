@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "bytes": 114,
+      "path": "files/install.md",
+      "sha256": "73eceb9480779bcb49d6fd5313bc189b7455c1d5e337b2e3e3cffd5bef59999b"
+    },
+    {
+      "bytes": 62,
+      "path": "files/legacy_toc.md",
+      "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+    },
+    {
+      "bytes": 436,
+      "path": "references.json",
+      "sha256": "a9b7c38bb31490484ebb459d0a46d22b0c7dc6d9ccbe0b3d6faa2ce94b7ee2d2"
+    },
+    {
+      "bytes": 382,
+      "path": "structure.json",
+      "sha256": "6ea45288299b1e8ad3c65389b10e221a6e3aef1de36678772df960f0406e35d2"
+    },
+    {
+      "bytes": 168,
+      "path": "text.md",
+      "sha256": "9ebf76e4b16ecec2485ee5ae1d862d75200e04cc0dfce55b2f378e6fd90b2176"
+    }
+  ],
+  "schema": "nf-version-manifest/1"
+}

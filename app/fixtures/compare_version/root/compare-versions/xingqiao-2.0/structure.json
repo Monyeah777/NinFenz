@@ -1,0 +1,27 @@
+{
+  "docs": {
+    "changelog": true
+  },
+  "features": {
+    "cloud_sync": {
+      "enabled": false
+    },
+    "export": {
+      "enabled": true,
+      "formats": [
+        "md",
+        "json"
+      ]
+    },
+    "search": {
+      "enabled": true,
+      "mode": "semantic"
+    }
+  },
+  "limits": {
+    "max_file_mb": 20,
+    "max_items": 200,
+    "max_versions": 5
+  },
+  "product": "星桥文档助手"
+}

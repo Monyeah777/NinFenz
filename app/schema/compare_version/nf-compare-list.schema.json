@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-compare-list.schema.json",
+  "title": "nf-compare-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "reports",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-compare-list/1"
+    },
+    "reports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_path",
+          "id",
+          "a_name",
+          "b_name",
+          "created_at",
+          "only_changes",
+          "changed",
+          "total_changes",
+          "valid",
+          "state",
+          "report_digest",
+          "issue_codes"
+        ],
+        "properties": {
+          "report_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "a_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "b_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "only_changes": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "changed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "total_changes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "report_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issue_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reports",
+        "current",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

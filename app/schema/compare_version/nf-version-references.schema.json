@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-version-references.schema.json",
+  "title": "nf-version-references/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "references"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-version-references/1"
+    },
+    "references": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      }
+    }
+  }
+}

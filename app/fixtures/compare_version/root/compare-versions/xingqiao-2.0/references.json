@@ -1,0 +1,25 @@
+{
+  "references": [
+    {
+      "id": "install-guide",
+      "target": "docs/install.md"
+    },
+    {
+      "id": "changelog",
+      "target": "release/changelog-2.0.md"
+    },
+    {
+      "id": "api-export",
+      "target": "docs/export.md"
+    },
+    {
+      "id": "search-guide",
+      "target": "docs/search.md"
+    },
+    {
+      "id": "cloud-sync-guide",
+      "target": "docs/cloud-sync.md"
+    }
+  ],
+  "schema": "nf-version-references/1"
+}

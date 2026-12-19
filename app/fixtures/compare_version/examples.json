@@ -1,0 +1,1269 @@
+{
+  "catalog": {
+    "count": 4,
+    "names": [
+      "xingqiao-1.0",
+      "xingqiao-1.2",
+      "xingqiao-2.0",
+      "notes-only"
+    ]
+  },
+  "files": {
+    "compare-reports/cmp_61ebc615da672b95.json": {
+      "bytes": 16470,
+      "sha256": "c29dd88e6221ad8ca5f5a4e771c6e9b0517370922f9725112591b5b18a39b70f"
+    },
+    "compare-versions/catalog.json": {
+      "bytes": 602,
+      "sha256": "08488f1e90d8773ca038dcff8092dd58e90b421e3f9c65fd0ff4d3e0a4406a72"
+    },
+    "compare-versions/notes-only/text.md": {
+      "bytes": 100,
+      "sha256": "72c5261ff9c727a37353cb06154459c86ba40d1778e5fcf8e527ea1e84467f40"
+    },
+    "compare-versions/xingqiao-1.0/files/install.md": {
+      "bytes": 83,
+      "sha256": "6b1836a068e808b16f6532975e0e48773d9264bea55f9caf1337e1486c986370"
+    },
+    "compare-versions/xingqiao-1.0/files/legacy_toc.md": {
+      "bytes": 62,
+      "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+    },
+    "compare-versions/xingqiao-1.0/manifest.json": {
+      "bytes": 796,
+      "sha256": "41e5902972f78c196a0c2282b8500ab82d1b602d64b42907f7f0af1427ec0aa7"
+    },
+    "compare-versions/xingqiao-1.0/references.json": {
+      "bytes": 355,
+      "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+    },
+    "compare-versions/xingqiao-1.0/structure.json": {
+      "bytes": 367,
+      "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+    },
+    "compare-versions/xingqiao-1.0/text.md": {
+      "bytes": 168,
+      "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+    },
+    "compare-versions/xingqiao-1.2/files/install.md": {
+      "bytes": 114,
+      "sha256": "73eceb9480779bcb49d6fd5313bc189b7455c1d5e337b2e3e3cffd5bef59999b"
+    },
+    "compare-versions/xingqiao-1.2/files/legacy_toc.md": {
+      "bytes": 62,
+      "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+    },
+    "compare-versions/xingqiao-1.2/manifest.json": {
+      "bytes": 797,
+      "sha256": "8b56f0bde57aefa50ddb2a4d0653c0faa53ebe965a7d8dbf16a23349addfe190"
+    },
+    "compare-versions/xingqiao-1.2/references.json": {
+      "bytes": 436,
+      "sha256": "a9b7c38bb31490484ebb459d0a46d22b0c7dc6d9ccbe0b3d6faa2ce94b7ee2d2"
+    },
+    "compare-versions/xingqiao-1.2/structure.json": {
+      "bytes": 382,
+      "sha256": "6ea45288299b1e8ad3c65389b10e221a6e3aef1de36678772df960f0406e35d2"
+    },
+    "compare-versions/xingqiao-1.2/text.md": {
+      "bytes": 168,
+      "sha256": "9ebf76e4b16ecec2485ee5ae1d862d75200e04cc0dfce55b2f378e6fd90b2176"
+    },
+    "compare-versions/xingqiao-2.0/files/changelog.md": {
+      "bytes": 85,
+      "sha256": "0c7974547b1d8e74db6a4150905f4b17d307dbbdc1ffbe420a2aca2e52f39f82"
+    },
+    "compare-versions/xingqiao-2.0/files/install.md": {
+      "bytes": 151,
+      "sha256": "8a36c20d5e121b26159b599cab55216d6aedc60697a705d7da97e7a62803ba06"
+    },
+    "compare-versions/xingqiao-2.0/manifest.json": {
+      "bytes": 796,
+      "sha256": "b4d6de9c5c5a82231d71133f4c24e10e07be1e8f73146a4b6cc9357316193994"
+    },
+    "compare-versions/xingqiao-2.0/references.json": {
+      "bytes": 449,
+      "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+    },
+    "compare-versions/xingqiao-2.0/structure.json": {
+      "bytes": 406,
+      "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+    },
+    "compare-versions/xingqiao-2.0/text.md": {
+      "bytes": 196,
+      "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+    }
+  },
+  "full_view": {
+    "a": "xingqiao-1.0",
+    "at": "2026-12-19T09:00:00Z",
+    "b": "xingqiao-2.0",
+    "by": "human:alice",
+    "counts": {
+      "manifest": {
+        "added": 1,
+        "changed": 4,
+        "compared": 6,
+        "equal": 0,
+        "removed": 1,
+        "total_changes": 6
+      },
+      "references": {
+        "added": 2,
+        "changed": 1,
+        "compared": 6,
+        "equal": 2,
+        "removed": 1,
+        "total_changes": 4
+      },
+      "structure": {
+        "added": 3,
+        "changed": 4,
+        "compared": 12,
+        "equal": 4,
+        "removed": 1,
+        "total_changes": 8
+      },
+      "text": {
+        "added": 1,
+        "changed": 4,
+        "compared": 8,
+        "equal": 3,
+        "removed": 0,
+        "total_changes": 5
+      }
+    },
+    "id": "cmp_a82f3aee4a5a59ef",
+    "only_changes": false,
+    "report_digest": "7ffc6f33835fa80cfb5bad13fdeb7b3db273a67c3706e130902a69ae64c83451",
+    "rows_per_dim": {
+      "manifest": 6,
+      "references": 6,
+      "structure": 12,
+      "text": 8
+    }
+  },
+  "pairs": {
+    "notes-only->notes-only": {
+      "a": "notes-only",
+      "available_dimensions": [
+        "text"
+      ],
+      "b": "notes-only",
+      "changed_dimensions": [],
+      "counts": {
+        "text": {
+          "added": 0,
+          "changed": 0,
+          "compared": 3,
+          "equal": 3,
+          "removed": 0,
+          "total_changes": 0
+        }
+      },
+      "id": "cmp_606a6911ea45f5b3",
+      "only_changes": true,
+      "report_digest": "47b379ffa35f12b64c160c9c98397ae369387f700c40adac306b9634b6906cb6",
+      "rows": {
+        "text": []
+      },
+      "total_changes": 0,
+      "unavailable_dimensions": [
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "unavailable_reasons": {
+        "manifest": "missing_in_both",
+        "references": "missing_in_both",
+        "structure": "missing_in_both"
+      }
+    },
+    "notes-only->xingqiao-1.0": {
+      "a": "notes-only",
+      "available_dimensions": [
+        "text"
+      ],
+      "b": "xingqiao-1.0",
+      "changed_dimensions": [
+        "text"
+      ],
+      "counts": {
+        "text": {
+          "added": 4,
+          "changed": 2,
+          "compared": 7,
+          "equal": 1,
+          "removed": 0,
+          "total_changes": 6
+        }
+      },
+      "id": "cmp_300a02d6630aec99",
+      "only_changes": true,
+      "report_digest": "bb6dd399705fa5511e002ddff0845266bc792ec4c645177c8fde684e23bc1430",
+      "rows": {
+        "text": [
+          {
+            "new": "# 星桥文档助手 1.0",
+            "old": "# 仅文字说明",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "星桥文档助手帮助团队写作。",
+            "old": "这份命名版本只提供 text.md，不提供 structure/references/manifest。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持 Markdown 导出。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          },
+          {
+            "new": "条目上限为 100。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          },
+          {
+            "new": "旧版目录入口保留。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          },
+          {
+            "new": "仅支持本地文件。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          }
+        ]
+      },
+      "total_changes": 6,
+      "unavailable_dimensions": [
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "unavailable_reasons": {
+        "manifest": "missing_in_a",
+        "references": "missing_in_a",
+        "structure": "missing_in_a"
+      }
+    },
+    "xingqiao-1.0->xingqiao-1.2": {
+      "a": "xingqiao-1.0",
+      "available_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "b": "xingqiao-1.2",
+      "changed_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "counts": {
+        "manifest": {
+          "added": 0,
+          "changed": 4,
+          "compared": 5,
+          "equal": 1,
+          "removed": 0,
+          "total_changes": 4
+        },
+        "references": {
+          "added": 1,
+          "changed": 1,
+          "compared": 5,
+          "equal": 3,
+          "removed": 0,
+          "total_changes": 2
+        },
+        "structure": {
+          "added": 1,
+          "changed": 2,
+          "compared": 10,
+          "equal": 7,
+          "removed": 0,
+          "total_changes": 3
+        },
+        "text": {
+          "added": 0,
+          "changed": 2,
+          "compared": 7,
+          "equal": 5,
+          "removed": 0,
+          "total_changes": 2
+        }
+      },
+      "id": "cmp_b781e5ed201273e3",
+      "only_changes": true,
+      "report_digest": "c56fa12b8492a4fc167210532933e79d490f269f1919578099772382b1af743c",
+      "rows": {
+        "manifest": [
+          {
+            "new": {
+              "bytes": 114,
+              "path": "files/install.md",
+              "sha256": "73eceb9480779bcb49d6fd5313bc189b7455c1d5e337b2e3e3cffd5bef59999b"
+            },
+            "old": {
+              "bytes": 83,
+              "path": "files/install.md",
+              "sha256": "6b1836a068e808b16f6532975e0e48773d9264bea55f9caf1337e1486c986370"
+            },
+            "op": "changed",
+            "path": "files/install.md"
+          },
+          {
+            "new": {
+              "bytes": 436,
+              "path": "references.json",
+              "sha256": "a9b7c38bb31490484ebb459d0a46d22b0c7dc6d9ccbe0b3d6faa2ce94b7ee2d2"
+            },
+            "old": {
+              "bytes": 355,
+              "path": "references.json",
+              "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+            },
+            "op": "changed",
+            "path": "references.json"
+          },
+          {
+            "new": {
+              "bytes": 382,
+              "path": "structure.json",
+              "sha256": "6ea45288299b1e8ad3c65389b10e221a6e3aef1de36678772df960f0406e35d2"
+            },
+            "old": {
+              "bytes": 367,
+              "path": "structure.json",
+              "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+            },
+            "op": "changed",
+            "path": "structure.json"
+          },
+          {
+            "new": {
+              "bytes": 168,
+              "path": "text.md",
+              "sha256": "9ebf76e4b16ecec2485ee5ae1d862d75200e04cc0dfce55b2f378e6fd90b2176"
+            },
+            "old": {
+              "bytes": 168,
+              "path": "text.md",
+              "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+            },
+            "op": "changed",
+            "path": "text.md"
+          }
+        ],
+        "references": [
+          {
+            "new": "release/changelog-1.2.md",
+            "old": "docs/changelog.md",
+            "op": "changed",
+            "path": "changelog"
+          },
+          {
+            "new": "docs/search.md",
+            "old": null,
+            "op": "added",
+            "path": "search-guide"
+          }
+        ],
+        "structure": [
+          {
+            "new": "json",
+            "old": null,
+            "op": "added",
+            "path": "/features/export/formats/1"
+          },
+          {
+            "new": true,
+            "old": false,
+            "op": "changed",
+            "path": "/features/search/enabled"
+          },
+          {
+            "new": 200,
+            "old": 100,
+            "op": "changed",
+            "path": "/limits/max_items"
+          }
+        ],
+        "text": [
+          {
+            "new": "# 星桥文档助手 1.2",
+            "old": "# 星桥文档助手 1.0",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "条目上限为 200。",
+            "old": "条目上限为 100。",
+            "op": "changed",
+            "path": "text.md"
+          }
+        ]
+      },
+      "total_changes": 11,
+      "unavailable_dimensions": [],
+      "unavailable_reasons": {}
+    },
+    "xingqiao-1.0->xingqiao-2.0": {
+      "a": "xingqiao-1.0",
+      "available_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "b": "xingqiao-2.0",
+      "changed_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "counts": {
+        "manifest": {
+          "added": 1,
+          "changed": 4,
+          "compared": 6,
+          "equal": 0,
+          "removed": 1,
+          "total_changes": 6
+        },
+        "references": {
+          "added": 2,
+          "changed": 1,
+          "compared": 6,
+          "equal": 2,
+          "removed": 1,
+          "total_changes": 4
+        },
+        "structure": {
+          "added": 3,
+          "changed": 4,
+          "compared": 12,
+          "equal": 4,
+          "removed": 1,
+          "total_changes": 8
+        },
+        "text": {
+          "added": 1,
+          "changed": 4,
+          "compared": 8,
+          "equal": 3,
+          "removed": 0,
+          "total_changes": 5
+        }
+      },
+      "id": "cmp_61ebc615da672b95",
+      "only_changes": true,
+      "report_digest": "f7af46afd0c5c6d32e3121988a17c3a973acd40ef711f5f54a240f80b886e014",
+      "rows": {
+        "manifest": [
+          {
+            "new": {
+              "bytes": 85,
+              "path": "files/changelog.md",
+              "sha256": "0c7974547b1d8e74db6a4150905f4b17d307dbbdc1ffbe420a2aca2e52f39f82"
+            },
+            "old": null,
+            "op": "added",
+            "path": "files/changelog.md"
+          },
+          {
+            "new": {
+              "bytes": 151,
+              "path": "files/install.md",
+              "sha256": "8a36c20d5e121b26159b599cab55216d6aedc60697a705d7da97e7a62803ba06"
+            },
+            "old": {
+              "bytes": 83,
+              "path": "files/install.md",
+              "sha256": "6b1836a068e808b16f6532975e0e48773d9264bea55f9caf1337e1486c986370"
+            },
+            "op": "changed",
+            "path": "files/install.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "bytes": 62,
+              "path": "files/legacy_toc.md",
+              "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+            },
+            "op": "removed",
+            "path": "files/legacy_toc.md"
+          },
+          {
+            "new": {
+              "bytes": 449,
+              "path": "references.json",
+              "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+            },
+            "old": {
+              "bytes": 355,
+              "path": "references.json",
+              "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+            },
+            "op": "changed",
+            "path": "references.json"
+          },
+          {
+            "new": {
+              "bytes": 406,
+              "path": "structure.json",
+              "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+            },
+            "old": {
+              "bytes": 367,
+              "path": "structure.json",
+              "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+            },
+            "op": "changed",
+            "path": "structure.json"
+          },
+          {
+            "new": {
+              "bytes": 196,
+              "path": "text.md",
+              "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+            },
+            "old": {
+              "bytes": 168,
+              "path": "text.md",
+              "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+            },
+            "op": "changed",
+            "path": "text.md"
+          }
+        ],
+        "references": [
+          {
+            "new": "release/changelog-2.0.md",
+            "old": "docs/changelog.md",
+            "op": "changed",
+            "path": "changelog"
+          },
+          {
+            "new": "docs/cloud-sync.md",
+            "old": null,
+            "op": "added",
+            "path": "cloud-sync-guide"
+          },
+          {
+            "new": null,
+            "old": "docs/toc.md",
+            "op": "removed",
+            "path": "legacy-toc"
+          },
+          {
+            "new": "docs/search.md",
+            "old": null,
+            "op": "added",
+            "path": "search-guide"
+          }
+        ],
+        "structure": [
+          {
+            "new": true,
+            "old": false,
+            "op": "changed",
+            "path": "/docs/changelog"
+          },
+          {
+            "new": {
+              "enabled": false
+            },
+            "old": null,
+            "op": "added",
+            "path": "/features/cloud_sync"
+          },
+          {
+            "new": "json",
+            "old": null,
+            "op": "added",
+            "path": "/features/export/formats/1"
+          },
+          {
+            "new": null,
+            "old": {
+              "enabled": true
+            },
+            "op": "removed",
+            "path": "/features/legacy_toc"
+          },
+          {
+            "new": true,
+            "old": false,
+            "op": "changed",
+            "path": "/features/search/enabled"
+          },
+          {
+            "new": "semantic",
+            "old": "keyword",
+            "op": "changed",
+            "path": "/features/search/mode"
+          },
+          {
+            "new": 200,
+            "old": 100,
+            "op": "changed",
+            "path": "/limits/max_items"
+          },
+          {
+            "new": 5,
+            "old": null,
+            "op": "added",
+            "path": "/limits/max_versions"
+          }
+        ],
+        "text": [
+          {
+            "new": "# 星桥文档助手 2.0",
+            "old": "# 星桥文档助手 1.0",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持 Markdown 与 JSON 导出。",
+            "old": "支持 Markdown 导出。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "条目上限为 200。",
+            "old": "条目上限为 100。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持语义搜索。",
+            "old": "旧版目录入口保留。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "新增变更说明页。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          }
+        ]
+      },
+      "total_changes": 23,
+      "unavailable_dimensions": [],
+      "unavailable_reasons": {}
+    },
+    "xingqiao-1.2->xingqiao-2.0": {
+      "a": "xingqiao-1.2",
+      "available_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "b": "xingqiao-2.0",
+      "changed_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "counts": {
+        "manifest": {
+          "added": 1,
+          "changed": 4,
+          "compared": 6,
+          "equal": 0,
+          "removed": 1,
+          "total_changes": 6
+        },
+        "references": {
+          "added": 1,
+          "changed": 1,
+          "compared": 6,
+          "equal": 3,
+          "removed": 1,
+          "total_changes": 3
+        },
+        "structure": {
+          "added": 2,
+          "changed": 2,
+          "compared": 12,
+          "equal": 7,
+          "removed": 1,
+          "total_changes": 5
+        },
+        "text": {
+          "added": 1,
+          "changed": 3,
+          "compared": 8,
+          "equal": 4,
+          "removed": 0,
+          "total_changes": 4
+        }
+      },
+      "id": "cmp_a095c4cf6d74c378",
+      "only_changes": true,
+      "report_digest": "14ca0f6e51dc46b44d373fd6b1941075fc3a17fe29ea748ff66fde390fa9cf18",
+      "rows": {
+        "manifest": [
+          {
+            "new": {
+              "bytes": 85,
+              "path": "files/changelog.md",
+              "sha256": "0c7974547b1d8e74db6a4150905f4b17d307dbbdc1ffbe420a2aca2e52f39f82"
+            },
+            "old": null,
+            "op": "added",
+            "path": "files/changelog.md"
+          },
+          {
+            "new": {
+              "bytes": 151,
+              "path": "files/install.md",
+              "sha256": "8a36c20d5e121b26159b599cab55216d6aedc60697a705d7da97e7a62803ba06"
+            },
+            "old": {
+              "bytes": 114,
+              "path": "files/install.md",
+              "sha256": "73eceb9480779bcb49d6fd5313bc189b7455c1d5e337b2e3e3cffd5bef59999b"
+            },
+            "op": "changed",
+            "path": "files/install.md"
+          },
+          {
+            "new": null,
+            "old": {
+              "bytes": 62,
+              "path": "files/legacy_toc.md",
+              "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+            },
+            "op": "removed",
+            "path": "files/legacy_toc.md"
+          },
+          {
+            "new": {
+              "bytes": 449,
+              "path": "references.json",
+              "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+            },
+            "old": {
+              "bytes": 436,
+              "path": "references.json",
+              "sha256": "a9b7c38bb31490484ebb459d0a46d22b0c7dc6d9ccbe0b3d6faa2ce94b7ee2d2"
+            },
+            "op": "changed",
+            "path": "references.json"
+          },
+          {
+            "new": {
+              "bytes": 406,
+              "path": "structure.json",
+              "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+            },
+            "old": {
+              "bytes": 382,
+              "path": "structure.json",
+              "sha256": "6ea45288299b1e8ad3c65389b10e221a6e3aef1de36678772df960f0406e35d2"
+            },
+            "op": "changed",
+            "path": "structure.json"
+          },
+          {
+            "new": {
+              "bytes": 196,
+              "path": "text.md",
+              "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+            },
+            "old": {
+              "bytes": 168,
+              "path": "text.md",
+              "sha256": "9ebf76e4b16ecec2485ee5ae1d862d75200e04cc0dfce55b2f378e6fd90b2176"
+            },
+            "op": "changed",
+            "path": "text.md"
+          }
+        ],
+        "references": [
+          {
+            "new": "release/changelog-2.0.md",
+            "old": "release/changelog-1.2.md",
+            "op": "changed",
+            "path": "changelog"
+          },
+          {
+            "new": "docs/cloud-sync.md",
+            "old": null,
+            "op": "added",
+            "path": "cloud-sync-guide"
+          },
+          {
+            "new": null,
+            "old": "docs/toc.md",
+            "op": "removed",
+            "path": "legacy-toc"
+          }
+        ],
+        "structure": [
+          {
+            "new": true,
+            "old": false,
+            "op": "changed",
+            "path": "/docs/changelog"
+          },
+          {
+            "new": {
+              "enabled": false
+            },
+            "old": null,
+            "op": "added",
+            "path": "/features/cloud_sync"
+          },
+          {
+            "new": null,
+            "old": {
+              "enabled": true
+            },
+            "op": "removed",
+            "path": "/features/legacy_toc"
+          },
+          {
+            "new": "semantic",
+            "old": "keyword",
+            "op": "changed",
+            "path": "/features/search/mode"
+          },
+          {
+            "new": 5,
+            "old": null,
+            "op": "added",
+            "path": "/limits/max_versions"
+          }
+        ],
+        "text": [
+          {
+            "new": "# 星桥文档助手 2.0",
+            "old": "# 星桥文档助手 1.2",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持 Markdown 与 JSON 导出。",
+            "old": "支持 Markdown 导出。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持语义搜索。",
+            "old": "旧版目录入口保留。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "新增变更说明页。",
+            "old": null,
+            "op": "added",
+            "path": "text.md"
+          }
+        ]
+      },
+      "total_changes": 18,
+      "unavailable_dimensions": [],
+      "unavailable_reasons": {}
+    },
+    "xingqiao-2.0->xingqiao-1.0": {
+      "a": "xingqiao-2.0",
+      "available_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "b": "xingqiao-1.0",
+      "changed_dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "counts": {
+        "manifest": {
+          "added": 1,
+          "changed": 4,
+          "compared": 6,
+          "equal": 0,
+          "removed": 1,
+          "total_changes": 6
+        },
+        "references": {
+          "added": 1,
+          "changed": 1,
+          "compared": 6,
+          "equal": 2,
+          "removed": 2,
+          "total_changes": 4
+        },
+        "structure": {
+          "added": 1,
+          "changed": 4,
+          "compared": 12,
+          "equal": 4,
+          "removed": 3,
+          "total_changes": 8
+        },
+        "text": {
+          "added": 0,
+          "changed": 4,
+          "compared": 8,
+          "equal": 3,
+          "removed": 1,
+          "total_changes": 5
+        }
+      },
+      "id": "cmp_47d316e5c3e17036",
+      "only_changes": true,
+      "report_digest": "cf494f76ea4f7956bc3838eb5eddf5d546fdacebfe007bf4454368396b2ab48f",
+      "rows": {
+        "manifest": [
+          {
+            "new": null,
+            "old": {
+              "bytes": 85,
+              "path": "files/changelog.md",
+              "sha256": "0c7974547b1d8e74db6a4150905f4b17d307dbbdc1ffbe420a2aca2e52f39f82"
+            },
+            "op": "removed",
+            "path": "files/changelog.md"
+          },
+          {
+            "new": {
+              "bytes": 83,
+              "path": "files/install.md",
+              "sha256": "6b1836a068e808b16f6532975e0e48773d9264bea55f9caf1337e1486c986370"
+            },
+            "old": {
+              "bytes": 151,
+              "path": "files/install.md",
+              "sha256": "8a36c20d5e121b26159b599cab55216d6aedc60697a705d7da97e7a62803ba06"
+            },
+            "op": "changed",
+            "path": "files/install.md"
+          },
+          {
+            "new": {
+              "bytes": 62,
+              "path": "files/legacy_toc.md",
+              "sha256": "1a5135070ef529e18da14d890a5e81f164d07fe48a6f179a8f53e23f535333d1"
+            },
+            "old": null,
+            "op": "added",
+            "path": "files/legacy_toc.md"
+          },
+          {
+            "new": {
+              "bytes": 355,
+              "path": "references.json",
+              "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+            },
+            "old": {
+              "bytes": 449,
+              "path": "references.json",
+              "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+            },
+            "op": "changed",
+            "path": "references.json"
+          },
+          {
+            "new": {
+              "bytes": 367,
+              "path": "structure.json",
+              "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+            },
+            "old": {
+              "bytes": 406,
+              "path": "structure.json",
+              "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+            },
+            "op": "changed",
+            "path": "structure.json"
+          },
+          {
+            "new": {
+              "bytes": 168,
+              "path": "text.md",
+              "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+            },
+            "old": {
+              "bytes": 196,
+              "path": "text.md",
+              "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+            },
+            "op": "changed",
+            "path": "text.md"
+          }
+        ],
+        "references": [
+          {
+            "new": "docs/changelog.md",
+            "old": "release/changelog-2.0.md",
+            "op": "changed",
+            "path": "changelog"
+          },
+          {
+            "new": null,
+            "old": "docs/cloud-sync.md",
+            "op": "removed",
+            "path": "cloud-sync-guide"
+          },
+          {
+            "new": "docs/toc.md",
+            "old": null,
+            "op": "added",
+            "path": "legacy-toc"
+          },
+          {
+            "new": null,
+            "old": "docs/search.md",
+            "op": "removed",
+            "path": "search-guide"
+          }
+        ],
+        "structure": [
+          {
+            "new": false,
+            "old": true,
+            "op": "changed",
+            "path": "/docs/changelog"
+          },
+          {
+            "new": null,
+            "old": {
+              "enabled": false
+            },
+            "op": "removed",
+            "path": "/features/cloud_sync"
+          },
+          {
+            "new": null,
+            "old": "json",
+            "op": "removed",
+            "path": "/features/export/formats/1"
+          },
+          {
+            "new": {
+              "enabled": true
+            },
+            "old": null,
+            "op": "added",
+            "path": "/features/legacy_toc"
+          },
+          {
+            "new": false,
+            "old": true,
+            "op": "changed",
+            "path": "/features/search/enabled"
+          },
+          {
+            "new": "keyword",
+            "old": "semantic",
+            "op": "changed",
+            "path": "/features/search/mode"
+          },
+          {
+            "new": 100,
+            "old": 200,
+            "op": "changed",
+            "path": "/limits/max_items"
+          },
+          {
+            "new": null,
+            "old": 5,
+            "op": "removed",
+            "path": "/limits/max_versions"
+          }
+        ],
+        "text": [
+          {
+            "new": "# 星桥文档助手 1.0",
+            "old": "# 星桥文档助手 2.0",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "支持 Markdown 导出。",
+            "old": "支持 Markdown 与 JSON 导出。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "条目上限为 100。",
+            "old": "条目上限为 200。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": "旧版目录入口保留。",
+            "old": "支持语义搜索。",
+            "op": "changed",
+            "path": "text.md"
+          },
+          {
+            "new": null,
+            "old": "新增变更说明页。",
+            "op": "removed",
+            "path": "text.md"
+          }
+        ]
+      },
+      "total_changes": 23,
+      "unavailable_dimensions": [],
+      "unavailable_reasons": {}
+    }
+  },
+  "root": "root",
+  "saved_report": {
+    "a": "xingqiao-1.0",
+    "at": "2026-12-19T09:00:00Z",
+    "b": "xingqiao-2.0",
+    "by": "human:alice",
+    "id": "cmp_61ebc615da672b95",
+    "only_changes": true,
+    "path": "compare-reports/cmp_61ebc615da672b95.json",
+    "report_digest": "f7af46afd0c5c6d32e3121988a17c3a973acd40ef711f5f54a240f80b886e014",
+    "result_digest": "b98508adbf00301fccb929e49e7dc247bedea9e69d06fbabada8a6b073b1d2cf",
+    "total_changes": 23
+  },
+  "schema": "nf-compare-examples/1",
+  "versions": {
+    "notes-only": {
+      "digest": "05f67892c2b9a79a5bb521cd2ffe1a2ee4d00036b7e423e84937323e5bf85f66",
+      "dimensions": [
+        "text"
+      ],
+      "kind": "doc",
+      "path": "compare-versions/notes-only",
+      "sources": {
+        "text": {
+          "bytes": 100,
+          "path": "compare-versions/notes-only/text.md",
+          "sha256": "72c5261ff9c727a37353cb06154459c86ba40d1778e5fcf8e527ea1e84467f40"
+        }
+      },
+      "version": "0.9.0"
+    },
+    "xingqiao-1.0": {
+      "digest": "f4bcae4597ac1ad6370355b587a13dbad18b4631ca1ba7a39ba96d0f6600ba83",
+      "dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "kind": "doc",
+      "path": "compare-versions/xingqiao-1.0",
+      "sources": {
+        "manifest": {
+          "bytes": 796,
+          "path": "compare-versions/xingqiao-1.0/manifest.json",
+          "sha256": "41e5902972f78c196a0c2282b8500ab82d1b602d64b42907f7f0af1427ec0aa7"
+        },
+        "references": {
+          "bytes": 355,
+          "path": "compare-versions/xingqiao-1.0/references.json",
+          "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+        },
+        "structure": {
+          "bytes": 367,
+          "path": "compare-versions/xingqiao-1.0/structure.json",
+          "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+        },
+        "text": {
+          "bytes": 168,
+          "path": "compare-versions/xingqiao-1.0/text.md",
+          "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+        }
+      },
+      "version": "1.0.0"
+    },
+    "xingqiao-1.2": {
+      "digest": "c0c9bec6cf9e3bf7f7b7d68d6acf4259bfb01c49870781ac632f3883de753bf5",
+      "dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "kind": "doc",
+      "path": "compare-versions/xingqiao-1.2",
+      "sources": {
+        "manifest": {
+          "bytes": 797,
+          "path": "compare-versions/xingqiao-1.2/manifest.json",
+          "sha256": "8b56f0bde57aefa50ddb2a4d0653c0faa53ebe965a7d8dbf16a23349addfe190"
+        },
+        "references": {
+          "bytes": 436,
+          "path": "compare-versions/xingqiao-1.2/references.json",
+          "sha256": "a9b7c38bb31490484ebb459d0a46d22b0c7dc6d9ccbe0b3d6faa2ce94b7ee2d2"
+        },
+        "structure": {
+          "bytes": 382,
+          "path": "compare-versions/xingqiao-1.2/structure.json",
+          "sha256": "6ea45288299b1e8ad3c65389b10e221a6e3aef1de36678772df960f0406e35d2"
+        },
+        "text": {
+          "bytes": 168,
+          "path": "compare-versions/xingqiao-1.2/text.md",
+          "sha256": "9ebf76e4b16ecec2485ee5ae1d862d75200e04cc0dfce55b2f378e6fd90b2176"
+        }
+      },
+      "version": "1.2.0"
+    },
+    "xingqiao-2.0": {
+      "digest": "f9f50fed5c35569415738a5abc02a208e73937d380a6417833d1861c0d5b4e98",
+      "dimensions": [
+        "text",
+        "structure",
+        "references",
+        "manifest"
+      ],
+      "kind": "bundle",
+      "path": "compare-versions/xingqiao-2.0",
+      "sources": {
+        "manifest": {
+          "bytes": 796,
+          "path": "compare-versions/xingqiao-2.0/manifest.json",
+          "sha256": "b4d6de9c5c5a82231d71133f4c24e10e07be1e8f73146a4b6cc9357316193994"
+        },
+        "references": {
+          "bytes": 449,
+          "path": "compare-versions/xingqiao-2.0/references.json",
+          "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+        },
+        "structure": {
+          "bytes": 406,
+          "path": "compare-versions/xingqiao-2.0/structure.json",
+          "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+        },
+        "text": {
+          "bytes": 196,
+          "path": "compare-versions/xingqiao-2.0/text.md",
+          "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+        }
+      },
+      "version": "2.0.0"
+    }
+  }
+}

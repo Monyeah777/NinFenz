@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "bytes": 85,
+      "path": "files/changelog.md",
+      "sha256": "0c7974547b1d8e74db6a4150905f4b17d307dbbdc1ffbe420a2aca2e52f39f82"
+    },
+    {
+      "bytes": 151,
+      "path": "files/install.md",
+      "sha256": "8a36c20d5e121b26159b599cab55216d6aedc60697a705d7da97e7a62803ba06"
+    },
+    {
+      "bytes": 449,
+      "path": "references.json",
+      "sha256": "50f66b3a749c7163b4658b5ad84597a329ed1c7752ddcdc156f2a22a61a5c43f"
+    },
+    {
+      "bytes": 406,
+      "path": "structure.json",
+      "sha256": "ceded98830987fd245251a638fdb74ca549471364923ee4f0f403469b83dab69"
+    },
+    {
+      "bytes": 196,
+      "path": "text.md",
+      "sha256": "81dfe8eee785c98c85df27973b0e6f3f6c35dc891f87d1e28bb35bd24f42173c"
+    }
+  ],
+  "schema": "nf-version-manifest/1"
+}
