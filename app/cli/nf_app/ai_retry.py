@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, SchemaError
+from ._lazy_jsonschema import Draft202012Validator, schema_error
 
 from .canonical import CanonicalError, JsonParseError, canonical_bytes, digest, loads_strict
 from .errors import AppError
@@ -507,7 +507,7 @@ def _build_target(schema_id: Any, schema: Any, constraints: Any) -> dict:
     schema_c = _canon_value(schema, "目标 JSON Schema", "$.schema")
     try:
         Draft202012Validator.check_schema(schema_c)
-    except SchemaError as exc:
+    except schema_error() as exc:
         _err("NF-RTY-001", "目标 JSON Schema 不合法：" + str(exc.message)[:300], path="$.schema")
     cs = normalize_constraints(constraints)
     return {"schema_id": sid, "schema_digest": digest(schema_c), "schema": schema_c, "constraints": cs}
@@ -657,7 +657,7 @@ def _verify_run(root: Path, doc: Any, run_path: str, expect_digest: str | None =
         issues.append({"code": "target_schema_digest_mismatch", "path": "$.target.schema_digest", "reason": "target.schema_digest 与嵌入 target.schema 的 canonical digest 不符（目标 schema 被改）"})
     try:
         Draft202012Validator.check_schema(target["schema"])
-    except SchemaError as exc:
+    except schema_error() as exc:
         target_ok = False
         issues.append({"code": "target_schema_invalid", "path": "$.target.schema", "reason": "嵌入的目标 JSON Schema 不合法：" + str(exc.message)[:240]})
     try:

@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from ._lazy_jsonschema import Draft202012Validator
 
 from . import ai_task_board as atb
 from . import slot_candidates as sc

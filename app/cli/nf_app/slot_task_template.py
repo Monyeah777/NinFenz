@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, SchemaError
+from ._lazy_jsonschema import Draft202012Validator, schema_error
 
 from .canonical import JsonParseError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
@@ -324,7 +324,7 @@ def _check_output_schema(sch: Any, base: str = "$.output_schema") -> None:
         _err("NF-STT-001", "output_schema.properties 必须是非空对象", path=base + ".properties")
     try:
         Draft202012Validator.check_schema(sch)
-    except SchemaError as exc:
+    except schema_error() as exc:
         _err("NF-STT-001", "output_schema 不是合法 JSON Schema（Draft 2020-12）：%s" % str(getattr(exc, "message", exc))[:260], path=base)
     try:
         Draft202012Validator(sch)

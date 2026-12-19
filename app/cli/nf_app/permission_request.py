@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from ._lazy_jsonschema import Draft202012Validator
 
 from .canonical import CanonicalError, JsonParseError, canonical_bytes, digest, loads_strict
 from .errors import AppError
