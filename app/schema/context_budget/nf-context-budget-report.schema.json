@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-context-budget-report/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan_id",
+    "task_id",
+    "total_budget",
+    "summary",
+    "dropped_ids",
+    "dropped",
+    "rules",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-budget-report/1"
+    },
+    "plan_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "total_budget": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "dropped_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dropped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "priority",
+          "status",
+          "reason",
+          "tokens_requested",
+          "allocated",
+          "tokens_used",
+          "dropped_tokens"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "trimmed",
+              "excluded"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "tokens_requested": {
+            "type": "integer"
+          },
+          "allocated": {
+            "type": "integer"
+          },
+          "tokens_used": {
+            "type": "integer"
+          },
+          "dropped_tokens": {
+            "type": "integer"
+          },
+          "trimmed_preview": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

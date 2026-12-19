@@ -1,0 +1,468 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-context-budget/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "total_budget",
+    "estimate",
+    "input_ref",
+    "input_digest",
+    "sections",
+    "summary",
+    "rules",
+    "history",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-budget/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ctb_[0-9a-f]{16}$"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^att_[0-9a-f]{16}$"
+    },
+    "total_budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "estimate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "method"
+      ],
+      "properties": {
+        "name": {
+          "const": "nf_tokens_v1"
+        },
+        "method": {
+          "const": "nf_tokens_v1: whitespace ignored; contiguous ASCII [A-Za-z0-9_]+ = 1 token; each CJK ideograph (U+3400-U+4DBF, U+4E00-U+9FFF, U+F900-U+FAFF) = 1 token; every other non-whitespace character = 1 token; deterministic estimate, not a provider tokenizer"
+        }
+      }
+    },
+    "input_ref": {
+      "type": "string",
+      "pattern": "^context-inputs/att_[0-9a-f]{16}\\.json$"
+    },
+    "input_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "priority",
+          "text",
+          "token_cap",
+          "tokens_requested",
+          "allocated",
+          "tokens_used",
+          "dropped_tokens",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "constraints",
+              "evidence",
+              "instructions",
+              "slots",
+              "history",
+              "optional"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "token_cap": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tokens_requested": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "allocated": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "tokens_used": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "dropped_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20000
+          },
+          "status": {
+            "enum": [
+              "full",
+              "trimmed",
+              "excluded"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "manual_cap",
+                  "budget_exceeded_lowest_priority",
+                  "excluded_budget_exhausted"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trimmed_text": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "trimmed_preview": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "full"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reason": {
+                  "type": "null"
+                },
+                "dropped_tokens": {
+                  "const": 0
+                }
+              },
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "trimmed_text"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "trimmed_preview"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "trimmed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "trimmed_text",
+                "trimmed_preview"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "manual_cap",
+                    "budget_exceeded_lowest_priority"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "excluded"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "trimmed_preview"
+              ],
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "manual_cap",
+                    "excluded_budget_exhausted"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "trimmed_text"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requested",
+        "allocated",
+        "used",
+        "dropped",
+        "trimmed_ids",
+        "excluded_ids",
+        "budget_remaining",
+        "counts"
+      ],
+      "properties": {
+        "requested": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allocated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trimmed_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "budget_remaining": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "full",
+            "trimmed",
+            "excluded"
+          ],
+          "properties": {
+            "full": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "trimmed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "excluded": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "history": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "at",
+          "action",
+          "total_budget",
+          "changes",
+          "settings"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+          },
+          "action": {
+            "enum": [
+              "plan",
+              "adjust"
+            ]
+          },
+          "total_budget": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "changes": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "section_id",
+                "field",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "section_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "field": {
+                  "enum": [
+                    "budget",
+                    "tokens",
+                    "priority"
+                  ]
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "budget",
+              "caps",
+              "priorities"
+            ],
+            "properties": {
+              "budget": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "caps": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "priorities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -105,6 +105,7 @@ from .commands import (
     action_chain_cmd,
     ai_retry_cmd,
     project_memory_cmd,
+    context_budget_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6412,6 +6413,40 @@ def build_parser() -> argparse.ArgumentParser:
     p = _mem_leaf("verify", "只读零写 fail-closed：verify [ENTRY] [--expect-digest HEX64] → 无 ENTRY 校验全 store（store_digest），有 ENTRY 校验单条（entry_digest）：独立复算 closed schema/entry_digest/entry id 公式与文件名/history seq+状态机转移+by 人机制/accepted_by-at 与首个 add|accept 事件一致/conflict_group 派生与末条 conflict/accepted|disputed 的 source 文件 digest+pointer+quote 可解析（失效→stale）；全 store 检查同 key 不同值未标 conflict_not_flagged；--expect-digest 不符 → state=stale（唯一 expected_digest_mismatch）；全问题一次列全 → nf-project-memory-verify/1；valid exit0；invalid → NF-PMEM-003 exit3；stale → NF-PMEM-004 exit3；不修复不重建", project_memory_cmd.cmd_verify)
     p.add_argument("entry", nargs="?", default=None, metavar="ENTRY", help="可选：条目 pme_<16hex> id 或路径；缺省校验全 store")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：ENTRY 时为 entry_digest，全 store 时为 store_digest（在 verify 结果 target_digest）；不符 → state=stale NF-PMEM-004 exit3")
+
+    # ---------------------------------------------------------------- context-budget (V7-58 context budget allocation)
+    cbp = sub.add_parser("context-budget", help="V7-58 上下文预算分配（nf-context-budget/1）：plan|show|list|adjust|verify；按 sections（constraints/evidence/instructions/slots/history/optional, text, priority）以明文 nf_tokens_v1 确定性估算 token，生成每任务一份预算表（requested/allocated/used/dropped/status）；超预算先裁 optional 再 history/slots/instructions（同等级低 priority 先），constraints/evidence 受保护永不裁；预算容不下受保护段 → NF-CTB-005 budget_too_small 零写；裁剪报告列被裁 section/dropped/摘要/规则；adjust --budget / --section --tokens / --section --priority 重plan 并保留 history 旧设置；input/plan tamper/stale；纯 Python，未接 MCP/Studio", description="V7-58 上下文预算分配 nf-context-budget/1：每任务一份预算表、明文 token 估算、按优先级裁剪并报告裁了谁/多少/摘要、手工调预算/额度/优先级、预算不足明确报错、tamper/stale")
+    _add_json_flag(cbp)
+    cbp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（context-budgets/ 与 context-inputs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    cbsub = cbp.add_subparsers(dest="context_budget_cmd", required=True, parser_class=NfParser)
+
+    def _cb_leaf(name: str, help_text: str, func):
+        pp = leaf(cbsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _cb_leaf("plan", "写：plan INPUT [--budget N] [--at ISO8601] → 读严格 JSON nf-context-input/1（task_id att_<16hex>，sections[{id,kind,priority,text,ref?}]）；把规范化输入副本写到 <root>/context-inputs/<task_id>.json，plan id=ctb_+digest({task_id,input_digest})[:16]；按明文 nf_tokens_v1 估算 tokens_requested 并确定性分配：先为 constraints+evidence（受保护）预留；若 total_budget 容不下 → NF-CTB-005 budget_too_small 零写不硬塞；超预算按 kind 等级 optional<history<slots<instructions、同等级 priority 升序、id 升序裁剪（constraints/evidence 永不裁），0=excluded、部分=trimmed（按 token 边界保留前缀+trimmed_preview）、全部保留=full；summary 汇总 requested/allocated/used/dropped/trimmed_ids/excluded_ids/budget_remaining/counts；每任务一份预算表（同 input 幂等 already）；同 input 不同 --budget 视为调整并追加 history；→ nf-context-budget-operation/1（含 plan/report/human）", context_budget_cmd.cmd_plan)
+    p.add_argument("input", metavar="INPUT", help="nf-context-input/1 JSON 文件路径（真实任务 context sections；须严格 JSON 无浮点/重复键/BOM）")
+    p.add_argument("--budget", default=None, metavar="N", help="总 token 预算（0..1000000 整数，不可负；缺省用 input.budget 或 200）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now；固定可重放）")
+
+    p = _cb_leaf("show", "只读零写：show PLAN → 读 ctb_<16hex> id 或路径，独立 verify 后返回 state(valid|invalid|stale)/total_budget/estimate/summary/sections（每段 requested/allocated/used/dropped/status/reason/trimmed_text/trimmed_preview/token_cap）/rules/history/plan/report/human；invalid → NF-CTB-003 exit3；stale（输入副本被改/缺失）只读返回 state=stale exit0 并明示；human 逐段列出 + 裁剪报告（被裁 section/dropped/摘要）+ 规则 → nf-context-budget-show/1", context_budget_cmd.cmd_show)
+    p.add_argument("plan", metavar="PLAN", help="预算表 ctb_<16hex> id 或 context-budgets/<id>.json 路径")
+
+    p = _cb_leaf("list", "只读零写：list → 扫 <root>/context-budgets/*.json，每行 plan_id/plan_path/task_id/total_budget/state(valid|invalid|stale)/valid/summary/issues_count/error；坏 JSON/被改条目标 invalid 不静默跳过 → nf-context-budget-list/1（含 lock 不计；list_digest）", context_budget_cmd.cmd_list)
+
+    p = _cb_leaf("adjust", "写：adjust PLAN [--budget N] [--section ID [--tokens N] [--priority N]] [--expect-digest HEX64] [--at ISO8601] → 先复算完整性（invalid→NF-CTB-003；输入 stale 或 --expect-digest 不符→NF-CTB-004；均零写）；--budget 改总预算；--section 必须存在，--tokens 设该段额度上限 token_cap（0..1000000，0=额度 0）；--priority 改优先级（0..1000）；未知 section/负值/无任何调整→NF-CTB-001；按新设置重算分配并追加 history（保留旧 settings 与 changes from/to；旧条不改）；新预算容不下受保护段→NF-CTB-005 budget_too_small 零写；无变化 already=true 零写；写入后自检 verify valid → nf-context-budget-operation/1", context_budget_cmd.cmd_adjust)
+    p.add_argument("plan", metavar="PLAN", help="预算表 ctb_<16hex> id 或路径")
+    p.add_argument("--budget", default=None, metavar="N", help="新总预算（0..1000000 整数；调大增预算可恢复 full）")
+    p.add_argument("--section", default=None, metavar="ID", help="要手工调的 section id（必须存在）")
+    p.add_argument("--tokens", default=None, metavar="N", help="该 section 的额度上限 token_cap（0..1000000；与 --section 同用）")
+    p.add_argument("--priority", default=None, metavar="N", help="该 section 的新优先级（0..1000；与 --section 同用；同 kind 等级内更低 priority 先裁）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 plan_digest 不符 → NF-CTB-004 exit3 零写")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+
+    p = _cb_leaf("verify", "只读零写 fail-closed：verify PLAN [--expect-digest HEX64] → 独立复算 closed schema/plan_digest/plan_id(task_id+input_digest)/estimate 明文口径/rules/逐 section 分配（从内嵌 text/kind/priority/token_cap 与 total_budget 重算 requested/allocated/used/dropped/status/reason/trimmed_text/trimmed_preview 并逐字段比对）/summary 总量/history seq+action+changes from-to 状态链+末条 settings==当前设置/输入副本 sha256 与内嵌 sections 一致（被改/缺失→stale）；--expect-digest 不符→stale（expected_digest_mismatch）；全部问题一次列全 → nf-context-budget-verify/1；valid exit0；invalid→NF-CTB-003 exit3；stale→NF-CTB-004 exit3；不修复不重建", context_budget_cmd.cmd_verify)
+    p.add_argument("plan", metavar="PLAN", help="预算表 ctb_<16hex> id 或路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 plan_digest 不符 → state=stale NF-CTB-004 exit3")
 
     return parser
 

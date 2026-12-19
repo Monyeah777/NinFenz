@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-context-budget-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "plan_path",
+    "plan_id",
+    "state",
+    "valid",
+    "stale",
+    "issues",
+    "checks",
+    "verify_digest",
+    "show_digest",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-budget-show/1"
+    },
+    "plan_path": {
+      "type": "string"
+    },
+    "plan_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "human": {
+      "type": "string"
+    },
+    "plan_digest": {
+      "type": "string"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "total_budget": {
+      "type": "integer"
+    },
+    "estimate": {
+      "type": "object"
+    },
+    "input_ref": {
+      "type": "string"
+    },
+    "input_digest": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "sections": {
+      "type": "array"
+    },
+    "rules": {
+      "type": "array"
+    },
+    "history": {
+      "type": "array"
+    },
+    "plan": {
+      "type": "object"
+    },
+    "report": {
+      "type": "object"
+    }
+  }
+}

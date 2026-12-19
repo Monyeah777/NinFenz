@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-context-budget-operation/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "plan_path",
+    "plan_id",
+    "plan_digest",
+    "total_budget",
+    "changed",
+    "summary",
+    "plan",
+    "report",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-context-budget-operation/1"
+    },
+    "action": {
+      "enum": [
+        "plan",
+        "adjust"
+      ]
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "plan_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^ctb_[0-9a-f]{16}$"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "total_budget": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "plan": {
+      "type": "object"
+    },
+    "report": {
+      "type": "object"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
