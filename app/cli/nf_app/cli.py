@@ -118,6 +118,7 @@ from .commands import (
     session_snapshot_cmd,
     workspace_layout_cmd,
     side_by_side_cmd,
+    window_object_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7102,6 +7103,70 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 view_digest 不符→stale NF-SBS-004（只能与 VIEW 同用）")
 
     p = _sb_leaf("list", "只读：list → 扫描 --root/side-by-side-views/*.json 逐份复算（invalid/stale 不静默跳过）→ nf-side-by-side-list/1 {schema,root,count,counts{views,current,stale,invalid},views[{id,view_path,state,valid,view_digest,left_label,left_kind,right_label,right_kind,row_count,change_count,issue_codes,issues}],list_digest}；空/缺失 root→空清单 exit0 不建目录", side_by_side_cmd.cmd_list)
+
+
+    # ---------------------------------------------------------------- window-object (V7-71)
+    wop = sub.add_parser(
+        "window-object",
+        help="V7-71 多窗口冲突锁（nf-window-object/1 + nf-window-conflict/1）：对象 fields 快照版本 v1..+history；窗口 open 取 base_version/object_digest；commit 用 compare-and-swap：基于当前版本→写新版本，基于旧 base（stale base）→绝不覆盖当前对象，只创建 open conflict（保存 base/current/proposed 三份内容+逐差异字段 path/行范围定位）并提示 NF-WOB-006；resolve 必须具名人类 --by + 非空 --reason：choice current 保持对象字节不变并标记 resolved，choice proposed 把 proposed 原样写成新版本并追加 history/resolution.result_version；旧版本可 get --version N 查；tamper→NF-WOB-003、--expect-digest 不符/过期冲突→NF-WOB-004；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-71 多窗口冲突锁 nf-window-object/1 + nf-window-conflict/1：init|open|get|commit|conflicts|show-conflict|resolve|verify|list；乐观锁 CAS + 冲突记录 + 人工选择，不静默覆盖旧值，冲突有定位，选后写回一致",
+    )
+    _add_json_flag(wop)
+    wop.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（window-objects/、window-conflicts/、window-sessions/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；读命令缺根不创建）")
+    wosub = wop.add_subparsers(dest="window_object_cmd", required=True, parser_class=NfParser)
+
+    def _wo_leaf(name, help_text, func):
+        cp = leaf(wosub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _wo_leaf("init", "写：init --name NAME --content FILE|- [--at ISO8601] → 读严格 JSON content（非空对象：字段名 [A-Za-z0-9][A-Za-z0-9_.-]{0,31} → 文本字符串；1..32 字段、每字段 <=20000 字符、<=1MiB、禁 CR/NUL/BOM/浮点/未知类型）建对象 v1：id=wob_+digest({schema:nf-window-object-id/1,name,created_at,content_digest})[:16]；history[0]={version:1,window:init,base_version:0,at,content,content_digest,prev_digest:null,source:init,conflict_id:null,change_digest=digest({schema:nf-window-history-entry/1,...条目去 change_digest})}；object_digest=digest(对象去 object_digest)；写 <root>/window-objects/objects/<id>.json（canonical+LF 原子写）；同 id 已存在且字节相同→already 零写，内容不同/损坏→NF-WOB-005 拒绝覆盖；其余非法→NF-WOB-001、输入文件缺失→NF-WOB-002 → nf-window-object-operation/1", window_object_cmd.cmd_init)
+    p.add_argument("--name", required=True, metavar="NAME", help="对象名（1..80 字符，无首尾空白/控制字符）")
+    p.add_argument("--content", required=True, metavar="FILE|-", help="内容 JSON 文件或 - (stdin)：字段名 → 文本字符串的非空对象")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建时间（缺省 UTC now；参与 id/change_digest）")
+
+    p = _wo_leaf("open", "写：open --window WIN --object OBJ [--at ISO8601] [--expect-digest HEX64] → 先验对象（invalid 003 / 缺 002 / expect 不符 004 零写）；记录窗口 base：<root>/window-sessions/<window>.json（nf-window-session/1 {schema,window,opens:{wob_id:{object_id,base_version,content_digest,object_digest,opened_at}},updated_at,session_digest}）；同一窗口可打开多对象；同对象已是当前 base 且摘要一致→already 零写，否则刷新 base=当前 version 并写会话 → nf-window-object-open/1 {schema,action,changed,written,window,object_id,object_path,session_path,base_version,content_digest,object_digest,opened_at,session,human,open_digest}", window_object_cmd.cmd_open)
+    p.add_argument("--window", required=True, metavar="WIN", help="窗口 id（[A-Za-z0-9][A-Za-z0-9_.-]{0,31}；不得为 init）")
+    p.add_argument("--object", required=True, metavar="OBJ", help="对象 id wob_<16hex> 或 --root 内对象记录路径")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="打开时间（缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 object_digest 不符→stale NF-WOB-004")
+
+    p = _wo_leaf("get", "只读 fail-closed：get OBJ [--version N] [--expect-digest HEX64] → 先验对象（篡改→NF-WOB-003）；--version 1..当前 version：返回历史任意版本完整 content 与 view_record（旧版本可查）；--expect-digest 与当前 object_digest 不符→NF-WOB-004；另返回完整 object/history → nf-window-object-show/1 {schema,id,name,object_path,state:current,verified:true,current_version,current_digest,selected_version,is_current,content,content_digest,view_record,object,human,show_digest}", window_object_cmd.cmd_get)
+    p.add_argument("object", metavar="OBJ", help="对象 id wob_<16hex> 或 --root 内对象记录路径")
+    p.add_argument("--version", default=None, metavar="N", help="查看指定版本 1..当前 version（缺省当前版本）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 object_digest 不符→stale NF-WOB-004")
+
+    p = _wo_leaf("commit", "写：commit --window WIN --object OBJ --proposed FILE|- [--at ISO8601] [--base-version N] [--expect-digest HEX64] → 先验对象（003/002）与 expect（与当前 object_digest 不符→004 零写）；读窗口会话 base（无会话须显式 --base-version，且给 --base-version 时必须等于会话 base），提议 content 严格校验（非法→001 零写）；base==当前 version：同内容→005 零写；否则追加新版本（history {version=old+1,window,base_version=old,at,content=proposed,content_digest,prev_digest=旧 change_digest,source:commit,conflict_id:null,change_digest}，version/object_digest 一致重算）并推进该窗口会话 base→新 version；base<当前 version（stale base）：绝不写对象，创建/复用 open conflict（seq 递增、id 确定、保存 base/current/proposed 与逐差异字段 locations），对象字节与 object_digest 原样不动，窗口会话不前进；返回失败 NF-WOB-006（exit1）且 result 为带 conflict+prompt 的 nf-window-object-operation/1（action:conflict）；成功→action:commit", window_object_cmd.cmd_commit)
+    p.add_argument("--window", required=True, metavar="WIN", help="提交窗口 id")
+    p.add_argument("--object", required=True, metavar="OBJ", help="对象 id 或 --root 内对象记录路径")
+    p.add_argument("--proposed", required=True, metavar="FILE|-", help="提议内容 JSON 文件或 - (stdin)：字段名 → 文本字符串")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="提交时间（缺省 UTC now）")
+    p.add_argument("--base-version", dest="base_version", default=None, metavar="N", help="显式 base 版本（可选；须与会话 base 一致）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 object_digest 不符→NF-WOB-004 零写（不建冲突）")
+
+    p = _wo_leaf("conflicts", "只读：conflicts [OBJECT] [--object OBJ] [--status all|open|resolved] [--expect-digest HEX64] → 扫描 --root/window-conflicts/*.json（或指定对象）逐份复算：invalid 不静默跳过；open 且对象已前进→state:stale；返回每条完整 conflict 与 open 的冲突提示 prompt → nf-window-object-conflicts/1 {schema,root,object_id,status_filter,count,counts{total,open,resolved,stale,invalid},conflicts[{id,conflict_path,object_id,object_name,window,base_version,current_version,conflict_status,state,created_at,conflict_digest,issues,conflict,prompt}],human,conflicts_digest}", window_object_cmd.cmd_conflicts)
+    p.add_argument("object", nargs="?", default=None, metavar="OBJECT", help="可选：只看该对象的冲突（wob_ id 或 --root 内路径）")
+    p.add_argument("--object", dest="object_opt", default=None, metavar="OBJ", help="同上（--object 别名；与位置参数同时给须一致）")
+    p.add_argument("--status", default="all", metavar="all|open|resolved", help="按冲突 status 过滤（缺省 all；open 含过期 open 的 stale 条目）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="仅与对象同用：与 object_digest 不符→NF-WOB-004")
+
+    p = _wo_leaf("show-conflict", "只读 fail-closed：show-conflict CONFLICT [--expect-digest HEX64] → 复算冲突（closed schema/id/各 digest/locations 由 base/current/proposed 重建/status+resolution 语义/与对象 history/当前版本关联）；篡改→NF-WOB-003；对象已前进使 open 冲突过期→NF-WOB-004；--expect-digest 与 conflict_digest 不符→004；提示含 what/who/when/逐字段定位/解决指引 → nf-window-object-conflict-show/1 {schema,id,conflict_path,state:current,verified:true,conflict,object_version,conflict_status,human,show_digest}", window_object_cmd.cmd_show_conflict)
+    p.add_argument("conflict", metavar="CONFLICT", help="冲突 id wcf_<16hex> 或 --root 内冲突记录路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 conflict_digest 不符→stale NF-WOB-004")
+
+    p = _wo_leaf("resolve", "写（人工选择写回）：resolve CONFLICT --choice current|proposed --by HUMAN --reason TEXT [--at ISO8601] [--expect-digest HEX64] → 先验冲突（003；过期→004）与 expect（与 conflict_digest 不符→004 零写）；--by 必须具名人类（human:<name> 或普通名字；拒空、裸 human、ai/bot/model/gpt/llm/agent/machine/auto/system 等机器样身份）且 --reason 非空（否则 NF-WOB-005 零写）；仅 open 可 resolve（重复/已解决→NF-WOB-005 零写）；对象当前 version/content 必须等于冲突 current_version/current_content（否则 004 零写）；choice=current：对象字节与 object_digest 完全不变，冲突 status:resolved, resolution{choice:current,by,at,reason,result_version:current_version,result_digest:current_digest}；choice=proposed：对象写新版本 v=current+1（content 精确等于 proposed_content，追加 history{window:冲突窗口,base_version:旧 version,at,source:resolve,conflict_id,prev_digest:旧 change_digest}，version/history/object_digest 一致重算），冲突 resolution{choice:proposed,...,result_version:v,result_digest:proposed_digest}，旧版本全部保留；两选择都写回冲突 resolved 并重算 conflict_digest → nf-window-object-operation/1 {schema,action:resolved,...}", window_object_cmd.cmd_resolve)
+    p.add_argument("conflict", metavar="CONFLICT", help="冲突 id wcf_<16hex> 或 --root 内冲突记录路径")
+    p.add_argument("--choice", required=True, metavar="current|proposed", help="保留当前版本 current（不写对象）或采纳提议 proposed（写新版本）")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="具名人类解决者（必填；如 human:alice；机器/模型样身份拒）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空解决原因（必填，1..500 字符）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="解决时间（缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 conflict_digest 不符→stale NF-WOB-004")
+
+    p = _wo_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--expect-digest HEX64] → 指定 wob_ 对象 / wcf_ 冲突 / --root 内记录路径，或缺省扫描全部 window-objects/objects/*.json、window-conflicts/*.json、window-sessions/*.json：严格解析、closed schema、id 公式、object_digest/conflict_digest/session_digest、对象 history/version/content/change_digest 链/prev_digest、conflict 各 content digest/locations 重建/status+resolution（人类 by/非空 reason/result_version/result_digest）/与对象 history 关联/open 冲突对象前进→stale、session digest/opens base 与对象 history 一致；tamper（含重签后语义不合法）→invalid NF-WOB-003 exit3；--expect-digest 不符或 open 冲突对象已前进/引用对象缺失→stale NF-WOB-004 exit3；一次列全 issues；空/缺 root→空清单 current exit0 不建目录；不修复不重建 → nf-window-object-verify/1 {schema,scope:one|all,target,state:current|stale|invalid,verified,counts{items,current,stale,invalid},items[{kind:object|conflict|session,path,id,valid,state,digest,issues[{code,kind:integrity|stale,message,path?}],object_id?}],verify_digest}", window_object_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：wob_/wcf_ id 或 --root 内记录路径（缺省全部对象+冲突+会话）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与指定目标的 object_digest/conflict_digest/session_digest 不符→stale NF-WOB-004（只能与 TARGET 同用）")
+
+    p = _wo_leaf("list", "只读：list → 扫描 --root/window-objects/objects/*.json 逐份复算（invalid 不静默跳过）→ nf-window-object-list/1 {schema,root,count,counts{objects,current,invalid},objects[{id,name,path,state,valid,version,object_digest,updated_at,issue_codes,issues}],list_digest}；空/缺失 root→空清单 exit0 不建目录", window_object_cmd.cmd_list)
 
     return parser
 

@@ -1,0 +1,739 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-window-object-operation/1",
+  "title": "nf-window-object-operation/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "written",
+    "object_id",
+    "object_path",
+    "object_version",
+    "object_digest",
+    "conflict_id",
+    "conflict_path",
+    "conflict_digest",
+    "choice",
+    "result_version",
+    "object",
+    "conflict",
+    "human",
+    "operation_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-window-object-operation/1"
+    },
+    "action": {
+      "enum": [
+        "init",
+        "already",
+        "commit",
+        "conflict",
+        "resolved"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "object_id": {
+      "type": "string",
+      "pattern": "^wob_[0-9a-f]{16}$"
+    },
+    "object_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "object_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "object_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "conflict_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^wcf_[0-9a-f]{16}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "conflict_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "conflict_digest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "choice": {
+      "enum": [
+        "current",
+        "proposed",
+        null
+      ]
+    },
+    "result_version": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "object": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/object_record"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "conflict": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/conflict_record"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "human": {
+      "type": "string"
+    },
+    "operation_digest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "at": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 40
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "content": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 20000
+      }
+    },
+    "line_range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "field",
+        "base",
+        "current",
+        "proposed",
+        "line_ranges"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/content/[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "current": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 20000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "line_ranges": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "base",
+            "current",
+            "proposed"
+          ],
+          "properties": {
+            "base": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/line_range"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "current": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/line_range"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "proposed": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/line_range"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "history_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "window",
+        "base_version",
+        "at",
+        "content",
+        "content_digest",
+        "prev_digest",
+        "source",
+        "conflict_id",
+        "change_digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^(?:init|[A-Za-z0-9][A-Za-z0-9_.-]{0,31})$"
+        },
+        "base_version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1999
+        },
+        "at": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 40
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "content_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "prev_digest": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "init",
+            "commit",
+            "resolve"
+          ]
+        },
+        "conflict_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^wcf_[0-9a-f]{16}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "change_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choice",
+        "by",
+        "at",
+        "reason",
+        "result_version",
+        "result_digest"
+      ],
+      "properties": {
+        "choice": {
+          "enum": [
+            "current",
+            "proposed"
+          ]
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "$ref": "#/$defs/at"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "result_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "result_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "kind",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "kind": {
+          "enum": [
+            "integrity",
+            "stale"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "object_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "name",
+        "content",
+        "version",
+        "created_at",
+        "updated_at",
+        "history",
+        "object_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-window-object/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^wob_[0-9a-f]{16}$"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "content": {
+          "$ref": "#/$defs/content"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "created_at": {
+          "$ref": "#/$defs/at"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/at"
+        },
+        "history": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "$ref": "#/$defs/history_entry"
+          }
+        },
+        "object_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "conflict_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "object_id",
+        "object_name",
+        "seq",
+        "window",
+        "base_version",
+        "current_version",
+        "base_content",
+        "current_content",
+        "proposed_content",
+        "base_digest",
+        "current_digest",
+        "proposed_digest",
+        "current_window",
+        "current_at",
+        "locations",
+        "status",
+        "resolution",
+        "created_at",
+        "conflict_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-window-conflict/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^wcf_[0-9a-f]{16}$"
+        },
+        "object_id": {
+          "type": "string",
+          "pattern": "^wob_[0-9a-f]{16}$"
+        },
+        "object_name": {
+          "$ref": "#/$defs/name"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+        },
+        "base_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "current_version": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 2000
+        },
+        "base_content": {
+          "$ref": "#/$defs/content"
+        },
+        "current_content": {
+          "$ref": "#/$defs/content"
+        },
+        "proposed_content": {
+          "$ref": "#/$defs/content"
+        },
+        "base_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "current_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "proposed_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "current_window": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+        },
+        "current_at": {
+          "$ref": "#/$defs/at"
+        },
+        "locations": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "status": {
+          "enum": [
+            "open",
+            "resolved"
+          ]
+        },
+        "resolution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/resolution"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/at"
+        },
+        "conflict_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "open_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_id",
+        "base_version",
+        "content_digest",
+        "object_digest",
+        "opened_at"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "pattern": "^wob_[0-9a-f]{16}$"
+        },
+        "base_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "content_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "object_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "opened_at": {
+          "$ref": "#/$defs/at"
+        }
+      }
+    },
+    "session_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "window",
+        "opens",
+        "updated_at",
+        "session_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "nf-window-session/1"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$"
+        },
+        "opens": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^wob_[0-9a-f]{16}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/open_entry"
+          }
+        },
+        "updated_at": {
+          "$ref": "#/$defs/at"
+        },
+        "session_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "verify_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path",
+        "id",
+        "valid",
+        "state",
+        "digest",
+        "issues"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "object",
+            "conflict",
+            "session"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "invalid"
+          ]
+        },
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

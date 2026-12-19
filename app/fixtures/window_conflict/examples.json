@@ -1,0 +1,222 @@
+{
+  "schema": "nf-window-object-examples/1",
+  "name": "共享提纲",
+  "by": "human:alice",
+  "specs": {
+    "initial": {
+      "title": "旧标题",
+      "body": "第一行\n第二行\n第三行",
+      "footer": "尾注"
+    },
+    "win_a": {
+      "title": "新标题A",
+      "body": "第一行 A\n第二行\n第三行",
+      "footer": "尾注"
+    },
+    "win_b": {
+      "title": "新标题B",
+      "body": "第一行\n第二行 B\n第三行\n新增行",
+      "footer": "尾注"
+    },
+    "win_a_again": {
+      "title": "新标题A",
+      "body": "第一行 A\n第二行\n第三行\n结尾",
+      "footer": "尾注"
+    },
+    "reason": "采纳 winB 的标题与正文修改（含新增行），并保留 winA 版本供追溯",
+    "at": {
+      "init": "2026-12-19T14:00:00Z",
+      "open_a": "2026-12-19T14:01:00Z",
+      "open_b": "2026-12-19T14:02:00Z",
+      "commit_a": "2026-12-19T14:03:00Z",
+      "conflict_b": "2026-12-19T14:04:00Z",
+      "resolve": "2026-12-19T14:05:00Z",
+      "conflict_a": "2026-12-19T14:06:00Z"
+    }
+  },
+  "object": {
+    "id": "wob_7a4951bef3645537",
+    "path": "window-objects/objects/wob_7a4951bef3645537.json",
+    "version": 3,
+    "object_digest": "98ad844655a4258cd4ef075e17111023d7d75b7bec2149fca681c9281e0ef9cd",
+    "history": [
+      {
+        "version": 1,
+        "source": "init",
+        "window": "init",
+        "content_digest": "7d87e5c9e2baddb0ab6a7ab630d4e881abaa986236726d9b7e19d097dacf6b98",
+        "change_digest": "4ad91341b957a9d30bbe107c85200d9228a53ef0754ca47c1af92368e5094492"
+      },
+      {
+        "version": 2,
+        "source": "commit",
+        "window": "winA",
+        "content_digest": "ddbffbd0e8178ec5c494f1dec8b0532628e047e11df7b9ba7b94f2a3cf3c5bf9",
+        "change_digest": "12e0be98e16f2e51285916d1ad08c398db9a791b2225b2e1bf8f2657c5d3dc56"
+      },
+      {
+        "version": 3,
+        "source": "resolve",
+        "window": "winB",
+        "content_digest": "8180ae03651e9982fab5aa232ffacaf0b26b6f6d3836adc15368049a9df74cd5",
+        "change_digest": "ccfb320d8a8101a83042f4c626ef63e8d02ae53e315cbcc3bd9f4ca0dc51a4b2"
+      }
+    ]
+  },
+  "conflicts": [
+    {
+      "id": "wcf_a26b498f6063a51a",
+      "path": "window-conflicts/wcf_a26b498f6063a51a.json",
+      "seq": 1,
+      "status": "resolved",
+      "window": "winB",
+      "base_version": 1,
+      "current_version": 2,
+      "resolution_choice": "proposed",
+      "result_version": 3,
+      "conflict_digest": "6d0767ef659f0cde8bb861c02e4122daf4b9b67101ead0a2a8d6e7430af0015d",
+      "locations": [
+        {
+          "path": "/content/body",
+          "field": "body",
+          "line_ranges": {
+            "base": {
+              "end": 3,
+              "start": 1
+            },
+            "current": {
+              "end": 3,
+              "start": 1
+            },
+            "proposed": {
+              "end": 4,
+              "start": 1
+            }
+          }
+        },
+        {
+          "path": "/content/title",
+          "field": "title",
+          "line_ranges": {
+            "base": {
+              "end": 1,
+              "start": 1
+            },
+            "current": {
+              "end": 1,
+              "start": 1
+            },
+            "proposed": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wcf_7dc107eb87c446c4",
+      "path": "window-conflicts/wcf_7dc107eb87c446c4.json",
+      "seq": 2,
+      "status": "open",
+      "window": "winA",
+      "base_version": 2,
+      "current_version": 3,
+      "resolution_choice": null,
+      "result_version": null,
+      "conflict_digest": "82f8f30efabb5a9e02aafa4c54baec4bd3b30c08f1004f345651da922b39913d",
+      "locations": [
+        {
+          "path": "/content/body",
+          "field": "body",
+          "line_ranges": {
+            "base": {
+              "end": 3,
+              "start": 1
+            },
+            "current": {
+              "end": 4,
+              "start": 1
+            },
+            "proposed": {
+              "end": 4,
+              "start": 1
+            }
+          }
+        },
+        {
+          "path": "/content/title",
+          "field": "title",
+          "line_ranges": {
+            "base": {
+              "end": 1,
+              "start": 1
+            },
+            "current": {
+              "end": 1,
+              "start": 1
+            },
+            "proposed": {
+              "end": 1,
+              "start": 1
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "window": "winA",
+      "path": "window-sessions/winA.json",
+      "base_version": 2,
+      "object_digest": "190a90409336cdb3452325dededecb30476e1a5ebd6bbf7b4f6a9c95458d7e70",
+      "session_digest": "77268f1f8f36ec7910f556354cf8d46046d4a7666d1d8fe12cefcf813d7863d4"
+    },
+    {
+      "window": "winB",
+      "path": "window-sessions/winB.json",
+      "base_version": 1,
+      "object_digest": "035f971f116f104ecae4414480367dc991db0d6dfe47893e55a540f54919ba19",
+      "session_digest": "97455f38171d811bce91a428dd62100a90819e38b774635630e5a02e50dbb7f7"
+    }
+  ],
+  "files": {
+    "definitions/initial.json": {
+      "bytes": 81,
+      "sha256": "1e2c0437717a179f3de4c43e5166a6c779e509e044c4dc7751a943c668ef6daf"
+    },
+    "definitions/win_a.json": {
+      "bytes": 84,
+      "sha256": "f6da135ceb88e5f075c35da2515941d6972a841749481beec517fe4d7b424e99"
+    },
+    "definitions/win_a_again.json": {
+      "bytes": 92,
+      "sha256": "fcaa5590790c07cb273dcdde1cf554ce85a65a6e60c6f56b3915e029781fefe3"
+    },
+    "definitions/win_b.json": {
+      "bytes": 95,
+      "sha256": "5f7969c8e0ca7ab988697af4ca8a5f3adfdd44bb8808c4645da47ffbbf5df42b"
+    },
+    "root/window-conflicts/wcf_7dc107eb87c446c4.json": {
+      "bytes": 1501,
+      "sha256": "bb472f548f244abff4af3bb5152b3afbb67ac173321e3aad7e777832936ec2e4"
+    },
+    "root/window-conflicts/wcf_a26b498f6063a51a.json": {
+      "bytes": 1748,
+      "sha256": "4146eeb845921f0aa50ea28825153ea5c9a68bed1546315467583ef97e9d7544"
+    },
+    "root/window-objects/objects/wob_7a4951bef3645537.json": {
+      "bytes": 1691,
+      "sha256": "f4a73cb71c673d25d3127c358988cb009c6667912b8ea92e64c609f549f337aa"
+    },
+    "root/window-sessions/winA.json": {
+      "bytes": 458,
+      "sha256": "66e6d447ed39405378b0e3a0a4021cd21ffb9c838c0884b5009cfb02706cf4a5"
+    },
+    "root/window-sessions/winB.json": {
+      "bytes": 458,
+      "sha256": "3eb004e3f13f62112af99781a4cd32823954b6df857a7490329740a4b0129b14"
+    }
+  }
+}
