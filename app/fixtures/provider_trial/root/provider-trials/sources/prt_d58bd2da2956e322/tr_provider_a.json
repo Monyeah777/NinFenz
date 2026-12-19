@@ -1,0 +1,1 @@
+{"cost":{"amount_micro":3600,"currency":"USD","input_tokens":1200,"output_tokens":300,"total_tokens":1500},"duration_ms":1800,"output":{"text":"卡片标题：季度复盘\n直营渠道清单已在周三前确认。\n预算口径按季度复核，并引用 src_cost。"},"provider":{"id":"provider-a","model":"alpha-pro","name":"Provider Alpha","version":"2026-12"},"started_at":"2026-12-19T06:01:00Z","status":"done"}

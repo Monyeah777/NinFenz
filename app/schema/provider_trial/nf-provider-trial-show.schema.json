@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-provider-trial-show/1",
+  "description": "V7-59 show（只读）：state/valid/stale/issues/checks/verify_digest + trial_digest/chosen_trial_id/history_count/summary；非 invalid 时含 doc 与 comparison（并排事实）+ human；stale 仍返回并明示。invalid -> NF-PRT-003 exit3。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "trial_path",
+    "state",
+    "valid",
+    "stale",
+    "issues",
+    "checks",
+    "verify_digest",
+    "trial_digest",
+    "chosen_trial_id",
+    "history_count",
+    "summary",
+    "human",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-trial-show/1"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trial_path": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "checks": {
+      "type": "object"
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trial_digest": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "input_digest": {
+      "type": "string"
+    },
+    "chosen_trial_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "history_count": {
+      "type": "integer"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "doc": {
+      "type": "object"
+    },
+    "comparison": {
+      "type": "object"
+    },
+    "human": {
+      "type": "string",
+      "minLength": 1
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,535 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-provider-trial-compare/1",
+  "description": "V7-59 并排事实视图（只读）：columns（每 provider 一列，text/structure/status/length/error/cost/source）、rows 对齐事实、cost_table（含 failed）、status_counts、differences（逐对 fields + text_diff）、agreement_fields、summary；scoring=false、ranking=false，无分数/排名/最优/自动选，全部 trial 保留。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "task_id",
+    "slot_id",
+    "input_digest",
+    "trial_digest",
+    "state",
+    "issues",
+    "scoring",
+    "ranking",
+    "chosen_trial_id",
+    "trial_count",
+    "row_count",
+    "pair_count",
+    "columns",
+    "rows",
+    "cost_table",
+    "status_counts",
+    "differences",
+    "agreement_fields",
+    "summary",
+    "comparison_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-trial-compare/1"
+    },
+    "id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "slot_id": {
+      "type": "string"
+    },
+    "input_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "trial_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "stale"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "scoring": {
+      "const": false
+    },
+    "ranking": {
+      "const": false
+    },
+    "chosen_trial_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trial_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "row_count": {
+      "type": "integer"
+    },
+    "pair_count": {
+      "type": "integer"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/column"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "cost_table": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cost_row"
+      }
+    },
+    "status_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "done",
+        "failed",
+        "total"
+      ],
+      "properties": {
+        "done": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "total": {
+          "type": "integer"
+        }
+      }
+    },
+    "differences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pair"
+      }
+    },
+    "agreement_fields": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "provider",
+          "model",
+          "version",
+          "status",
+          "text_chars",
+          "text_bytes",
+          "text_lines",
+          "structure_fields",
+          "input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "amount_micro",
+          "currency"
+        ]
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "comparison_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "provider_id",
+        "provider_name",
+        "model",
+        "version",
+        "status",
+        "output_kind",
+        "text",
+        "structure",
+        "summary",
+        "text_chars",
+        "text_bytes",
+        "text_lines",
+        "structure_fields",
+        "error",
+        "cost",
+        "source_ref",
+        "source_digest",
+        "digest"
+      ],
+      "properties": {
+        "trial_id": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "provider_name": {
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "done",
+            "failed"
+          ]
+        },
+        "output_kind": {
+          "enum": [
+            "text",
+            "structure",
+            "text+structure",
+            "none"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "structure": {},
+        "summary": {
+          "type": "string"
+        },
+        "text_chars": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "text_lines": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "structure_fields": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "amount_micro",
+            "currency"
+          ],
+          "properties": {
+            "input_tokens": {
+              "type": "integer"
+            },
+            "output_tokens": {
+              "type": "integer"
+            },
+            "total_tokens": {
+              "type": "integer"
+            },
+            "amount_micro": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "currency": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "source_ref": {
+          "type": "string"
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "values",
+        "all_equal"
+      ],
+      "properties": {
+        "field": {
+          "enum": [
+            "provider",
+            "model",
+            "version",
+            "status",
+            "text_chars",
+            "text_bytes",
+            "text_lines",
+            "structure_fields",
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "amount_micro",
+            "currency"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "minItems": 2
+        },
+        "all_equal": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cost_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trial_id",
+        "provider_id",
+        "provider_name",
+        "model",
+        "status",
+        "input_tokens",
+        "output_tokens",
+        "total_tokens",
+        "amount_micro",
+        "currency",
+        "priced"
+      ],
+      "properties": {
+        "trial_id": {
+          "type": "string"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "provider_name": {
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "done",
+            "failed"
+          ]
+        },
+        "input_tokens": {
+          "type": "integer"
+        },
+        "output_tokens": {
+          "type": "integer"
+        },
+        "total_tokens": {
+          "type": "integer"
+        },
+        "amount_micro": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "priced": {
+          "type": "boolean"
+        }
+      }
+    },
+    "diff_op": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "old_lines",
+        "new_lines"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "equal",
+            "replace",
+            "delete",
+            "insert"
+          ]
+        },
+        "old_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "new_lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "field_diff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "old",
+        "new"
+      ],
+      "properties": {
+        "path": {
+          "enum": [
+            "provider_id",
+            "provider_name",
+            "model",
+            "version",
+            "status",
+            "error",
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "amount_micro",
+            "currency",
+            "text_chars",
+            "text_bytes",
+            "text_lines",
+            "structure_fields"
+          ]
+        },
+        "old": {},
+        "new": {}
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right",
+        "field_count",
+        "fields",
+        "text_changed",
+        "structure_changed",
+        "status_changed",
+        "text_diff"
+      ],
+      "properties": {
+        "left": {
+          "type": "string"
+        },
+        "right": {
+          "type": "string"
+        },
+        "field_count": {
+          "type": "integer"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field_diff"
+          }
+        },
+        "text_changed": {
+          "type": "boolean"
+        },
+        "structure_changed": {
+          "type": "boolean"
+        },
+        "status_changed": {
+          "type": "boolean"
+        },
+        "text_diff": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/diff_op"
+          }
+        }
+      }
+    }
+  }
+}

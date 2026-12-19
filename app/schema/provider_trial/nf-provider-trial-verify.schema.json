@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-provider-trial-verify/1",
+  "description": "V7-59 verify 报告：state valid|invalid|stale；checks 9 类（schema/trial_digest/id/trials/summary/history/sources/candidates/expected_digest）；issues 全部列全；candidate_links 每 receipt 的 V7-17 候选链接事实；valid->exit0, invalid->NF-PRT-003 exit3, stale->NF-PRT-004 exit3。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "trial_path",
+    "id",
+    "task_id",
+    "slot_id",
+    "input_digest",
+    "trial_digest",
+    "state",
+    "valid",
+    "stale",
+    "summary",
+    "counts",
+    "checks",
+    "issues",
+    "candidate_links",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-trial-verify/1"
+    },
+    "trial_path": {
+      "type": "string"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "slot_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "input_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "trial_digest": {
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "checks": {
+      "$ref": "#/$defs/checks"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "candidate_links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "errors",
+        "stale",
+        "issues"
+      ],
+      "properties": {
+        "errors": {
+          "type": "integer"
+        },
+        "stale": {
+          "type": "integer"
+        },
+        "issues": {
+          "type": "integer"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "trial_digest",
+        "id",
+        "trials",
+        "summary",
+        "history",
+        "sources",
+        "candidates",
+        "expected_digest"
+      ],
+      "properties": {
+        "schema": {
+          "type": "boolean"
+        },
+        "trial_digest": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "boolean"
+        },
+        "trials": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "boolean"
+        },
+        "history": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "boolean"
+        },
+        "candidates": {
+          "type": "boolean"
+        },
+        "expected_digest": {
+          "type": "boolean"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "history_seq",
+        "trial_id",
+        "candidate_set_id",
+        "candidate_id",
+        "set_valid",
+        "present",
+        "content_ok",
+        "source_ok",
+        "slot_ok"
+      ],
+      "properties": {
+        "history_seq": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trial_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_set_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candidate_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "set_valid": {
+          "type": "boolean"
+        },
+        "present": {
+          "type": "boolean"
+        },
+        "content_ok": {
+          "type": "boolean"
+        },
+        "source_ok": {
+          "type": "boolean"
+        },
+        "slot_ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

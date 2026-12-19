@@ -1,0 +1,1 @@
+{"cost":{"amount_micro":500,"currency":"USD","input_tokens":640,"output_tokens":80,"total_tokens":720},"duration_ms":30000,"error":"provider timeout after partial generation (fixture HTTP 504)","provider":{"id":"provider-c","model":"gamma-mini","name":"Provider Gamma"},"started_at":"2026-12-19T06:03:00Z","status":"failed"}

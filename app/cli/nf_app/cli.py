@@ -106,6 +106,7 @@ from .commands import (
     ai_retry_cmd,
     project_memory_cmd,
     context_budget_cmd,
+    provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6447,6 +6448,44 @@ def build_parser() -> argparse.ArgumentParser:
     p = _cb_leaf("verify", "只读零写 fail-closed：verify PLAN [--expect-digest HEX64] → 独立复算 closed schema/plan_digest/plan_id(task_id+input_digest)/estimate 明文口径/rules/逐 section 分配（从内嵌 text/kind/priority/token_cap 与 total_budget 重算 requested/allocated/used/dropped/status/reason/trimmed_text/trimmed_preview 并逐字段比对）/summary 总量/history seq+action+changes from-to 状态链+末条 settings==当前设置/输入副本 sha256 与内嵌 sections 一致（被改/缺失→stale）；--expect-digest 不符→stale（expected_digest_mismatch）；全部问题一次列全 → nf-context-budget-verify/1；valid exit0；invalid→NF-CTB-003 exit3；stale→NF-CTB-004 exit3；不修复不重建", context_budget_cmd.cmd_verify)
     p.add_argument("plan", metavar="PLAN", help="预算表 ctb_<16hex> id 或路径")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 plan_digest 不符 → state=stale NF-CTB-004 exit3")
+
+    # ---------------------------------------------------------------- provider-trial (V7-59 multi-provider trial)
+    ptp = sub.add_parser("provider-trial", help="V7-59 多 provider 对照试跑（nf-provider-trial/1）：record|show|list|compare|choose|verify；同一 task_id/slot_id/input_digest 对 >=2 个不同 provider 各记录一份 trial（provider/id,name,model?,version?；status done|failed；output{text?,structure?}|error；cost{input_tokens,output_tokens,total_tokens?,amount_micro?,currency?}；source_ref/source_digest/source_bytes；started_at?/duration_ms?；digest），只记录/对照不调用任何 provider/LLM/网络；compare/show 并排 columns/rows/长度/diff/状态/成本表（含 failed 已花成本）且 scoring=false/ranking=false 不评分不排名不自动选优、保留全部 trial；summary 按 provider 与总成本可回看；choose 需 --confirm+具名人类 --by+--reason，仅 done trial，把选中 trial 作为真实 V7-17 候选（source.kind=ai_task、ref=provider-trial:<id>:<trial>、digest=trial.digest）追加进同槽位且完整性通过的 slot-candidate-set（保留其他候选/trial，不调用 V7-17 select），同 trial 幂等；重复 provider/trial id 与冲突明确拒绝；verify 复算 trial_digest/id/trial digest/summary/history receipt/候选链接/来源工件，tamper→invalid、来源或候选区漂移→stale；纯 Python，未接 MCP/Studio", description="V7-59 多 provider 对照试跑 nf-provider-trial/1：同任务同输入 >=2 provider 试跑记录、并排事实不评分、成本照记含 failed、显式 choose 进真实 V7-17 候选区；纯 Python")
+    _add_json_flag(ptp)
+    ptp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（provider-trials/ 与 slot-candidate-sets/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    ptsub = ptp.add_subparsers(dest="provider_trial_cmd", required=True, parser_class=NfParser)
+
+    def _pt_leaf(name: str, help_text: str, func):
+        pp = leaf(ptsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _pt_leaf("record", "写：record DRAFT → 读严格 JSON nf-provider-trial-draft/1 {task_id att_|st_<16hex>, slot_id, input_digest HEX64, trials[2..16]（id tr_..., provider{id,name,model?,version?}, status done|failed, output{text?,structure?}|error, cost{input_tokens,output_tokens,total_tokens?,amount_micro?,currency?}, started_at?, duration_ms?）}；>=2 个不同 provider.id、每 provider 恰一份、trial id 唯一；同 prt id=prt_+digest({task_id,slot_id,input_digest})[:16] 重复且内容相同幂等 already、内容不同 NF-PRT-006 冲突零写；record 逐 trial 把 provider 结果写成真实来源工件 provider-trials/sources/<prt>/<trial>.json（canonical JSON，sha256=source_digest/bytes），派生每 trial digest 与 trial_digest、summary（按 provider/总成本）；同 input 同 trial 内容幂等零写；不调任何 provider/LLM → nf-provider-trial-operation/1", provider_trial_cmd.cmd_record)
+    p.add_argument("draft", metavar="DRAFT", help="nf-provider-trial-draft/1 严格 JSON 文件路径（无浮点/重复键/BOM）")
+
+    p = _pt_leaf("show", "只读零写：show PTR → 读 prt_<16hex> id 或路径，独立 verify 后返回 state(valid|invalid|stale)/valid/stale/issues/checks/verify_digest/chosen_trial_id/history_count/summary；非 invalid 时含完整 doc 与 comparison（并排 columns/rows/cost_table/differences/text_diff，scoring=false/ranking=false）与 human；invalid → NF-PRT-003 exit3；stale（来源工件被改/缺失或候选区漂移）只读返回 state=stale exit0 并明示；不修复不重建", provider_trial_cmd.cmd_show)
+    p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或 provider-trials/<id>.json 路径")
+
+    p = _pt_leaf("list", "只读零写：list → 扫 <root>/provider-trials/*.json，每条 id/path/task_id/slot_id/input_digest/state(valid|invalid|stale)/valid/trial_count/done_count/failed_count/trial_digest/chosen_trial_id/history_count/providers/issues_count/error；坏 JSON/非普通文件/被改条目标 invalid 不静默跳过（invalid[] 另列）→ nf-provider-trial-list/1（含 list_digest）", provider_trial_cmd.cmd_list)
+
+    p = _pt_leaf("compare", "只读零写：compare PTR [--expect-digest HEX64] → 并排事实（不评分/不排名/不自动选优、无分数/最优字段、全部 trial 保留）：columns 每 provider 一列（provider/model/version/status/output_kind/text/structure/summary/text_chars/text_bytes/text_lines/structure_fields/error/cost/source_ref/source_digest/digest）、rows 对齐事实（provider/model/version/status/长度/tokens/金额/币种，all_equal）、cost_table（含 failed 已花成本与 priced 标志）、status_counts、differences 逐对 fields+text_diff（difflib opcodes）、agreement_fields、summary；scoring=false/ranking=false；invalid → NF-PRT-003 exit3；stale 返回 state=stale + issues（外部来源/候选区漂移）；--expect-digest 不符 → state=stale；不写任何文件 → nf-provider-trial-compare/1", provider_trial_cmd.cmd_compare)
+    p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 trial_digest 不符 → state=stale（expected_digest_mismatch）")
+
+    p = _pt_leaf("choose", "写：choose PTR TRIAL [--set SCS_ID] --confirm --by NAME --reason TEXT [--at ISO] [--expect-digest HEX64] [--expect-set-digest HEX64] → 先查人工闸（缺 --confirm/具名人类 --by/非空 --reason → NF-PRT-005 exit1 零写；机器/模型样身份拒绝）；读并 verify 记录（invalid→003、stale→004 零写）；TRIAL 必须存在且 status=done（failed 不可选 → NF-PRT-005 零写）；目标 V7-17 slot-candidate-set 必须完整性通过且 slot 匹配（slot.slot_id 相同；trial task_id 为 st_ 时还要求 slot.task_id 相同；--set 缺省自动发现唯一匹配 valid set，0 个→005、多个→001）；把 done trial 的真实候选（id=sc_prt_<16hex>_<trial>；source{kind:ai_task,ref:provider-trial:<prt>:<trial>,digest:trial.digest}；value/summary/notes）经 V7-17 add 追加（保留全部其他候选/其他 trial，不改 V7-17 selection/history；同 id/同 provenance 不同内容冲突→NF-PRT-006 零写）；追加 receipt{seq,trial_id,trial_digest,candidate_id,candidate_set_id,candidate_digest,by(human),at,reason,entry_digest}、chosen_trial_id=trial、重算 trial_digest；同 trial 且同 set 重复 choose 幂等 already 零写；choose 另一 trial 追加新候选与 receipt、旧候选/旧 receipt 保留；→ nf-provider-trial-choose/1（含 receipt/doc/candidate/human）", provider_trial_cmd.cmd_choose)
+    p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或路径")
+    p.add_argument("trial", metavar="TRIAL", help="要显式选入候选区的 done trial id（tr_...）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="SCS_ID", help="目标 V7-17 slot-candidate-set 的 scs_<16hex> id；缺省在 <root>/slot-candidate-sets 自动发现唯一同 slot 且完整性通过的集合")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认由具名人类把该 done trial 加入候选区（不自动选优）")
+    p.add_argument("--by", default=None, metavar="NAME", help="具名人类操作者（非空 <=120；机器/模型样身份拒绝）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空选择原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now；固定可重放）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 trial_digest 不符 → NF-PRT-004 exit3 零写")
+    p.add_argument("--expect-set-digest", dest="expect_set_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与目标 V7-17 候选集合 set_digest 不符 → NF-PRT-004 exit3 零写")
+
+    p = _pt_leaf("verify", "只读零写 fail-closed：verify PTR [--expect-digest HEX64] → 独立复算 closed schema/trial_digest/id 公式(prt_+digest({task_id,slot_id,input_digest})[:16])/>=2 不同 provider/逐 trial id+provider 唯一+digest+cost.total_tokens+status 对应 output/error/summary 按 provider 与总量复算/history seq+receipt entry_digest+trial_digest 链+chosen=末条/每 receipt 的 V7-17 候选链接（set 文件存在+id 匹配+_integrity_report 通过+candidate 存在且等于按 trial 复算的候选+source kind=ai_task/ref=provider-trial:<id>:<trial>/digest=trial.digest+slot 匹配）/source 工件字节 sha256+长度+内容==内嵌 trial（缺失/被改→stale）；--expect-digest 不符→stale；全部问题一次列全 → nf-provider-trial-verify/1；valid exit0；invalid→NF-PRT-003 exit3；stale→NF-PRT-004 exit3；不修复不重建", provider_trial_cmd.cmd_verify)
+    p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 trial_digest 不符 → state=stale NF-PRT-004 exit3")
 
     return parser
 

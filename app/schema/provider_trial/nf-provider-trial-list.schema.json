@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-provider-trial-list/1",
+  "description": "V7-59 list（只读）：扫 <root>/provider-trials/*.json；每条 id/path/task_id/slot_id/input_digest/state(valid|invalid|stale)/valid/trial_count/done_count/failed_count/trial_digest/chosen_trial_id/history_count/providers/issues_count/error；坏 JSON/被改条目标 invalid 不静默跳过（invalid[] 另列）。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "count",
+    "invalid_count",
+    "records",
+    "invalid",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-provider-trial-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "invalid_count": {
+      "type": "integer"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "task_id",
+        "slot_id",
+        "input_digest",
+        "state",
+        "valid",
+        "trial_count",
+        "done_count",
+        "failed_count",
+        "trial_digest",
+        "chosen_trial_id",
+        "history_count",
+        "providers",
+        "issues_count",
+        "error"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "slot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "invalid",
+            "stale"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "trial_count": {
+          "type": "integer"
+        },
+        "done_count": {
+          "type": "integer"
+        },
+        "failed_count": {
+          "type": "integer"
+        },
+        "trial_digest": {
+          "type": "string"
+        },
+        "chosen_trial_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "history_count": {
+          "type": "integer"
+        },
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues_count": {
+          "type": "integer"
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
