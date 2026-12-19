@@ -11354,6 +11354,49 @@
       "exit": 1,
       "message": "form-pack 未启用或不存在该 form_kind：project --kind 没有 enabled 注册表条目（未 enable 或已 disable），零写",
       "fix": "nf form-pack list 查看已启用形态；nf form-pack enable PACK_ID --version V 后重跑 project --kind"
+    },
+    {
+      "code": "NF-MFX-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform-export 输入非法：nf-multiform-export-source/1 或 nf-multiform-export-request/1 不符合 closed schema、targets 为空/重复 id/未知 form、source_digest 之外的坏 JSON、order_id/--at 非法；零写",
+      "fix": "按 nf multiform-export run 报错定位 source/targets 字段：form 只允许 long|card|qa，target id 匹配 ^[a-z0-9][a-z0-9_-]{0,47}$ 且唯一，format 匹配 ^[a-z][a-z0-9]{0,15}$（md|json|html 有内置确定性 renderer；其他格式会作为该目标 failed unsupported_format 隔离）；--at 用 2026-12-19T12:00:00Z 形式；源文件 source_digest=digest(去 source_digest)"
+    },
+    {
+      "code": "NF-MFX-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "multiform-export 目标不存在或不可读：源文档、targets 请求文件、导出清单（路径或 mfx id）缺失/不是普通文件；零写",
+      "fix": "确认 --source/--targets 路径存在；用 nf multiform-export list 查看已有 mfx id；清单命令可给 --root 或直接给 multiform-exports/manifests/<id>.json 路径"
+    },
+    {
+      "code": "NF-MFX-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "multiform-export 清单或产物被篡改/损坏：JSON 不可解析、closed schema 违背、manifest_digest 不复算、id 派生/清单位置/targets 条目对齐/counts/status/history attempt 不符、entry.path 越界或符号链接、done 输出缺失或 bytes/sha256 不符、output_digest 与源重投射不符或重渲染字节不符、失败原因与当前源/格式不自洽、源 source_digest 损坏；verify/show/retry 零写",
+      "fix": "不要手改 multiform-exports 下的清单或输出字节；用 nf multiform-export verify 与 list 定位 issues；需要修复失败项时先排除原因再用 retry --failed-only --confirm；要新内容请重新 run"
+    },
+    {
+      "code": "NF-MFX-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform-export 写闸：retry 缺 --confirm 或缺 --failed-only；零写",
+      "fix": "先 nf multiform-export verify MANIFEST 确认清单自洽且只有失败项需重试，再执行 nf multiform-export retry MANIFEST --failed-only --confirm"
+    },
+    {
+      "code": "NF-MFX-005",
+      "severity": "error",
+      "exit": 1,
+      "message": "multiform-export 未完全成功：run 或 retry 后整体 status=partial|failed（已有 done 项照常产出，failed 项 error 逐项列出）；JSON 信封 result 仍带完整 manifest/run_digest 或 retry_digest，不谎报 complete",
+      "fix": "读 result.manifest 中 status=failed 的 error：unsupported_format 需改 format 重新 run；missing_form_content 需补源内容重新 run；output_path_blocked 先移除阻挡的目录/文件并保留其他成功项，再 nf multiform-export retry MANIFEST --failed-only --confirm；已成功项不会被覆盖"
+    },
+    {
+      "code": "NF-MFX-006",
+      "severity": "error",
+      "exit": 3,
+      "message": "multiform-export 清单 stale：源文档原始字节 sha256 与 manifest.source.digest 不符或源已缺失；旧清单/旧输出不可继续信任，retry/verify/show 零写",
+      "fix": "旧 manifest 保留但 stale；恢复源字节后可重新 verify，否则基于当前源重新 nf multiform-export run 生成新导出与新清单"
     }
   ]
 }
+

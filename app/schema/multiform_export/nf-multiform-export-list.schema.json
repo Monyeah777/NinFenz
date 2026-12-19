@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-multiform-export-list.schema.json",
+  "title": "nf-multiform-export-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "exports",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-export-list/1"
+    },
+    "exports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "manifest_path",
+          "source_id",
+          "status",
+          "counts",
+          "attempt",
+          "manifest_digest",
+          "stale"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mfx_[0-9a-f]{16}$"
+          },
+          "manifest_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^src_[a-z0-9][a-z0-9_-]{1,47}$"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "failed"
+            ]
+          },
+          "counts": {
+            "$ref": "#/$defs/counts"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "manifest_digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^NF-MFX-[0-9]{3}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exports",
+        "complete",
+        "partial",
+        "failed",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "exports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "complete": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "partial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

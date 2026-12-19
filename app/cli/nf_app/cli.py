@@ -88,6 +88,7 @@ from .commands import (
     i18n_cmd,
     form_consistency_cmd,
     form_pack_cmd,
+    multiform_export_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5627,6 +5628,39 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--input", default=None, metavar="INPUT.json|-", help="可选：输入 JSON 对象文件（- 为 stdin）；与 --sample 互斥")
 
     p = _fpack_leaf("verify", "只读 fail-closed：verify → 全量核验形态库 closed store（无未知条目/符号链接）、全部 installed 记录 closed/record_digest/文件名、manifest closed+pack_digest、output_schema/projection/preview、全部样例投射==expected_output+expected_digest、enabled 注册表 closed/enabled_digest/唯一 form_kind、enabled 条目与已装 pack_digest/form_kind 一致 → nf-form-pack-verify/1 {verified:true,counts{installed,enabled,checked_samples},checks,packs[{pack_id,version,form_kind,pack_digest,enabled}],issues:[],verify_digest}；任何 tamper/坏档→NF-FPK-003 exit3 且 result 为 verified=false 的 verify 报告（issues 列原因）；空库/缺 root 通过且不建目录", form_pack_cmd.cmd_verify)
+
+    # ---------------------------------------------------------------- multiform-export (V7-41)
+    mfexp = sub.add_parser("multiform-export", help="V7-41 一次性多形导出：nf-multiform-export/1（同一真实源一次导出 long|card|qa × md|json|html 到 --root/multiform-exports/<id>/，一份 manifest 清单列出全部产出：每项 target_id/form/format/path/status done|failed/error?/bytes/sha256/output_digest/attempt；一项失败只标该 entry failed、其他照常 done、整体 complete|partial|failed 诚实；retry --failed-only --confirm 只重试 failed、成功项文件/字节/sha/attempt 原样不动、history 追加；verify/show/list fail-closed：tamper→NF-MFX-003、源变→NF-MFX-006 stale；纯 Python，无外部排版引擎/MCP/Studio）", description="V7-41 一次性多形导出 nf-multiform-export/1：run|show|list|retry|verify；多形态×多格式单清单、失败隔离、只重试失败、digest/bytes/verify/tamper/stale；纯 Python")
+    _add_json_flag(mfexp)
+    mfexp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 multiform-exports/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    mfxsub = mfexp.add_subparsers(dest="multiform_export_cmd", required=True, parser_class=NfParser)
+
+    def _mfx_leaf(name: str, help_text: str, func, aliases: list[str] | None = None):
+        pp = mfxsub.add_parser(name, aliases=aliases or [], help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _mfx_leaf("run", "写（一次导出）：run --source SOURCE.json --targets targets.json [--order-id ID] [--at ISO8601] → 校验 nf-multiform-export-source/1 + nf-multiform-export-request/1（targets[{id,form:long|card|qa,format}]，格式 md|json|html 有内置确定性 renderer，其他合法格式该目标 failed unsupported_format 隔离）→ 读源但只读不改；写 --root/multiform-exports/<mfx_id>/<form>-<target_id>.<format>（md/json/html 均为 UTF-8 + LF，json 为 canonical+LF）与一份 --root/multiform-exports/manifests/<mfx_id>.json（nf-multiform-export/1：source{id,digest=源文件原始字节 sha256,path}/targets/manifest 条目[{target_id,form,format,path,status:done|failed,error?,bytes,sha256=输出文件字节 sha256,output_digest=digest(形态投射对象),attempt}]/counts{targets,done,failed}/status:complete|partial|failed/attempt/history/manifest_digest=digest(去 manifest_digest)）→ nf-multiform-export-run-result/1 {schema,action:run,manifest_path,idempotent,changed,status,counts,manifest_digest,manifest,run_digest}；全部 done→exit0；任一 failed→整体 partial|failed、exit1 NF-MFX-005 且 error 信封 result 仍带完整 manifest；同请求重复 run→idempotent=true 不重写（partial 不重跑，用 retry）；无效 target/form/schema→NF-MFX-001 exit1 零写；缺文件→NF-MFX-002 exit2；源被改→NF-MFX-003", multiform_export_cmd.cmd_run)
+    p.add_argument("--source", required=True, metavar="SOURCE.json", help="只读真实源：nf-multiform-export-source/1（id/title/units[]/cards[]?/qa[]?/source_digest）")
+    p.add_argument("--targets", required=True, metavar="TARGETS.json", help="请求：nf-multiform-export-request/1（schema/targets[{id,form:long|card|qa,format}]/order_id?）")
+    p.add_argument("--order-id", default=None, metavar="ID", help="可选：订单 id（覆盖请求内 order_id；参与确定导出 id）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：history.at 时间（确定性测试用；缺省当前 UTC）")
+
+    p = _mfx_leaf("show", "只读 fail-closed：show MANIFEST（路径或 mfx id）[--root ROOT] → 核验 manifest closed/摘要/语义/产物字节/源新鲜度后 → nf-multiform-export-show/1 {manifest_path,state:current|stale,status,counts,manifest,issues[],show_digest}；结构/摘要/产物被改→NF-MFX-003 exit3；源变→NF-MFX-006 exit3 且 result 带 state=stale 报告；缺失→NF-MFX-002 exit2；零写", multiform_export_cmd.cmd_show)
+    p.add_argument("manifest", metavar="MANIFEST", help="清单路径或 multiform-exports/manifests 下的 mfx_<16hex> id")
+
+    p = _mfx_leaf("list", "只读零写：list [--root ROOT] → nf-multiform-export-list/1 {exports[{id,manifest_path,source_id,status,counts,attempt,manifest_digest,stale}],invalid[{path,code,message}],counts{exports,complete,partial,failed,stale,invalid},list_digest}；逐清单纯校验（tamper 归 invalid 不静默；源变标 stale）；空 root 返回空清单且不建目录", multiform_export_cmd.cmd_list)
+
+    p = _mfx_leaf("retry", "写（须 --failed-only --confirm，否则 NF-MFX-004 exit1 零写）：retry MANIFEST --failed-only --confirm [--root ROOT] [--at ISO8601] → 先整份 verify（tamper→NF-MFX-003、源变 stale→NF-MFX-006，零写）→ 仅重试 status=failed 的 target：成功项的文件/bytes/sha256/output_digest/attempt 原样不动，只重写失败 target 输出并更新其 entry（done 后带新 attempt），整体 attempt+1、history 追加 retry_failed 记录、status/counts/manifest_digest 重算并原子写回原 manifest；无 failed→already=true changed=false 幂等零写 exit0；重试后仍 failed→exit1 NF-MFX-005 且 result 给新 manifest；全部 done→exit0 → nf-multiform-export-retry-result/1", multiform_export_cmd.cmd_retry, aliases=["export-retry"])
+    p.add_argument("manifest", metavar="MANIFEST", help="清单路径或 mfx id")
+    p.add_argument("--failed-only", action="store_true", help="必须显式给出：只重试 failed 项（成功项绝不重跑/覆盖）")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认写入（缺→NF-MFX-004 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：追加 history.at 时间（确定性测试用）")
+
+    p = _mfx_leaf("verify", "只读 fail-closed：verify [MANIFEST] [--root ROOT] → 核验单个 MANIFEST（路径或 id）或 --root 下全部清单：closed schema/manifest_digest/id 派生/受控路径/targets 条目对齐/counts/status/history attempt/路径逃逸与符号链接/每个 done 输出存在且 bytes+sha256 对/按源重投射 output_digest 与重渲染字节对/源原始字节摘要新鲜；failed 项 error 与原因自洽 → nf-multiform-export-verify/1 {verified,scope{kind:manifest|root,target},counts{manifests,valid,invalid,stale,targets,done,failed,checked_outputs},checks[],items[],issues[],verify_digest}；integrity→NF-MFX-003 exit3 且 result 为 verified=false 报告；源变→NF-MFX-006 exit3 报告；诚实 partial 清单的完整性可 verified=true exit0（status 仍 partial）；空 root→verified=true 零写", multiform_export_cmd.cmd_verify)
+    p.add_argument("manifest", nargs="?", default=None, metavar="MANIFEST", help="可选：清单路径或 mfx id；缺省=核验 --root 下全部清单")
 
     return parser
 

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-multiform-export-request.schema.json",
+  "title": "nf-multiform-export-request/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "targets"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-export-request/1"
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/target"
+      }
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "form",
+        "format"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"
+        },
+        "form": {
+          "enum": [
+            "long",
+            "card",
+            "qa"
+          ]
+        },
+        "format": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]{0,15}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-multiform-export-show.schema.json",
+  "title": "nf-multiform-export-show/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manifest_path",
+    "state",
+    "status",
+    "counts",
+    "manifest",
+    "issues",
+    "show_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-export-show/1"
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale"
+      ]
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "show_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,47}$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    }
+  }
+}

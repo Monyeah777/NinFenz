@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-multiform-export-run-result.schema.json",
+  "title": "nf-multiform-export-run-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "manifest_path",
+    "idempotent",
+    "changed",
+    "status",
+    "counts",
+    "manifest_digest",
+    "manifest",
+    "run_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-export-run-result/1"
+    },
+    "action": {
+      "const": "run"
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "run_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

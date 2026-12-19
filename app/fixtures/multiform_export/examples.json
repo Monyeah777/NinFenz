@@ -1,0 +1,197 @@
+{
+  "schema": "nf-multiform-export-examples/1",
+  "at": "2026-12-19T12:00:00Z",
+  "source": {
+    "file": "source.json",
+    "id": "src_launch",
+    "bytes": 2987,
+    "sha256": "c5e4def80222a0131d36e168e860cb370a2b421b1a03cc25145236843ccc42a1",
+    "source_digest": "b46507bd8ba48a3e3479a56c0da20dcfe94e09fc14c08a3ad86551584e75dc00"
+  },
+  "targets_all": "targets_all.json",
+  "targets_partial": "targets_partial.json",
+  "complete": {
+    "export_id": "mfx_27ffbcb924520a21",
+    "status": "complete",
+    "counts": {
+      "targets": 9,
+      "done": 9,
+      "failed": 0
+    },
+    "manifest": "multiform-exports/manifests/mfx_27ffbcb924520a21.json",
+    "manifest_digest": "a16dccda2f066407496ccd61ea00a329ef4845fdf69dcf1d843ee0e0fd54f2bc",
+    "outputs": [
+      {
+        "target_id": "t_long_md",
+        "form": "long",
+        "format": "md",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/long-t_long_md.md",
+        "bytes": 827,
+        "sha256": "4ba7990735c7f925f53f0311c623de6020ba4ed2464110d84a490bd05ba0c649",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_long_json",
+        "form": "long",
+        "format": "json",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/long-t_long_json.json",
+        "bytes": 1061,
+        "sha256": "9adc3bf566a50969d003cab583af4596ef20d0d7c655a8415b676787651b87e5",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_long_html",
+        "form": "long",
+        "format": "html",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/long-t_long_html.html",
+        "bytes": 1276,
+        "sha256": "f66bd68402ecd1e15ead77fe4c0eefcc529f8cf5275ffc72592a2597d81833e6",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_md",
+        "form": "card",
+        "format": "md",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/card-t_card_md.md",
+        "bytes": 505,
+        "sha256": "449c68c35c942f222bcd281d793a29599d87412a3a3115ad3ec97e4d372cc79b",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_json",
+        "form": "card",
+        "format": "json",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/card-t_card_json.json",
+        "bytes": 677,
+        "sha256": "62601204028faabc2084bc454f3b2b6bd7cf3160dc340be1b23a5367278e07ae",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_html",
+        "form": "card",
+        "format": "html",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/card-t_card_html.html",
+        "bytes": 924,
+        "sha256": "86395f217f65ebbe464f2b321f8a21d24f16ccdb81afdcdd1431de98c4eb39e8",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_md",
+        "form": "qa",
+        "format": "md",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/qa-t_qa_md.md",
+        "bytes": 736,
+        "sha256": "a7e4e3890fd4577622a779328ce233984c8f38209e2aede10ec53dfe0228fcf4",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_json",
+        "form": "qa",
+        "format": "json",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/qa-t_qa_json.json",
+        "bytes": 910,
+        "sha256": "7aed77d15e2c2d1f6862beaf972865962b2a49888f34b8695c728b5b105c3c0a",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_html",
+        "form": "qa",
+        "format": "html",
+        "path": "multiform-exports/mfx_27ffbcb924520a21/qa-t_qa_html.html",
+        "bytes": 1153,
+        "sha256": "fea4ebeec49c6b1bfe653de581d266d03d13aeb2822fabc6d120b14457afddc2",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      }
+    ]
+  },
+  "partial": {
+    "export_id": "mfx_eeed462e1b72eb79",
+    "status": "partial",
+    "counts": {
+      "targets": 6,
+      "done": 5,
+      "failed": 1
+    },
+    "manifest": "multiform-exports/manifests/mfx_eeed462e1b72eb79.json",
+    "manifest_digest": "19f2a2854ac6c65d6b599d48bdff71bb95482a071892d20fc0eb98d25c8d609b",
+    "outputs": [
+      {
+        "target_id": "t_long_md",
+        "form": "long",
+        "format": "md",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/long-t_long_md.md",
+        "bytes": 827,
+        "sha256": "4ba7990735c7f925f53f0311c623de6020ba4ed2464110d84a490bd05ba0c649",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_json",
+        "form": "card",
+        "format": "json",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/card-t_card_json.json",
+        "bytes": 677,
+        "sha256": "62601204028faabc2084bc454f3b2b6bd7cf3160dc340be1b23a5367278e07ae",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_long_html",
+        "form": "long",
+        "format": "html",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/long-t_long_html.html",
+        "bytes": 1276,
+        "sha256": "f66bd68402ecd1e15ead77fe4c0eefcc529f8cf5275ffc72592a2597d81833e6",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_md",
+        "form": "card",
+        "format": "md",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/card-t_card_md.md",
+        "bytes": 505,
+        "sha256": "449c68c35c942f222bcd281d793a29599d87412a3a3115ad3ec97e4d372cc79b",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_json",
+        "form": "qa",
+        "format": "json",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/qa-t_qa_json.json",
+        "bytes": 910,
+        "sha256": "7aed77d15e2c2d1f6862beaf972865962b2a49888f34b8695c728b5b105c3c0a",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      }
+    ],
+    "failed": [
+      {
+        "target_id": "t_qa_pdf",
+        "form": "qa",
+        "format": "pdf",
+        "path": "multiform-exports/mfx_eeed462e1b72eb79/qa-t_qa_pdf.pdf",
+        "error": {
+          "code": "unsupported_format",
+          "message": "格式 'pdf' 无可用 renderer（未实现，不依赖外部排版引擎；支持：md, json, html）"
+        },
+        "attempt": 1
+      }
+    ]
+  },
+  "form_output_digests": {
+    "long": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+    "card": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+    "qa": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809"
+  }
+}

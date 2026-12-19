@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-multiform-export-retry-result.schema.json",
+  "title": "nf-multiform-export-retry-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "manifest_path",
+    "changed",
+    "already",
+    "retried",
+    "status",
+    "counts",
+    "manifest_digest",
+    "manifest",
+    "retry_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-export-retry-result/1"
+    },
+    "action": {
+      "const": "retry_failed"
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "retried": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,47}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "failed"
+      ]
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "retry_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets",
+        "done",
+        "failed"
+      ],
+      "properties": {
+        "targets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      }
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
