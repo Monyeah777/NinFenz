@@ -1,0 +1,209 @@
+{
+  "schema": "nf-accessibility-route/1",
+  "id": "a11y_po_ai-board-0001",
+  "title": "生产单 po_ai-board-0001 无障碍导航路由",
+  "description": "键盘与读屏用户完成 AI 任务计划板生产单的全流程导航：landmark、跳过区、焦点顺序、快捷键清单与逐步状态机；仅键盘完成一单。",
+  "order_id": "po_ai-board-0001",
+  "order_digest": "71732a7798ce46d15fc4d811df109bcd3ea9963f72e94ea31eb25388f4a9984c",
+  "landmarks": [
+    {
+      "id": "lm_banner",
+      "role": "banner",
+      "name": "生产单摘要与状态横幅"
+    },
+    {
+      "id": "lm_nav",
+      "role": "navigation",
+      "name": "生产单路由导航"
+    },
+    {
+      "id": "lm_main",
+      "role": "main",
+      "name": "生产单主内容区"
+    },
+    {
+      "id": "lm_help",
+      "role": "complementary",
+      "name": "快捷键说明区"
+    },
+    {
+      "id": "lm_status",
+      "role": "contentinfo",
+      "name": "路由状态播报区"
+    }
+  ],
+  "skip_links": [
+    {
+      "id": "skip_main",
+      "target": "lm_main",
+      "label": "跳到生产单主内容"
+    },
+    {
+      "id": "skip_help",
+      "target": "lm_help",
+      "label": "跳到快捷键说明"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n_title",
+      "role": "textbox",
+      "label": "订单标题",
+      "description": "生产单的标题，必填；输入或确认标题后按 Enter 进入下一步。",
+      "shortcut": "Alt+T",
+      "action": "edit_title",
+      "required": true
+    },
+    {
+      "id": "n_qty",
+      "role": "spinbutton",
+      "label": "印刷数量",
+      "description": "本次交付的数量，必填；确认数量后按 Enter 进入下一步。",
+      "shortcut": "Alt+Q",
+      "action": "set_quantity",
+      "required": true
+    },
+    {
+      "id": "n_help",
+      "role": "button",
+      "label": "查看快捷键说明",
+      "description": "打开快捷键清单与读屏说明，可选；不阻塞本单完成。",
+      "shortcut": "Alt+H",
+      "action": "toggle_shortcut_help",
+      "required": false
+    },
+    {
+      "id": "n_form",
+      "role": "combobox",
+      "label": "交付形态",
+      "description": "选择交付形态，必填；确认形态后按 Enter 进入下一步。",
+      "shortcut": "Alt+F",
+      "action": "choose_delivery_form",
+      "required": true
+    },
+    {
+      "id": "n_preview",
+      "role": "button",
+      "label": "预览生产单",
+      "description": "只读预览生产单内容，必填；按快捷键 Alt+P 预览并进入确认步骤。",
+      "shortcut": "Alt+P",
+      "action": "preview_order",
+      "required": true
+    },
+    {
+      "id": "n_confirm",
+      "role": "button",
+      "label": "确认并完成生产单",
+      "description": "提交并完成本单，必填；按 Enter 完成整张生产单。",
+      "shortcut": "Alt+C",
+      "action": "submit_order",
+      "required": true
+    }
+  ],
+  "focus_order": [
+    "n_title",
+    "n_qty",
+    "n_help",
+    "n_form",
+    "n_preview",
+    "n_confirm"
+  ],
+  "shortcuts": [
+    {
+      "key": "Alt+T",
+      "node_id": "n_title",
+      "description": "跳到「订单标题」并聚焦输入框"
+    },
+    {
+      "key": "Alt+Q",
+      "node_id": "n_qty",
+      "description": "跳到「印刷数量」"
+    },
+    {
+      "key": "Alt+H",
+      "node_id": "n_help",
+      "description": "跳到「查看快捷键说明」"
+    },
+    {
+      "key": "Alt+F",
+      "node_id": "n_form",
+      "description": "跳到「交付形态」"
+    },
+    {
+      "key": "Alt+P",
+      "node_id": "n_preview",
+      "description": "跳到「预览生产单」；在本步按 Alt+P 同时完成预览步骤"
+    },
+    {
+      "key": "Alt+C",
+      "node_id": "n_confirm",
+      "description": "跳到「确认并完成生产单」"
+    }
+  ],
+  "steps": [
+    {
+      "id": "st_1",
+      "node_id": "n_title",
+      "key": "Enter",
+      "announce": "文本框「订单标题」：生产单的标题，必填；输入或确认标题后按 Enter 进入下一步。第 1 步，共 5 步；状态：进行中（尚未完成）。",
+      "next": "st_2"
+    },
+    {
+      "id": "st_2",
+      "node_id": "n_qty",
+      "key": "Enter",
+      "announce": "微调框「印刷数量」：本次交付的数量，必填；确认数量后按 Enter 进入下一步。第 2 步，共 5 步；状态：进行中（尚未完成）。",
+      "next": "st_3"
+    },
+    {
+      "id": "st_3",
+      "node_id": "n_form",
+      "key": "Enter",
+      "announce": "组合框「交付形态」：选择交付形态，必填；确认形态后按 Enter 进入下一步。第 3 步，共 5 步；状态：进行中（尚未完成）。",
+      "next": "st_4"
+    },
+    {
+      "id": "st_4",
+      "node_id": "n_preview",
+      "key": "Alt+P",
+      "announce": "按钮「预览生产单」：只读预览生产单内容，必填；按快捷键 Alt+P 预览并进入确认步骤。第 4 步，共 5 步；状态：进行中（尚未完成）。",
+      "next": "st_5"
+    },
+    {
+      "id": "st_5",
+      "node_id": "n_confirm",
+      "key": "Enter",
+      "announce": "按钮「确认并完成生产单」：提交并完成本单，必填；按 Enter 完成整张生产单。第 5 步，共 5 步；状态：进行中（尚未完成）。",
+      "next": null
+    }
+  ],
+  "themes": {
+    "default": {
+      "name": "默认主题",
+      "fg": "#1f2328",
+      "bg": "#ffffff",
+      "accent_fg": "#ffffff",
+      "accent_bg": "#1d4ed8",
+      "focus": "#b45309",
+      "muted_fg": "#4b5563",
+      "muted_bg": "#ffffff"
+    },
+    "high-contrast": {
+      "name": "高对比主题",
+      "fg": "#ffffff",
+      "bg": "#000000",
+      "accent_fg": "#000000",
+      "accent_bg": "#ffd60a",
+      "focus": "#00e5ff",
+      "muted_fg": "#e5e7eb",
+      "muted_bg": "#000000"
+    }
+  },
+  "non_color_cues": {
+    "focus": "▶ 当前焦点（文本标记）",
+    "required": "必填",
+    "complete": "已完成",
+    "shortcut": "快捷键"
+  },
+  "route_digest": "efa055f68b990e4664b427b375b907a2b209baec9143133b92928759958ef332"
+}

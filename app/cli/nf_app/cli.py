@@ -123,6 +123,7 @@ from .commands import (
     context_action_bar_cmd,
     drag_drop_cmd,
     work_mode_cmd,
+    a11y_route_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7372,6 +7373,59 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _wm_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → 复算定义源（closed schema/5 内置模式 distinct/每模式含必要入口/可见 id 均在 universe 无重复/all 全量/非 all 真收窄/mode_digest/definitions_digest）、state（closed schema/active/workspace_digest=digest(workspace_state)/history seq 链尾与 workspace_digest/definitions pin/state_digest）；定义源漂移→stale NF-WM-004；篡改（含重签后语义不自洽）→invalid NF-WM-003；--expect-digest 不符→stale NF-WM-004；返回 nf-work-mode-verify/1 报告（失败时 error.result 为完整报告）；current exit0；未初始化→NF-WM-002", work_mode_cmd.cmd_verify)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-WM-004")
+
+    # ---------------------------------------------------------------- a11y-route (V7-76)
+    arp = sub.add_parser(
+        "a11y-route",
+        help="V7-76 无障碍导航路由（nf-accessibility-route/1）：纯 Python 键盘/读屏全流程路由。landmarks(banner/navigation/main/complementary/contentinfo+name)、skip_links(必须至少一条跳 main)、nodes(role/label/description/shortcut/action/required；required 不可 aria-hidden)、focus_order(全部交互节点恰一次)、shortcuts 清单与节点 shortcut 一致覆盖、steps 键盘状态机。init 写 <root>/a11y-route/state.json 并 pin route/order 摘要；start→press/run 仅接受键盘键 Tab/Shift+Tab/Enter/Escape/Alt+A..Z|0..9，按定义状态机推进 current/step，完整序列到 completed_order=true；每步 announcement 含读屏角色名+名称+说明+状态；invalid key/错误激活/未 start 零进展零写；history 可追。view --theme default|high-contrast --zoom 100|200|400：节点/actions/shortcuts 全保留不截断(clipped=false/wrap=true)，WCAG 对比度 ratio 计算 default 达 AA(4.50)、high-contrast 达 AAA(7.00)，state_text 不只靠颜色。verify 复算 route/order/state/pins；tamper→NF-AR-003 invalid；order/route 漂移或 --expect-digest 过期→NF-AR-004 stale；未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-76 无障碍导航路由 nf-accessibility-route/1：init|show|landmarks|shortcuts|start|press|run|status|view|verify；landmarks/skip_links/焦点顺序/快捷键清单/逐步 announce/仅键盘完成一单/高对比与缩放不丢/对比度/tamper/stale",
+    )
+    _add_json_flag(arp)
+    arp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（a11y-route/state.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；只读目录命令不创建）")
+    arp.add_argument("--route", default=None, metavar="FILE", help="可选：无障碍导航路由定义 JSON（缺省 app/fixtures/a11y_route/route.json）；源字节漂移→stale NF-AR-004")
+    arp.add_argument("--order", default=None, metavar="FILE", help="可选：生产单 order JSON（缺省 app/fixtures/a11y_route/order.json，V7-53 真实订单夹具快照）；order 漂移→stale NF-AR-004")
+    arsub = arp.add_subparsers(dest="a11y_route_cmd", required=True, parser_class=NfParser)
+
+    def _ar_leaf(name, help_text, func):
+        cp = leaf(arsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        cp.add_argument("--route", default=None, metavar="FILE", help=argparse.SUPPRESS)
+        cp.add_argument("--order", default=None, metavar="FILE", help=argparse.SUPPRESS)
+        return cp
+
+    p = _ar_leaf("init", "写（初始化）：init [--at ISO8601] → 校验 route/order 后写 <root>/a11y-route/state.json（canonical+LF）：session/route_digest/route_sha256/order_digest/order_sha256/pins、started=false、current=null、step=null、history=[]、state_digest；同内容未开始重复 init 幂等 already 零写；已开始/不同内容/损坏不覆盖（NF-AR-005/003）；返回 nf-accessibility-route-init/1", a11y_route_cmd.cmd_init)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+
+    p = _ar_leaf("show", "只读目录（不读/不写 root）：show → 校验并返回完整 route、route_digest、route_sha256、counts、show_digest（nf-accessibility-route-show/1）；tamper→NF-AR-003", a11y_route_cmd.cmd_show)
+
+    p = _ar_leaf("landmarks", "只读目录：landmarks → nf-accessibility-route-landmarks/1 {route_id,route_digest,landmarks[{id,role,name}],skip_links[{id,target,label}],counts,landmarks_digest}；校验唯一合法 role+name（banner/navigation/main/complementary/contentinfo）、恰一 main、跳过区目标存在且至少一条跳 main", a11y_route_cmd.cmd_landmarks)
+
+    p = _ar_leaf("shortcuts", "只读目录：shortcuts → nf-accessibility-route-shortcuts/1 {route_id,route_digest,count,shortcuts[{key,node_id,description,label}],focus_order,coverage{nodes_total,nodes_with_shortcut,shortcuts_count,covered},shortcuts_digest}；清单与节点 shortcut 一致覆盖", a11y_route_cmd.cmd_shortcuts)
+
+    p = _ar_leaf("start", "写（开始会话）：start [--at ISO8601] [--expect-digest HEX64] → 读 route/order/state（stale/tamper fail-closed）；把 started=true、current=focus_order[0]、focus_index=0、step=steps[0].id、step_index=0、history=[]；已开始→already 幂等零写不重置；返回 nf-accessibility-route-start/1 含首步 announcement/next_key", a11y_route_cmd.cmd_start)
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-AR-004 零写")
+
+    p = _ar_leaf("press", "写（按一个键盘键）：press --key KEY [--at ISO8601] [--expect-digest HEX64] → 仅接受 Tab/Shift+Tab/Enter/Escape/Alt+A..Z|0..9（鼠标/点击/F5 等→NF-AR-005 exit1 result 为 rejected 记录，零进展零写）；Tab/Shift+Tab 移动焦点并环绕、Escape 回焦点序首、Alt+.. 跳到 shortcut 节点（若该节点是当前步骤节点且步骤键就是它则同时推进）、Enter 仅在当前步骤节点且步骤键为 Enter 时推进；推进后焦点自动到下一步节点，最后一步完成→complete=completed_order=true；返回 nf-accessibility-route-press/1 含 action/accepted/advanced/progress/reason/announcement/hint/history_entry/state/press_digest；未 start/非法键→NF-AR-005 零写", a11y_route_cmd.cmd_press)
+    p.add_argument("--key", required=True, metavar="KEY", help="键盘键：Tab|Shift+Tab|Enter|Escape|Alt+<字母或数字>")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-AR-004 零写")
+
+    p = _ar_leaf("run", "写（按一段键盘序列）：run --keys 'Enter,Enter,Enter,Alt+P,Enter' [--at ISO8601] [--expect-digest HEX64] → 逗号分隔键盘键；先整段校验语法（含鼠标样键→NF-AR-005 exit1 result 为 rejected run 记录且整段零写）；在 start 后从当前状态连续应用并一次原子写；返回 nf-accessibility-route-run/1 {action,keys,count,accepted,advanced_count,focus_moves,completed_order,completed_now,partial,changed,written,results[press记录],initial,final,state,state_digest,announcement,run_digest}；部分执行后 partial=true 保留 current/step", a11y_route_cmd.cmd_run)
+    p.add_argument("--keys", required=True, metavar="KEYS", help="逗号分隔键盘键序列，如 Enter,Enter,Enter,Alt+P,Enter")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="记录时间（缺省 UTC now；同一 run 的各 history 项共用）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-AR-004 零写")
+
+    p = _ar_leaf("status", "只读：status [--expect-digest HEX64] → nf-accessibility-route-status/1 {route_id,route_digest,session,status:ready|active|complete,started,step,step_index,steps_total,steps_done,steps_remaining,current,focus_index,current_label,next_key,complete,completed_order,history_count,last_history,announcement,hint,state,state_digest,status_digest}；未初始化→NF-AR-002；--expect-digest 与 status_digest 不符→stale NF-AR-004", a11y_route_cmd.cmd_status)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 status_digest 不符→stale NF-AR-004")
+
+    p = _ar_leaf("view", "只读投影：view [--theme default|high-contrast] [--zoom 100|200|400] [--expect-digest HEX64] → nf-accessibility-route-view/1：landmarks/skip_links/nodes/actions/shortcuts/focus_order 全保留（clipped=false、wrap=true、rendered_label==label、rendered_description==description、label_lines 随 zoom 增加、columns 缩小但仍有滚动/换行）；每节点 state_text 只用文本线索（非仅颜色）；palette 用 WCAG 相对亮度公式算 body/accent/focus/muted 四对 fg/bg 的 ratio（两位小数字符串）、passes_aa/passes_aaa/level，default 全对≥AA(4.50)，high-contrast 全对≥AAA(7.00)；返回 view_digest；--expect-digest 与 view_digest 不符→stale NF-AR-004", a11y_route_cmd.cmd_view)
+    p.add_argument("--theme", default="default", metavar="THEME", help="主题 default|high-contrast（缺省 default；其它→NF-AR-001 exit2）")
+    p.add_argument("--zoom", type=int, default=100, metavar="PCT", help="文本缩放百分比 100|200|400（缺省 100；200/400 重排换行不截断；其它→NF-AR-001 exit2）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 view_digest 不符→stale NF-AR-004")
+
+    p = _ar_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → 复算 route（closed/route_digest/landmarks 唯一合法 role+name+main+navigation/skip target 存在且至少一条跳 main/nodes role+label+description+required 不可 aria-hidden/focus_order 恰覆盖全部节点一次/shortcuts 清单一致覆盖/steps 链+步骤键合法+announce 等于读屏播报/themes 对比度达 AA 或 AAA/non_color_cues）、order 引用、state（closed/state_digest/history 链与尾/pins）；返回 nf-accessibility-route-verify/1 {state:current|stale|invalid,verified,scope,counts{...},checks[{name,pass,issue_count}],issues[...],...,verify_digest}；任一篡改（含重签后语义不自洽）→NF-AR-003 exit3 result 为完整报告；route/order 漂移或 --expect-digest 不符→NF-AR-004 exit3 报告；未初始化→NF-AR-002", a11y_route_cmd.cmd_verify)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与 verify_digest 不符→stale NF-AR-004")
 
     return parser
 

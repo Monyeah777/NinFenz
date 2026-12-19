@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/a11y_route/nf-accessibility-route-shortcuts.schema.json",
+  "title": "nf-accessibility-route-shortcuts/1 快捷键清单",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "route_id",
+    "route_digest",
+    "count",
+    "shortcuts",
+    "focus_order",
+    "coverage",
+    "shortcuts_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-accessibility-route-shortcuts/1"
+    },
+    "route_id": {
+      "type": "string"
+    },
+    "route_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer"
+    },
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "node_id",
+          "description",
+          "label"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "focus_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes_total",
+        "nodes_with_shortcut",
+        "shortcuts_count",
+        "covered"
+      ],
+      "properties": {
+        "nodes_total": {
+          "type": "integer"
+        },
+        "nodes_with_shortcut": {
+          "type": "integer"
+        },
+        "shortcuts_count": {
+          "type": "integer"
+        },
+        "covered": {
+          "type": "boolean"
+        }
+      }
+    },
+    "shortcuts_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

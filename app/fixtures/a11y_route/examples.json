@@ -1,0 +1,301 @@
+{
+  "schema": "nf-a11y-route-examples/1",
+  "route_sha256": "1dbd509b9b3cf11ffccbdf585d108efb72faa991fb0dc067a6aceeda8bafd8a8",
+  "route_digest": "efa055f68b990e4664b427b375b907a2b209baec9143133b92928759958ef332",
+  "order_sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+  "order_digest": "71732a7798ce46d15fc4d811df109bcd3ea9963f72e94ea31eb25388f4a9984c",
+  "order_id": "po_ai-board-0001",
+  "landmarks": [
+    {
+      "id": "lm_banner",
+      "role": "banner",
+      "name": "生产单摘要与状态横幅"
+    },
+    {
+      "id": "lm_nav",
+      "role": "navigation",
+      "name": "生产单路由导航"
+    },
+    {
+      "id": "lm_main",
+      "role": "main",
+      "name": "生产单主内容区"
+    },
+    {
+      "id": "lm_help",
+      "role": "complementary",
+      "name": "快捷键说明区"
+    },
+    {
+      "id": "lm_status",
+      "role": "contentinfo",
+      "name": "路由状态播报区"
+    }
+  ],
+  "skip_links": [
+    {
+      "id": "skip_main",
+      "target": "lm_main",
+      "label": "跳到生产单主内容"
+    },
+    {
+      "id": "skip_help",
+      "target": "lm_help",
+      "label": "跳到快捷键说明"
+    }
+  ],
+  "focus_order": [
+    "n_title",
+    "n_qty",
+    "n_help",
+    "n_form",
+    "n_preview",
+    "n_confirm"
+  ],
+  "nodes": [
+    {
+      "id": "n_title",
+      "role": "textbox",
+      "label": "订单标题",
+      "required": true,
+      "shortcut": "Alt+T"
+    },
+    {
+      "id": "n_qty",
+      "role": "spinbutton",
+      "label": "印刷数量",
+      "required": true,
+      "shortcut": "Alt+Q"
+    },
+    {
+      "id": "n_help",
+      "role": "button",
+      "label": "查看快捷键说明",
+      "required": false,
+      "shortcut": "Alt+H"
+    },
+    {
+      "id": "n_form",
+      "role": "combobox",
+      "label": "交付形态",
+      "required": true,
+      "shortcut": "Alt+F"
+    },
+    {
+      "id": "n_preview",
+      "role": "button",
+      "label": "预览生产单",
+      "required": true,
+      "shortcut": "Alt+P"
+    },
+    {
+      "id": "n_confirm",
+      "role": "button",
+      "label": "确认并完成生产单",
+      "required": true,
+      "shortcut": "Alt+C"
+    }
+  ],
+  "shortcuts": [
+    {
+      "key": "Alt+T",
+      "node_id": "n_title",
+      "description": "跳到「订单标题」并聚焦输入框"
+    },
+    {
+      "key": "Alt+Q",
+      "node_id": "n_qty",
+      "description": "跳到「印刷数量」"
+    },
+    {
+      "key": "Alt+H",
+      "node_id": "n_help",
+      "description": "跳到「查看快捷键说明」"
+    },
+    {
+      "key": "Alt+F",
+      "node_id": "n_form",
+      "description": "跳到「交付形态」"
+    },
+    {
+      "key": "Alt+P",
+      "node_id": "n_preview",
+      "description": "跳到「预览生产单」；在本步按 Alt+P 同时完成预览步骤"
+    },
+    {
+      "key": "Alt+C",
+      "node_id": "n_confirm",
+      "description": "跳到「确认并完成生产单」"
+    }
+  ],
+  "steps": [
+    {
+      "id": "st_1",
+      "node_id": "n_title",
+      "key": "Enter",
+      "next": "st_2"
+    },
+    {
+      "id": "st_2",
+      "node_id": "n_qty",
+      "key": "Enter",
+      "next": "st_3"
+    },
+    {
+      "id": "st_3",
+      "node_id": "n_form",
+      "key": "Enter",
+      "next": "st_4"
+    },
+    {
+      "id": "st_4",
+      "node_id": "n_preview",
+      "key": "Alt+P",
+      "next": "st_5"
+    },
+    {
+      "id": "st_5",
+      "node_id": "n_confirm",
+      "key": "Enter",
+      "next": null
+    }
+  ],
+  "sequence": [
+    {
+      "op": "init",
+      "at": "2026-12-20T00:10:00Z",
+      "action": "init",
+      "state_digest": "5973acdde42fae706eb83c67de161e6b156c72c6e3ad3b18dea9a443106182f0",
+      "init_digest": "986cbcac233036d6bba2e090fcbf439b3ade872e9b18ecdf0a3c5452969512cc"
+    },
+    {
+      "op": "start",
+      "at": "2026-12-20T00:10:01Z",
+      "action": "started",
+      "state_digest": "35ee1d505a9efafe8db8a043548a9359310da25f82099074f9ef99208441da97",
+      "start_digest": "1b6e38e91320633bb8dc7aeea7ee7b07dccc9a5710566d29ca2a2b6be03bbb9b",
+      "announcement": "文本框「订单标题」：生产单的标题，必填；输入或确认标题后按 Enter 进入下一步。第 1 步，共 5 步；状态：进行中（尚未完成）。",
+      "next_key": "Enter",
+      "current": "n_title",
+      "step": "st_1"
+    },
+    {
+      "op": "press",
+      "key": "Tab",
+      "at": "2026-12-20T00:10:02Z",
+      "action": "focus_moved",
+      "current": "n_qty",
+      "step": "st_1",
+      "step_index": 0,
+      "advanced": false,
+      "changed": true,
+      "state_digest": "87e29370d7be2053f44b4b4659a8afc694b698c6d71d37488b6f48a97721c399",
+      "press_digest": "7eb18619c18323e470e837dc8a98ac88d7c411b8c5effb56cab6d39e9a43cd02",
+      "history_count": 1
+    },
+    {
+      "op": "press",
+      "key": "Tab",
+      "at": "2026-12-20T00:10:03Z",
+      "action": "focus_moved",
+      "current": "n_help",
+      "step": "st_1",
+      "step_index": 0,
+      "advanced": false,
+      "changed": true,
+      "state_digest": "80fb2f55d60f65d87b7b62c9c5af679e687f09ac57a043029736bd2ee9144b9d",
+      "press_digest": "d15add3d36490e302c9515edd905c79faa29d507e0cb2b2324f822e21129206f",
+      "history_count": 2
+    },
+    {
+      "op": "press",
+      "key": "Shift+Tab",
+      "at": "2026-12-20T00:10:04Z",
+      "action": "focus_moved",
+      "current": "n_qty",
+      "step": "st_1",
+      "step_index": 0,
+      "advanced": false,
+      "changed": true,
+      "state_digest": "6f1eae27839b05eb5c45ffcd66ad7167b73b6c533028c38f11721a929265c75f",
+      "press_digest": "4a7d1023fe8861c8028a2f5d03a391b015a1546aee874bbc58f07d36fa43afac",
+      "history_count": 3
+    },
+    {
+      "op": "press",
+      "key": "Escape",
+      "at": "2026-12-20T00:10:05Z",
+      "action": "focus_moved",
+      "current": "n_title",
+      "step": "st_1",
+      "step_index": 0,
+      "advanced": false,
+      "changed": true,
+      "state_digest": "046faadf52b195d7d2544d580be9cea8e62b2b4ba68190015349c1644961f166",
+      "press_digest": "c62862f393c11c0cf907923fdcca4515887f4cf4f559d3264ac653df37108425",
+      "history_count": 4
+    },
+    {
+      "op": "press",
+      "key": "Enter",
+      "at": "2026-12-20T00:10:06Z",
+      "action": "step_advanced",
+      "current": "n_qty",
+      "step": "st_2",
+      "step_index": 1,
+      "advanced": true,
+      "changed": true,
+      "state_digest": "9d1c69b41fd152a67c594e168395f23d83fed7b53b10e98e6a3643f926173ba0",
+      "press_digest": "f4a8d7074f345611e950139667228931c995df086b0840769b3accc990efa31d",
+      "history_count": 5
+    },
+    {
+      "op": "run",
+      "keys": "Enter,Enter,Alt+P,Enter",
+      "at": "2026-12-20T00:10:07Z",
+      "action": "ran",
+      "completed_order": true,
+      "completed_now": true,
+      "advanced_count": 4,
+      "results_actions": [
+        "step_advanced",
+        "step_advanced",
+        "step_advanced",
+        "completed"
+      ],
+      "state_digest": "e2bf9af61f36ab7cf7d78686c0799c34d17cf90080fbd44e27cbeff4d95e02f3",
+      "run_digest": "5b5e4a6f8af6dd0584eb7e211e2d6670a0d1e5fa60e44dfef8eb362a9871d6b7",
+      "history_count": 9,
+      "announcement": "已完成本单（completed_order=true）：按钮「确认并完成生产单」：提交并完成本单，必填；按 Enter 完成整张生产单。共 5 步全部完成；状态：已完成。"
+    }
+  ],
+  "after_complete": {
+    "status": "complete",
+    "completed_order": true,
+    "complete": true,
+    "current": "n_confirm",
+    "step": null,
+    "step_index": 5,
+    "history_count": 9,
+    "status_digest": "26a4d45c99d00abdc93afc3955d6cf5ec89c65011b30492addfef00b1b3b5052",
+    "announcement": "已完成本单（completed_order=true）：按钮「确认并完成生产单」：提交并完成本单，必填；按 Enter 完成整张生产单。共 5 步全部完成；状态：已完成。"
+  },
+  "views": {
+    "default-100": "774befbd9771d86189a69c3e3591e3c790c0dd749ed0a571a1ec6da5e60528f2",
+    "default-200": "c5067fcbf316e4411d84b768a9b4ea2bb6395506bea54828d8363d4f557a5fe2",
+    "default-400": "50710e30e5a79e0fe9dc489175a8af89e6c30bb57f1914fc2e5c156d53eaceb7",
+    "high-contrast-100": "0906a1f92a764377509255f46069d27278173fb94aff37885a1ec0bcd41d20ff",
+    "high-contrast-200": "21bc4d2978025b71f870a7eeadfc22cd5ceaaf196b1717f044050e0734f2bf20",
+    "high-contrast-400": "da18c3101784c9e54e905da20844e217087a0b6cfe63799c8964e3f5671a1386"
+  },
+  "verify_digest": "5b0e1042100de96374eb2e46ac279647236264e251d81f2df4c2bc81e06879b3",
+  "invalid_key": {
+    "key": "F5",
+    "code": "NF-AR-005",
+    "action": "rejected",
+    "advanced": false,
+    "changed": false,
+    "state_digest_before": "e2bf9af61f36ab7cf7d78686c0799c34d17cf90080fbd44e27cbeff4d95e02f3",
+    "state_digest_after": "e2bf9af61f36ab7cf7d78686c0799c34d17cf90080fbd44e27cbeff4d95e02f3"
+  }
+}

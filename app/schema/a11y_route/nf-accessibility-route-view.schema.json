@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/a11y_route/nf-accessibility-route-view.schema.json",
+  "title": "nf-accessibility-route-view/1 主题/缩放视图投影",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "route_id",
+    "route_digest",
+    "order_id",
+    "title",
+    "theme",
+    "zoom",
+    "viewport",
+    "landmarks",
+    "skip_links",
+    "nodes",
+    "focus_order",
+    "shortcuts",
+    "actions",
+    "current",
+    "step",
+    "step_index",
+    "steps_total",
+    "complete",
+    "completed_order",
+    "non_color_cues",
+    "palette",
+    "counts",
+    "preserved",
+    "clipped",
+    "wrapped",
+    "view_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-accessibility-route-view/1"
+    },
+    "route_id": {
+      "type": "string"
+    },
+    "route_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "theme": {
+      "enum": [
+        "default",
+        "high-contrast"
+      ]
+    },
+    "zoom": {
+      "enum": [
+        100,
+        200,
+        400
+      ]
+    },
+    "viewport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_px",
+        "height_px",
+        "font_px",
+        "line_height_px",
+        "columns",
+        "reflow",
+        "scroll"
+      ],
+      "properties": {
+        "width_px": {
+          "const": 360
+        },
+        "height_px": {
+          "const": 640
+        },
+        "font_px": {
+          "enum": [
+            16,
+            32,
+            64
+          ]
+        },
+        "line_height_px": {
+          "enum": [
+            24,
+            48,
+            96
+          ]
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "reflow": {
+          "const": true
+        },
+        "scroll": {
+          "const": true
+        }
+      }
+    },
+    "landmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "banner",
+              "navigation",
+              "main",
+              "complementary",
+              "contentinfo"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "skip_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "role_label",
+          "label",
+          "description",
+          "shortcut",
+          "shortcut_text",
+          "action",
+          "required",
+          "aria_hidden",
+          "visible",
+          "focusable",
+          "focused",
+          "in_focus_order",
+          "step_id",
+          "tabindex",
+          "state_text",
+          "rendered_label",
+          "rendered_description",
+          "label_lines",
+          "description_lines",
+          "wrap",
+          "clipped",
+          "truncated",
+          "shortcut_preserved"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "role_label": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "shortcut": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shortcut_text": {
+            "type": "string"
+          },
+          "action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "aria_hidden": {
+            "const": false
+          },
+          "visible": {
+            "const": true
+          },
+          "focusable": {
+            "const": true
+          },
+          "focused": {
+            "type": "boolean"
+          },
+          "in_focus_order": {
+            "const": true
+          },
+          "step_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tabindex": {
+            "const": 0
+          },
+          "state_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rendered_label": {
+            "type": "string"
+          },
+          "rendered_description": {
+            "type": "string"
+          },
+          "label_lines": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "wrap": {
+            "const": true
+          },
+          "clipped": {
+            "const": false
+          },
+          "truncated": {
+            "const": false
+          },
+          "shortcut_preserved": {
+            "const": true
+          }
+        }
+      }
+    },
+    "focus_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "node_id",
+          "description"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "action",
+          "label",
+          "shortcut",
+          "required"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "shortcut": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "current": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "step_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "steps_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "completed_order": {
+      "type": "boolean"
+    },
+    "non_color_cues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "focus",
+        "required",
+        "complete",
+        "shortcut"
+      ],
+      "properties": {
+        "focus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "string",
+          "minLength": 1
+        },
+        "complete": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortcut": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "tokens",
+        "pairs",
+        "all_pass_aa",
+        "all_pass_aaa"
+      ],
+      "properties": {
+        "theme": {
+          "enum": [
+            "default",
+            "high-contrast"
+          ]
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fg",
+            "bg",
+            "accent_fg",
+            "accent_bg",
+            "focus",
+            "muted_fg",
+            "muted_bg"
+          ],
+          "properties": {
+            "fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "fg_token",
+              "bg_token",
+              "fg",
+              "bg",
+              "ratio",
+              "threshold_aa",
+              "threshold_aaa",
+              "passes_aa",
+              "passes_aaa",
+              "level"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "body",
+                  "accent",
+                  "focus",
+                  "muted"
+                ]
+              },
+              "fg_token": {
+                "type": "string"
+              },
+              "bg_token": {
+                "type": "string"
+              },
+              "fg": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "bg": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "ratio": {
+                "type": "string",
+                "pattern": "^[0-9]+[.][0-9]{2}$"
+              },
+              "threshold_aa": {
+                "const": "4.50"
+              },
+              "threshold_aaa": {
+                "const": "7.00"
+              },
+              "passes_aa": {
+                "type": "boolean"
+              },
+              "passes_aaa": {
+                "type": "boolean"
+              },
+              "level": {
+                "enum": [
+                  "AAA",
+                  "AA",
+                  "fail"
+                ]
+              }
+            }
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "all_pass_aa": {
+          "type": "boolean"
+        },
+        "all_pass_aaa": {
+          "type": "boolean"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "nodes_total",
+        "landmarks",
+        "skip_links",
+        "shortcuts",
+        "shortcuts_total",
+        "actions",
+        "actions_total",
+        "steps"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "integer"
+        },
+        "nodes_total": {
+          "type": "integer"
+        },
+        "landmarks": {
+          "type": "integer"
+        },
+        "skip_links": {
+          "type": "integer"
+        },
+        "shortcuts": {
+          "type": "integer"
+        },
+        "shortcuts_total": {
+          "type": "integer"
+        },
+        "actions": {
+          "type": "integer"
+        },
+        "actions_total": {
+          "type": "integer"
+        },
+        "steps": {
+          "type": "integer"
+        }
+      }
+    },
+    "preserved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "actions",
+        "shortcuts",
+        "landmarks",
+        "skip_links",
+        "focus_order",
+        "no_clipping",
+        "no_truncation"
+      ],
+      "properties": {
+        "nodes": {
+          "const": true
+        },
+        "actions": {
+          "const": true
+        },
+        "shortcuts": {
+          "const": true
+        },
+        "landmarks": {
+          "const": true
+        },
+        "skip_links": {
+          "const": true
+        },
+        "focus_order": {
+          "const": true
+        },
+        "no_clipping": {
+          "const": true
+        },
+        "no_truncation": {
+          "const": true
+        }
+      }
+    },
+    "clipped": {
+      "const": false
+    },
+    "wrapped": {
+      "const": true
+    },
+    "view_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

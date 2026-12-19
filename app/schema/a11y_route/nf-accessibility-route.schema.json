@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/a11y_route/nf-accessibility-route.schema.json",
+  "title": "nf-accessibility-route/1 无障碍导航路由定义",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "description",
+    "order_id",
+    "order_digest",
+    "landmarks",
+    "skip_links",
+    "nodes",
+    "focus_order",
+    "shortcuts",
+    "steps",
+    "themes",
+    "non_color_cues",
+    "route_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-accessibility-route/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^a11y_[a-z0-9][a-z0-9_.-]{0,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^po_[A-Za-z0-9_.-]{1,80}$"
+    },
+    "order_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "landmarks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "banner",
+              "navigation",
+              "main",
+              "complementary",
+              "contentinfo"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "skip_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "button",
+              "link",
+              "textbox",
+              "searchbox",
+              "combobox",
+              "checkbox",
+              "radio",
+              "spinbutton",
+              "switch",
+              "slider",
+              "tab",
+              "menuitem"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shortcut": {
+            "type": "string",
+            "pattern": "^Alt[+][A-Z0-9]$"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "aria_hidden": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "focus_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "node_id",
+          "description"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^Alt[+][A-Z0-9]$"
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "maxItems": 64
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "node_id",
+          "key",
+          "announce",
+          "next"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^(Enter|Alt[+][A-Z0-9])$"
+          },
+          "announce": {
+            "type": "string",
+            "minLength": 1
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "default",
+        "high-contrast"
+      ],
+      "properties": {
+        "default": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "fg",
+            "bg",
+            "accent_fg",
+            "accent_bg",
+            "focus",
+            "muted_fg",
+            "muted_bg"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        },
+        "high-contrast": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "fg",
+            "bg",
+            "accent_fg",
+            "accent_bg",
+            "focus",
+            "muted_fg",
+            "muted_bg"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "accent_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "focus": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_fg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            },
+            "muted_bg": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "non_color_cues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "focus",
+        "required",
+        "complete",
+        "shortcut"
+      ],
+      "properties": {
+        "focus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required": {
+          "type": "string",
+          "minLength": 1
+        },
+        "complete": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shortcut": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "route_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/a11y_route/nf-accessibility-route-state.schema.json",
+  "title": "nf-accessibility-route-state/1 路由会话状态",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "session",
+    "route_id",
+    "route_digest",
+    "route_sha256",
+    "order_id",
+    "order_digest",
+    "order_sha256",
+    "started",
+    "step",
+    "step_index",
+    "steps_total",
+    "current",
+    "focus_index",
+    "complete",
+    "completed_order",
+    "history",
+    "created_at",
+    "updated_at",
+    "state_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-accessibility-route-state/1"
+    },
+    "session": {
+      "type": "string",
+      "pattern": "^ars_[0-9a-f]{16}$"
+    },
+    "route_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "route_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "order_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "order_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "started": {
+      "type": "boolean"
+    },
+    "step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "step_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "steps_total": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "current": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "focus_index": {
+      "type": "integer",
+      "minimum": -1
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "completed_order": {
+      "type": "boolean"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/history"
+      },
+      "maxItems": 1000
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "key",
+        "action",
+        "from_current",
+        "to_current",
+        "from_step",
+        "to_step",
+        "from_step_index",
+        "to_step_index",
+        "advanced",
+        "at",
+        "announcement"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^(Tab|Shift[+]Tab|Enter|Escape|Alt[+][A-Z0-9])$"
+        },
+        "action": {
+          "enum": [
+            "focus",
+            "step"
+          ]
+        },
+        "from_current": {
+          "type": "string"
+        },
+        "to_current": {
+          "type": "string"
+        },
+        "from_step": {
+          "type": "string"
+        },
+        "to_step": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from_step_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "to_step_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "advanced": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "announcement": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

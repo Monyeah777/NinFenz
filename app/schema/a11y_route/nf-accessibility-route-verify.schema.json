@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/a11y_route/nf-accessibility-route-verify.schema.json",
+  "title": "nf-accessibility-route-verify/1 完整校验报告",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "state",
+    "verified",
+    "scope",
+    "counts",
+    "checks",
+    "issues",
+    "route_id",
+    "route_digest",
+    "order_id",
+    "order_digest",
+    "state_digest",
+    "session",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-accessibility-route-verify/1"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "scope": {
+      "const": "all"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "landmarks",
+        "skip_links",
+        "shortcuts",
+        "steps",
+        "history",
+        "issues",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "integer"
+        },
+        "landmarks": {
+          "type": "integer"
+        },
+        "skip_links": {
+          "type": "integer"
+        },
+        "shortcuts": {
+          "type": "integer"
+        },
+        "steps": {
+          "type": "integer"
+        },
+        "history": {
+          "type": "integer"
+        },
+        "issues": {
+          "type": "integer"
+        },
+        "invalid": {
+          "type": "integer"
+        },
+        "stale": {
+          "type": "integer"
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "pass",
+          "issue_count"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "issue_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "kind",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "integrity",
+              "stale"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "route_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "route_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "order_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "order_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "session": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
