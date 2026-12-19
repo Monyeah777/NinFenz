@@ -1,0 +1,65 @@
+{
+  "schema": "nf-export-checksum-examples/1",
+  "root": "root",
+  "at": "2026-12-19T16:00:00Z",
+  "by": "human:checksum-fixture",
+  "receipt": "app/fixtures/build_receipt/root/build-receipt/receipts/brc_c1798144e642efb7.json",
+  "manifest": "checksums.nf-export-checksum.json",
+  "digest": "checksums.nf-export-checksum.digest",
+  "id": "xcs_c5e5c1484db58a89",
+  "manifest_digest": "b4badd35576ad4a458ab1e6623b28ae9289e371fee8b49c4875b7903d59b4d6c",
+  "manifest_sha256": "646254525ff5a513e4df83c1ab82a7c1ea01811450e803b014ed9ffc66b56cd2",
+  "manifest_bytes": 667,
+  "detached": {
+    "algorithm": "sha256",
+    "bytes": 667,
+    "manifest": "checksums.nf-export-checksum.json",
+    "manifest_digest": "b4badd35576ad4a458ab1e6623b28ae9289e371fee8b49c4875b7903d59b4d6c",
+    "manifest_sha256": "646254525ff5a513e4df83c1ab82a7c1ea01811450e803b014ed9ffc66b56cd2",
+    "schema": "nf-export-checksum-digest/1"
+  },
+  "files": [
+    {
+      "bytes": 261,
+      "path": "build-receipt/artifacts/final.md",
+      "role": "final",
+      "sha256": "5eea620a3ea1f127a5e7caa0ddbd11d509e2294f93bace099afc717a874217bd"
+    },
+    {
+      "bytes": 85,
+      "path": "build-receipt/artifacts/outline.md",
+      "role": "outline",
+      "sha256": "28b00a824473ddf25348aff13d207a78fa9cb662cbbfbbfefad5d1f9c5022b15"
+    }
+  ],
+  "files_all": {
+    "build-receipt/artifacts/final.md": {
+      "sha256": "5eea620a3ea1f127a5e7caa0ddbd11d509e2294f93bace099afc717a874217bd",
+      "bytes": 261
+    },
+    "build-receipt/artifacts/outline.md": {
+      "sha256": "28b00a824473ddf25348aff13d207a78fa9cb662cbbfbbfefad5d1f9c5022b15",
+      "bytes": 85
+    },
+    "checksums.nf-export-checksum.digest": {
+      "sha256": "aeb606b1a4d2d754a92cc248ce6253e5b991e253660dd2ace0f5db2f605686b5",
+      "bytes": 291
+    },
+    "checksums.nf-export-checksum.json": {
+      "sha256": "646254525ff5a513e4df83c1ab82a7c1ea01811450e803b014ed9ffc66b56cd2",
+      "bytes": 667
+    }
+  },
+  "expected": {
+    "state": "valid",
+    "counts": {
+      "files": 2,
+      "ok": 2,
+      "missing": 0,
+      "mismatch": 0,
+      "unexpected": 0,
+      "issues": 0
+    }
+  },
+  "tamper_notes": "fixture 覆盖真实导出文件/V7-43 receipt outputs 互通/清单自校验；篡改/缺失/多余/重签等负例由 test_v7_52_e2e.py 在临时副本上构造。"
+}

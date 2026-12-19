@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-export-checksum-digest.schema.json",
+  "title": "nf-export-checksum-digest/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manifest",
+    "manifest_digest",
+    "manifest_sha256",
+    "bytes",
+    "algorithm"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-export-checksum-digest/1"
+    },
+    "manifest": {
+      "const": "checksums.nf-export-checksum.json"
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "algorithm": {
+      "const": "sha256"
+    }
+  }
+}

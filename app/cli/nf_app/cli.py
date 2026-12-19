@@ -99,6 +99,7 @@ from .commands import (
     evidence_snapshot_cmd,
     assembly_report_cmd,
     preservation_archive_cmd,
+    export_checksum_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6100,6 +6101,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _par_leaf("verify", "只读 fail-closed（零写）：verify [TARGET] [--root ROOT] → TARGET 为 par_ id 或档案文件路径；省略 TARGET 扫描 root/preservation-archives/*.json 与全部 blobs。独立重算 archive_digest/id 与 closed schema，校验 filename/created_at/counts/重复版本，重读每个受控 blob 校验 sha256+bytes：blob_missing/缺失、unexpected_blob/多余、blob_sha256_mismatch/blob_bytes_mismatch/坏、archive_digest_mismatch/archive_not_canonical/manifest 被篡改 tamper、version_digest_conflict；→ nf-preservation-verify/1 {scope{kind:archive|root,archive_path?},root,verified,state:valid|invalid,counts{archives,valid,invalid,items,issues},items[{kind:archive|unexpected_blob,path,id,valid,state,archive_digest?,issues[]}],source_check{items[{archive_id,item_id,kind,name,version,path,status:same|changed|missing,current_sha256?,current_bytes?}],same,changed,missing},verify_digest}；source_check 仅参考（现源 stale/drift 即变/删不改档案有效性/不阻断 open）；invalid→NF-PAR-003 exit3、缺档案→NF-PAR-002 exit2、通过 exit0；空/缺失 root→空清单 exit0 不建目录", preservation_archive_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：档案 par_ id 或文件路径；省略=核验 --root 下全部档案与 blobs")
+
+    # ---------------------------------------------------------------- export-checksum (V7-52)
+    xcs = sub.add_parser("export-checksum", help="V7-52 导出校验清单（export checksum manifest）nf-export-checksum/1：对真实导出目录递归普通文件生成 checksums.nf-export-checksum.json（files[{path,role?,sha256,bytes}]/exclude/counts/manifest_digest/id）+ detached 摘要 checksums.nf-export-checksum.digest（manifest/manifest_digest/manifest_sha256/bytes/algorithm=sha256）；verify 只读零写重算清单自校验并逐项重读导出文件 sha256+bytes、扫额外文件：缺 missing/改 mismatch/多 unexpected/清单或 detached 被篡改全部列出；generate --from-receipt 与 verify --receipt 读 V7-43 nf-build-receipt/1 outputs 与真实导出文件互通；show 只读查看清单自校验。纯 Python，未接 MCP/Studio", description="V7-52 导出校验清单 nf-export-checksum/1：generate|verify|show；真实 sha256/bytes 清单 + detached 自校验；改一字即失败并定位 path；缺/多/多问题全列；--from-receipt/--receipt 与 V7-43 证明互通；纯 Python，MCP/Studio 如实未做")
+    _add_json_flag(xcs)
+    xcssub = xcs.add_subparsers(dest="export_checksum_cmd", required=True, parser_class=NfParser)
+
+    def _xcs_leaf(name: str, help_text: str, func):
+        pp = xcssub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        return pp
+
+    p = _xcs_leaf("generate", "写（仅写本工具自有产物）：generate DIR [--from-receipt RECEIPT] [--at ISO8601] [--by NAME] → 递归读取 DIR 普通文件（跳过根下 checksums.nf-export-checksum.json/.digest 自身；符号链接不跟），逐项 sha256/bytes；写 canonical JSON+LF 清单 checksums.nf-export-checksum.json（nf-export-checksum/1：schema,id(xcs_),created_at,by,tool,files,exclude,counts{files,bytes},manifest_digest=digest(去 manifest_digest)）与 detached checksums.nf-export-checksum.digest（nf-export-checksum-digest/1：manifest,manifest_digest,manifest_sha256=清单原始字节 sha256,bytes,algorithm:sha256）；--from-receipt 读 V7-43 receipt（校验 receipt_digest/id）以 outputs 为准（保留 role），实际文件与声明不符→NF-XCS-003 零写；字节相同幂等 changed=false → nf-export-checksum-generate-result/1", export_checksum_cmd.cmd_generate)
+    p.add_argument("dir", nargs="?", default=None, metavar="DIR", help="真实导出目录（也接受 --dir DIR；不存在→NF-XCS-002）")
+    p.add_argument("--dir", dest="dir_opt", default=None, metavar="DIR", help="真实导出目录（与位置参数 DIR 等价）")
+    p.add_argument("--from-receipt", default=None, metavar="RECEIPT", help="可选：V7-43 nf-build-receipt/1 文件路径；据 receipt.outputs（path/role/sha256/bytes）生成同结构清单；实际文件不符→NF-XCS-003 拒写")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：created_at（带时区 ISO8601；缺省当前 UTC）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：生成人 by（缺省 nf-export-checksum；1..80 字符非占位名）")
+
+    p = _xcs_leaf("verify", "只读 fail-closed（零写）：verify DIR [--receipt RECEIPT] → 默认读 DIR/checksums.nf-export-checksum.json：重算 schema/canonical/manifest_digest/id/counts/exclude/重复/排序，重读 detached 摘要（manifest_digest/manifest_sha256/bytes/canonical；缺失或篡改→detached_* issues），再逐项重读导出文件比较 sha256+bytes（ok|missing|mismatch，sha256_mismatch/bytes_mismatch/missing，带 path 与期望/实际值），并扫描目录中未在清单内且非校验产物自身的额外普通文件（unexpected/unexpected_file）；全部问题列出不短路；--receipt 改为独立读 V7-43 receipt.outputs（校验 receipt_digest/id）对照真实导出文件（mode=receipt）→ nf-export-checksum-verify/1 {mode,dir,state:valid|invalid,valid,counts,manifest_check?,items[],unexpected[],issues[],human,verify_digest}；invalid→NF-XCS-003 exit3（--json 信封带完整结果），通过 exit0；只读零写不修复", export_checksum_cmd.cmd_verify)
+    p.add_argument("dir", nargs="?", default=None, metavar="DIR", help="真实导出目录（也接受 --dir DIR）")
+    p.add_argument("--dir", dest="dir_opt", default=None, metavar="DIR", help="真实导出目录（与位置参数 DIR 等价）")
+    p.add_argument("--receipt", default=None, metavar="RECEIPT", help="可选：V7-43 nf-build-receipt/1 文件路径；按 receipt.outputs 直接对照真实导出文件（不依赖清单）")
+
+    p = _xcs_leaf("show", "只读（零写）：show DIR → 仅做清单自身校验（closed schema/canonical/manifest_digest/id/counts/exclude/重复/排序 + detached manifest_digest/manifest_sha256/bytes/canonical），不重读导出文件；返回清单摘要与 detached 状态 → nf-export-checksum-show/1 {dir,manifest_path,state:valid|invalid,valid,id?,...,counts?,files?,detached{present,valid,issues,...},issues[],human,show_digest}；invalid→NF-XCS-003 exit3；缺清单/坏 JSON→NF-XCS-002 exit2", export_checksum_cmd.cmd_show)
+    p.add_argument("dir", nargs="?", default=None, metavar="DIR", help="真实导出目录（也接受 --dir DIR）")
+    p.add_argument("--dir", dest="dir_opt", default=None, metavar="DIR", help="真实导出目录（与位置参数 DIR 等价）")
 
     return parser
 
