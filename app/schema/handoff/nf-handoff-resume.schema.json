@@ -1,0 +1,667 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-handoff-resume/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "written",
+    "already",
+    "id",
+    "handoff_id",
+    "status",
+    "chain_path",
+    "chain_digest",
+    "chain_status",
+    "cursor",
+    "step",
+    "next",
+    "record",
+    "record_digest",
+    "history_count",
+    "chain_history_count",
+    "sbar",
+    "human"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-handoff-resume/1"
+    },
+    "action": {
+      "const": "resume"
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "handoff_id": {
+      "type": "string"
+    },
+    "status": {
+      "const": "accepted"
+    },
+    "chain_path": {
+      "type": "string"
+    },
+    "chain_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "chain_status": {
+      "enum": [
+        "paused",
+        "completed"
+      ]
+    },
+    "cursor": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "step": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "next": {
+      "$ref": "#/$defs/next_summary"
+    },
+    "record": {
+      "type": "object"
+    },
+    "record_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "history_count": {
+      "type": "integer"
+    },
+    "chain_history_count": {
+      "type": "integer"
+    },
+    "sbar": {
+      "$ref": "#/$defs/sbar"
+    },
+    "human": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "human",
+            "system",
+            "tool"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "chain_id",
+        "chain_digest"
+      ],
+      "properties": {
+        "kind": {
+          "const": "action_chain"
+        },
+        "chain_id": {
+          "type": "string"
+        },
+        "chain_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "task_ref",
+        "status",
+        "cursor",
+        "total_steps",
+        "done",
+        "ready",
+        "pending",
+        "failed",
+        "history_count",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "task_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "cursor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_steps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ready": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      }
+    },
+    "completed_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "name",
+        "type",
+        "attempt",
+        "input_digest",
+        "output_digest",
+        "output_summary"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "integer"
+        },
+        "input_digest": {
+          "type": "string"
+        },
+        "output_digest": {
+          "type": "string"
+        },
+        "output_summary": {
+          "type": "string"
+        }
+      }
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completed",
+        "total_steps",
+        "done_count",
+        "history_count"
+      ],
+      "properties": {
+        "completed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/completed_step"
+          }
+        },
+        "total_steps": {
+          "type": "integer"
+        },
+        "done_count": {
+          "type": "integer"
+        },
+        "history_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "current_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "name",
+        "type",
+        "status"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "context_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "role",
+        "task_id",
+        "complete",
+        "open_count",
+        "blocking_count"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "task_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "open_count": {
+          "type": "integer"
+        },
+        "blocking_count": {
+          "type": "integer"
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "cursor",
+        "current_step",
+        "remaining_count",
+        "blockers",
+        "open_questions",
+        "blocking_questions",
+        "contexts"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "cursor": {
+          "type": "integer"
+        },
+        "current_step": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/current_step"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "remaining_count": {
+          "type": "integer"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blocking_questions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/context_summary"
+          }
+        }
+      }
+    },
+    "sbar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "situation",
+        "background",
+        "assessment",
+        "recommendation"
+      ],
+      "properties": {
+        "situation": {
+          "type": "string"
+        },
+        "background": {
+          "$ref": "#/$defs/background"
+        },
+        "assessment": {
+          "$ref": "#/$defs/assessment"
+        },
+        "recommendation": {
+          "type": "string"
+        }
+      }
+    },
+    "file_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "role",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(state|context)/[A-Za-z0-9._/-]+$"
+        },
+        "role": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "state_digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "accepted_by",
+        "accepted_at",
+        "reason",
+        "needs_human_acceptance",
+        "can_resume"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "accepted_by": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/actor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "needs_human_acceptance": {
+          "type": "boolean"
+        },
+        "can_resume": {
+          "type": "boolean"
+        }
+      }
+    },
+    "step_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "name",
+        "type",
+        "status",
+        "attempt"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": "integer"
+        },
+        "input_digest": {
+          "type": "string"
+        },
+        "output_digest": {
+          "type": "string"
+        },
+        "output_summary": {
+          "type": "string"
+        },
+        "error_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "chain_history_entry": {
+      "type": "object",
+      "required": [
+        "seq",
+        "action",
+        "at"
+      ],
+      "additionalProperties": true
+    },
+    "record_history_entry": {
+      "type": "object",
+      "required": [
+        "seq",
+        "action",
+        "at",
+        "by",
+        "entry_digest"
+      ],
+      "additionalProperties": true
+    },
+    "chain_state_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chain_id",
+        "chain_status",
+        "cursor",
+        "total_steps",
+        "done",
+        "remaining",
+        "chain_digest",
+        "chain_history_count",
+        "chain_path"
+      ],
+      "properties": {
+        "chain_id": {
+          "type": "string"
+        },
+        "chain_status": {
+          "type": "string"
+        },
+        "cursor": {
+          "type": "integer"
+        },
+        "total_steps": {
+          "type": "integer"
+        },
+        "done": {
+          "type": "integer"
+        },
+        "remaining": {
+          "type": "integer"
+        },
+        "chain_digest": {
+          "type": "string"
+        },
+        "chain_history_count": {
+          "type": "integer"
+        },
+        "chain_path": {
+          "type": "string"
+        }
+      }
+    },
+    "next_summary": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "seq",
+            "id",
+            "type",
+            "name"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

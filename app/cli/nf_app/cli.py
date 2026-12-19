@@ -107,6 +107,7 @@ from .commands import (
     project_memory_cmd,
     context_budget_cmd,
     cost_limit_cmd,
+    handoff_cmd,
     provider_trial_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
@@ -6562,6 +6563,58 @@ def build_parser() -> argparse.ArgumentParser:
     p = _cl_leaf("verify", "只读零写 fail-closed：verify LEDGER [--expect-digest HEX64] → 独立复算 closed schema/ledger_digest/id 公式(cst_+digest({order_id,currency})[:16])/limits 非空与取值/逐 usage id 唯一+entry_digest+tokens=in+out+failed error 规则/totals 按 usage 重算/state+stop 由 limits+totals 重算/stop.at 为触发 usage 或 raise/history seq 连续+entry_digest+首条 create 其余 raise+limits_before/after 链+changes==diff+by(human for raise)+reason+totals_at 快照下 state_before/after 复算+末条 limits_after==limits；--expect-digest 不符→stale（expected_digest_mismatch）；全部问题一次列全 → nf-cost-verify/1；valid exit0；invalid→NF-CST-003 exit3；stale→NF-CST-004 exit3；不修复不重建", cost_limit_cmd.cmd_verify)
     p.add_argument("ledger", metavar="LEDGER", help="成本账本 cst_<16hex> id 或 cost-ledgers/<id>.json 路径")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 ledger_digest 不符 → state=stale NF-CST-004 exit3")
+
+    # ---------------------------------------------------------------- handoff (V7-61 AI handoff continue)
+    hlp = sub.add_parser("handoff", help="V7-61 AI 交接续跑（nf-handoff-pack/1）：export|show|list|brief|import|accept|resume|verify；export 从未完成 action chain（paused+cursor）只读导出便携 pack（state 原样字节+manifest sha256/bytes+pack_digest+自动派生 SBAR 已完成步骤/outputs/当前/blockers/next，可 --attach ROLE=PATH 附上下文）；import 到另一 root handoffs/<id>/ 先校完整包，状态 awaiting_acceptance，原 root 零改动，同 id 同内容幂等/异内容冲突，tamper/missing 零写；accept 需 --confirm+具名人类 --by+非空 --reason，accept 前 resume 拒；accept 后 resume 调 V7-55 action_chain.resume 从导入 cursor 只做下一步、不重跑已完成前序、原 chain history 保留并追加、record.history 追加；brief/show 看之前做过什么/当前/next；verify 复算 pack/record/work state tamper→invalid、--expect-digest 或 work state 漂移→stale；纯 Python，未接 Rust op/MCP/Studio/TUI", description="V7-61 AI 交接续跑 nf-handoff-pack/1：未完成 AI 任务便携导出+SBAR、校验导入新 root、awaiting、人工确认 accept、cursor 续跑不重跑、日志保留、brief/show、tamper/stale；纯 Python")
+    _add_json_flag(hlp)
+    hlp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（handoffs/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
+    hlsub = hlp.add_subparsers(dest="handoff_cmd", required=True, parser_class=NfParser)
+
+    def _hl_leaf(name: str, help_text: str, func):
+        cp = leaf(hlsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _hl_leaf("export", "只读导出：export CHAIN --out DIR [--root ROOT] [--by NAME] [--at ISO] [--attach ROLE=PATH ...] → 从来源 root 的未完成 action chain（paused 且 cursor 指向 ready 步；completed/failed 拒绝 NF-HND-007）原样复制 state/action-chains/<acl>.json 字节 + 可选上下文原样字节；生成 handoff.json：nf-handoff-pack/1 {schema,id(hfp_+digest(source+files)[:16]),created_at,by,source{kind,chain_id,chain_digest},task{...},sbar{situation,background.completed[已完成步骤 id/type/attempt/input_digest/output_digest/output_summary],assessment{status,cursor,current_step,remaining_count,blockers,open_questions,blocking_questions,contexts},recommendation},files[{path,role,sha256,bytes}],manifest_digest,pack_digest}；来源 root 零改动；出目录已存在同一有效包→already，否则 NF-HND-006 零写 → nf-handoff-export/1", handoff_cmd.cmd_export)
+    p.add_argument("chain", metavar="CHAIN", help="来源 action chain acl_<16hex> id 或相对/绝对路径（在 --root 内）")
+    p.add_argument("--out", required=True, metavar="DIR", help="交接包输出目录（新目录或空目录；已存在同一有效 pack 时幂等 already）")
+    p.add_argument("--by", default="agent:relay", metavar="NAME", help="导出者/交接人（非空<=120；缺省 agent:relay；可为人或 agent）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（created_at；缺省 now）")
+    p.add_argument("--attach", action="append", default=None, metavar="ROLE=PATH", help="可选附加真实上下文原样字节（可重复；ROLE 小写 [a-z][a-z0-9_]{0,31}，如 clarification_context=...；放进 context/<role>/<basename>）")
+
+    p = _hl_leaf("show", "只读零写：show TARGET [--expect-digest HEX64] → TARGET 为导入 handoff id（--root 下）、交接包目录/handoff.json、或 record.json；先 fail-closed verify（invalid→NF-HND-003；stale→NF-HND-004）；返回 nf-handoff-show/1：source/task/sbar（按当前 work state 实时派生：已完成步骤+outputs/current/blockers/next）/files/state/steps/chain_history/record_history/acceptance/human/show_digest", handoff_cmd.cmd_show)
+    p.add_argument("target", metavar="TARGET", help="hfp_<16hex> 导入 id（配 --root）或交接包目录/handoff.json/record.json 路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 pack_digest（pack）或 record_digest（imported）不符 → stale NF-HND-004")
+
+    p = _hl_leaf("list", "只读零写：list [--root ROOT] → 列出 --root/handoffs/*/record.json：nf-handoff-list/1 {handoffs[{id,status,source_kind,title,task_ref,chain_status,cursor,total_steps,done,pack_digest,record_digest,imported_at,history_count,accepted_by}],count,invalid[{id,path,reason}],human,list_digest}；坏 record 收进 invalid 不静默跳过", handoff_cmd.cmd_list)
+
+    p = _hl_leaf("brief", "只读零写交接简报：brief TARGET [--expect-digest HEX64] → 先 verify（invalid→NF-HND-003；stale→NF-HND-004）；返回 nf-handoff-brief/1：source/task/sbar（之前做过什么：background.completed 逐 done 步骤 seq/name/type/input_digest/output_digest/output_summary；assessment.blockers/open_questions/blocking_questions/current_step；recommendation=下一步）/progress{cursor,total_steps,done,remaining,chain_status}/steps/blockers/next/acceptance/history_counts/can_resume/human（逐行 done/current/blockers/next/acceptance）/brief_digest", handoff_cmd.cmd_brief)
+    p.add_argument("target", metavar="TARGET", help="hfp_<16hex> 导入 id（配 --root）或交接包目录/handoff.json/record.json 路径")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：不符 → stale NF-HND-004")
+
+    p = _hl_leaf("import", "写（仅新 root）：import PACK --root NEWROOT [--at ISO] [--by NAME] → 先校验整包（handoff.json closed schema/files sha256+bytes/counts/no-extra/pack_digest/manifest_digest/id/state 语义/SBAR 复算）失败→NF-HND-003 零写、缺失/坏 JSON→NF-HND-002 零写；把 pack 快照复制到 NEWROOT/handoffs/<id>/pack/ 与可续跑 work 副本 work/，写 record.json（nf-handoff-import-record/1：status=awaiting_acceptance，accepted_by/at/reason=null，history=[import]，state_digests，record_digest）；原 root 零字节改动；同 id 同 pack_digest 且有效→already 幂等零写；同 id 异内容→NF-HND-006 零写 → nf-handoff-import/1", handoff_cmd.cmd_import)
+    p.add_argument("pack", metavar="PACK", help="交接包目录或 handoff.json 路径")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（imported_at；缺省 now）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选导入记录人（缺省 system: nf handoff import）")
+
+    p = _hl_leaf("accept", "写（人工闸）：accept HANDOFF --confirm --by NAME --reason TEXT [--at ISO] [--expect-digest HEX64] → 必须显式 --confirm + 具名人类 --by（拒绝机器/模型/自动样身份）+ 非空 --reason；accept 前先 verify（invalid→NF-HND-003；stale→NF-HND-004 零写）；仅 awaiting_acceptance 可 accept；追加 history{seq,action:accept,at,by(human),confirm:true,reason,status_before:awaiting_acceptance,status_after:accepted,state_digests,chain_digest_after,entry_digest} 旧事件保留；记录 accepted_by/accepted_at/reason 并重签 record_digest；不改 work state；同人同 reason 重复 accept→already，否则 NF-HND-005 零写 → nf-handoff-accept/1（accept 前 resume/step 一律 NF-HND-005 零写）", handoff_cmd.cmd_accept)
+    p.add_argument("handoff", metavar="HANDOFF", help="导入的 handoff id hfp_<16hex>")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认由具名人类接受交接并在之后续跑")
+    p.add_argument("--by", default=None, metavar="NAME", help="具名人类操作者（非空<=120；机器/模型样身份拒绝）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="非空接受原因（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（accepted_at；缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 record_digest 不符 → NF-HND-004 stale 零写")
+
+    p = _hl_leaf("resume", "写（人工确认后）：resume HANDOFF [--step SEQ|STEP_ID] [--by NAME] [--at ISO] [--expect-digest HEX64] → 先 verify（invalid→NF-HND-003；stale→NF-HND-004 零写）；仅 status=accepted 可 resume（awaiting_acceptance→NF-HND-005 零写；completed→NF-HND-005）；调用 V7-55 action_chain.resume 从导入 work chain 的 cursor 当前 ready 步只执行下一步（--step 只能指当前步，否则 NF-HND-005），不重跑已完成前序；原 chain history 保留并追加 step 事件；record.history 追加 resume{seq,action:resume,step,cursor_before/after,status_before/after,chain_digest_before/after,state_digests,by,at,entry_digest}、更新 state_digests/chain_digest/record_digest；不清空日志 → nf-handoff-resume/1（含 step/next/record/实时 sbar）", handoff_cmd.cmd_resume)
+    p.add_argument("handoff", metavar="HANDOFF", help="已 accept 的导入 handoff id hfp_<16hex>")
+    p.add_argument("--step", dest="step_ref", default=None, metavar="REF", help="可选当前步 seq 或 acs_ id；只能指 cursor 当前步（不可越步/不可重跑已完成前序，NF-HND-005）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选续跑执行者（缺省 agent:handoff）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="UTC 时间 YYYY-MM-DDTHH:MM:SSZ（缺省 now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 record_digest 不符 → NF-HND-004 stale 零写")
+
+    p = _hl_leaf("verify", "只读零写 fail-closed：verify TARGET [--expect-digest HEX64] → 复算 pack（closed schema/pack_digest/manifest_digest/id=公式/files sha256+bytes+counts+无额外文件/state action-chain 语义/state 必须未完成/SBAR 由 state+context 复算/task/source）或导入 record（record_digest/pack 快照/record与pack一致/history seq+entry_digest+import→accept→resume 状态链+state_digests 衔接/acceptance 人工闸/work 文件 sha+bytes 与 record.state_digests/无额外 work 文件/work action chain 语义与 cursor 一致）；--expect-digest 不符或 work state 相对 record 漂移→stale（expected_digest_mismatch/state_digest_mismatch）；其余篡改→invalid；全部问题列全 → nf-handoff-verify/1；valid exit0；invalid→NF-HND-003 exit3；stale→NF-HND-004 exit3；不修复不重建", handoff_cmd.cmd_verify)
+    p.add_argument("target", metavar="TARGET", help="交接包目录/handoff.json 或 hfp_<16hex> 导入 id（配 --root）/record.json")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 pack_digest/record_digest 不符 → state=stale NF-HND-004 exit3")
 
     return parser
 
