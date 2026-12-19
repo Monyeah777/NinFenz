@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-recipe-pack-conflict/1 安装/卸载被阻止的冲突说明（error.result，零写）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "pack",
+    "reason",
+    "message",
+    "blocked",
+    "conflicts",
+    "state_digest",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-pack-conflict/1"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "uninstall"
+      ]
+    },
+    "pack": {
+      "type": "string",
+      "maxLength": 52,
+      "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string",
+      "minLength": 1
+    },
+    "blocked": {
+      "const": true
+    },
+    "conflicts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "item_digest_conflict",
+              "dependency_missing",
+              "dependency_version_unavailable",
+              "dependency_constraint_conflict",
+              "dependency_installed_conflict",
+              "pack_version_conflict",
+              "pack_digest_conflict",
+              "item_requires_missing",
+              "reverse_dependency"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "item": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+          },
+          "existing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pack",
+              "version",
+              "digest"
+            ],
+            "properties": {
+              "pack": {
+                "type": "string",
+                "maxLength": 52,
+                "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "new": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pack",
+              "version",
+              "digest"
+            ],
+            "properties": {
+              "pack": {
+                "type": "string",
+                "maxLength": 52,
+                "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "existing_pack": {
+            "type": "string",
+            "maxLength": 52,
+            "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "existing_version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "existing_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "new_pack": {
+            "type": "string",
+            "maxLength": 52,
+            "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "new_version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "new_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "pack": {
+            "type": "string",
+            "maxLength": 52,
+            "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "installed_version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "requested_version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "requires_item": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "range"
+              ],
+              "properties": {
+                "from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "available_versions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+            }
+          },
+          "dependant_pack": {
+            "type": "string",
+            "maxLength": 52,
+            "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+          },
+          "dependant_version": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+          },
+          "requires_range": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "state_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$"
+    },
+    "hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rpkId": {
+      "type": "string",
+      "maxLength": 52,
+      "pattern": "^rpk_[a-z0-9][a-z0-9_-]{0,47}$"
+    },
+    "itemId": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$"
+    }
+  }
+}

@@ -126,6 +126,7 @@ from .commands import (
     a11y_route_cmd,
     plugin_lifecycle_cmd,
     adapter_matrix_cmd,
+    recipe_pack_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7556,6 +7557,52 @@ def build_parser() -> argparse.ArgumentParser:
     p = _am_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → nf-adapter-matrix-verify/1 {schema,id,state:current|stale|invalid,verified,scope:\"adapter-matrix\",counts{adapters,formats,cases,passed,failed,not_tested,lossy_fields,issues,invalid,stale},issues[{code,kind,message,path}],matrix_digest,verify_digest}；复算 canonical 字节/closed schema/matrix_digest/counts/summary/重复 id/版本 SemVer/字段排序与 supported-lossy 不重叠/样例路径安全与每个样例原始字节 sha256；篡改→NF-AMX-003 invalid；样例变缺或 --expect-digest 与 matrix_digest 不符→NF-AMX-004 stale（error.result=完整报告）；current→exit0；不修复不重建", adapter_matrix_cmd.cmd_verify)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
 
+    rpp = sub.add_parser(
+        "recipe-pack",
+        help="V7-79 做法包（nf-recipe-pack/1，纯 Python）：本地 bundle 多 pack 的 recipe/template/constraint/sample 四类 item 打成可安装包；manifest{id,name,version SemVer,description?,items[{id,kind,name,version,digest,payload|path,requires?}],dependencies[{pack,range}],created_at,by,pack_digest} canonical JSON+LF（item/pack/result 摘要均 sha256(canonical JSON+LF 字节)）。install PACK --source DIR [--version] 递归解析 SemVer 区间依赖自动装依赖，全部预检通过才一次原子写；同 item id 异 digest→NF-RPK-005 给 existing/new pack+version+digest+reason 零写；依赖约束不兼容/已安装版本冲突→NF-RPK-005 说明各约束 from/range 与候选/已装版本；缺依赖/无可用版本→NF-RPK-006；同 id 同 digest 允许共享（providers 多来源）；list/show/search 可见 items+来源 pack/version/digest；run ITEM 确定性纯 Python dry-run（recipe 步骤计划）/render（template 占位渲染+validate_with 约束校验）/validate（constraint）/analyze（sample 统计），不调用 AI、非真实格式转换，返回 summary+result_digest；uninstall PACK 整包卸载，有反向依赖→NF-RPK-007 列出 dependant，先卸依赖方后整包清、共享 item 仅在最后 provider 移除时删除、无关 pack/items 不变；verify 复算 store canonical/state_digest/items digest/providers/history 重放/依赖满足：篡改→NF-RPK-003 invalid，source bundle 改/缺或 --expect-digest 过期→NF-RPK-004 stale；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
+        description="V7-79 做法包 nf-recipe-pack/1：install|list|show|search|run|uninstall|verify；依赖自动装、冲突说明零写、装后可见可跑、整包安全卸载、tamper/stale",
+    )
+    _add_json_flag(rpp)
+    rpp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（recipe-pack/store.json 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；只读命令不创建 root）")
+    rpsub = rpp.add_subparsers(dest="recipe_pack_cmd", required=True, parser_class=NfParser)
+
+    def _rp_leaf(name, help_text, func):
+        cp = leaf(rpsub, name, help_text, func)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _rp_leaf("install", "写（全量预检后单次原子写）：install PACK --source DIR [--version SEMVER] [--at UTC] [--by NAME] → 读 <DIR>/<pack_id>/<version>/pack.json 多 pack bundle（或单包目录），校验 canonical JSON+LF/closed schema/SemVer/items 四类 payload/item digest/pack_digest/dependencies range → 解析依赖（>= <= > < = ^ ~ *，空格 AND、|| OR），自动一并安装依赖；同 id 同 digest 共享允许，同 id 异 digest 给冲突详情（item/existing/new pack+version+digest/reason）→NF-RPK-005 零写；依赖约束冲突/已安装版本不满足→NF-RPK-005 说明各约束 from/range/候选版本；缺依赖/无匹配版本→NF-RPK-006 零写；metadata 或 item requires 缺失→006；重复安装同 pack@version 同 digest 幂等 already=true 零写；同 pack 不同版本/不同 digest→005。→ nf-recipe-pack-install/1", recipe_pack_cmd.cmd_install)
+    p.add_argument("pack", metavar="PACK", help="要安装的 pack id（rpk_...）")
+    p.add_argument("--source", required=True, metavar="DIR", help="本地 bundle 目录（含多 pack：<DIR>/<pack_id>/<version>/pack.json；或单包目录含 pack.json）")
+    p.add_argument("--version", default=None, metavar="SEMVER", help="可选：指定 pack 版本（缺省取 bundle 中最高 SemVer；依赖按 range 取满足的最高已安装/可用版本）")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：UTC 安装时间 YYYY-MM-DDTHH:MM:SSZ（缺省当前 UTC）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：安装人/来源标记（缺省 cli）")
+
+    p = _rp_leaf("list", "只读：list [--pack PACK] [--kind recipe|template|constraint|sample] → nf-recipe-pack-list/1 {schema,count,packs[{id,name,version,pack_digest,installed_at,by,source,dependencies,item_ids,item_count}],items[{id,kind,name,version,digest,requires,providers[{pack,version,pack_digest}]}],item_count,filters,state_digest,result_digest}；store 缺失→空清单 count=0 不创建 root；tamper→NF-RPK-003", recipe_pack_cmd.cmd_list)
+    p.add_argument("--pack", default=None, metavar="PACK", help="可选：只看该已安装 pack 及其提供的 items")
+    p.add_argument("--kind", default=None, metavar="KIND", help="可选：按 item kind 过滤 items")
+
+    p = _rp_leaf("show", "只读：show TARGET → TARGET=已安装 pack id 返回 target_kind=pack（pack 详情 + 该包提供的 items 含完整 payload/providers）；TARGET=item id 返回 target_kind=item（item 完整记录+providers 来源 pack/version/digest）；未找到→NF-RPK-002；tamper→NF-RPK-003；→ nf-recipe-pack-show/1", recipe_pack_cmd.cmd_show)
+    p.add_argument("target", metavar="TARGET", help="已安装 pack id 或 item id")
+
+    p = _rp_leaf("search", "只读：search QUERY [--kind KIND] → 在已安装 items 的 id/name/kind/version/payload canonical 文本与来源 pack id 中大小写不敏感子串搜索（QUERY 1..100 字符）；→ nf-recipe-pack-search/1 {schema,query,kind,count,matches[{item,matched_fields}],state_digest,result_digest}；无匹配 count=0 exit0；非法→NF-RPK-001", recipe_pack_cmd.cmd_search)
+    p.add_argument("query", metavar="QUERY", help="搜索子串（大小写不敏感）")
+    p.add_argument("--kind", default=None, metavar="KIND", help="可选：按 item kind 过滤")
+
+    p = _rp_leaf("run", "确定性纯 Python dry-run（不调用 AI、不做真实格式转换）：run ITEM [--text TEXT] [--vars FILE] → recipe：输出 steps 计划（would_execute=false）；template：用 defaults+--vars 渲染 {{name}}，并对 validate_with 的已安装 constraint items 校验（candidate={...vars,text:rendered}）；constraint：对 --text（candidate={text}）或 --vars 对象或 payload.sample 执行 7 类约束校验（max_chars/min_chars/max_words/min_words/required_field/pattern/enum）；sample：统计 chars/words/lines/text_digest；→ nf-recipe-pack-run/1 {schema,item,providers,mode,dry_run:true,real_ai:false,real_conversion:false,status ok|passed|failed,passed?,summary,output,result_digest}；校验未过仍 exit0 在 status=passed/failed 与 passed 字段体现；item 未安装→NF-RPK-002；输入非法→NF-RPK-001", recipe_pack_cmd.cmd_run)
+    p.add_argument("item", metavar="ITEM", help="已安装 item id")
+    p.add_argument("--text", default=None, metavar="TEXT", help="可选：constraint 待校验文本 / sample 待分析文本")
+    p.add_argument("--vars", default=None, metavar="FILE", help="可选：template 占位变量或 constraint 候选对象（严格 JSON 对象文件）")
+
+    p = _rp_leaf("uninstall", "写：uninstall PACK [--at UTC] [--by NAME] → 整包卸载自身；若有其他已安装 pack 的 dependencies 指向它→NF-RPK-007 并返回 dependants（dependant_pack/version/requires_range），零写；先卸载依赖方后允许；共享 item 只移除本包 provider，仍有其他 provider 时保留并报 retained_shared_items；最后一个 provider 移除才删除 item；无关 pack/items 字节与 digest 保持；→ nf-recipe-pack-uninstall/1 {schema,action,pack,version,pack_digest,changed,written,blocked:false,removed_items,retained_shared_items[{item,remaining_providers}],remaining_packs,history_count,state_digest,at,by,result_digest}", recipe_pack_cmd.cmd_uninstall)
+    p.add_argument("pack", metavar="PACK", help="要卸载的已安装 pack id")
+    p.add_argument("--at", default=None, metavar="UTC", help="可选：UTC 卸载时间（缺省当前 UTC）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：操作人/来源标记（缺省 cli）")
+
+    p = _rp_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → nf-recipe-pack-verify/1 {schema,scope:\"recipe-pack-store\",state current|stale|invalid,verified,counts{packs,items,history,issues,invalid,stale},issues[{code,kind,message,path}],state_digest,result_digest}；复算 store 原始字节 canonical JSON+LF/closed schema/state_digest、每个 item digest 与 payload 语义、providers↔installed.item_ids↔items 双向一致、history seq 连续与完整重放（install/uninstall/items_added/items_shared/removed/retained_shared）、已装依赖范围满足；篡改/语义不自洽→NF-RPK-003 invalid；source bundle 目录/pack.json/item 文件变/缺→stale（source_missing/source_pack_missing/source_pack_changed/source_item_missing/source_item_changed）；--expect-digest 不符→stale；stale→NF-RPK-004（error.result=完整报告）；空 root→state=current 空报告 exit0；不自动修复", recipe_pack_cmd.cmd_verify)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选：与当前 state_digest 不符→stale NF-RPK-004")
+
+    return parser
     return parser
 
 

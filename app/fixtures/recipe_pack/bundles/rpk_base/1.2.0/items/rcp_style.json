@@ -1,0 +1,1 @@
+{"steps":[{"action":"read_brief","detail":"读取任务简报与读者对象"},{"action":"set_tone","detail":"统一语气与术语"},{"action":"check_length","detail":"对照长度约束复核"},{"action":"emit_draft","detail":"输出待人工复核的草稿"}]}
