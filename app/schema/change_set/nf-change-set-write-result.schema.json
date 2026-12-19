@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-change-set-write-result.schema.json",
+  "title": "nf-change-set-write-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "set_path",
+    "id",
+    "set_digest",
+    "set",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-change-set-write-result/1"
+    },
+    "action": {
+      "enum": [
+        "created",
+        "updated",
+        "reviewed",
+        "linked"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "set_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^chs_[0-9a-f]{16}$"
+    },
+    "set_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "set": {
+      "type": "object",
+      "additionalProperties": {}
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

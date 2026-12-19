@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-change-set-source.schema.json",
+  "title": "nf-change-set-source/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "content"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-change-set-source/1"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": {}
+    }
+  }
+}

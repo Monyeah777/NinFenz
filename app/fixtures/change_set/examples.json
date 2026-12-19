@@ -1,0 +1,235 @@
+{
+  "schema": "nf-change-set-examples/1",
+  "root": "root",
+  "title": "星桥文档助手 v1.2.0 变更集",
+  "sources": {
+    "v1.1.0": {
+      "version": "v1.1.0",
+      "path": "change-set/sources/v1.1.0.json",
+      "sha256": "b32fb072db49bf8e1c22520f61b3e534ec8d3a890f2a62734a673f4d3d867dc5",
+      "bytes": 337
+    },
+    "v1.2.0": {
+      "version": "v1.2.0",
+      "path": "change-set/sources/v1.2.0.json",
+      "sha256": "965e87f7d743a9d21d54bd422856ae27886b280a2fef109b747e1694d69b1724",
+      "bytes": 397
+    },
+    "v1.2.1": {
+      "version": "v1.2.1",
+      "path": "change-set/sources/v1.2.1.json",
+      "sha256": "8750170931382aaa8ef12599b4e00abc1c2cbb5e050c05683b03671b244000cc",
+      "bytes": 397
+    }
+  },
+  "diff": {
+    "counts": {
+      "added": 2,
+      "removed": 1,
+      "changed": 3,
+      "total": 6
+    },
+    "paths": [
+      "/docs/changelog",
+      "/features/export/format",
+      "/features/legacy_toc",
+      "/features/search",
+      "/internal/debug",
+      "/limits/max_items"
+    ],
+    "kinds": [
+      "added",
+      "changed",
+      "removed",
+      "added",
+      "changed",
+      "changed"
+    ],
+    "ids": {
+      "/docs/changelog": "chg_1b97ce63b5e9d182",
+      "/features/export/format": "chg_356b25b370f1745b",
+      "/features/legacy_toc": "chg_349c56d0f9185d9e",
+      "/features/search": "chg_a5ee3c29684b1aa4",
+      "/internal/debug": "chg_c96a80094bccca7c",
+      "/limits/max_items": "chg_5097b92c82bc4a5b"
+    }
+  },
+  "set": {
+    "id": "chs_110c1e1f1fd127aa",
+    "path": "change-set/sets/chs_110c1e1f1fd127aa.json",
+    "set_digest": "fe1aeacb8a829487a3436d2929f5757afe50499dc6f1160940e6c0a639e44e87",
+    "sha256": "592ffebb8f5aabcea0f31f581ecb47e94521276d18441907bab69a95e7762f82",
+    "bytes": 3642
+  },
+  "review": {
+    "reviewer": "human:alice",
+    "created_at": "2026-12-19T06:00:00Z",
+    "entries": [
+      {
+        "path": "/docs/changelog",
+        "kind": "added",
+        "id": "chg_1b97ce63b5e9d182",
+        "decision": "accepted",
+        "category": "docs",
+        "why": "新增变更说明入口，用户可直接查看版本文档差异",
+        "impact": "文档导航多一项，不影响既有页面与链接",
+        "reason": null,
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:01:00Z"
+      },
+      {
+        "path": "/features/export/format",
+        "kind": "changed",
+        "id": "chg_356b25b370f1745b",
+        "decision": "accepted",
+        "category": "fix",
+        "why": "修复导出默认格式与帮助文档说明不一致的问题",
+        "impact": "导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式",
+        "reason": null,
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:02:00Z"
+      },
+      {
+        "path": "/features/legacy_toc",
+        "kind": "removed",
+        "id": "chg_349c56d0f9185d9e",
+        "decision": "rejected",
+        "category": null,
+        "why": null,
+        "impact": null,
+        "reason": "旧目录入口仍有用户依赖，本版保留，下版再评估",
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:03:00Z"
+      },
+      {
+        "path": "/features/search",
+        "kind": "added",
+        "id": "chg_a5ee3c29684b1aa4",
+        "decision": "accepted",
+        "category": "feat",
+        "why": "用户可在长文档中按语义检索段落",
+        "impact": "新增搜索开关与语义索引配置；不改变既有写作流程",
+        "reason": null,
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:04:00Z"
+      },
+      {
+        "path": "/internal/debug",
+        "kind": "changed",
+        "id": "chg_c96a80094bccca7c",
+        "decision": "rejected",
+        "category": null,
+        "why": null,
+        "impact": null,
+        "reason": "内部调试开关不对用户公开，不写入变更说明",
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:05:00Z"
+      },
+      {
+        "path": "/limits/max_items",
+        "kind": "changed",
+        "id": "chg_5097b92c82bc4a5b",
+        "decision": "accepted",
+        "category": "feat",
+        "why": "单文档条目上限提升到 200，支持更长的文档",
+        "impact": "超大文档内存占用上升；超过 200 仍会被拒绝",
+        "reason": null,
+        "reviewed_by": "human:alice",
+        "reviewed_at": "2026-12-19T06:06:00Z"
+      }
+    ],
+    "accepted_paths": [
+      "/docs/changelog",
+      "/features/export/format",
+      "/features/search",
+      "/limits/max_items"
+    ],
+    "rejected_paths": [
+      "/features/legacy_toc",
+      "/internal/debug"
+    ]
+  },
+  "accepted_count": 4,
+  "rejected_count": 2,
+  "pending_count": 0,
+  "categories": [
+    "feat",
+    "fix",
+    "docs"
+  ],
+  "search": [
+    {
+      "name": "term_zh",
+      "args": {
+        "term": "搜索"
+      },
+      "paths": [
+        "/features/search"
+      ]
+    },
+    {
+      "name": "path_and_category",
+      "args": {
+        "path": "/features",
+        "category": "feat"
+      },
+      "paths": [
+        "/features/search"
+      ]
+    },
+    {
+      "name": "rejected_not_searchable",
+      "args": {
+        "term": "旧目录"
+      },
+      "paths": []
+    },
+    {
+      "name": "term_and_category",
+      "args": {
+        "term": "导出",
+        "category": "fix"
+      },
+      "paths": [
+        "/features/export/format"
+      ]
+    },
+    {
+      "name": "category_feat",
+      "args": {
+        "category": "feat"
+      },
+      "paths": [
+        "/features/search",
+        "/limits/max_items"
+      ]
+    },
+    {
+      "name": "kind_changed",
+      "args": {
+        "kind": "changed"
+      },
+      "paths": [
+        "/features/export/format",
+        "/limits/max_items"
+      ]
+    }
+  ],
+  "export": {
+    "md_sha256": "ad5bf867595a1b36d7aa94fab8d6321f59552e3e1ca1de11f815569e07de16e3",
+    "md_bytes": 2132,
+    "json_sha256": "bf6b6888a0b47c3bb58c7c0c1568bd770f6fa1431e6369378ef210262c67e81b",
+    "json_bytes": 4200,
+    "categories": [
+      "feat",
+      "fix",
+      "docs"
+    ]
+  },
+  "release": {
+    "version": "v1.2.0",
+    "release_id": "rel-xingqiao-1.2.0",
+    "by": "human:alice",
+    "at": "2026-12-19T06:10:00Z"
+  }
+}

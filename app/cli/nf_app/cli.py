@@ -93,6 +93,7 @@ from .commands import (
     build_receipt_cmd,
     verify_only_cmd,
     repro_failure_cmd,
+    change_set_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5788,6 +5789,78 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--actual", default=None, metavar="FILE", help="可选：重读当前实际重建记录检查 stale")
 
     p = _rfr_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/repro-failure/reports/*.json 逐份校验 → nf-repro-failure-list/1 {root,reports[{report_path,id,valid,state,classification,receipt_id,report_digest,issue_codes}],counts{reports,valid,invalid},list_digest}；坏/被改报告标 valid=false 不静默、不自动修复；空/缺失 root→空清单 counts 0 exit0 且不建目录", repro_failure_cmd.cmd_list)
+
+    # ---------------------------------------------------------------- change-set (V7-46)
+    chs = sub.add_parser("change-set", help="V7-46 变更集（Change Set）nf-change-set/1：两版真实快照 nf-change-set-source/1 逐 JSON Pointer 差异（added/removed/changed 精确 path+old/new+summary）→ create 持久化待审 pending → 具名审阅人逐条 review 显式 accept/reject（记录 reviewed_by/reviewed_at/reason）→ accepted 必带 why/impact/category（feat|fix|docs|refactor|perf|test|chore|build|ci|style|revert），rejected 保留审阅但排除于变更说明 → export 仅列 accepted 的 JSON/Markdown（按 category 分组）→ search 仅在 accepted 中按 term/path/category/kind 过滤 → link-release 显式 --confirm --by --version --release-id 记录关联并封存 → verify/show/list 重算 set_digest/id/counts/change id/summary 与两版 diff、审阅/发布审计、重读源快照字节+version；tamper→NF-CHS-003 exit3、stale→NF-CHS-004 exit1、未决定/缺必填→NF-CHS-005 exit1；纯 Python，未接 MCP/Studio", description="V7-46 变更集：diff|create|update|review|show|list|search|export|link-release|verify；accepted-only 变更说明；tamper/stale；纯 Python")
+    _add_json_flag(chs)
+    chs.add_argument("--root", default=argparse.SUPPRESS, help="变更集根（含 change-set/{sources,sets}/；缺省由 <root>/change-set/sets 布局推断，否则 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    chssub = chs.add_subparsers(dest="change_set_cmd", required=True, parser_class=NfParser)
+
+    def _chs_leaf(name: str, help_text: str, func):
+        pp = chssub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _chs_leaf("diff", "只读零写：diff OLD NEW [--root ROOT] → 读两份 nf-change-set-source/1（version+content）逐 JSON Pointer 比较（对象按键排序、数组按索引、严格值比较区分 bool/int/null）→ nf-change-set-diff/1 {schema,from{version,digest,path},to,changes[{id:chg_*,path,kind:added|removed|changed,old,new,summary}],counts{added,removed,changed,total},diff_digest}；新增→old=null，移除→new=null，修改→old!=new；change id=chg_+digest(path/kind/old/new)[:16]；不改写任何文件", change_set_cmd.cmd_diff)
+    p.add_argument("old", metavar="OLD", help="旧版快照 nf-change-set-source/1：文件路径或 --root 下 change-set/sources 的文件名")
+    p.add_argument("new", metavar="NEW", help="新版快照 nf-change-set-source/1：文件路径或 --root 下 change-set/sources 的文件名")
+
+    p = _chs_leaf("create", "写：create OLD NEW [--root ROOT] [--title TEXT] [--by NAME] [--at ISO8601] → 差异全部进入 pending（待审 proposals），changes=[]；写 <root>/change-set/sets/<chs_id>.json（nf-change-set/1 canonical JSON+LF）→ nf-change-set-write-result/1 {action:created,changed,set_path,id,set_digest,set,result_digest}；id=chs_+digest(from/to/by/at)[:16]；两版无差异→NF-CHS-005；同 id 同内容幂等（changed=false），同 id 不同内容拒绝覆盖；源快照字节不变", change_set_cmd.cmd_create)
+    p.add_argument("old", metavar="OLD", help="旧版快照路径或 --root 下 change-set/sources 的文件名")
+    p.add_argument("new", metavar="NEW", help="新版快照路径或 --root 下 change-set/sources 的文件名")
+    p.add_argument("--title", default=None, metavar="TEXT", help="可选：变更集标题（缺省 'from → to 变更集'）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：创建人 by（缺省 nf-change-set 生成器）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：创建时间（确定性测试用；缺省当前 UTC）")
+
+    p = _chs_leaf("update", "写：update SET [--root ROOT] [--title TEXT] [--by NAME] [--at ISO8601] → 先校验集合完整+源快照 current（tamper→003、stale→004 零写）→ 重读两版源快照重算 diff 并核对 changes+pending 逐条一致（不一致→003）→ 允许改 --title 并追加 history updated 审计；无变化 changed=false 零写；已关联发布封存→005", change_set_cmd.cmd_update)
+    p.add_argument("set", metavar="SET", help="变更集文件路径，或 --root 下 change-set/sets 的 chs_ id（可省 .json）")
+    p.add_argument("--title", default=None, metavar="TEXT", help="可选：新标题（1..120 字符）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：更新人（缺省 nf-change-set）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：更新时间")
+
+    p = _chs_leaf("review", "写（须具名人类 --by）：review SET --id chg_* (--accept|--reject) --by human:NAME [--at ISO8601] [--why TEXT --impact TEXT --category feat|fix|docs|refactor|perf|test|chore|build|ci|style|revert] [--reason TEXT] → 只处理 pending 中该条；accept 必须 --why/--impact/--category 齐全（缺→NF-CHS-005 零写），reject 可只给 --reason；记录 decision/reviewed_by/reviewed_at/reason 并追加 history reviewed；已审阅/已关联发布/不存在→005 零写；写回同一 set 文件并返回 write-result", change_set_cmd.cmd_review)
+    p.add_argument("set", metavar="SET", help="变更集文件路径或 chs_ id")
+    p.add_argument("--id", required=True, metavar="CHG", help="待审条目 chg_... id（待审 pending 中的一条）")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--accept", action="store_true", help="接受该条：必须同时给 --why --impact --category；进入 accepted 列表与变更说明")
+    g.add_argument("--reject", action="store_true", help="拒绝该条：保留审阅记录（--reason 可选），不进入 accepted 列表/导出/变更说明/检索")
+    p.add_argument("--by", required=True, metavar="NAME", help="必须：具名审阅人（human:<name>；占位名/非人类→NF-CHS-001）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：审阅时间（缺省当前 UTC）")
+    p.add_argument("--why", default=None, metavar="TEXT", help="接受必填：为什么改（1..1000 字符）")
+    p.add_argument("--impact", default=None, metavar="TEXT", help="接受必填：影响面（1..1000 字符）")
+    p.add_argument("--category", default=None, choices=list(["feat", "fix", "docs", "refactor", "perf", "test", "chore", "build", "ci", "style", "revert"]), help="接受必填：Conventional 类别 feat/fix/docs/refactor/perf/test/chore/build/ci/style/revert")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：审阅理由/拒绝原因（1..1000 字符，写入记录）")
+
+    p = _chs_leaf("show", "只读 fail-closed：show SET [--root ROOT] → 与 verify 同一套完整性/新鲜度校验 + 可读视图 → nf-change-set-show/1 {set_path,id,state:current|stale|invalid,verified,set,accepted,rejected,pending,accepted_count,rejected_count,pending_count,release,issues,human,show_digest}；accepted 含 why/impact/category/reviewed_by/reviewed_at，rejected 保留审阅但标明不进变更说明；human 含 accepted/rejected/pending/history；tamper→NF-CHS-003 exit3、stale→NF-CHS-004 exit1、通过 exit0，--json 信封带完整结果；零写", change_set_cmd.cmd_show)
+    p.add_argument("set", metavar="SET", help="变更集文件路径或 chs_ id")
+
+    p = _chs_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/change-set/sets/*.json 逐份校验 → nf-change-set-list/1 {sets[{set_path,id,title,valid,state,set_digest,accepted_count,rejected_count,pending_count,released,issue_codes}],counts{sets,valid,invalid,stale},list_digest}；坏/被篡改标 invalid、源变标 stale 不静默；空/缺失 root→空清单 counts 0 exit0 且不建目录", change_set_cmd.cmd_list)
+
+    p = _chs_leaf("search", "只读零写：search SET [--term TEXT] [--path TEXT] [--category CAT] [--kind added|removed|changed] [--root ROOT] → 只在 accepted 中过滤（rejected/pending 永不返回）；term 大小写不敏感匹配 path/summary/why/impact/category/old/new 文本；path 为 path 子串；多个过滤 AND → nf-change-set-search/1 {set_id,set_digest,query,total_accepted,count,matches[{id,path,kind,category,summary,why,impact,reviewed_by,reviewed_at}],search_digest}；tamper→003、stale→004、非法 category/kind→001", change_set_cmd.cmd_search)
+    p.add_argument("set", metavar="SET", help="变更集文件路径或 chs_ id")
+    p.add_argument("--term", default=None, metavar="TEXT", help="可选：文本关键词（匹配 accepted 的 path/summary/why/impact/category/old/new）")
+    p.add_argument("--path", default=None, metavar="TEXT", help="可选：path 子串（如 /features 或 features/search）")
+    p.add_argument("--category", default=None, choices=list(["feat", "fix", "docs", "refactor", "perf", "test", "chore", "build", "ci", "style", "revert"]), help="可选：Conventional 类别")
+    p.add_argument("--kind", default=None, choices=["added", "removed", "changed"], help="可选：差异类型")
+
+    p = _chs_leaf("export", "写（仅 --out 时写该文件）：export SET --format json|md [--out FILE] [--root ROOT] → 集合须 current 且 pending=0 且有 accepted（否则 005/004/003）；只列 accepted（rejected/pending 不出现）→ 按 category 固定顺序 feat→fix→docs→refactor→perf→test→chore→build→ci→style→revert 分组的变更说明（JSON 文档或 Markdown：改了什么/为什么/影响/审阅）；nf-change-set-export/1 {format,set_id,set_digest,title,from,to,accepted_count,entry_count,categories,content,content_digest,export_digest}；--out json 写 canonical export 文档+LF，--out md 写 Markdown+尾注 digest+LF；无 --out 零写仅返回结果；可 verify --export FILE", change_set_cmd.cmd_export)
+    p.add_argument("set", metavar="SET", help="变更集文件路径或 chs_ id")
+    p.add_argument("--format", required=True, choices=["json", "md"], help="导出格式：json（canonical 导出文档）或 md（按 category 分组的变更说明）")
+    p.add_argument("--out", default=None, metavar="FILE", help="可选：写入文件（.json / .md，UTF-8 无 BOM + LF）；缺省只读不写")
+
+    p = _chs_leaf("link-release", "写（须显式 --confirm + 具名 --by + --version + --release-id）：link-release SET --version V --release-id ID --by human:NAME --confirm [--at ISO8601] [--root ROOT] → 集合须 current、pending=0、accepted>=1 且 accepted 全带 why/impact/category；在 nf-change-set/1 记录 release{version,release_id,linked_by,linked_at} 并追加 history linked 审计、重算 set_digest；已关联同发布同人幂等（changed=false），不同发布/改绑/封存后 review/update→005；未确认/有 pending/空 accepted→005 零写；源快照不变；返回 write-result", change_set_cmd.cmd_link_release)
+    p.add_argument("set", metavar="SET", help="变更集文件路径或 chs_ id")
+    p.add_argument("--version", required=True, metavar="VERSION", help="必须：关联的发布版本（如 v1.2.0）")
+    p.add_argument("--release-id", required=True, metavar="ID", help="必须：发布记录 id（如 rel-xingqiao-1.2.0）")
+    p.add_argument("--by", required=True, metavar="NAME", help="必须：具名关联人（human:<name>）")
+    p.add_argument("--confirm", action="store_true", help="必须显式给出：确认把已审阅变更集关联到该发布记录")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：关联时间（缺省当前 UTC）")
+
+    p = _chs_leaf("verify", "只读 fail-closed（零写）：verify [SET] [--export FILE] [--root ROOT] → 省略 SET 扫描 root/change-set/sets/*.json；独立重算 set_digest/id/counts/逐条 change id/summary/kind 派生，重读 from/to 源快照原始字节 sha256 与 version、重算两版 diff 与 changes+pending 逐条比对，审阅/发布审计（history created/reviewed/linked）与封存策略，导出物（--export）重算 export_digest/content 与 accepted-only 一致 → nf-change-set-verify/1 {scope:set|root|export,verified,state:current|stale|invalid,counts{items,current,invalid,stale},items[{kind,path,id,valid,state,set_digest,format?,export_digest?,issues[{code,kind,message,path?}]}],verify_digest}；tamper/坏 JSON/schema→NF-CHS-003/002，stale→NF-CHS-004 exit1；全部通过 exit0", change_set_cmd.cmd_verify)
+    p.add_argument("set", nargs="?", default=None, metavar="SET", help="可选：变更集文件路径或 chs_ id；省略=核验 --root 下全部集合")
+    p.add_argument("--export", default=None, metavar="FILE", help="可选：核验 export --out 产出的 JSON/Markdown 导出物（须能按其中 set id 找到 --root 下集合）")
 
     return parser
 
