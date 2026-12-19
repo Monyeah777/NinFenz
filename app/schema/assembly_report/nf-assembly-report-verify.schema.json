@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-assembly-report-verify/1",
+  "title": "nf-assembly-report-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "root",
+    "verified",
+    "state",
+    "counts",
+    "items",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-report-verify/1"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "report"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "report",
+            "root"
+          ]
+        },
+        "report": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          ]
+        }
+      }
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reports",
+        "current",
+        "invalid",
+        "stale",
+        "issues"
+      ],
+      "properties": {
+        "reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "issues": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "report_path",
+          "id",
+          "state",
+          "valid",
+          "report_digest",
+          "attached",
+          "order_id",
+          "issues"
+        ],
+        "properties": {
+          "kind": {
+            "const": "assembly_report"
+          },
+          "report_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "report_digest": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            ]
+          },
+          "attached": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "order_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "kind",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "kind": {
+                  "enum": [
+                    "integrity",
+                    "stale"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "path": {
+                  "type": "string",
+                  "maxLength": 400
+                },
+                "file": {
+                  "type": "string",
+                  "maxLength": 400
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

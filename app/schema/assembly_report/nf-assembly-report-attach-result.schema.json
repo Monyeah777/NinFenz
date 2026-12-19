@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-assembly-report-attach-result/1",
+  "title": "nf-assembly-report-attach-result/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "report_path",
+    "id",
+    "report_digest",
+    "prev_report_digest",
+    "attached",
+    "report",
+    "result_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-assembly-report-attach-result/1"
+    },
+    "action": {
+      "enum": [
+        "attach",
+        "omit"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "report_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^asr_[0-9a-f]{16}$"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "prev_report_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "attached": {
+      "type": "boolean"
+    },
+    "omit_reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "report": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "nf-assembly-report/1（结构由主 schema 校验）"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

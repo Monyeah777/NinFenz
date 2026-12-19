@@ -97,6 +97,7 @@ from .commands import (
     release_note_cmd,
     compare_version_cmd,
     evidence_snapshot_cmd,
+    assembly_report_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6004,6 +6005,52 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _evs_leaf("verify", "只读 fail-closed（零写）：verify [TARGET] [--root ROOT] → TARGET 可为 evs_ 快照（校验 schema/canonical/digest/id/as_of/counts/副本 sha256+bytes）、evc_ 报告（再校验 digest/id/summary/old 绑定/重算：快照缺失→stale snapshot_missing、快照损坏→invalid snapshot_invalid、当前源漂移→stale source_changed/source_missing/source_appeared、当前源未变但报告被改→invalid report_recompute_mismatch）；省略 TARGET 扫描 root/evidence-snapshots/*.json 与 root/evidence-compares/*.json → nf-evidence-verify/1 {scope:snapshot|report|root,verified,state:valid|current|stale|invalid,counts{items,valid,current,stale,invalid},items[{kind,path,id,valid,state,digest?,issues[]}],verify_digest}；invalid→NF-EVS-003 exit3、stale→NF-EVS-004 exit1、通过 exit0；空/缺失 root→空清单 exit0 不建目录", evidence_snapshot_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：evs_ 快照 id、evc_ 报告 id 或文件路径；省略=核验 --root 下全部快照与对比报告")
+
+
+    # ---------------------------------------------------------------- assembly-report (V7-50)
+    asr = sub.add_parser("assembly-report", help="V7-50 装配说明报告 nf-assembly-report/1：可选附随交付的装配与检查说明，由真实记录自动生成（V7-43 生产证明/真实门报告/可选真实缺口台账）——输入 sha256+bytes、做法锁、步骤、仅实际 status=passed 的门（report_digest/rule/summary/at/by）、已知缺口逐条列出（无台账→gaps_state=not_recorded 明确未登记不假称全清）；optional=true、audit_certification=false、disclaimer 不是审计或认证结论；generate 默认 omit，--include 附着、--omit/--no-report 关闭（不报错不阻交付），attach/omit 可重新附并追加 attachment_history（prev_report_digest 链）；verify 重读 receipt/gaps/门报告/实际文件并重算整份报告与 report_digest：来源变/缺→stale、报告/attached/历史/digest 被改→invalid；show|list|verify；纯 Python，未接 MCP/Studio", description="V7-50 装配说明报告 nf-assembly-report/1：generate|show|list|attach|omit|verify；由真实 V7-43 receipt/门报告/gaps 台账自动生成（不手写）；可选附随可关闭；非审计/认证声明；report_digest/verify/stale/tamper；纯 Python，MCP/Studio 如实未做")
+    _add_json_flag(asr)
+    asr.add_argument("--root", default=argparse.SUPPRESS, help="根（含 build-receipt/ 生产证明与真实文件、assembly-gaps/ 缺口台账、assembly-reports/ 报告；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio；缺根不创建）")
+    asrsub = asr.add_subparsers(dest="assembly_report_cmd", required=True, parser_class=NfParser)
+
+    def _asr_leaf(name: str, help_text: str, func):
+        pp = asrsub.add_parser(name, help=help_text, description=help_text)
+        _add_json_flag(pp)
+        pp.set_defaults(func=func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _asr_leaf("generate", "写（同 id 同内容幂等、不覆盖）：generate RECEIPT [--gaps FILE] [--deliverable ID] [--include|--omit|--no-report] [--omit-reason TEXT] [--by NAME] [--at ISO8601] [--root ROOT] → 读真实 V7-43 生产证明 nf-build-receipt/1（并跑其独立只读 verify 确认订单/输入/输出/做法锁/门报告/受控目录当前一致；invalid→NF-ASR-003、stale→NF-ASR-004、门非 passed→NF-ASR-005）→ 自动派生 nf-assembly-report/1：sources.receipt{id,receipt_digest,path,sha256,bytes}、可选 sources.gaps_ledger{id,ledger_digest,path,sha256,bytes}、inputs、recipe_lock、steps、gates_passed（只列真实门报告 status=passed 且 report_digest 与原始字节一致的门，含 rule/summary/at/by）、gaps_state(recorded|not_recorded)、gaps_note、known_gaps（真实 nf-assembly-gaps/1 台账逐条含 open/resolved 不隐藏）、counts、optional=true、audit_certification=false、disclaimer、attached、attach_policy、omit_reason?、attachment_history、human（确定性可读说明）、report_digest；id=asr_+digest(receipt 绑定 + gaps 绑定 + deliverable)[:16]，报告写 root/assembly-reports/<id>.json（canonical JSON+LF）→ nf-assembly-report-generate-result/1；默认 omit（可选说明默认不附随，omit_reason=not_included_by_default）；--include 附着 attached=true；--omit/--no-report 关闭 attached=false+omit_reason 不报错不阻交付；无 --gaps → gaps_state=not_recorded 不假称全清；同 id 不同内容→NF-ASR-005 拒绝覆盖", assembly_report_cmd.cmd_generate)
+    p.add_argument("receipt", metavar="RECEIPT", help="真实 V7-43 生产证明：nf-build-receipt/1 JSON 文件路径（须在 --root 内）或 --root 下 build-receipt/receipts 的 brc id")
+    p.add_argument("--gaps", default=None, metavar="FILE", help="可选：真实缺口台账 nf-assembly-gaps/1 JSON（--root 内路径，或 --root 下 assembly-gaps/ 的台账 id）；缺省=未登记（gaps_state=not_recorded，不假称无缺口）")
+    p.add_argument("--deliverable", default=None, metavar="ID", help="可选：交付物标识（1..120 字符，进入 id 派生；缺省只用订单 order_id）")
+    _asr_attach_mode = p.add_mutually_exclusive_group()
+    _asr_attach_mode.add_argument("--include", action="store_true", help="把本可选说明附加到交付（attached=true，attach_policy=include，写入首条 include 历史）")
+    _asr_attach_mode.add_argument("--omit", action="store_true", help="关闭本可选说明：attached=false + omit_reason（缺省 not_included_by_default），不报错不阻交付（--omit-reason 可给明确理由）")
+    _asr_attach_mode.add_argument("--no-report", dest="no_report", action="store_true", help="同 --omit：不附随本报告，deliverable 无需带报告；attached=false + omit_reason")
+    p.add_argument("--omit-reason", default=None, metavar="TEXT", help="可选：关闭/未附随理由（1..300 字符；仅非 --include 时可用；缺省 not_included_by_default）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：generated_at 的生成者/历史 by（1..80 字符；缺省 nf-assembly-report）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：生成时间 generated_at（带时区 ISO8601；缺省当前 UTC）")
+
+    p = _asr_leaf("show", "只读 fail-closed（零写）：show REPORT [--root ROOT] → 对装配说明报告做完整性/来源新鲜度/重算校验并给可读说明 → nf-assembly-report-show/1 {report_path,root,state:current|stale|invalid,verified,id,report_digest,attached,issues[{code,kind,message,path?,file?}],human,show_digest}；human=报告生成的可读 Markdown 说明；tamper→NF-ASR-003 exit3、stale→NF-ASR-004 exit1；--json 信封带完整结果", assembly_report_cmd.cmd_show)
+    p.add_argument("report", metavar="REPORT", help="装配说明报告文件路径，或 --root 下 assembly-reports 的 asr_ id（可省 .json）")
+
+    p = _asr_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/assembly-reports/*.json 逐份校验（同 verify）→ nf-assembly-report-list/1 {root,reports[{report_path,id,state,valid,report_digest,attached,order_id,omit_reason,issue_codes[]}],counts{reports,current,invalid,stale,attached,omitted},list_digest}；invalid/stale 如实标出不静默；空/缺失 root→空清单 exit0 不建目录", assembly_report_cmd.cmd_list)
+
+    p = _asr_leaf("attach", "写（仅改附随状态与历史）：attach REPORT [--reason TEXT] [--by NAME] [--at ISO8601] [--root ROOT] → 先按 verify 校验报告（tamper→NF-ASR-003、stale→NF-ASR-004 零写）→ attached=true、attach_policy=include、移除 omit_reason，追加 attachment_history{seq,action:attach,attached:true,at,by,reason?,prev_report_digest=旧 report_digest}，重算 human 与 report_digest（id 不变）→ nf-assembly-report-attach-result/1 {action:attach,changed,report_path,id,report_digest,prev_report_digest,attached,report,result_digest}；已 attached→幂等 changed=false 零写；可重新附（omit 后再 attach）", assembly_report_cmd.cmd_attach)
+    p.add_argument("report", metavar="REPORT", help="装配说明报告文件路径，或 --root 下 assembly-reports 的 asr_ id")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：重新附随理由（1..300 字符，写入历史 reason）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：历史 by（1..80 字符；缺省 nf-assembly-report）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：历史 at（带时区 ISO8601；缺省当前 UTC）")
+
+    p = _asr_leaf("omit", "写（仅改附随状态与历史）：omit REPORT [--reason TEXT] [--by NAME] [--at ISO8601] [--root ROOT] → 先按 verify 校验报告（tamper→NF-ASR-003、stale→NF-ASR-004 零写）→ attached=false、attach_policy=omit、omit_reason=reason（缺省 omitted_by_request），追加 attachment_history{seq,action:omit,attached:false,at,by,reason,prev_report_digest=旧 report_digest}，重算 human 与 report_digest（id 不变）→ nf-assembly-report-attach-result/1 {action:omit,changed,report_digest,prev_report_digest,attached:false,omit_reason,report,result_digest}；已 omitted→幂等 changed=false 零写；关闭可选说明不报错不阻交付", assembly_report_cmd.cmd_omit)
+    p.add_argument("report", metavar="REPORT", help="装配说明报告文件路径，或 --root 下 assembly-reports 的 asr_ id")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="可选：关闭理由（1..300 字符；缺省 omitted_by_request；写入 omit_reason 与历史）")
+    p.add_argument("--by", default=None, metavar="NAME", help="可选：历史 by（1..80 字符；缺省 nf-assembly-report）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：历史 at（带时区 ISO8601；缺省当前 UTC）")
+
+    p = _asr_leaf("verify", "只读 fail-closed（零写）：verify [REPORT] [--root ROOT] → 省略 REPORT 扫描 root/assembly-reports/*.json；独立重算 report_digest/id/schema/human，并重读来源：sources.receipt 原始字节 sha256+bytes 必须与记录一致且跑 V7-43 verify（订单/输入/输出/做法锁/门报告/实际文件）；sources.gaps_ledger 原始字节与 ledger_digest；gates_passed 的 report_digest 与真实门报告原始字节；再按当前记录重算整份报告逐字段（inputs/recipe_lock/steps/gates_passed/known_gaps/counts 等）比对；附随状态校验 attached/attach_policy/omit_reason 与 attachment_history 的 prev_report_digest 链 → nf-assembly-report-verify/1 {scope{kind,report},root,verified,state:current|stale|invalid,counts{reports,current,invalid,stale,issues},items[{kind:assembly_report,report_path,id,state,valid,report_digest,attached,order_id,issues[]}],verify_digest}；来源 receipt/gaps/门报告/实际文件 变或缺（source_receipt_changed/gaps_ledger_changed/gate_report_changed/source_receipt_stale/source_receipt_missing）→stale→NF-ASR-004 exit1；报告字段/human/attached/历史/digest 被改（report_recompute_mismatch/human_recompute_mismatch/attachment_history_prev_mismatch）→invalid→NF-ASR-003 exit3；全部 current exit0；空/缺失 root→空清单 exit0 不建目录", assembly_report_cmd.cmd_verify)
+    p.add_argument("report", nargs="?", default=None, metavar="REPORT", help="可选：装配说明报告文件路径或 asr_ id；省略=核验 --root 下全部报告")
 
     return parser
 
