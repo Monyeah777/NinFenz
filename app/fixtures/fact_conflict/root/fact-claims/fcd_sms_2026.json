@@ -1,0 +1,27 @@
+{
+  "schema": "nf-fact-claims/1",
+  "id": "fcd_sms_2026",
+  "fact_key": "limit.daily",
+  "label": "每日转账限额",
+  "claims": [
+    {
+      "id": "cl_c",
+      "value": {
+        "text": "每日转账限额为一百元"
+      },
+      "display": "每日转账限额为一百元（短信告知）",
+      "source": {
+        "kind": "message",
+        "ref": "sms-2026-03-02",
+        "path": "fact-sources/customer_sms_2026.txt",
+        "pointer": "/lines/2",
+        "quote": "每日转账限额为一百元",
+        "digest": "e61cfb05c21e034a522e73afc10e4304f2b6be8f1824b80b9442acc7cde11519"
+      },
+      "by": "service-owner",
+      "at": "2026-03-02T08:30:00+08:00",
+      "stance": "reported"
+    }
+  ],
+  "doc_digest": "43856c86edce009a8655faa7ad5f3ff4a0ff77c4fbc2046f7a8d691ca33bc862"
+}

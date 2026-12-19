@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-fact-verify.schema.json",
+  "title": "nf-fact-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "verified",
+    "scope",
+    "counts",
+    "items",
+    "checks",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-fact-verify/1"
+    },
+    "verified": {
+      "const": true
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "fact",
+            "report_input"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facts",
+        "resolutions",
+        "conflicts",
+        "resolved",
+        "stale",
+        "invalid"
+      ],
+      "properties": {
+        "facts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolutions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "id",
+          "digest",
+          "state"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "fact",
+              "resolution",
+              "report_input"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "$ref": "#/$defs/hex64"
+          },
+          "state": {
+            "enum": [
+              "conflict",
+              "consistent",
+              "stale_source",
+              "resolved",
+              "stale",
+              "current"
+            ]
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "verify_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

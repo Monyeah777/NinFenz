@@ -10990,6 +10990,41 @@
       "exit": 3,
       "message": "duplicate stale/过期：merge 的 --expect-scan-digest 不符、--plan 的 root_digest/scan_digest 与当前文档重算不符、不带着 plan 的 --expect-scan-digest 不符；undo 当前文档 root_digest 不等于 receipt.post_state.root_digest（合并后又被修改）或 --expect-receipt-digest 不符或共享块已被引用；verify TARGET/--scan/--plan 的当前状态与记录不一致；show 返回 status=stale",
       "fix": "重新运行 nf duplicate scan 生成新扫描/计划并重新 merge；undo 前先 nf duplicate show/verify 核对；旧扫描/回执仅作历史证据；不自动修复、本次零写"
+    },
+    {
+      "code": "NF-FCT-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "fact-conflict 输入非法：fact-claims 文档/claim/source 非 closed、类型/范围/格式不符（id、value 非 number|text 单键、display、source.kind/ref/path/pointer/quote/digest、by/at/stance）、同一 fact_key 的 label 不一致或 claim id 重复、select 参数（--claim/--by/--reason/--at/--expect-conflict-digest）格式非法、verify 同时给 TARGET 与 --report、JSON 参数坏",
+      "fix": "按 nf fact-conflict --help 与 app/schema/fact_conflict/*.schema.json 修正 fact-claims/*.json 或参数（by 必须 human:<name>；path 必须在 fact-sources/ 下；pointer 以 / 开头）；本次零写"
+    },
+    {
+      "code": "NF-FCT-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "fact-conflict 目标不存在：未知 fact_key / fct_ 冲突 id / 未知 claim（选权威 candidate 不存在）、fact-claims 缺失或为空、--report 文件不存在、claims 文档无法读取",
+      "fix": "核对 --root 与 fact-claims/*.json、fact-sources/ 下的来源文档；用 nf fact-conflict list / show <fact_key> 查看当前已知事实与 claim id"
+    },
+    {
+      "code": "NF-FCT-003",
+      "severity": "error",
+      "exit": 1,
+      "message": "fact-conflict 写闸拒绝：select 缺 --confirm、缺具名 human:<name> --by 或给了非 human by、缺非空 --reason、缺 --claim；全部零写",
+      "fix": "显式运行 nf fact-conflict select <fact_key> --claim <cl_...> --confirm --by human:<name> --reason <为何以该版本为准>；写闸不通过时不创建 fact-resolutions/、不改任何文件"
+    },
+    {
+      "code": "NF-FCT-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "fact-conflict 篡改/存档损坏：claims 文档坏 JSON/文件名与 id 不符/doc_digest 不符；fact-resolutions 非 closed、conflict_id/report/current/history/previous 链/conflict_digest/resolution_digest/report_digest 复算不符或与 fact_key 派生不符；外部 --report 非 closed/不可由 claims 复算/伪造 resolution/history；符号链接存档",
+      "fix": "不要手改 fact-claims、fact-resolutions 或伪造报告；从可信副本恢复；verify 只校验不修复、fail-closed 零写；show/list/history/verify/select 遇到即拒绝"
+    },
+    {
+      "code": "NF-FCT-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "fact-conflict stale/过期：select 的 --expect-conflict-digest 与当前 conflict_digest 不符；verify TARGET 的 resolution 当前内容与选定时不一致；verify --report 传入的旧报告/旧 resolution/history 与当前事实或存档不一致；show/history 只返回 state=stale 不报错",
+      "fix": "重新运行 nf fact-conflict show <fact_key> 查看当前并列内容与来源状态（source_status/quote）；确认后重新 select（同 id 且内容已变会以新 conflict_digest 追加 reaffirm receipt）；旧报告/旧选择仅作历史证据；不自动修复、本次零写"
     }
   ]
 }

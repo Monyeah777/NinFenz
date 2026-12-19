@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-fact-conflict-list.schema.json",
+  "title": "nf-fact-conflict-list/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "facts",
+    "invalid",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-fact-conflict-list/1"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "conflict_id",
+          "fact_key",
+          "label",
+          "claims",
+          "conflict",
+          "state",
+          "current_claim_id",
+          "current_by",
+          "history",
+          "conflict_digest"
+        ],
+        "properties": {
+          "conflict_id": {
+            "type": "string",
+            "pattern": "^fct_[0-9a-f]{16}$"
+          },
+          "fact_key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claims": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "unresolved",
+              "resolved",
+              "stale"
+            ]
+          },
+          "current_claim_id": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^cl_[a-z0-9][a-z0-9_-]{0,40}$"
+              }
+            ]
+          },
+          "current_by": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^human:[^\\s]{1,60}$"
+              }
+            ]
+          },
+          "history": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "conflict_digest": {
+            "$ref": "#/$defs/hex64"
+          }
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "file",
+          "message"
+        ],
+        "properties": {
+          "kind": {
+            "const": "resolution"
+          },
+          "file": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facts",
+        "conflicts",
+        "resolved",
+        "stale",
+        "unresolved",
+        "invalid"
+      ],
+      "properties": {
+        "facts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conflicts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "resolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nf-fact-claims.schema.json",
+  "title": "nf-fact-claims/1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "fact_key",
+    "label",
+    "claims",
+    "doc_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-fact-claims/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fcd_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "fact_key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "doc_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "number"
+          ],
+          "properties": {
+            "number": {
+              "type": "number"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "path",
+        "pointer",
+        "quote",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "doc",
+            "order",
+            "message",
+            "record"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^fact-sources/[A-Za-z0-9_./-]+\\.(json|txt|md|markdown)$"
+        },
+        "pointer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^/[^\\s]*$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "value",
+        "display",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^cl_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "value": {
+          "$ref": "#/$defs/value"
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$"
+        },
+        "stance": {
+          "enum": [
+            "asserted",
+            "proposed",
+            "reported"
+          ]
+        }
+      }
+    }
+  }
+}

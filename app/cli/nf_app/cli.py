@@ -79,6 +79,7 @@ from .commands import (
     term_change_cmd,
     outline_cmd,
     duplicate_cmd,
+    fact_conflict_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5077,6 +5078,41 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", nargs="?", default=None, metavar="ID", help="可选：dup_/dpl_/drc_/dru_ id（不给则全量校验归档）")
     p.add_argument("--scan", default=None, metavar="JSON|FILE", help="校验外部 nf-duplicate-scan/1（内联 JSON / 文件 / - stdin）")
     p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-duplicate-plan/1（内联 JSON / 文件 / - stdin）")
+
+    # ---------------------------------------------------------------- fact-conflict (V7-32)
+    fcp = sub.add_parser("fact-conflict", help="V7-32 冲突内容并列对照（nf-fact-claims/1 → nf-fact-conflict/1 + nf-fact-resolution/1）：同一 fact_key 下把不同来源的 claim 版本（数字/文字表述可能矛盾）并列，comparison rows 逐 claim values/equal/distinct + differences，conflict 可见；每条 claim 带 source{kind,ref,path,pointer,quote,digest}（root 下 fact-sources/ 真实文档：.json 用 RFC6901 pointer、.txt|.md 用 /lines/N；quote 必须是该处原文子串；digest=来源原始字节 sha256；不符→source_status=stale）；show/build 只读零写、不自动采信；select 仅在 --confirm + 具名 human:<name> --by + 非空 --reason + 存在 --claim 下写 fact-resolutions/<fct>.json（receipt claim_id/by/at/reason/previous/conflict_digest/resolution_digest；不删其他 claims、不改 claims/来源文档；同 claim 幂等不写，换选/内容已变再确认追加 history[[previous 链]]），未选 state=unresolved，内容已变 state=stale；tamper→NF-FCT-004、stale→NF-FCT-005、写闸→NF-FCT-003；show/list/history/verify fail-closed；纯 Python CLI")
+    _add_json_flag(fcp)
+    fcp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 fact-claims/、fact-sources/、fact-resolutions/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    fcsub = fcp.add_subparsers(dest="fact_conflict_cmd", required=True, parser_class=NfParser)
+
+    def _fc_leaf(name: str, help_text: str, func):
+        pp = leaf(fcsub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _fc_leaf("build", "只读零写：build <fact_key>；按当前 fact-claims/*.json + fact-sources/ 重算 nf-fact-conflict/1 {schema,id:fct_<16hex>,fact_key,label,claims[{id,value{number}|{text},display,source{kind,ref,path,pointer,quote,digest},by?,at?,stance?,source_status:ok|stale,source_issue}],comparison{columns,values(逐claim value),rows[{path:display|value.number|value.text,values(逐claim),equal,distinct}],differences,equal,why},conflict,conflict_digest,resolution(current receipt|null),history[],state:unresolved|resolved|stale,report_digest}；不自动选权威、不建目录不改任何文件", fact_conflict_cmd.cmd_build)
+    p.add_argument("fact_key", metavar="FACT_KEY", help="事实键（如 limit.daily）")
+
+    p = _fc_leaf("show", "只读：show <fct_...|fact_key> → nf-fact-conflict/1；有 resolution 存档则校验 closed/digest/history 链（tamper→NF-FCT-004）；当前内容 conflict_digest 与 current.conflict_digest 不符→state=stale（不报错，仍并列显示/可追引文）；未选→state=unresolved", fact_conflict_cmd.cmd_show)
+    p.add_argument("target", metavar="ID|FACT_KEY", help="冲突 id fct_<16hex> 或 fact_key")
+
+    p = _fc_leaf("list", "只读：列出全部 fact_key 的并列摘要（conflict_id/fact_key/label/claims/conflict/state/current_claim_id/current_by/history/conflict_digest）+ counts + list_digest；坏 resolution 存档/孤立存档进 invalid[{kind,file,message}] 不静默跳过；空 root 返回空清单且不建目录", fact_conflict_cmd.cmd_list)
+
+    p = _fc_leaf("select", "写操作（须 --confirm + 具名 human:<name> --by + 非空 --reason + 存在的 --claim）：select <fct_...|fact_key> --claim <cl_...> [--expect-conflict-digest HEX] [--at T]；缺 confirm/by/reason/claim 或非 human by→NF-FCT-003 零写；未知 claim→NF-FCT-002 零写；expect/当前内容 stale→NF-FCT-005 零写；选定的 claim 记为权威写 fact-resolutions/<fct>.json（receipt claim_id/by/at/reason/previous/conflict_digest/resolution_digest，report 内容快照，history previous 链）；其他 claims 全部保留、fact-claims/fact-sources 不改；同一 claim 且内容未变→幂等不写；换选或内容已变后再确认→追加 history；返回 nf-fact-select-result/1", fact_conflict_cmd.cmd_select)
+    p.add_argument("target", metavar="ID|FACT_KEY", help="冲突 id fct_<16hex> 或 fact_key")
+    p.add_argument("--claim", default=None, metavar="CLAIM_ID", help="要选为权威的 claim id（cl_...；必填，缺→NF-FCT-003 零写）")
+    p.add_argument("--confirm", action="store_true", help="显式确认以该 claim 为权威版本（缺→NF-FCT-003 零写）")
+    p.add_argument("--by", default=None, metavar="human:NAME", help="具名人类决定者（必须 human:<name>；非 human/缺→NF-FCT-003 零写）")
+    p.add_argument("--reason", default=None, metavar="WHY", help="为何以该版本为准（必填非空 1..300；缺→NF-FCT-003 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="带时区时间（缺省当前 UTC）")
+    p.add_argument("--expect-conflict-digest", dest="expect_conflict_digest", default=None, metavar="HEX", help="期望的当前 conflict_digest（不符→NF-FCT-005 stale 零写）")
+
+    p = _fc_leaf("history", "只读：history <fct_...|fact_key> → nf-fact-history/1 {schema,conflict_id,fact_key,state,current(null|receipt),history[receipt...](previous 链),current_conflict_digest(null|hex),history_digest}；有效/过期不报错（state=resolved|stale|unresolved）；tamper→NF-FCT-004", fact_conflict_cmd.cmd_history)
+    p.add_argument("target", metavar="ID|FACT_KEY", help="冲突 id fct_<16hex> 或 fact_key")
+
+    p = _fc_leaf("verify", "只读 fail-closed：verify [TARGET] [--report <JSON|FILE|->]；无目标=校验全部 claims 文档/resolution 存档 closed+digest+history 链+可复算（tamper→NF-FCT-004；stale 计入 counts.stale 不报错）；TARGET=<fct_...|fact_key> 要求当前内容与 current 一致（stale→NF-FCT-005）；--report 校验外部 nf-fact-conflict/1 closed/digest/可复算，并与当前事实/存档一致（tamper→004；stale→005）；返回 nf-fact-verify/1 {schema,verified,scope{kind:all|fact|report_input,target},counts{facts,resolutions,conflicts,resolved,stale,invalid},items[{kind,id,digest,state}],checks[],verify_digest}", fact_conflict_cmd.cmd_verify)
+    p.add_argument("target", nargs="?", default=None, metavar="ID|FACT_KEY", help="可选：fct_<16hex> 或 fact_key（不给则全量校验）")
+    p.add_argument("--report", default=None, metavar="JSON|FILE", help="校验外部 nf-fact-conflict/1（内联 JSON / 文件 / - stdin）")
 
     # ---------------------------------------------------------------- compat (V6-63)
     cp = sub.add_parser("compat", help="V6-63 协议版本与能力协商（nf-compat-manifest/1 + nf-consumer-profile/1 → nf-compat-result/1）：声明 spec_version/requires/adapters，消费方声明 supported_spec/capabilities/legacy_read，逐条可读 reason/fix，显式 adapter 才 adapt，不兼容 load-gate blocked 零加载；旧无 spec_version 清单只读+warning。只读；--record 写回执须 --confirm --reason")

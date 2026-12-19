@@ -1,0 +1,45 @@
+{
+  "schema": "nf-fact-claims/1",
+  "id": "fcd_policy_2024",
+  "fact_key": "limit.daily",
+  "label": "每日转账限额",
+  "claims": [
+    {
+      "id": "cl_a",
+      "value": {
+        "number": 100
+      },
+      "display": "个人客户每日转账限额为 100 元",
+      "source": {
+        "kind": "doc",
+        "ref": "policy-2024#clauses.daily_limit",
+        "path": "fact-sources/policy_2024.json",
+        "pointer": "/clauses/daily_limit",
+        "quote": "个人客户每日转账限额为 100 元",
+        "digest": "237f801e06ca9148cec87bedbe42a8f2714087a5e29d0b1b3a940f5802a98865"
+      },
+      "by": "policy-owner",
+      "at": "2024-03-01T09:00:00+08:00",
+      "stance": "asserted"
+    },
+    {
+      "id": "cl_d",
+      "value": {
+        "number": 100
+      },
+      "display": "单日转账上限 100 元",
+      "source": {
+        "kind": "doc",
+        "ref": "faq-2024-q2",
+        "path": "fact-sources/faq_2024.txt",
+        "pointer": "/lines/1",
+        "quote": "单日转账上限 100 元",
+        "digest": "9914e8ec8179866a5f00598461c946842844913fd6f9c42f4c70f9ff9b13be51"
+      },
+      "by": "support-owner",
+      "at": "2024-06-15T10:00:00+08:00",
+      "stance": "reported"
+    }
+  ],
+  "doc_digest": "50c26008e611bd0946361f56938c6885640c89265e32f22c09f49fba0a147b91"
+}

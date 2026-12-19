@@ -1,0 +1,66 @@
+{
+  "fact_key": "limit.daily",
+  "agree_fact_key": "fee.transfer",
+  "conflict_id": "fct_e0bbe6605739af2f",
+  "label": "每日转账限额",
+  "claim_ids": [
+    "cl_a",
+    "cl_b",
+    "cl_c",
+    "cl_d"
+  ],
+  "values": {
+    "cl_a": {
+      "number": 100
+    },
+    "cl_b": {
+      "number": 200
+    },
+    "cl_c": {
+      "text": "每日转账限额为一百元"
+    },
+    "cl_d": {
+      "number": 100
+    }
+  },
+  "conflict_digest": "ef0345d0beb8a3609432196e14b6413992faeb3a5790a5c7b3d3077c75a21c50",
+  "report_digest_unresolved": "8df181bc818cc2c603045f0e9788d0120274addf7b22647a79b40704f47321d1",
+  "agree_conflict_id": "fct_b4ce36ed52f9b56e",
+  "agree_conflict_digest": "4fd7e6d7b10ad391a9c45ea6824482f5b33931f90d70521e37c0069901f1dfdb",
+  "agree_report_digest": "565a2f3468ba969b3594b10da5e25227284e6cff173db0b61ee5815300fcf605",
+  "agree_claim_ids": [
+    "cl_f1",
+    "cl_f2"
+  ],
+  "select": {
+    "claim_id": "cl_a",
+    "by": "human:lin",
+    "at": "2026-12-19T10:05:00+08:00",
+    "reason": "依据 2024 年支付政策原文，个人客户每日转账限额以 100 元为准"
+  },
+  "receipt_digest": "cf02c43f48ad0d7f90b4679319252898ba9b018d8dfb920ad9e4f650ad7a3708",
+  "select_digest": "c8cfeb509d61159a20e5c70cf89d29be5885da0d14626f6f9e790bba4710ce58",
+  "report_digest_resolved": "79a767336776b0be1d83cc4836609c33a3f367f2c693d1fdf948dff0bc22651c",
+  "idempotent_select_digest": "6b6d40434f19abda57a8063568c1c158440c5c17e5b75063ae9840f4664fb6c6",
+  "idempotent_report_digest": "79a767336776b0be1d83cc4836609c33a3f367f2c693d1fdf948dff0bc22651c",
+  "reselect": {
+    "claim_id": "cl_b",
+    "by": "human:lin",
+    "at": "2026-12-19T10:07:00+08:00",
+    "reason": "2025 年公告调整为 200 元，以最新公告为准"
+  },
+  "reselect_receipt_digest": "fcc85863f5aff1d5ab8ab784fc5da4dea2fee2600ecd2913862d8bc048b517af",
+  "reselect_previous": "cf02c43f48ad0d7f90b4679319252898ba9b018d8dfb920ad9e4f650ad7a3708",
+  "reselect_history_count": 2,
+  "reselect_select_digest": "3f2ea0f09508b95a6985c11063aeb6ff4de16d18cb3b750c25a185f0af4b9c6c",
+  "reselect_report_digest": "f0b28d7950a69f289d74f2bab789fd341ff9077bd6ba4d6978b3ffbc32252a24",
+  "history_digest": "d0374544c8d935f463b3b28586b9ebbb6380138d865cc26ba2f75c6034536705",
+  "source_digests": {
+    "customer_sms_2026.txt": "e61cfb05c21e034a522e73afc10e4304f2b6be8f1824b80b9442acc7cde11519",
+    "faq_2024.txt": "9914e8ec8179866a5f00598461c946842844913fd6f9c42f4c70f9ff9b13be51",
+    "fee_2024.json": "6154df996ee12a98080507b8f0a33fe81ba1c4984176ddf68459a52fc4f43f54",
+    "fee_2025.txt": "01ab69f1a59353aaf60f46f23254d8ec76729c2b1112ec5c0bfbc9b9d759a3a9",
+    "notice_2025.json": "a13f23b8d0c8c39947890e1383bfd91f97ff5fea32cc472df7458b10035dc8ff",
+    "policy_2024.json": "237f801e06ca9148cec87bedbe42a8f2714087a5e29d0b1b3a940f5802a98865"
+  }
+}

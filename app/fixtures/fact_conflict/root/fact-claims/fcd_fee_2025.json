@@ -1,0 +1,27 @@
+{
+  "schema": "nf-fact-claims/1",
+  "id": "fcd_fee_2025",
+  "fact_key": "fee.transfer",
+  "label": "跨行转账手续费",
+  "claims": [
+    {
+      "id": "cl_f2",
+      "value": {
+        "number": 2
+      },
+      "display": "跨行转账手续费为 2 元",
+      "source": {
+        "kind": "doc",
+        "ref": "fee-2025#line1",
+        "path": "fact-sources/fee_2025.txt",
+        "pointer": "/lines/1",
+        "quote": "跨行转账手续费为 2 元",
+        "digest": "01ab69f1a59353aaf60f46f23254d8ec76729c2b1112ec5c0bfbc9b9d759a3a9"
+      },
+      "by": "fee-owner",
+      "at": "2025-01-05T09:00:00+08:00",
+      "stance": "asserted"
+    }
+  ],
+  "doc_digest": "c1fa6928b1b12071013a9a928c969586a1d2a748a4509eed4e2ae2a975b1ed21"
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "nf-fact-claims/1",
+  "id": "fcd_notice_2025",
+  "fact_key": "limit.daily",
+  "label": "每日转账限额",
+  "claims": [
+    {
+      "id": "cl_b",
+      "value": {
+        "number": 200
+      },
+      "display": "每日转账限额调整为 200 元",
+      "source": {
+        "kind": "message",
+        "ref": "notice-2025-01",
+        "path": "fact-sources/notice_2025.json",
+        "pointer": "/announcements/0/text",
+        "quote": "每日转账限额调整为 200 元",
+        "digest": "a13f23b8d0c8c39947890e1383bfd91f97ff5fea32cc472df7458b10035dc8ff"
+      },
+      "by": "ops-owner",
+      "at": "2025-01-05T09:00:00+08:00",
+      "stance": "asserted"
+    }
+  ],
+  "doc_digest": "70ed14bfcc5cb4a4a6affadf9377d1c901147f51623a09214674ac51541fc98b"
+}

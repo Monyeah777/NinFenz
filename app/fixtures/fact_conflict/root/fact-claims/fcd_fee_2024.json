@@ -1,0 +1,27 @@
+{
+  "schema": "nf-fact-claims/1",
+  "id": "fcd_fee_2024",
+  "fact_key": "fee.transfer",
+  "label": "跨行转账手续费",
+  "claims": [
+    {
+      "id": "cl_f1",
+      "value": {
+        "number": 2
+      },
+      "display": "跨行转账手续费为 2 元",
+      "source": {
+        "kind": "doc",
+        "ref": "fee-2024#fees.interbank",
+        "path": "fact-sources/fee_2024.json",
+        "pointer": "/fees/interbank",
+        "quote": "跨行转账手续费为 2 元",
+        "digest": "6154df996ee12a98080507b8f0a33fe81ba1c4984176ddf68459a52fc4f43f54"
+      },
+      "by": "fee-owner",
+      "at": "2024-03-01T09:00:00+08:00",
+      "stance": "asserted"
+    }
+  ],
+  "doc_digest": "8388f76487cf61d9ca69af61b8fbf2e860c1b4f730a09c3514aaaa4e433f3366"
+}
