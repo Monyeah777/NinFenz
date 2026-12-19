@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/nf-plugin-debug-verify/1",
+  "title": "nf-plugin-debug-verify/1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-plugin-debug-verify/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "session",
+            "replays",
+            "replay",
+            "export"
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ]
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "current": {
+      "type": "boolean"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_sessions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_replays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_replays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_replays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_exports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale_exports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid_exports": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "sessions",
+        "current_sessions",
+        "stale_sessions",
+        "invalid_sessions",
+        "replays",
+        "current_replays",
+        "stale_replays",
+        "invalid_replays",
+        "exports",
+        "current_exports",
+        "stale_exports",
+        "invalid_exports"
+      ]
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "trace_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "trace_digest",
+          "event_count"
+        ]
+      }
+    },
+    "replays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "current",
+              "stale",
+              "invalid"
+            ]
+          },
+          "replay_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "id",
+          "trace_id",
+          "event_id",
+          "capability",
+          "state",
+          "replay_digest",
+          "record_digest"
+        ]
+      }
+    },
+    "exports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "current",
+              "invalid"
+            ]
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "export_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "file",
+          "state",
+          "trace_id",
+          "count",
+          "export_digest"
+        ]
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "invalid",
+              "stale"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "code",
+          "message",
+          "target"
+        ]
+      }
+    },
+    "issue_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "root",
+    "scope",
+    "state",
+    "valid",
+    "current",
+    "verified",
+    "counts",
+    "sessions",
+    "replays",
+    "exports",
+    "issues",
+    "issue_count",
+    "state_digest",
+    "result_digest"
+  ]
+}

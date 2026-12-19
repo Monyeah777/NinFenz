@@ -1,0 +1,188 @@
+{
+  "id": "pdbg_v786_demo",
+  "plugin": {
+    "id": "com.nf.export-assistant",
+    "version": "1.2.0"
+  },
+  "created_at": "2026-12-19T10:00:00Z",
+  "created_by": "agent:debug",
+  "events": [
+    {
+      "id": "evt_0001",
+      "seq": 1,
+      "capability": "text.stats",
+      "status": "ok",
+      "input": {
+        "text": "星桥 plugin debug\nsecond line",
+        "locale": "zh-CN"
+      },
+      "output": {
+        "chars": 27,
+        "words": 5,
+        "lines": 2,
+        "sha256": "3a8305130ee9519292256f4cbedf22b4591a75836838942f4ba8f8cf731d46b9"
+      },
+      "duration_ms": 12,
+      "at": "2026-12-19T10:00:01Z"
+    },
+    {
+      "id": "evt_0002",
+      "seq": 2,
+      "capability": "debug.echo",
+      "status": "ok",
+      "input": {
+        "value": {
+          "title": "导出",
+          "max_tokens": 4096,
+          "nested": {
+            "Password": "RAW_PASSWORD_V786",
+            "items": [
+              {
+                "api_key": "RAW_API_KEY_V786"
+              },
+              {
+                "note": "safe-visible"
+              }
+            ]
+          }
+        },
+        "Token": "RAW_TOKEN_V786",
+        "authorization": "Bearer RAW_AUTH_BEARER_V786",
+        "credential": {
+          "user": "svc",
+          "secret": "RAW_CREDENTIAL_V786"
+        },
+        "cookie": "sid=RAW_COOKIE_V786",
+        "headers": {
+          "X-Api-Key": "RAW_HEADER_KEY_V786",
+          "X-Trace-Id": "trace-visible-42"
+        },
+        "hint": "call me with password=RAW_INLINE_PASS_V786 and token=RAW_INLINE_TOKEN_V786"
+      },
+      "output": {
+        "echo": {
+          "title": "导出",
+          "max_tokens": 4096,
+          "nested": {
+            "Password": "RAW_PASSWORD_V786",
+            "items": [
+              {
+                "api_key": "RAW_API_KEY_V786"
+              },
+              {
+                "note": "safe-visible"
+              }
+            ]
+          },
+          "headers": {
+            "X-Api-Key": "RAW_HEADER_KEY_V786",
+            "X-Trace-Id": "trace-visible-42"
+          }
+        },
+        "debug_token": "RAW_OUTPUT_TOKEN_V786",
+        "nested_output": [
+          {
+            "cookie": "RAW_OUTPUT_COOKIE_V786"
+          }
+        ],
+        "safe": "visible-output-42"
+      },
+      "duration_ms": 7,
+      "at": "2026-12-19T10:00:02Z"
+    },
+    {
+      "id": "evt_0003",
+      "seq": 3,
+      "capability": "json.canonicalize",
+      "status": "ok",
+      "input": {
+        "value": {
+          "b": [
+            2,
+            1
+          ],
+          "a": "x",
+          "n": 3
+        }
+      },
+      "output": {
+        "canonical": "{\"a\":\"x\",\"b\":[2,1],\"n\":3}",
+        "digest": "ea78d141f9c7369685a881523c80c9ad095c9e0d62d5fd164b3d41e2889e2be5"
+      },
+      "duration_ms": 5,
+      "at": "2026-12-19T10:00:03Z"
+    },
+    {
+      "id": "evt_0004",
+      "seq": 4,
+      "capability": "collection.filter",
+      "status": "ok",
+      "input": {
+        "items": [
+          {
+            "id": "a",
+            "score": 3
+          },
+          {
+            "id": "b",
+            "score": 1
+          },
+          {
+            "id": "c",
+            "score": 1
+          }
+        ],
+        "field": "score",
+        "equals": 1
+      },
+      "output": {
+        "matched": [
+          {
+            "id": "b",
+            "score": 1
+          },
+          {
+            "id": "c",
+            "score": 1
+          }
+        ],
+        "count": 2
+      },
+      "duration_ms": 4,
+      "at": "2026-12-19T10:00:04Z"
+    },
+    {
+      "id": "evt_0005",
+      "seq": 5,
+      "capability": "data-source.read",
+      "status": "error",
+      "input": {
+        "source": "ds_orders",
+        "api_key": "RAW_KEY_V786",
+        "headers": {
+          "Authorization": "Bearer RAW_AUTH_BEARER_V786"
+        },
+        "cookie": "sid=RAW_COOKIE_V786",
+        "query": {
+          "where": "status='paid'",
+          "limit": 5
+        }
+      },
+      "error": "connect failed: upstream 401 for source ds_orders: Authorization: Bearer RAW_ERR_BEARER_V786 api_key=RAW_ERR_APIKEY_V786 password=RAW_ERR_PASS_V786 token=RAW_ERR_TOKEN_V786; retry with https://svc:RAW_ERR_URLPASS_V786@db.internal/x or sk-RAWERRKEYV7860001 (handle=svc-visible)",
+      "duration_ms": 31,
+      "at": "2026-12-19T10:00:05Z"
+    },
+    {
+      "id": "evt_0006",
+      "seq": 6,
+      "capability": "text.stats",
+      "status": "error",
+      "input": {
+        "text": 42
+      },
+      "error": "text.stats: input.text must be a string",
+      "duration_ms": 3,
+      "at": "2026-12-19T10:00:06Z"
+    }
+  ]
+}

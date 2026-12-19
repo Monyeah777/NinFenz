@@ -133,6 +133,7 @@ from .commands import (
     style_pack_cmd,
     data_source_cmd,
     domain_scaffold_cmd,
+    plugin_debug_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -7913,6 +7914,74 @@ def build_parser() -> argparse.ArgumentParser:
     p = _dsc_leaf("links", "只读零写：links [--root ROOT] → 读取并校验 dev-links.json（registry_digest/closed），对每条链接重验目标：目标缺失→state=stale reason=target_missing+hint；目标被篡改/过期→stale reason=target_invalid|target_stale+issue_codes+hint；域包摘要/版本变→stale reason=package_changed+hint；路径换成另一个包→stale reason=target_replaced+hint；current 才 state=current → nf-domain-scaffold-links/1 {schema,root,registry_path,registry_present,registry_digest,links[{name,path,target,package_id,package_version,package_digest,state,reason,hint,target_state,actual_package_digest,issue_codes?}],count,current_count,stale_count,list_digest,result_digest}；注册表被篡改→NF-DSC-003；links 本身 exit0 并如实列出 stale+hint（verify 才非零）", domain_scaffold_cmd.cmd_links)
 
     _dsc_leaf("verify", "只读零写 fail-closed：verify [--root ROOT] → 全量核验 dev-links.json 与全部链接目标；空 root/无注册表→state=current counts 0 不建文件；任一链接 stale（target_missing/target_invalid/target_stale/package_changed/target_replaced）→state=stale 并 NF-DSC-004（error.result=完整报告）；注册表非 canonical/closed/digest 不符→state=invalid 并 NF-DSC-003（error.result=报告）；current exit0 → nf-domain-scaffold-verify/1 {schema,root,registry_path,registry_present,registry_digest,state:current|stale|invalid,valid,current,verified,links[],counts{links,current,stale,invalid},issues[{kind,code,message,target?}],issue_count,state_digest,result_digest}；不修复不写", domain_scaffold_cmd.cmd_verify)
+
+
+    # ---------------------------------------------------------------- plugin-debug (V7-86)
+    pdbgp = sub.add_parser(
+        "plugin-debug",
+        help="V7-86 插件调试台（nf-plugin-debug-trace/1，纯 Python）：record/capture 记录插件 capability 调用 trace（plugin id/version、events[{id,seq,capability,status ok|error,input,output|error,duration_ms,at,input_digest}]、created_at/created_by/trace_digest，落盘 <root>/plugin-debug/traces/<id>.json + index.json，全部默认脱敏、明文不落盘）→ show/timeline 逐 seq 看能力/脱敏入参/错误/耗时 → export [--format json|jsonl] --out 导出脱敏日志带 marker/count/export_digest 可 verify --export → replay EVENT 仅重放已注册只读纯函数 handler（capabilities 可见），在隔离 scratch 以同一入参执行并记录 replay_digest/duration/record_digest；产品数据摘要 before/after 相同（排除 plugin-debug）；写能力/未知 capability/含脱敏占位入参明确拒绝 → sessions/verify 全量核验 trace/index/export/replay 篡改与 stale。错误码 NF-PDBG-001..007。未接 Rust op / MCP / Studio",
+        description="V7-86 插件调试台 nf-plugin-debug-trace/1：能力调用 trace 记录/时间线/默认递归脱敏/导出/只读隔离重放/篡改与 stale 校验；不提供 --reveal",
+    )
+    _add_json_flag(pdbgp)
+    pdbgp.add_argument("--root", default=argparse.SUPPRESS, metavar="DIR", help="产品 root（debug 日志落 <root>/plugin-debug/；缺省当前目录；replay 排除该目录核对产品摘要）")
+    pdbsub = pdbgp.add_subparsers(dest="plugin_debug_cmd", required=True, parser_class=NfParser)
+
+    def _pdbg_leaf(name, help_text, func, aliases=()):
+        cp = leaf(pdbsub, name, help_text, func, aliases=aliases)
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    p = _pdbg_leaf("record", "写：record --plugin ID --plugin-version SEMVER --capability NAME [--status ok|error] [--input JSON|@FILE|-] [--output JSON|@FILE|-] [--error TEXT] [--duration-ms N] [--session ID] [--event-id ID] [--at UTC] [--created-at UTC] [--by NAME] → 新会话或向已有 current 会话 append 一个事件；input/output/error 先递归脱敏（敏感键 → ***、内嵌 Bearer/JWT/api_key=/sk-…/URL 凭据遮蔽）再落盘，input_digest 为脱敏 input 的 sha256；同会话可继续 record 多事件；--payload FILE 等价 capture 整会话草稿 → nf-plugin-debug-record/1 {schema,action:record|append|capture,root,session_id,trace_path,trace_digest,event_count,ok_count,error_count,event,written,redacted,redaction,result_digest}；坏 id/JSON/status/duration→NF-PDBG-001 零写；已有会话冲突→NF-PDBG-007；append 到被篡改/trace 缺失→NF-PDBG-003/004", plugin_debug_cmd.cmd_record)
+    p.add_argument("--payload", default=None, metavar="FILE", help="整会话 capture 草稿 JSON（{id?,plugin{id,version},created_at?,created_by?,events:[...]}；明文输入会被脱敏后落盘）")
+    p.add_argument("--session", default=None, metavar="ID", help="会话 id pdbg_...（新会话省略则自动生成；已有 current 会话则 append）")
+    p.add_argument("--plugin", default=None, metavar="ID", help="插件 id（新会话必填；append 时若给必须一致）")
+    p.add_argument("--plugin-version", dest="plugin_version", default=None, metavar="SEMVER", help="插件版本 SemVer（新会话必填）")
+    p.add_argument("--capability", default=None, metavar="NAME", help="被调用 capability（如 text.stats、data-source.read）")
+    p.add_argument("--status", default="ok", choices=("ok", "error"), help="事件状态 ok|error（缺省 ok）")
+    p.add_argument("--input", default=None, metavar="JSON|@FILE|-", help="入参 JSON 对象（内联 / @文件 / - stdin）；脱敏后保存")
+    p.add_argument("--output", default=None, metavar="JSON|@FILE|-", help="status=ok 的输出 JSON（必填；脱敏后保存）")
+    p.add_argument("--error", default=None, metavar="TEXT", help="status=error 的错误文本（必填；内嵌敏感模式脱敏）")
+    p.add_argument("--duration-ms", dest="duration_ms", type=int, default=0, metavar="N", help="耗时毫秒整数（0..86400000）")
+    p.add_argument("--at", default=None, metavar="UTC", help="事件时间 UTC YYYY-MM-DDTHH:MM:SSZ（缺省当前）")
+    p.add_argument("--created-at", dest="created_at", default=None, metavar="UTC", help="新会话 created_at（缺省=事件 at）")
+    p.add_argument("--by", default=None, metavar="NAME", help="created_by（缺省 cli）")
+    p.add_argument("--event-id", dest="event_id", default=None, metavar="ID", help="事件 id evt_...（缺省 evt_<seq 4 位>）")
+
+    p = _pdbg_leaf("capture", "写：capture FILE [--session ID] — 从整会话草稿 {id?,plugin{id,version},created_at?,created_by?,events:[{id?,seq?,capability,status,input?,output?,error?,duration_ms,at?}]} 脱敏后写入新会话（不覆盖已有 trace；events 严格 seq 1..N；ok 必须有 output/不得有 error，error 反之）→ nf-plugin-debug-record/1（action=capture）；payload 含未知字段/坏 JSON→NF-PDBG-001 零写；会话已存在→NF-PDBG-007", plugin_debug_cmd.cmd_capture)
+    p.add_argument("payload", metavar="FILE", help="capture 草稿 JSON 文件（可含明文敏感测试值，落盘前脱敏）")
+    p.add_argument("--session", dest="session_opt", default=None, metavar="ID", help="覆盖 payload 的会话 id")
+
+    p = _pdbg_leaf("timeline", "只读：timeline SESSION（或 --session ID）→ nf-plugin-debug-timeline/1 {schema,trace_id,plugin,created_at,created_by,trace_digest,redacted:true,redaction,count,ok_count,error_count,total_duration_ms,entries[按 seq 的脱敏事件: id,seq,capability,status,input,input_digest,output|error,duration_ms,at?],state:current,root,session_path,result_digest}；逐 seq 可见能力/脱敏入参/错误/耗时；trace/index 被篡改→NF-PDBG-003；stale/未登记→NF-PDBG-004；未找到→NF-PDBG-002", plugin_debug_cmd.cmd_timeline)
+    p.add_argument("session", nargs="?", default=None, metavar="SESSION", help="会话 id pdbg_...")
+    p.add_argument("--session", dest="session_opt", default=None, metavar="ID", help=argparse.SUPPRESS)
+
+    p = _pdbg_leaf("show", "只读：show SESSION → nf-plugin-debug-view/1 脱敏视图 {schema,trace_id,plugin,created_at,created_by,trace_digest,redacted:true,redaction,count,ok_count,error_count,total_duration_ms,events[脱敏事件: id,seq,capability,status,input,input_digest,output|error,duration_ms,at?],state:current,root,session_path,view_digest,result_digest}；默认脱敏（敏感键递归 ***、字符串内敏感模式遮蔽；明文不落盘；无 --reveal）；篡改→NF-PDBG-003；stale→NF-PDBG-004；未找到→NF-PDBG-002", plugin_debug_cmd.cmd_show)
+    p.add_argument("session", metavar="SESSION", help="会话 id pdbg_...")
+
+    p = _pdbg_leaf("export", "写（导出日志，脱敏）：export SESSION [--out FILE] [--format json|jsonl] [--jsonl] → 默认 <root>/plugin-debug/exports/<SESSION>.json|.jsonl；JSON 导出 nf-plugin-debug-export-log/1 {schema,marker:NF-PLUGIN-DEBUG-EXPORT/1,trace_id,plugin,created_at,created_by,trace_digest,count,ok_count,error_count,total_duration_ms,redacted:true,redaction,events[脱敏],export_digest}；JSONL 为 header 行 + 每事件 {record_type:event,event} 行 + footer 行（nf-plugin-debug-export-line/1）；export_digest=digest({trace_digest,count,events})；命令结果 nf-plugin-debug-export/1 {schema,format,out,bytes,marker,trace_id,trace_digest,count,ok_count,error_count,total_duration_ms,export_digest,redacted,redaction,events,result_digest}；导出文件只含已脱敏内容；verify --export FILE 独立校验 canonical/marker/count/event/export_digest", plugin_debug_cmd.cmd_export)
+    p.add_argument("session", metavar="SESSION", help="会话 id pdbg_...")
+    p.add_argument("--out", default=None, metavar="FILE", help="导出文件路径（缺省 plugin-debug/exports/<SESSION>.json[jsonl]；原子覆盖）")
+    p.add_argument("--format", default=None, choices=("json", "jsonl"), help="导出格式（缺省 json）")
+    p.add_argument("--jsonl", action="store_true", help="等价 --format jsonl")
+
+    p = _pdbg_leaf("replay", "只读重放：replay EVENT | replay SESSION EVENT | replay EVENT --session ID | replay SESSION --event EVENT（也接受 SESSION:EVENT） [--by NAME] [--at UTC] → 仅已注册只读纯函数 capability（capabilities 可见: debug.echo/text.stats/json.canonicalize/collection.filter）在新建系统临时 scratch 目录 cwd 中以同一脱敏入参执行；返回 status/output|error、replay_digest、duration_ms、handler{name,read_only:true,handler_digest,version}、product_digest_before/after（排除 plugin-debug）、product_unchanged:true、record_digest；写 replay record 到 <root>/plugin-debug/replays/<pdr>.json → nf-plugin-debug-replay/1（记录字段 + root,record_path,written,result_digest）；写能力/未知 capability/入参含 *** 占位→NF-PDBG-005 明确拒绝零写；产品摘要变化→NF-PDBG-006 零写；error 事件若 capability 已注册只读也可重放（handler 确定性入参错误→status=error 并记录，或现逻辑成功→status=ok）", plugin_debug_cmd.cmd_replay)
+    p.add_argument("target", metavar="EVENT|SESSION", help="事件 id evt_...（单参数自动在 current 会话中查找唯一匹配）或会话 id（配 EVENT 位置参数/--event）")
+    p.add_argument("event", nargs="?", default=None, metavar="EVENT", help="事件 id（两个位置参数形式 replay SESSION EVENT）")
+    p.add_argument("--session", dest="session_opt", default=None, metavar="ID", help="显式会话 id（replay EVENT --session ID 或 replay SESSION --event EVENT）")
+    p.add_argument("--event", dest="event_opt", default=None, metavar="EVENT", help="显式事件 id（replay SESSION --event EVENT）")
+    p.add_argument("--by", default=None, metavar="NAME", help="重放操作者（缺省 cli）")
+    p.add_argument("--at", default=None, metavar="UTC", help="重放时间 UTC YYYY-MM-DDTHH:MM:SSZ（缺省当前；不参与 replay_digest）")
+
+    _pdbg_leaf("sessions", "只读：sessions [--root ROOT] → nf-plugin-debug-sessions/1 {schema,root,index_path,index_present,index_digest,sessions[{id,state:current|stale|invalid,reason,trace_digest,event_count,ok_count,error_count,plugin,created_at,created_by,path}],count,current_count,stale_count,invalid_count,list_digest,result_digest}；逐会话核对 trace canonical/schema/digest/seq/input_digest 与 index.json 登记；trace 被改→invalid；index 缺失/未登记/重签后摘要不符/trace 缺失→stale；index.json 自身损坏→NF-PDBG-003；空 root count=0 不建文件", plugin_debug_cmd.cmd_sessions)
+
+    p = _pdbg_leaf("verify", "只读 fail-closed：verify [SESSION] [--all] [--replays] [--replay ID] [--export FILE] → 无参数/--all 全量核验 trace+index、replays、exports；SESSION 只核验该会话；--replays 全部 replay record；--replay ID 单条；--export FILE 独立校验导出文件（无需 root）。检出 trace/index 非 canonical/closed/摘要/seq/input_digest 篡改、index 与 trace 不符 stale、trace 缺失、export marker/count/digest/事件篡改、replay record_digest/replay_digest/handler/trace 引用篡改 → nf-plugin-debug-verify/1 {schema,root,scope{kind,target},state:current|stale|invalid,valid,current,verified,counts{sessions,current_sessions,stale_sessions,invalid_sessions,replays,current_replays,stale_replays,invalid_replays,exports,current_exports,stale_exports,invalid_exports},sessions[],replays[],exports[],issues[{kind,code,message,target}],issue_count,state_digest,result_digest}；invalid→NF-PDBG-003（error.result=报告）；stale→NF-PDBG-004（error.result=报告）；current exit0；空 root current counts 0；不修复不写", plugin_debug_cmd.cmd_verify)
+    p.add_argument("session", nargs="?", default=None, metavar="SESSION", help="可选：只核验该会话 id")
+    p.add_argument("--all", action="store_true", help="全量核验（缺省行为）")
+    p.add_argument("--replays", action="store_true", help="只核验全部 replay records")
+    p.add_argument("--replay", default=None, metavar="ID", help="只核验一条 replay record pdr_...")
+    p.add_argument("--export", default=None, metavar="FILE", help="只校验一个导出的 JSON/JSONL 文件")
+
+    _pdbg_leaf("capabilities", "只读：capabilities → nf-plugin-debug-capabilities/1 {schema,capabilities[{capability,read_only:true,version,description,handler_digest}],count,list_digest,result_digest}；列出已注册的确定性只读纯函数 replay handlers（debug.echo/text.stats/json.canonicalize/collection.filter）；写能力/未知 capability 不在列且 replay 拒绝", plugin_debug_cmd.cmd_capabilities)
 
     return parser
     return parser

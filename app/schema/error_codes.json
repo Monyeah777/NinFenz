@@ -11811,6 +11811,55 @@
       "exit": 3,
       "message": "domain-scaffold 模板源无效或被篡改（fail-closed）：template.json 非 canonical JSON+LF/BOM/CRLF、非 closed 字段、schema/name/version 与目录不一致、description/parameters/files/managed_paths 非法、template_digest 与模板文件实际字节不符（模板源被改）、模板文件缺失/含 CR/非 UTF-8、未知占位符、角色/数量不满足（恰 1 schema，至少各 1 readme/example/contract_test）",
       "fix": "不要手改脚手架模板 template.json 或 files/；从仓库原始夹具 app/fixtures/domain_scaffold/templates 恢复，或用 --templates 指向完整可信模板目录后重试；templates/show-template/diff-template 与 validate 都会 fail-closed"
+    },
+    {
+      "code": "NF-PDBG-001",
+      "severity": "error",
+      "exit": 2,
+      "message": "plugin-debug 输入/参数/IO 非法（零写）：会话/事件/插件 id 或 SemVer/capability 非法；--status 非 ok|error；--duration-ms 非 0..86400000 整数；缺少 ok 的 output 或 error 的 error 文本，或同时给出 output+error；--input/--output/--payload JSON 非法/重复键/NaN/浮点 duration；--at/--created-at 非 UTC YYYY-MM-DDTHH:MM:SSZ；--by 非法；payload 含未知字段；events 非 1..500 或 seq 不连续；capture/verify 文件缺失以外的 IO 错误",
+      "fix": "按 nf plugin-debug --help 修正：会话 id pdbg_...，事件 id evt_...，版本 SemVer，时间 UTC YYYY-MM-DDTHH:MM:SSZ；ok 事件给 --output，error 事件给 --error；输入非法时零写"
+    },
+    {
+      "code": "NF-PDBG-002",
+      "severity": "error",
+      "exit": 3,
+      "message": "plugin-debug 未找到：会话 trace 不存在、会话中不存在该事件、任何 current 会话中都找不到该 EVENT、capture payload/verify 导出文件不存在、verify 的 replay id 不存在",
+      "fix": "用 nf plugin-debug sessions 查看已有会话，用 show/timeline 查看事件 id；确认 --root 与文件路径；replay 可显式给 SESSION EVENT 或 --session"
+    },
+    {
+      "code": "NF-PDBG-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "plugin-debug 完整性校验失败（fail-closed，不修复不写）：trace/index/replay record/导出文件非 canonical JSON+LF（BOM/CRLF/pretty/多余空白）、JSON 非法、closed schema/字段非法、trace_digest/index_digest/record_digest/export_digest/replay_digest 与内容不符、seq 不连续/重复、input_digest 与 input 不符、status=ok 缺 output 或带 error（error 反之）、verify 检出 invalid",
+      "fix": "不要手改 plugin-debug/ 下 trace/index/replay record/导出文件；重新 capture/record 生成可信记录，export 重新导出；用 nf plugin-debug verify 查看 issues；被篡改内容不自动修复"
+    },
+    {
+      "code": "NF-PDBG-004",
+      "severity": "error",
+      "exit": 3,
+      "message": "plugin-debug stale（fail-closed）：trace 自身有效但与 index.json 登记不一致（trace 被改动或重签后 digest/event_count/plugin/created_at/created_by 不符）、index.json 缺失或缺少该会话登记（孤立 trace）、index 登记的 trace 文件缺失，或 verify 检出 stale",
+      "fix": "不要信任 stale 会话；用 show/timeline/verify 查看 issues；需要时重新 capture 或向新会话 record；index.json 不应手改；用 sessions 查看 current/stale/invalid 列表"
+    },
+    {
+      "code": "NF-PDBG-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "plugin-debug replay 明确拒绝（零写、不执行）：capability 是写/有副作用能力（如 doc.write、file.write、*.save/apply/import/install/refresh/add/remove/update/delete/create 等），或未知/未注册 capability，或事件入参含已脱敏占位 ***（trace 不存明文、不提供 --reveal，无法忠实重放）",
+      "fix": "用 nf plugin-debug capabilities 查看已注册只读 handler（debug.echo/text.stats/json.canonicalize/collection.filter）；写能力走正式通道；敏感入参不可重放，改用不含敏感键的只读调用重新 record 后再 replay"
+    },
+    {
+      "code": "NF-PDBG-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "plugin-debug 执行失败：replay 期间产品数据摘要 before/after 不一致（排除 plugin-debug 日志），拒绝写 replay record；replay handler 返回不可序列化结果；导出文件写入失败",
+      "fix": "replay handler 必须是只读纯函数；确认 root 下非 plugin-debug 文件未被其他进程改动；检查导出 --out 路径可写且不是目录"
+    },
+    {
+      "code": "NF-PDBG-007",
+      "severity": "error",
+      "exit": 3,
+      "message": "plugin-debug 冲突（零写不覆盖）：capture 的会话 id 已存在；record --payload 捕获已有会话；append 时 --plugin/--plugin-version 与会话已有插件身份不一致；append 的事件 id 已存在于会话",
+      "fix": "换新的会话 id 或事件 id；向已有会话继续记录用 record 单事件 append（不要给重复 --event-id）；capture 只创建新会话；会话归属以首次创建时的 plugin.id/version 为准"
     }
   ]
 }
