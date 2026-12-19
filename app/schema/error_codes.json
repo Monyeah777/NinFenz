@@ -11312,6 +11312,48 @@
       "exit": 3,
       "message": "form-consistency stale：预览/报告所依据的形态文档已变化、issue 已消除、重复 apply、preview_digest 或选择与当前重算不符、预览 base 过期，零写",
       "fix": "重新 nf form-consistency check 与 fix-preview 取得新的 preview_digest 后再 fix-apply；已 apply 的预览不要重放；用 receipts 看历史"
+    },
+    {
+      "code": "NF-FPK-001",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-pack 校验/输入非法：manifest 不符合 nf-form-pack/1 closed schema、semver/core_min 不兼容、output_schema 非法或非本地引用、projection 非法或执行失败、样例 expected_output 不一致/expected_digest 不符/output_schema 不通过、投射输出不合 output_schema、--sample/--input/--version 参数非法",
+      "fix": "按 nf form-pack validate 的报错定位 manifest 字段：output_schema 用 Draft 2020-12 且顶层 type object、只允许本地 #/... $ref；projection 仅 declarative-v1 的 path/template/const/map/object/count；修正样例或重算 expected_digest/pack_digest 后重跑 validate"
+    },
+    {
+      "code": "NF-FPK-002",
+      "severity": "error",
+      "exit": 2,
+      "message": "form-pack 目标不存在：形态包目录或 manifest.json 缺失、输入文件不存在、样例 id 不存在、未安装该 pack_id/version",
+      "fix": "确认 PACK_DIR 含 manifest.json、--input 文件存在、--sample id 在包内；用 nf form-pack list 查看已安装 pack_id@version"
+    },
+    {
+      "code": "NF-FPK-003",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-pack 篡改或损坏：manifest.pack_digest/record_digest/enabled_digest 复算不符、closed 违背、额外条目/符号链接、坏 JSON、已安装 manifest 的 schema/projection/样例不再自洽、enabled 引用或摘要与已装不符",
+      "fix": "用 nf form-pack verify 定位；恢复被改字节；不要手改 installed/enabled 记录；合法重装用 nf form-pack install --confirm 后再 enable"
+    },
+    {
+      "code": "NF-FPK-004",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-pack 写闸：install 缺 --confirm，零写",
+      "fix": "先 nf form-pack validate PACK_DIR 确认真实通过，再加 install --confirm；安装不自动启用，需另行 enable"
+    },
+    {
+      "code": "NF-FPK-005",
+      "severity": "error",
+      "exit": 3,
+      "message": "form-pack 冲突：同 pack_id@version 已安装且 pack_digest 不同；或该 form_kind 已被其它包/版本启用；零写",
+      "fix": "同版本异 digest 拒绝覆盖：提升 semver 发布新版本；同 form_kind 先 nf form-pack disable 旧包（可带 --version）再 enable 新包"
+    },
+    {
+      "code": "NF-FPK-006",
+      "severity": "error",
+      "exit": 1,
+      "message": "form-pack 未启用或不存在该 form_kind：project --kind 没有 enabled 注册表条目（未 enable 或已 disable），零写",
+      "fix": "nf form-pack list 查看已启用形态；nf form-pack enable PACK_ID --version V 后重跑 project --kind"
     }
   ]
 }

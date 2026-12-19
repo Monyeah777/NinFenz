@@ -1,0 +1,41 @@
+{
+  "schema": "nf-form-pack-examples/1",
+  "packs": {
+    "faq": {
+      "id": "fpk_faq_pack",
+      "version": "1.0.0",
+      "form_kind": "faq_list",
+      "pack_digest": "0bad921259ad26e1909dbc8a6dcc13638470198e9a5c2894ed18605a5c0e9c0d",
+      "validation_digest": "5351a091d511b77dcbb244ba10dcb8b8fef6638b4b9c31f0c5084ada581c684f",
+      "samples": {
+        "smp_launch": {
+          "expected_digest": "d1b36862d1b61996596c721407164ce0b93581d1c4e1dbe847e698837e88af1e",
+          "output_digest": "d1b36862d1b61996596c721407164ce0b93581d1c4e1dbe847e698837e88af1e",
+          "preview_digest": "8b907168005ebc7b626a428fa17df48a973c35d6b0cee466c63a61af6ef28220",
+          "preview_text": "星桥 3.0 发布 · FAQ\n共 2 条\n 1. 何时发布？ → 2026-12-01 正式发布（发布）\n 2. 价格多少？ → 199 元（定价）"
+        }
+      }
+    },
+    "flashcard": {
+      "id": "fpk_flashcard",
+      "version": "1.0.0",
+      "form_kind": "flashcard",
+      "pack_digest": "c67a66d2a597487c069c60d6fc707a749d6a7d8474a2860db074aa79060178ff",
+      "validation_digest": "1372ddb3a608e9ef75cf473c8e68d2dd2ea8fb8b1045442919ee5cbf7eac10e8",
+      "samples": {
+        "smp_release": {
+          "expected_digest": "f884a1dd008c0bba21fe1e7ff9e0433f49e87737ecbdeb142ae43dd0a945e58a",
+          "output_digest": "f884a1dd008c0bba21fe1e7ff9e0433f49e87737ecbdeb142ae43dd0a945e58a",
+          "preview_digest": "517783b58d8037ce4e0127570f00af3b08630e45baff935ef9bd0ad438109ce0",
+          "preview_text": "[front] 星桥发布 | [back] 星桥 3.0 于 2026-12-01 正式发布。 | tags: [\"发布\",\"星桥\"]"
+        },
+        "smp_minimal": {
+          "expected_digest": "17ff2762acbf5ddea3283ed0687bdeea6684bf1f1cf43fd2988feaa913885161",
+          "output_digest": "17ff2762acbf5ddea3283ed0687bdeea6684bf1f1cf43fd2988feaa913885161",
+          "preview_digest": "abd60800845be2c4588c109d98e3813adf22519b30e688803445d962751593b9",
+          "preview_text": "[front] 只有标题 | [back] 最小输入没有 tags。 | tags: []"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "nf-form-pack/1",
+  "id": "fpk_faq_pack",
+  "name": "发布问答列表",
+  "version": "1.0.0",
+  "form_kind": "faq_list",
+  "publisher": "third-party:星桥社区",
+  "description": "把发布素材里的 faq 问答条目投射为 faq_list 形态：标题、问答项与计数（note 等非 faq 条目被过滤）。",
+  "core_min": "0.4.0",
+  "output_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "heading",
+      "items",
+      "count"
+    ],
+    "properties": {
+      "heading": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "items": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "q",
+            "a",
+            "tag"
+          ],
+          "properties": {
+            "q": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "a": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        }
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20
+      }
+    }
+  },
+  "projection": {
+    "kind": "declarative-v1",
+    "fields": [
+      {
+        "name": "heading",
+        "node": {
+          "op": "template",
+          "template": "{{/title}} · FAQ"
+        }
+      },
+      {
+        "name": "items",
+        "node": {
+          "op": "map",
+          "path": "/faq",
+          "where": {
+            "path": "/kind",
+            "equals": "faq"
+          },
+          "item": {
+            "op": "object",
+            "fields": [
+              {
+                "name": "q",
+                "node": {
+                  "op": "path",
+                  "path": "/question"
+                }
+              },
+              {
+                "name": "a",
+                "node": {
+                  "op": "template",
+                  "template": "{{/answer}}（{{/tag}}）"
+                }
+              },
+              {
+                "name": "tag",
+                "node": {
+                  "op": "path",
+                  "path": "/tag"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "count",
+        "node": {
+          "op": "count",
+          "path": "/faq",
+          "where": {
+            "path": "/kind",
+            "equals": "faq"
+          }
+        }
+      }
+    ]
+  },
+  "samples": [
+    {
+      "id": "smp_launch",
+      "input": {
+        "title": "星桥 3.0 发布",
+        "faq": [
+          {
+            "kind": "faq",
+            "question": "何时发布？",
+            "answer": "2026-12-01 正式发布",
+            "tag": "发布"
+          },
+          {
+            "kind": "note",
+            "question": "内部备注：渠道价",
+            "answer": "不对外",
+            "tag": "内部"
+          },
+          {
+            "kind": "faq",
+            "question": "价格多少？",
+            "answer": "199 元",
+            "tag": "定价"
+          }
+        ]
+      },
+      "expected_output": {
+        "heading": "星桥 3.0 发布 · FAQ",
+        "items": [
+          {
+            "q": "何时发布？",
+            "a": "2026-12-01 正式发布（发布）",
+            "tag": "发布"
+          },
+          {
+            "q": "价格多少？",
+            "a": "199 元（定价）",
+            "tag": "定价"
+          }
+        ],
+        "count": 2
+      },
+      "expected_digest": "d1b36862d1b61996596c721407164ce0b93581d1c4e1dbe847e698837e88af1e"
+    }
+  ],
+  "preview": {
+    "title": "FAQ 列表预览",
+    "template": "{{/heading}}\n共 {{/count}} 条\n 1. {{/items/0/q}} → {{/items/0/a}}\n 2. {{/items/1/q}} → {{/items/1/a}}"
+  },
+  "pack_digest": "0bad921259ad26e1909dbc8a6dcc13638470198e9a5c2894ed18605a5c0e9c0d"
+}

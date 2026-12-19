@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-form-pack-operation/1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "nf-form-pack-operation/1"
+    },
+    "action": {
+      "enum": [
+        "enable",
+        "disable"
+      ]
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^fpk_[a-z0-9][a-z0-9_-]{2,47}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "form_kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+    },
+    "pack_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "enabled_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "enabled_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "operation_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "changed",
+    "pack_id",
+    "version",
+    "form_kind",
+    "pack_digest",
+    "enabled",
+    "enabled_path",
+    "enabled_digest",
+    "operation_digest"
+  ],
+  "additionalProperties": false
+}

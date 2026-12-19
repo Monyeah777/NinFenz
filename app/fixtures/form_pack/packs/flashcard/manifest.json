@@ -1,0 +1,107 @@
+{
+  "schema": "nf-form-pack/1",
+  "id": "fpk_flashcard",
+  "name": "闪卡",
+  "version": "1.0.0",
+  "form_kind": "flashcard",
+  "publisher": "third-party:星桥社区",
+  "description": "把要点条目投射为 flashcard 形态 front/back/tags；缺 tags 时走 path default=[]。",
+  "core_min": "0.4.0",
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "front",
+      "back",
+      "tags"
+    ],
+    "properties": {
+      "front": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      },
+      "back": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      },
+      "tags": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "maxItems": 8
+      }
+    }
+  },
+  "projection": {
+    "kind": "declarative-v1",
+    "fields": [
+      {
+        "name": "front",
+        "node": {
+          "op": "template",
+          "template": "{{/title}}"
+        }
+      },
+      {
+        "name": "back",
+        "node": {
+          "op": "path",
+          "path": "/summary"
+        }
+      },
+      {
+        "name": "tags",
+        "node": {
+          "op": "path",
+          "path": "/tags",
+          "default": []
+        }
+      }
+    ]
+  },
+  "samples": [
+    {
+      "id": "smp_release",
+      "input": {
+        "title": "星桥发布",
+        "summary": "星桥 3.0 于 2026-12-01 正式发布。",
+        "tags": [
+          "发布",
+          "星桥"
+        ]
+      },
+      "expected_output": {
+        "front": "星桥发布",
+        "back": "星桥 3.0 于 2026-12-01 正式发布。",
+        "tags": [
+          "发布",
+          "星桥"
+        ]
+      },
+      "expected_digest": "f884a1dd008c0bba21fe1e7ff9e0433f49e87737ecbdeb142ae43dd0a945e58a"
+    },
+    {
+      "id": "smp_minimal",
+      "input": {
+        "title": "只有标题",
+        "summary": "最小输入没有 tags。"
+      },
+      "expected_output": {
+        "front": "只有标题",
+        "back": "最小输入没有 tags。",
+        "tags": []
+      },
+      "expected_digest": "17ff2762acbf5ddea3283ed0687bdeea6684bf1f1cf43fd2988feaa913885161"
+    }
+  ],
+  "preview": {
+    "title": "闪卡预览",
+    "template": "[front] {{/front}} | [back] {{/back}} | tags: {{/tags}}"
+  },
+  "pack_digest": "c67a66d2a597487c069c60d6fc707a749d6a7d8474a2860db074aa79060178ff"
+}

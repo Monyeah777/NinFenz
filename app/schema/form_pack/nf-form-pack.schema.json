@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "nf-form-pack/1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "nf-form-pack/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^fpk_[a-z0-9][a-z0-9_-]{2,47}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "form_kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+    },
+    "publisher": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "core_min": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-((?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9][0-9]*|[0-9]*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
+    "output_schema": {
+      "type": "object"
+    },
+    "projection": {
+      "$ref": "#/$defs/projection"
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sample"
+      },
+      "minItems": 1,
+      "maxItems": 16
+    },
+    "preview": {
+      "$ref": "#/$defs/preview"
+    },
+    "pack_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "name",
+    "version",
+    "form_kind",
+    "publisher",
+    "description",
+    "output_schema",
+    "projection",
+    "samples",
+    "preview"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "projection": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "declarative-v1"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "kind",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9_]{0,47}$"
+        },
+        "node": {
+          "$ref": "#/$defs/node"
+        }
+      },
+      "required": [
+        "name",
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "predicate": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "equals": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "equals"
+      ],
+      "additionalProperties": false
+    },
+    "node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/pathNode"
+        },
+        {
+          "$ref": "#/$defs/templateNode"
+        },
+        {
+          "$ref": "#/$defs/constNode"
+        },
+        {
+          "$ref": "#/$defs/mapNode"
+        },
+        {
+          "$ref": "#/$defs/objectNode"
+        },
+        {
+          "$ref": "#/$defs/countNode"
+        }
+      ]
+    },
+    "pathNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "path"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "default": {}
+      },
+      "required": [
+        "op",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "templateNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "template"
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "op",
+        "template"
+      ],
+      "additionalProperties": false
+    },
+    "constNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "const"
+        },
+        "value": {}
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "mapNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "map"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "where": {
+          "$ref": "#/$defs/predicate"
+        },
+        "item": {
+          "$ref": "#/$defs/node"
+        }
+      },
+      "required": [
+        "op",
+        "path",
+        "item"
+      ],
+      "additionalProperties": false
+    },
+    "objectNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "object"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "op",
+        "fields"
+      ],
+      "additionalProperties": false
+    },
+    "countNode": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "const": "count"
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "where": {
+          "$ref": "#/$defs/predicate"
+        }
+      },
+      "required": [
+        "op",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^smp_[a-z0-9][a-z0-9_-]{1,40}$"
+        },
+        "input": {
+          "type": "object"
+        },
+        "expected_output": {
+          "type": "object"
+        },
+        "expected_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "input",
+        "expected_output"
+      ],
+      "additionalProperties": false
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "title",
+        "template"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

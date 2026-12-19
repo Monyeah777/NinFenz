@@ -87,6 +87,7 @@ from .commands import (
     delivery_spec_cmd,
     i18n_cmd,
     form_consistency_cmd,
+    form_pack_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -5581,6 +5582,51 @@ def build_parser() -> argparse.ArgumentParser:
     p = _fcons_leaf("verify", "只读 fail-closed：verify [--report report.json | --preview preview.json] → nf-consistency-verify/1 {verified,scope{kind:all|report|preview,target},consistent,report_id,report_digest,artifact_digest,counts{docs,facts,issues,receipts},checks,items,issue_ids,verify_digest}；默认全量=docs closed/digest + 一致性 + receipts 校验，仍有 issues→NF-FCO-005（result 带完整 verify）；--report/--preview 复核保存产物：摘要不符/伪造→NF-FCO-003，文档已变→NF-FCO-006 stale；不写任何文件", form_consistency_cmd.cmd_verify)
     p.add_argument("--report", default=None, metavar="report.json", help="可选：check 保存的 nf-consistency-report/1 产物")
     p.add_argument("--preview", default=None, metavar="preview.json", help="可选：fix-preview 保存的 nf-consistency-fix-preview/1 产物")
+
+    # ---------------------------------------------------------------- form-pack (V7-40)
+    fpack = sub.add_parser("form-pack", help="V7-40 形态包：nf-form-pack/1 自包含声明（id/name/semver/form_kind/publisher/description/JSON Schema output_schema/声明式 projection declarative-v1/可验 samples/preview template/pack_digest）→ validate 校验 schema+projection+样例可复现+摘要 → preview 只读零写投射新形态与预览 → install --confirm 按 pack_digest 入 form-packs/installed 库 → enable/disable 维护 form-packs/enabled.json（同 form_kind 冲突拒绝）→ project --kind 只对已启用形态投射（改 manifest 不改 Python 核心）→ list/show/verify；tamper/冲突/未启用 fail-closed；纯 Python CLI，未接 MCP/Studio", description="V7-40 形态包 nf-form-pack/1：validate|preview|install|enable|disable|list|show|project|verify；第三方声明式新形态安装即用、带可验样例、从形态库启用；不改核心；纯 Python")
+    _add_json_flag(fpack)
+    fpack.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 form-packs/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
+    fpacksub = fpack.add_subparsers(dest="form_pack_cmd", required=True, parser_class=NfParser)
+
+    def _fpack_leaf(name: str, help_text: str, func):
+        pp = leaf(fpacksub, name, help_text, func)
+        pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return pp
+
+    p = _fpack_leaf("validate", "只读零写：validate PACK_DIR|manifest.json → 校验 manifest closed schema、semver/core_min、output_schema 合法 Draft2020-12(=object/本地 $ref)、projection 仅 declarative-v1 合法 op、preview 模板、每个样例 projection(input)==expected_output 且 output_schema 通过且 expected_digest==digest(expected_output) → nf-form-pack-validation/1 {valid,pack_id,name,version,form_kind,pack_digest,sample_count,samples[{id,actual_digest,expected_digest,schema_valid}],checks,validation_digest}；坏 manifest/schema/projection/样例→NF-FPK-001 exit1；缺文件→NF-FPK-002 exit2；manifest.pack_digest 不符→NF-FPK-003 exit3", form_pack_cmd.cmd_validate)
+    p.add_argument("pack", metavar="PACK_DIR|MANIFEST", help="形态包目录（含 manifest.json）或 manifest.json 路径")
+
+    p = _fpack_leaf("preview", "只读零写、不安装不启用：preview PACK_DIR|manifest.json [--sample SAMPLE_ID | --input INPUT.json|-] → 整包先过 validate，再对样例或给定输入运行声明式 projection 投射出该包声明的 form_kind 输出（过 output_schema）并渲染 preview template → nf-form-pack-preview/1 {pack_id,name,version,form_kind,pack_digest,source{kind:sample|input,sample_id|null},input,output,output_digest,preview{title,text},preview_digest}；缺省用首个样例；--sample 与 --input 互斥；不写任何文件/不建目录", form_pack_cmd.cmd_preview)
+    p.add_argument("pack", metavar="PACK_DIR|MANIFEST", help="形态包目录（含 manifest.json）或 manifest.json 路径")
+    p.add_argument("--sample", default=None, metavar="SAMPLE_ID", help="可选：包内样例 id（缺省首个样例）")
+    p.add_argument("--input", default=None, metavar="INPUT.json|-", help="可选：输入 JSON 对象文件（- 为 stdin）；与 --sample 互斥")
+
+    p = _fpack_leaf("install", "写（须 --confirm，否则 NF-FPK-004 exit1 零写）：install PACK_DIR|manifest.json --confirm [--at ISO8601] → 整包 validate 后按 pack_digest 写入 --root/form-packs/installed/<pack_id>@<version>.json（nf-form-pack-installed/1：记录 manifest+installed_at+record_digest，canonical+LF 原子写）；同 id+version 同 digest 幂等（不重写、idempotent=true）；同 id+version 异 digest→NF-FPK-005 exit3 零写；不改核心；安装不自动启用 → nf-form-pack-install-result/1", form_pack_cmd.cmd_install)
+    p.add_argument("pack", metavar="PACK_DIR|MANIFEST", help="形态包目录（含 manifest.json）或 manifest.json 路径")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入形态库（缺→NF-FPK-004 零写）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：安装时间（确定性测试用；缺省当前 UTC）")
+
+    p = _fpack_leaf("enable", "写（幂等）：enable PACK_ID [--version V] → 复核已安装记录 closed/record_digest/manifest/samples 后把 {pack_id,version,form_kind,pack_digest} 加入 --root/form-packs/enabled.json（nf-form-pack-enabled/1 + enabled_digest，按 form_kind/pack_id/version 排序）；启用后 project --kind <form_kind> 可用；同一 form_kind 已被其它包/版本启用→NF-FPK-005 exit3 零写（先 disable）；已启用再 enable→changed=false；未安装→NF-FPK-002；已装记录被改→NF-FPK-003 → nf-form-pack-operation/1", form_pack_cmd.cmd_enable)
+    p.add_argument("pack_id", metavar="PACK_ID", help="已安装形态包 id（fpk_...，来自 list）")
+    p.add_argument("--version", default=None, metavar="SEMVER", help="可选：已安装版本（同 id 多版本时必填）")
+
+    p = _fpack_leaf("disable", "写（幂等）：disable PACK_ID [--version V] → 从 enabled.json 移除该包版本条目并重算 enabled_digest；之后 project --kind <其 form_kind>→NF-FPK-006 exit1（未启用）零写；未启用再 disable→changed=false；未安装→NF-FPK-002；注册表/已装记录被改→NF-FPK-003 → nf-form-pack-operation/1", form_pack_cmd.cmd_disable)
+    p.add_argument("pack_id", metavar="PACK_ID", help="已安装形态包 id")
+    p.add_argument("--version", default=None, metavar="SEMVER", help="可选：已安装版本（同 id 多版本时必填）")
+
+    p = _fpack_leaf("list", "只读零写：list → 形态库全部已安装与已启用 → nf-form-pack-library/1 {packs[{pack_id,name,version,form_kind,publisher,pack_digest,installed_at,sample_count,enabled}],enabled[{pack_id,version,form_kind,pack_digest}],counts{installed,enabled},library_digest}；空/缺 root 返回空清单且不建目录；任何记录/注册表被改→NF-FPK-003", form_pack_cmd.cmd_list)
+
+    p = _fpack_leaf("show", "只读零写：show PACK_ID [--version V] → 核验后返回该已安装包完整 manifest+启用状态 → nf-form-pack-show/1 {pack_id,version,form_kind,name,publisher,pack_digest,installed_at,record_digest,enabled,sample_count,manifest,show_digest}；未安装→NF-FPK-002；多版本须 --version（否则 NF-FPK-001）；被改→NF-FPK-003", form_pack_cmd.cmd_show)
+    p.add_argument("pack_id", metavar="PACK_ID", help="已安装形态包 id")
+    p.add_argument("--version", default=None, metavar="SEMVER", help="可选：已安装版本（同 id 多版本时必填）")
+
+    p = _fpack_leaf("project", "只读零写：project --kind FORM_KIND [--sample SAMPLE_ID | --input INPUT.json|-] → 仅当该 form_kind 在 enabled.json 中启用：核验 enabled→installed→manifest 摘要链与样例后，用包内声明式 projection 投射 → nf-form-pack-projection/1 {pack_id,name,version,form_kind,pack_digest,source{kind,sample_id|null},input,output,output_digest,preview{title,text},projection_digest}；未启用/不存在→NF-FPK-006 exit1 零写；被改→NF-FPK-003；缺省用该包首个样例", form_pack_cmd.cmd_project)
+    p.add_argument("--kind", required=True, metavar="FORM_KIND", help="已启用的新形态名（如 faq_list / flashcard）")
+    p.add_argument("--sample", default=None, metavar="SAMPLE_ID", help="可选：该包样例 id（缺省首个样例）")
+    p.add_argument("--input", default=None, metavar="INPUT.json|-", help="可选：输入 JSON 对象文件（- 为 stdin）；与 --sample 互斥")
+
+    p = _fpack_leaf("verify", "只读 fail-closed：verify → 全量核验形态库 closed store（无未知条目/符号链接）、全部 installed 记录 closed/record_digest/文件名、manifest closed+pack_digest、output_schema/projection/preview、全部样例投射==expected_output+expected_digest、enabled 注册表 closed/enabled_digest/唯一 form_kind、enabled 条目与已装 pack_digest/form_kind 一致 → nf-form-pack-verify/1 {verified:true,counts{installed,enabled,checked_samples},checks,packs[{pack_id,version,form_kind,pack_digest,enabled}],issues:[],verify_digest}；任何 tamper/坏档→NF-FPK-003 exit3 且 result 为 verified=false 的 verify 报告（issues 列原因）；空库/缺 root 通过且不建目录", form_pack_cmd.cmd_verify)
 
     return parser
 
