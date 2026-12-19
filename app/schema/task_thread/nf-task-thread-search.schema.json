@@ -1,0 +1,739 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "thread_id",
+    "query",
+    "kinds",
+    "matches",
+    "match_count",
+    "scanned",
+    "thread_digest",
+    "search_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-thread-search/1"
+    },
+    "scope": {
+      "const": "thread"
+    },
+    "thread_id": {
+      "type": "string",
+      "pattern": "^thr_[0-9a-f]{16}$"
+    },
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "instruction",
+          "question",
+          "answer",
+          "candidate",
+          "result",
+          "decision"
+        ]
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/matchEntry"
+      }
+    },
+    "match_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "thread_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "search_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "ai",
+            "human",
+            "system"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "const": "human"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      }
+    },
+    "refs": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_set_id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "question_id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        },
+        "answer_id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        }
+      }
+    },
+    "task_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "board_id",
+        "board_path",
+        "board_digest",
+        "task_id",
+        "slot_id"
+      ],
+      "properties": {
+        "board_id": {
+          "type": "string",
+          "pattern": "^atb_[0-9a-f]{16}$"
+        },
+        "board_path": {
+          "type": "string",
+          "pattern": "^ai-task-boards/atb_[0-9a-f]{16}\\.json$"
+        },
+        "board_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^att_[0-9a-f]{16}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instruction",
+        "question",
+        "answer",
+        "candidate",
+        "result",
+        "decision"
+      ],
+      "properties": {
+        "instruction": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "question": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answer": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "result": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "decision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "kind",
+        "actor",
+        "at",
+        "prev_digest",
+        "entry_digest"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "enum": [
+            "instruction",
+            "question",
+            "answer",
+            "candidate",
+            "result",
+            "decision"
+          ]
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "refs": {
+          "$ref": "#/$defs/refs"
+        },
+        "by": {
+          "$ref": "#/$defs/principal"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "prev_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entry_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "instruction",
+                  "question",
+                  "answer"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "candidate",
+                  "result",
+                  "decision"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "required": [
+                  "candidate_id",
+                  "candidate_set_id",
+                  "candidate_digest"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "answer"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "refs": {
+                "required": [
+                  "question_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "decision"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "by",
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "instruction",
+                  "question",
+                  "answer",
+                  "candidate",
+                  "result"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "by"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question_id",
+        "seq",
+        "text",
+        "asked_by",
+        "asked_at",
+        "answer_ids",
+        "answer_count",
+        "answered"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "type": "string"
+        },
+        "asked_by": {
+          "$ref": "#/$defs/actor"
+        },
+        "asked_at": {
+          "type": "string"
+        },
+        "answer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^the_[0-9a-f]{16}$"
+          }
+        },
+        "answer_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "answered": {
+          "type": "boolean"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry_id",
+        "seq",
+        "candidate_id",
+        "candidate_set_id",
+        "candidate_digest",
+        "by",
+        "reason",
+        "at"
+      ],
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "candidate_id": {
+          "type": "string",
+          "pattern": "^sc_[A-Za-z0-9][A-Za-z0-9._-]{0,47}$"
+        },
+        "candidate_set_id": {
+          "type": "string",
+          "pattern": "^scs_[0-9a-f]{16}$"
+        },
+        "candidate_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "by": {
+          "$ref": "#/$defs/principal"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "matchEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seq",
+        "id",
+        "kind",
+        "actor",
+        "at",
+        "prev_digest",
+        "entry_digest",
+        "matched_fields"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^the_[0-9a-f]{16}$"
+        },
+        "kind": {
+          "enum": [
+            "instruction",
+            "question",
+            "answer",
+            "candidate",
+            "result",
+            "decision"
+          ]
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "at": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "refs": {
+          "$ref": "#/$defs/refs"
+        },
+        "by": {
+          "$ref": "#/$defs/principal"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "prev_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "entry_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "matched_fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "instruction",
+                  "question",
+                  "answer"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "text"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "candidate",
+                  "result",
+                  "decision"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "required": [
+                  "candidate_id",
+                  "candidate_set_id",
+                  "candidate_digest"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "answer"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "refs": {
+                "required": [
+                  "question_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "decision"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "by",
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "instruction",
+                  "question",
+                  "answer",
+                  "candidate",
+                  "result"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "by"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

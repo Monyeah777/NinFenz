@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "scope",
+    "target",
+    "state",
+    "valid",
+    "stale",
+    "id",
+    "thread_path",
+    "thread_digest",
+    "counts",
+    "issues",
+    "checks",
+    "items",
+    "verify_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-thread-verify/1"
+    },
+    "scope": {
+      "enum": [
+        "thread",
+        "all"
+      ]
+    },
+    "target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "enum": [
+        "valid",
+        "invalid",
+        "stale"
+      ]
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "stale": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "thread_path": {
+      "type": "string"
+    },
+    "thread_digest": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threads",
+        "entries",
+        "valid",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "threads": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/verifyItem"
+      }
+    },
+    "verify_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "verifyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "state",
+        "valid",
+        "stale",
+        "issues",
+        "thread_digest",
+        "entry_count"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "invalid",
+            "stale"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "thread_digest": {
+          "type": "string"
+        },
+        "entry_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

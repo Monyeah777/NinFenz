@@ -113,6 +113,7 @@ from .commands import (
     source_coloring_cmd,
     slot_task_template_cmd,
     provider_trial_cmd,
+    task_thread_cmd,
     reading_set_cmd,
     evidence_gap_cmd,
     human_confirm_cmd,
@@ -6834,6 +6835,74 @@ def build_parser() -> argparse.ArgumentParser:
     p = _st_leaf("verify", "只读零写 fail-closed：verify [TARGET] [--expect-digest HEX64] → TARGET=NAME@VERSION（模板）或 sti_<16hex>（实例）或缺省校验全部模板+实例 → nf-slot-task-template-verify/1 {schema,scope,target,kind,state,valid,counts{records,templates,instances,valid,invalid,stale},items[{kind,id,path,state,valid,issues[{state,code,path,reason}],digest}],issues,verify_digest}。模板独立复算：closed schema、路径 name/version 一致、id=stt_+digest(core)[:16]、template_digest、SemVer/name/slot_kind/by/created_at、prompt 占位声明与文本一致且无畸形占位、constraints、output_schema 真实 Draft 2020-12；实例复算：closed schema、id=sti_+digest(core)[:16]、instance_digest、variables 键集/prompt 渲染/版本/constraints/output_schema 与所 pin 模板原样成套、slot_id。tamper（改模板/版本/prompt/约束/schema/digest，改实例/template_ref/variables/digest，含重签后语义不合法）→invalid NF-STT-003；--expect-digest 不符或 pin 模板文件缺失/被改/坏、doc_ref 文档缺失/被改→stale NF-STT-004；不修复不重建", slot_task_template_cmd.cmd_verify)
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：NAME@VERSION 模板或 sti_<16hex> 实例（缺省校验全部）")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 template_digest/instance_digest 不符→stale NF-STT-004（只能与 TARGET 同用）")
+
+    # ---------------------------------------------------------------- task-thread (V7-66)
+    ttp = sub.add_parser("task-thread", help="V7-66 任务线程（nf-task-thread/1）：每个真实 V7-53 槽位任务一个 thread（绑定 board/task/slot）；append-only entries 按 seq 记 instruction|question|answer|candidate|result|decision（actor/at/text/refs/by/reason/prev_digest/entry_digest）；show/context 按时间线看且可按 kind 过滤；search 只在本线程；candidate/result/decision 必须引用真实 V7-17 slot-candidate-set 候选且 slot 匹配、thread task 一致；外 task/错 slot/不存在/伪造 digest 拒；answer 关联本线程 question；decision 需具名人类 by+reason 选本线程已有候选，不删其他候选/记录，精确重复幂等；verify 复算 tamper→invalid 003、board/候选漂移或 --expect-digest 不符→stale 004；无全局不绑定 post/feed；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-66 任务线程 nf-task-thread/1：create|show|context|list|append|search|decide|verify；真 task/slot 绑定 + append-only 六类时间线 + 本线程上下文/搜索 + 真实候选引用与人类决策 + tamper/stale")
+    _add_json_flag(ttp)
+    ttp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（task-threads/、ai-task-boards/、slot-candidate-sets/、orders/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home；缺根不创建）")
+    ttsub = ttp.add_subparsers(dest="task_thread_cmd", required=True, parser_class=NfParser)
+
+    def _tt_leaf(name, help_text, func, aliases=None):
+        cp = leaf(ttsub, name, help_text, func, aliases=aliases or ())
+        cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+        return cp
+
+    def _tt_kinds(cp):
+        cp.add_argument("--kind", action="append", default=None, metavar="KIND", help="可选 kind 过滤（可重复或逗号分隔）：instruction|question|answer|candidate|result|decision；只过滤展示/搜索的 entries，不改线程、counts 仍为全线程")
+
+    p = _tt_leaf("create", "写（从真实 V7-53 board task 派生唯一线程）：create BOARD TASK [--at ISO8601] [--root ROOT] → BOARD=--root/ai-task-boards 内真实 atb_ id 或 root 内路径；TASK=att_ id 或本 board 唯一 slot_id；先复算 board 完整性（invalid→NF-THR-003；stale→NF-THR-004；缺失→002 零写）与 task/slot 存在；id=thr_+digest({schema:'nf-task-thread-id/1',board_id,task_id,slot_id})[:16]；写 canonical JSON <root>/task-threads/<id>.json，task_ref{board_id,board_path,board_digest,task_id,slot_id}；同 board/task/slot/at 同内容幂等 written=false already=true；同一任务已有线程但内容不同/另一线程文件→NF-THR-006 零写；无全局不绑定线程 → nf-task-thread-operation/1", task_thread_cmd.cmd_create)
+    p.add_argument("board", metavar="BOARD", help="真实 V7-53 board：atb_<16hex> id（在 --root/ai-task-boards/）或 --root 内 board 文件路径")
+    p.add_argument("task", metavar="TASK", help="任务：att_<16hex> id 或本 board 唯一 slot_id")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="创建/更新时间（<=64；缺省 UTC now；相同输入+--at 幂等）")
+
+    p = _tt_leaf("show", "只读 fail-closed：show THREAD [--kind KIND ...] [--expect-digest HEX64] → 先 verify（invalid→NF-THR-003；stale/expect 不符→NF-THR-004）；返回 nf-task-thread-show/1 {schema,id,state:'valid',task_ref,created_at,updated_at,entries(按 seq 时间线，可过滤),shown,kinds,counts,questions[{question_id,seq,text,asked_by,asked_at,answer_ids,answer_count,answered}],decisions[{entry_id,seq,candidate_id,candidate_set_id,candidate_digest,by,reason,at}],current_decision,thread_digest,show_digest}；零写", task_thread_cmd.cmd_show)
+    p.add_argument("thread", metavar="THREAD", help="thr_<16hex> id（--root/task-threads/<id>.json）或线程文件路径")
+    _tt_kinds(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004")
+
+    p = _tt_leaf("context", "只读 fail-closed（本任务上下文，不跨 task）：context THREAD [--kind KIND ...] [--expect-digest HEX64] → 先 verify；返回 nf-task-thread-context/1 {schema,id,state:'valid',task_ref,board_task{task_id,slot_id,slot{slot_id,path,pointer},instruction,status,attempt,max_attempts,blocked_by,result,error},entries(时间线，可过滤),shown,kinds,counts,instructions,questions(含 answer_ids),answers,candidates,results,decisions,current_decision,open_questions,thread_digest,context_digest}；只含本线程与本任务，不是全局聊天", task_thread_cmd.cmd_context)
+    p.add_argument("thread", metavar="THREAD", help="thr_<16hex> id 或线程文件路径")
+    _tt_kinds(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004")
+
+    p = _tt_leaf("list", "只读：list → 扫描 --root/task-threads/*.json 逐份复算 verify → nf-task-thread-list/1 {schema,root,threads[{id,path,state:valid|invalid|stale,valid,issues[],thread_digest,entry_count,task_ref?}],count,counts{valid,invalid,stale},invalid:[id|path],stale:[id|path],list_digest}；坏 JSON/被篡改进 invalid、board/候选漂移进 stale 不静默跳过；空/缺失 root→空清单 exit0 不建目录", task_thread_cmd.cmd_list)
+
+    p = _tt_leaf("append", "写（append-only，只增不改旧条目）：append THREAD --kind instruction|question|answer|candidate|result|decision --actor KIND:ID (ai|human|system) [--text TEXT] [--set SCS] [--candidate sc_...] [--candidate-digest HEX64] [--question-id the_...] [--answer-id the_...] [--by HUMAN] [--reason TEXT] [--at ISO8601] [--expect-digest HEX64] → 先 verify；seq=N+1、prev_digest=上条 entry_digest、entry_digest 覆盖本条、thread_digest 重算；instruction/question/answer 必填非空 --text（<=4000，无 CR/NUL）；answer 必填 --question-id（本线程更早 question）；candidate 必填 --candidate 与真实 V7-17 --set（缺省自动发现唯一同槽有效集合；集合完整性/槽位/候选 digest/外 task provenance 实时校验；--candidate-digest 可作断言，伪造不符拒）；result 的候选必须已作为 candidate 条目记在本线程且真实存在，可加 --text；decision 必须具名人类 --by（actor 同人）+非空 --reason，候选必须已在本线程候选记录，精确相同 decision（候选+by.id+reason）重复→already 零写，不同决定追加新条目（旧决定/候选/记录全保留）；末尾同内容（含 --at）append 幂等 already；--expect-digest 不符→NF-THR-004 零写；任何拒绝零写 → nf-task-thread-operation/1（含 entry/thread）", task_thread_cmd.cmd_append)
+    p.add_argument("thread", metavar="THREAD", help="thr_<16hex> id 或线程文件路径")
+    p.add_argument("--kind", required=True, metavar="KIND", help="instruction|question|answer|candidate|result|decision")
+    p.add_argument("--actor", default=None, metavar="KIND:ID", help="ai:<id>|human:<id>|system:<id>（decision 可省略，默认 human:<by.id>；若给必须与 --by 同一人类）")
+    p.add_argument("--text", default=None, metavar="TEXT", help="文本（instruction/question/answer 必填；candidate/result/decision 可选说明；<=4000，禁 CR/NUL）")
+    p.add_argument("--set", dest="set_id", default=None, metavar="SCS", help="V7-17 候选集合 scs_<16hex>（candidate 必须；result/decision 可选消歧）")
+    p.add_argument("--candidate", default=None, metavar="SC_ID", help="V7-17 候选 sc_...（candidate/result/decision 必填）")
+    p.add_argument("--candidate-digest", dest="candidate_digest", default=None, metavar="HEX64", help="可选断言：必须等于引擎从真实候选复算的 digest（伪造不符→NF-THR-005 零写）")
+    p.add_argument("--question-id", dest="question_id", default=None, metavar="THE_ID", help="answer 必填：本线程更早的 question entry id the_<16hex>")
+    p.add_argument("--answer-id", dest="answer_id", default=None, metavar="THE_ID", help="保留参数：当前仅用于显式拒绝不支持的 answer 引用组合")
+    p.add_argument("--by", default=None, metavar="HUMAN", help="decision 必填：具名人类（alice / human:alice；拒机器/模型样身份）")
+    p.add_argument("--reason", default=None, metavar="TEXT", help="decision 必填：非空选择理由（<=1000）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="条目时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004 零写")
+
+    p = _tt_leaf("search", "只读 fail-closed（只搜本线程，无全局搜索）：search THREAD QUERY [--kind KIND ...] [--expect-digest HEX64] → 先 verify；在指定线程的 entries 中大小写不敏感子串匹配 text/kind/at/id/actor.id/refs.*/by.id/by.name/reason；返回 nf-task-thread-search/1 {schema,scope:'thread',thread_id,query,kinds,matches[entry+matched_fields[]],match_count,scanned,thread_digest,search_digest}；其它线程同词不会出现；零写", task_thread_cmd.cmd_search)
+    p.add_argument("thread", metavar="THREAD", help="thr_<16hex> id 或线程文件路径")
+    p.add_argument("query", metavar="QUERY", help="搜索词（非空 <=200，无换行/NUL）")
+    _tt_kinds(p)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004")
+
+    p = _tt_leaf("decide", "写（=append --kind decision 的便捷命令）：decide THREAD --candidate sc_... --by HUMAN --reason TEXT [--set SCS] [--actor human:NAME] [--text TEXT] [--at ISO8601] [--expect-digest HEX64] → 具名人类 --by 必填（拒 ai/bot/model/auto 等机器样身份）、--reason 非空；候选必须已作为 candidate 条目记在本线程（否则 NF-THR-005 零写）；decision entry actor=human:<by.id>、by={id,kind:'human',name[,role]}、refs 钉真实候选 candidate_id/candidate_set_id/candidate_digest；不删其他候选/旧 decision/任何条目；精确相同（同候选+同 by.id+同 reason）重复提交幂等 already 零写；不同候选/理由追加新 decision（current_decision=最新，历史保留） → nf-task-thread-operation/1", task_thread_cmd.cmd_decide)
+    p.add_argument("thread", metavar="THREAD", help="thr_<16hex> id 或线程文件路径")
+    p.add_argument("--candidate", required=True, metavar="SC_ID", help="已在本线程候选记录中的 sc_... 候选 id")
+    p.add_argument("--set", dest="set_id", default=None, metavar="SCS", help="候选集合（候选在本线程多集合出现时消歧）")
+    p.add_argument("--candidate-digest", dest="candidate_digest", default=None, metavar="HEX64", help="可选断言：必须等于本线程候选真实 digest")
+    p.add_argument("--by", required=True, metavar="HUMAN", help="具名人类（alice / human:alice；拒机器/模型样身份）")
+    p.add_argument("--reason", required=True, metavar="TEXT", help="非空选择理由（<=1000）")
+    p.add_argument("--actor", default=None, metavar="KIND:ID", help="可选：必须为 human:<by.id>（同人）；缺省自动 human:<by.id>")
+    p.add_argument("--text", default=None, metavar="TEXT", help="可选说明文本")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="决策时间（<=64；缺省 UTC now）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004 零写")
+
+    p = _tt_leaf("verify", "只读零写 fail-closed：verify [THREAD] [--expect-digest HEX64] → 指定线程或缺省校验全部 task-threads/*.json：closed schema/id 公式/thread_digest/task_ref/逐条 entry_digest/prev 链/seq 连续/entry id/kind 语义/actor/by 具名人类与 reason/refs（answer→本线程更早 question、result/decision→本线程更早 candidate、candidate/result/decision→真实 V7-17 候选且 digest 与槽位 object_ref 匹配、外 task provenance 拒）/counts/真实 board 完整性+board_digest+task+slot；tamper→invalid NF-THR-003（exit3）；board 缺失/变/坏、候选集合缺/坏/槽位变/候选缺或被改、--expect-digest 不符→stale NF-THR-004（exit3）；全部问题一次列全 → nf-task-thread-verify/1；不修复不重建", task_thread_cmd.cmd_verify)
+    p.add_argument("thread", nargs="?", default=None, metavar="THREAD", help="可选：只验指定 thr_<16hex> id 或线程文件路径（缺省全部）")
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发：与当前 thread_digest 不符→stale NF-THR-004（只能与 THREAD 同用）")
 
     return parser
 

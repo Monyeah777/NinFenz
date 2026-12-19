@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "threads",
+    "count",
+    "counts",
+    "invalid",
+    "stale",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-task-thread-list/1"
+    },
+    "root": {
+      "type": "string"
+    },
+    "threads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "state",
+          "valid",
+          "issues",
+          "thread_digest",
+          "entry_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "valid",
+              "invalid",
+              "stale"
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/issue"
+            }
+          },
+          "thread_digest": {
+            "type": "string"
+          },
+          "entry_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "task_ref": {
+            "$ref": "#/$defs/task_ref"
+          }
+        }
+      }
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid",
+        "invalid",
+        "stale"
+      ],
+      "properties": {
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "invalid": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stale": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "list_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "$defs": {
+    "task_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "board_id",
+        "board_path",
+        "board_digest",
+        "task_id",
+        "slot_id"
+      ],
+      "properties": {
+        "board_id": {
+          "type": "string",
+          "pattern": "^atb_[0-9a-f]{16}$"
+        },
+        "board_path": {
+          "type": "string",
+          "pattern": "^ai-task-boards/atb_[0-9a-f]{16}\\.json$"
+        },
+        "board_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "task_id": {
+          "type": "string",
+          "pattern": "^att_[0-9a-f]{16}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

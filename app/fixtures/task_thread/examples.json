@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-19T03:00:00Z",
+  "board_digest": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+  "board_id": "atb_459b75d93a2717dc",
+  "candidate_ids": {
+    "brief_ai": "sc_ai_brief",
+    "brief_manual": "sc_manual_brief",
+    "notes_ai": "sc_ai_notes"
+  },
+  "files": {
+    "ai-task-boards/atb_459b75d93a2717dc.json": {
+      "bytes": 2543,
+      "sha256": "8879ecc56b2564bf7f4b0afc6d5267255051c0e76e87cd63834a7e0acf8a6c52"
+    },
+    "orders/po_ai-board-0001.json": {
+      "bytes": 1852,
+      "sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982"
+    },
+    "plans/board-plan.json": {
+      "bytes": 500,
+      "sha256": "4af9dd5d3d0ccc576df00bb9d2ff4d3152b85150ecb8ee242ed26258ea3a98b3"
+    },
+    "slot-candidate-sets/scs_465043c45f66f505.json": {
+      "bytes": 1151,
+      "sha256": "8fd32b28e246e18a1d291831c7cf56c90c89a236723fb393cb847c0a00b405cb"
+    },
+    "slot-candidate-sets/scs_f407dfbb7703fe74.json": {
+      "bytes": 1172,
+      "sha256": "42634cf95a45ec13c2833eae97a8972c411337da27bdebf2c4a97a56e11f441c"
+    },
+    "task-threads/thr_3800fadb314603ee.json": {
+      "bytes": 3667,
+      "sha256": "2daa121eb905a216b199fb697f868c534dfcaa54b2822fb8ee0b187a85095b79"
+    },
+    "task-threads/thr_8b6734f172e25449.json": {
+      "bytes": 2173,
+      "sha256": "6aad9adf8cafe4877604511dc7438fa29b53f354fa7ec97166cb09ecf51b1e3f"
+    }
+  },
+  "root": "root",
+  "schema": "nf-task-thread-examples/1",
+  "set_ids": {
+    "brief": "scs_f407dfbb7703fe74",
+    "notes": "scs_465043c45f66f505"
+  },
+  "source": "order/plan/slot-candidate-sets bytes copied from app/fixtures/ai_task_board/root; board derived with nf-ai-task-board derive at 2026-12-19T02:00:00Z; threads built with nf task-thread create/append/decide",
+  "task_ids": {
+    "brief": "att_b64076c1d871f744",
+    "notes": "att_6179f521188de9a4"
+  },
+  "threads": {
+    "brief": {
+      "answer_id": "the_52d58f088984a169",
+      "counts": {
+        "answer": 1,
+        "candidate": 2,
+        "decision": 1,
+        "instruction": 1,
+        "question": 1,
+        "result": 1
+      },
+      "current_candidate_id": "sc_ai_brief",
+      "decision_entry_id": "the_b80463e787bda244",
+      "entry_ids": [
+        "the_2719f1927bea7874",
+        "the_580c586712585c26",
+        "the_52d58f088984a169",
+        "the_295f554406684e36",
+        "the_df38c33ad41a2327",
+        "the_e9db9a32b905bfda",
+        "the_b80463e787bda244"
+      ],
+      "path": "task-threads/thr_3800fadb314603ee.json",
+      "question_id": "the_580c586712585c26",
+      "slot_id": "brief",
+      "task_id": "att_b64076c1d871f744",
+      "thread_digest": "9d62fb2ca52cc7bfd7d72a21380c48078dacc6df1a56d167672870920e35ff15",
+      "thread_id": "thr_3800fadb314603ee"
+    },
+    "notes": {
+      "counts": {
+        "answer": 0,
+        "candidate": 1,
+        "decision": 0,
+        "instruction": 1,
+        "question": 1,
+        "result": 1
+      },
+      "entry_ids": [
+        "the_f02329842930c00f",
+        "the_572143faf0358103",
+        "the_7fc71886659fc5f4",
+        "the_178e972725d4dde5"
+      ],
+      "open_question_id": "the_7fc71886659fc5f4",
+      "path": "task-threads/thr_8b6734f172e25449.json",
+      "slot_id": "notes",
+      "task_id": "att_6179f521188de9a4",
+      "thread_digest": "c54a5c1e3e11b40d8606d58157fa0f6d9b08877d8f13919a338c25e598893faf",
+      "thread_id": "thr_8b6734f172e25449"
+    }
+  }
+}
