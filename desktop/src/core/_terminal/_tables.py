@@ -152,8 +152,8 @@ FAMILIES: tuple[dict[str, Any], ...] = (
                   "cockpit", "cockpit-ab", "agent")},
     {"id": "shelf", "name": "资产与货架",
      "summary": "市场、资产台账、模块生命周期、管线派生、组合引擎、域包工厂、产出形态",
-     "commands": ("market", "asset", "module", "pipeline", "combine", "domain",
-                  "output", "rename", "resolve")},
+     "commands": ("market", "asset", "module", "pipeline", "combine", "domain", "domain-pack",
+                 "output", "rename", "resolve")},
     {"id": "verify", "name": "质检与验证",
      "summary": "门禁单进程引擎、正文 lint、一致性报告、断言表、知识签名、评分、差异、解释、状态前置、"
          "发布体检与变更日志生成、许可证、遥测、装配语言 guard 检查/编译",
@@ -325,4 +325,10 @@ FORM_EXEMPT = {
     "--surface-write": "生成器类：`nf shell --surface-write` 把终端面真源投影成生成件，"
                         "落点只有一项且内容由真源确定性重算（`nf shell --surface` 可先看结果），"
                         "逐项追问给不出额外安全边际",
+    "domain-pack new": "域包向导：新建草案参数多（模板/编号/计数），由 --params-file 驱动，一表装不下",
+    "domain-pack draft": "域包向导：同 new，但参数来自 --params-file，属 CLI 参数文件面",
+    "domain-pack copy": "域包向导：从现有包复制需给 source_pack 及一批重写参数，手敲更直接",
+    "domain-pack edit": "域包向导：改生成文件内容（--file/--content/--from-file），内容逐次不同",
+    "domain-pack validate": "域包向导：实跑既有校验器；结果决定是否可 install，属评审步骤",
+    "domain-pack install": "域包向导：仅 fresh validated + --confirm 才本地安装，属显式评审动作",
 }

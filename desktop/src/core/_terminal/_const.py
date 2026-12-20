@@ -77,7 +77,12 @@ CONFIRM_VERBS = (("asset", "add"), ("asset", "rm"), ("asset", "deprecate"),
                  # 2026-10-01 新增 `nf preset` 面时的同步登记：`save` / `rm` / `import` 会改
                  # **本机预设库**（`<NF_HOME>/presets/*.json`）——与 `library deprecate` 同型
                  # （无旗标、直接改状态），`ls` / `show` / `apply` 是只读解析面，不入闸。
-                 ("preset", "save"), ("preset", "rm"), ("preset", "import"))
+                 ("preset", "save"), ("preset", "rm"), ("preset", "import"),
+                 # 2026-12-20 补：`nf domain-pack` 重新纳入终端白名单（surface 与 argparse 面对账
+                 # 修复后，此前漏在 KNOWN_TOP 外）——new/draft/copy/edit/validate/install 都写数据根，
+                 # 且没有 --out/--write 类旗标，故必须按 (命令, 子命令) 登记写闸。
+                 ("domain-pack", "new"), ("domain-pack", "draft"), ("domain-pack", "copy"),
+                 ("domain-pack", "edit"), ("domain-pack", "validate"), ("domain-pack", "install"))
 
 
 #: 「某命令 + 某旗标」才写盘的组合：同一旗标在别的命令上是只读（`pipeline --all` 只扫不改），

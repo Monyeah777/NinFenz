@@ -255,6 +255,115 @@ WRITE_VERBS = tuple((str(c), str(s)) for c, s in _surface.GATES["verbs"])
 #: 手抄版曾漏掉这张表 ⇒ 全屏视图里这些写面**不确认就能跑**；单源化后由 selftest 逐条枚举断言。
 WRITE_PAIRS = tuple((str(c), str(f)) for c, f in _surface.GATES["pairs"])
 
+#: V7 只读子命令白名单（TUI 视图策略；刻意不扩充 KNOWN_TOP——那里的自检要求与 nf 的
+#: argparse 顶层面逐条一致，而 V7 顶层由 scripts/nf.py 转发到 nf_app.cli、不在 nf 解析器中）。
+#: 仅列经审计确认无写副作用且无 --confirm/--by 写闸的只读子命令；—若还带 --out 等写盘旗标，
+#: classify() 仍会判 write 并要求二次确认。V7 其它（写）子命令一律拒绝，请用普通终端 nf …。
+TUI_V7_READONLY = frozenset({
+    ("production-template", "list"),
+    ("production-template", "show"),
+    ("production-series", "list"),
+    ("production-series", "show"),
+    ("production-series", "tree"),
+    ("production-series", "ancestors"),
+    ("production-series", "diff"),
+    ("order-batch", "list"),
+    ("order-batch", "show"),
+    ("order-branch", "list"),
+    ("order-branch", "show"),
+    ("order-branch", "diff"),
+    ("order-branch", "tree"),
+    ("order-branch", "lineage"),
+    ("order-timeline", "show"),
+    ("order-timeline", "verify"),
+    ("delivery-spec", "list"),
+    ("delivery-spec", "show"),
+    ("delivery-spec", "outputs"),
+    ("delivery-spec", "verify"),
+    ("delivery-receipt", "list"),
+    ("delivery-receipt", "show"),
+    ("delivery-receipt", "status"),
+    ("delivery-receipt", "verify"),
+    ("order-handoff", "show"),
+    ("order-handoff", "verify"),
+    ("multiform-export", "list"),
+    ("multiform-export", "show"),
+    ("multiform-export", "verify"),
+    ("schema-gen", "show"),
+    ("schema-gen", "validate"),
+    ("schema-gen", "verify"),
+    ("plugin-debug", "capabilities"),
+    ("plugin-debug", "sessions"),
+    ("plugin-debug", "show"),
+    ("plugin-debug", "timeline"),
+    ("plugin-debug", "verify"),
+    ("context-action-bar", "list"),
+    ("context-action-bar", "show"),
+    ("context-action-bar", "actions"),
+    ("context-action-bar", "bar"),
+    ("context-action-bar", "search"),
+    ("context-action-bar", "verify"),
+    ("capability-index", "show"),
+    ("capability-index", "search"),
+    ("capability-index", "verify"),
+    ("failure-diagnose", "list"),
+    ("failure-diagnose", "show"),
+    ("failure-diagnose", "verify"),
+    ("human-log", "list"),
+    ("human-log", "show"),
+    ("human-log", "verify"),
+    ("build-receipt", "show"),
+    ("build-receipt", "verify"),
+    ("build-receipt", "list"),
+    ("verify-only", "verify"),
+    ("verify-only", "show"),
+    ("verify-only", "list"),
+    ("live-lint", "rules"),
+    ("saved-view", "list"),
+    ("saved-view", "show"),
+    ("saved-view", "sidebar"),
+    ("saved-view", "verify"),
+    ("context-budget", "show"),
+    ("context-budget", "list"),
+    ("context-budget", "verify"),
+    ("cost-limit", "status"),
+    ("cost-limit", "verify"),
+    ("permission", "show"),
+    ("permission", "list"),
+    ("permission", "verify"),
+    ("provider-trial", "show"),
+    ("provider-trial", "list"),
+    ("provider-trial", "verify"),
+    ("clarification-box", "show"),
+    ("clarification-box", "list"),
+    ("clarification-box", "context"),
+    ("clarification-box", "verify"),
+    ("ai-task-board", "show"),
+    ("ai-task-board", "list"),
+    ("ai-task-board", "verify"),
+    ("assembly-report", "show"),
+    ("assembly-report", "list"),
+    ("assembly-report", "verify"),
+    ("preservation-archive", "list"),
+    ("preservation-archive", "show"),
+    ("preservation-archive", "verify"),
+    ("export-checksum", "verify"),
+    ("export-checksum", "show"),
+    ("release-note", "show"),
+    ("release-note", "list"),
+    ("release-note", "verify"),
+    ("evidence-snapshot", "show"),
+    ("evidence-snapshot", "list"),
+    ("evidence-snapshot", "verify"),
+    ("slot-template", "list"),
+    ("slot-template", "show"),
+    ("slot-template", "diff"),
+    ("slot-template", "instances"),
+    ("slot-template", "verify"),
+})
+TUI_V7_TOP_SET = frozenset(top for top, _sub in TUI_V7_READONLY)
+
+
 
 def classify(argv: list) -> str:
     """给一条 argv 定档：`long` / `write` / `read`（拒跑与闸门共用这一个判定）。"""
@@ -603,7 +712,13 @@ def dispatch(root, python, argv: list, *, confirmed: bool = False, timeout: floa
     """执行前统一过闸门：白名单 → 长驻 → 写盘确认 → 密钥形态参数。"""
     if not argv:
         raise UsageError("空命令", "给出一个 nf 子命令")
-    if argv[0] not in KNOWN_TOP and not argv[0].startswith("-"):
+    if argv[0] in TUI_V7_TOP_SET:
+        sub = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else ""
+        if (argv[0], sub) not in TUI_V7_READONLY:
+            raise RefusedError(
+                "TUI 只开放 V7 只读子命令：%s" % " ".join([argv[0]] + ([sub] if sub else [])),
+                "写/其它 V7 子命令请用普通终端 `nf …`；只读白名单见 tui/nf.py TUI_V7_READONLY")
+    elif argv[0] not in KNOWN_TOP and not argv[0].startswith("-"):
         raise UsageError("未知子命令：%s" % argv[0], "用 `nf help` 看命令面，或在菜单里选动作")
     mode = classify(argv)
     if mode == "long":

@@ -5384,13 +5384,86 @@ _COMMAND_HANDLERS = {
 }
 
 
+#: nf_app.cli 顶层命令名缓存（懒加载；仅给「nf 未拥有的命令」转发判定用）。
+_NF_APP_TOP_CACHE = None
+
+
+def _top_level_choices(parser: argparse.ArgumentParser) -> set:
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            return set(action.choices)
+    return set()
+
+
+def _nf_app_top_commands() -> set:
+    """nf_app.cli 真实注册的顶层命令（source of truth = build_parser()；失败返回空集）。
+
+    只在候选命令不属于 nf 既有 argparse 面时才调用；导入失败不劫持，交回 nf 原错误。
+    """
+    global _NF_APP_TOP_CACHE
+    if _NF_APP_TOP_CACHE is not None:
+        return _NF_APP_TOP_CACHE
+    cli_dir = os.path.join(ROOT, "app", "cli")
+    if cli_dir not in sys.path:
+        sys.path.insert(0, cli_dir)
+    try:
+        from nf_app.cli import build_parser as _build_nf_app_parser
+        parser = _build_nf_app_parser()
+    except Exception:  # noqa: BLE001 - nf_app 缺席/坏件时不改变 nf 原 argparse 行为
+        _NF_APP_TOP_CACHE = set()
+        return _NF_APP_TOP_CACHE
+    _NF_APP_TOP_CACHE = _top_level_choices(parser)
+    return _NF_APP_TOP_CACHE
+
+
+def _forward_to_nf_app(raw_argv: list, nf_parser: argparse.ArgumentParser):
+    """nf 未拥有、但 nf_app.cli 真实注册的顶层命令 → 同进程转发（返回退出码或 None）。
+
+    只消费 nf 根选项 `--engine …`（不适用于 nf_app）；`--json` 等与子命令参数原样透传。
+    nf 既有命令永不转发（先按 nf_parser 顶层 choices 排他），保持 81+ 旧命令行为不变。
+    """
+    choices = _top_level_choices(nf_parser)
+    argv = list(raw_argv)
+    i, leading_json = 0, []
+    while i < len(argv):
+        tok = argv[i]
+        if tok == "--engine":
+            i += 2
+            continue
+        if tok.startswith("--engine="):
+            i += 1
+            continue
+        if tok == "--json":
+            leading_json.append(tok)
+            i += 1
+            continue
+        if tok in ("-h", "--help", "--version") or tok.startswith("-"):
+            return None
+        break
+    if i >= len(argv) or argv[i] in choices:
+        return None
+    if argv[i] not in _nf_app_top_commands():
+        return None
+    try:
+        from nf_app.cli import main as _nf_app_main
+    except Exception:  # noqa: BLE001 - 导入失败退化为原 argparse invalid choice
+        return None
+    return _nf_app_main(leading_json + argv[i:])
+
+
 def main(argv=None) -> int:
     # 效率：`--version` 是最常被调用的探测命令，而构建 argparse 面 ≈100 ms——
     # 它不需要命令面，直接短路（输出与 argparse 的 version 动作逐字一致）。
     if argv is not None and list(argv) == ["--version"]:
         print("nf %s" % NF_CLI_VERSION)
         return 0
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    raw_argv = sys.argv[1:] if argv is None else list(argv)
+    # Phase0.3 入口统一：nf 不拥有但 nf_app.cli 真实注册的顶层命令（V7 86 族等）同进程转发。
+    _fwd = _forward_to_nf_app(raw_argv, parser)
+    if _fwd is not None:
+        return _fwd
+    args = parser.parse_args(raw_argv)
     if args.cmd is None:
         _build_parser().print_help()
         return 0
