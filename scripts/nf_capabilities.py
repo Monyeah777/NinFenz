@@ -171,13 +171,7 @@ def render(doc: dict) -> str:
 
 
 
-def validate(doc: dict) -> list[str]:
-    errs: list[str] = []
-    if not isinstance(doc, dict) or doc.get("schema") != "nf-capability-registry/1":
-        return ["顶层 schema 必须是 nf-capability-registry/1"]
-    names = [e.get("name") for e in doc.get("entries", [])]
-    if len(names) != len(set(names)):
-        errs.append("entries[].name 重复")
+def _validate_identity(doc: dict, errs: list[str], names: list) -> None:
     try:
         dispatch = set(nf_tools.parse_dispatch(ROOT)) | set(nf_tools.PY_OPS)
     except Exception:  # noqa: BLE001 - 缺 dispatch 时由 --check 的其它面报告，不在这里吞掉
@@ -193,71 +187,115 @@ def validate(doc: dict) -> list[str]:
     want = hashlib.sha256(canonical_bytes(body)).hexdigest()
     if doc.get("registry_digest") != want:
         errs.append("registry_digest 不符：%s != %s" % (doc.get("registry_digest"), want))
+
+
+def _entry_flag_issues(e: dict, name: object, buckets: set) -> list[str]:
+    out: list[str] = []
+    se = e.get("side_effect")
+    cap = e.get("capability")
+    ann = e.get("annotations") or {}
+    read_only = ann.get("readOnlyHint") is True
+    if se not in ("none", "fs_write"):
+        out.append("%s：side_effect 必须是 none|fs_write" % name)
+    if cap is not None and cap not in buckets:
+        out.append("%s：capability 桶不在 protocol/capabilities.json：%s" % (name, cap))
+    if se == "fs_write" and not cap:
+        out.append("%s：写能力缺 capability 桶" % name)
+    if (cap or se == "fs_write") and not e.get("consent_required"):
+        out.append("%s：需授权动作 consent_required 必须 true" % name)
+    if read_only != (se == "none" and not cap):
+        out.append("%s：readOnlyHint 与 side_effect/capability 不一致" % name)
+    if read_only:
+        if e.get("consent_required"):
+            out.append("%s：只读能力不得要求 consent" % name)
+        if ann.get("idempotentHint") is not True:
+            out.append("%s：只读能力 idempotentHint 必须 true" % name)
+    if not read_only and not e.get("examples"):
+        out.append("%s：写能力必须至少有 1 个 example" % name)
+    if ann.get("destructiveHint") is not False or ann.get("openWorldHint") is not False:
+        out.append("%s：destructive/openWorld 必须按当前本地能力标 false" % name)
+    return out
+
+
+def _entry_lifecycle_issues(e: dict, name: object, by_name: dict) -> list[str]:
+    out: list[str] = []
+    if e.get("deprecated") != (e.get("status") == "deprecated"):
+        out.append("%s：deprecated 与 status=deprecated 必须同真同假" % name)
+    if e.get("deprecated"):
+        rep = e.get("replaced_by")
+        if not rep or rep not in by_name:
+            out.append("%s：弃用能力必须指向真实 replaced_by（%r）" % (name, rep))
+    elif e.get("replaced_by") is not None:
+        out.append("%s：未弃用能力 replaced_by 必须 null" % name)
+    return out
+
+
+def _entry_schema_issues(e: dict, name: object) -> list[str]:
+    out: list[str] = []
+    inp = e.get("input_schema")
+    out_schema = e.get("output_schema")
+    if not isinstance(inp, dict) or inp.get("type") != "object":
+        out.append("%s：input_schema 必须是 type=object 的 JSON Schema" % name)
+    else:
+        props = inp.get("properties")
+        req = inp.get("required") or []
+        if not isinstance(props, dict):
+            out.append("%s：input_schema.properties 必须是对象" % name)
+        elif not set(req) <= set(props):
+            out.append("%s：input_schema.required 含未声明字段" % name)
+        if inp.get("additionalProperties") not in (True, False, None) and not isinstance(inp.get("additionalProperties"), dict):
+            out.append("%s：additionalProperties 必须是 bool/schema" % name)
+    if not isinstance(out_schema, dict):
+        out.append("%s：output_schema 必须补齐为 JSON Schema 对象" % name)
+    return out
+
+
+def _entry_surface_issues(e: dict, name: object) -> list[str]:
+    out: list[str] = []
+    surf = e.get("surfaces") or {}
+    if not any(surf.get(k) for k in ("cli", "mcp", "ui", "tui", "nf_tools")):
+        out.append("%s：每个能力至少有一个面" % name)
+    if not (surf.get("mcp") or {}).get("tool") == name:
+        out.append("%s：MCP tool 名必须等于能力名（同参同 id）" % name)
+    return out
+
+
+def _entry_example_issues(e: dict, name: object) -> list[str]:
+    out: list[str] = []
+    inp = e.get("input_schema")
+    out_schema = e.get("output_schema")
+    for i, ex in enumerate(e.get("examples") or []):
+        if not isinstance(ex, dict) or "input" not in ex:
+            out.append("%s：examples[%d] 缺 input" % (name, i)); continue
+        if isinstance(inp, dict):
+            for issue in validate_instance(ex.get("input"), inp):
+                out.append("%s：examples[%d].input %s %s" % (name, i, issue["path"], issue["message"]))
+        if "output" in ex and isinstance(out_schema, dict):
+            for issue in validate_instance(ex.get("output"), out_schema):
+                out.append("%s：examples[%d].output %s %s" % (name, i, issue["path"], issue["message"]))
+    return out
+
+
+def validate(doc: dict) -> list[str]:
+    errs: list[str] = []
+    if not isinstance(doc, dict) or doc.get("schema") != "nf-capability-registry/1":
+        return ["顶层 schema 必须是 nf-capability-registry/1"]
+    entries = doc.get("entries", [])
+    names = [e.get("name") for e in entries]
+    if len(names) != len(set(names)):
+        errs.append("entries[].name 重复")
+    _validate_identity(doc, errs, names)
     buckets = _bucket_names()
-    by_name = {e.get("name"): e for e in doc.get("entries", [])}
-    for e in doc.get("entries", []):
+    by_name = {e.get("name"): e for e in entries}
+    for e in entries:
         name = e.get("name")
-        se = e.get("side_effect")
-        cap = e.get("capability")
-        ann = e.get("annotations") or {}
-        read_only = ann.get("readOnlyHint") is True
-        if se not in ("none", "fs_write"):
-            errs.append("%s：side_effect 必须是 none|fs_write" % name)
-        if cap is not None and cap not in buckets:
-            errs.append("%s：capability 桶不在 protocol/capabilities.json：%s" % (name, cap))
-        if se == "fs_write" and not cap:
-            errs.append("%s：写能力缺 capability 桶" % name)
-        if (cap or se == "fs_write") and not e.get("consent_required"):
-            errs.append("%s：需授权动作 consent_required 必须 true" % name)
-        if read_only != (se == "none" and not cap):
-            errs.append("%s：readOnlyHint 与 side_effect/capability 不一致" % name)
-        if read_only:
-            if e.get("consent_required"):
-                errs.append("%s：只读能力不得要求 consent" % name)
-            if ann.get("idempotentHint") is not True:
-                errs.append("%s：只读能力 idempotentHint 必须 true" % name)
-        if not read_only and not e.get("examples"):
-            errs.append("%s：写能力必须至少有 1 个 example" % name)
-        if ann.get("destructiveHint") is not False or ann.get("openWorldHint") is not False:
-            errs.append("%s：destructive/openWorld 必须按当前本地能力标 false" % name)
-        if e.get("deprecated") != (e.get("status") == "deprecated"):
-            errs.append("%s：deprecated 与 status=deprecated 必须同真同假" % name)
-        if e.get("deprecated"):
-            rep = e.get("replaced_by")
-            if not rep or rep not in by_name:
-                errs.append("%s：弃用能力必须指向真实 replaced_by（%r）" % (name, rep))
-        elif e.get("replaced_by") is not None:
-            errs.append("%s：未弃用能力 replaced_by 必须 null" % name)
-        inp = e.get("input_schema")
-        out = e.get("output_schema")
-        if not isinstance(inp, dict) or inp.get("type") != "object":
-            errs.append("%s：input_schema 必须是 type=object 的 JSON Schema" % name)
-        else:
-            props = inp.get("properties")
-            req = inp.get("required") or []
-            if not isinstance(props, dict):
-                errs.append("%s：input_schema.properties 必须是对象" % name)
-            elif not set(req) <= set(props):
-                errs.append("%s：input_schema.required 含未声明字段" % name)
-            if inp.get("additionalProperties") not in (True, False, None) and not isinstance(inp.get("additionalProperties"), dict):
-                errs.append("%s：additionalProperties 必须是 bool/schema" % name)
-        if not isinstance(out, dict):
-            errs.append("%s：output_schema 必须补齐为 JSON Schema 对象" % name)
-        surf = e.get("surfaces") or {}
-        if not any(surf.get(k) for k in ("cli", "mcp", "ui", "tui", "nf_tools")):
-            errs.append("%s：每个能力至少有一个面" % name)
-        if not (surf.get("mcp") or {}).get("tool") == name:
-            errs.append("%s：MCP tool 名必须等于能力名（同参同 id）" % name)
-        for i, ex in enumerate(e.get("examples") or []):
-            if not isinstance(ex, dict) or "input" not in ex:
-                errs.append("%s：examples[%d] 缺 input" % (name, i)); continue
-            if isinstance(inp, dict):
-                for issue in validate_instance(ex.get("input"), inp):
-                    errs.append("%s：examples[%d].input %s %s" % (name, i, issue["path"], issue["message"]))
-            if "output" in ex and isinstance(out, dict):
-                for issue in validate_instance(ex.get("output"), out):
-                    errs.append("%s：examples[%d].output %s %s" % (name, i, issue["path"], issue["message"]))
+        errs += _entry_flag_issues(e, name, buckets)
+        errs += _entry_lifecycle_issues(e, name, by_name)
+        errs += _entry_schema_issues(e, name)
+        errs += _entry_surface_issues(e, name)
+        errs += _entry_example_issues(e, name)
     return errs
+
 
 
 

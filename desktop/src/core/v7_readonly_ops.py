@@ -143,6 +143,47 @@ def _root(req: Dict[str, Any]) -> Path:
     return Path(str(req.get("root"))).expanduser()
 
 
+def _app_module(mod_name: str) -> Any:
+    try:
+        return importlib.import_module("nf_app." + mod_name)
+    except ImportError as exc:
+        raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
+
+
+_SPECIAL_OPS = frozenset({"production-template-list", "production-series-list", "order-batch-list",
+                        "order-branch-list", "delivery-receipt-list", "delivery-spec-list",
+                        "plugin-debug-capabilities", "plugin-debug-sessions"})
+
+
+def _special_result(name: str, req: Dict[str, Any]) -> Any:
+    if name == "production-template-list":
+        return _app_module("production_template").list_templates(
+            _root(req), status=req.get("status"), name=req.get("name"))
+    if name == "production-series-list":
+        return _app_module("production_series").list_series(_root(req), name=req.get("name"))
+    if name == "order-batch-list":
+        return _app_module("order_batch").list_batches(_root(req))
+    if name == "order-branch-list":
+        return _app_module("order_branch").list_branches(
+            _root(req), main=req.get("main"), state=req.get("state"))
+    if name == "delivery-receipt-list":
+        return _app_module("delivery_receipt").list_receipts(_root(req), order_id=req.get("order"))
+    if name == "delivery-spec-list":
+        return _app_module("delivery_spec").list_specs(_root(req))
+    if name == "plugin-debug-capabilities":
+        return _app_module("plugin_debug").list_capabilities()
+    return _app_module("plugin_debug").sessions_list(_root(req))
+
+
+def _spec_call(spec: Any, req: Dict[str, Any]) -> Any:
+    """按 (module, fn[, fields]) 规格调 nf_app 引擎。"""
+    if len(spec) == 2:
+        mod_name, fn_name = spec
+        return getattr(_app_module(mod_name), fn_name)(_root(req))
+    mod_name, fn_name, fields = spec
+    return getattr(_app_module(mod_name), fn_name)(**{k: req[k] for k in fields if k in req})
+
+
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     """执行一个 V7 只读 op；业务错误保留 nf_app 的 code/message/fix，由 core.py_ops 转 PyOpError。"""
     if name not in PY_OPS:
@@ -152,79 +193,13 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if not isinstance(req, dict):
         raise ValueError("op 请求体必须是 JSON object")
     _ensure_nf_app()
-    if name == "production-template-list":
-        try:
-            from nf_app import production_template as pt
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.production_template（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return pt.list_templates(_root(req), status=req.get("status"), name=req.get("name"))
-    if name == "production-series-list":
-        try:
-            from nf_app import production_series as ps
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.production_series（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return ps.list_series(_root(req), name=req.get("name"))
-    if name == "order-batch-list":
-        try:
-            from nf_app import order_batch as ob
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.order_batch（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return ob.list_batches(_root(req))
-    if name == "order-branch-list":
-        try:
-            from nf_app import order_branch as ob
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.order_branch（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return ob.list_branches(_root(req), main=req.get("main"), state=req.get("state"))
-    if name == "delivery-receipt-list":
-        try:
-            from nf_app import delivery_receipt as dr
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.delivery_receipt（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return dr.list_receipts(_root(req), order_id=req.get("order"))
-    if name == "delivery-spec-list":
-        try:
-            from nf_app import delivery_spec as ds
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.delivery_spec（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return ds.list_specs(_root(req))
-    if name == "plugin-debug-capabilities":
-        try:
-            from nf_app import plugin_debug as pd
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.plugin_debug（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return pd.list_capabilities()
-    if name == "plugin-debug-sessions":
-        try:
-            from nf_app import plugin_debug as pd
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.plugin_debug（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
-        return pd.sessions_list(_root(req))
-    spec = _ROOT_LIST_OPS.get(name)
+    if name in _SPECIAL_OPS:
+        return _special_result(name, req)
+    spec = _ROOT_LIST_OPS.get(name) or _KW_NO_ROOT_OPS.get(name) or _PARAM_OPS.get(name)
     if spec is not None:
-        mod_name, fn_name = spec
-        try:
-            mod = importlib.import_module("nf_app." + mod_name)
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
-        return getattr(mod, fn_name)(_root(req))
-    spec = _KW_NO_ROOT_OPS.get(name)
-    if spec is not None:
-        mod_name, fn_name, fields = spec
-        try:
-            mod = importlib.import_module("nf_app." + mod_name)
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
-        return getattr(mod, fn_name)(**{k: req[k] for k in fields if k in req})
-    spec = _PARAM_OPS.get(name)
-    if spec is not None:
-        mod_name, fn_name, fields = spec
-        try:
-            mod = importlib.import_module("nf_app." + mod_name)
-        except ImportError as exc:
-            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
-        return getattr(mod, fn_name)(**{k: req[k] for k in fields if k in req})
+        return _spec_call(spec, req)
     raise ValueError("未知 V7 只读 op：%r" % (name,))
+
 
 
 __all__ = ["PY_OPS", "run_op"]

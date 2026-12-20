@@ -19,9 +19,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
-import re
 import sys
 from pathlib import Path
 
@@ -29,13 +26,14 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
 
 from core import atomic_write  # noqa: E402
-
-DISPATCH = "app/core/src/ops/mod.rs"
-CLI_DOC = "app/docs/CLI.md"
-OUT_REL = "app/nf-tools.json"
-SCHEMA = "nf-tools/1"
-ABI = "nf-app-core/1"
-ENDS = ["cli", "android", "desktop-jna"]
+from nf_tools_build import (
+    ABI as ABI, CLI_DOC as CLI_DOC, DISPATCH as DISPATCH, ENDS as ENDS, GUIDE as GUIDE,
+    OUT_REL as OUT_REL, REQUEST_ALIASES as REQUEST_ALIASES, SCHEMA as SCHEMA,
+    SIDE_EFFECTS as SIDE_EFFECTS, _expand_cell as _expand_cell, _rel as _rel,
+    _request_fields as _request_fields, build_payload as _build_payload, classify as _classify_impl,
+    parse_dispatch as parse_dispatch, parse_doc as parse_doc, parse_fields as parse_fields,
+    render as render,
+    )
 
 #: 纯计算 / 校验 / 只读渲染：无落盘、无网络、无子进程（条目按名排序，一行多列）。
 READ_OPS = frozenset({
@@ -104,173 +102,14 @@ PY_OPS = {
     "tbd-draft-show": "none",
 }
 
-SIDE_EFFECTS = ("none", "fs_write", "unknown")
-GUIDE = "修复指引："
-#: CLI.md 里以「同 X」继承字段说明的行（只继承登记字段，不猜）。值为 (目标, 排除字段)。
-REQUEST_ALIASES = {
-    "assemble-explain-check": ("assemble-explain", frozenset({"fragment_id"})),
-}
-
-
-def _rel(root: Path, rel: str) -> Path:
-    return root / rel
-
-
-def parse_dispatch(root: Path) -> list[str]:
-    """从 `dispatch` 的 match arm 取 op 名（代码面权威）。"""
-    src = _rel(root, DISPATCH).read_text(encoding="utf-8")
-    # 一条 arm 可能是 `"a" | "b" => ...`；两个名字都要登记，否则别名进不了 graph/2 白名单。
-    names: list[str] = []
-    for m in re.finditer(r'^[ \t]*((?:"[a-z0-9-]+"[ \t]*\|[ \t]*)*"[a-z0-9-]+")[ \t]*=>', src, re.M):
-        names.extend(re.findall(r'"([a-z0-9-]+)"', m.group(1)))
-    return sorted(set(names))
-
-
-def _expand_cell(text: str) -> list[str]:
-    """展开 `` `a` / `b` `` 与 `` `trust-root-add/rotate/verify` `` 两种写法。"""
-    out: list[str] = []
-    for span in re.findall(r"`([^`]+)`", text):
-        parts = [p.strip() for p in span.split("/")]
-        first = parts[0]
-        prefix = first[: first.rfind("-") + 1] if "-" in first else ""
-        for i, part in enumerate(parts):
-            if not part:
-                continue
-            if i and ("-" not in part) and prefix:
-                part = prefix + part
-            if re.fullmatch(r"[a-z0-9-]+", part):
-                out.append(part)
-    return out
-
-
-def parse_doc(root: Path) -> dict[str, dict]:
-    """解析 CLI.md §3 的 op 表 → {op: {request, result, exit}}（文档面，可能不全）。"""
-    txt = _rel(root, CLI_DOC).read_text(encoding="utf-8")
-    m = re.search(r"^## 3\. Op 表.*?$(.*?)(?=^## )", txt, re.S | re.M)
-    if not m:
-        return {}
-    found: dict[str, dict] = {}
-    for line in m.group(1).splitlines():
-        if not line.startswith("|"):
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 2 or "`" not in cells[0]:
-            continue
-        names = _expand_cell(cells[0])
-        if not names:
-            continue
-        for name in names:
-            found.setdefault(name, {"request": cells[1] if len(cells) > 1 else "",
-                                    "result": cells[2] if len(cells) > 2 else "",
-                                    "exit": cells[3] if len(cells) > 3 else ""})
-    return found
-
-
-def parse_fields(request_cell: str) -> list[str]:
-    """从请求字段说明里取字段名（`name` / `name?` / `a?/b?` / `items[]`）。
-
-    同一反引号里用 `/`、`,`、`+` 并列字段（如 `trust,root,fingerprint?`）时逐个取；
-    `[]` 只是数组标记，登记字段名本身（`outline`）。嵌套对象字面量（含 `{}`）跳过，
-    其中的键属于另一个对象，不冒充顶层请求字段。
-    """
-    names: list[str] = []
-    for span in re.findall(r"`([^`]+)`", request_cell):
-        if "{" in span.split(":", 1)[0] or "}" in span.split(":", 1)[0]:
-            continue
-        head = span.split(":", 1)[0]
-        for part in re.split(r"[/,+]", head):
-            part = part.strip().rstrip("?").strip()
-            if part.endswith("[]"):
-                part = part[:-2]
-            if re.fullmatch(r"[a-z_][a-z0-9_]*", part) and part not in names:
-                names.append(part)
-    return names
 
 
 def classify(name: str) -> str:
-    if name in READ_OPS:
-        return "none"
-    if name in WRITE_OPS:
-        return "fs_write"
-    return "unknown"
-
-
-def _request_fields(name: str, d: dict | None, doc: dict,
-                    reg_entries: dict[str, dict]) -> list[str]:
-    """请求字段：文档解析 → 同 X 继承 → registry input_schema 投影（V6-04 能力契约源优先）。"""
-    fields = parse_fields(d["request"]) if d else []
-    if d and not fields and name in REQUEST_ALIASES:
-        target, omit = REQUEST_ALIASES[name]
-        td = doc.get(target) or {}
-        fields = [f for f in parse_fields(td.get("request", "")) if f not in omit]
-    # V6-04：registry 是能力契约源。CLI.md 未登记的 op 已由 core-handler 静态补录时，
-    # nf-tools 的 request_fields 投影它（不再假装未文档 = 无字段）。
-    re_ = reg_entries.get(name)
-    if isinstance(re_, dict):
-        props = (re_.get("input_schema") or {}).get("properties")
-        if isinstance(props, dict) and props:
-            fields = list(props.keys())
-    return fields
+    return _classify_impl(name, READ_OPS, WRITE_OPS)
 
 
 def build(root: Path) -> dict:
-    ops = parse_dispatch(root)
-    doc = parse_doc(root)
-    reg = root / "app" / "capability-registry.json"
-    reg_entries: dict[str, dict] = {}
-    if reg.is_file():
-        try:
-            reg_doc = json.loads(reg.read_text(encoding="utf-8"))
-            reg_entries = {e.get("name"): e for e in reg_doc.get("entries", [])
-                           if isinstance(e, dict)}
-        except Exception:
-            reg_entries = {}
-    all_ops = READ_OPS | WRITE_OPS
-    names = sorted(set(ops) | set(PY_OPS))
-    extra = sorted(all_ops - set(names))
-    rows = []
-    for name in names:
-        d = doc.get(name)
-        fields = _request_fields(name, d, doc, reg_entries)
-        rows.append({
-            "name": name,
-            "documented": bool(d),
-            "request_fields": fields,
-            "request": d["request"] if d else "",
-            "result": d["result"] if d else "",
-            "exit": d["exit"] if d else "",
-            "side_effect": PY_OPS.get(name) or classify(name),
-            "ends": list(ENDS),
-        })
-    payload = {
-        "schema": SCHEMA,
-        "abi": {"name": ABI},
-        "source": {"dispatch": DISPATCH, "doc": CLI_DOC + " §3"},
-        "count": len(rows),
-        "documented_count": sum(1 for r in rows if r["documented"]),
-        "undocumented": [r["name"] for r in rows if not r["documented"]],
-        "side_effects": {k: sum(1 for r in rows if r["side_effect"] == k)
-                         for k in SIDE_EFFECTS},
-        "ops": rows,
-    }
-    # V6-04：nf-tools 是 registry 的 op 台账视图——顶部带同一 registry 身份（可在 --check 里对照）。
-    if reg.is_file():
-        try:
-            r = json.loads(reg.read_text(encoding="utf-8"))
-            payload["registry_digest"] = r.get("registry_digest")
-            payload["registry_version"] = r.get("version")
-        except Exception:
-            pass
-    if extra:
-        payload["stale_annotations"] = extra
-    payload["digest"] = hashlib.sha256(
-        json.dumps(payload["ops"], ensure_ascii=False, sort_keys=True).encode("utf-8")
-    ).hexdigest()
-    return payload
-
-
-def render(payload: dict) -> str:
-    return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    return _build_payload(root, READ_OPS, WRITE_OPS, PY_OPS)
 
 
 def write(root: Path) -> int:
@@ -328,7 +167,6 @@ def main(argv: list[str] | None = None) -> int:
         return check(ROOT)
     print(render(build(ROOT)), end="")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
