@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:ac4f33a9d42e057ee6ff6b6c064e2ce2789020039472a0d186e90572b30cb6e6
+  - llms.txt:5aa52dc0a308b26cb3ca834f2365594fcb75f23d96a81882012ad510185b5145
 
 ---
+> 重审（2026-12-20）：第八轮全量收口重审：Phase2写能力pilot（saved-view-create/pin、cost-limit-raise、watch-add 4个真实V7写op，registry694/write208/PY_OPS126、protocol/capabilities与write-examples等视图重生成）后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：第六轮全量收口重审：Phase1 batch5 100只读op/registry690、metrics 组合模块拆分与最后4条减债、real docx MVP 导出实现后重生成 llms.txt 等视图，被审对象摘要漂移；本波为拆分后的 combo/domain_pack sink 站点补 SINK_ALLOW 同源理由并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：第五轮全量收口重审：Phase1 batch4 24只读op/registry666、micro3 三缺口及 metrics 减债拆分（prose_lint/text_hygiene/mcp_ops/nf.py 等）后被审对象摘要漂移；本波补 nf_capabilities_schema.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论

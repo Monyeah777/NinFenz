@@ -17,7 +17,7 @@
           "side": "right"
         },
         {
-          "hash": "5056636b25134e4b796d227cc518bd7e1f79e932a2e54917b0977692f4f0b745",
+          "hash": "53601100afe585bf63f6e1717253682ffba99c0e128bd4f017d0d0ec4821ba7a",
           "side": "right"
         },
         {
@@ -53,7 +53,7 @@
           "side": "right"
         },
         {
-          "hash": "5056636b25134e4b796d227cc518bd7e1f79e932a2e54917b0977692f4f0b745",
+          "hash": "53601100afe585bf63f6e1717253682ffba99c0e128bd4f017d0d0ec4821ba7a",
           "side": "right"
         },
         {
@@ -89,7 +89,7 @@
           "side": "left"
         },
         {
-          "hash": "5056636b25134e4b796d227cc518bd7e1f79e932a2e54917b0977692f4f0b745",
+          "hash": "53601100afe585bf63f6e1717253682ffba99c0e128bd4f017d0d0ec4821ba7a",
           "side": "right"
         },
         {
@@ -125,7 +125,7 @@
           "side": "left"
         },
         {
-          "hash": "5056636b25134e4b796d227cc518bd7e1f79e932a2e54917b0977692f4f0b745",
+          "hash": "53601100afe585bf63f6e1717253682ffba99c0e128bd4f017d0d0ec4821ba7a",
           "side": "right"
         },
         {
@@ -153,7 +153,7 @@
       "path": "07_官方核心出厂与社区预设导航.md",
       "proof": [
         {
-          "hash": "8a97e47cd341a446f8fba36edaeacf890e96f7b52a52cfcfd8d3699f2c85b658",
+          "hash": "25979030e4de2127257a5fb0f9351c7209c6ae558b26c91140c70af5c4dabf02",
           "side": "right"
         },
         {
@@ -183,9 +183,9 @@
       ]
     },
     {
-      "digest": "ac4f33a9d42e057ee6ff6b6c064e2ce2789020039472a0d186e90572b30cb6e6",
+      "digest": "5aa52dc0a308b26cb3ca834f2365594fcb75f23d96a81882012ad510185b5145",
       "id": "llms.txt",
-      "leaf": "8a97e47cd341a446f8fba36edaeacf890e96f7b52a52cfcfd8d3699f2c85b658",
+      "leaf": "25979030e4de2127257a5fb0f9351c7209c6ae558b26c91140c70af5c4dabf02",
       "path": "llms.txt",
       "proof": [
         {
@@ -229,7 +229,7 @@
           "side": "right"
         },
         {
-          "hash": "36a213c1ebf8b11fd94ef73e85214eb90ca01bad69576be9f8ba768df1df8c6d",
+          "hash": "ff99a44f0ffb3bc26f4e13e965d45e6db9456dab957319915a73e961cb7e4314",
           "side": "left"
         },
         {
@@ -265,7 +265,7 @@
           "side": "left"
         },
         {
-          "hash": "36a213c1ebf8b11fd94ef73e85214eb90ca01bad69576be9f8ba768df1df8c6d",
+          "hash": "ff99a44f0ffb3bc26f4e13e965d45e6db9456dab957319915a73e961cb7e4314",
           "side": "left"
         },
         {
@@ -309,7 +309,7 @@
           "side": "right"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -345,7 +345,7 @@
           "side": "right"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -381,7 +381,7 @@
           "side": "right"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -417,7 +417,7 @@
           "side": "right"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -453,7 +453,7 @@
           "side": "left"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -489,7 +489,7 @@
           "side": "left"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -525,7 +525,7 @@
           "side": "left"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -561,7 +561,7 @@
           "side": "left"
         },
         {
-          "hash": "e2e6e76cc8415a3538035abebf006bacde3128f4578e2cbaf7dd04532fe10f2b",
+          "hash": "68fd8537eca8ae35c9d1bd74c6536f3b5b3be559740a5ae72c58bbbc18b17381",
           "side": "left"
         },
         {
@@ -601,7 +601,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -637,7 +637,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -673,7 +673,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -709,7 +709,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -745,7 +745,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -781,7 +781,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -817,7 +817,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -853,7 +853,7 @@
           "side": "right"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -889,7 +889,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -925,7 +925,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -961,7 +961,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -997,7 +997,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -1033,7 +1033,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -1069,7 +1069,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -1105,7 +1105,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -1141,7 +1141,7 @@
           "side": "left"
         },
         {
-          "hash": "b704c3c67a2f48ba595ea39c56fca8ed900e6cce3430a7eec9a42c1e83795a92",
+          "hash": "92f187e5cd6b6cc4880deedb9ce004d111bded8fe40ba9c6288aaeb7e0846b4a",
           "side": "left"
         },
         {
@@ -1181,7 +1181,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1217,7 +1217,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1253,7 +1253,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1289,7 +1289,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1325,7 +1325,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1361,7 +1361,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1397,7 +1397,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1433,7 +1433,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1469,7 +1469,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1505,7 +1505,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1541,7 +1541,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1577,7 +1577,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1613,7 +1613,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1649,7 +1649,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1685,7 +1685,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1721,7 +1721,7 @@
           "side": "right"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1757,7 +1757,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1793,7 +1793,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1829,7 +1829,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1865,7 +1865,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1901,7 +1901,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1937,7 +1937,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -1973,7 +1973,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2009,7 +2009,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2045,7 +2045,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2081,7 +2081,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2117,7 +2117,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2153,7 +2153,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2189,7 +2189,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2225,7 +2225,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2261,7 +2261,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2297,7 +2297,7 @@
           "side": "left"
         },
         {
-          "hash": "1ce4e5799c8e67864e1a1899e45a20dfe6318114c585ab019f9f0fe3c92e2eba",
+          "hash": "03ceae119abf002c14b7b5b3caf42acbd33f07e68d2ca7cdf0bec5b5686db80e",
           "side": "left"
         },
         {
@@ -2317,7 +2317,7 @@
           "side": "right"
         },
         {
-          "hash": "b2f849cfa3621647f65e75c7ab57c773df8c20656c9b564d21f6f285ed20b4d5",
+          "hash": "ceba079fc12736cda3e4b04b570f0c71ec37acaab5dc8be3533eb788692b9dc8",
           "side": "left"
         }
       ]
@@ -2333,13 +2333,13 @@
           "side": "left"
         },
         {
-          "hash": "b2f849cfa3621647f65e75c7ab57c773df8c20656c9b564d21f6f285ed20b4d5",
+          "hash": "ceba079fc12736cda3e4b04b570f0c71ec37acaab5dc8be3533eb788692b9dc8",
           "side": "left"
         }
       ]
     }
   ],
-  "root": "49b93a09163351ddb17cfcb91c52830165fa05bb69559570bf985d8d549c5538",
+  "root": "4b002193d7bd1ab4dd5678695874ad055d6c652995757a3bf931b5f059663ca0",
   "schema": "nf-receipts/1",
   "scope": "protocol"
 }
