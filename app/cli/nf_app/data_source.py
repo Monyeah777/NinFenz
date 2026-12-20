@@ -49,7 +49,10 @@ VERIFY_STATE_SCHEMA = "nf-data-source-verify-state/1"
 
 SOURCES_DIR = "data-sources"
 CACHE_DIR = "data-source-cache"
-KINDS = ("csv", "json", "sqlite")
+KINDS = ("csv", "json", "sqlite", "http-json", "http-csv")
+HTTP_KINDS = ("http-json", "http-csv")
+HTTP_TIMEOUT_DEFAULT = 5.0
+HTTP_MAX_REDIRECTS = 3
 TYPES = ("string", "integer", "number", "boolean")
 POLICIES = ("manual", "on_open", "ttl")
 STATES = ("connected", "invalid_schema", "disconnected", "stale", "not_refreshed")
@@ -81,7 +84,8 @@ QUERY_FORBIDDEN = ("insert", "update", "delete", "drop", "alter", "create", "rep
 SECRET_WORDS = ("password", "passwd", "pwd", "token", "apikey", "secret", "dsn", "connectionstring")
 
 CONFIG_KEYS = {"schema_version", "id", "name", "slot_id", "kind", "locator", "query", "table",
-               "schema", "refresh", "credential_ref", "created_at", "created_by", "config_digest"}
+               "schema", "refresh", "credential_ref", "created_at", "created_by", "config_digest",
+               "timeout_seconds", "max_bytes"}
 CONFIG_REQUIRED = {"schema_version", "id", "name", "slot_id", "kind", "locator", "schema",
                    "refresh", "created_at", "created_by", "config_digest"}
 CACHE_KEYS = {"schema", "source_id", "source_digest", "kind", "locator", "policy", "ttl_seconds",
@@ -258,6 +262,31 @@ def _secret_values(cfg: dict) -> list:
     return []
 
 
+def _net_http():
+    """延迟加载 opt-in HTTP 传输模块；本地 csv/json/sqlite 路径不触及它。"""
+    return __import__((__package__ or "nf_app") + ".net_http", fromlist=["fetch"])
+
+
+_HTTP_ERROR_CODES = {
+    "timeout": "http_timeout",
+    "response_too_large": "http_too_large",
+    "truncated": "http_truncated",
+    "unsafe_redirect": "http_unsafe_redirect",
+    "too_many_redirects": "http_redirect_limit",
+    "redirect_no_location": "http_redirect_invalid",
+    "redirect_post_forbidden": "http_redirect_invalid",
+    "invalid_url": "http_invalid_url",
+    "unsupported_scheme": "http_invalid_url",
+    "userinfo_forbidden": "http_invalid_url",
+    "fragment_forbidden": "http_invalid_url",
+    "query_forbidden": "http_invalid_url",
+}
+
+
+def _http_error_code(reason: Any) -> str:
+    return _HTTP_ERROR_CODES.get(str(reason), "http_" + str(reason))
+
+
 def _redact(text: Any, secrets: list) -> Any:
     if not isinstance(text, str) or not secrets:
         return text
@@ -365,8 +394,26 @@ def _validate_config(cfg: Any, *, check_digest: bool = True) -> None:
     if kind not in KINDS:
         _cfg_bad("kind 必须为 %s 之一（实际 %r）" % ("|".join(KINDS), kind), "$.kind")
     loc = cfg["locator"]
-    if not isinstance(loc, str) or not (1 <= len(loc) <= 300) or not LOCATOR_RE.fullmatch(loc):
+    if kind in HTTP_KINDS:
+        if not isinstance(loc, str) or not (1 <= len(loc) <= 2048):
+            _cfg_bad("HTTP 源 locator 必须为 1..2048 字符的 http/https 绝对 URL", "$.locator")
+        try:
+            _net_http().validate_url(loc)
+        except Exception as exc:
+            _cfg_bad("HTTP 源 locator 非法: %s" % getattr(exc, "message", exc), "$.locator")
+    elif not isinstance(loc, str) or not (1 <= len(loc) <= 300) or not LOCATOR_RE.fullmatch(loc):
         _cfg_bad("locator 必须为相对 root 的 POSIX 路径（禁绝对路径/反斜杠/../冒号/控制字符，1..300）: %r" % (loc,), "$.locator")
+    for opt in ("timeout_seconds", "max_bytes"):
+        if opt in cfg and kind not in HTTP_KINDS:
+            _cfg_bad("%s 仅 http-json/http-csv 数据源可用" % opt, "$." + opt)
+    if "timeout_seconds" in cfg:
+        tv = cfg["timeout_seconds"]
+        if not _is_int(tv) or not (1 <= tv <= 60):
+            _cfg_bad("timeout_seconds 必须为 1..60 的整数", "$.timeout_seconds")
+    if "max_bytes" in cfg:
+        mv = cfg["max_bytes"]
+        if not _is_int(mv) or not (1 <= mv <= MAX_SOURCE_BYTES):
+            _cfg_bad("max_bytes 必须为 1..%d 的整数" % MAX_SOURCE_BYTES, "$.max_bytes")
     sch = cfg["schema"]
     if not isinstance(sch, dict):
         _cfg_bad("schema 必须为 {fields, primary?} 对象", "$.schema")
@@ -442,6 +489,9 @@ def _resolve_source(root: Path, cfg: dict) -> Path:
 
 
 def _fingerprint(root: Path, cfg: dict) -> dict:
+    if cfg["kind"] in HTTP_KINDS:
+        # 远程源不在 status/verify 时联网；新鲜度由 state/TTL/显式 refresh 决定
+        return {"kind": "remote", "reason": None}
     try:
         p = _resolve_source(root, cfg)
     except _Disconnected as d:
@@ -553,6 +603,8 @@ def _read_sqlite(path: Path, cfg: dict, sha: str, nbytes: int) -> list:
 def _load_source(root: Path, cfg: dict) -> tuple:
     locator = cfg["locator"]
     kind = cfg["kind"]
+    if kind in HTTP_KINDS:
+        return _load_http_source(cfg)
     path = _resolve_source(root, cfg)
     try:
         raw = path.read_bytes()
@@ -587,6 +639,63 @@ def _load_source(root: Path, cfg: dict) -> tuple:
     return rows, sha, n
 
 
+def _load_http_source(cfg: dict) -> tuple:
+    locator = cfg["locator"]
+    kind = cfg["kind"]
+    net = _net_http()
+    timeout = float(cfg.get("timeout_seconds", HTTP_TIMEOUT_DEFAULT))
+    max_bytes = int(cfg.get("max_bytes", MAX_SOURCE_BYTES))
+    is_json = kind == "http-json"
+    want = "application/json" if is_json else "text/csv"
+    secrets = _secret_values(cfg)
+    headers = {"Accept": want}
+    ref = cfg.get("credential_ref")
+    if isinstance(ref, str) and ref.startswith("env:"):
+        val = os.environ.get(ref[4:])
+        if not val:
+            raise _Disconnected("credential_missing: 环境变量 %s 未设置（credential_ref 仅为引用名）" % ref[4:])
+        headers["Authorization"] = "Bearer " + val
+    try:
+        resp = net.fetch("GET", locator, timeout=timeout, max_bytes=max_bytes, headers=headers,
+                         max_redirects=HTTP_MAX_REDIRECTS, secret_values=secrets)
+    except Exception as exc:
+        status = getattr(exc, "status", None)
+        msg = getattr(exc, "message", str(exc))
+        if isinstance(status, int) and 400 <= status < 500:
+            raise _Disconnected("http_4xx: GET %s 返回 HTTP %d" % (locator, status))
+        if isinstance(status, int) and status >= 500:
+            raise _Disconnected("http_5xx: GET %s 返回 HTTP %d" % (locator, status))
+        raise _Disconnected("%s: %s" % (_http_error_code(getattr(exc, "reason", "error")), _redact(msg, secrets)))
+    if not (200 <= resp.status < 300):
+        if 400 <= resp.status < 500:
+            raise _Disconnected("http_4xx: GET %s 返回 HTTP %d" % (locator, resp.status))
+        if resp.status >= 500:
+            raise _Disconnected("http_5xx: GET %s 返回 HTTP %d" % (locator, resp.status))
+        raise _Disconnected("http_status: GET %s 返回非 2xx HTTP %d" % (locator, resp.status))
+    ctype = resp.headers.get("content-type")
+    media, _charset = net.parse_content_type(ctype)
+    if is_json:
+        ok_media = media in ("application/json", "text/json") or media.endswith("+json")
+    else:
+        ok_media = media in ("text/csv", "application/csv")
+    if not ok_media:
+        raise _Disconnected("http_content_type: 响应 Content-Type=%r 不符合 %s" % (ctype, want))
+    try:
+        text = net.decode_text(resp.body, ctype, default_encoding="utf-8")
+    except Exception as exc:
+        raise _Disconnected("http_encoding: %s" % _redact(getattr(exc, "message", str(exc)), secrets))
+    raw = text.encode("utf-8")
+    sha = sha256_hex(resp.body)
+    n = len(resp.body)
+    try:
+        rows = _read_json(raw) if is_json else _read_csv(raw, locator)
+    except _Disconnected as d:
+        d.sha = d.sha or sha
+        d.nbytes = d.nbytes if d.nbytes is not None else n
+        raise
+    return rows, sha, n
+
+
 # ---------------------------------------------------------------- 行校验/类型转换
 _MISSING = object()
 
@@ -617,7 +726,7 @@ def _validate_rows(cfg: dict, raw_rows: list, kind: str) -> tuple:
             v = raw.get(name, _MISSING)
             ok = True
             val: Any = None
-            if kind == "csv":
+            if kind in ("csv", "http-csv"):
                 if v is _MISSING or v == "":
                     if req:
                         add(rn, name, "required_missing", "字段 %s 缺少必填值（第 %d 行）" % (name, rn))
@@ -762,7 +871,16 @@ def _validate_cache_shape(c: Any) -> None:
     _cv(isinstance(c["source_id"], str) and bool(ID_RE.fullmatch(c["source_id"])), "cache.source_id 非法")
     _cv(_hex64(c["source_digest"]), "cache.source_digest 非 hex64")
     _cv(c["kind"] in KINDS, "cache.kind 非法")
-    _cv(isinstance(c["locator"], str) and bool(LOCATOR_RE.fullmatch(c["locator"])), "cache.locator 非法")
+    if c["kind"] in HTTP_KINDS:
+        loc_ok = isinstance(c["locator"], str) and 1 <= len(c["locator"]) <= 2048
+        if loc_ok:
+            try:
+                _net_http().validate_url(c["locator"])
+            except Exception:
+                loc_ok = False
+        _cv(loc_ok, "cache.locator 非法")
+    else:
+        _cv(isinstance(c["locator"], str) and bool(LOCATOR_RE.fullmatch(c["locator"])), "cache.locator 非法")
     _cv(c["policy"] in POLICIES, "cache.policy 非法")
     if c["policy"] == "ttl":
         _cv(_is_int(c["ttl_seconds"]) and 1 <= c["ttl_seconds"] <= 31536000, "cache.ttl_seconds 非法")
@@ -912,6 +1030,8 @@ def _cache_state(root: Path, cfg: dict, cache: dict | None, now: str) -> tuple:
         if exp is None or exp <= now:
             return "stale", "ttl_expired: TTL 于 %s 过期（now=%s），需要 refresh" % (exp or "?", now), []
     fp = _fingerprint(root, cfg)
+    if fp["kind"] == "remote":
+        return "connected", None, []
     if fp["kind"] != "ok":
         return "disconnected", fp["reason"], []
     if fp["sha"] != cache["source_sha256"] or fp["bytes"] != cache["source_bytes"]:

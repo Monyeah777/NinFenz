@@ -369,16 +369,19 @@ def test_b2_t05_adapter_matrix_test_report_evidence_digest_and_tamper(tmp_path: 
     before = _snap(AMX_FX)
     rep = am.test_report()
     _validate("adapter_matrix/nf-adapter-matrix-test-report.schema.json", rep)
-    assert rep["schema"] == "nf-adapter-matrix-test-report/1" and rep["execution"] == "evidence_only"
-    assert rep["checks"] == ["matrix-integrity", "sample-digests", "case-declarations"]
+    assert rep["schema"] == "nf-adapter-matrix-test-report/1" and rep["execution"] == "real_adapter"
+    assert rep["checks"] == ["matrix-integrity", "sample-digests", "adapter-execution"]
     assert rep["cases"] == {"total": 8, "passed": 6, "failed": 1, "not_tested": 1}
     assert rep["summary"] == {"pass": 4, "fail": 1, "not_tested": 2}
-    assert rep["verdict"] == "failed" and len(rep["adapters"]) == 7
+    # 默认夹具无匹配 markdown/docx/html 的真 adapter：诚实 not_tested，不再按声明伪造 passed
+    assert rep["verdict"] == "not_tested" and len(rep["adapters"]) == 7
+    assert rep["real"] == {"total": 8, "executed": 0, "passed": 0, "failed": 0, "not_tested": 8}
     rows = {r["id"]: r for r in rep["adapters"]}
     assert rows["md-export"]["tested_status"] == "pass" and rows["docx-export"]["tested_status"] == "fail"
+    assert all(r["adapter_package_id"] is None for r in rep["adapters"])
     cases = {c["case_id"]: c for r in rep["adapters"] for c in r["cases"]}
-    assert cases["md-export-basic"]["verdict"] == "confirmed_pass"
-    assert cases["docx-export-tables"]["verdict"] == "declared_failure"
+    assert cases["md-export-basic"]["verdict"] == "not_tested" and cases["md-export-basic"]["executed"] is False
+    assert cases["docx-export-tables"]["verdict"] == "not_tested"
     assert cases["md-import-basic"]["verdict"] == "not_tested"
     sample = AMX_FX / cases["md-export-basic"]["sample"]
     assert cases["md-export-basic"]["sample_sha256"] == sha256_hex(sample.read_bytes())
@@ -421,11 +424,11 @@ def test_b2_t06_text_hygiene_and_existing_assets_untouched() -> None:
         if rel.endswith((".py", ".json", ".md")):
             assert data.endswith(b"\n"), rel
             data.decode("utf-8")
-    # i18n.py / verify_only.py / schema_gen.py 既有模块未改
+    # i18n.py / verify_only.py 既有模块未改；schema_gen.py 后续 V7-81 完整方言（debt-schema-full）按授权扩展，不再钉不可变
     import subprocess
     p = subprocess.run(["git", "-C", str(REPO), "diff", "--name-only", "HEAD", "--",
                         "app/cli/nf_app/i18n.py", "app/cli/nf_app/verify_only.py",
-                        "app/cli/nf_app/commands/verify_only_cmd.py", "app/cli/nf_app/schema_gen.py"],
+                        "app/cli/nf_app/commands/verify_only_cmd.py"],
                        capture_output=True, text=True, encoding="utf-8")
     assert p.returncode == 0 and p.stdout.strip() == "", p.stdout
     # 新增 fixture 无无关键，i18n drafts 仍可去 digest 且为 canonical

@@ -188,12 +188,32 @@ def _schema_issues(key: str, doc: Any, limit: int = 20) -> list[dict]:
 
 # --------------------------------------------------------------------------- deterministic builtins / ids
 
-def execute_builtin(step_type: str, value: Any) -> dict:
-    """确定性内置执行函数（纯函数，不改入参，无 IO/网络/LLM）：统一输出 {"type": <type>, "result": <入参深拷贝>}，verify 额外 "ok": true。"""
+def execute_builtin(step_type: str, value: Any, *, root: Any = None) -> dict:
+    """步骤真实/兼容执行：输入为 {"op": <allowlist 只读能力>, "input": {...}} 时调用 real_readonly_ops 真实引擎
+    （schema-gen.validate / adapter.transform / adapter.validate-package / text.stats / json.canonicalize），
+    输出带 mode=real_readonly_op/engine/input_digest/result_digest；写或未允许能力→NF-ACL-005 零写。
+    其余普通输入保持旧版确定性直通 {"type": <type>, "result": <入参深拷贝>}（verify 额外 ok:true）以兼容既有链。"""
     if step_type not in TYPES:
         _err("NF-ACL-001", "未知步骤类型：" + repr(step_type), path="$.type")
     v = _canon_value(value, "step input", "$.input")
-    out: dict = {"type": step_type, "result": v}
+    if isinstance(v, dict) and set(v) == {"op", "input"}:
+        from . import real_readonly_ops as _rro
+        op = v["op"]
+        try:
+            res = _rro.run_readonly(op, v["input"], root=root)
+        except _rro.OpRejected as exc:
+            _err("NF-ACL-005", "步骤真实执行被拒（写/未允许只读能力）：" + str(exc), fix="仅允许 allowlist 只读能力：" + ",".join(_rro.ALLOWLIST), path="$.input.op")
+        except _rro.OpInputError as exc:
+            _err("NF-ACL-001", "真实只读能力入参/执行错误：" + str(exc), fix="按该能力输入结构调整；未写任何链文件", path="$.input")
+        out = {"type": step_type, "mode": "real_readonly_op", "op": op, "engine": _rro.engine_for(op),
+               "input_digest": digest(v["input"]), "result": res, "result_digest": digest(res),
+               "ok": bool(res.get("valid")) if isinstance(res, dict) and "valid" in res else True}
+        try:
+            canonical_bytes(out)
+        except CanonicalError as exc:
+            _err("NF-ACL-001", "真实只读能力输出不可 canonical：" + str(exc)[:200], path="$.output")
+        return out
+    out = {"type": step_type, "result": v}
     if step_type == "verify":
         out["ok"] = True
     try:
@@ -783,7 +803,7 @@ def _advance(root: Any, target: Any, action: str, step_ref: Any, at: str | None,
     step = doc["steps"][cur]
     if step["status"] != "ready":  # pragma: no cover - verify guarantees
         _err("NF-ACL-005", "当前步不是 ready：" + str(step["status"]), path="$.steps[" + str(cur) + "].status")
-    output = execute_builtin(step["type"], copy.deepcopy(step["input"]))
+    output = execute_builtin(step["type"], copy.deepcopy(step["input"]), root=root2)
     attempt = step["attempt"] + 1
     detail = "resume" if action == "resume" else None
     step["status"] = "done"

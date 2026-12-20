@@ -1,224 +1,226 @@
 {
- "$defs": {
-  "issue": {
-   "additionalProperties": false,
-   "properties": {
-    "code": {
-     "enum": [
-      "required_missing",
-      "type_mismatch",
-      "invalid_integer",
-      "invalid_number",
-      "invalid_boolean",
-      "unexpected_field"
-     ],
-     "type": "string"
-    },
-    "field": {
-     "anyOf": [
-      {
-       "type": "string"
+  "$defs": {
+    "issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "required_missing",
+            "type_mismatch",
+            "invalid_integer",
+            "invalid_number",
+            "invalid_boolean",
+            "unexpected_field"
+          ],
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "row": {
+          "minimum": 1,
+          "type": "integer"
+        }
       },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "message": {
-     "type": "string"
-    },
-    "row": {
-     "minimum": 1,
-     "type": "integer"
+      "required": [
+        "row",
+        "field",
+        "code",
+        "message"
+      ],
+      "type": "object"
     }
-   },
-   "required": [
-    "row",
-    "field",
-    "code",
-    "message"
-   ],
-   "type": "object"
-  }
- },
- "$id": "nf-data-source-cache.schema.json",
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "additionalProperties": false,
- "properties": {
-  "cache_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
   },
-  "connected": {
-   "type": "boolean"
-  },
-  "credential_ref": {
-   "anyOf": [
-    {
-     "pattern": "^env:[A-Z_][A-Z0-9_]{0,63}$",
-     "type": "string"
+  "$id": "nf-data-source-cache.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cache_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
     },
-    {
-     "type": "null"
-    }
-   ]
-  },
-  "expires_at": {
-   "anyOf": [
-    {
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-     "type": "string"
+    "connected": {
+      "type": "boolean"
     },
-    {
-     "type": "null"
-    }
-   ]
-  },
-  "issue_count": {
-   "minimum": 0,
-   "type": "integer"
-  },
-  "issues": {
-   "items": {
-    "$ref": "#/$defs/issue"
-   },
-   "maxItems": 200,
-   "type": "array"
-  },
-  "kind": {
-   "enum": [
-    "csv",
-    "json",
-    "sqlite"
-   ],
-   "type": "string"
-  },
-  "locator": {
-   "maxLength": 300,
-   "minLength": 1,
-   "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\/:\\x00-\\x1f]+(?:/[^\\\\/:\\x00-\\x1f]+)*$",
-   "type": "string"
-  },
-  "policy": {
-   "enum": [
-    "manual",
-    "on_open",
-    "ttl"
-   ],
-   "type": "string"
-  },
-  "reason": {
-   "anyOf": [
-    {
-     "type": "string"
+    "credential_ref": {
+      "anyOf": [
+        {
+          "pattern": "^env:[A-Z_][A-Z0-9_]{0,63}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
-    {
-     "type": "null"
-    }
-   ]
-  },
-  "refreshed_at": {
-   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-   "type": "string"
-  },
-  "row_count": {
-   "minimum": 0,
-   "type": "integer"
-  },
-  "rows": {
-   "items": {
-    "type": "object"
-   },
-   "type": "array"
-  },
-  "rows_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "rows_seen": {
-   "minimum": 0,
-   "type": "integer"
-  },
-  "schema": {
-   "const": "nf-data-source-cache/1"
-  },
-  "source_bytes": {
-   "anyOf": [
-    {
-     "minimum": 0,
-     "type": "integer"
+    "expires_at": {
+      "anyOf": [
+        {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
-    {
-     "type": "null"
-    }
-   ]
-  },
-  "source_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "source_id": {
-   "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
-   "type": "string"
-  },
-  "source_sha256": {
-   "anyOf": [
-    {
-     "pattern": "^[0-9a-f]{64}$",
-     "type": "string"
+    "issue_count": {
+      "minimum": 0,
+      "type": "integer"
     },
-    {
-     "type": "null"
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/issue"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "csv",
+        "json",
+        "sqlite",
+        "http-json",
+        "http-csv"
+      ],
+      "type": "string"
+    },
+    "locator": {
+      "maxLength": 2048,
+      "minLength": 1,
+      "pattern": "^(?:(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\/:\\x00-\\x1f]+(?:/[^\\\\/:\\x00-\\x1f]+)*|https?://[^\\s\\x00-\\x1f]+)$",
+      "type": "string"
+    },
+    "policy": {
+      "enum": [
+        "manual",
+        "on_open",
+        "ttl"
+      ],
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "refreshed_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "type": "string"
+    },
+    "row_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rows": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "rows_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "rows_seen": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "nf-data-source-cache/1"
+    },
+    "source_bytes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "source_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source_id": {
+      "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+      "type": "string"
+    },
+    "source_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "connected",
+        "invalid_schema",
+        "disconnected",
+        "stale",
+        "not_refreshed"
+      ],
+      "type": "string"
+    },
+    "ttl_seconds": {
+      "anyOf": [
+        {
+          "maximum": 31536000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
-   ]
   },
-  "state": {
-   "enum": [
+  "required": [
+    "schema",
+    "source_id",
+    "source_digest",
+    "kind",
+    "locator",
+    "policy",
+    "ttl_seconds",
+    "state",
     "connected",
-    "invalid_schema",
-    "disconnected",
-    "stale",
-    "not_refreshed"
-   ],
-   "type": "string"
-  },
-  "ttl_seconds": {
-   "anyOf": [
-    {
-     "maximum": 31536000,
-     "minimum": 1,
-     "type": "integer"
-    },
-    {
-     "type": "null"
-    }
-   ]
-  }
- },
- "required": [
-  "schema",
-  "source_id",
-  "source_digest",
-  "kind",
-  "locator",
-  "policy",
-  "ttl_seconds",
-  "state",
-  "connected",
-  "reason",
-  "issues",
-  "issue_count",
-  "rows_seen",
-  "row_count",
-  "rows",
-  "rows_digest",
-  "refreshed_at",
-  "expires_at",
-  "source_sha256",
-  "source_bytes",
-  "credential_ref",
-  "cache_digest"
- ],
- "title": "nf-data-source-cache/1 数据源缓存（connected | invalid_schema | disconnected；stale/not_refreshed 为读取时计算的瞬时状态）",
- "type": "object"
+    "reason",
+    "issues",
+    "issue_count",
+    "rows_seen",
+    "row_count",
+    "rows",
+    "rows_digest",
+    "refreshed_at",
+    "expires_at",
+    "source_sha256",
+    "source_bytes",
+    "credential_ref",
+    "cache_digest"
+  ],
+  "title": "nf-data-source-cache/1 数据源缓存（connected | invalid_schema | disconnected；stale/not_refreshed 为读取时计算的瞬时状态）",
+  "type": "object"
 }

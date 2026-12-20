@@ -45,7 +45,10 @@ MACHINE_RE = re.compile(
     r"(^|[^a-z0-9])(ai|ai\.|a\.i\.|bot|model|gpt|llm|agent|machine|auto|system|robot|assistant|claude|deepseek)([^a-z0-9]|$)"
 )
 CTRL = ("\r", "\n", "\x00")
-KINDS = ("folder", "zip", "intranet-mirror")
+KINDS = ("folder", "zip", "intranet-mirror", "http-index", "intranet-http")
+HTTP_KINDS = ("http-index", "intranet-http")
+HTTP_TIMEOUT = 5.0
+HTTP_MAX_REDIRECTS = 3
 REGISTRY_FILE = "extension-sources.json"
 STORE_DIR = "extension-store"
 
@@ -99,6 +102,40 @@ def _norm_at(at: Any) -> str:
 
 def _norm_root(root: str | Path | None) -> Path:
     return Path(root if root is not None else ".").expanduser().resolve()
+
+
+def _net_http():
+    """延迟加载 opt-in HTTP 传输模块；本地 folder/zip 路径不触及它。"""
+    return __import__((__package__ or "nf_app") + ".net_http", fromlist=["fetch"])
+
+
+def _http_failure(exc: Exception, *, index: bool) -> "SourceInvalid":
+    reason = getattr(exc, "reason", "http_error")
+    status = getattr(exc, "status", None)
+    message = getattr(exc, "message", str(exc))
+    if isinstance(status, int) and 400 <= status < 500:
+        return SourceInvalid("http_4xx", "GET %s 返回 HTTP %d" % ("index.json" if index else "payload", status))
+    if isinstance(status, int) and status >= 500:
+        return SourceInvalid("http_5xx", "GET %s 返回 HTTP %d" % ("index.json" if index else "payload", status))
+    simple = {"timeout": "http_timeout", "truncated": "http_truncated",
+              "unsafe_redirect": "http_unsafe_redirect", "too_many_redirects": "http_redirect_limit",
+              "redirect_no_location": "http_redirect_invalid", "redirect_post_forbidden": "http_redirect_invalid"}
+    if reason == "response_too_large":
+        return SourceInvalid("index_too_large" if index else "payload_too_large", message)
+    if reason in ("invalid_url", "unsupported_scheme", "userinfo_forbidden", "fragment_forbidden", "query_forbidden"):
+        return SourceInvalid("http_url_invalid", "HTTP 源 URL 非法: " + message)
+    return SourceInvalid(simple.get(reason, "http_connection"), "HTTP 源失败(%s): %s" % (reason, message))
+
+
+def _http_status_check(resp: Any, *, index: bool) -> None:
+    if 200 <= resp.status < 300:
+        return
+    what = "index.json" if index else "payload"
+    if 400 <= resp.status < 500:
+        raise SourceInvalid("http_4xx", "GET %s 返回 HTTP %d" % (what, resp.status))
+    if resp.status >= 500:
+        raise SourceInvalid("http_5xx", "GET %s 返回 HTTP %d" % (what, resp.status))
+    raise SourceInvalid("http_status", "GET %s 返回非 2xx HTTP %d" % (what, resp.status))
 
 
 def _lf_bytes(obj: Any) -> bytes:
@@ -305,10 +342,15 @@ def _validate_source_entry(entry: Any, where: str = "source") -> dict:
     except AppError as exc:
         raise ValueError(where + ".id: " + str(exc.message))
     if entry["kind"] not in KINDS:
-        raise ValueError(where + ".kind 必须为 folder|zip|intranet-mirror")
+        raise ValueError(where + ".kind 必须为 " + "|".join(KINDS))
     if not isinstance(entry["path"], str) or not entry["path"] or len(entry["path"]) > 4096 or any(ch in entry["path"] for ch in CTRL):
         raise ValueError(where + ".path 非法")
-    if not Path(entry["path"]).is_absolute():
+    if entry["kind"] in HTTP_KINDS:
+        try:
+            _net_http().validate_url(entry["path"], allow_query=False)
+        except Exception as exc:
+            raise ValueError(where + ".path HTTP URL 非法: " + str(getattr(exc, "message", exc)))
+    elif not Path(entry["path"]).is_absolute():
         raise ValueError(where + ".path 必须为登记时解析的绝对路径")
     if "priority" in entry:
         if not _is_int(entry["priority"]) or entry["priority"] < 0 or entry["priority"] > 999:
@@ -355,9 +397,15 @@ def _save_registry(root: Path, sources: list) -> str:
     return regd
 
 
-def _resolve_source_path(root: Path, kind: str, raw_path: Any) -> Path:
+def _resolve_source_path(root: Path, kind: str, raw_path: Any) -> Path | str:
     if not isinstance(raw_path, str) or not raw_path.strip() or len(raw_path) > 4096 or any(ch in raw_path for ch in CTRL):
         _err("NF-EXTU-001", "--path 必须为非空路径", path="$.path")
+    if kind in HTTP_KINDS:
+        try:
+            _net_http().validate_url(raw_path, allow_query=False)
+        except Exception as exc:
+            _err("NF-EXTU-001", "HTTP 源 --path 必须为 http/https 绝对 URL（禁 userinfo/query/fragment）: %s" % getattr(exc, "message", exc), path="$.path")
+        return raw_path.rstrip("/")
     p = Path(raw_path).expanduser()
     if not p.is_absolute():
         p = root / p
@@ -378,7 +426,7 @@ def add_source(root: str | Path | None, source_id: str, kind: str, path: str, pr
     rt = _norm_root(root)
     sid = _norm_source_id(source_id)
     if kind not in KINDS:
-        _err("NF-EXTU-001", "--kind 必须为 folder|zip|intranet-mirror", path="$.kind")
+        _err("NF-EXTU-001", "--kind 必须为 " + "|".join(KINDS), path="$.kind")
     pri = _norm_priority(priority)
     resolved = _resolve_source_path(rt, kind, path)
     reg = _load_registry(rt)
@@ -430,6 +478,7 @@ class LoadedSource:
         self.entry = entry
         self.index_digest = index_digest
         self.candidates = candidates
+        self._payload_cache: dict = {}
 
     @property
     def id(self) -> str:
@@ -447,6 +496,18 @@ class LoadedSource:
         _safe_rel_path(rel)
         prefix = "payloads/%s/%s/" % (ext_id, version)
         full = prefix + rel
+        if self.kind in HTTP_KINDS:
+            if full in self._payload_cache:
+                return self._payload_cache[full]
+            net = _net_http()
+            url = self.entry["path"].rstrip("/") + "/" + full
+            try:
+                resp = net.fetch("GET", url, timeout=HTTP_TIMEOUT, max_bytes=MAX_FILE_BYTES, max_redirects=HTTP_MAX_REDIRECTS)
+            except Exception as exc:
+                raise _http_failure(exc, index=False)
+            _http_status_check(resp, index=False)
+            self._payload_cache[full] = resp.body
+            return resp.body
         if self.kind == "zip":
             try:
                 with zipfile.ZipFile(self.entry["path"], "r") as zf:
@@ -541,7 +602,17 @@ def load_source(entry: dict) -> LoadedSource:
     sid = entry["id"]
     kind = entry["kind"]
     path = Path(entry["path"])
-    if kind == "zip":
+    if kind in HTTP_KINDS:
+        net = _net_http()
+        url = entry["path"].rstrip("/") + "/index.json"
+        try:
+            resp = net.fetch("GET", url, timeout=HTTP_TIMEOUT, max_bytes=MAX_FILE_BYTES, max_redirects=HTTP_MAX_REDIRECTS,
+                             headers={"Accept": "application/json"})
+        except Exception as exc:
+            raise _http_failure(exc, index=True)
+        _http_status_check(resp, index=True)
+        raw = resp.body
+    elif kind == "zip":
         if not path.is_file():
             raise SourceInvalid("zip_missing", "zip 源不存在或不是普通文件: %s" % path)
         try:

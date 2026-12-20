@@ -4,8 +4,8 @@
 # gates toolchain (below) is for running the repo's checks, not for using NF.
 #
 # Pins keep their single source of truth in .github/requirements-*.txt (mirrored by
-# pyproject.toml [project.optional-dependencies]). This file only *includes* those
-# lists -- it never repeats a version, so no pin can disagree between two places.
+# pyproject.toml [project.optional-dependencies]). This file includes those lists
+# plus the optional real-PDF renderer pin at the end; no pin may disagree between places.
 #
 #   pip install -r requirements.txt          # gates toolchain (pyyaml/PySide6/jsonschema/coverage + ruff)
 #   pip install -e .[dev]                    # same set, via package metadata
@@ -18,3 +18,9 @@
 # process locale (no coding cookie), so non-ASCII comments break pip install -r
 # under non-UTF-8 locales (reproduced on Windows/GBK). See .github/requirements-ci.txt.
 -r .github/requirements-ci.txt
+
+# Optional real-PDF renderer for `nf multiform-export` format "pdf" (soft dependency;
+# when missing the pdf target fails honestly as render_failed / no fake artifacts).
+# Mirror of [project.optional-dependencies].render in pyproject.toml; install via
+#   pip install -e .[render]   (or: pip install reportlab==5.1.3)
+reportlab==5.1.3

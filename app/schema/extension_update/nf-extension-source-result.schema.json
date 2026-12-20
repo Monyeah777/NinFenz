@@ -45,7 +45,9 @@
           "enum": [
             "folder",
             "zip",
-            "intranet-mirror"
+            "intranet-mirror",
+            "http-index",
+            "intranet-http"
           ]
         },
         "path": {
@@ -86,7 +88,9 @@
             "enum": [
               "folder",
               "zip",
-              "intranet-mirror"
+              "intranet-mirror",
+              "http-index",
+              "intranet-http"
             ]
           },
           "path": {

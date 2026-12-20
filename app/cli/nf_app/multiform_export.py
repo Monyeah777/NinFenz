@@ -1,6 +1,6 @@
 """V7-41 一次性多形导出（one-shot multiform export）：nf-multiform-export/1。
 
-同一真实源（nf-multiform-export-source/1）按 targets 一次导出 long|card|qa × md|json|html|docx
+同一真实源（nf-multiform-export-source/1）按 targets 一次导出 long|card|qa × md|json|html|docx|pdf|epub
 到受控目录（--root/multiform-exports/<id>/），并写一份清单 manifest 列出全部产出：
 - manifest 条目逐项 {target_id,form,format,path,status,bytes,sha256,output_digest,attempt,error?}；
 - 任一项失败只标该 entry failed（bytes=0, sha256/output_digest=null, error{code,message}），
@@ -9,9 +9,11 @@
 - retry --failed-only --confirm 仅重试 failed 项，成功项文件/条目字节/attempt 原样不动；
 - verify/show/list fail-closed：tamper→NF-MFX-003，源变→NF-MFX-006 stale，零写。
 
-纯 Python（stdlib + 仓库内 jsonschema 结构校验）；确定性投影/渲染，无外部排版引擎；
-docx 是真实 OOXML zip 包（zipfile + WordprocessingML：Content_Types/_rels/document/styles/numbering），
-固定 ZIP 元数据、无时间戳，字节确定；PDF/EPUB 仍诚实 unsupported_format。
+纯 Python（stdlib + 仓库内 jsonschema 结构校验 + 软依赖 reportlab 仅用于真实 PDF）；
+docx 是真实 OOXML zip 包（zipfile + WordprocessingML），pdf 是真实分页 PDF（reportlab，
+嵌入可用 CJK TrueType 字体，invariant 无时间戳/ID 随机），epub 是真实 EPUB3 zip
+（mimetype stored first + container.xml + content.opf + nav.xhtml + 章节 XHTML + CSS），
+docx/epub 固定 ZIP 元数据、全部字节确定；其他合法格式（如 odt/rtf）仍诚实 unsupported_format。
 不接 Rust op / MCP / Studio。不读写其它 V7/V6 store。
 """
 from __future__ import annotations
@@ -45,7 +47,7 @@ VERIFY_SCHEMA = "nf-multiform-export-verify/1"
 STORE_DIR = "multiform-exports"
 MANIFESTS_DIR = "multiform-exports/manifests"
 FORMS = ("long", "card", "qa")
-SUPPORTED_FORMATS = ("md", "json", "html", "docx")
+SUPPORTED_FORMATS = ("md", "json", "html", "docx", "pdf", "epub")
 MAX_TARGETS = 32
 MAX_TEXT = 500
 
@@ -62,7 +64,15 @@ DOCX_PARTS = (
     "word/_rels/document.xml.rels",
     "word/styles.xml",
     "word/numbering.xml",
+    "word/header1.xml",
+    "word/footer1.xml",
 )
+
+PDF_FONT_ENV = "NF_PDF_FONT"
+EPUB_ZIP_DT = (1980, 1, 1, 0, 0, 0)
+EPUB_MIMETYPE = b"application/epub+zip"
+EPUB_MODIFIED = "1980-01-01T00:00:00Z"
+EPUB_LANG = "zh-CN"
 
 MANIFEST_FILE = "nf-multiform-export.schema.json"
 SOURCE_FILE = "nf-multiform-export-source.schema.json"
@@ -401,6 +411,10 @@ def render_bytes(proj: dict, fmt: str) -> bytes:
         return _html(proj).encode("utf-8")
     if fmt == "docx":
         return _docx(proj)
+    if fmt == "pdf":
+        return _pdf(proj)
+    if fmt == "epub":
+        return _epub(proj)
     raise ValueError(f"格式 {fmt!r} 无可用 renderer（支持：{', '.join(SUPPORTED_FORMATS)}）")
 
 
@@ -470,6 +484,27 @@ def _docx_paragraph(style: str, run_xml: str, *, num_id: int | None = None) -> s
     return "<w:p><w:pPr>" + ppr + "</w:pPr>" + run_xml + "</w:p>"
 
 
+def _docx_table(header: list, rows: list, ncols: int) -> str:
+    total = 10000
+    colw = total // ncols
+    parts = [
+        '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr>',
+        "<w:tblGrid>" + "".join(f'<w:gridCol w:w="{colw}"/>' for _ in range(ncols)) + "</w:tblGrid>",
+    ]
+    all_rows = ([[header]] if header else []) + [rows]
+    for rows_set in all_rows:
+        for r_i, cells in enumerate(rows_set):
+            is_header = bool(header) and rows_set is not rows
+            parts.append("<w:tr>" + ("<w:trPr><w:tblHeader/></w:trPr>" if is_header else ""))
+            padded = list(cells) + [""] * (ncols - len(cells))
+            for cell in padded:
+                parts.append('<w:tc><w:tcPr><w:tcW w:w="' + str(colw) + '" w:type="dxa"/></w:tcPr>'
+                             + _docx_paragraph("Normal", _docx_run(str(cell), bold=is_header)) + "</w:tc>")
+            parts.append("</w:tr>")
+    parts.append("</w:tbl>")
+    return "".join(parts)
+
+
 def _docx_body_xml(blocks: list[dict]) -> str:
     out: list[str] = []
     for block in blocks:
@@ -493,6 +528,24 @@ def _docx_body_xml(blocks: list[dict]) -> str:
             num_id = 2 if block.get("ordered") else 1
             for item in items:
                 out.append(_docx_paragraph("ListParagraph", _docx_run(str(item)), num_id=num_id))
+        elif kind == "table":
+            header = block.get("header") or []
+            rows = block.get("rows") or []
+            if not isinstance(header, list) or not isinstance(rows, list):
+                raise ValueError("docx table 块 header/rows 必须都是数组")
+            for row in ([header] if header else []) + list(rows):
+                if not isinstance(row, list):
+                    raise ValueError("docx table 的每一行必须是数组")
+            if not header and not rows:
+                raise ValueError("docx table 块需要 header 或 rows 非空")
+            ncols = max([len(header)] + [len(r) for r in rows])
+            if ncols < 1:
+                raise ValueError("docx table 至少需要 1 列")
+            out.append(_docx_table(header, rows, ncols))
+        elif kind == "image":
+            raise ValueError("docx image 块未实现（MVP 边界：无图片）")
+        elif kind == "comment":
+            raise ValueError("docx comment 块未实现（MVP 边界：无批注）")
         else:
             raise ValueError(f"未知 docx block kind：{kind!r}")
     return "\n".join(out)
@@ -543,6 +596,19 @@ def _docx_styles_xml() -> str:
             rpr='<w:b/><w:bCs/><w:color w:val="2E5496"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
         ),
         _docx_style("ListParagraph", "List Paragraph", ppr='<w:spacing w:after="80"/>'),
+        _docx_style("Header", "header", ppr='<w:spacing w:after="0"/>',
+                    rpr='<w:color w:val="6B7280"/><w:sz w:val="18"/><w:szCs w:val="18"/>'),
+        _docx_style("Footer", "footer", ppr='<w:spacing w:after="0"/>',
+                    rpr='<w:color w:val="6B7280"/><w:sz w:val="18"/><w:szCs w:val="18"/>'),
+        '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr>'
+        '<w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>'
+        '</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/>'
+        '<w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>',
     ]
     return "\n".join([
         DOCX_XML_DECL,
@@ -561,7 +627,10 @@ def _docx_styles_xml() -> str:
 
 def _docx_document_xml(blocks: list[dict]) -> str:
     body = _docx_body_xml(blocks)
-    sect_pr = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+    sect_pr = ('<w:sectPr>'
+               '<w:headerReference w:type="default" r:id="rId3"/>'
+               '<w:footerReference w:type="default" r:id="rId4"/>'
+               '<w:pgSz w:w="11906" w:h="16838"/>'
                '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
                'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>')
     return "\n".join([
@@ -587,6 +656,10 @@ _DOCX_CONTENT_TYPES = "\n".join([
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
     '<Override PartName="/word/numbering.xml" '
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>',
+    '<Override PartName="/word/header1.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>',
+    '<Override PartName="/word/footer1.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>',
     "</Types>",
     "",
 ])
@@ -610,6 +683,12 @@ _DOCX_DOCUMENT_RELS = "\n".join([
     '<Relationship Id="rId2" '
     'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" '
     'Target="numbering.xml"/>',
+    '<Relationship Id="rId3" '
+    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" '
+    'Target="header1.xml"/>',
+    '<Relationship Id="rId4" '
+    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" '
+    'Target="footer1.xml"/>',
     "</Relationships>",
     "",
 ])
@@ -633,8 +712,36 @@ _DOCX_NUMBERING_XML = "\n".join([
 ])
 
 
+def _docx_header_xml(title: str) -> str:
+    return "\n".join([
+        DOCX_XML_DECL,
+        f'<w:hdr xmlns:w="{DOCX_W_NS}" xmlns:r="{DOCX_R_NS}">',
+        '<w:p><w:pPr><w:pStyle w:val="Header"/><w:jc w:val="right"/></w:pPr>'
+        + _docx_run(title or "NF multiform-export") + "</w:p>",
+        "</w:hdr>",
+        "",
+    ])
+
+
+def _docx_footer_xml() -> str:
+    page_field = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    pages_field = '<w:fldSimple w:instr=" NUMPAGES "><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+    runs = ('<w:r><w:t xml:space="preserve">第 </w:t></w:r>' + page_field
+            + '<w:r><w:t xml:space="preserve"> / </w:t></w:r>' + pages_field
+            + '<w:r><w:t xml:space="preserve"> 页</w:t></w:r>')
+    return "\n".join([
+        DOCX_XML_DECL,
+        f'<w:ftr xmlns:w="{DOCX_W_NS}" xmlns:r="{DOCX_R_NS}">',
+        '<w:p><w:pPr><w:pStyle w:val="Footer"/><w:jc w:val="center"/></w:pPr>' + runs + "</w:p>",
+        "</w:ftr>",
+        "",
+    ])
+
+
 def render_docx_blocks(blocks: list[dict]) -> bytes:
-    """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳。"""
+    """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳；含页眉/页脚域、列表、表格。"""
+    title_block = next((b for b in blocks if b.get("kind") == "title"), None)
+    doc_title = str(title_block["text"]) if title_block is not None else "NF multiform-export"
     parts: list[tuple[str, bytes]] = [
         ("[Content_Types].xml", _DOCX_CONTENT_TYPES.encode("utf-8")),
         ("_rels/.rels", _DOCX_ROOT_RELS.encode("utf-8")),
@@ -642,6 +749,8 @@ def render_docx_blocks(blocks: list[dict]) -> bytes:
         ("word/_rels/document.xml.rels", _DOCX_DOCUMENT_RELS.encode("utf-8")),
         ("word/styles.xml", _docx_styles_xml().encode("utf-8")),
         ("word/numbering.xml", _DOCX_NUMBERING_XML.encode("utf-8")),
+        ("word/header1.xml", _docx_header_xml(doc_title).encode("utf-8")),
+        ("word/footer1.xml", _docx_footer_xml().encode("utf-8")),
     ]
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
@@ -662,6 +771,388 @@ def render_docx_blocks(blocks: list[dict]) -> bytes:
 
 def _docx(proj: dict) -> bytes:
     return render_docx_blocks(docx_blocks(proj))
+
+
+# --------------------------------------------------------------------------- PDF (reportlab soft dependency, real paginated output)
+_PDF_FONT_CANDIDATES = (
+    (r"C:\Windows\Fonts\simhei.ttf", 0),
+    (r"C:\Windows\Fonts\msyh.ttc", 0),
+    (r"C:\Windows\Fonts\simsun.ttc", 0),
+    (r"C:\Windows\Fonts\Deng.ttf", 0),
+    ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 0),
+    ("/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc", 0),
+    ("/System/Library/Fonts/PingFang.ttc", 0),
+    ("/System/Library/Fonts/STHeiti Light.ttc", 0),
+    ("/Library/Fonts/Arial Unicode.ttf", 0),
+)
+_PDF_FONT: str | None = None
+_PDF_FONT_SOURCE: str | None = None
+
+
+def _pdf_font() -> str:
+    """注册一个可嵌入的 CJK TrueType/TTC 字体；找不到时退回 reportlab 内置 STSong-Light CID。"""
+    global _PDF_FONT, _PDF_FONT_SOURCE
+    if _PDF_FONT:
+        return _PDF_FONT
+    from reportlab import rl_config
+
+    rl_config.invariant = 1
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.cidfonts import UnicodeCIDFont
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    cands: list[tuple[str, int]] = []
+    env_font = (os.environ.get(PDF_FONT_ENV) or "").strip()
+    if env_font:
+        cands.append((env_font, 0))
+    cands.extend(_PDF_FONT_CANDIDATES)
+    for i, (path, idx) in enumerate(cands):
+        if not path or not os.path.isfile(path):
+            continue
+        name = f"NFPDFFont{i}"
+        try:
+            pdfmetrics.registerFont(TTFont(name, path, subfontIndex=idx))
+        except Exception:  # noqa: BLE001 - 换下一个候选字体
+            continue
+        _PDF_FONT, _PDF_FONT_SOURCE = name, path
+        return name
+    pdfmetrics.registerFont(UnicodeCIDFont("STSong-Light"))
+    _PDF_FONT, _PDF_FONT_SOURCE = "STSong-Light", "reportlab:STSong-Light"
+    return _PDF_FONT
+
+
+def _pdf_bullet_char(font_name: str) -> str:
+    try:
+        from reportlab.pdfbase import pdfmetrics
+
+        chars = getattr(pdfmetrics.getFont(font_name).face, "charToGlyph", None)
+        if chars:
+            for ch in ("•", "●", "·"):
+                if ord(ch) in chars:
+                    return ch
+    except Exception:  # noqa: BLE001 - 字体无 charToGlyph 或 CID 字体时用默认 bullet
+        pass
+    return "•"
+
+
+def _pdf_markup(text: str) -> str:
+    """reportlab Paragraph 的迷你 XML 转义：& < > + 控制字符清理 + 换行→<br/>。"""
+    clean = _docx_xml_clean(str(text))
+    return _esc(clean, quote=False).replace("\n", "<br/>").replace("\t", "    ")
+
+
+def _pdf_story(blocks: list[dict], font_name: str) -> list[Any]:
+    from reportlab.lib import colors
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import ListFlowable, ListItem, Paragraph
+
+    def ps(name: str, **kw):
+        kw.setdefault("fontName", font_name)
+        kw.setdefault("wordWrap", "CJK")
+        return ParagraphStyle(name, **kw)
+
+    title_st = ps("NFpdfTitle", fontSize=22, leading=30, textColor=colors.HexColor("#1F3864"),
+                  spaceAfter=10, keepWithNext=1)
+    subtitle_st = ps("NFpdfSubtitle", fontSize=11, leading=17, textColor=colors.HexColor("#404040"),
+                     spaceAfter=12)
+    body_st = ps("NFpdfBody", fontSize=10.5, leading=17, textColor=colors.HexColor("#222222"), spaceAfter=7)
+    h1_st = ps("NFpdfHeading1", fontSize=16, leading=22, textColor=colors.HexColor("#1F3864"),
+               spaceBefore=12, spaceAfter=6, keepWithNext=1)
+    h2_st = ps("NFpdfHeading2", fontSize=13.5, leading=19, textColor=colors.HexColor("#2E5496"),
+               spaceBefore=10, spaceAfter=5, keepWithNext=1)
+    h3_st = ps("NFpdfHeading3", fontSize=11.5, leading=17, textColor=colors.HexColor("#2E5496"),
+               spaceBefore=8, spaceAfter=4, keepWithNext=1)
+    heading_styles = {1: h1_st, 2: h2_st, 3: h3_st}
+
+    story: list[Any] = []
+    for block in blocks:
+        kind = block.get("kind")
+        if kind == "title":
+            story.append(Paragraph(_pdf_markup(str(block["text"])), title_st))
+        elif kind == "heading":
+            level = block.get("level", 1)
+            if level not in heading_styles:
+                raise ValueError(f"pdf heading level 必须为 1..3：{level!r}")
+            story.append(Paragraph(_pdf_markup(str(block["text"])), heading_styles[level]))
+        elif kind == "paragraph":
+            style = block.get("style") or "Normal"
+            if style not in ("Normal", "Subtitle"):
+                raise ValueError(f"未知 pdf paragraph style：{style!r}")
+            story.append(Paragraph(_pdf_markup(str(block["text"])), subtitle_st if style == "Subtitle" else body_st))
+        elif kind == "list":
+            items = block.get("items")
+            if not isinstance(items, list) or not items:
+                raise ValueError("pdf list 块需要非空 items")
+            flowables = [ListItem(Paragraph(_pdf_markup(str(item)), body_st)) for item in items]
+            if block.get("ordered"):
+                story.append(ListFlowable(flowables, bulletType="1", start="1", leftIndent=18,
+                                          bulletFontName=font_name, bulletFontSize=10.5))
+            else:
+                story.append(ListFlowable(flowables, bulletType="bullet", start=_pdf_bullet_char(font_name), leftIndent=18,
+                                          bulletFontName=font_name, bulletFontSize=10.5))
+        else:
+            raise ValueError(f"未知 pdf block kind：{kind!r}")
+    return story
+
+
+def render_pdf_blocks(blocks: list[dict], *, title: str | None = None, subject: str = "") -> bytes:
+    """由语义块列表渲染真实分页 PDF（reportlab 软依赖；嵌入 CJK 字体；invariant 确定性无时间戳）。"""
+    from reportlab import rl_config
+
+    rl_config.invariant = 1
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import SimpleDocTemplate
+
+    font_name = _pdf_font()
+    if title is None:
+        first = next((b for b in blocks if b.get("kind") == "title"), None)
+        title = str(first["text"]) if first is not None else "NF export"
+    meta_title = _docx_xml_clean(str(title)).replace("\n", " ")[:200] or "NF export"
+    meta_subject = _docx_xml_clean(str(subject)).replace("\n", " ")[:200]
+    story = _pdf_story(blocks, font_name)
+    if not story:
+        raise ValueError("pdf 没有可渲染的块")
+
+    def _footer(canv, _doc):
+        canv.saveState()
+        canv.setFont(font_name, 8.5)
+        canv.setFillColor(colors.HexColor("#6B7280"))
+        canv.drawCentredString(A4[0] / 2.0, 28, str(canv.getPageNumber()))
+        canv.restoreState()
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf, pagesize=A4, leftMargin=56.7, rightMargin=56.7, topMargin=56.7, bottomMargin=56.7,
+        title=meta_title, author="NF multiform-export", subject=meta_subject,
+        creator="nf-multiform-export/1", invariant=1,
+    )
+    doc.build(story, onFirstPage=_footer, onLaterPages=_footer)
+    return buf.getvalue()
+
+
+def _pdf(proj: dict) -> bytes:
+    return render_pdf_blocks(docx_blocks(proj), title=str(proj.get("title") or ""),
+                             subject=f"nf-multiform-export form={proj.get('form', '')}")
+
+
+# --------------------------------------------------------------------------- EPUB 3 (stdlib zip + XHTML)
+EPUB_CONTAINER_XML = "\n".join([
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">',
+    "<rootfiles>",
+    '<rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>',
+    "</rootfiles>",
+    "</container>",
+    "",
+])
+
+EPUB_STYLES_CSS = "\n".join([
+    '@charset "UTF-8";',
+    "html, body { margin: 0; padding: 0; }",
+    "body { font-family: serif; line-height: 1.7; margin: 1.2em; color: #222222; }",
+    "h1 { font-size: 1.6em; color: #1F3864; margin: 1.2em 0 0.5em; }",
+    "h2 { font-size: 1.3em; color: #2E5496; margin: 1em 0 0.4em; }",
+    "h3 { font-size: 1.1em; color: #2E5496; margin: 0.8em 0 0.3em; }",
+    "p { margin: 0 0 0.7em; }",
+    "p.subtitle { color: #404040; font-style: italic; }",
+    "h1.doc-title { font-size: 1.9em; margin-top: 0.8em; }",
+    "ul, ol { margin: 0 0 0.8em 1.4em; padding: 0; }",
+    "li { margin: 0 0 0.3em; }",
+    "",
+])
+
+
+def _epub_text(text: str) -> str:
+    return _esc(_docx_xml_clean(str(text)), quote=False).replace("\n", "<br/>").replace("\t", " ")
+
+
+def _epub_plain(text: str) -> str:
+    return _esc(_docx_xml_clean(str(text)).replace("\n", " ").replace("\t", " "), quote=False).strip()
+
+
+def _epub_attr(text: str) -> str:
+    return _esc(_docx_xml_clean(str(text)).replace("\n", " ").replace("\t", " "), quote=True)
+
+
+def _epub_list_html(block: dict) -> str:
+    items = block.get("items")
+    if not isinstance(items, list) or not items:
+        raise ValueError("epub list 块需要非空 items")
+    tag = "ol" if block.get("ordered") else "ul"
+    return f"<{tag}>" + "".join(f"<li>{_epub_text(item)}</li>" for item in items) + f"</{tag}>"
+
+
+def _epub_section_html(blocks: list[dict], *, cover: bool) -> str:
+    parts: list[str] = []
+    for block in blocks:
+        kind = block.get("kind")
+        if kind == "title":
+            cls = ' class="doc-title"' if cover else ""
+            parts.append(f"<h1{cls}>{_epub_text(block['text'])}</h1>")
+        elif kind == "heading":
+            level = block.get("level", 1)
+            if level not in (1, 2, 3):
+                raise ValueError(f"epub heading level 必须为 1..3：{level!r}")
+            parts.append(f"<h{level}>{_epub_text(block['text'])}</h{level}>")
+        elif kind == "paragraph":
+            style = block.get("style") or "Normal"
+            if style not in ("Normal", "Subtitle"):
+                raise ValueError(f"未知 epub paragraph style：{style!r}")
+            cls = ' class="subtitle"' if style == "Subtitle" else ""
+            parts.append(f"<p{cls}>{_epub_text(block['text'])}</p>")
+        elif kind == "list":
+            parts.append(_epub_list_html(block))
+        else:
+            raise ValueError(f"未知 epub block kind：{kind!r}")
+    return "\n".join(parts)
+
+
+def _epub_xhtml(title: str, section_html: str, epub_type: str | None, css_href: str) -> str:
+    attr = f' epub:type="{epub_type}"' if epub_type else ""
+    return "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        "<!DOCTYPE html>",
+        f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{EPUB_LANG}" lang="{EPUB_LANG}">',
+        "<head>",
+        '<meta charset="utf-8"/>',
+        f"<title>{_epub_plain(title)}</title>",
+        f'<link rel="stylesheet" type="text/css" href="{css_href}"/>',
+        "</head>",
+        "<body>",
+        f"<section{attr}>",
+        section_html,
+        "</section>",
+        "</body>",
+        "</html>",
+        "",
+    ])
+
+
+def _epub_split(blocks: list[dict]) -> tuple[list[dict], list[tuple[str, list[dict]]]]:
+    cover: list[dict] = []
+    chapters: list[tuple[str, list[dict]]] = []
+    for block in blocks:
+        if block.get("kind") == "heading":
+            title = _epub_plain(block.get("text", "")) or "章节"
+            chapters.append((title, [block]))
+        elif chapters:
+            chapters[-1][1].append(block)
+        else:
+            cover.append(block)
+    if not cover and not chapters:
+        raise ValueError("epub 没有可渲染的块")
+    return cover, chapters
+
+
+def _epub_zip(parts: list[tuple[str, bytes]]) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for name, data in parts:
+            stored = name == "mimetype"
+            zi = zipfile.ZipInfo(name, date_time=EPUB_ZIP_DT)
+            zi.compress_type = zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED
+            zi.create_system = 0
+            zi.create_version = 20
+            zi.extract_version = 20
+            zi.external_attr = 0
+            zi.internal_attr = 0
+            zi.flag_bits = 0
+            zi.extra = b""
+            zi.comment = b""
+            zf.writestr(zi, data, compress_type=zi.compress_type,
+                        compresslevel=None if stored else 9)
+    return buf.getvalue()
+
+
+def render_epub_blocks(blocks: list[dict], *, title: str | None = None, identifier: str | None = None) -> bytes:
+    """由语义块列表渲染真实 EPUB3（mimetype stored first + container + OPF + NAV + 章节 XHTML/CSS）。"""
+    cover, chapters = _epub_split(blocks)
+    if title is None:
+        first = next((b for b in blocks if b.get("kind") == "title"), None)
+        title = str(first["text"]) if first is not None else "NF export"
+    plain_title = _epub_plain(title) or "NF export"
+    ident = identifier or ("urn:nf:multiform-export:" + digest({"title": plain_title, "blocks": blocks})[:32])
+
+    docs: list[tuple[str, str, str, str]] = []  # (id, href, xhtml, nav_title)
+    if cover:
+        docs.append(("cover", "text/cover.xhtml",
+                     _epub_xhtml(plain_title, _epub_section_html(cover, cover=True), "titlepage", "../styles.css"),
+                     plain_title))
+    for i, (nav_title, cblocks) in enumerate(chapters, 1):
+        cid = f"chapter-{i:02d}"
+        href = f"text/{cid}.xhtml"
+        docs.append((cid, href,
+                     _epub_xhtml(nav_title, _epub_section_html(cblocks, cover=False), "chapter", "../styles.css"),
+                     nav_title))
+    if not docs:
+        raise ValueError("epub 没有可渲染的块")
+
+    nav_xhtml = "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        "<!DOCTYPE html>",
+        f'<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="{EPUB_LANG}" lang="{EPUB_LANG}">',
+        "<head>",
+        '<meta charset="utf-8"/>',
+        "<title>目录</title>",
+        '<link rel="stylesheet" type="text/css" href="styles.css"/>',
+        "</head>",
+        "<body>",
+        '<nav epub:type="toc" id="toc">',
+        "<h1>目录</h1>",
+        "<ol>",
+        *[f'<li><a href="{href}">{_epub_plain(nav_title)}</a></li>' for _id, href, _x, nav_title in docs],
+        "</ol>",
+        "</nav>",
+        "</body>",
+        "</html>",
+        "",
+    ])
+
+    manifest_items = [
+        '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
+        '<item id="css" href="styles.css" media-type="text/css"/>',
+        *[f'<item id="{doc_id}" href="{href}" media-type="application/xhtml+xml"/>' for doc_id, href, _x, _n in docs],
+    ]
+    spine_items = [f'<itemref idref="{doc_id}"/>' for doc_id, _h, _x, _n in docs]
+    opf = "\n".join([
+        '<?xml version="1.0" encoding="utf-8"?>',
+        f'<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id" xml:lang="{EPUB_LANG}">',
+        '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">',
+        f'<dc:identifier id="pub-id">{_epub_attr(ident)}</dc:identifier>',
+        f"<dc:title>{plain_title}</dc:title>",
+        f"<dc:language>{EPUB_LANG}</dc:language>",
+        "<dc:creator>NF multiform-export</dc:creator>",
+        f'<meta property="dcterms:modified">{EPUB_MODIFIED}</meta>',
+        "</metadata>",
+        "<manifest>",
+        *manifest_items,
+        "</manifest>",
+        "<spine>",
+        *spine_items,
+        "</spine>",
+        "</package>",
+        "",
+    ])
+
+    parts: list[tuple[str, bytes]] = [
+        ("mimetype", EPUB_MIMETYPE),
+        ("META-INF/container.xml", EPUB_CONTAINER_XML.encode("utf-8")),
+        ("OEBPS/content.opf", opf.encode("utf-8")),
+        ("OEBPS/nav.xhtml", nav_xhtml.encode("utf-8")),
+        ("OEBPS/styles.css", EPUB_STYLES_CSS.encode("utf-8")),
+        *[("OEBPS/" + href, xhtml.encode("utf-8")) for _id, href, xhtml, _n in docs],
+    ]
+    return _epub_zip(parts)
+
+
+def _epub(proj: dict) -> bytes:
+    return render_epub_blocks(docx_blocks(proj), title=str(proj.get("title") or ""),
+                              identifier="urn:nf-multiform-export:" + digest(proj)[:32])
+
+
+
 
 
 

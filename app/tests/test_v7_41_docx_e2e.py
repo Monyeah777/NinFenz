@@ -4,7 +4,7 @@ T01 真实 OOXML 六部件 zipfile+ElementTree 严格解析、关系/样式/编�
 T02 XML 转义/emoji/中文/w:br/w:tab/非法控制字符；
 T03 真实 bullet/numbered 列表块；
 T04 CLI run docx manifest bytes/sha/output_digest/manifest_digest、verify/show/list、幂等、跨 root 确定；
-T05 docx + pdf/epub 诚实 partial/unsupported_format；
+T05 docx + odt/rtf 诚实 partial/unsupported_format（pdf/epub 已真实支持）；
 T06 篡改与重封清单重渲染字节不符→fail-closed；T07 retry failed-only 成功项不动 + stale；
 T08 fixtures/docs/help/hygiene；T09 生成 docx 可被 V7-83 style-pack apply 读取。
 """
@@ -53,6 +53,8 @@ DOCX_NAMES = [
     "word/_rels/document.xml.rels",
     "word/styles.xml",
     "word/numbering.xml",
+    "word/header1.xml",
+    "word/footer1.xml",
 ]
 SCHEMA_FOR = {
     "manifest": "nf-multiform-export.schema.json",
@@ -239,7 +241,7 @@ def _rels(doc: dict, part: str) -> list[tuple[str, str, str]]:
 
 # --------------------------------------------------------------------------- T01
 def test_t01_docx_renderer_ooxml_parts_styles_and_text_order():
-    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx")
+    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx", "pdf", "epub")
     src = _load_json(SOURCE)
     for form in ("long", "card", "qa"):
         proj = mfx.project(src, form)
@@ -258,7 +260,10 @@ def test_t01_docx_renderer_ooxml_parts_styles_and_text_order():
         assert overrides["/word/document.xml"].endswith("wordprocessingml.document.main+xml")
         assert overrides["/word/styles.xml"].endswith("wordprocessingml.styles+xml")
         assert overrides["/word/numbering.xml"].endswith("wordprocessingml.numbering+xml")
-        assert set(overrides) == {"/word/document.xml", "/word/styles.xml", "/word/numbering.xml"}
+        assert overrides["/word/header1.xml"].endswith("wordprocessingml.header+xml")
+        assert overrides["/word/footer1.xml"].endswith("wordprocessingml.footer+xml")
+        assert set(overrides) == {"/word/document.xml", "/word/styles.xml", "/word/numbering.xml",
+                                  "/word/header1.xml", "/word/footer1.xml"}
 
         root_rels = _rels(doc, "_rels/.rels")
         assert root_rels == [("rId1", "http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument",
@@ -267,13 +272,16 @@ def test_t01_docx_renderer_ooxml_parts_styles_and_text_order():
         targets = {r[1]: r[2] for r in doc_rels}
         assert targets["http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"] == "styles.xml"
         assert targets["http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering"] == "numbering.xml"
+        assert targets["http://schemas.openxmlformats.org/officeDocument/2006/relationships/header"] == "header1.xml"
+        assert targets["http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer"] == "footer1.xml"
         for _, _, target in doc_rels:
             assert "word/" + target in doc["names"]
 
         styles = doc["xml"]["word/styles.xml"]
         assert styles.tag == W + "styles"
         style_map = {s.get(W + "styleId"): s for s in styles.findall(W + "style")}
-        for sid in ("Normal", "Title", "Subtitle", "Heading1", "Heading2", "Heading3", "ListParagraph"):
+        for sid in ("Normal", "Title", "Subtitle", "Heading1", "Heading2", "Heading3", "ListParagraph",
+                    "Header", "Footer", "TableGrid"):
             assert sid in style_map, sid
             assert style_map[sid].find(W + "name") is not None
         assert style_map["Normal"].get(W + "default") == "1"
@@ -298,6 +306,20 @@ def test_t01_docx_renderer_ooxml_parts_styles_and_text_order():
             assert p.find(W + "pPr/" + W + "pStyle").get(W + "val") in style_map
         sect = body.find(W + "sectPr")
         assert sect is not None and sect.find(W + "pgSz") is not None and sect.find(W + "pgMar") is not None
+        r_id = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        h_ref = sect.find(W + "headerReference")
+        f_ref = sect.find(W + "footerReference")
+        assert h_ref is not None and h_ref.get(W + "type") == "default" and h_ref.get(r_id) == "rId3"
+        assert f_ref is not None and f_ref.get(W + "type") == "default" and f_ref.get(r_id) == "rId4"
+        hdr = doc["xml"]["word/header1.xml"]
+        assert hdr.tag == W + "hdr" and "".join(t.text or "" for t in hdr.iter(W + "t")) == proj["title"]
+        assert hdr.find(W + "p/" + W + "pPr/" + W + "pStyle").get(W + "val") == "Header"
+        ftr = doc["xml"]["word/footer1.xml"]
+        assert ftr.tag == W + "ftr"
+        assert [x.get(W + "instr") for x in ftr.iter(W + "fldSimple")] == [" PAGE ", " NUMPAGES "]
+        ftext = "".join(t.text or "" for t in ftr.iter(W + "t"))
+        assert "第" in ftext and "页" in ftext
+        assert ftr.find(W + "p/" + W + "pPr/" + W + "pStyle").get(W + "val") == "Footer"
         assert body.find(W + "tbl") is None
 
         # 无时间戳/rsid/核心属性；zip 元数据固定(在 _parse_docx 已断言)
@@ -348,6 +370,7 @@ def test_t03_docx_lists_real_numbering_and_block_errors():
         {"kind": "list", "ordered": False, "items": ["alpha & beta", "中文项"]},
         {"kind": "heading", "level": 3, "text": "Steps"},
         {"kind": "list", "ordered": True, "items": ["one", "two"]},
+        {"kind": "table", "header": ["列A", "列B"], "rows": [["a1", "b1"], ["a2", "b2 & <x>"]]},
         {"kind": "paragraph", "text": "done"},
     ]
     data = mfx.render_docx_blocks(blocks)
@@ -380,8 +403,27 @@ def test_t03_docx_lists_real_numbering_and_block_errors():
         mfx.render_docx_blocks([{"kind": "heading", "level": 4, "text": "x"}])
     with pytest.raises(ValueError):
         mfx.render_docx_blocks([{"kind": "list", "ordered": True, "items": []}])
+    tbl = doc["xml"]["word/document.xml"].find(W + "body/" + W + "tbl")
+    assert tbl is not None
+    trs = tbl.findall(W + "tr")
+    assert len(trs) == 3
+    assert trs[0].find(W + "trPr/" + W + "tblHeader") is not None
+    assert trs[1].find(W + "trPr/" + W + "tblHeader") is None
+    assert ["".join(t.text or "" for t in tc.iter(W + "t")) for tc in tbl.iter(W + "tc")] == [
+        "列A", "列B", "a1", "b1", "a2", "b2 & <x>"]
+    assert tbl.find(W + "tblPr/" + W + "tblStyle").get(W + "val") == "TableGrid"
+    assert "TableGrid" in {s.get(W + "styleId") for s in doc["xml"]["word/styles.xml"].findall(W + "style")}
+
     with pytest.raises(ValueError):
         mfx.render_docx_blocks([{"kind": "nope", "text": "x"}])
+    with pytest.raises(ValueError):
+        mfx.render_docx_blocks([{"kind": "table", "header": [], "rows": []}])
+    with pytest.raises(ValueError):
+        mfx.render_docx_blocks([{"kind": "table", "header": ["a"], "rows": "bad"}])
+    with pytest.raises(ValueError):
+        mfx.render_docx_blocks([{"kind": "image", "text": "x"}])
+    with pytest.raises(ValueError):
+        mfx.render_docx_blocks([{"kind": "comment", "text": "x"}])
 
 
 # --------------------------------------------------------------------------- T04
@@ -464,13 +506,13 @@ def test_t04_docx_cli_manifest_digests_verify_and_determinism(tmp_path):
 
 
 # --------------------------------------------------------------------------- T05
-def test_t05_docx_partial_pdf_epub_remain_honest_unsupported(tmp_path):
+def test_t05_docx_partial_odt_rtf_remain_honest_unsupported(tmp_path):
     root = tmp_path / "root"
     src = _copy_source(root)
     targets = [
         {"id": "t_long_docx", "form": "long", "format": "docx"},
-        {"id": "t_card_pdf", "form": "card", "format": "pdf"},
-        {"id": "t_qa_epub", "form": "qa", "format": "epub"},
+        {"id": "t_card_odt", "form": "card", "format": "odt"},
+        {"id": "t_qa_rtf", "form": "qa", "format": "rtf"},
         {"id": "t_qa_docx", "form": "qa", "format": "docx"},
     ]
     req = _write_json(tmp_path / "mixed_docx.json", {"schema": "nf-multiform-export-request/1", "targets": targets})
@@ -481,7 +523,7 @@ def test_t05_docx_partial_pdf_epub_remain_honest_unsupported(tmp_path):
     _validate("manifest", m)
     assert m["status"] == "partial" and m["counts"] == {"targets": 4, "done": 2, "failed": 2}
     by = {e["target_id"]: e for e in m["manifest"]}
-    for tid, fmt in (("t_card_pdf", "pdf"), ("t_qa_epub", "epub")):
+    for tid, fmt in (("t_card_odt", "odt"), ("t_qa_rtf", "rtf")):
         e = by[tid]
         assert e["status"] == "failed" and e["error"]["code"] == "unsupported_format"
         assert fmt in e["error"]["message"] and "docx" in e["error"]["message"] and "md" in e["error"]["message"]
@@ -501,10 +543,10 @@ def test_t05_docx_partial_pdf_epub_remain_honest_unsupported(tmp_path):
     assert sr.returncode == 0 and sev["result"]["state"] == "current" and sev["result"]["status"] == "partial"
 
     proj = mfx.project(_load_json(SOURCE), "long")
-    for fmt in ("pdf", "epub"):
+    for fmt in ("odt", "rtf"):
         with pytest.raises(ValueError):
             mfx.render_bytes(proj, fmt)
-    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx")
+    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx", "pdf", "epub")
 
 
 # --------------------------------------------------------------------------- T06
@@ -638,7 +680,7 @@ def test_t07_docx_retry_failed_only_and_stale_source(tmp_path):
 
 # --------------------------------------------------------------------------- T08
 def test_t08_docx_fixtures_docs_help_and_hygiene():
-    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx")
+    assert tuple(mfx.SUPPORTED_FORMATS) == ("md", "json", "html", "docx", "pdf", "epub")
     req = _load_json(TARGETS_DOCX)
     _validate("request", req)
     assert req["schema"] == "nf-multiform-export-request/1"
@@ -656,7 +698,7 @@ def test_t08_docx_fixtures_docs_help_and_hygiene():
         assert o["path"] == f"multiform-exports/{ex['export_id']}/{o['form']}-{o['target_id']}.docx"
         assert o["output_digest"] == EXAMPLES["form_output_digests"][o["form"]]
         assert o["bytes"] > 1500 and len(o["sha256"]) == 64 and o["attempt"] == 1
-    assert EXAMPLES["partial"]["failed"][0]["error"]["message"].endswith("md, json, html, docx）")
+    assert EXAMPLES["partial"]["failed"][0]["error"]["message"].endswith("md, json, html, docx, pdf, epub）")
 
     doc = CLI_DOC.read_text(encoding="utf-8")
     assert doc.count("## 103.") == 1
@@ -664,20 +706,20 @@ def test_t08_docx_fixtures_docs_help_and_hygiene():
     for word in ["nf multiform-export", "nf-multiform-export/1", "NF-MFX-005", "NF-MFX-006",
                  "MCP/Studio 如实未做", "docx", "[Content_Types].xml", "_rels/.rels", "word/document.xml",
                  "word/styles.xml", "word/numbering.xml", "targets_docx.json", "mfx_b7beeb6e740b649a",
-                 "f8234637eabbb38799c35261a7dfcf7ff4a015eca72c944b95ebe3ba04737f74", "嵌入字体",
-                 "复杂分页", "无真实 PDF/EPUB 排版引擎", "test_v7_41_docx_e2e"]:
+                 "83868201c6ba380914bd41655ff3c5d8a69f5cd7256dc08f6cbee35b4c82f78a", "嵌入字体",
+                 "复杂分页", "真实 PDF", "EPUB3", "test_v7_41_docx_e2e"]:
         assert word in s103, word
     plan = PLAN_DOC.read_text(encoding="utf-8")
     assert "## 10." in plan and "### 10.1" in plan and "test_v7_41_e2e" in plan and "task-109" in plan
-    p101 = plan.split("### 10.1", 1)[1]
+    p101 = plan.split("### 10.1", 1)[1].split("### 10.2", 1)[0]
     for word in ["真实 .docx", "zipfile", "[Content_Types].xml", "word/document.xml", "word/styles.xml",
-                 "word/numbering.xml", "嵌入字体", "复杂分页", "PDF/EPUB", "docx_blocks", "test_v7_41_docx_e2e"]:
+                 "word/numbering.xml", "嵌入字体", "复杂分页", "pdf", "epub", "docx_blocks", "test_v7_41_docx_e2e"]:
         assert word in p101, word
 
     h = run_cli("multiform-export", "run", "--help")
     assert h.returncode == 0
     flat = " ".join(h.stdout.split())
-    for word in ["docx", "OOXML", "Content_Types", "numbering", "styles.xml", "unsupported_format", "md|json|html|docx"]:
+    for word in ["docx", "OOXML", "Content_Types", "numbering", "styles.xml", "unsupported_format", "md|json|html|docx|pdf|epub"]:
         assert word in flat, word
     h2 = run_cli("multiform-export", "--help")
     assert h2.returncode == 0 and "docx" in " ".join(h2.stdout.split())

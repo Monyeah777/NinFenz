@@ -108,9 +108,11 @@
     ]
   },
   "handlers": {
+    "adapter.validate-package": "d70bc3f8ecf7d05357fac73afbba242369495f59831c27437efe6fcfd88e5127",
     "collection.filter": "834bc30f063e938ccf9ed13d6c5908148664c767d933d533f8c530d94a0c5cd7",
     "debug.echo": "f8bb63e392173e1e8fef223a46b41028c3edf4be3bbd4789b138610876db38b2",
     "json.canonicalize": "b81580d2675ca1564f3cee654e319670022d43404c0d554a154d39d9e38fe47a",
+    "schema-gen.validate": "9988a61ccf7df634191ce4354bc6d1308396b40f1d2c1f50d45c8e4282fdd58c",
     "text.stats": "79f5542e037c3d163922ff6246a5bda97d43ae9716e1eff6b18907d3abfe3123"
   },
   "replay": {

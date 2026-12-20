@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ninfenz.local/schema/adapter_matrix/nf-adapter-matrix-test-report.schema.json",
-  "title": "nf-adapter-matrix-test-report/1 — V7-78 测试报告回执：逐 case 重读样例字节确认 digest 并与声明状态对照（evidence_only，不执行适配器转换）",
+  "title": "nf-adapter-matrix-test-report/1 — V7-78 真实测试报告回执：调用 V6-64 adapter store 真实执行 import/export/roundtrip，verdict 来自真实结果",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -25,7 +25,7 @@
       "pattern": "^[0-9a-f]{64}$"
     },
     "execution": {
-      "const": "evidence_only"
+      "const": "real_adapter"
     },
     "checks": {
       "type": "array",
@@ -43,6 +43,9 @@
     },
     "cases": {
       "$ref": "#/$defs/caseTotals"
+    },
+    "real": {
+      "$ref": "#/$defs/realTotals"
     },
     "summary": {
       "type": "object",
@@ -89,6 +92,7 @@
     "checks",
     "adapters",
     "cases",
+    "real",
     "summary",
     "verdict",
     "test_report_digest"
@@ -122,6 +126,65 @@
         "not_tested"
       ]
     },
+    "realTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "executed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_tested": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "executed",
+        "passed",
+        "failed",
+        "not_tested"
+      ]
+    },
+    "caseError": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "path"
+      ]
+    },
     "caseRow": {
       "type": "object",
       "additionalProperties": false,
@@ -149,13 +212,31 @@
             "not_tested"
           ]
         },
+        "adapter_package_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed": {
+          "type": "boolean"
+        },
         "verdict": {
           "enum": [
-            "confirmed_pass",
-            "declared_failure",
-            "not_tested",
-            "sample_mismatch"
+            "passed",
+            "failed",
+            "not_tested"
           ]
+        },
+        "output_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "error": {
+          "$ref": "#/$defs/caseError"
         }
       },
       "required": [
@@ -164,7 +245,11 @@
         "sample_sha256",
         "sample_bytes",
         "declared_status",
-        "verdict"
+        "adapter_package_id",
+        "executed",
+        "verdict",
+        "output_digest",
+        "error"
       ]
     },
     "adapterRow": {
@@ -197,6 +282,12 @@
             "not_tested"
           ]
         },
+        "adapter_package_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "counts": {
           "$ref": "#/$defs/caseTotals"
         },
@@ -213,6 +304,7 @@
         "direction",
         "adapter_version",
         "tested_status",
+        "adapter_package_id",
         "counts",
         "cases"
       ]

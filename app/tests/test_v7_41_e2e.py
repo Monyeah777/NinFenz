@@ -183,7 +183,7 @@ def _mixed_targets() -> list[dict]:
     return [
         {"id": "t_long_md", "form": "long", "format": "md"},
         {"id": "t_card_json", "form": "card", "format": "json"},
-        {"id": "t_qa_pdf", "form": "qa", "format": "pdf"},
+        {"id": "t_qa_odt", "form": "qa", "format": "odt"},
         {"id": "t_long_html", "form": "long", "format": "html"},
         {"id": "t_card_md", "form": "card", "format": "md"},
         {"id": "t_card_html", "form": "card", "format": "html"},
@@ -223,14 +223,14 @@ def test_t01_schema_fixtures_errors_docs_help():
     _validate("request", {"schema": "nf-multiform-export-request/1", "targets": part_t})
     assert len(all_t) == 9 and len({t["id"] for t in all_t}) == 9
     assert {(t["form"], t["format"]) for t in all_t} == {(f, m) for f in ("long", "card", "qa") for m in ("md", "json", "html")}
-    assert len(part_t) == 6 and any(t["format"] == "pdf" for t in part_t)
+    assert len(part_t) == 6 and any(t["format"] == "odt" for t in part_t)
 
     assert EXAMPLES["complete"]["export_id"] == mfx.expected_export_id(src["id"], EXAMPLES["source"]["sha256"], None, all_t)
     assert EXAMPLES["partial"]["export_id"] == mfx.expected_export_id(src["id"], EXAMPLES["source"]["sha256"], None, part_t)
     assert EXAMPLES["complete"]["status"] == "complete" and EXAMPLES["partial"]["status"] == "partial"
     assert EXAMPLES["partial"]["counts"] == {"targets": 6, "done": 5, "failed": 1}
     assert len(EXAMPLES["complete"]["outputs"]) == 9 and len(EXAMPLES["partial"]["outputs"]) == 5
-    assert EXAMPLES["partial"]["failed"][0]["target_id"] == "t_qa_pdf"
+    assert EXAMPLES["partial"]["failed"][0]["target_id"] == "t_qa_odt"
     assert EXAMPLES["partial"]["failed"][0]["error"]["code"] == "unsupported_format"
     assert EXAMPLES["form_output_digests"] == {
         o["form"]: o["output_digest"] for o in EXAMPLES["complete"]["outputs"]
@@ -424,13 +424,13 @@ def test_t04_partial_failure_isolation_and_honest_manifest(tmp_path):
     assert m["history"] == [{"attempt": 1, "action": "run", "at": AT, "status": "partial",
                              "targets": 8, "done": 6, "failed": 2}]
     by = {e["target_id"]: e for e in m["manifest"]}
-    pdf = by["t_qa_pdf"]
-    assert pdf["status"] == "failed" and pdf["error"]["code"] == "unsupported_format"
-    assert "pdf" in pdf["error"]["message"] and "md" in pdf["error"]["message"]
+    odt = by["t_qa_odt"]
+    assert odt["status"] == "failed" and odt["error"]["code"] == "unsupported_format"
+    assert "odt" in odt["error"]["message"] and "md" in odt["error"]["message"]
     blocked_e = by["t_qa_md"]
     assert blocked_e["status"] == "failed" and blocked_e["error"]["code"] == "output_path_blocked"
     assert "qa-t_qa_md.md" in blocked_e["error"]["message"]
-    for tid in ("t_qa_pdf", "t_qa_md"):
+    for tid in ("t_qa_odt", "t_qa_md"):
         e = by[tid]
         assert e["bytes"] == 0 and e["sha256"] is None and e["output_digest"] is None and e["attempt"] == 1
     done_count = 0
@@ -476,8 +476,8 @@ def test_t05_all_failed_not_complete_and_missing_optional_content(tmp_path):
     root = tmp_path / "r"
     src = _copy_source(root)
     allfail = _write_request(tmp_path / "allfail.json", [
-        {"id": "t_qa_pdf", "form": "qa", "format": "pdf"},
-        {"id": "t_long_epub", "form": "long", "format": "epub"},
+        {"id": "t_qa_odt", "form": "qa", "format": "odt"},
+        {"id": "t_long_rtf", "form": "long", "format": "rtf"},
     ])
     r, env = _run(root, allfail, src, AT)
     assert r.returncode == 1 and env["ok"] is False and env["error"]["code"] == "NF-MFX-005"
@@ -627,7 +627,7 @@ def test_t07_retry_retries_only_failed_each_round(tmp_path):
     m2 = res["manifest"]
     _validate("manifest", m2)
     assert m2["status"] == "partial" and m2["counts"] == {"targets": 8, "done": 7, "failed": 1}
-    assert res["retried"] == ["t_qa_pdf", "t_qa_md"] and res["changed"] is True and res["already"] is False
+    assert res["retried"] == ["t_qa_odt", "t_qa_md"] and res["changed"] is True and res["already"] is False
     assert m2["attempt"] == 2 and len(m2["history"]) == 2
     assert m2["history"][1]["action"] == "retry_failed" and m2["history"][1]["status"] == "partial"
     by2 = {e["target_id"]: e for e in m2["manifest"]}
@@ -635,14 +635,14 @@ def test_t07_retry_retries_only_failed_each_round(tmp_path):
     assert "error" not in by2["t_qa_md"]
     data = (root / by2["t_qa_md"]["path"]).read_bytes()
     assert len(data) == by2["t_qa_md"]["bytes"] and sha256_hex(data) == by2["t_qa_md"]["sha256"]
-    assert by2["t_qa_pdf"]["status"] == "failed" and by2["t_qa_pdf"]["attempt"] == 2
-    assert by2["t_qa_pdf"]["error"]["code"] == "unsupported_format"
+    assert by2["t_qa_odt"]["status"] == "failed" and by2["t_qa_odt"]["attempt"] == 2
+    assert by2["t_qa_odt"]["error"]["code"] == "unsupported_format"
     for tid, old_e in old_done.items():
         assert by2[tid] == old_e, tid
         assert (root / old_e["path"]).read_bytes() == old_bytes[tid]
         assert os.stat(root / old_e["path"]).st_mtime_ns == old_mtimes[tid], tid
 
-    # 第三轮：只重试仍 failed 的 t_qa_pdf；上一轮已成功的 t_qa_md 与更早成功项都不动
+    # 第三轮：只重试仍 failed 的 t_qa_odt；上一轮已成功的 t_qa_md 与更早成功项都不动
     _old_mtime(root, m2)
     m2_mtimes = _mtime_ns(root, m2)
     m2_bytes = _snapshot(root, m2)
@@ -654,14 +654,14 @@ def test_t07_retry_retries_only_failed_each_round(tmp_path):
     _validate("retry-result", res3)
     m3 = res3["manifest"]
     _validate("manifest", m3)
-    assert res3["retried"] == ["t_qa_pdf"]
+    assert res3["retried"] == ["t_qa_odt"]
     assert m3["status"] == "partial" and m3["counts"] == {"targets": 8, "done": 7, "failed": 1}
     assert m3["attempt"] == 3 and [h["action"] for h in m3["history"]] == ["run", "retry_failed", "retry_failed"]
     assert m3["history"][2]["at"] == AT3 and m3["manifest_digest"] != m2_digest
     by3 = {e["target_id"]: e for e in m3["manifest"]}
-    assert by3["t_qa_pdf"]["status"] == "failed" and by3["t_qa_pdf"]["attempt"] == 3
+    assert by3["t_qa_odt"]["status"] == "failed" and by3["t_qa_odt"]["attempt"] == 3
     for tid, prev in m2_entries.items():
-        if tid == "t_qa_pdf":
+        if tid == "t_qa_odt":
             continue
         assert by3[tid] == prev, tid
         assert (root / prev["path"]).read_bytes() == m2_bytes[tid]
@@ -1033,7 +1033,7 @@ def test_t12_changed_or_missing_source_is_stale_zero_write_and_recoverable(tmp_p
     assert m3["status"] == "partial" and m3["counts"] == {"targets": 8, "done": 7, "failed": 1}
     by3 = {e["target_id"]: e for e in m3["manifest"]}
     assert by3["t_qa_md"]["status"] == "done" and by3["t_qa_md"]["attempt"] == 2
-    assert by3["t_qa_pdf"]["status"] == "failed" and by3["t_qa_pdf"]["attempt"] == 2
+    assert by3["t_qa_odt"]["status"] == "failed" and by3["t_qa_odt"]["attempt"] == 2
     vr, ve = _verify(root, eid)
     assert vr.returncode == 0 and ve["result"]["verified"] is True
 

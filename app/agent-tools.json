@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 730
+    "pro": 794
   },
   "daily": [
     {
@@ -406,6 +406,54 @@
     }
   ],
   "pro": [
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-landmarks",
+      "ops": [
+        "a11y-route-landmarks"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-landmarks"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-shortcuts",
+      "ops": [
+        "a11y-route-shortcuts"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-shortcuts"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-show",
+      "ops": [
+        "a11y-route-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-show"
+    },
     {
       "default": "allow",
       "effect": "read",
@@ -1156,6 +1204,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "assembly-report-verify",
+      "ops": [
+        "assembly-report-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-report-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "assembly-view-actions",
       "ops": [
         "assembly-view-actions"
@@ -1376,6 +1440,22 @@
         "export"
       ],
       "title": "build-receipt-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "build-receipt-verify",
+      "ops": [
+        "build-receipt-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-receipt-verify"
     },
     {
       "default": "ask",
@@ -1906,6 +1986,22 @@
       "title": "change-set-list"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "change-set-verify",
+      "ops": [
+        "change-set-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "change-set-verify"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "claim-add",
@@ -1968,6 +2064,22 @@
         "export"
       ],
       "title": "collab-edit-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "collab-edit-verify",
+      "ops": [
+        "collab-edit-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "collab-edit-verify"
     },
     {
       "default": "allow",
@@ -2192,6 +2304,22 @@
         "export"
       ],
       "title": "compare-version-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "compare-version-verify",
+      "ops": [
+        "compare-version-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compare-version-verify"
     },
     {
       "default": "ask",
@@ -2531,6 +2659,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "content-branch-verify",
+      "ops": [
+        "content-branch-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "content-branch-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "context-action-bar-list",
       "ops": [
         "context-action-bar-list"
@@ -2543,6 +2687,22 @@
         "export"
       ],
       "title": "context-action-bar-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "context-action-bar-verify",
+      "ops": [
+        "context-action-bar-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-action-bar-verify"
     },
     {
       "default": "ask",
@@ -2749,6 +2909,22 @@
         "export"
       ],
       "title": "data-source-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "data-source-verify",
+      "ops": [
+        "data-source-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "data-source-verify"
     },
     {
       "default": "allow",
@@ -3181,6 +3357,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "delivery-receipt-verify",
+      "ops": [
+        "delivery-receipt-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "delivery-receipt-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "delivery-spec-list",
       "ops": [
         "delivery-spec-list"
@@ -3193,6 +3385,38 @@
         "export"
       ],
       "title": "delivery-spec-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "delivery-spec-outputs",
+      "ops": [
+        "delivery-spec-outputs"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "delivery-spec-outputs"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "delivery-spec-verify",
+      "ops": [
+        "delivery-spec-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "delivery-spec-verify"
     },
     {
       "default": "allow",
@@ -3531,6 +3755,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "domain-scaffold-verify",
+      "ops": [
+        "domain-scaffold-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "domain-scaffold-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "draft-block-op",
       "ops": [
         "draft-block-op"
@@ -3701,6 +3941,22 @@
         "export"
       ],
       "title": "duplicate-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "duplicate-verify",
+      "ops": [
+        "duplicate-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "duplicate-verify"
     },
     {
       "default": "allow",
@@ -3991,6 +4247,22 @@
     {
       "default": "ask",
       "effect": "read",
+      "name": "evidence-snapshot-verify",
+      "ops": [
+        "evidence-snapshot-verify"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-snapshot-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "read",
       "name": "evidence-verify",
       "ops": [
         "evidence-verify"
@@ -4195,6 +4467,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "extension-source-scan",
+      "ops": [
+        "extension-source-scan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "extension-source-scan"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "extension-source-verify",
+      "ops": [
+        "extension-source-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "extension-source-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "extension-verify",
       "ops": [
         "extension-verify"
@@ -4227,6 +4531,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "fact-conflict-verify",
+      "ops": [
+        "fact-conflict-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "fact-conflict-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "failure-diagnose-list",
       "ops": [
         "failure-diagnose-list"
@@ -4239,6 +4559,22 @@
         "export"
       ],
       "title": "failure-diagnose-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-a11y-list",
+      "ops": [
+        "form-a11y-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-a11y-list"
     },
     {
       "default": "allow",
@@ -4335,6 +4671,22 @@
         "export"
       ],
       "title": "form-pack-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-pack-verify",
+      "ops": [
+        "form-pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-pack-verify"
     },
     {
       "default": "ask",
@@ -4767,6 +5119,22 @@
         "export"
       ],
       "title": "i18n-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "i18n-verify",
+      "ops": [
+        "i18n-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-verify"
     },
     {
       "default": "ask",
@@ -5521,6 +5889,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "inline-help-do",
+      "ops": [
+        "inline-help-do"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-do"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "inline-help-hint",
+      "ops": [
+        "inline-help-hint"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-hint"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "inline-help-list",
       "ops": [
         "inline-help-list"
@@ -5533,6 +5933,22 @@
         "export"
       ],
       "title": "inline-help-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "inline-help-show",
+      "ops": [
+        "inline-help-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-show"
     },
     {
       "default": "allow",
@@ -5753,6 +6169,22 @@
         "export"
       ],
       "title": "length-variant-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "length-variant-verify",
+      "ops": [
+        "length-variant-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "length-variant-verify"
     },
     {
       "default": "allow",
@@ -6151,6 +6583,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "memory-conflict-check",
+      "ops": [
+        "memory-conflict-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "memory-conflict-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "memory-context",
+      "ops": [
+        "memory-context"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "memory-context"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "memory-list",
       "ops": [
         "memory-list"
@@ -6163,6 +6627,22 @@
         "export"
       ],
       "title": "memory-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "memory-verify",
+      "ops": [
+        "memory-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "memory-verify"
     },
     {
       "default": "ask",
@@ -6215,6 +6695,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "multiform-check",
+      "ops": [
+        "multiform-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "multiform-export-list",
       "ops": [
         "multiform-export-list"
@@ -6231,6 +6727,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "multiform-export-verify",
+      "ops": [
+        "multiform-export-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-export-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "multiform-list",
       "ops": [
         "multiform-list"
@@ -6243,6 +6755,22 @@
         "export"
       ],
       "title": "multiform-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "multiform-verify",
+      "ops": [
+        "multiform-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-verify"
     },
     {
       "default": "allow",
@@ -6695,6 +7223,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-branch-tree",
+      "ops": [
+        "order-branch-tree"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-branch-tree"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-can-build",
       "ops": [
         "order-can-build"
@@ -7027,6 +7571,22 @@
         "export"
       ],
       "title": "outline-suggest"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "outline-verify",
+      "ops": [
+        "outline-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-verify"
     },
     {
       "default": "ask",
@@ -7440,6 +8000,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "permission-audit",
+      "ops": [
+        "permission-audit"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "permission-audit"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "permission-list",
       "ops": [
         "permission-list"
@@ -7452,6 +8028,22 @@
         "export"
       ],
       "title": "permission-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "permission-verify",
+      "ops": [
+        "permission-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "permission-verify"
     },
     {
       "default": "allow",
@@ -7546,6 +8138,22 @@
         "export"
       ],
       "title": "plugin-debug-sessions"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "plugin-debug-verify",
+      "ops": [
+        "plugin-debug-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plugin-debug-verify"
     },
     {
       "default": "allow",
@@ -7754,6 +8362,22 @@
         "export"
       ],
       "title": "preservation-archive-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "preservation-archive-verify",
+      "ops": [
+        "preservation-archive-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "preservation-archive-verify"
     },
     {
       "default": "ask",
@@ -9217,6 +9841,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "recipe-pack-verify",
+      "ops": [
+        "recipe-pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-pack-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "recipe-standoff-list",
       "ops": [
         "recipe-standoff-list"
@@ -9453,6 +10093,22 @@
         "export"
       ],
       "title": "refactor-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "refactor-verify",
+      "ops": [
+        "refactor-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "refactor-verify"
     },
     {
       "default": "allow",
@@ -9793,6 +10449,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "release-note-verify",
+      "ops": [
+        "release-note-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "release-note-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "repair-list",
       "ops": [
         "repair-list"
@@ -10005,6 +10677,22 @@
         "export"
       ],
       "title": "review-pack-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "review-pack-verify",
+      "ops": [
+        "review-pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "review-pack-verify"
     },
     {
       "default": "ask",
@@ -10260,6 +10948,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "saved-view-sidebar",
+      "ops": [
+        "saved-view-sidebar"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-sidebar"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "saved-view-verify",
+      "ops": [
+        "saved-view-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "schema-gen-verify",
       "ops": [
         "schema-gen-verify"
@@ -10463,6 +11183,22 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "session-snapshot-verify",
+      "ops": [
+        "session-snapshot-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "session-snapshot-verify"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "set_meta",
       "ops": [],
@@ -10504,6 +11240,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "shared-block-notifications",
+      "ops": [
+        "shared-block-notifications"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "shared-block-notifications"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "shared-block-verify",
+      "ops": [
+        "shared-block-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "shared-block-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "side-by-side-list",
       "ops": [
         "side-by-side-list"
@@ -10516,6 +11284,22 @@
         "export"
       ],
       "title": "side-by-side-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "side-by-side-verify",
+      "ops": [
+        "side-by-side-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "side-by-side-verify"
     },
     {
       "default": "allow",
@@ -10680,6 +11464,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "slot-template-instances",
+      "ops": [
+        "slot-template-instances"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "slot-template-instances"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "slot-template-list",
       "ops": [
         "slot-template-list"
@@ -10692,6 +11492,22 @@
         "export"
       ],
       "title": "slot-template-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "slot-template-verify",
+      "ops": [
+        "slot-template-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "slot-template-verify"
     },
     {
       "default": "ask",
@@ -10756,6 +11572,22 @@
         "export"
       ],
       "title": "source-coloring-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "source-coloring-verify",
+      "ops": [
+        "source-coloring-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-coloring-verify"
     },
     {
       "default": "allow",
@@ -10980,6 +11812,22 @@
         "export"
       ],
       "title": "style-pack-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "style-pack-verify",
+      "ops": [
+        "style-pack-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "style-pack-verify"
     },
     {
       "default": "ask",
@@ -11406,6 +12254,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "task-thread-verify",
+      "ops": [
+        "task-thread-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-thread-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "tbd-draft-show",
       "ops": [
         "tbd-draft-show"
@@ -11466,6 +12330,22 @@
         "export"
       ],
       "title": "term-change-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "term-change-verify",
+      "ops": [
+        "term-change-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "term-change-verify"
     },
     {
       "default": "ask",
@@ -11572,6 +12452,22 @@
         "export"
       ],
       "title": "undo-tree-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "undo-tree-verify",
+      "ops": [
+        "undo-tree-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "undo-tree-verify"
     },
     {
       "default": "allow",
@@ -11778,6 +12674,22 @@
       "title": "version-matrix-list"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "version-matrix-verify",
+      "ops": [
+        "version-matrix-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "version-matrix-verify"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "watch-add",
@@ -11792,6 +12704,22 @@
         "export"
       ],
       "title": "watch-add"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "watch-events",
+      "ops": [
+        "watch-events"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "watch-events"
     },
     {
       "default": "allow",
@@ -11812,6 +12740,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "watch-pending",
+      "ops": [
+        "watch-pending"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "watch-pending"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "window-object-conflicts",
+      "ops": [
+        "window-object-conflicts"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "window-object-conflicts"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "window-object-list",
       "ops": [
         "window-object-list"
@@ -11824,6 +12784,22 @@
         "export"
       ],
       "title": "window-object-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "window-object-verify",
+      "ops": [
+        "window-object-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "window-object-verify"
     },
     {
       "default": "allow",
@@ -11956,6 +12932,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "workspace-layout-current",
+      "ops": [
+        "workspace-layout-current"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-current"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "workspace-layout-list",
       "ops": [
         "workspace-layout-list"
@@ -11968,6 +12960,38 @@
         "export"
       ],
       "title": "workspace-layout-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-layout-resolve",
+      "ops": [
+        "workspace-layout-resolve"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-resolve"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-layout-verify",
+      "ops": [
+        "workspace-layout-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-verify"
     },
     {
       "default": "allow",

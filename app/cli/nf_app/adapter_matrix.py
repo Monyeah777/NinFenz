@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from . import adapter as adapter_engine
 from .canonical import CanonicalError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
 
@@ -732,39 +733,137 @@ def report(*, matrix: str | Path | None = None, samples: str | Path | None = Non
     return body
 
 
+def _adapter_roots_for(mp: Path, sp: Path) -> list[Path]:
+    """只读发现 matrix/samples 邻近的 V6-64 adapter store（root/adapters/<id>/package.json）。"""
+    cands: list[Path] = []
+    for c in (mp.parent, sp.parent, sp, sp.parent.parent):
+        try:
+            cc = c.resolve()
+        except OSError:
+            cc = c
+        if cc not in cands and (cc / "adapters").is_dir():
+            cands.append(cc)
+    return cands
+
+
+def _load_store_packages(roots: list[Path]) -> list[dict]:
+    out: list[dict] = []
+    for root in roots:
+        adir = root / "adapters"
+        try:
+            dirs = sorted(p for p in adir.iterdir() if p.is_dir() and (p / "package.json").is_file())
+        except OSError:
+            continue
+        for d in dirs:
+            try:
+                _doc, norm, _path = adapter_engine.load_package(root, d.name)
+            except Exception:  # noqa: BLE001 - 坏/不合法包不参与真实执行
+                continue
+            out.append({"root": root, "id": d.name, "format": norm["format"],
+                        "direction": norm["direction"], "adapter_digest": norm["adapter_digest"],
+                        "contract_version": norm["contract_version"]})
+    out.sort(key=lambda p: (p["id"], p["format"], p["direction"], str(p["root"])))
+    return out
+
+
+def _match_package(packages: list[dict], matrix_adapter: dict) -> dict | None:
+    fmts = {matrix_adapter["format"]} | set(matrix_adapter.get("formats") or [])
+    direction = matrix_adapter["direction"]
+    matched = []
+    for p in packages:
+        if p["format"] not in fmts:
+            continue
+        if direction == "both":
+            if p["direction"] != "both":
+                continue
+        elif p["direction"] not in (direction, "both"):
+            continue
+        matched.append(p)
+    if not matched:
+        return None
+    for p in matched:
+        if p["id"] == matrix_adapter["id"]:
+            return p
+    return matched[0]
+
+
+def _case_error(code: str, message: str, path: str = "$") -> dict:
+    return {"code": str(code)[:120], "message": str(message)[:600], "path": str(path)[:400]}
+
+
+def _run_matrix_case(pkg: dict | None, direction: str, data: bytes) -> dict:
+    """真实调用 V6-64 adapter.run_adapter；返回 executed/verdict/output_digest/error。"""
+    if pkg is None:
+        return {"executed": False, "verdict": "not_tested", "output_digest": None, "error": None}
+    try:
+        try:
+            value = loads_strict(data)
+        except (CanonicalError, ValueError):
+            value = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return {"executed": True, "verdict": "failed", "output_digest": None,
+                "error": _case_error("sample_decode_error", str(exc), "$.sample")}
+    try:
+        if direction == "both":
+            r1 = adapter_engine.run_adapter(pkg["root"], pkg["id"], "import", value)
+            r2 = adapter_engine.run_adapter(pkg["root"], pkg["id"], "export", r1["output"])
+            r3 = adapter_engine.run_adapter(pkg["root"], pkg["id"], "import", r2["output"])
+            if r3["output"] != r1["output"]:
+                return {"executed": True, "verdict": "failed", "output_digest": None,
+                        "error": _case_error("roundtrip_mismatch", "import→export→import 末态与首态不相等", "$.round_trip")}
+            out = r3["output"]
+        else:
+            res = adapter_engine.run_adapter(pkg["root"], pkg["id"], direction, value)
+            out = res["output"]
+        return {"executed": True, "verdict": "passed", "output_digest": digest(out), "error": None}
+    except adapter_engine.AdapterError as exc:
+        return {"executed": True, "verdict": "failed", "output_digest": None,
+                "error": _case_error(exc.code, exc.message, exc.path)}
+    except Exception as exc:  # noqa: BLE001 - 真实执行异常如实入报告，不伪造
+        return {"executed": True, "verdict": "failed", "output_digest": None,
+                "error": _case_error("adapter_exception", type(exc).__name__ + ": " + str(exc), "$")}
+
+
 def test_report(*, matrix: str | Path | None = None, samples: str | Path | None = None, expect_digest: Any = None) -> dict:
-    """只读测试报告回执：逐 case 重读样例字节确认 digest，与声明的 tested 状态对照；不执行适配器转换。"""
+    """只读测试报告回执（真实执行）：发现邻近 V6-64 adapter store，逐 case 真实跑 import/export/roundtrip；
+    无匹配 adapter 的 case 诚实 not_tested；verdict 完全来自真实执行结果。"""
     m, _ = _load_verified(matrix, samples, expect_digest)
-    _mp, sp = _paths(matrix, samples)
+    mp, sp = _paths(matrix, samples)
+    packages = _load_store_packages(_adapter_roots_for(mp, sp))
     rows = []
     totals = {"total": 0, "passed": 0, "failed": 0, "not_tested": 0}
+    real = {"total": 0, "executed": 0, "passed": 0, "failed": 0, "not_tested": 0}
     for a in sorted(m["adapters"], key=lambda x: x["id"]):
         cases = []
         cc = _case_counts(a)
+        pkg = _match_package(packages, a)
         for c in a["tested_cases"]:
             data = (sp / c["sample"]).read_bytes()
             actual = sha256_hex(data)
             declared = c["status"]
-            if declared in ("passed", "pass"):
-                verdict = "confirmed_pass" if actual == c["sample_digest"] else "sample_mismatch"
-            elif declared in ("failed", "fail"):
-                verdict = "declared_failure"
-            else:
-                verdict = "not_tested"
+            run = _run_matrix_case(pkg, a["direction"], data)
             cases.append({
                 "case_id": c["case_id"], "sample": c["sample"], "sample_sha256": actual,
-                "sample_bytes": len(data), "declared_status": declared, "verdict": verdict,
+                "sample_bytes": len(data), "declared_status": declared,
+                "adapter_package_id": pkg["id"] if pkg is not None else None,
+                "executed": run["executed"], "verdict": run["verdict"],
+                "output_digest": run["output_digest"], "error": run["error"],
             })
+            real["total"] += 1
+            if run["executed"]:
+                real["executed"] += 1
+            real[run["verdict"]] += 1
         rows.append({
             "id": a["id"], "format": a["format"], "direction": a["direction"],
             "adapter_version": a["adapter_version"], "tested_status": _tested_status(a),
+            "adapter_package_id": pkg["id"] if pkg is not None else None,
             "counts": cc, "cases": cases,
         })
         for k in ("total", "passed", "failed", "not_tested"):
             totals[k] += cc[k]
-    if m["summary"]["fail"] > 0:
+    if real["failed"] > 0:
         verdict = "failed"
-    elif m["summary"]["pass"] > 0:
+    elif real["passed"] > 0:
         verdict = "passed"
     else:
         verdict = "not_tested"
@@ -772,16 +871,16 @@ def test_report(*, matrix: str | Path | None = None, samples: str | Path | None 
         "schema": TEST_REPORT_SCHEMA,
         "id": m["id"], "version": m["version"], "generated_at": m["generated_at"],
         "matrix_digest": m["matrix_digest"],
-        "execution": "evidence_only",
-        "checks": ["matrix-integrity", "sample-digests", "case-declarations"],
+        "execution": "real_adapter",
+        "checks": ["matrix-integrity", "sample-digests", "adapter-execution"],
         "adapters": rows,
         "cases": totals,
+        "real": real,
         "summary": dict(m["summary"]),
         "verdict": verdict,
     }
     body["test_report_digest"] = digest(body)
     return body
-
 
 def verify(*, matrix: str | Path | None = None, samples: str | Path | None = None, expect_digest: Any = None) -> dict:
     mp, sp = _paths(matrix, samples)

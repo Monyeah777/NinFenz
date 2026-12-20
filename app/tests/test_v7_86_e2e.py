@@ -907,8 +907,8 @@ def test_t07_replay_registered_readonly_deterministic_result_and_product_unchang
     caps = _ok("capabilities")
     _validate("nf-plugin-debug-capabilities.schema.json", caps)
     names = [c["capability"] for c in caps["capabilities"]]
-    assert names == ["collection.filter", "debug.echo", "json.canonicalize", "text.stats"]
-    assert caps["count"] == 4
+    assert names == ["adapter.validate-package", "collection.filter", "debug.echo", "json.canonicalize", "schema-gen.validate", "text.stats"]
+    assert caps["count"] == 6
     for c in caps["capabilities"]:
         assert c["read_only"] is True and c["handler_digest"] == pins["handlers"][c["capability"]] and c["description"]
         assert c["capability"] not in pdbg.WRITE_CAPABILITIES and pdbg.capability_kind(c["capability"]) == "read_only"
@@ -1571,7 +1571,7 @@ def test_t13_cli_subprocess_json_human_help_exit_codes_no_global_env(tmp_path: P
     assert vr["state"] == "current" and vr["counts"]["sessions"] == 1 and vr["counts"]["replays"] == 1 and vr["counts"]["exports"] == 1
     caps = _ok("capabilities")
     _validate("nf-plugin-debug-capabilities.schema.json", caps)
-    assert caps["count"] == 4
+    assert caps["count"] == 6
     # --root 放在子命令之前也可用
     p = _run_inproc(["--json", "plugin-debug", "--root", str(root), "sessions"])
     assert p.returncode == 0 and p.envelope()["result"]["count"] == 1

@@ -65,7 +65,9 @@
           "enum": [
             "folder",
             "zip",
-            "intranet-mirror"
+            "intranet-mirror",
+            "http-index",
+            "intranet-http"
           ]
         },
         "priority": {

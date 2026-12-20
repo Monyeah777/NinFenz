@@ -1,324 +1,336 @@
 {
- "$defs": {
-  "config": {
-   "$defs": {
+  "$defs": {
+    "config": {
+      "$defs": {
+        "field": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[^,\\x00-\\x1f\\x7f]{1,64}$",
+              "type": "string"
+            },
+            "required": {
+              "type": "boolean"
+            },
+            "type": {
+              "enum": [
+                "string",
+                "integer",
+                "number",
+                "boolean"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "type"
+          ],
+          "type": "object"
+        },
+        "refresh": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "policy": {
+                  "const": "manual"
+                }
+              },
+              "required": [
+                "policy"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "policy": {
+                  "const": "on_open"
+                }
+              },
+              "required": [
+                "policy"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "policy": {
+                  "const": "ttl"
+                },
+                "ttl_seconds": {
+                  "maximum": 31536000,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "policy",
+                "ttl_seconds"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "table_schema": {
+          "additionalProperties": false,
+          "properties": {
+            "fields": {
+              "items": {
+                "$ref": "#/$defs/field"
+              },
+              "maxItems": 64,
+              "minItems": 1,
+              "type": "array"
+            },
+            "primary": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "fields"
+          ],
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "config_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "created_at": {
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+          "type": "string"
+        },
+        "created_by": {
+          "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "type": "string"
+        },
+        "credential_ref": {
+          "pattern": "^env:[A-Z_][A-Z0-9_]{0,63}$",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "csv",
+            "json",
+            "sqlite",
+            "http-json",
+            "http-csv"
+          ],
+          "type": "string"
+        },
+        "locator": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "pattern": "^(?:(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\/:\\x00-\\x1f]+(?:/[^\\\\/:\\x00-\\x1f]+)*|https?://[^\\s\\x00-\\x1f]+)$",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 120,
+          "minLength": 1,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+          "type": "string"
+        },
+        "query": {
+          "maxLength": 2000,
+          "minLength": 8,
+          "pattern": "(?is)^\\s*select\\b[^;]*$",
+          "type": "string"
+        },
+        "refresh": {
+          "$ref": "#/$defs/refresh"
+        },
+        "schema": {
+          "$ref": "#/$defs/table_schema"
+        },
+        "schema_version": {
+          "const": "nf-data-source/1"
+        },
+        "slot_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$",
+          "type": "string"
+        },
+        "table": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "type": "string"
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        }
+      },
+      "required": [
+        "schema_version",
+        "id",
+        "name",
+        "slot_id",
+        "kind",
+        "locator",
+        "schema",
+        "refresh",
+        "created_at",
+        "created_by",
+        "config_digest"
+      ],
+      "type": "object"
+    },
     "field": {
-     "additionalProperties": false,
-     "properties": {
-      "name": {
-       "maxLength": 64,
-       "minLength": 1,
-       "pattern": "^[^,\\x00-\\x1f\\x7f]{1,64}$",
-       "type": "string"
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[^,\\x00-\\x1f\\x7f]{1,64}$",
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean"
+          ],
+          "type": "string"
+        }
       },
-      "required": {
-       "type": "boolean"
-      },
-      "type": {
-       "enum": [
-        "string",
-        "integer",
-        "number",
-        "boolean"
-       ],
-       "type": "string"
-      }
-     },
-     "required": [
-      "name",
-      "type"
-     ],
-     "type": "object"
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
     },
     "refresh": {
-     "oneOf": [
-      {
-       "additionalProperties": false,
-       "properties": {
-        "policy": {
-         "const": "manual"
-        }
-       },
-       "required": [
-        "policy"
-       ],
-       "type": "object"
-      },
-      {
-       "additionalProperties": false,
-       "properties": {
-        "policy": {
-         "const": "on_open"
-        }
-       },
-       "required": [
-        "policy"
-       ],
-       "type": "object"
-      },
-      {
-       "additionalProperties": false,
-       "properties": {
-        "policy": {
-         "const": "ttl"
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "policy": {
+              "const": "manual"
+            }
+          },
+          "required": [
+            "policy"
+          ],
+          "type": "object"
         },
-        "ttl_seconds": {
-         "maximum": 31536000,
-         "minimum": 1,
-         "type": "integer"
+        {
+          "additionalProperties": false,
+          "properties": {
+            "policy": {
+              "const": "on_open"
+            }
+          },
+          "required": [
+            "policy"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "policy": {
+              "const": "ttl"
+            },
+            "ttl_seconds": {
+              "maximum": 31536000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "policy",
+            "ttl_seconds"
+          ],
+          "type": "object"
         }
-       },
-       "required": [
-        "policy",
-        "ttl_seconds"
-       ],
-       "type": "object"
-      }
-     ]
+      ]
     },
     "table_schema": {
-     "additionalProperties": false,
-     "properties": {
-      "fields": {
-       "items": {
-        "$ref": "#/$defs/field"
-       },
-       "maxItems": 64,
-       "minItems": 1,
-       "type": "array"
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array"
+        },
+        "primary": {
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
       },
-      "primary": {
-       "maxLength": 64,
-       "minLength": 1,
-       "type": "string"
-      }
-     },
-     "required": [
-      "fields"
-     ],
-     "type": "object"
+      "required": [
+        "fields"
+      ],
+      "type": "object"
     }
-   },
-   "additionalProperties": false,
-   "properties": {
+  },
+  "$id": "nf-data-source-add.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "action": {
+      "const": "add"
+    },
+    "already": {
+      "type": "boolean"
+    },
+    "config": {
+      "$ref": "#/$defs/config"
+    },
     "config_digest": {
-     "pattern": "^[0-9a-f]{64}$",
-     "type": "string"
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
     },
-    "created_at": {
-     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-     "type": "string"
-    },
-    "created_by": {
-     "pattern": "^human:[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
-     "type": "string"
-    },
-    "credential_ref": {
-     "pattern": "^env:[A-Z_][A-Z0-9_]{0,63}$",
-     "type": "string"
+    "config_path": {
+      "type": "string"
     },
     "id": {
-     "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
-     "type": "string"
+      "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+      "type": "string"
     },
-    "kind": {
-     "enum": [
-      "csv",
-      "json",
-      "sqlite"
-     ],
-     "type": "string"
-    },
-    "locator": {
-     "maxLength": 300,
-     "minLength": 1,
-     "pattern": "^(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\/:\\x00-\\x1f]+(?:/[^\\\\/:\\x00-\\x1f]+)*$",
-     "type": "string"
-    },
-    "name": {
-     "maxLength": 120,
-     "minLength": 1,
-     "pattern": "^[^\\x00-\\x1f\\x7f]+$",
-     "type": "string"
-    },
-    "query": {
-     "maxLength": 2000,
-     "minLength": 8,
-     "pattern": "(?is)^\\s*select\\b[^;]*$",
-     "type": "string"
-    },
-    "refresh": {
-     "$ref": "#/$defs/refresh"
+    "result_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
     },
     "schema": {
-     "$ref": "#/$defs/table_schema"
-    },
-    "schema_version": {
-     "const": "nf-data-source/1"
-    },
-    "slot_id": {
-     "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$",
-     "type": "string"
-    },
-    "table": {
-     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
-     "type": "string"
+      "const": "nf-data-source-add/1"
     }
-   },
-   "required": [
-    "schema_version",
-    "id",
-    "name",
-    "slot_id",
-    "kind",
-    "locator",
+  },
+  "required": [
     "schema",
-    "refresh",
-    "created_at",
-    "created_by",
-    "config_digest"
-   ],
-   "type": "object"
-  },
-  "field": {
-   "additionalProperties": false,
-   "properties": {
-    "name": {
-     "maxLength": 64,
-     "minLength": 1,
-     "pattern": "^[^,\\x00-\\x1f\\x7f]{1,64}$",
-     "type": "string"
-    },
-    "required": {
-     "type": "boolean"
-    },
-    "type": {
-     "enum": [
-      "string",
-      "integer",
-      "number",
-      "boolean"
-     ],
-     "type": "string"
-    }
-   },
-   "required": [
-    "name",
-    "type"
-   ],
-   "type": "object"
-  },
-  "refresh": {
-   "oneOf": [
-    {
-     "additionalProperties": false,
-     "properties": {
-      "policy": {
-       "const": "manual"
-      }
-     },
-     "required": [
-      "policy"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "policy": {
-       "const": "on_open"
-      }
-     },
-     "required": [
-      "policy"
-     ],
-     "type": "object"
-    },
-    {
-     "additionalProperties": false,
-     "properties": {
-      "policy": {
-       "const": "ttl"
-      },
-      "ttl_seconds": {
-       "maximum": 31536000,
-       "minimum": 1,
-       "type": "integer"
-      }
-     },
-     "required": [
-      "policy",
-      "ttl_seconds"
-     ],
-     "type": "object"
-    }
-   ]
-  },
-  "table_schema": {
-   "additionalProperties": false,
-   "properties": {
-    "fields": {
-     "items": {
-      "$ref": "#/$defs/field"
-     },
-     "maxItems": 64,
-     "minItems": 1,
-     "type": "array"
-    },
-    "primary": {
-     "maxLength": 64,
-     "minLength": 1,
-     "type": "string"
-    }
-   },
-   "required": [
-    "fields"
-   ],
-   "type": "object"
-  }
- },
- "$id": "nf-data-source-add.schema.json",
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "additionalProperties": false,
- "properties": {
-  "action": {
-   "const": "add"
-  },
-  "already": {
-   "type": "boolean"
-  },
-  "config": {
-   "$ref": "#/$defs/config"
-  },
-  "config_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "config_path": {
-   "type": "string"
-  },
-  "id": {
-   "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
-   "type": "string"
-  },
-  "result_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "schema": {
-   "const": "nf-data-source-add/1"
-  }
- },
- "required": [
-  "schema",
-  "action",
-  "id",
-  "config_digest",
-  "config_path",
-  "already",
-  "config",
-  "result_digest"
- ],
- "title": "nf-data-source-add.schema.json",
- "type": "object"
+    "action",
+    "id",
+    "config_digest",
+    "config_path",
+    "already",
+    "config",
+    "result_digest"
+  ],
+  "title": "nf-data-source-add.schema.json",
+  "type": "object"
 }

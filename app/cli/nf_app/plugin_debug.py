@@ -1017,6 +1017,24 @@ def _h_collection_filter(inp: dict, ctx: dict) -> dict:
     return {"matched": matched, "count": len(matched)}
 
 
+def _h_real_readonly(capability: str, inp: dict, ctx: dict) -> dict:
+    from . import real_readonly_ops as _rro
+    try:
+        return _rro.run_readonly(capability, _clone(inp), root=ctx.get("root"))
+    except _rro.OpRejected as exc:
+        raise HandlerInputError(capability + ": " + str(exc))
+    except _rro.OpInputError as exc:
+        raise HandlerInputError(str(exc))
+
+
+def _h_schema_gen_validate(inp: dict, ctx: dict) -> dict:
+    return _h_real_readonly("schema-gen.validate", inp, ctx)
+
+
+def _h_adapter_validate_package(inp: dict, ctx: dict) -> dict:
+    return _h_real_readonly("adapter.validate-package", inp, ctx)
+
+
 HANDLERS: dict[str, dict] = {
     "debug.echo": {"read_only": True, "version": "1", "run": _h_debug_echo,
                    "description": "纯函数：返回 {echo: input.value}，不读写任何文件"},
@@ -1026,6 +1044,10 @@ HANDLERS: dict[str, dict] = {
                           "description": "纯函数：对 input.value 输出 canonical 文本与 sha256 digest"},
     "collection.filter": {"read_only": True, "version": "1", "run": _h_collection_filter,
                           "description": "纯函数：按 input.field == input.equals 过滤 input.items"},
+    "schema-gen.validate": {"read_only": True, "version": "1", "run": _h_schema_gen_validate,
+                            "description": "受控真实只读：调用 V7-81 schema_gen.compile_schema+validate_instance 校验 input.source 与 input.value（不读写文件）"},
+    "adapter.validate-package": {"read_only": True, "version": "1", "run": _h_adapter_validate_package,
+                                 "description": "受控真实只读：调用 V6-64 adapter.validate_package 校验 input.package 契约包（不读写文件）"},
 }
 
 # 非只读能力：显式名单 + 名字里的写/副作用动词（只用于给出明确拒绝原因，永不执行）。

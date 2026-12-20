@@ -11,6 +11,7 @@
   "targets_all": "targets_all.json",
   "targets_partial": "targets_partial.json",
   "targets_docx": "targets_docx.json",
+  "targets_pdf_epub": "targets_pdf_epub.json",
   "complete": {
     "export_id": "mfx_27ffbcb924520a21",
     "status": "complete",
@@ -115,21 +116,21 @@
     ]
   },
   "partial": {
-    "export_id": "mfx_eeed462e1b72eb79",
+    "export_id": "mfx_74da9473d3d9ee6b",
     "status": "partial",
     "counts": {
       "targets": 6,
       "done": 5,
       "failed": 1
     },
-    "manifest": "multiform-exports/manifests/mfx_eeed462e1b72eb79.json",
-    "manifest_digest": "3c269bcc8657f104cfac257fe374a2ef08ae43579e2d2419dd5a3451b5694437",
+    "manifest": "multiform-exports/manifests/mfx_74da9473d3d9ee6b.json",
+    "manifest_digest": "a6032899123f0b5fb8e77352a3645595d267ddac65c93b4cfcd3e4d429104207",
     "outputs": [
       {
         "target_id": "t_long_md",
         "form": "long",
         "format": "md",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/long-t_long_md.md",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/long-t_long_md.md",
         "bytes": 827,
         "sha256": "4ba7990735c7f925f53f0311c623de6020ba4ed2464110d84a490bd05ba0c649",
         "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
@@ -139,7 +140,7 @@
         "target_id": "t_card_json",
         "form": "card",
         "format": "json",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/card-t_card_json.json",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/card-t_card_json.json",
         "bytes": 677,
         "sha256": "62601204028faabc2084bc454f3b2b6bd7cf3160dc340be1b23a5367278e07ae",
         "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
@@ -149,7 +150,7 @@
         "target_id": "t_long_html",
         "form": "long",
         "format": "html",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/long-t_long_html.html",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/long-t_long_html.html",
         "bytes": 1276,
         "sha256": "f66bd68402ecd1e15ead77fe4c0eefcc529f8cf5275ffc72592a2597d81833e6",
         "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
@@ -159,7 +160,7 @@
         "target_id": "t_card_md",
         "form": "card",
         "format": "md",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/card-t_card_md.md",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/card-t_card_md.md",
         "bytes": 505,
         "sha256": "449c68c35c942f222bcd281d793a29599d87412a3a3115ad3ec97e4d372cc79b",
         "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
@@ -169,7 +170,7 @@
         "target_id": "t_qa_json",
         "form": "qa",
         "format": "json",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/qa-t_qa_json.json",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/qa-t_qa_json.json",
         "bytes": 910,
         "sha256": "7aed77d15e2c2d1f6862beaf972865962b2a49888f34b8695c728b5b105c3c0a",
         "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
@@ -178,13 +179,13 @@
     ],
     "failed": [
       {
-        "target_id": "t_qa_pdf",
+        "target_id": "t_qa_odt",
         "form": "qa",
-        "format": "pdf",
-        "path": "multiform-exports/mfx_eeed462e1b72eb79/qa-t_qa_pdf.pdf",
+        "format": "odt",
+        "path": "multiform-exports/mfx_74da9473d3d9ee6b/qa-t_qa_odt.odt",
         "error": {
           "code": "unsupported_format",
-          "message": "格式 'pdf' 无可用 renderer（未实现，不依赖外部排版引擎；支持：md, json, html, docx）"
+          "message": "格式 'odt' 无可用 renderer（未实现，不依赖外部排版引擎；支持：md, json, html, docx, pdf, epub）"
         },
         "attempt": 1
       }
@@ -199,15 +200,15 @@
       "failed": 0
     },
     "manifest": "multiform-exports/manifests/mfx_b7beeb6e740b649a.json",
-    "manifest_digest": "f8234637eabbb38799c35261a7dfcf7ff4a015eca72c944b95ebe3ba04737f74",
+    "manifest_digest": "83868201c6ba380914bd41655ff3c5d8a69f5cd7256dc08f6cbee35b4c82f78a",
     "outputs": [
       {
         "target_id": "t_long_docx",
         "form": "long",
         "format": "docx",
         "path": "multiform-exports/mfx_b7beeb6e740b649a/long-t_long_docx.docx",
-        "bytes": 3127,
-        "sha256": "9a6ba562fc00e449cb5a095ff5728a82c7e687d52919dfed3b4b0c97c888f441",
+        "bytes": 4169,
+        "sha256": "a7fe7636a51c7cc5ad5b5e11023f49853885d56d869380cea297f4ed88a05db5",
         "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
         "attempt": 1
       },
@@ -216,8 +217,8 @@
         "form": "card",
         "format": "docx",
         "path": "multiform-exports/mfx_b7beeb6e740b649a/card-t_card_docx.docx",
-        "bytes": 2943,
-        "sha256": "d2581907e9d09cdea6923ad54496bd82e70535fef26834794f9f6dea4b2d004f",
+        "bytes": 3987,
+        "sha256": "8f0ee675da35152062072e42dc3c987d041516e36447f44f92a7beab7562c419",
         "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
         "attempt": 1
       },
@@ -226,8 +227,82 @@
         "form": "qa",
         "format": "docx",
         "path": "multiform-exports/mfx_b7beeb6e740b649a/qa-t_qa_docx.docx",
-        "bytes": 3085,
-        "sha256": "3587c06c4d225e5c2980095a312c65584fc04c22183a83bde560679208bc23f5",
+        "bytes": 4127,
+        "sha256": "65759e4a925c7543b66606a4ac4b153b23ed441c2a43f7bf3b71952298d11852",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      }
+    ],
+    "failed": []
+  },
+  "pdf_epub": {
+    "export_id": "mfx_7b80dce306de829c",
+    "status": "complete",
+    "counts": {
+      "targets": 6,
+      "done": 6,
+      "failed": 0
+    },
+    "manifest": "multiform-exports/manifests/mfx_7b80dce306de829c.json",
+    "manifest_digest": "69cf92723ad89d44edf0f157ae8bcfc3b02cd2e5b9f26f32bacd50cd9fb230d3",
+    "outputs": [
+      {
+        "target_id": "t_long_pdf",
+        "form": "long",
+        "format": "pdf",
+        "path": "multiform-exports/mfx_7b80dce306de829c/long-t_long_pdf.pdf",
+        "bytes": 26987,
+        "sha256": "0b03cad791fecc5d7c663f05cc15b2ab99faba86d70a56f4ab62e72a21753afd",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_pdf",
+        "form": "card",
+        "format": "pdf",
+        "path": "multiform-exports/mfx_7b80dce306de829c/card-t_card_pdf.pdf",
+        "bytes": 22040,
+        "sha256": "209139eefb9760393c17a26d3de4ec9720060873321846500e916967fecd9b05",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_pdf",
+        "form": "qa",
+        "format": "pdf",
+        "path": "multiform-exports/mfx_7b80dce306de829c/qa-t_qa_pdf.pdf",
+        "bytes": 26319,
+        "sha256": "79d6ad24fe23c64e181d3ddee3fc9c5465eebb014545570b9c3d0daa4e72df54",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_long_epub",
+        "form": "long",
+        "format": "epub",
+        "path": "multiform-exports/mfx_7b80dce306de829c/long-t_long_epub.epub",
+        "bytes": 4604,
+        "sha256": "1d17d8d25d9e44087053a859d870bf0074a928bc5c6f35b17d9c59e2816488c0",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_epub",
+        "form": "card",
+        "format": "epub",
+        "path": "multiform-exports/mfx_7b80dce306de829c/card-t_card_epub.epub",
+        "bytes": 4368,
+        "sha256": "7b8d69612272c81ac8647689ac5ee3ea4184423e9b9b548161cd7373c21b6c8a",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_epub",
+        "form": "qa",
+        "format": "epub",
+        "path": "multiform-exports/mfx_7b80dce306de829c/qa-t_qa_epub.epub",
+        "bytes": 4601,
+        "sha256": "1aff15f5716e48f2e78f524a1c0f5a88dfc167c23e68cc7dcb061edd1d8efbc9",
         "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
         "attempt": 1
       }

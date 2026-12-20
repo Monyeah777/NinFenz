@@ -53,7 +53,9 @@ READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-
                                   # Phase1 第四批：card-writeback-verify 是只读校验（名字含 write）
                                   "card-writeback-verify",
                                   # Phase1 第五批：export-checksum list/verify 为只读清单/校验（名字含 export）
-                                  "export-checksum-list", "export-checksum-verify"})
+                                  "export-checksum-list", "export-checksum-verify",
+                                  # Phase1 自动只读批次：multiform-export-verify 是只读校验（名字含 export）
+                                  "multiform-export-verify"})
 # address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 

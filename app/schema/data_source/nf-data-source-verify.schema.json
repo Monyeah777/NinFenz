@@ -1,312 +1,314 @@
 {
- "$defs": {
-  "verify_issue": {
-   "additionalProperties": false,
-   "properties": {
-    "code": {
-     "type": "string"
+  "$defs": {
+    "verify_issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "invalid",
+            "stale"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "kind",
+        "message",
+        "target"
+      ],
+      "type": "object"
     },
-    "kind": {
-     "enum": [
-      "invalid",
-      "stale"
-     ],
-     "type": "string"
-    },
-    "message": {
-     "type": "string"
-    },
-    "target": {
-     "type": "string"
+    "verify_source": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "config_digest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "csv",
+            "json",
+            "sqlite",
+            "http-json",
+            "http-csv"
+          ],
+          "type": "string"
+        },
+        "locator": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "policy": {
+          "enum": [
+            "manual",
+            "on_open",
+            "ttl"
+          ],
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "refreshed_at": {
+          "anyOf": [
+            {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "row_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "rows_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "current",
+            "stale",
+            "invalid"
+          ],
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "anyOf": [
+            {
+              "maximum": 31536000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slot_id",
+        "kind",
+        "locator",
+        "policy",
+        "ttl_seconds",
+        "state",
+        "connected",
+        "reason",
+        "config_digest",
+        "cache_digest",
+        "refreshed_at",
+        "expires_at",
+        "row_count",
+        "rows_digest"
+      ],
+      "type": "object"
     }
-   },
-   "required": [
-    "code",
-    "kind",
-    "message",
-    "target"
-   ],
-   "type": "object"
   },
-  "verify_source": {
-   "additionalProperties": false,
-   "properties": {
-    "cache_digest": {
-     "anyOf": [
-      {
-       "pattern": "^[0-9a-f]{64}$",
-       "type": "string"
+  "$id": "nf-data-source-verify.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "counts": {
+      "additionalProperties": false,
+      "properties": {
+        "caches": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "configs": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "current": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "invalid_configs": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "issues": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stale": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "valid_caches": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "valid_configs": {
+          "minimum": 0,
+          "type": "integer"
+        }
       },
-      {
-       "type": "null"
-      }
-     ]
+      "required": [
+        "configs",
+        "valid_configs",
+        "invalid_configs",
+        "caches",
+        "valid_caches",
+        "current",
+        "stale",
+        "invalid",
+        "issues"
+      ],
+      "type": "object"
     },
-    "config_digest": {
-     "pattern": "^[0-9a-f]{64}$",
-     "type": "string"
-    },
-    "connected": {
-     "type": "boolean"
-    },
-    "expires_at": {
-     "anyOf": [
-      {
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "id": {
-     "pattern": "^ds_[a-z0-9][a-z0-9_-]{2,47}$",
-     "type": "string"
-    },
-    "kind": {
-     "enum": [
-      "csv",
-      "json",
-      "sqlite"
-     ],
-     "type": "string"
-    },
-    "locator": {
-     "type": "string"
-    },
-    "name": {
-     "type": "string"
-    },
-    "policy": {
-     "enum": [
-      "manual",
-      "on_open",
-      "ttl"
-     ],
-     "type": "string"
-    },
-    "reason": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "refreshed_at": {
-     "anyOf": [
-      {
-       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "row_count": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "rows_digest": {
-     "anyOf": [
-      {
-       "pattern": "^[0-9a-f]{64}$",
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    },
-    "slot_id": {
-     "type": "string"
-    },
-    "state": {
-     "enum": [
-      "current",
-      "stale",
-      "invalid"
-     ],
-     "type": "string"
-    },
-    "ttl_seconds": {
-     "anyOf": [
-      {
-       "maximum": 31536000,
-       "minimum": 1,
-       "type": "integer"
-      },
-      {
-       "type": "null"
-      }
-     ]
-    }
-   },
-   "required": [
-    "id",
-    "name",
-    "slot_id",
-    "kind",
-    "locator",
-    "policy",
-    "ttl_seconds",
-    "state",
-    "connected",
-    "reason",
-    "config_digest",
-    "cache_digest",
-    "refreshed_at",
-    "expires_at",
-    "row_count",
-    "rows_digest"
-   ],
-   "type": "object"
-  }
- },
- "$id": "nf-data-source-verify.schema.json",
- "$schema": "https://json-schema.org/draft/2020-12/schema",
- "additionalProperties": false,
- "properties": {
-  "counts": {
-   "additionalProperties": false,
-   "properties": {
-    "caches": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "configs": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "current": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "invalid": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "invalid_configs": {
-     "minimum": 0,
-     "type": "integer"
+    "issue_count": {
+      "minimum": 0,
+      "type": "integer"
     },
     "issues": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "stale": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "valid_caches": {
-     "minimum": 0,
-     "type": "integer"
-    },
-    "valid_configs": {
-     "minimum": 0,
-     "type": "integer"
-    }
-   },
-   "required": [
-    "configs",
-    "valid_configs",
-    "invalid_configs",
-    "caches",
-    "valid_caches",
-    "current",
-    "stale",
-    "invalid",
-    "issues"
-   ],
-   "type": "object"
-  },
-  "issue_count": {
-   "minimum": 0,
-   "type": "integer"
-  },
-  "issues": {
-   "items": {
-    "$ref": "#/$defs/verify_issue"
-   },
-   "type": "array"
-  },
-  "result_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "schema": {
-   "const": "nf-data-source-verify/1"
-  },
-  "scope": {
-   "additionalProperties": false,
-   "properties": {
-    "kind": {
-     "enum": [
-      "all",
-      "source"
-     ],
-     "type": "string"
-    },
-    "target": {
-     "anyOf": [
-      {
-       "type": "string"
+      "items": {
+        "$ref": "#/$defs/verify_issue"
       },
-      {
-       "type": "null"
-      }
-     ]
+      "type": "array"
+    },
+    "result_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "nf-data-source-verify/1"
+    },
+    "scope": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "all",
+            "source"
+          ],
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "target"
+      ],
+      "type": "object"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/verify_source"
+      },
+      "type": "array"
+    },
+    "state": {
+      "enum": [
+        "current",
+        "stale",
+        "invalid"
+      ],
+      "type": "string"
+    },
+    "state_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "verified_at": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "type": "string"
     }
-   },
-   "required": [
-    "kind",
-    "target"
-   ],
-   "type": "object"
   },
-  "sources": {
-   "items": {
-    "$ref": "#/$defs/verify_source"
-   },
-   "type": "array"
-  },
-  "state": {
-   "enum": [
-    "current",
-    "stale",
-    "invalid"
-   ],
-   "type": "string"
-  },
-  "state_digest": {
-   "pattern": "^[0-9a-f]{64}$",
-   "type": "string"
-  },
-  "verified": {
-   "type": "boolean"
-  },
-  "verified_at": {
-   "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
-   "type": "string"
-  }
- },
- "required": [
-  "schema",
-  "scope",
-  "state",
-  "verified",
-  "counts",
-  "sources",
-  "issues",
-  "issue_count",
-  "state_digest",
-  "verified_at",
-  "result_digest"
- ],
- "title": "nf-data-source-verify.schema.json",
- "type": "object"
+  "required": [
+    "schema",
+    "scope",
+    "state",
+    "verified",
+    "counts",
+    "sources",
+    "issues",
+    "issue_count",
+    "state_digest",
+    "verified_at",
+    "result_digest"
+  ],
+  "title": "nf-data-source-verify.schema.json",
+  "type": "object"
 }

@@ -12,9 +12,9 @@
       "format": "json"
     },
     {
-      "id": "t_qa_pdf",
+      "id": "t_qa_odt",
       "form": "qa",
-      "format": "pdf"
+      "format": "odt"
     },
     {
       "id": "t_long_html",

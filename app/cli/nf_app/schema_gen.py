@@ -74,6 +74,478 @@ def _digest_lf(value: Any) -> str:
     return sha256_hex(_canonical_lf(value))
 
 
+DIALECT_KEY = "x-schema-dialect"
+DIALECT_FULL = "full"
+FULL_TYPES = ("string", "integer", "number", "boolean", "object", "array", "null")
+FULL_FORMATS = ("email", "date", "date-time", "time", "uri", "uri-reference", "uuid", "regex", "ipv4", "ipv6", "hostname", "json-pointer")
+WIDGETS_FULL = WIDGETS + ("group", "array", "hidden")
+XFORM_KEYS_FULL = XFORM_KEYS
+FULL_MAX_JSON_DEPTH = 64
+
+
+# 完整方言（x-schema-dialect=full）的校验引擎源码：既内嵌进生成的 validator.py，也在本模块 exec 用于
+# compile 阶段校验默认值/枚举/示例/根 examples，保证「源内校验」与生成物校验逐字同源、语义一致。
+_FULL_ENGINE_SOURCE = r'''_MAX_DEPTH = 128
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$")
+_DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})$")
+_TIME_RE = re.compile(r"^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$")
+_DATETIME_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(?:[Zz]|([+-])(\d{2}):(\d{2}))$")
+_URI_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.\-]*:[^\s<>\"\\^{|}]*$")
+_URIREF_RE = re.compile(r"^[^\s<>\"\\^{|}]*$")
+_UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+_IPV4_RE = re.compile(r"^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$")
+_HOST_LABEL_RE = re.compile(r"^[A-Za-z0-9-]+$")
+_JSON_POINTER_RE = re.compile(r"^(?:/(?:[^~/]|~[01])*)*$")
+_HEX_RE = re.compile(r"^[0-9a-fA-F]{1,4}$")
+
+
+def _finite(value):
+    if isinstance(value, float):
+        return value == value and value != float("inf") and value != float("-inf")
+    return True
+
+
+def _type_ok(value, expected):
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "integer":
+        if isinstance(value, bool):
+            return False
+        if isinstance(value, int):
+            return True
+        return isinstance(value, float) and _finite(value) and value.is_integer()
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and _finite(value)
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    if expected == "null":
+        return value is None
+    return True
+
+
+def _eq(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_eq(a[k], b[k]) for k in a)
+    return type(a) is type(b) and a == b
+
+
+def _pointer_escape(token):
+    return str(token).replace("~", "~0").replace("/", "~1")
+
+
+def _resolve_ref(ref, root):
+    if not isinstance(ref, str) or not ref.startswith("#"):
+        return None
+    ptr = ref[1:]
+    if ptr == "":
+        return root
+    if not ptr.startswith("/"):
+        return None
+    node = root
+    for raw in ptr[1:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict):
+            if token not in node:
+                return None
+            node = node[token]
+        elif isinstance(node, list):
+            if not token.isdigit():
+                return None
+            index = int(token)
+            if index >= len(node):
+                return None
+            node = node[index]
+        else:
+            return None
+    return node
+
+
+def _decimal_parts(value):
+    if isinstance(value, int):
+        return value, 0
+    text = repr(float(value)).lower()
+    sign = 1
+    if text.startswith("-"):
+        sign = -1
+        text = text[1:]
+    elif text.startswith("+"):
+        text = text[1:]
+    exp = 0
+    if "e" in text:
+        text, etext = text.split("e", 1)
+        exp = int(etext)
+    if "." in text:
+        intpart, frac = text.split(".", 1)
+        digits = int(intpart + frac)
+        scale = len(frac) - exp
+    else:
+        digits = int(text)
+        scale = -exp
+    return sign * digits, scale
+
+
+def _multiple_of(value, divisor):
+    if isinstance(divisor, bool) or divisor == 0:
+        return False
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        a, sa = _decimal_parts(value)
+        b, sb = _decimal_parts(divisor)
+    except (ValueError, OverflowError):
+        return False
+    if b == 0:
+        return False
+    if sb >= sa:
+        if sb - sa > 400:
+            return False
+        num = a * (10 ** (sb - sa))
+        den = b
+    else:
+        if sa - sb > 400:
+            return False
+        num = a
+        den = b * (10 ** (sa - sb))
+    if den < 0:
+        num, den = -num, -den
+    return num % den == 0
+
+
+def _valid_date(year, month, day):
+    if month < 1 or month > 12 or day < 1:
+        return False
+    days = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    if month == 2 and ((year % 4 == 0 and year % 100 != 0) or year % 400 == 0):
+        return day <= 29
+    return day <= days[month - 1]
+
+
+def _valid_time_parts(hour, minute, second, off_hour, off_minute):
+    if hour > 23 or minute > 59 or second > 60:
+        return False
+    if off_hour > 23 or off_minute > 59:
+        return False
+    return True
+
+
+def _valid_time_text(value):
+    m = _TIME_RE.match(value)
+    if not m:
+        return False
+    oh = int(m.group(6)) if m.group(6) is not None else 0
+    om = int(m.group(7)) if m.group(7) is not None else 0
+    return _valid_time_parts(int(m.group(1)), int(m.group(2)), int(m.group(3)), oh, om)
+
+
+def _ipv6_group_ok(text):
+    return _HEX_RE.match(text) is not None
+
+
+def _ipv6_ok(value):
+    if not value or "%" in value:
+        return False
+    if ":::" in value or value.count("::") > 1:
+        return False
+    if "." in value:
+        idx = value.rfind(":")
+        if idx < 0:
+            return False
+        ip = value[idx + 1:]
+        if not _IPV4_RE.match(ip):
+            return False
+        octets = [int(x) for x in ip.split(".")]
+        hex_tail = "%x:%x" % ((octets[0] << 8) + octets[1], (octets[2] << 8) + octets[3])
+        value = value[:idx + 1] + hex_tail
+    if "::" in value:
+        left, right = value.split("::", 1)
+        lgroups = left.split(":") if left else []
+        rgroups = right.split(":") if right else []
+        groups = lgroups + rgroups
+        if any(not _ipv6_group_ok(g) for g in groups):
+            return False
+        return len(groups) < 8
+    groups = value.split(":")
+    return len(groups) == 8 and all(_ipv6_group_ok(g) for g in groups)
+
+
+def _hostname_ok(value):
+    if not value or len(value) > 253:
+        return False
+    text = value[:-1] if value.endswith(".") else value
+    if not text:
+        return False
+    for label in text.split("."):
+        if not label or len(label) > 63:
+            return False
+        if label[0] == "-" or label[-1] == "-":
+            return False
+        if _HOST_LABEL_RE.match(label) is None:
+            return False
+    return True
+
+
+def _format_ok(value, fmt):
+    if fmt == "email":
+        if len(value) > 254 or _EMAIL_RE.match(value) is None:
+            return False
+        local = value.rsplit("@", 1)[0]
+        return 0 < len(local) <= 64
+    if fmt == "date":
+        m = _DATE_RE.match(value)
+        return bool(m) and _valid_date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    if fmt == "time":
+        return _valid_time_text(value)
+    if fmt == "date-time":
+        m = _DATETIME_RE.match(value)
+        if not m:
+            return False
+        if not _valid_date(int(m.group(1)), int(m.group(2)), int(m.group(3))):
+            return False
+        oh = int(m.group(9)) if m.group(9) is not None else 0
+        om = int(m.group(10)) if m.group(10) is not None else 0
+        return _valid_time_parts(int(m.group(4)), int(m.group(5)), int(m.group(6)), oh, om)
+    if fmt == "uri":
+        return _URI_RE.match(value) is not None
+    if fmt == "uri-reference":
+        return _URIREF_RE.match(value) is not None
+    if fmt == "uuid":
+        return _UUID_RE.match(value) is not None
+    if fmt == "regex":
+        try:
+            re.compile(value)
+        except re.error:
+            return False
+        return True
+    if fmt == "ipv4":
+        return _IPV4_RE.match(value) is not None
+    if fmt == "ipv6":
+        return _ipv6_ok(value)
+    if fmt == "hostname":
+        return _hostname_ok(value)
+    if fmt == "json-pointer":
+        return _JSON_POINTER_RE.match(value) is not None
+    return True
+
+
+def _validate_node(spec, value, path, errors, root, depth):
+    def add(keyword, message):
+        errors.append({"path": path, "keyword": keyword, "message": message})
+
+    if depth > _MAX_DEPTH:
+        add("depth", "递归校验深度超过上限 %d" % _MAX_DEPTH)
+        return
+    if not isinstance(spec, dict):
+        add("schema", "schema 节点必须是对象")
+        return
+    if "$ref" in spec:
+        target = _resolve_ref(spec["$ref"], root)
+        if target is None:
+            add("$ref", "无法解析 $ref: " + str(spec["$ref"]))
+            return
+        _validate_node(target, value, path, errors, root, depth + 1)
+        return
+    if "type" in spec:
+        expected = spec["type"]
+        if isinstance(expected, str):
+            allowed = [expected]
+        elif isinstance(expected, list):
+            allowed = expected
+        else:
+            allowed = []
+        if not any(_type_ok(value, item) for item in allowed):
+            add("type", "值必须是 " + "|".join(str(x) for x in allowed))
+    if "const" in spec and not _eq(value, spec["const"]):
+        add("const", "值必须等于 const 常量")
+    if "enum" in spec and not any(_eq(value, choice) for choice in spec["enum"]):
+        add("enum", "值不在 enum 中")
+    if isinstance(value, str):
+        length = len(value)
+        if "minLength" in spec and length < spec["minLength"]:
+            add("minLength", "字符串长度 %d 小于 minLength=%d" % (length, spec["minLength"]))
+        if "maxLength" in spec and length > spec["maxLength"]:
+            add("maxLength", "字符串长度 %d 大于 maxLength=%d" % (length, spec["maxLength"]))
+        if "pattern" in spec and re.search(spec["pattern"], value) is None:
+            add("pattern", "字符串不匹配 pattern=%s" % spec["pattern"])
+        if "format" in spec and not _format_ok(value, spec["format"]):
+            add("format", "字符串不满足 format=%s" % spec["format"])
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in spec and value < spec["minimum"]:
+            add("minimum", "数值 %s 小于 minimum=%s" % (value, spec["minimum"]))
+        if "maximum" in spec and value > spec["maximum"]:
+            add("maximum", "数值 %s 大于 maximum=%s" % (value, spec["maximum"]))
+        if "exclusiveMinimum" in spec and not value > spec["exclusiveMinimum"]:
+            add("exclusiveMinimum", "数值 %s 必须大于 exclusiveMinimum=%s" % (value, spec["exclusiveMinimum"]))
+        if "exclusiveMaximum" in spec and not value < spec["exclusiveMaximum"]:
+            add("exclusiveMaximum", "数值 %s 必须小于 exclusiveMaximum=%s" % (value, spec["exclusiveMaximum"]))
+        if "multipleOf" in spec and not _multiple_of(value, spec["multipleOf"]):
+            add("multipleOf", "数值 %s 不是 multipleOf=%s 的整数倍" % (value, spec["multipleOf"]))
+    if isinstance(value, list):
+        if "minItems" in spec and len(value) < spec["minItems"]:
+            add("minItems", "数组长度 %d 小于 minItems=%d" % (len(value), spec["minItems"]))
+        if "maxItems" in spec and len(value) > spec["maxItems"]:
+            add("maxItems", "数组长度 %d 大于 maxItems=%d" % (len(value), spec["maxItems"]))
+        if spec.get("uniqueItems") is True:
+            duplicate = None
+            for i in range(len(value)):
+                for j in range(i + 1, len(value)):
+                    if _eq(value[i], value[j]):
+                        duplicate = (i, j)
+                        break
+                if duplicate is not None:
+                    break
+            if duplicate is not None:
+                add("uniqueItems", "数组元素必须唯一（索引 %d 与 %d 重复）" % duplicate)
+        if "items" in spec:
+            for i, item in enumerate(value):
+                _validate_node(spec["items"], item, path + "/" + str(i), errors, root, depth + 1)
+        if "contains" in spec:
+            count = 0
+            for item in value:
+                if _is_valid_sub(spec["contains"], item, root, depth + 1):
+                    count += 1
+            minc = spec.get("minContains", 1)
+            maxc = spec.get("maxContains")
+            if count < minc:
+                keyword = "minContains" if "minContains" in spec else "contains"
+                add(keyword, "数组满足 contains 的元素数 %d 小于 %d" % (count, minc))
+            if maxc is not None and count > maxc:
+                add("maxContains", "数组满足 contains 的元素数 %d 大于 maxContains=%d" % (count, maxc))
+    if isinstance(value, dict):
+        props = spec.get("properties") or {}
+        required = spec.get("required") or []
+        for name in required:
+            if name not in value:
+                errors.append({"path": path + "/" + _pointer_escape(name), "keyword": "required",
+                               "message": "缺少必填字段: " + str(name)})
+        if "minProperties" in spec and len(value) < spec["minProperties"]:
+            add("minProperties", "对象属性数 %d 小于 minProperties=%d" % (len(value), spec["minProperties"]))
+        if "maxProperties" in spec and len(value) > spec["maxProperties"]:
+            add("maxProperties", "对象属性数 %d 大于 maxProperties=%d" % (len(value), spec["maxProperties"]))
+        patterns = spec.get("patternProperties") or {}
+        name_schema = spec.get("propertyNames")
+        extra_schema = spec.get("additionalProperties")
+        for name in sorted(value.keys()):
+            child = path + "/" + _pointer_escape(name)
+            if name_schema is not None and not _is_valid_sub(name_schema, name, root, depth + 1):
+                add("propertyNames", "属性名 %s 不满足 propertyNames" % name)
+            matched = False
+            if name in props:
+                matched = True
+                _validate_node(props[name], value[name], child, errors, root, depth + 1)
+            for pattern in patterns:
+                if re.search(pattern, name) is not None:
+                    matched = True
+                    _validate_node(patterns[pattern], value[name], child, errors, root, depth + 1)
+            if not matched and extra_schema is not None:
+                if extra_schema is False:
+                    errors.append({"path": child, "keyword": "additionalProperties",
+                                   "message": "不允许的额外字段: " + str(name)})
+                elif isinstance(extra_schema, dict):
+                    _validate_node(extra_schema, value[name], child, errors, root, depth + 1)
+    for part in spec.get("allOf", []):
+        _validate_node(part, value, path, errors, root, depth + 1)
+    if "anyOf" in spec:
+        if not any(_is_valid_sub(part, value, root, depth + 1) for part in spec["anyOf"]):
+            add("anyOf", "值不满足 anyOf 的任何分支")
+    if "oneOf" in spec:
+        count = sum(1 for part in spec["oneOf"] if _is_valid_sub(part, value, root, depth + 1))
+        if count != 1:
+            add("oneOf", "值必须恰好匹配 oneOf 的 1 个分支（实际 %d）" % count)
+
+
+def _is_valid_sub(spec, value, root, depth):
+    probe = []
+    _validate_node(spec, value, "", probe, root, depth + 1)
+    return not probe
+
+
+def _validate_subschema(root, spec, value):
+    errors = []
+    _validate_node(spec, value, "", errors, root, 0)
+    return errors
+
+
+def validate(obj):
+    return _validate_subschema(SCHEMA, SCHEMA, obj)
+
+
+def is_valid(obj):
+    return not validate(obj)
+
+
+def errors(obj):
+    return validate(obj)'''
+_FULL_NS: dict[str, Any] = {"re": re}
+exec(_FULL_ENGINE_SOURCE, _FULL_NS)  # noqa: S102 - 固定内置源码，仅注册纯函数；不接收外部输入
+_FULL_VALIDATE_SUB = _FULL_NS["_validate_subschema"]
+
+
+def _full_validate_subschema(root: dict, spec: Any, value: Any) -> list[dict]:
+    return _FULL_VALIDATE_SUB(root, spec, value)
+
+
+def _loads_relaxed(raw: bytes) -> Any:
+    """解析完整方言 source/数据：允许 JSON number（有限浮点），仍禁 BOM/重复键/NaN/Infinity/超深。"""
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise JsonParseError("禁止 UTF-8 BOM")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise JsonParseError("非 UTF-8 输入: %s" % exc)
+
+    def pairs(pairs_list):
+        seen: set = set()
+        for key, _val in pairs_list:
+            if key in seen:
+                raise JsonParseError("重复键: " + key)
+            seen.add(key)
+        return dict(pairs_list)
+
+    def reject_constant(token):
+        raise JsonParseError("禁止 NaN/Infinity: " + token)
+
+    try:
+        value = json.loads(text, object_pairs_hook=pairs, parse_constant=reject_constant)
+    except RecursionError as exc:
+        raise JsonParseError("JSON 深度超过上限 %d" % FULL_MAX_JSON_DEPTH) from exc
+    except json.JSONDecodeError as exc:
+        raise JsonParseError("JSON 语法错误: %s" % exc) from exc
+    if _full_json_depth(value) > FULL_MAX_JSON_DEPTH:
+        raise JsonParseError("JSON 深度超过上限 %d" % FULL_MAX_JSON_DEPTH)
+    return value
+
+
+def _full_json_depth(value: Any) -> int:
+    if isinstance(value, dict):
+        return 1 + max((_full_json_depth(v) for v in value.values()), default=0)
+    if isinstance(value, list):
+        return 1 + max((_full_json_depth(v) for v in value), default=0)
+    return 1
+
+
+def _canonical_full_bytes(value: Any) -> bytes:
+    """完整方言 canonical JSON bytes：sort_keys/无空白/ensure_ascii=False，允许有限 JSON number。"""
+    try:
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise CanonicalError("不可 canonical 化: %s" % exc) from exc
+    return text.encode("utf-8")
+
+
+def _canonical_lf_full(value: Any) -> bytes:
+    return _canonical_full_bytes(value) + b"\n"
+
+
 # ------------------------------------------------------------------ source schema subset
 def _type_matches(value: Any, expected: str) -> bool:
     if expected == "string":
@@ -119,6 +591,8 @@ def _constraint_error(name: str, value: Any, spec: dict, path: str) -> str | Non
 
 def validate_instance(schema: dict, value: Any) -> list[dict]:
     """对受支持子集的实例做校验；返回 [{path, keyword, message}]（合法=[]）。"""
+    if isinstance(schema, dict) and schema.get(DIALECT_KEY) == DIALECT_FULL:
+        return _full_validate_subschema(schema, schema, value)
     errors: list[dict] = []
 
     def add(path: str, kw: str, message: str) -> None:
@@ -240,8 +714,8 @@ def _validate_xform(name: str, spec: dict, path: str) -> dict:
             "order": xform.get("order"), "options": options}
 
 
-def compile_schema(source_obj: Any, *, path: str = "$") -> dict:
-    """校验 source schema（closed Draft 2020-12 子集+x-form）并编译为规范模型。非法→NF-SCG-001。"""
+def _compile_legacy(source_obj: Any, *, path: str = "$") -> dict:
+    """旧扁平方言（无 x-schema-dialect）的编译；保持 V7-81 原始字节/错误语义不变。"""
     if not isinstance(source_obj, dict):
         raise _bad("source schema 顶层必须是 JSON 对象", path)
     unknown = sorted(set(source_obj) - ROOT_KEYS)
@@ -402,6 +876,903 @@ def compile_schema(source_obj: Any, *, path: str = "$") -> dict:
     return {"id": sid, "slug": slug, "class_name": class_name, "title": title, "version": version,
             "description": description, "fields": fields, "sections": sections,
             "required": list(required), "examples": examples, "source": source_obj}
+
+
+def _build_sections(fields: list[dict]) -> list[dict]:
+    sections: list[dict] = []
+    by_name: dict[str, dict] = {}
+    for field in fields:
+        sec = by_name.get(field["section"])
+        if sec is None:
+            sec = {"name": field["section"], "field_names": []}
+            by_name[field["section"]] = sec
+            sections.append(sec)
+        sec["field_names"].append(field["name"])
+    return sections
+
+
+def _node_effective_title(node: dict, ctx: dict, seen: frozenset = frozenset()) -> str | None:
+    if node.get("title"):
+        return node["title"]
+    if id(node) in seen:
+        return None
+    nxt = seen | {id(node)}
+    if node.get("kind") == "ref":
+        return _node_effective_title(node["target"], ctx, nxt)
+    if node.get("kind") == "allOf":
+        for part in node.get("parts", []):
+            title = _node_effective_title(part, ctx, nxt)
+            if title:
+                return title
+    return None
+
+
+def _node_effective_description(node: dict, ctx: dict, seen: frozenset = frozenset()) -> str:
+    if node.get("description"):
+        return node["description"]
+    if id(node) in seen:
+        return ""
+    nxt = seen | {id(node)}
+    if node.get("kind") == "ref":
+        return _node_effective_description(node["target"], ctx, nxt)
+    if node.get("kind") in ("allOf", "union"):
+        for part in node.get("parts", node.get("variants", [])):
+            desc = _node_effective_description(part, ctx, nxt)
+            if desc:
+                return desc
+    return ""
+
+
+def _node_effective_default(node: dict, ctx: dict, seen: frozenset = frozenset()) -> tuple[bool, Any]:
+    if node.get("has_default"):
+        return True, node.get("default")
+    if id(node) in seen:
+        return False, None
+    nxt = seen | {id(node)}
+    if node.get("kind") == "ref":
+        return _node_effective_default(node["target"], ctx, nxt)
+    if node.get("kind") == "allOf":
+        for part in node.get("parts", []):
+            has, val = _node_effective_default(part, ctx, nxt)
+            if has:
+                return has, val
+    return False, None
+
+
+def _node_enum(node: dict, ctx: dict, seen: frozenset = frozenset()) -> list | None:
+    if id(node) in seen:
+        return None
+    nxt = seen | {id(node)}
+    if node.get("kind") == "ref":
+        return _node_enum(node["target"], ctx, nxt)
+    if node.get("kind") in ("scalar", "any", "object", "array"):
+        enum = (node.get("constraints") or {}).get("enum")
+        return list(enum) if isinstance(enum, list) else None
+    return None
+
+
+def _node_view(node: dict, ctx: dict, seen: frozenset = frozenset()) -> tuple[str, Any]:
+    if id(node) in seen:
+        return "any", None
+    nxt = seen | {id(node)}
+    kind = node.get("kind")
+    if kind == "ref":
+        return _node_view(node["target"], ctx, nxt)
+    if kind == "allOf":
+        if _object_view(node, ctx) is not None:
+            return "object", None
+        types = []
+        for part in node["parts"]:
+            types.append(_node_view(part, ctx, nxt)[0])
+        if len(set(types)) == 1 and types[0] not in ("union", "allOf", "any", "object", "array"):
+            return types[0], None
+        return "allOf", None
+    if kind == "union":
+        return "union", None
+    if kind == "object":
+        return "object", None
+    if kind == "array":
+        return "array", None
+    if kind == "any":
+        return "any", None
+    return node.get("type", "any"), None
+
+
+def _node_type_name(node: dict, ctx: dict, seen: frozenset = frozenset()) -> str:
+    if id(node) in seen:
+        return "any"
+    nxt = seen | {id(node)}
+    kind = node.get("kind")
+    if kind == "ref":
+        return _node_type_name(node["target"], ctx, nxt)
+    if kind == "object":
+        return "object"
+    if kind == "array":
+        return "array"
+    if kind == "scalar":
+        return node.get("type", "any")
+    if kind == "any":
+        return "any"
+    if kind == "union":
+        return node.get("keyword", "oneOf")
+    if kind == "allOf":
+        if _object_view(node, ctx) is not None:
+            return "object"
+        parts = {_node_type_name(part, ctx, nxt) for part in node["parts"]}
+        if len(parts) == 1:
+            only = next(iter(parts))
+            if only not in ("object", "union", "allOf", "any"):
+                return only
+        return "allOf"
+    return "any"
+
+
+def _merge_object_views(views: list[dict], node: dict, ctx: dict) -> dict:
+    merged_fields: list[dict] = []
+    index: dict[str, int] = {}
+    required: set[str] = set()
+    aps: list[Any] = []
+    patterns: list[tuple] = []
+    pnames = None
+    mins: list[int] = []
+    maxs: list[int] = []
+    for view in views:
+        for field in view["fields"]:
+            name = field["name"]
+            if name in index:
+                merged_fields[index[name]] = dict(field)
+            else:
+                index[name] = len(merged_fields)
+                merged_fields.append(dict(field))
+        required.update(view["required"])
+        ap = view["additionalProperties"]
+        if ap is False:
+            aps.append(False)
+        elif ap is not None:
+            aps.append(ap)
+        patterns.extend(view["patternProperties"])
+        if view["propertyNames"] is not None:
+            pnames = view["propertyNames"]
+        c = view["constraints"]
+        if "minProperties" in c:
+            mins.append(c["minProperties"])
+        if "maxProperties" in c:
+            maxs.append(c["maxProperties"])
+    for i, field in enumerate(merged_fields):
+        field["required"] = field["name"] in required
+        field["source_index"] = i
+    merged_fields.sort(key=lambda f: (f["declared_order"] if f["declared_order"] is not None else 100000 + f["source_index"], f["source_index"]))
+    for eff, field in enumerate(merged_fields):
+        field["order"] = eff
+        field.pop("source_index", None)
+    ap_final: Any = False if False in aps else (aps[-1] if aps else None)
+    constraints: dict[str, Any] = {}
+    if mins:
+        constraints["minProperties"] = max(mins)
+    if maxs:
+        constraints["maxProperties"] = min(maxs)
+    return {
+        "node": node, "fields": merged_fields, "sections": _build_sections(merged_fields),
+        "required": [f["name"] for f in merged_fields if f["required"]],
+        "additionalProperties": ap_final, "patternProperties": patterns, "propertyNames": pnames,
+        "constraints": constraints, "merged": True,
+    }
+
+
+def _object_view(node: dict, ctx: dict, seen: frozenset = frozenset()) -> dict | None:
+    if id(node) in seen:
+        return None
+    nxt = seen | {id(node)}
+    kind = node.get("kind")
+    if kind == "object":
+        return {
+            "node": node, "fields": node.get("fields", []), "sections": node.get("sections", []),
+            "required": list(node.get("required", [])),
+            "additionalProperties": node.get("additionalProperties"),
+            "patternProperties": list(node.get("patternProperties", [])),
+            "propertyNames": node.get("propertyNames"),
+            "constraints": dict(node.get("constraints", {})), "merged": False,
+        }
+    if kind == "ref":
+        return _object_view(node["target"], ctx, nxt)
+    if kind == "allOf":
+        views = []
+        for part in node["parts"]:
+            view = _object_view(part, ctx, nxt)
+            if view is None:
+                return None
+            views.append(view)
+        return _merge_object_views(views, node, ctx)
+    return None
+
+
+_LOWER_CONSTRAINTS = frozenset({"minLength", "minItems", "minProperties", "minContains", "minimum", "exclusiveMinimum"})
+_UPPER_CONSTRAINTS = frozenset({"maxLength", "maxItems", "maxProperties", "maxContains", "maximum", "exclusiveMaximum"})
+
+
+def _merge_constraint_dict(dst: dict, src: dict) -> None:
+    for key, val in src.items():
+        if key not in dst:
+            dst[key] = val
+        elif key in _LOWER_CONSTRAINTS and _is_number(dst[key]) and _is_number(val):
+            dst[key] = max(dst[key], val)
+        elif key in _UPPER_CONSTRAINTS and _is_number(dst[key]) and _is_number(val):
+            dst[key] = min(dst[key], val)
+        elif key == "uniqueItems":
+            dst[key] = bool(dst[key] or val)
+        elif key in ("enum", "const"):
+            continue
+        elif key in ("pattern", "format"):
+            if dst[key] != val:
+                dst[key] = val
+        else:
+            dst[key] = val
+
+
+def _effective_constraints(node: dict, ctx: dict, seen: frozenset = frozenset()) -> dict:
+    if id(node) in seen:
+        return {}
+    nxt = seen | {id(node)}
+    kind = node.get("kind")
+    if kind == "ref":
+        return _effective_constraints(node["target"], ctx, nxt)
+    if kind in ("scalar", "object", "array", "any"):
+        return dict(node.get("constraints", {}))
+    if kind == "union":
+        return {}
+    if kind == "allOf":
+        view = _object_view(node, ctx)
+        if view is not None:
+            return dict(view["constraints"])
+        merged: dict[str, Any] = {}
+        for part in node["parts"]:
+            _merge_constraint_dict(merged, _effective_constraints(part, ctx, nxt))
+        return merged
+    return {}
+
+
+def _json_key(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _validate_xform_full(name: str, spec: dict, node: dict, path: str, ctx: dict) -> dict:
+    xform = spec.get("x-form", {})
+    view_type, _ = _node_view(node, ctx)
+    enum = _node_enum(node, ctx)
+    enum_scalar = enum is not None and all(_json_scalar(v) for v in enum)
+    if "widget" in xform:
+        widget = xform["widget"]
+        if widget not in WIDGETS_FULL:
+            raise _bad("x-form.widget 不受支持: %r（允许 %s）" % (widget, list(WIDGETS_FULL)), path + ".x-form.widget")
+    else:
+        if enum_scalar:
+            widget = "select"
+        elif view_type == "object":
+            widget = "group"
+        elif view_type == "array":
+            widget = "array"
+        elif view_type == "string":
+            widget = "text"
+        elif view_type in ("integer", "number"):
+            widget = "number"
+        elif view_type == "boolean":
+            widget = "checkbox"
+        elif view_type == "null":
+            widget = "hidden"
+        elif view_type in ("union", "allOf"):
+            widget = "group"
+        else:
+            widget = "text"
+    if widget in ("text", "textarea", "email") and view_type != "string" and view_type != "any":
+        raise _bad("widget=%s 只适用于 string 字段" % widget, path + ".x-form.widget")
+    if widget in ("text", "textarea", "email") and view_type == "any" and widget == "email":
+        raise _bad("widget=%s 只适用于 string 字段" % widget, path + ".x-form.widget")
+    if widget == "number" and view_type not in ("integer", "number"):
+        raise _bad("widget=number 只适用于 integer|number 字段", path + ".x-form.widget")
+    if widget == "checkbox" and view_type != "boolean":
+        raise _bad("widget=checkbox 只适用于 boolean 字段", path + ".x-form.widget")
+    if widget == "group" and view_type not in ("object", "union", "allOf"):
+        raise _bad("widget=group 只适用于 object/anyOf/oneOf/allOf 字段", path + ".x-form.widget")
+    if widget == "array" and view_type != "array":
+        raise _bad("widget=array 只适用于 array 字段", path + ".x-form.widget")
+    if widget == "hidden" and view_type not in ("null", "any"):
+        raise _bad("widget=hidden 只适用于 null 字段", path + ".x-form.widget")
+    if widget in ("select", "radio"):
+        if enum is None:
+            raise _bad("widget=%s 需要字段声明 enum" % widget, path + ".x-form.widget")
+        if not enum_scalar:
+            raise _bad("widget=%s 仅适用于标量 enum 字段" % widget, path + ".x-form.widget")
+    elif enum_scalar:
+        raise _bad("字段声明 enum 时 widget 必须是 select 或 radio（按源取默认 select）", path + ".x-form.widget")
+    options_in = xform.get("options")
+    if options_in is not None and widget not in ("select", "radio"):
+        raise _bad("x-form.options 仅用于 widget=select|radio 的 enum 字段", path + ".x-form.options")
+    labels: dict[str, str] = {}
+    if options_in is not None:
+        if not isinstance(options_in, list) or not (1 <= len(options_in) <= 64):
+            raise _bad("x-form.options 必须是 1..64 项的数组", path + ".x-form.options")
+        if enum is None:
+            raise _bad("x-form.options 需要字段声明 enum", path + ".x-form.options")
+        for i, opt in enumerate(options_in):
+            opath = "%s.x-form.options[%d]" % (path, i)
+            if not isinstance(opt, dict) or set(opt) != {"value", "label"}:
+                raise _bad("option 必须是 {value,label} 且无多余字段", opath)
+            val = opt["value"]
+            if not isinstance(opt["label"], str) or not opt["label"].strip() or len(opt["label"]) > 80:
+                raise _bad("option.label 必须是非空字符串且 <=80 字符", opath + ".label")
+            if not _json_scalar(val):
+                raise _bad("option.value 必须是 JSON 标量（string|number|boolean|null）", opath + ".value")
+            if not any(_json_equal_deep(val, choice) for choice in enum):
+                raise _bad("option.value %r 不在 schema.enum 中" % (val,), opath + ".value")
+            key = _json_key(val)
+            if key in labels:
+                raise _bad("option.value 重复: %r" % (val,), opath + ".value")
+            labels[key] = opt["label"]
+        if len(labels) != len(enum):
+            raise _bad("x-form.options 的 value 集合必须与 enum 完全一致（%d != %d）" % (len(labels), len(enum)), path + ".x-form.options")
+    options: list[dict] = []
+    if enum is not None and enum_scalar:
+        for choice in enum:
+            key = _json_key(choice)
+            options.append({"value": choice, "label": labels.get(key, str(choice))})
+    return {"widget": widget, "label": xform.get("label"), "section": xform.get("section"),
+            "order": xform.get("order"), "options": options}
+
+
+def _build_full_object_fields(node: dict, ctx: dict) -> None:
+    fields: list[dict] = []
+    required_set = set(node.get("required", []))
+    for index, (name, prop_spec, child, fpath) in enumerate(node.get("raw_props", [])):
+        xform = _validate_xform_full(name, prop_spec, child, fpath, ctx)
+        if "default" in prop_spec:
+            has_default, default = True, prop_spec["default"]
+        else:
+            has_default, default = _node_effective_default(child, ctx)
+        desc = prop_spec.get("description")
+        if desc is None:
+            desc = _node_effective_description(child, ctx)
+        title = _node_effective_title(child, ctx)
+        label = xform["label"] or title or name
+        section = xform["section"] or "General"
+        fields.append({
+            "name": name, "label": label, "type": _node_type_name(child, ctx), "required": name in required_set,
+            "description": desc or "", "widget": xform["widget"], "section": section,
+            "declared_order": xform["order"], "source_index": index, "options": xform["options"],
+            "constraints": _effective_constraints(child, ctx), "has_default": has_default,
+            "default": default, "node": child,
+        })
+    fields.sort(key=lambda f: (f["declared_order"] if f["declared_order"] is not None else 100000 + f["source_index"], f["source_index"]))
+    for effective, field in enumerate(fields):
+        field["order"] = effective
+        field.pop("source_index", None)
+    node["fields"] = fields
+    node["sections"] = _build_sections(fields)
+
+
+
+
+# ------------------------------------------------------------------ full dialect (x-schema-dialect=full)
+FULL_NODE_KEYS = frozenset({
+    "$ref", "type", "title", "description", "default", "examples", "x-form",
+    "enum", "const", "minLength", "maxLength", "pattern", "format",
+    "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+    "properties", "required", "additionalProperties", "patternProperties", "propertyNames",
+    "minProperties", "maxProperties", "items", "minItems", "maxItems", "uniqueItems",
+    "contains", "minContains", "maxContains", "anyOf", "oneOf", "allOf",
+})
+FULL_ROOT_KEYS = frozenset({
+    "$schema", "$id", "title", "version", "description", "type", "properties", "required",
+    "additionalProperties", "examples", DIALECT_KEY, "$defs", "patternProperties",
+    "propertyNames", "minProperties", "maxProperties",
+})
+FULL_ROOT_REQUIRED = ("$schema", "$id", "title", "version", "type", "properties", "examples")
+FULL_ANNOTATION_KEYS = frozenset({"title", "description", "default", "examples", "x-form"})
+DEF_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]{0,47}$")
+FULL_DISPLAY_NAMES = {
+    "str", "int", "float", "bool", "list", "dict", "Any", "Literal", "NotRequired", "Required",
+    "TypedDict", "Union", "Optional", "None", "Schema", "ForwardRef",
+}
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _json_equal_deep(a: Any, b: Any) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal_deep(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_json_equal_deep(a[k], b[k]) for k in a)
+    return type(a) is type(b) and a == b
+
+
+def _json_scalar(value: Any) -> bool:
+    return value is None or isinstance(value, (str, int, float, bool))
+
+
+def _canonical_ref(ref: str) -> str:
+    if ref == "#":
+        return "#"
+    tokens = ref[2:].split("/")
+    return "#/" + "/".join(_pointer(tok.replace("~1", "/").replace("~0", "~")) for tok in tokens)
+
+
+def _resolve_local_ref(root: dict, ref: str) -> Any:
+    if ref == "#":
+        return root
+    node: Any = root
+    for raw in ref[2:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict) and token in node:
+            node = node[token]
+        elif isinstance(node, list) and token.isdigit() and int(token) < len(node):
+            node = node[int(token)]
+        else:
+            return None
+    return node
+
+
+def _path_from_pointer(pointer: str) -> str:
+    if pointer == "#":
+        return "$"
+    return "$." + ".".join(tok.replace("~1", "/").replace("~0", "~") for tok in pointer[2:].split("/"))
+
+
+def _check_meta(spec: dict, path: str) -> None:
+    if "title" in spec and (not isinstance(spec["title"], str) or not spec["title"].strip() or len(spec["title"]) > 80):
+        raise _bad("title 必须是非空字符串且 <=80 字符", path + ".title")
+    if "description" in spec and (not isinstance(spec["description"], str) or len(spec["description"]) > 500):
+        raise _bad("description 必须是 <=500 字符的字符串", path + ".description")
+    if "x-form" in spec:
+        xf = spec["x-form"]
+        if not isinstance(xf, dict):
+            raise _bad("x-form 必须是对象", path + ".x-form")
+        unknown = sorted(set(xf) - XFORM_KEYS)
+        if unknown:
+            raise _bad("x-form 含不支持的字段 %s" % unknown, path + ".x-form." + unknown[0])
+        if "label" in xf and (not isinstance(xf["label"], str) or not xf["label"].strip() or len(xf["label"]) > 80):
+            raise _bad("x-form.label 必须是非空字符串且 <=80 字符", path + ".x-form.label")
+        if "section" in xf and (not isinstance(xf["section"], str) or not xf["section"].strip() or len(xf["section"]) > 60):
+            raise _bad("x-form.section 必须是非空字符串且 <=60 字符", path + ".x-form.section")
+        if "order" in xf and (not _is_int(xf["order"]) or xf["order"] < 0 or xf["order"] > 999):
+            raise _bad("x-form.order 必须是 0..999 整数", path + ".x-form.order")
+
+
+def _infer_type_for_no_type(spec: dict, ctx: dict) -> str:
+    if any(k in spec for k in ("properties", "required", "additionalProperties", "patternProperties", "propertyNames",
+                               "minProperties", "maxProperties")):
+        return "object"
+    if any(k in spec for k in ("items", "minItems", "maxItems", "uniqueItems", "contains", "minContains", "maxContains")):
+        return "array"
+    values = None
+    if "enum" in spec and isinstance(spec["enum"], list) and spec["enum"]:
+        values = list(spec["enum"])
+    elif "const" in spec:
+        values = [spec["const"]]
+    if values is not None:
+        kinds = set()
+        for val in values:
+            if val is None:
+                kinds.add("null")
+            elif isinstance(val, bool):
+                kinds.add("boolean")
+            elif isinstance(val, int):
+                kinds.add("integer")
+            elif isinstance(val, float):
+                kinds.add("number")
+            elif isinstance(val, str):
+                kinds.add("string")
+            elif isinstance(val, list):
+                kinds.add("array")
+            else:
+                kinds.add("object")
+        if kinds == {"integer", "number"}:
+            return "number"
+        if len(kinds) == 2 and "null" in kinds:
+            return next(k for k in kinds if k != "null")
+        if len(kinds) == 1:
+            return next(iter(kinds))
+    return "any"
+
+
+def _compile_at(ctx: dict, pointer: str, spec: Any, path: str, active_refs: frozenset) -> dict:
+    cache = ctx["cache"]
+    if pointer in cache:
+        return cache[pointer]
+    node: dict = {}
+    cache[pointer] = node
+    ctx["nodes"].append(node)
+    _compile_node_into(node, spec, pointer, path, active_refs | {pointer}, ctx)
+    return node
+
+
+def _compile_node_into(node: dict, spec: Any, pointer: str, path: str, active_refs: frozenset, ctx: dict, root: bool = False) -> None:
+    if not isinstance(spec, dict):
+        raise _bad("schema 节点必须是对象", path)
+    unknown = sorted(set(spec) - FULL_NODE_KEYS)
+    if unknown:
+        raise _bad("source schema 含不支持的关键字: %s" % unknown[0], path + "." + unknown[0])
+    node["pointer"] = pointer
+    node["spec"] = spec
+    _check_meta(spec, path)
+    node["title"] = spec.get("title")
+    node["description"] = spec.get("description", "")
+    node["has_default"] = "default" in spec
+    node["default"] = spec.get("default")
+    node["examples"] = list(spec["examples"]) if isinstance(spec.get("examples"), list) else []
+    node["constraints"] = {}
+    node["nullable"] = False
+    if "$ref" in spec:
+        extra = sorted(set(spec) - {"$ref"} - FULL_ANNOTATION_KEYS)
+        if extra:
+            raise _bad("与 $ref 同级的校验关键字不受支持: %s" % extra[0], path + "." + extra[0])
+        ref = spec["$ref"]
+        if not isinstance(ref, str) or not (ref == "#" or ref.startswith("#/")):
+            raise _bad("$ref 必须是本地 JSON Pointer（# 或 #/...）", path + ".$ref")
+        target_raw = _resolve_local_ref(ctx["source"], ref)
+        if target_raw is None:
+            raise _bad("$ref 无法解析到 source 内的节点: %s" % ref, path + ".$ref")
+        ref_ptr = _canonical_ref(ref)
+        if ref_ptr in active_refs:
+            raise _bad("循环 $ref 未经 properties/items 消费数据（不支持同层递归引用）", path + ".$ref")
+        target = _compile_at(ctx, ref_ptr, target_raw, _path_from_pointer(ref_ptr), active_refs)
+        node.update({"kind": "ref", "type": "ref", "ref": ref_ptr, "target": target})
+        _check_node_values(node, spec, path, ctx)
+        return
+    comps = [key for key in ("anyOf", "oneOf", "allOf") if key in spec]
+    if comps:
+        key = comps[0]
+        if len(comps) > 1:
+            raise _bad("anyOf/oneOf/allOf 不能在同一节点并用", path + "." + comps[1])
+        allowed = {key} | FULL_ANNOTATION_KEYS
+        extra = sorted(set(spec) - allowed)
+        if extra:
+            raise _bad("组合节点不支持同级关键字: %s" % extra[0], path + "." + extra[0])
+        arr = spec[key]
+        if not isinstance(arr, list) or not (1 <= len(arr) <= 16):
+            raise _bad("%s 必须是 1..16 个 schema 的数组" % key, path + "." + key)
+        children = []
+        for i, sub in enumerate(arr):
+            child = _compile_at(ctx, pointer + "/" + key + "/" + str(i), sub, path + "." + key + "[%d]" % i, active_refs)
+            children.append(child)
+        if key == "allOf":
+            node.update({"kind": "allOf", "type": "allOf", "parts": children})
+        else:
+            node.update({"kind": "union", "type": key, "keyword": key, "variants": children})
+        _check_node_values(node, spec, path, ctx)
+        return
+    raw_type = spec.get("type")
+    nullable = False
+    if isinstance(raw_type, list):
+        if not raw_type or len(raw_type) > 2 or len(set(raw_type)) != len(raw_type) or not all(isinstance(x, str) for x in raw_type):
+            raise _bad("type 数组必须是 [T, \"null\"] 或单元素类型数组", path + ".type")
+        bad_types = [x for x in raw_type if x not in FULL_TYPES]
+        if bad_types:
+            raise _bad("type 不受支持: %r（允许 %s）" % (bad_types[0], list(FULL_TYPES)), path + ".type")
+        if len(raw_type) == 2:
+            if "null" not in raw_type:
+                raise _bad("type 数组仅支持可空联合 [T, \"null\"]；其它联合请用 anyOf/oneOf", path + ".type")
+            base_type = next(x for x in raw_type if x != "null")
+            nullable = True
+        else:
+            base_type = raw_type[0]
+    elif raw_type is None:
+        base_type = _infer_type_for_no_type(spec, ctx)
+    elif isinstance(raw_type, str):
+        if raw_type not in FULL_TYPES:
+            raise _bad("type 不受支持: %r（允许 %s）" % (raw_type, list(FULL_TYPES)), path + ".type")
+        base_type = raw_type
+    else:
+        raise _bad("type 必须是字符串或类型数组", path + ".type")
+    if root and base_type != "object":
+        raise _bad("只支持顶层 type=object 的 schema", path + ".type")
+    common = {"type", "enum", "const"} | FULL_ANNOTATION_KEYS
+    allowed_by_type = {
+        "string": common | {"minLength", "maxLength", "pattern", "format"},
+        "integer": common | {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"},
+        "number": common | {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"},
+        "boolean": common, "null": common, "any": common,
+        "object": common | {"properties", "required", "additionalProperties", "patternProperties",
+                            "propertyNames", "minProperties", "maxProperties"},
+        "array": common | {"items", "minItems", "maxItems", "uniqueItems", "contains", "minContains", "maxContains"},
+    }
+    extra = sorted(set(spec) - allowed_by_type[base_type])
+    if extra:
+        key = extra[0]
+        if key in ("pattern", "minLength", "maxLength", "format"):
+            raise _bad("关键字 %s 仅适用于 string 字段（当前 type=%s）" % (key, base_type), path + "." + key)
+        if key in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"):
+            raise _bad("关键字 %s 仅适用于 integer|number 字段（当前 type=%s）" % (key, base_type), path + "." + key)
+        raise _bad("关键字 %s 仅适用于其它类型的字段（当前 type=%s）" % (key, base_type), path + "." + key)
+    node["type"] = base_type
+    node["nullable"] = nullable
+    if base_type == "string":
+        node["kind"] = "scalar"
+        _compile_string_constraints(node, spec, path)
+    elif base_type in ("integer", "number"):
+        node["kind"] = "scalar"
+        _compile_number_constraints(node, spec, path)
+    elif base_type in ("boolean", "null"):
+        node["kind"] = "scalar"
+    elif base_type == "any":
+        node["kind"] = "any"
+    elif base_type == "array":
+        node["kind"] = "array"
+        _compile_array_node(node, spec, pointer, path, active_refs, ctx)
+    else:
+        node["kind"] = "object"
+        _compile_object_node(node, spec, pointer, path, active_refs, ctx, root)
+    _compile_enum_const(node, spec, path, ctx)
+    _check_node_values(node, spec, path, ctx)
+
+
+def _compile_string_constraints(node: dict, spec: dict, path: str) -> None:
+    constraints = node["constraints"]
+    for key in ("minLength", "maxLength"):
+        if key in spec:
+            if not _is_int(spec[key]) or spec[key] < 0:
+                raise _bad("%s 必须是 >=0 的整数" % key, path + "." + key)
+            constraints[key] = spec[key]
+    if "minLength" in constraints and "maxLength" in constraints and constraints["minLength"] > constraints["maxLength"]:
+        raise _bad("minLength 不能大于 maxLength", path + ".minLength")
+    if "pattern" in spec:
+        if not isinstance(spec["pattern"], str) or not (1 <= len(spec["pattern"]) <= 300):
+            raise _bad("pattern 必须是 1..300 字符的字符串", path + ".pattern")
+        try:
+            re.compile(spec["pattern"])
+        except re.error as exc:
+            raise _bad("pattern 不是合法正则: %s" % exc, path + ".pattern")
+        constraints["pattern"] = spec["pattern"]
+    if "format" in spec:
+        if not isinstance(spec["format"], str) or spec["format"] not in FULL_FORMATS:
+            raise _bad("format 不受支持: %r（允许 %s）" % (spec["format"], list(FULL_FORMATS)), path + ".format")
+        constraints["format"] = spec["format"]
+
+
+def _compile_number_constraints(node: dict, spec: dict, path: str) -> None:
+    constraints = node["constraints"]
+    for key in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"):
+        if key not in spec:
+            continue
+        val = spec[key]
+        if not _is_number(val):
+            raise _bad("%s 必须是 JSON number" % key, path + "." + key)
+        if key == "multipleOf" and not val > 0:
+            raise _bad("multipleOf 必须大于 0", path + ".multipleOf")
+        constraints[key] = val
+    if "minimum" in constraints and "maximum" in constraints and constraints["minimum"] > constraints["maximum"]:
+        raise _bad("minimum 不能大于 maximum", path + ".minimum")
+    if "minimum" in constraints and "exclusiveMaximum" in constraints and constraints["minimum"] >= constraints["exclusiveMaximum"]:
+        raise _bad("minimum 必须小于 exclusiveMaximum", path + ".minimum")
+    if "exclusiveMinimum" in constraints and "maximum" in constraints and constraints["exclusiveMinimum"] >= constraints["maximum"]:
+        raise _bad("exclusiveMinimum 必须小于 maximum", path + ".exclusiveMinimum")
+    if "exclusiveMinimum" in constraints and "exclusiveMaximum" in constraints and constraints["exclusiveMinimum"] >= constraints["exclusiveMaximum"]:
+        raise _bad("exclusiveMinimum 必须小于 exclusiveMaximum", path + ".exclusiveMinimum")
+
+
+def _compile_array_node(node: dict, spec: dict, pointer: str, path: str, active_refs: frozenset, ctx: dict) -> None:
+    constraints = node["constraints"]
+    if "items" in spec:
+        if not isinstance(spec["items"], dict):
+            raise _bad("items 必须是单个 schema 对象（不支持 tuple 形式）", path + ".items")
+        node["items"] = _compile_at(ctx, pointer + "/items", spec["items"], path + ".items", frozenset())
+    else:
+        node["items"] = None
+    for key in ("minItems", "maxItems", "minContains", "maxContains"):
+        if key in spec:
+            if not _is_int(spec[key]) or spec[key] < 0:
+                raise _bad("%s 必须是 >=0 的整数" % key, path + "." + key)
+            constraints[key] = spec[key]
+    if "minItems" in constraints and "maxItems" in constraints and constraints["minItems"] > constraints["maxItems"]:
+        raise _bad("minItems 不能大于 maxItems", path + ".minItems")
+    if "uniqueItems" in spec:
+        if not isinstance(spec["uniqueItems"], bool):
+            raise _bad("uniqueItems 必须是布尔值", path + ".uniqueItems")
+        constraints["uniqueItems"] = spec["uniqueItems"]
+    if "contains" in spec:
+        if not isinstance(spec["contains"], dict):
+            raise _bad("contains 必须是 schema 对象", path + ".contains")
+        node["contains"] = _compile_at(ctx, pointer + "/contains", spec["contains"], path + ".contains", frozenset())
+    else:
+        node["contains"] = None
+        if "minContains" in spec or "maxContains" in spec:
+            raise _bad("minContains/maxContains 需要同时声明 contains", path + ".contains")
+    if "minContains" in constraints and "maxContains" in constraints and constraints["minContains"] > constraints["maxContains"]:
+        raise _bad("minContains 不能大于 maxContains", path + ".minContains")
+
+
+def _compile_object_node(node: dict, spec: dict, pointer: str, path: str, active_refs: frozenset, ctx: dict, root: bool) -> None:
+    constraints = node["constraints"]
+    props = spec.get("properties", {})
+    if not isinstance(props, dict):
+        raise _bad("properties 必须是对象", path + ".properties")
+    if root and not (1 <= len(props) <= 64):
+        raise _bad("properties 必须是 1..64 个字段的对象", path + ".properties")
+    if not root and len(props) > 64:
+        raise _bad("properties 最多 64 个字段", path + ".properties")
+    raw_props = []
+    for name, prop_spec in props.items():
+        if not isinstance(name, str) or not KEYWORD_RE.match(name) or keyword.iskeyword(name) or name.startswith("__"):
+            raise _bad("字段名必须是合法 Python 标识符且非关键字/双下划线开头: %r" % (name,), path + ".properties." + str(name))
+        fpath = path + ".properties." + name
+        if not isinstance(prop_spec, dict):
+            raise _bad("字段 %s 的 schema 必须是对象" % name, fpath)
+        child = _compile_at(ctx, pointer + "/properties/" + _pointer(name), prop_spec, fpath, frozenset())
+        raw_props.append((name, prop_spec, child, fpath))
+    node["raw_props"] = raw_props
+    required = spec.get("required", [])
+    if not isinstance(required, list):
+        raise _bad("required 必须是字符串数组", path + ".required")
+    for i, name in enumerate(required):
+        if not isinstance(name, str):
+            raise _bad("required[%d] 必须是字符串" % i, path + ".required[%d]" % i)
+        if name not in props:
+            raise _bad("required 引用了不存在的字段: %r" % name, path + ".required[%d]" % i)
+    if len(set(required)) != len(required):
+        raise _bad("required 含重复字段", path + ".required")
+    node["required"] = list(required)
+    ap = spec.get("additionalProperties", None)
+    if ap is None:
+        node["additionalProperties"] = None
+    elif ap is False:
+        node["additionalProperties"] = False
+    elif isinstance(ap, dict):
+        node["additionalProperties"] = _compile_at(ctx, pointer + "/additionalProperties", ap, path + ".additionalProperties", frozenset())
+    else:
+        raise _bad("additionalProperties 必须是 false 或 schema 对象", path + ".additionalProperties")
+    patterns = spec.get("patternProperties")
+    pattern_props = []
+    if patterns is not None:
+        if not isinstance(patterns, dict) or len(patterns) > 32:
+            raise _bad("patternProperties 必须是对象（最多 32 条）", path + ".patternProperties")
+        for pat, pspec in patterns.items():
+            ppath = path + ".patternProperties." + str(pat)
+            if not isinstance(pat, str) or not (1 <= len(pat) <= 300):
+                raise _bad("patternProperties 的键必须是 1..300 字符的正则", ppath)
+            try:
+                re.compile(pat)
+            except re.error as exc:
+                raise _bad("patternProperties 的键不是合法正则: %s" % exc, ppath)
+            if not isinstance(pspec, dict):
+                raise _bad("patternProperties 的值必须是 schema 对象", ppath)
+            child = _compile_at(ctx, pointer + "/patternProperties/" + _pointer(pat), pspec, ppath, frozenset())
+            pattern_props.append((pat, child))
+    node["patternProperties"] = pattern_props
+    if "propertyNames" in spec:
+        if not isinstance(spec["propertyNames"], dict):
+            raise _bad("propertyNames 必须是 schema 对象", path + ".propertyNames")
+        node["propertyNames"] = _compile_at(ctx, pointer + "/propertyNames", spec["propertyNames"], path + ".propertyNames", frozenset())
+    else:
+        node["propertyNames"] = None
+    for key in ("minProperties", "maxProperties"):
+        if key in spec:
+            if not _is_int(spec[key]) or spec[key] < 0:
+                raise _bad("%s 必须是 >=0 的整数" % key, path + "." + key)
+            constraints[key] = spec[key]
+    if "minProperties" in constraints and "maxProperties" in constraints and constraints["minProperties"] > constraints["maxProperties"]:
+        raise _bad("minProperties 不能大于 maxProperties", path + ".minProperties")
+
+
+def _compile_enum_const(node: dict, spec: dict, path: str, ctx: dict) -> None:
+    constraints = node["constraints"]
+    if "enum" in spec:
+        enum = spec["enum"]
+        if not isinstance(enum, list) or not (1 <= len(enum) <= 64):
+            raise _bad("enum 必须是 1..64 项的数组", path + ".enum")
+        for i in range(len(enum)):
+            for j in range(i + 1, len(enum)):
+                if _json_equal_deep(enum[i], enum[j]):
+                    raise _bad("enum 含重复值", path + ".enum")
+        probe = {k: v for k, v in spec.items() if k not in ("enum", "const")}
+        for i, item in enumerate(enum):
+            errs = _full_validate_subschema(ctx["source"], probe, item)
+            if errs:
+                raise _bad("enum[%d] 与字段约束不自洽: %s" % (i, errs[0]["message"]), path + ".enum[%d]" % i)
+        constraints["enum"] = list(enum)
+    if "const" in spec:
+        probe = {k: v for k, v in spec.items() if k != "const"}
+        errs = _full_validate_subschema(ctx["source"], probe, spec["const"])
+        if errs:
+            raise _bad("const 与字段约束不自洽: %s" % errs[0]["message"], path + ".const")
+        constraints["const"] = spec["const"]
+
+
+def _check_node_values(node: dict, spec: dict, path: str, ctx: dict) -> None:
+    constraints = node["constraints"]
+    if "enum" in spec and "enum" not in constraints:
+        raise _bad("enum 必须是 1..64 项的数组", path + ".enum")
+    if "default" in spec:
+        errs = _full_validate_subschema(ctx["source"], spec, spec["default"])
+        if errs:
+            raise _bad("default 与字段约束不自洽: " + errs[0]["message"], path + ".default")
+    if "examples" in spec:
+        if not isinstance(spec["examples"], list) or not (1 <= len(spec["examples"]) <= 10):
+            raise _bad("examples 必须是 1..10 项的数组", path + ".examples")
+        for i, example in enumerate(spec["examples"]):
+            errs = _full_validate_subschema(ctx["source"], spec, example)
+            if errs:
+                raise _bad("examples[%d] 不是合法样例: %s (%s)" % (i, errs[0]["message"], errs[0]["path"]),
+                           path + ".examples[%d]" % i)
+
+
+def _compile_full(source_obj: Any, *, path: str = "$") -> dict:
+    if not isinstance(source_obj, dict):
+        raise _bad("source schema 顶层必须是 JSON 对象", path)
+    unknown = sorted(set(source_obj) - FULL_ROOT_KEYS)
+    if unknown:
+        raise _bad("source schema 含不支持的关键字: %s" % unknown[0], path + "." + unknown[0])
+    missing = [key for key in FULL_ROOT_REQUIRED if key not in source_obj]
+    if missing:
+        raise _bad("source schema 缺少必填关键字: %s" % missing[0], path + "." + missing[0])
+    if source_obj["$schema"] != SOURCE_SCHEMA_URL:
+        raise _bad("$schema 必须是 " + SOURCE_SCHEMA_URL, path + ".$schema")
+    sid = source_obj["$id"]
+    if not isinstance(sid, str) or not ID_RE.match(sid):
+        raise _bad("$id 必须匹配 nf-generated:<小写 slug>（2..48 字符）", path + ".$id")
+    title = source_obj["title"]
+    if not isinstance(title, str) or not title.strip() or len(title) > 80:
+        raise _bad("title 必须是非空字符串且 <=80 字符", path + ".title")
+    version = source_obj["version"]
+    if not isinstance(version, str) or not VERSION_RE.match(version):
+        raise _bad("version 必须是 MAJOR.MINOR.PATCH 三段整数", path + ".version")
+    description = source_obj.get("description", "")
+    if not isinstance(description, str) or len(description) > 500:
+        raise _bad("description 必须是 <=500 字符的字符串", path + ".description")
+    if source_obj["type"] != "object":
+        raise _bad("只支持顶层 type=object 的 schema", path + ".type")
+    props = source_obj["properties"]
+    if not isinstance(props, dict) or not (1 <= len(props) <= 64):
+        raise _bad("properties 必须是 1..64 个字段的对象", path + ".properties")
+    examples = source_obj["examples"]
+    if not isinstance(examples, list) or not (1 <= len(examples) <= 5):
+        raise _bad("examples 必须是 1..5 个对象的数组（供 docs 示例与有效样例）", path + ".examples")
+    defs = source_obj.get("$defs", {})
+    if not isinstance(defs, dict) or len(defs) > 64:
+        raise _bad("$defs 必须是对象（最多 64 条）", path + ".$defs")
+    for dname in defs:
+        if not isinstance(dname, str) or not DEF_NAME_RE.match(dname):
+            raise _bad("$defs 的键必须是 ^[A-Za-z_][A-Za-z0-9_-]{0,47}$: %r" % (dname,), path + ".$defs." + str(dname))
+    ctx: dict = {"source": source_obj, "cache": {}, "nodes": []}
+    root_spec = {k: v for k, v in source_obj.items() if k not in ("$schema", "$id", "title", "version", "description", "$defs", DIALECT_KEY)}
+    root_node = _compile_at(ctx, "#", root_spec, "$", frozenset())
+    root_node["type"] = "object"
+    root_node["kind"] = "object"
+    for dname in sorted(defs):
+        dptr = "#/$defs/" + _pointer(dname)
+        _compile_at(ctx, dptr, defs[dname], "$.$defs." + dname, frozenset())
+    for node in ctx["nodes"]:
+        if node.get("kind") == "object":
+            _build_full_object_fields(node, ctx)
+    for i, example in enumerate(examples):
+        if not isinstance(example, dict):
+            raise _bad("examples[%d] 必须是对象" % i, path + ".examples[%d]" % i)
+        errs = validate_instance(source_obj, example)
+        if errs:
+            raise _bad("examples[%d] 不是合法样例: %s (%s)" % (i, errs[0]["message"], errs[0]["path"]),
+                       path + ".examples[%d]" % i)
+    slug = sid.split(":", 1)[1]
+    class_name = "".join(part[:1].upper() + part[1:] for part in re.split(r"[-_]", slug) if part)
+    if not class_name or class_name[0].isdigit():
+        class_name = "Schema" + class_name
+    if class_name in FULL_DISPLAY_NAMES:
+        class_name += "Model"
+    return {
+        "dialect": DIALECT_FULL, "id": sid, "slug": slug, "class_name": class_name, "title": title,
+        "version": version, "description": description, "fields": root_node["fields"],
+        "sections": root_node["sections"], "required": list(root_node.get("required", [])),
+        "examples": examples, "source": source_obj, "root": root_node, "defs": defs,
+    }
+
+
+def compile_schema(source_obj: Any, *, path: str = "$") -> dict:
+    """校验 source schema 并编译为规范模型。x-schema-dialect=full 启用完整方言；否则旧扁平方言。非法→NF-SCG-001。"""
+    if isinstance(source_obj, dict) and source_obj.get(DIALECT_KEY) == DIALECT_FULL:
+        return _compile_full(source_obj, path=path)
+    return _compile_legacy(source_obj, path=path)
 
 
 # ------------------------------------------------------------------ generators
@@ -577,12 +1948,36 @@ def _constraints_text(constraints: dict) -> str:
         parts.append("minLength=" + str(constraints["minLength"]))
     if "maxLength" in constraints:
         parts.append("maxLength=" + str(constraints["maxLength"]))
+    if "format" in constraints:
+        parts.append("format=" + str(constraints["format"]))
     if "minimum" in constraints:
         parts.append("minimum=" + str(constraints["minimum"]))
     if "maximum" in constraints:
         parts.append("maximum=" + str(constraints["maximum"]))
+    if "exclusiveMinimum" in constraints:
+        parts.append("exclusiveMinimum=" + str(constraints["exclusiveMinimum"]))
+    if "exclusiveMaximum" in constraints:
+        parts.append("exclusiveMaximum=" + str(constraints["exclusiveMaximum"]))
+    if "multipleOf" in constraints:
+        parts.append("multipleOf=" + str(constraints["multipleOf"]))
+    if "minItems" in constraints:
+        parts.append("minItems=" + str(constraints["minItems"]))
+    if "maxItems" in constraints:
+        parts.append("maxItems=" + str(constraints["maxItems"]))
+    if "uniqueItems" in constraints:
+        parts.append("uniqueItems=" + ("true" if constraints["uniqueItems"] else "false"))
+    if "minContains" in constraints:
+        parts.append("minContains=" + str(constraints["minContains"]))
+    if "maxContains" in constraints:
+        parts.append("maxContains=" + str(constraints["maxContains"]))
+    if "minProperties" in constraints:
+        parts.append("minProperties=" + str(constraints["minProperties"]))
+    if "maxProperties" in constraints:
+        parts.append("maxProperties=" + str(constraints["maxProperties"]))
     if "enum" in constraints:
         parts.append("enum=" + " / ".join(repr(v) for v in constraints["enum"]))
+    if "const" in constraints:
+        parts.append("const=" + repr(constraints["const"]))
     return "; ".join(parts) if parts else "—"
 
 
@@ -621,13 +2016,469 @@ def _gen_docs(model: dict, digest6: str) -> bytes:
     return "\n".join(lines).rstrip("\n").encode("utf-8") + b"\n"
 
 
+# ------------------------------------------------------------------ full dialect generators
+FULL_FORM_MAX_DEPTH = 4
+BT = chr(96)
+BT3 = BT * 3
+STRUCTURAL_FORM_KEYS = ("fields", "sections", "items", "variants", "allOf", "recursive", "ref",
+                        "additionalProperties", "additionalPropertiesSchema", "patternProperties",
+                        "propertyNames", "contains", "nullable")
+
+
+def _camel(text: str) -> str:
+    parts = [p for p in re.split(r"[^A-Za-z0-9]+", text) if p]
+    out = "".join(p[:1].upper() + p[1:] for p in parts)
+    return out or "Node"
+
+
+def _safe_class_name(name: str) -> str:
+    if not name or name[0].isdigit():
+        name = "Schema" + name
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", name):
+        name = re.sub(r"[^A-Za-z0-9_]", "_", name)
+    if not name or name[0].isdigit():
+        name = "Schema" + name
+    if keyword.iskeyword(name) or name in FULL_DISPLAY_NAMES:
+        name += "Model"
+    return name
+
+
+def _ensure_class(ctx: dict, node: dict, view: dict, hint: str) -> str:
+    key = node["pointer"] + ("#merged" if view.get("merged") else "")
+    classes = ctx["classes"]
+    if key in classes:
+        return classes[key]["name"]
+    model = ctx["model"]
+    pointer = node["pointer"]
+    if pointer == "#":
+        base = model["class_name"]
+    elif pointer.startswith("#/$defs/"):
+        base = _camel(pointer[len("#/$defs/"):].replace("~1", "/").replace("~0", "~"))
+    else:
+        base = hint or _camel(pointer.replace("/", "_"))
+    base = _safe_class_name(base)
+    name = base
+    suffix = 2
+    while name in ctx["used_names"]:
+        name = base + str(suffix)
+        suffix += 1
+    ctx["used_names"].add(name)
+    entry = {"name": name, "rows": []}
+    classes[key] = entry
+    rows = []
+    for field in view["fields"]:
+        child_hint = name + _camel(field["name"])
+        rows.append((field["name"], _full_annotation(field["node"], ctx, child_hint), field["required"]))
+    entry["rows"] = rows
+    return name
+
+
+def _full_annotation(node: dict, ctx: dict, hint: str, seen: frozenset = frozenset()) -> str:
+    if id(node) in seen:
+        return "Any"
+    nxt = seen | {id(node)}
+    kind = node.get("kind")
+    if kind == "ref":
+        base = _full_annotation(node["target"], ctx, hint, nxt)
+    elif kind == "object":
+        view = _object_view(node, ctx)
+        if view is None:
+            base = "dict[str, Any]"
+        elif not view["fields"]:
+            ap = view["additionalProperties"]
+            patterns = view["patternProperties"]
+            if isinstance(ap, dict):
+                val = _full_annotation(ap, ctx, hint + "Value", nxt)
+            elif patterns:
+                val = _full_annotation(patterns[0][1], ctx, hint + "Pattern", nxt)
+            else:
+                val = "Any"
+            base = "dict[str, " + val + "]"
+        else:
+            base = chr(34) + _ensure_class(ctx, node, view, hint) + chr(34)
+    elif kind == "array":
+        item = node.get("items")
+        if item is None:
+            base = "list[Any]"
+        else:
+            base = "list[" + _full_annotation(item, ctx, hint + "Item", nxt) + "]"
+    elif kind == "allOf":
+        view = _object_view(node, ctx)
+        if view is not None:
+            if view["fields"]:
+                base = chr(34) + _ensure_class(ctx, node, view, hint) + chr(34)
+            else:
+                ap = view["additionalProperties"]
+                patterns = view["patternProperties"]
+                if isinstance(ap, dict):
+                    val = _full_annotation(ap, ctx, hint + "Value", nxt)
+                elif patterns:
+                    val = _full_annotation(patterns[0][1], ctx, hint + "Pattern", nxt)
+                else:
+                    val = "Any"
+                base = "dict[str, " + val + "]"
+        else:
+            parts = []
+            for part in node["parts"]:
+                expr = _full_annotation(part, ctx, hint, nxt)
+                if expr not in parts:
+                    parts.append(expr)
+            base = parts[0] if len(parts) == 1 else "Any"
+    elif kind == "union":
+        items = []
+        for i, part in enumerate(node["variants"]):
+            expr = _full_annotation(part, ctx, hint + "Variant" + str(i), nxt)
+            if expr not in items:
+                items.append(expr)
+        base = items[0] if len(items) == 1 else ("Union[" + ", ".join(items) + "]")
+    elif kind == "scalar":
+        constraints = node.get("constraints") or {}
+        if "enum" in constraints and all(_json_scalar(v) for v in constraints["enum"]):
+            try:
+                base = "Literal[" + ", ".join(repr(v) for v in constraints["enum"]) + "]"
+            except TypeError:
+                base = _scalar_py_type(node.get("type", "any"))
+        elif "const" in constraints and _json_scalar(constraints["const"]):
+            try:
+                base = "Literal[" + repr(constraints["const"]) + "]"
+            except TypeError:
+                base = _scalar_py_type(node.get("type", "any"))
+        else:
+            base = _scalar_py_type(node.get("type", "any"))
+    elif kind == "any":
+        constraints = node.get("constraints") or {}
+        if "enum" in constraints and all(_json_scalar(v) for v in constraints["enum"]):
+            try:
+                base = "Literal[" + ", ".join(repr(v) for v in constraints["enum"]) + "]"
+            except TypeError:
+                base = "Any"
+        else:
+            base = "Any"
+    else:
+        base = "Any"
+    if node.get("nullable"):
+        base = "Union[" + base + ", None]"
+    return base
+
+
+def _scalar_py_type(ptype: str) -> str:
+    return {"string": "str", "integer": "int", "number": "float", "boolean": "bool", "null": "None"}.get(ptype, "Any")
+
+
+def _gen_types_full(model: dict, digest6: str) -> bytes:
+    ctx = {"model": model, "source": model["source"], "classes": {}, "used_names": set()}
+    root = model["root"]
+    root_view = _object_view(root, ctx)
+    _ensure_class(ctx, root, root_view, model["class_name"])
+    classes = sorted(ctx["classes"].values(), key=lambda entry: entry["name"])
+    lines = [
+        "# " + marker(digest6),
+        '"""Generated TypedDict for ' + model["id"] + '. DO NOT EDIT."""',
+        "",
+        "from typing import Any, Literal, NotRequired, Required, TypedDict, Union",
+        "",
+        "SCHEMA_ID = " + repr(model["id"]),
+        "SCHEMA_VERSION = " + repr(model["version"]),
+        "SOURCE_DIGEST = " + repr(digest6),
+        "DIALECT = " + repr(DIALECT_FULL),
+        "REQUIRED_FIELDS = " + repr(tuple(f["name"] for f in model["fields"] if f["required"])),
+        "OPTIONAL_FIELDS = " + repr(tuple(f["name"] for f in model["fields"] if not f["required"])),
+        "FIELD_ORDER = " + repr(tuple(f["name"] for f in model["fields"])),
+        "CLASS_NAMES = " + repr(tuple(entry["name"] for entry in classes)),
+        "",
+    ]
+    for entry in classes:
+        lines += ["", "class " + entry["name"] + "(TypedDict, total=False):"]
+        if not entry["rows"]:
+            lines.append("    pass")
+        for fname, ann, required in entry["rows"]:
+            wrapper = "Required[" if required else "NotRequired["
+            lines.append("    " + fname + ": " + wrapper + ann + "]")
+    lines.append("")
+    all_names = [entry["name"] for entry in classes] + ["SCHEMA_ID", "SCHEMA_VERSION", "SOURCE_DIGEST", "DIALECT",
+                                                          "REQUIRED_FIELDS", "OPTIONAL_FIELDS", "FIELD_ORDER", "CLASS_NAMES"]
+    lines.append("__all__ = [" + ", ".join(repr(x) for x in all_names) + "]")
+    lines.append("")
+    return "\n".join(lines).encode("utf-8")
+
+
+def _gen_validator_full(model: dict, digest6: str) -> bytes:
+    lines = [
+        "# " + marker(digest6),
+        '"""Generated validator for ' + model["id"] + '. DO NOT EDIT."""',
+        "import re",
+        "",
+        "SOURCE_DIGEST = " + repr(digest6),
+        "SCHEMA_ID = " + repr(model["id"]),
+        "SCHEMA_VERSION = " + repr(model["version"]),
+        "SCHEMA = " + repr(model["source"]),
+        "",
+    ]
+    lines.extend(_FULL_ENGINE_SOURCE.strip("\n").split("\n"))
+    lines.append("")
+    return "\n".join(lines).encode("utf-8")
+
+
+def _full_default_widget(node: dict, ctx: dict) -> str:
+    view_type, _ = _node_view(node, ctx)
+    enum = _node_enum(node, ctx)
+    if enum is not None and all(_json_scalar(v) for v in enum):
+        return "select"
+    if view_type == "object":
+        return "group"
+    if view_type == "array":
+        return "array"
+    if view_type == "string":
+        return "text"
+    if view_type in ("integer", "number"):
+        return "number"
+    if view_type == "boolean":
+        return "checkbox"
+    if view_type == "null":
+        return "hidden"
+    if view_type in ("union", "allOf"):
+        return "group"
+    return "text"
+
+
+def _full_bare_form(node: Any, ctx: dict, seen_refs: frozenset, depth: int, hint: str) -> dict:
+    if node is None:
+        return {"type": "any", "widget": "text", "constraints": {}, "options": [], "description": ""}
+    kind = node.get("kind")
+    if kind == "ref":
+        ref = node.get("ref", "")
+        target = node["target"]
+        if ref in seen_refs or depth >= FULL_FORM_MAX_DEPTH:
+            out = {
+                "type": _node_type_name(target, ctx), "widget": _full_default_widget(target, ctx),
+                "constraints": _effective_constraints(target, ctx), "options": _full_options_for_node(target, ctx),
+                "description": _node_effective_description(node, ctx), "ref": ref, "recursive": True,
+            }
+            hasd, dval = _node_effective_default(node, ctx)
+            if hasd:
+                out["default"] = dval
+            return out
+        out = dict(_full_bare_form(target, ctx, seen_refs | {ref}, depth + 1, hint))
+        out["ref"] = ref
+        desc = node.get("description")
+        if desc:
+            out["description"] = desc
+        return out
+    hasd, dval = _node_effective_default(node, ctx)
+    out = {
+        "type": _node_type_name(node, ctx), "widget": _full_default_widget(node, ctx),
+        "constraints": _effective_constraints(node, ctx), "options": _full_options_for_node(node, ctx),
+        "description": _node_effective_description(node, ctx),
+    }
+    if hasd:
+        out["default"] = dval
+    if node.get("nullable"):
+        out["nullable"] = True
+    if kind == "object":
+        view = _object_view(node, ctx)
+        out["type"] = "object"
+        out["widget"] = "group"
+        out["fields"] = [_full_field_form(field, ctx, seen_refs, depth, hint + _camel(field["name"])) for field in view["fields"]]
+        out["sections"] = [{"name": sec["name"], "field_names": list(sec["field_names"])} for sec in view["sections"]]
+        _add_full_object_meta(out, view, ctx, seen_refs, depth, hint)
+    elif kind == "array":
+        out["type"] = "array"
+        out["widget"] = "array"
+        out["items"] = _full_bare_form(node.get("items"), ctx, seen_refs, depth + 1, hint + "Item")
+        if node.get("contains") is not None:
+            out["contains"] = _full_bare_form(node["contains"], ctx, seen_refs, depth + 1, hint + "Contains")
+    elif kind == "union":
+        out["type"] = node.get("keyword", "oneOf")
+        out["widget"] = "group"
+        out["variants"] = [_full_bare_form(part, ctx, seen_refs, depth + 1, hint + "Variant" + str(i))
+                           for i, part in enumerate(node["variants"])]
+    elif kind == "allOf":
+        view = _object_view(node, ctx)
+        if view is not None:
+            out["type"] = "object"
+            out["widget"] = "group"
+            out["fields"] = [_full_field_form(field, ctx, seen_refs, depth, hint + _camel(field["name"])) for field in view["fields"]]
+            out["sections"] = [{"name": sec["name"], "field_names": list(sec["field_names"])} for sec in view["sections"]]
+            _add_full_object_meta(out, view, ctx, seen_refs, depth, hint)
+            out["allOf"] = [_full_bare_form(part, ctx, seen_refs, depth + 1, hint + "Part" + str(i))
+                            for i, part in enumerate(node["parts"])]
+        else:
+            out["type"] = "allOf"
+            out["widget"] = "group"
+            out["allOf"] = [_full_bare_form(part, ctx, seen_refs, depth + 1, hint + "Part" + str(i))
+                            for i, part in enumerate(node["parts"])]
+    return out
+
+
+def _add_full_object_meta(out: dict, view: dict, ctx: dict, seen_refs: frozenset, depth: int, hint: str) -> None:
+    ap = view["additionalProperties"]
+    if ap is False:
+        out["additionalProperties"] = False
+    elif isinstance(ap, dict):
+        out["additionalPropertiesSchema"] = _full_bare_form(ap, ctx, seen_refs, depth + 1, hint + "Value")
+    if view["patternProperties"]:
+        out["patternProperties"] = [
+            {"pattern": pat, "schema": _full_bare_form(pspec, ctx, seen_refs, depth + 1, hint + "Pattern" + str(i))}
+            for i, (pat, pspec) in enumerate(view["patternProperties"])
+        ]
+    if view["propertyNames"] is not None:
+        out["propertyNames"] = _full_bare_form(view["propertyNames"], ctx, seen_refs, depth + 1, hint + "Name")
+
+
+def _full_options_for_node(node: dict, ctx: dict) -> list[dict]:
+    enum = _node_enum(node, ctx)
+    if enum is not None and all(_json_scalar(v) for v in enum):
+        return [{"value": choice, "label": str(choice)} for choice in enum]
+    return []
+
+
+def _full_field_form(field: dict, ctx: dict, seen_refs: frozenset, depth: int, hint: str) -> dict:
+    out = {
+        "name": field["name"], "label": field["label"], "type": field["type"],
+        "required": field["required"], "widget": field["widget"], "section": field["section"],
+        "order": field["order"], "description": field["description"],
+        "options": [dict(opt) for opt in field["options"]],
+        "constraints": dict(field["constraints"]),
+    }
+    if field["has_default"]:
+        out["default"] = field["default"]
+    node = field["node"]
+    bare = _full_bare_form(node, ctx, seen_refs, depth, hint)
+    for key in STRUCTURAL_FORM_KEYS:
+        if key in bare:
+            out[key] = bare[key]
+    if node.get("nullable"):
+        out["nullable"] = True
+    return out
+
+
+def full_form_document(model: dict, digest6: str) -> dict:
+    ctx = {"model": model, "source": model["source"]}
+    root = model["root"]
+    fields = [_full_field_form(field, ctx, frozenset(), 0, model["class_name"] + _camel(field["name"]))
+              for field in root["fields"]]
+    return {
+        "_generated": marker(digest6),
+        "schema": FORM_SCHEMA,
+        "dialect": DIALECT_FULL,
+        "id": model["id"],
+        "title": model["title"],
+        "version": model["version"],
+        "source_digest": digest6,
+        "field_count": len(fields),
+        "required": list(root.get("required", [])),
+        "fields": fields,
+        "sections": [{"name": sec["name"], "field_names": list(sec["field_names"])} for sec in root["sections"]],
+    }
+
+
+def _gen_form_full(model: dict, digest6: str) -> bytes:
+    return _canonical_lf_full(full_form_document(model, digest6))
+
+
+def _full_doc_walk(out: list[str], path: str, label: str, node: dict, required: bool, section: str) -> None:
+    default = json.dumps(node["default"], ensure_ascii=False) if "default" in node else "—"
+    row = [
+        BT + path + BT, _md_cell(label or "—"), str(node.get("type", "any")),
+        "是" if required else "否", _md_cell(section or "—"),
+        _md_cell(_constraints_text(node.get("constraints") or {})),
+        _md_cell(default), _md_cell(node.get("description") or "—"),
+    ]
+    out.append("| " + " | ".join(row) + " |")
+    for child in node.get("fields") or []:
+        _full_doc_walk(out, path + "." + child["name"], child.get("label") or child["name"], child,
+                       bool(child.get("required")), child.get("section") or "—")
+    if "items" in node:
+        item = node["items"]
+        _full_doc_walk(out, path + "[]", "数组元素", item, False, "—")
+    for i, variant in enumerate(node.get("variants") or []):
+        _full_doc_walk(out, path + "<variant " + str(i + 1) + ">", "分支 " + str(i + 1), variant, False, "—")
+    for i, part in enumerate(node.get("allOf") or []):
+        _full_doc_walk(out, path + "<allOf " + str(i + 1) + ">", "allOf " + str(i + 1), part, False, "—")
+
+
+def _full_doc_sections(lines: list[str], prefix: str, node: dict) -> None:
+    for sec in node.get("sections") or []:
+        names = ", ".join(BT + n + BT for n in sec["field_names"])
+        lines.append("- **" + prefix + " / " + sec["name"] + "**: " + names)
+    for child in node.get("fields") or []:
+        _full_doc_sections(lines, prefix + "." + child["name"], child)
+    if "items" in node:
+        _full_doc_sections(lines, prefix + "[]", node["items"])
+
+
+def _full_doc_combos(lines: list[str], prefix: str, node: dict) -> None:
+    if node.get("variants") is not None:
+        mode = node.get("type", "oneOf")
+        lines.append("- " + BT + prefix + BT + ": " + str(mode) + "（" + str(len(node["variants"])) + " 分支）")
+        for i, variant in enumerate(node["variants"]):
+            _full_doc_combos(lines, prefix + "<variant " + str(i + 1) + ">", variant)
+    if node.get("allOf") is not None:
+        lines.append("- " + BT + prefix + BT + ": allOf（" + str(len(node["allOf"])) + " 部分）")
+        for i, part in enumerate(node["allOf"]):
+            _full_doc_combos(lines, prefix + "<allOf " + str(i + 1) + ">", part)
+    for child in node.get("fields") or []:
+        _full_doc_combos(lines, prefix + "." + child["name"], child)
+    if "items" in node:
+        _full_doc_combos(lines, prefix + "[]", node["items"])
+
+
+def _gen_docs_full(model: dict, digest6: str) -> bytes:
+    form = full_form_document(model, digest6)
+    lines = [
+        "<!-- " + marker(digest6) + " -->",
+        "# " + model["title"],
+        "",
+        "- schema: " + BT + GENERATOR + BT,
+        "- dialect: " + BT + DIALECT_FULL + BT,
+        "- $id: " + BT + model["id"] + BT,
+        "- version: " + BT + model["version"] + BT,
+        "- source_digest: " + BT + digest6 + BT,
+    ]
+    if model["description"]:
+        lines += ["", model["description"]]
+    lines += ["", "## 字段表", "", "| 字段 | 标签 | 类型 | 必填 | 分组 | 约束 | 默认 | 说明 |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for field in form["fields"]:
+        _full_doc_walk(lines, field["name"], field["label"], field, field["required"], field["section"])
+    lines += ["", "## 表单分组", ""]
+    for sec in form["sections"]:
+        lines.append("- **" + sec["name"] + "**: " + ", ".join(BT + n + BT for n in sec["field_names"]))
+    for field in form["fields"]:
+        _full_doc_sections(lines, field["name"], field)
+    combo_lines: list[str] = []
+    for field in form["fields"]:
+        _full_doc_combos(combo_lines, field["name"], field)
+    if combo_lines:
+        lines += ["", "## 组合（oneOf/anyOf/allOf）", ""] + combo_lines
+    if model.get("defs"):
+        lines += ["", "## 类型定义（$defs）", "", BT3 + "json",
+                  json.dumps(model["defs"], ensure_ascii=False, indent=2), BT3]
+    machine = {field["name"]: field for field in form["fields"]}
+    lines += ["", "## 约束（机器可读）", "", BT3 + "json", json.dumps(machine, ensure_ascii=False, indent=2), BT3]
+    lines += ["", "## 示例", ""]
+    for i, example in enumerate(model["examples"]):
+        lines += ["### 示例 " + str(i + 1), "", BT3 + "json",
+                  json.dumps(example, ensure_ascii=False, indent=2), BT3, ""]
+    return "\n".join(lines).rstrip("\n").encode("utf-8") + b"\n"
+
+
 def generate_artifacts(model: dict, digest6: str) -> dict[str, bytes]:
+    if model.get("dialect") == DIALECT_FULL:
+        return {
+            "types": _gen_types_full(model, digest6),
+            "validator": _gen_validator_full(model, digest6),
+            "form": _gen_form_full(model, digest6),
+            "docs": _gen_docs_full(model, digest6),
+        }
     return {
         "types": _gen_types(model, digest6),
         "validator": _gen_validator(model, digest6),
         "form": _gen_form(model, digest6),
         "docs": _gen_docs(model, digest6),
     }
+
+
 
 
 def build_manifest(model: dict, raw: bytes, digest6: str, source_name: str, blobs: dict[str, bytes]) -> tuple[bytes, str]:
@@ -671,6 +2522,20 @@ def _read_source(path: Path) -> tuple[bytes, dict, dict, str]:
         raise _bad("source schema 必须使用 LF 换行（不得含 CR/CRLF）", str(path))
     if not raw.endswith(b"\n"):
         raise _bad("source schema 必须以 LF 结尾", str(path))
+    try:
+        probe = _loads_relaxed(raw)
+    except (JsonParseError, CanonicalError):
+        probe = None
+    if isinstance(probe, dict) and probe.get(DIALECT_KEY) == DIALECT_FULL:
+        try:
+            full_canon = _canonical_full_bytes(probe) + b"\n"
+        except CanonicalError as exc:
+            raise _bad("source schema 不可 canonical 化: %s" % exc, str(path))
+        if full_canon != raw:
+            raise _bad("source schema 必须是 canonical JSON+LF（full 方言：sort_keys/无空白，允许 JSON number）", str(path))
+        model = compile_schema(probe)
+        digest6 = sha256_hex(raw)
+        return raw, model, probe, digest6
     try:
         obj = loads_strict(raw)
     except (JsonParseError, CanonicalError) as exc:
@@ -917,7 +2782,10 @@ def _marker_status(kind: str, actual: bytes, expected_marker: str) -> str | None
         try:
             obj = loads_strict(actual)
         except (JsonParseError, CanonicalError):
-            return "invalid_json"
+            try:
+                obj = _loads_relaxed(actual)
+            except (JsonParseError, CanonicalError, ValueError):
+                return "invalid_json"
         if not isinstance(obj, dict):
             return "invalid_json"
         value = obj.get("_generated")
@@ -1145,7 +3013,10 @@ def show(*, project=None, source=None, out=None) -> dict:
                       "artifact_status": {a["path"]: a["status"] for a in report["artifacts"]}},
         "issues": report["issues"],
     }
-    result["show_digest"] = _digest_lf(result)
+    if model.get("dialect") == DIALECT_FULL:
+        result["show_digest"] = sha256_hex(_canonical_lf_full(result))
+    else:
+        result["show_digest"] = _digest_lf(result)
     if report["state"] == "invalid":
         first = report["issues"][0] if report["issues"] else None
         raise AppError("NF-SCG-003", message="schema-gen 完整性无效（invalid，fail-closed）: %d 项问题" % len(report["issues"]),
@@ -1157,10 +3028,16 @@ def validate_data(*, project=None, source=None, data: bytes, data_name: str = "<
     project_dir, source_path, out_dir, raw, model, digest6 = _load_inputs(project, source, None)
     if data.startswith(b"\xef\xbb\xbf"):
         raise _bad("待校验数据不得带 UTF-8 BOM", data_name)
-    try:
-        value = loads_strict(data)
-    except (JsonParseError, CanonicalError) as exc:
-        raise _bad("待校验数据不是严格 JSON: %s" % exc, data_name)
+    if model.get("dialect") == DIALECT_FULL:
+        try:
+            value = _loads_relaxed(data)
+        except (JsonParseError, CanonicalError) as exc:
+            raise _bad("待校验数据不是严格 JSON: %s" % exc, data_name)
+    else:
+        try:
+            value = loads_strict(data)
+        except (JsonParseError, CanonicalError) as exc:
+            raise _bad("待校验数据不是严格 JSON: %s" % exc, data_name)
     errs = validate_instance(model["source"], value)
     result = {
         "schema": "nf-schema-gen-validate/1",
