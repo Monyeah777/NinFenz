@@ -144,7 +144,7 @@
     }
   },
   "pairs": {
-    "notes-only->notes-only": {
+    "notes-only::notes-only": {
       "a": "notes-only",
       "available_dimensions": [
         "text"
@@ -179,7 +179,7 @@
         "structure": "missing_in_both"
       }
     },
-    "notes-only->xingqiao-1.0": {
+    "notes-only::xingqiao-1.0": {
       "a": "notes-only",
       "available_dimensions": [
         "text"
@@ -253,7 +253,7 @@
         "structure": "missing_in_a"
       }
     },
-    "xingqiao-1.0->xingqiao-1.2": {
+    "xingqiao-1.0::xingqiao-1.2": {
       "a": "xingqiao-1.0",
       "available_dimensions": [
         "text",
@@ -417,7 +417,7 @@
       "unavailable_dimensions": [],
       "unavailable_reasons": {}
     },
-    "xingqiao-1.0->xingqiao-2.0": {
+    "xingqiao-1.0::xingqiao-2.0": {
       "a": "xingqiao-1.0",
       "available_dimensions": [
         "text",
@@ -665,7 +665,7 @@
       "unavailable_dimensions": [],
       "unavailable_reasons": {}
     },
-    "xingqiao-1.2->xingqiao-2.0": {
+    "xingqiao-1.2::xingqiao-2.0": {
       "a": "xingqiao-1.2",
       "available_dimensions": [
         "text",
@@ -883,7 +883,7 @@
       "unavailable_dimensions": [],
       "unavailable_reasons": {}
     },
-    "xingqiao-2.0->xingqiao-1.0": {
+    "xingqiao-2.0::xingqiao-1.0": {
       "a": "xingqiao-2.0",
       "available_dimensions": [
         "text",

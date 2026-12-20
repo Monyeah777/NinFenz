@@ -30,11 +30,11 @@
     },
     "fields": {
       "type": "object",
-      "additionalProperties": false,
-      "patternProperties": {
-        "^[a-z][a-z0-9_]{0,31}$": {
-          "$ref": "#/$defs/field_text"
-        }
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]{0,31}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/field_text"
       },
       "minProperties": 1,
       "maxProperties": 40

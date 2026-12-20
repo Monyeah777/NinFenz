@@ -33,6 +33,15 @@ EXCLUDE_FILES = {"_cov_tmp.json"}
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".ico", ".gif", ".gz", ".zip", ".pdf",
               ".woff", ".woff2", ".ttf", ".so", ".dll", ".exe"}
 
+#: 有意坏 JSON 负例（**唯一**豁免面）：只豁免「不是合法 JSON」这一条规则，且按精确仓库相对
+#: 路径收口。BOM/CRLF/UTF-8/平台名规则不豁免；若该路径变成合法 JSON，重复键、键词法与
+#: 标识值规则照常判红。不按文件名或目录放行——同名/同目录/近似路径的坏 JSON 仍必须判红。
+#: 每条值写明为什么必须是坏 JSON，以及哪个测试按字节钉住它。
+NEGATIVE_JSON_FIXTURES = {
+    "app/fixtures/session_snapshot/root/session-snapshots/broken.json":
+        "V7-68 会话快照损坏兜底负例（bad_json → NF-SSN-003）；test_v7_68_e2e 按字节钉住该夹具",
+}
+
 #: 外部平台名黑白名单（作者裁决 2026-11-30）：底座不绑定任何外部平台，
 #: 产品命名 / 默认资产 / 对外文案出现具体平台名即判红。用转义书写，避免本文件自命中。
 PLATFORM_NAMES = ("\u516c\u4f17\u53f7", "\u5c0f\u7ea2\u4e66", "\u77e5\u4e4e",
@@ -148,8 +157,10 @@ def _dup_check(text: str, rel: str, issues: List[str]) -> Tuple[Any, bool]:
     try:
         doc = json_doc.loads(text, None, what=rel, pairs_hook=hook)
     except ValueError as exc:
-        issues.append("%s 不是合法 JSON：%s（修复指引：跑 python -m json.tool 定位）"
-                      % (rel, exc))
+        # 仅「有意坏 JSON 负例」的精确路径豁免合法性这一条；解析失败时无从查键，返回空文档。
+        if rel not in NEGATIVE_JSON_FIXTURES:
+            issues.append("%s 不是合法 JSON：%s（修复指引：跑 python -m json.tool 定位）"
+                          % (rel, exc))
         return {}, False
     for k in sorted(set(dups)):
         issues.append("%s JSON 重复键 %r（修复指引：RFC 8259 §4 要求名唯一——"

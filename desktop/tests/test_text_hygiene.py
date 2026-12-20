@@ -55,6 +55,40 @@ class TextHygieneTest(unittest.TestCase):
         self.assertEqual(issues, [], "仓库自身编码卫生须零 issue：%s" % issues[:3])
         self.assertGreater(stats["keys_checked"], 1000)
 
+    def test_negative_json_fixture_exemption_is_rule_and_path_scoped(self):
+        """有意坏 JSON 负例只豁免「JSON 合法性」一条，并按精确相对路径收口。"""
+        rel = "app/fixtures/session_snapshot/root/session-snapshots/broken.json"
+        self.assertEqual(set(th.NEGATIVE_JSON_FIXTURES), {rel}, "负例白名单只许这一条精确路径")
+        self.assertTrue(all(reason.strip() for reason in th.NEGATIVE_JSON_FIXTURES.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            _write(tmp, ".gitattributes", GA)
+            # 精确路径的非法 JSON：不报合法性，但 EOL/BOM/UTF-8 规则照常严查
+            _write_bytes(tmp, rel, b"{not json\r\n")
+            issues, _ = th.scan(tmp)
+            self.assertFalse(any("不是合法 JSON" in i for i in issues), issues)
+            self.assertTrue(any("CRLF" in i for i in issues), issues)
+            _write_bytes(tmp, rel, b"\xef\xbb\xbf{not json\n")
+            issues, _ = th.scan(tmp)
+            self.assertFalse(any("不是合法 JSON" in i for i in issues), issues)
+            self.assertTrue(any("BOM" in i for i in issues), issues)
+            _write_bytes(tmp, rel, b"{not json \xff\n")
+            issues, _ = th.scan(tmp)
+            self.assertTrue(any("UTF-8" in i for i in issues), issues)
+            # 该路径若恢复成合法 JSON：重复键 / 键词法照常判红（豁免仅限解析失败一条）
+            _write(tmp, rel, '{"a": 1, "a": 2}\n')
+            issues, _ = th.scan(tmp)
+            self.assertTrue(any("重复键" in i for i in issues), issues)
+            _write(tmp, rel, '{"a->b": 1}\n')
+            issues, _ = th.scan(tmp)
+            self.assertTrue(any("JSON 键" in i for i in issues), issues)
+            # 不按文件名/目录放行：同目录其它坏 JSON、根同名 broken.json、后缀近似路径照常判红
+            for other in ("app/fixtures/session_snapshot/root/session-snapshots/other.json",
+                          "broken.json", rel + ".bak.json"):
+                _write(tmp, other, "{not json\n")
+                issues, _ = th.scan(tmp)
+                self.assertTrue(any("不是合法 JSON" in i and i.startswith(other + " ")
+                                    for i in issues), (other, issues))
+
     def test_mutation_missing_gitattributes_captured(self):
         with tempfile.TemporaryDirectory() as tmp:
             _write(tmp, "README.md", "# 标题\n")

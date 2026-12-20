@@ -57,6 +57,12 @@ SRC_ID = "src_guide"
 OTHER_ID = "src_quick"
 
 
+def _ex_key(cell_key: str) -> str:
+    """examples.json 查找表的键须过标识面词法：运行时 cell key 的 `|` 在 fixture 映射里写作 `::`。
+    三个维度值受 schema 约束都不含 `:`，故映射可逆、无碰撞；运行时 cell key（值面）不变。"""
+    return cell_key.replace("|", "::")
+
+
 # --------------------------------------------------------------------------- helpers
 def _validator(name: str) -> Draft202012Validator:
     name = SCHEMA_BY_ID.get(name, name)
@@ -197,9 +203,9 @@ def test_q01_schema_fixtures_docs_help_error_codes_lf() -> None:
     assert [c["key"] for c in m["cells"]] == EXAMPLES["cell_keys"]
     assert m["counts"] == EXAMPLES["counts"] == {"total": 8, "done": 7, "failed": 1}
     for c in m["cells"]:
-        assert c["cell_digest"] == EXAMPLES["cell_digests"][c["key"]]
-        assert c["status"] == EXAMPLES["cell_statuses"][c["key"]]
-        assert c["source_unit_ids"] == EXAMPLES["cell_units"][c["key"]]
+        assert c["cell_digest"] == EXAMPLES["cell_digests"][_ex_key(c["key"])]
+        assert c["status"] == EXAMPLES["cell_statuses"][_ex_key(c["key"])]
+        assert c["source_unit_ids"] == EXAMPLES["cell_units"][_ex_key(c["key"])]
     s = vm.show(FX_ROOT, SRC_ID)
     _schema("nf-version-matrix-show/1", s)
     assert s["state"] == "current" and s["stale"] is False and s["stale_reasons"] == []
@@ -346,9 +352,9 @@ def test_q03_conditions_rules_units_refs_and_cell_digests() -> None:
         assert "lengths includes" in c["conditions"][2]["rule"]
         # selected units exactly by audience & length membership (source order)
         expected = [u["id"] for u in src["units"] if c["audience"] in u["audiences"] and c["length"] in u["lengths"]]
-        assert expected == EXAMPLES["cell_units"][key]
+        assert expected == EXAMPLES["cell_units"][_ex_key(key)]
         assert c["source_unit_ids"] == expected and c["depends_on"] == expected
-        assert c["cell_digest"] == EXAMPLES["cell_digests"][key]
+        assert c["cell_digest"] == EXAMPLES["cell_digests"][_ex_key(key)]
         assert c["cell_digest"] == digest({k: v for k, v in c.items() if k != "cell_digest"})
         # independent deterministic re-derivation equals stored cell
         assert vm._derive_cell(src["units"], src["dimensions"], c["audience"], c["language"], c["length"]) == c
@@ -504,13 +510,13 @@ def test_q06_source_change_impact_exact_old_new_digest_unaffected(tmp_path: Path
     aff = {a["key"]: a for a in imp["affected"]}
     assert set(aff) == {"expert|zh|full", "expert|en|full"}
     zh_full, en_full = aff["expert|zh|full"], aff["expert|en|full"]
-    assert zh_full["old_digest"] == EXAMPLES["cell_digests"]["expert|zh|full"]
+    assert zh_full["old_digest"] == EXAMPLES["cell_digests"][_ex_key("expert|zh|full")]
     assert zh_full["new_digest"] != zh_full["old_digest"]
     assert zh_full["old_status"] == "done" and zh_full["new_status"] == "done"
     assert zh_full["reasons"] == ["dependency_changed", "digest_changed"]
     assert zh_full["changed_unit_ids"] == ["u_deep"]
     # en cell depends on the changed unit but its text is unchanged -> affected, same digest
-    assert en_full["old_digest"] == en_full["new_digest"] == EXAMPLES["cell_digests"]["expert|en|full"]
+    assert en_full["old_digest"] == en_full["new_digest"] == EXAMPLES["cell_digests"][_ex_key("expert|en|full")]
     assert en_full["reasons"] == ["dependency_changed"]
     assert en_full["changed_unit_ids"] == ["u_deep"]
     assert set(imp["unaffected_keys"]) == set(EXAMPLES["cell_keys"]) - set(aff)
@@ -541,7 +547,7 @@ def test_q06_source_change_impact_exact_old_new_digest_unaffected(tmp_path: Path
     assert {a["key"] for a in imp2["affected"]} == {"beginner|zh|short", "beginner|en|short"}
     for a in imp2["affected"]:
         assert "dependency_changed" in a["reasons"] and "digest_changed" in a["reasons"]
-        assert a["old_digest"] == EXAMPLES["cell_digests"][a["key"]] and a["new_digest"] != a["old_digest"]
+        assert a["old_digest"] == EXAMPLES["cell_digests"][_ex_key(a["key"])] and a["new_digest"] != a["old_digest"]
         assert a["changed_unit_ids"] == ["u_extra"]
     assert set(imp2["unaffected_keys"]) == set(EXAMPLES["cell_keys"]) - {"beginner|zh|short", "beginner|en|short"}
     # adding a dimension value -> new cells are cell_added; existing 8 remain unaffected
@@ -618,7 +624,7 @@ def test_q07_rebuild_affected_only_preserves_unaffected_and_updates_digest_histo
     # unaffected cells are preserved object-for-object and byte/digest-level
     for k in unaffected_keys:
         assert new_by[k] == old_by[k]
-        assert new_by[k]["cell_digest"] == old_by[k]["cell_digest"] == EXAMPLES["cell_digests"][k]
+        assert new_by[k]["cell_digest"] == old_by[k]["cell_digest"] == EXAMPLES["cell_digests"][_ex_key(k)]
         assert json.dumps(new_by[k], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8") ==             json.dumps(old_by[k], ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     # affected cells equal fresh derivation; zh/full text changed, en/full same content/digest but was recomputed
     fresh = {c["key"]: c for c in vm._fresh_cells(src["units"], src["dimensions"])[0]}
@@ -673,7 +679,7 @@ def test_q08_failed_done_transitions_and_dimension_change_affected_only(tmp_path
     aff = {a["key"]: a for a in imp["affected"]}
     assert set(aff) == {"expert|zh|short", "expert|en|short"}
     assert aff["expert|zh|short"]["reasons"] == ["dependency_changed"]
-    assert aff["expert|zh|short"]["old_digest"] == aff["expert|zh|short"]["new_digest"] == EXAMPLES["cell_digests"]["expert|zh|short"]
+    assert aff["expert|zh|short"]["old_digest"] == aff["expert|zh|short"]["new_digest"] == EXAMPLES["cell_digests"][_ex_key("expert|zh|short")]
     assert aff["expert|en|short"]["old_status"] == "failed" and aff["expert|en|short"]["new_status"] == "done"
     assert aff["expert|en|short"]["new_digest"] != aff["expert|en|short"]["old_digest"]
     assert "digest_changed" in aff["expert|en|short"]["reasons"]
@@ -690,7 +696,7 @@ def test_q08_failed_done_transitions_and_dimension_change_affected_only(tmp_path
     assert fixed["status"] == "done" and "error" not in fixed and "text" in fixed and "summary" in fixed
     assert fixed["source_unit_ids"] == ["u_intro", "u_glossary"]
     assert fixed["text"] == _unit(_read_source(root), "u_intro")["texts"]["en"] + chr(10) + glossary_en
-    assert fixed["cell_digest"] != EXAMPLES["cell_digests"]["expert|en|short"]
+    assert fixed["cell_digest"] != EXAMPLES["cell_digests"][_ex_key("expert|en|short")]
     assert vm.verify(root, MID)["counts"]["failed"] == 0
     # break u_steps.en -> two beginner/en cells go done -> failed; zh cells only dependency_changed
     _edit_source(root, lambda doc: _unit(doc, "u_steps")["texts"].pop("en"))

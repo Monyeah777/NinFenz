@@ -234,7 +234,15 @@ def test_01_schema_fixtures_examples_errorcodes_docs() -> None:
         def walk(o):
             if isinstance(o, dict):
                 if o.get("type") == "object":
-                    assert o.get("additionalProperties") is False, (name, o.get("title"))
+                    # 闭合的两种等价写法：additionalProperties:false；或动态字段映射由
+                    # propertyNames(pattern) 封住键 + additionalProperties(schema) 约束值
+                    # （delivery source 的 fields；键面不再用含 regex 元字符的 patternProperties 键，
+                    # 以过 text-hygiene 的 JSON 键标识词法）。
+                    closed = o.get("additionalProperties") is False or (
+                        isinstance(o.get("additionalProperties"), dict)
+                        and isinstance(o.get("propertyNames"), dict)
+                        and bool(o["propertyNames"].get("pattern")))
+                    assert closed, (name, o.get("title"))
                 for v in o.values():
                     walk(v)
             elif isinstance(o, list):

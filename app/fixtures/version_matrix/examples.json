@@ -30,55 +30,55 @@
     "expert|en|full"
   ],
   "cell_digests": {
-    "beginner|zh|short": "19b39fadead73cc4f2c8201a30c0519373f87dc0e78cba6628dcbd26ce330048",
-    "beginner|zh|full": "c0a79a7da169a2e5aa487b9fee761d094d80a38349468159e0604092c899a8e4",
-    "beginner|en|short": "641ad8ea4b4482d6fefe82226f16cc3dd78fa907a656f96f19501486e927e617",
-    "beginner|en|full": "b647b155086e6060c3ac4327c05e31cb205e8c778d74d514cc73368143034e45",
-    "expert|zh|short": "983f8b3ab475e53205c9fe5c736506c96cf6cc79c6291edfdff6170b1a6b1b81",
-    "expert|zh|full": "c351cd719708d5e2f6d8f1303b0b9c0fc17393ca20d7a85d3de6e1416113cffe",
-    "expert|en|short": "f94a4d0ba98945d21e4126a4f963ebc9e66940022353263b482a563be70bd27d",
-    "expert|en|full": "9f0d5ee9d8f95d497a084268875d39593f864b1292d2a6797b42a77e5f6af735"
+    "beginner::zh::short": "19b39fadead73cc4f2c8201a30c0519373f87dc0e78cba6628dcbd26ce330048",
+    "beginner::zh::full": "c0a79a7da169a2e5aa487b9fee761d094d80a38349468159e0604092c899a8e4",
+    "beginner::en::short": "641ad8ea4b4482d6fefe82226f16cc3dd78fa907a656f96f19501486e927e617",
+    "beginner::en::full": "b647b155086e6060c3ac4327c05e31cb205e8c778d74d514cc73368143034e45",
+    "expert::zh::short": "983f8b3ab475e53205c9fe5c736506c96cf6cc79c6291edfdff6170b1a6b1b81",
+    "expert::zh::full": "c351cd719708d5e2f6d8f1303b0b9c0fc17393ca20d7a85d3de6e1416113cffe",
+    "expert::en::short": "f94a4d0ba98945d21e4126a4f963ebc9e66940022353263b482a563be70bd27d",
+    "expert::en::full": "9f0d5ee9d8f95d497a084268875d39593f864b1292d2a6797b42a77e5f6af735"
   },
   "cell_statuses": {
-    "beginner|zh|short": "done",
-    "beginner|zh|full": "done",
-    "beginner|en|short": "done",
-    "beginner|en|full": "done",
-    "expert|zh|short": "done",
-    "expert|zh|full": "done",
-    "expert|en|short": "failed",
-    "expert|en|full": "done"
+    "beginner::zh::short": "done",
+    "beginner::zh::full": "done",
+    "beginner::en::short": "done",
+    "beginner::en::full": "done",
+    "expert::zh::short": "done",
+    "expert::zh::full": "done",
+    "expert::en::short": "failed",
+    "expert::en::full": "done"
   },
   "cell_units": {
-    "beginner|zh|short": [
+    "beginner::zh::short": [
       "u_intro",
       "u_steps"
     ],
-    "beginner|zh|full": [
+    "beginner::zh::full": [
       "u_intro",
       "u_steps"
     ],
-    "beginner|en|short": [
+    "beginner::en::short": [
       "u_intro",
       "u_steps"
     ],
-    "beginner|en|full": [
+    "beginner::en::full": [
       "u_intro",
       "u_steps"
     ],
-    "expert|zh|short": [
+    "expert::zh::short": [
       "u_intro",
       "u_glossary"
     ],
-    "expert|zh|full": [
+    "expert::zh::full": [
       "u_intro",
       "u_deep"
     ],
-    "expert|en|short": [
+    "expert::en::short": [
       "u_intro",
       "u_glossary"
     ],
-    "expert|en|full": [
+    "expert::en::full": [
       "u_intro",
       "u_deep"
     ]
