@@ -8,6 +8,13 @@ from pathlib import Path
 
 from conftest import REPO
 
+
+def _family_src(stem: str) -> str:
+    """读取 facade 及其拆分出的同族子模块源码（静态实现断言合并检查，不降低断言强度）。"""
+    root = REPO / "desktop" / "src" / "core"
+    return chr(10).join(p.read_text(encoding="utf-8") for p in sorted(root.glob(stem + "*.py")))
+
+
 SCHEMA = REPO / "app" / "schema"
 HEX = "^[0-9a-f]{64}$"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -92,7 +99,7 @@ def test_schema_ids_refs_and_closed_objects():
     # 报告与同步冲突 nf-conflict 无关（不复用其 schema/字段）
     conflict = _load("nf-conflict")
     assert conflict["title"] != s["title"] and "local_digest" not in props and "remote_digest" not in props
-    assert "nf-conflict" not in _src("desktop/src/core/combo_compat.py")
+    assert "nf-conflict" not in _family_src("combo_compat")
 
 
 def test_digest_fields_are_64_lower_hex():
@@ -124,7 +131,7 @@ def test_digest_fields_are_64_lower_hex():
     for f in ("report_digest", "selection_digest", "combo_digest", "certificate_digest", "metadata_digest"):
         assert f in seen, f
     assert s["properties"]["generated_from"]["properties"]["engine_certificate_digest"]["pattern"] == "^[0-9a-f]{32}$"
-    src = _src("desktop/src/core/combo_compat.py")
+    src = _family_src("combo_compat")
     assert "def report_digest_of(" in src
     assert '"schema": doc.get("schema")' in src and '"disclaimer": doc.get("disclaimer")' in src
     assert '"acks"' not in src.split("def report_digest_of", 1)[1].split("return cw.canonical_digest", 1)[0], \
@@ -149,7 +156,7 @@ def test_error_codes_registered_and_used():
         assert code in by, code
         assert by[code]["severity"] in ("error", "warn") and isinstance(by[code]["exit"], int)
         assert by[code]["message"].strip() and by[code]["fix"].strip()
-    compat_src = _src("desktop/src/core/combo_compat.py")
+    compat_src = _family_src("combo_compat")
     combine_src = _src("scripts/nf_commands/combine.py")
     used = set(re.findall(r"NF-CC-\d{3}", compat_src)) | set(re.findall(r"NF-CC-\d{3}", combine_src))
     error_codes_used = {c for c in used if c.startswith("NF-CC-0")}
@@ -221,7 +228,7 @@ def test_order_and_workbench_schema_compat_is_optional_additive():
         assert d["properties"]["compat"]["$ref"] == "#/$defs/compat_provenance"
     assert "compat_provenance" in wb["$defs"]
     # V6-14 同 id 冲突在 project() 里按内容摘要区分（同内容不报 gap）
-    src = _src("desktop/src/core/combo_workbench.py")
+    src = _family_src("combo_workbench")
     assert "_module_doc_digest" in src and "同 id 冲突按**内容**判定" in src
     assert "len(set(digs)) > 1" in src
     # Rust 可用字段：combo_workbench 仍进 EDITABLE_FIELDS 且不进 frozen_content

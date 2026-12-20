@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 702
+    "pro": 726
   },
   "daily": [
     {
@@ -406,6 +406,54 @@
     }
   ],
   "pro": [
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-status",
+      "ops": [
+        "a11y-route-status"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-status"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-verify",
+      "ops": [
+        "a11y-route-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "a11y-route-view",
+      "ops": [
+        "a11y-route-view"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-view"
+    },
     {
       "default": "ask",
       "effect": "write",
@@ -2626,6 +2674,38 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "cost-limit-status",
+      "ops": [
+        "cost-limit-status"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "cost-limit-status"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "cost-limit-verify",
+      "ops": [
+        "cost-limit-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "cost-limit-verify"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "create_draft",
       "ops": [
@@ -3021,6 +3101,38 @@
         "export"
       ],
       "title": "dataset-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "debug-session-show",
+      "ops": [
+        "debug-session-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "debug-session-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "debug-session-verify",
+      "ops": [
+        "debug-session-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "debug-session-verify"
     },
     {
       "default": "deny",
@@ -3497,6 +3609,54 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "drag-drop-list-transfers",
+      "ops": [
+        "drag-drop-list-transfers"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "drag-drop-list-transfers"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "drag-drop-list-windows",
+      "ops": [
+        "drag-drop-list-windows"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "drag-drop-list-windows"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "drag-drop-verify",
+      "ops": [
+        "drag-drop-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "drag-drop-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "dry-run-compare",
       "ops": [
         "dry-run-compare"
@@ -3875,6 +4035,38 @@
       "title": "export-accessible"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "export-checksum-list",
+      "ops": [
+        "export-checksum-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "export-checksum-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "export-checksum-verify",
+      "ops": [
+        "export-checksum-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "export-checksum-verify"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "export-preset",
@@ -4035,6 +4227,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "form-a11y-verify",
+      "ops": [
+        "form-a11y-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-a11y-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "form-check",
       "ops": [
         "form-check"
@@ -4047,6 +4255,38 @@
         "export"
       ],
       "title": "form-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-consistency-receipts",
+      "ops": [
+        "form-consistency-receipts"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-consistency-receipts"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-consistency-show",
+      "ops": [
+        "form-consistency-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-consistency-show"
     },
     {
       "default": "allow",
@@ -5265,6 +5505,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "inline-help-list",
+      "ops": [
+        "inline-help-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "inline-help-verify",
+      "ops": [
+        "inline-help-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "input-lock-build",
       "ops": [
         "input-lock-build"
@@ -5509,6 +5781,38 @@
         "draft"
       ],
       "title": "列出草稿"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "live-lint-rules",
+      "ops": [
+        "live-lint-rules"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "live-lint-rules"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "live-lint-verify",
+      "ops": [
+        "live-lint-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "live-lint-verify"
     },
     {
       "default": "allow",
@@ -6487,6 +6791,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-handoff-verify",
+      "ops": [
+        "order-handoff-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-handoff-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-list",
       "ops": [
         "order-list"
@@ -6611,6 +6931,38 @@
         "export"
       ],
       "title": "order-revise"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-timeline-show",
+      "ops": [
+        "order-timeline-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-timeline-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-timeline-verify",
+      "ops": [
+        "order-timeline-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-timeline-verify"
     },
     {
       "default": "allow",
@@ -9860,6 +10212,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "schema-gen-verify",
+      "ops": [
+        "schema-gen-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "schema-gen-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "schema-induce",
       "ops": [
         "schema-induce"
@@ -10986,6 +11354,22 @@
         "export"
       ],
       "title": "task-thread-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "tbd-draft-show",
+      "ops": [
+        "tbd-draft-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "tbd-draft-show"
     },
     {
       "default": "allow",

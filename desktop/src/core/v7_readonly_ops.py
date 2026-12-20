@@ -102,6 +102,36 @@ _KW_NO_ROOT_OPS: Dict[str, tuple] = {
 PY_OPS.update({_name: "none" for _name in _ROOT_LIST_OPS})
 PY_OPS.update({_name: "none" for _name in _KW_NO_ROOT_OPS})
 
+#: Phase1 第五批：带 root 种子/必填参数的只读 op → (module, fn, 与引擎入参同名的 req key)。
+#: inline-help 的 root 可选；其余 required 由 typed schema 保证；全部 side_effect=none。
+_PARAM_OPS: Dict[str, tuple] = {
+    "order-handoff-verify": ("order_handoff", "verify_handoff", ("root", "file_path")),
+    "order-timeline-show": ("order_timeline", "show_timeline", ("root", "order_id")),
+    "order-timeline-verify": ("order_timeline", "verify_timeline", ("root", "order_id")),
+    "debug-session-show": ("debug_session", "show_session", ("root", "ref")),
+    "debug-session-verify": ("debug_session", "verify_session", ("root", "ref")),
+    "tbd-draft-show": ("tbd_draft", "show_draft", ("root", "target")),
+    "live-lint-rules": ("live_lint", "rules", ("root",)),
+    "live-lint-verify": ("live_lint", "verify", ("root",)),
+    "form-consistency-show": ("form_consistency", "show", ("root",)),
+    "form-consistency-receipts": ("form_consistency", "receipts", ("root",)),
+    "form-a11y-verify": ("form_a11y", "verify", ("root", "artifact_ref")),
+    "export-checksum-list": ("export_checksum", "list_manifests", ("directory",)),
+    "export-checksum-verify": ("export_checksum", "verify", ("directory",)),
+    "cost-limit-status": ("cost_limit", "status", ("root", "ref")),
+    "cost-limit-verify": ("cost_limit", "verify", ("root", "ref")),
+    "inline-help-list": ("inline_help", "list_view", ("root",)),
+    "inline-help-verify": ("inline_help", "verify", ("root",)),
+    "drag-drop-list-windows": ("drag_drop", "list_windows", ("root",)),
+    "drag-drop-list-transfers": ("drag_drop", "list_transfers", ("root",)),
+    "drag-drop-verify": ("drag_drop", "verify", ("root",)),
+    "a11y-route-status": ("a11y_route", "status", ("root",)),
+    "a11y-route-view": ("a11y_route", "view", ("root",)),
+    "a11y-route-verify": ("a11y_route", "verify", ("root",)),
+    "schema-gen-verify": ("schema_gen", "verify", ("project",)),
+}
+PY_OPS.update({_name: "none" for _name in _PARAM_OPS})
+
 
 def _ensure_nf_app() -> None:
     cli = str(_REPO / "app" / "cli")
@@ -179,6 +209,14 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
             raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
         return getattr(mod, fn_name)(_root(req))
     spec = _KW_NO_ROOT_OPS.get(name)
+    if spec is not None:
+        mod_name, fn_name, fields = spec
+        try:
+            mod = importlib.import_module("nf_app." + mod_name)
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
+        return getattr(mod, fn_name)(**{k: req[k] for k in fields if k in req})
+    spec = _PARAM_OPS.get(name)
     if spec is not None:
         mod_name, fn_name, fields = spec
         try:

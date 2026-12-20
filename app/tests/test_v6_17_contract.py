@@ -8,6 +8,13 @@ from pathlib import Path
 
 from conftest import REPO
 
+
+def _family_src(stem: str) -> str:
+    """读取 facade 及其拆分出的同族子模块源码（静态实现断言合并检查，不降低断言强度）。"""
+    root = REPO / "desktop" / "src" / "core"
+    return chr(10).join(p.read_text(encoding="utf-8") for p in sorted(root.glob(stem + "*.py")))
+
+
 SCHEMA = REPO / "app" / "schema"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
 NAMES = ["nf-domain-pack-template", "nf-domain-pack-sample", "nf-domain-pack-draft", "nf-domain-pack-list"]
@@ -101,7 +108,7 @@ def test_error_codes_registered_and_used():
         assert code in by, code
         assert by[code]["severity"] in ("error", "warn") and isinstance(by[code]["exit"], int)
         assert by[code]["message"].strip() and by[code]["fix"].strip()
-    src = _src("desktop/src/core/domain_pack_wizard.py")
+    src = _family_src("domain_pack_wizard")
     used = set(re.findall(r"NF-DPW-\d{3}", src))
     assert used <= set(by), sorted(used - set(by))
     for code in ("NF-DPW-001", "NF-DPW-003", "NF-DPW-004", "NF-DPW-006", "NF-DPW-007", "NF-DPW-008",
@@ -147,7 +154,7 @@ def test_manifest_registry_mcp_agree_for_domain_pack_ops():
     assert "def _tool_py_op" in msrc
     assert "from core import domain_pack_wizard as dpw" in _src("desktop/src/core/py_ops.py")
     assert "params._meta.consent = true" in msrc and "cap-check" in msrc
-    wsrc = _src("desktop/src/core/domain_pack_wizard.py")
+    wsrc = _family_src("domain_pack_wizard")
     assert "PY_OPS: Dict[str, str] = {" in wsrc and "def run_op(name: str, req: Any = None)" in wsrc
     for name in READ_OPS + WRITE_OPS:
         assert '"' + name + '"' in wsrc
@@ -191,7 +198,7 @@ def test_docs_formula_contract_and_cli_help_registered():
         assert "`" + op + "`" in cli, op
     assert "draft_digest = sha256(canonical(" in cli and "nf-domain-pack-catalog/1" in cli
     # 核心真实入口 / CLI 接线
-    wsrc = _src("desktop/src/core/domain_pack_wizard.py")
+    wsrc = _family_src("domain_pack_wizard")
     for fn in ("def new_draft(", "def copy_pack(", "def edit_draft(", "def validate_draft(",
                "def install_draft(", "def ensure_local_repo(", "def scan_namespace(", "def template_manifest("):
         assert fn in wsrc, fn

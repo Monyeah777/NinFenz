@@ -16,254 +16,54 @@
 - 物化/建单只在 fresh 报告 + 无 hard + 无未 ack soft 时放行（由 combo_workbench 调用 gate_for）。
   报告本身不是法律意见，也不为内容质量背书。
 """
+
 from __future__ import annotations
 
-import contextlib
 import copy
-import hashlib
 import json
-import os
-import re
-from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from core import combo_workbench as cw
 from core.combo_workbench import WorkbenchError
-
-SCHEMA = "nf-combo-compat/1"
-LIST_SCHEMA = "nf-combo-compat-list/1"
-CHECK_SCHEMA = "nf-combo-compat-check/1"
-REPORT_ID_RE = re.compile(r"^ccp_[0-9a-f]{16}$")
-FINDING_ID_RE = re.compile(r"^F-[0-9]{3,}$")
-REPORT_DIR = ("combos", "compat_reports")
-MAX_REPORT_BYTES = 8 * 1024 * 1024
-
-CATEGORY_ORDER = {"id_conflict": 0, "slot_conflict": 1, "dependency": 2, "license": 3, "delivery": 4}
-SEVERITY_ORDER = {"hard": 0, "soft": 1, "info": 2}
-
-DISCLAIMER = ("本报告依据源包声明元数据做机器比对，只描述声明级相容性与可验证的交付形态，"
-              "不构成法律意见，也不为内容质量或来源合法性背书；未知/缺失的许可声明一律显式标为 unknown。")
-
-#: gap kind -> (code, category, severity, fix 覆写或 None=沿用工作台 gap.fix)
-_GAP_RULES: Dict[str, Tuple[str, str, str, Optional[str]]] = {
-    "unknown_pack": ("NF-CC-111", "dependency", "hard",
-                     "用 nf combine workbench catalog 查已登记包名并改正拼写；或改用模块/资产点选后重算"),
-    "unknown_module": ("NF-CC-112", "dependency", "hard",
-                       "改用全限定模块 id（catalog 可查）或去掉该模块后重算；不修改源包"),
-    "module_ambiguous": ("NF-CC-103", "id_conflict", "hard",
-                         "改用全限定模块 id（包名:模块号）明确归属后重算"),
-    "module_source_conflict": ("NF-CC-101", "id_conflict", "hard",
-                               "只保留一个声明该模块 id 的源包（或移除冲突包）后重选；不修改源包"),
-    "module_missing_contract": ("NF-CC-110", "dependency", "hard",
-                                "去掉该模块或改选带机读契约的源包后重算；不修改源包"),
-    "dependency_dangling": ("NF-CC-113", "dependency", "hard", None),
-    "event_unbridged": ("NF-CC-114", "dependency", "hard", None),
-    "event_unpublished": ("NF-CC-114", "dependency", "hard", None),
-    "reference_unresolved": ("NF-CC-116", "dependency", "hard",
-                             "改选能解析该 references 的源包，或去掉该包后重算；不修改源包"),
-    "asset_unresolved": ("NF-CC-117", "dependency", "hard",
-                         "改用 catalog 中已登记的 包名:资产键 后重算；不修改源包"),
-}
-
-#: SPDX 风格声明级显式不兼容（仅声明比对，不是法律意见；只收广泛公认互不兼容的成对许可）。
-_INCOMPATIBLE_PAIRS = frozenset({
-    frozenset({"gpl-2.0-only", "apache-2.0"}),
-    frozenset({"gpl-2.0-only", "gpl-3.0-only"}),
-    frozenset({"gpl-2.0-only", "gpl-3.0-or-later"}),
-})
-_UNKNOWN_LICENSE_TOKENS = frozenset({"", "noassertion", "none", "unknown", "unknown-license"})
-_LICENSE_SPLIT_RE = re.compile(r"[()\s]+")
-_LICENSE_OPS = frozenset({"and", "or", "with"})
-
-
-class CompatError(WorkbenchError):
-    """带 NF-CC 码/fix/path 的相容性报告错误（fail-closed）；与 WorkbenchError 同一信封。"""
-
-
-def _err(message: str, code: str, fix: str = "", path: str = "", exit_code: int = 1,
-         result: Any = None) -> CompatError:
-    """构造带码相容性错误：message 在前（R4 修复指引随首参消息呈现），code 保留为机读码。"""
-    return CompatError(code, message, fix=fix, path=path, exit_code=exit_code, result=result)
-
-
-# ------------------------------------------------------------------ paths / ids
-def report_dir(root: Optional[Any] = None) -> Path:
-    return cw._root_path(root).joinpath(*REPORT_DIR)
-
-
-def _report_path(root: Optional[Any], report_id: str) -> Path:
-    return report_dir(root) / (report_id + ".json")
-
-
-def _check_report_id(report_id: Any) -> str:
-    if not isinstance(report_id, str) or not REPORT_ID_RE.fullmatch(report_id):
-        raise _err("报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,), "NF-CC-009",
-                   fix="用 compat-list 查看已保存报告 id；不要用文件路径/前缀当 id", path="$.id", exit_code=2)
-    return report_id
-
-
-@contextlib.contextmanager
-def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
-    d = report_dir(root)
-    d.mkdir(parents=True, exist_ok=True)
-    lock = d / (report_id + ".lock")
-    try:
-        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-    except FileExistsError as exc:
-        raise _err("报告 %s 正被另一个写入者锁住：%s" % (report_id, lock), "NF-CC-011",
-                   fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试", path=str(lock)) from exc
-    except OSError as exc:
-        raise _err("创建报告写锁失败：%s：%s" % (lock, exc), "NF-CC-012",
-                   fix="检查数据根权限/磁盘") from exc
-    try:
-        os.write(fd, json.dumps({"pid": os.getpid(), "at": cw._now()}).encode("utf-8"))
-    finally:
-        os.close(fd)
-    try:
-        yield lock
-    finally:
-        try:
-            lock.unlink()
-        except FileNotFoundError:
-            pass
-
-
-def _write_report(root: Optional[Any], report_id: str, doc: Dict[str, Any]) -> Path:
-    path = _report_path(root, report_id)
-    try:
-        cw._atomic_write_text(path, cw._pretty(doc))
-    except OSError as exc:
-        raise _err("报告写盘失败：%s：%s" % (path, exc), "NF-CC-012",
-                   fix="检查数据根权限/磁盘空间后重试；失败不得留下半截报告") from exc
-    return path
-
-
-# ------------------------------------------------------------------ digest / schema
-def report_digest_of(doc: Dict[str, Any]) -> str:
-    """复算 report_digest：只覆盖 {schema,workbench_ref,generated_from,findings,delivery_coverage,disclaimer}。"""
-    content = {
-        "schema": doc.get("schema"),
-        "workbench_ref": doc.get("workbench_ref"),
-        "generated_from": doc.get("generated_from"),
-        "findings": doc.get("findings"),
-        "delivery_coverage": doc.get("delivery_coverage"),
-        "disclaimer": doc.get("disclaimer"),
-    }
-    return cw.canonical_digest(content)
-
-
-def _validate_schema(doc: Any) -> List[str]:
-    try:
-        return cw._validate_schema("nf-combo-compat", doc)
-    except Exception as exc:  # noqa: BLE001 - schema 自身缺失/损坏也要可读
-        return ["$: 无法加载 nf-combo-compat schema：%s" % exc]
-
-
-def _validate_list_schema(doc: Any) -> List[str]:
-    try:
-        return cw._validate_schema("nf-combo-compat-list", doc)
-    except Exception as exc:  # noqa: BLE001
-        return ["$: 无法加载 nf-combo-compat-list schema：%s" % exc]
-
-
-def _soft_ids(findings: Sequence[Dict[str, Any]]) -> List[str]:
-    return [f["id"] for f in findings if f.get("severity") == "soft"]
-
-
-def _valid_acks(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """返回 applicable acks（finding 必须存在且是 soft、report_digest 必须等于本报告）。"""
-    findings = doc.get("findings") or []
-    by_id = {f.get("id"): f for f in findings if isinstance(f, dict)}
-    out: List[Dict[str, Any]] = []
-    seen = set()
-    for a in doc.get("acks") or []:
-        if not isinstance(a, dict):
-            continue
-        fid = a.get("finding_id")
-        f = by_id.get(fid)
-        if (f is None or f.get("severity") != "soft"
-                or a.get("report_digest") != doc.get("report_digest")
-                or not str(a.get("by") or "").strip() or not str(a.get("at") or "").strip()):
-            continue
-        if fid in seen:
-            continue
-        seen.add(fid)
-        out.append(a)
-    return out
-
-
-def _summarize(findings: Sequence[Dict[str, Any]], acks: Sequence[Dict[str, Any]],
-               report_digest: str) -> Dict[str, Any]:
-    """summary 只从 findings + 与本报告匹配的 soft acks 推导；ack 不能覆盖 hard。"""
-    hard = sum(1 for f in findings if f.get("severity") == "hard")
-    soft = sum(1 for f in findings if f.get("severity") == "soft")
-    info = sum(1 for f in findings if f.get("severity") == "info")
-    soft_ids = {f["id"] for f in findings if f.get("severity") == "soft"}
-    acked = {a.get("finding_id") for a in acks
-             if a.get("report_digest") == report_digest and a.get("finding_id") in soft_ids}
-    unacked = len(soft_ids - acked)
-    clean = hard == 0 and unacked == 0
-    return {"hard": hard, "soft": soft, "info": info, "acked": len(acked),
-            "soft_unacked": unacked, "can_materialize": clean, "can_create_order": clean}
-
-
-def _state_of(summary: Dict[str, Any]) -> str:
-    if summary.get("hard", 0) > 0:
-        return "blocked"
-    if summary.get("soft_unacked", 0) > 0:
-        return "warn"
-    return "ok"
-
-
-def _finish(report: Dict[str, Any], acks: Optional[Sequence[Dict[str, Any]]] = None,
-            fresh: bool = True, stale_reason: str = "") -> Dict[str, Any]:
-    """派生 summary/state/fresh（这些都进不了 report_digest）。"""
-    out = copy.deepcopy(report)
-    out["acks"] = copy.deepcopy(list(acks if acks is not None else (report.get("acks") or [])))
-    summary = _summarize(out.get("findings") or [], out["acks"], str(out.get("report_digest") or ""))
-    out["summary"] = summary
-    out["fresh"] = bool(fresh)
-    if fresh:
-        out.pop("stale_reason", None)
-    else:
-        out["stale_reason"] = stale_reason or "stale"
-        out["summary"] = {**summary, "can_materialize": False, "can_create_order": False}
-    out["state"] = "stale" if not fresh else _state_of(summary)
-    return out
-
-
-def _verify_report(doc: Dict[str, Any], *, require_saved: bool = False) -> None:
-    errs = _validate_schema(doc)
-    if errs:
-        raise _err("报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]), "NF-CC-001",
-                   fix="按 app/schema/nf-combo-compat.schema.json 修正；不要手改报告文件硬过",
-                   path=errs[0].split(":", 1)[0])
-    digest = report_digest_of(doc)
-    if digest != doc.get("report_digest"):
-        raise _err("report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
-                   % (doc.get("report_digest"), digest), "NF-CC-001",
-                   fix="丢弃被改的报告，从工作台 compat-save 重新生成；不要手改 digest", path="$.report_digest")
-    want_id = "ccp_" + digest[:16]
-    if doc.get("id") != want_id:
-        raise _err("报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id), "NF-CC-001",
-                   fix="重新 compat-save 生成", path="$.id")
-    ids = [f.get("id") for f in doc.get("findings") or []]
-    if len(ids) != len(set(ids)):
-        raise _err("findings[].id 重复；请核对输入后重试", "NF-CC-001", fix="重新 compat-save 生成", path="$.findings")
-    by_id = {f["id"]: f for f in doc.get("findings") or []}
-    for a in doc.get("acks") or []:
-        f = by_id.get(a.get("finding_id"))
-        if f is None or f.get("severity") != "soft":
-            raise _err("acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
-                       % (a.get("finding_id"),), "NF-CC-001", fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
-                       path="$.acks")
-        if a.get("report_digest") != doc.get("report_digest"):
-            raise _err("acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）；请核对输入后重试", "NF-CC-001",
-                       fix="在当前报告上重新 compat-ack", path="$.acks")
-    if require_saved and not doc.get("saved_at"):
-        raise _err("报告缺少 saved_at（非 compat-save 保存的文件）", "NF-CC-001",
-                   fix="用 compat-save 保存", path="$.saved_at")
+from core.combo_compat_base import (
+    SCHEMA as SCHEMA, LIST_SCHEMA as LIST_SCHEMA, CHECK_SCHEMA as CHECK_SCHEMA, REPORT_ID_RE as REPORT_ID_RE,
+    FINDING_ID_RE as FINDING_ID_RE, REPORT_DIR as REPORT_DIR, MAX_REPORT_BYTES as MAX_REPORT_BYTES,
+    CATEGORY_ORDER as CATEGORY_ORDER, SEVERITY_ORDER as SEVERITY_ORDER, DISCLAIMER as DISCLAIMER,
+    _GAP_RULES as _GAP_RULES, _INCOMPATIBLE_PAIRS as _INCOMPATIBLE_PAIRS,
+    _UNKNOWN_LICENSE_TOKENS as _UNKNOWN_LICENSE_TOKENS, _LICENSE_SPLIT_RE as _LICENSE_SPLIT_RE,
+    _LICENSE_OPS as _LICENSE_OPS, CompatError as CompatError, _err as _err, report_dir as report_dir,
+    _report_path as _report_path, _check_report_id as _check_report_id, _report_lock as _report_lock,
+    _write_report as _write_report, report_digest_of as report_digest_of,
+    _validate_schema as _validate_schema, _validate_list_schema as _validate_list_schema,
+    _soft_ids as _soft_ids, _valid_acks as _valid_acks, _summarize as _summarize, _state_of as _state_of,
+    _finish as _finish, _verify_report as _verify_report, _sha256_bytes as _sha256_bytes,
+    _read_text as _read_text, _REPO_PREFIX as _REPO_PREFIX, _rel as _rel, _RESOLVED_BASE as _RESOLVED_BASE,
+    _INSIDE_OK as _INSIDE_OK, _inside as _inside, _norm_expr as _norm_expr, _norm_slot as _norm_slot,
+    _slot_signature as _slot_signature, _license_atoms as _license_atoms,
+)
+from core.combo_compat_facts import (
+    _MODULE_META_CACHE as _MODULE_META_CACHE, _MODULE_META_CACHE_MAX as _MODULE_META_CACHE_MAX,
+    _META_SIG_BY_REPO as _META_SIG_BY_REPO, _Meta as _Meta, _license_conflicts as _license_conflicts,
+    _pack_license as _pack_license, _required_forms as _required_forms, _pack_slots as _pack_slots,
+    _index_entry as _index_entry, _outputs_index as _outputs_index, _source_digest as _source_digest,
+    _pack_facts as _pack_facts, _module_license_atoms as _module_license_atoms,
+    _module_slots as _module_slots, _contributing_packs as _contributing_packs, _pack_loc as _pack_loc,
+    _module_loc as _module_loc, _asset_loc as _asset_loc,
+)
+from core.combo_compat_findings import (
+    _finding as _finding, _cert_evidence as _cert_evidence, _module_evidence as _module_evidence,
+    _conflict_module_evidence as _conflict_module_evidence,
+    _ambiguous_module_evidence as _ambiguous_module_evidence,
+    _dependency_gap_evidence as _dependency_gap_evidence, _event_gap_evidence as _event_gap_evidence,
+    _gap_evidence as _gap_evidence, _conflict_owner_packs as _conflict_owner_packs,
+    _gap_path_list as _gap_path_list, _conflict_owner_path as _conflict_owner_path,
+    _dependency_path as _dependency_path, _event_path as _event_path, _reference_path as _reference_path,
+    _gap_path as _gap_path, _gap_findings as _gap_findings, _id_conflict_findings as _id_conflict_findings,
+    _slot_findings as _slot_findings, _declared_licenses as _declared_licenses,
+    _license_pair_hit as _license_pair_hit, _license_pair_finding as _license_pair_finding,
+    _license_findings as _license_findings,
+)
 
 
 def _load_report(root: Optional[Any], report_id: str) -> Dict[str, Any]:
@@ -287,841 +87,6 @@ def _load_report(root: Optional[Any], report_id: str) -> Dict[str, Any]:
         raise _err("报告顶层不是 JSON object：%s" % path, "NF-CC-001", path=str(path))
     _verify_report(doc, require_saved=True)
     return doc
-
-
-# ------------------------------------------------------------------ source metadata
-def _sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def _read_text(path: Path) -> Optional[str]:
-    try:
-        return path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return None
-
-
-_REPO_PREFIX: Dict[str, str] = {}
-
-
-def _rel(repo: Path, path: Path) -> str:
-    """repo 相对 POSIX 路径（快路径：字符串前缀；仅不匹配时才 resolve —— Path.resolve 在 Windows 每次 ~0.5ms）。"""
-    r = _REPO_PREFIX.get(str(repo))
-    if r is None:
-        r = repo.as_posix().rstrip("/") + "/"
-        _REPO_PREFIX[str(repo)] = r
-    s = path.as_posix()
-    if s.startswith(r):
-        return s[len(r):]
-    try:
-        return path.resolve().relative_to(repo.resolve()).as_posix()
-    except ValueError:
-        return s
-
-
-_RESOLVED_BASE: Dict[str, Path] = {}
-_INSIDE_OK: Dict[str, bool] = {}
-
-
-def _inside(base: Path, rel: Any) -> Optional[Path]:
-    """只接受 base 内的相对 POSIX 路径（拒绝绝对路径/.. /反斜杠/盘符）。"""
-    if not isinstance(rel, str) or not rel.strip():
-        return None
-    raw = rel.strip()
-    if raw.startswith("/") or "\\" in raw or "\x00" in raw or ":" in raw.split("/", 1)[0]:
-        return None
-    parts = [x for x in raw.split("/") if x not in ("", ".")]
-    if not parts or any(x == ".." for x in parts):
-        return None
-    cand = base.joinpath(*parts)
-    key = str(cand)
-    ok = _INSIDE_OK.get(key)
-    if ok is None:
-        if not cand.exists():
-            return cand  # 不存在 -> 只用作「声明了但缺失」的候选，不读盘；无需 resolve
-        rbase = _RESOLVED_BASE.get(str(base))
-        if rbase is None:
-            try:
-                rbase = base.resolve()
-            except OSError:
-                return None
-            _RESOLVED_BASE[str(base)] = rbase
-        try:
-            ok = True
-            cand.resolve().relative_to(rbase)
-        except (ValueError, OSError):
-            ok = False
-        if len(_INSIDE_OK) > 4096:
-            _INSIDE_OK.clear()
-        _INSIDE_OK[key] = ok
-    return cand if ok else None
-
-
-def _norm_expr(value: Any) -> Optional[str]:
-    """把约束/类型等属性归一成可比较的字符串（dict/list 走 canonical JSON）。"""
-    if value is None:
-        return None
-    if isinstance(value, str):
-        s = value.strip()
-        return s or None
-    try:
-        return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    except (TypeError, ValueError):
-        return str(value)
-
-
-def _norm_slot(raw: Any, *, pack: str, module: Optional[str], loc: str, digest: str) -> Optional[Dict[str, Any]]:
-    """规范化一条槽声明 -> {key,type,required,constraints,pack,module,loc,digest,raw}；无槽名 -> None。"""
-    if isinstance(raw, str):
-        key = raw.strip()
-        attrs: Dict[str, Any] = {}
-    elif isinstance(raw, dict):
-        key = ""
-        for k in ("id", "name", "key", "slot"):
-            if isinstance(raw.get(k), (str, int)) and str(raw.get(k)).strip():
-                key = str(raw.get(k)).strip()
-                break
-        attrs = raw
-    else:
-        return None
-    if not key:
-        return None
-    typ = attrs.get("type", attrs.get("kind"))
-    typ_s = None
-    if isinstance(typ, str):
-        typ_s = typ.strip() or None
-    elif typ is not None:
-        typ_s = _norm_expr(typ)
-    req = attrs.get("required")
-    req_b: Optional[bool] = req if isinstance(req, bool) else None
-    cons = attrs.get("constraints", attrs.get("constraint"))
-    cons_s = _norm_expr(cons) if cons is not None else None
-    return {"key": key, "type": typ_s, "required": req_b, "constraints": cons_s,
-            "pack": pack, "module": module or "", "loc": loc, "digest": digest,
-            "raw": raw}
-
-
-def _slot_signature(s: Dict[str, Any]) -> str:
-    return cw.canonical_digest({"key": s["key"], "type": s["type"], "required": s["required"],
-                                "constraints": s["constraints"], "pack": s["pack"],
-                                "module": s["module"]})
-
-
-def _license_atoms(raw: Any) -> Tuple[Optional[str], List[str], str]:
-    """许可证声明 -> (规范化表达式或 None, atoms 小写, 状态 ok|unknown|invalid)。"""
-    if raw is None:
-        return None, [], "unknown"
-    if isinstance(raw, dict):
-        raw = raw.get("spdx", raw.get("expression", raw.get("id")))
-    if not isinstance(raw, str):
-        return None, [], "invalid"
-    expr = raw.strip()
-    if not expr:
-        return None, [], "unknown"
-    if expr.lower() in _UNKNOWN_LICENSE_TOKENS:
-        return expr, [], "unknown"
-    atoms = []
-    for tok in _LICENSE_SPLIT_RE.split(expr):
-        t = tok.strip().strip(",").lower()
-        if not t or t in _LICENSE_OPS:
-            continue
-        if not re.fullmatch(r"[a-z0-9][a-z0-9.+\-]*", t):
-            return expr, [], "invalid"
-        atoms.append(t)
-    if not atoms:
-        return expr, [], "unknown"
-    if any(a in _UNKNOWN_LICENSE_TOKENS for a in atoms):
-        return expr, [], "unknown"
-    return expr, sorted(set(atoms)), "ok"
-
-
-_MODULE_META_CACHE: Dict[str, Dict[str, Any]] = {}
-_MODULE_META_CACHE_MAX = 8192
-_META_SIG_BY_REPO: Dict[str, str] = {}
-
-
-class _Meta:
-    """一次报告生成内的源包元数据读取缓存（不跨调用常驻；源包/元数据摘要进 generated_from）。
-
-    模块文档的 (rel, digest, machine_contract) 另有一层按 (path, mtime_ns, size) 失效的进程级
-    缓存：1,000 模块的选择重复生成/保存/重开时不再重读 1,000 份 md；源文件一改 stat 就变，无陈旧。
-    """
-
-    def __init__(self, repo: Path):
-        self.repo = repo
-        from core import pack_combo as pc
-        self.pc = pc
-        self._profiles = pc.profiles(str(repo))
-        self._contracts = pc._module_contracts(str(repo))
-        self._protocol: Dict[str, Optional[Dict[str, Any]]] = {}
-        self._module_meta: Dict[str, Dict[str, Any]] = {}
-        self._file_sha: Dict[str, Optional[str]] = {}
-        self._pmd: Dict[Tuple[str, str], Tuple[Optional[Path], str, Optional[str]]] = {}
-        self._facts_cache: Dict[str, Dict[str, Any]] = {}
-        self._mslots: Dict[str, List[Dict[str, Any]]] = {}
-        # 模块文档缓存按「repo 源面 stat 签名」整批失效（cw._source_signature 走 scandir 的 DirEntry.stat，
-        # ~10ms/1,000 模块；比逐模块 Path.stat 便宜 ~10 倍）。签名变 -> 清空模块元数据缓存，无陈旧。
-        sig = cw._SOURCE_SIG.get(str(repo))  # 调用方 _binding_fresh -> _ensure_pack_cache 刚算过
-        if not sig:
-            sig = cw._source_signature(repo)
-            cw._SOURCE_SIG[str(repo)] = sig
-        if _META_SIG_BY_REPO.get(str(repo)) != sig:
-            _MODULE_META_CACHE.clear()
-            _META_SIG_BY_REPO[str(repo)] = sig
-
-    def facts(self, pack: str) -> Dict[str, Any]:
-        """按包缓存 _pack_facts（同一次报告生成内不重复读/哈希）。"""
-        if pack not in self._facts_cache:
-            self._facts_cache[pack] = _pack_facts(self, pack)
-        return self._facts_cache[pack]
-
-    def pack_module_doc(self, pack: str, mid: str) -> Tuple[Optional[Path], str, Optional[str]]:
-        """按包目录扫 modules/*.md 找该包自己声明的模块 mid 定义文档 -> (path, rel, sha256)。
-
-        同名模块 id 出现在多个包时 pack_combo._module_contracts 只留最后一份 rec（path 会串包），
-        所以「同 id 同内容/不同内容」必须按包自己的文件字节摘要判断。
-        """
-        key = (pack, mid)
-        if key in self._pmd:
-            return self._pmd[key]
-        out: Tuple[Optional[Path], str, Optional[str]] = (None, "", None)
-        base = self.repo / "community" / pack / "modules"
-        if base.is_dir():
-            from core import conformance_scan as csc
-            for p in sorted(base.glob("*.md")):
-                try:
-                    data = p.read_bytes()
-                    text = data.decode("utf-8")
-                except (OSError, UnicodeDecodeError):
-                    continue
-                try:
-                    fenced = csc._fence_yaml(text, "machine_contract") or {}
-                    mc = fenced.get("machine_contract") if isinstance(fenced, dict) else None
-                    rid = str((mc or {}).get("id") or p.stem.split("_")[0])
-                except Exception:  # noqa: BLE001
-                    rid = p.stem.split("_")[0]
-                if rid == mid:
-                    out = (p, _rel(self.repo, p), _sha256_bytes(data))
-                    break
-        self._pmd[key] = out
-        return out
-
-    def file_sha(self, path: Path) -> Optional[str]:
-        key = str(path)
-        if key not in self._file_sha:
-            try:
-                self._file_sha[key] = _sha256_bytes(path.read_bytes())
-            except OSError:
-                self._file_sha[key] = None
-        return self._file_sha[key]
-
-    def protocol(self, pack: str) -> Optional[Dict[str, Any]]:
-        if pack in self._protocol:
-            return self._protocol[pack]
-        out: Optional[Dict[str, Any]] = None
-        path = self.repo / "community" / pack / "protocol.yaml"
-        text = _read_text(path)
-        if text is not None:
-            try:
-                from core import conformance_scan as csc
-                doc = csc.load_yaml_cached(text)
-                if isinstance(doc, dict):
-                    pr = doc.get("protocol") if isinstance(doc.get("protocol"), dict) else {}
-                    # 真实 protocol.yaml：protocol: 与 package: 是顶层兄弟；也兼容 package 嵌在 protocol 下。
-                    pkg = doc.get("package") if isinstance(doc.get("package"), dict) else pr.get("package")
-                    merged: Dict[str, Any] = {"schema_version": pr.get("schema_version"),
-                                              "package": pkg if isinstance(pkg, dict) else {}}
-                    for k in ("license", "slots", "required_forms", "delivery_forms",
-                              "license_conflicts_with", "outputs"):
-                        if k in doc:
-                            merged.setdefault(k, doc[k])
-                        if isinstance(pr, dict) and k in pr:
-                            merged.setdefault(k, pr[k])
-                    out = merged
-            except Exception:  # noqa: BLE001 - 源元数据不可解析 -> 按缺元数据显式报，不崩
-                out = None
-        self._protocol[pack] = out
-        return out
-
-    def module_meta(self, mid: str) -> Dict[str, Any]:
-        if mid in self._module_meta:
-            return self._module_meta[mid]
-        rec = self._contracts.get(mid) or {}
-        path_s = str(rec.get("path") or "")
-        out: Dict[str, Any] = {"rec": rec, "path": None, "rel": "", "digest": None,
-                               "mc": {}, "exists": False}
-        if path_s:
-            p = Path(path_s)
-            hit = _MODULE_META_CACHE.get(path_s)
-            if hit is not None:
-                out["path"] = p
-                out["rel"] = hit["rel"]
-                out["digest"] = hit["digest"]
-                out["exists"] = True
-                out["mc"] = hit["mc"]
-                self._file_sha[str(p)] = hit["digest"]
-            else:
-                try:
-                    data = p.read_bytes()
-                    text = data.decode("utf-8")
-                except (OSError, UnicodeDecodeError):
-                    data, text = None, None
-                if text is not None and data is not None:
-                    out["path"] = p
-                    out["rel"] = _rel(self.repo, p)
-                    out["digest"] = _sha256_bytes(data)
-                    out["exists"] = True
-                    self._file_sha[str(p)] = out["digest"]  # 复用：pack 源摘要不再重读同一文件
-                    try:
-                        from core import conformance_scan as csc
-                        fenced = csc._fence_yaml(text, "machine_contract") or {}
-                        mc = fenced.get("machine_contract") if isinstance(fenced, dict) else None
-                        if isinstance(mc, dict):
-                            out["mc"] = mc
-                    except Exception:  # noqa: BLE001
-                        out["mc"] = {}
-                    if len(_MODULE_META_CACHE) >= _MODULE_META_CACHE_MAX:
-                        _MODULE_META_CACHE.clear()
-                    _MODULE_META_CACHE[path_s] = {"rel": out["rel"], "digest": out["digest"],
-                                                 "mc": out["mc"]}
-        self._module_meta[mid] = out
-        return out
-
-
-def _pack_facts(meta: _Meta, pack: str) -> Dict[str, Any]:
-    """读一个源包的 license / slots / required_forms / outputs INDEX 事实（纯读、确定性）。"""
-    repo = meta.repo
-    base = repo / "community" / pack
-    proto = meta.protocol(pack)
-    pkg = (proto or {}).get("package") if isinstance(proto, dict) else None
-    pkg = pkg if isinstance(pkg, dict) else {}
-    protocol_path = base / "protocol.yaml"
-    protocol_sha = meta.file_sha(protocol_path) if protocol_path.is_file() else None
-
-    # --- license
-    raw_lic = pkg.get("license")
-    if raw_lic is None and isinstance(proto, dict):
-        raw_lic = proto.get("license")
-    expr, atoms, lic_status = _license_atoms(raw_lic)
-    conflicts_raw = pkg.get("license_conflicts_with")
-    if conflicts_raw is None and isinstance(proto, dict):
-        conflicts_raw = proto.get("license_conflicts_with")
-    declared_conflicts: List[str] = []
-    if isinstance(conflicts_raw, list):
-        for x in conflicts_raw:
-            if isinstance(x, str) and x.strip():
-                _, xs, st = _license_atoms(x)
-                if st == "ok":
-                    declared_conflicts.extend(xs)
-
-    # --- required delivery forms
-    req_raw = None
-    for key in ("required_forms", "delivery_forms"):
-        if pkg.get(key) is not None:
-            req_raw = pkg.get(key)
-            break
-    if req_raw is None and isinstance(proto, dict):
-        for key in ("required_forms", "delivery_forms"):
-            if proto.get(key) is not None:
-                req_raw = proto.get(key)
-                break
-    required_forms: List[str] = []
-    if isinstance(req_raw, list):
-        for x in req_raw:
-            if isinstance(x, str) and x.strip() and x.strip() not in required_forms:
-                required_forms.append(x.strip())
-
-    # --- slots（pack 级）
-    slots_raw = pkg.get("slots")
-    if slots_raw is None and isinstance(proto, dict):
-        slots_raw = proto.get("slots")
-    slots: List[Dict[str, Any]] = []
-    if isinstance(slots_raw, list):
-        for raw in slots_raw:
-            s = _norm_slot(raw, pack=pack, module=None, loc="pack", digest=protocol_sha or "")
-            if s:
-                s["rel"] = _rel(repo, protocol_path) if protocol_sha else ""
-                slots.append(s)
-
-    # --- delivery coverage source: outputs/INDEX.json
-    outputs_cfg = pkg.get("outputs") if isinstance(pkg.get("outputs"), dict) else {}
-    index_rel = outputs_cfg.get("index") if isinstance(outputs_cfg.get("index"), str) else "outputs/INDEX.json"
-    declared_count = outputs_cfg.get("count") if isinstance(outputs_cfg.get("count"), int) else 0
-    index_candidate = _inside(base, index_rel)
-    index_exists = bool(index_candidate and index_candidate.is_file())
-    index_valid = False
-    entries: List[Dict[str, Any]] = []
-    index_error = ""
-    if index_exists and index_candidate is not None:
-        text = _read_text(index_candidate)
-        try:
-            doc = json.loads(text) if text is not None else None
-        except ValueError:
-            doc = None
-        if isinstance(doc, dict) and isinstance(doc.get("outputs"), list):
-            index_valid = True
-            for o in doc.get("outputs") or []:
-                if not isinstance(o, dict):
-                    continue
-                form = o.get("form")
-                if not isinstance(form, str) or not form.strip():
-                    continue
-                form = form.strip()
-                rel = o.get("path")
-                op = _inside(base, rel) if isinstance(rel, str) else None
-                if op is not None and op.is_file():
-                    digest = meta.file_sha(op)
-                    entries.append({"form": form, "rel": _rel(repo, op), "digest": digest,
-                                    "missing": False,
-                                    "detail": "form=%s tier=%s role=%s" % (form, o.get("tier") or "-", o.get("role") or "-")})
-                else:
-                    rel_s = rel if isinstance(rel, str) else str(rel)
-                    entries.append({"form": form, "rel": "community/%s/%s" % (pack, rel_s), "digest": None,
-                                    "missing": True, "declared_rel": rel_s,
-                                    "detail": "INDEX 声明但输出文件缺失/不可读"})
-        elif doc is not None:
-            index_error = "outputs/INDEX.json 顶层缺 outputs 数组"
-        else:
-            index_error = "outputs/INDEX.json 不是合法 JSON"
-    index_sha = meta.file_sha(index_candidate) if (index_candidate and index_candidate.is_file()) else None
-
-    # --- source digest：本报告实际消费的该包文件（protocol/modules/provenance/outputs INDEX + 已声明输出）
-    files: List[List[Any]] = []
-
-    def add_file(rel_s: str, abspath: Path) -> None:
-        d = meta.file_sha(abspath)
-        if d is not None:
-            files.append([rel_s, d])
-
-    if protocol_sha is not None:
-        add_file("protocol.yaml", protocol_path)
-    prov = base / "assets" / "provenance.json"
-    if prov.is_file():
-        add_file("assets/provenance.json", prov)
-    mod_dir = base / "modules"
-    if mod_dir.is_dir():
-        for _name in sorted(os.listdir(mod_dir)):
-            if _name.endswith(".md"):
-                add_file("modules/" + _name, mod_dir / _name)
-    if index_candidate and index_candidate.is_file():
-        add_file(_rel(base, index_candidate), index_candidate)
-    for e in entries:
-        if e.get("digest") and not e.get("missing"):
-            rel_inside = e["rel"]
-            prefix = "community/%s/" % pack
-            sub = rel_inside[len(prefix):] if rel_inside.startswith(prefix) else rel_inside
-            files.append([sub, e["digest"]])
-    files.sort(key=lambda x: (x[0], x[1]))
-    source_digest = cw.canonical_digest(files)
-
-    return {"pack": pack, "protocol_ok": isinstance(proto, dict), "protocol_sha": protocol_sha,
-            "license_raw": raw_lic if isinstance(raw_lic, str) else (raw_lic if raw_lic is not None else None),
-            "license_expr": expr, "license_atoms": atoms, "license_status": lic_status,
-            "license_conflicts_with": sorted(set(declared_conflicts)),
-            "slots": slots, "required_forms": required_forms,
-            "index_rel": index_rel, "declared_count": declared_count,
-            "index_exists": index_exists, "index_valid": index_valid, "index_error": index_error,
-            "index_sha": index_sha, "entries": entries, "source_digest": source_digest,
-            "base": str(base)}
-
-
-def _module_license_atoms(mc: Dict[str, Any]) -> Tuple[Optional[str], List[str], str]:
-    raw = mc.get("license") if isinstance(mc, dict) else None
-    return _license_atoms(raw)
-
-
-def _module_slots(meta: _Meta, mid: str) -> List[Dict[str, Any]]:
-    hit = meta._mslots.get(mid)
-    if hit is not None:
-        return hit
-    mm = meta.module_meta(mid)
-    raw_slots = (mm.get("mc") or {}).get("slots")
-    out: List[Dict[str, Any]] = []
-    if isinstance(raw_slots, list):
-        for raw in raw_slots:
-            s = _norm_slot(raw, pack=str((mm["rec"] or {}).get("pack") or ""), module=mid,
-                           loc="module", digest=str(mm.get("digest") or ""))
-            if s:
-                s["rel"] = str(mm.get("rel") or "")
-                out.append(s)
-    meta._mslots[mid] = out
-    return out
-
-
-# ------------------------------------------------------------------ locators
-def _contributing_packs(meta: _Meta, doc: Dict[str, Any]) -> List[str]:
-    res = doc.get("result") or {}
-    sel = doc.get("selection") or {}
-    packs = set(str(p) for p in (sel.get("packs") or []))
-    msrc = res.get("module_sources") or {}
-    for mid in (res.get("union") or {}).get("modules") or []:
-        src = msrc.get(mid) or {}
-        p = str(src.get("pack") or "")
-        if not p:
-            rec = (meta._contracts.get(mid) or {})
-            p = str(rec.get("pack") or "")
-        if p:
-            packs.add(p)
-    for a in (res.get("union") or {}).get("assets") or []:
-        p = str((a or {}).get("pack") or "")
-        if p:
-            packs.add(p)
-    packs.discard("")
-    return sorted(packs)
-
-
-def _pack_loc(doc: Dict[str, Any], pack: str) -> str:
-    sel = doc.get("selection") or {}
-    sp = sel.get("packs") or []
-    if pack in sp:
-        return "selection.packs[%d]" % sp.index(pack)
-    usage = (doc.get("result") or {}).get("usage") or {}
-    for i, row in enumerate(usage.get("pack_usage") or []):
-        if isinstance(row, dict) and row.get("pack") == pack:
-            return "result.usage.pack_usage[%d]" % i
-    return "result.usage.by_pack"
-
-
-def _module_loc(doc: Dict[str, Any], mid: str) -> str:
-    sel = doc.get("selection") or {}
-    sm = sel.get("modules") or []
-    if mid in sm:
-        return "selection.modules[%d]" % sm.index(mid)
-    union = ((doc.get("result") or {}).get("union") or {}).get("modules") or []
-    if mid in union:
-        return "result.union.modules[%d]" % union.index(mid)
-    return "result.union.modules"
-
-
-def _asset_loc(doc: Dict[str, Any], spec: str) -> str:
-    sel = doc.get("selection") or {}
-    sa = sel.get("assets") or []
-    if spec in sa:
-        return "selection.assets[%d]" % sa.index(spec)
-    assets = ((doc.get("result") or {}).get("union") or {}).get("assets") or []
-    specs = [str((a or {}).get("spec") or "") for a in assets]
-    if spec in specs:
-        return "result.union.assets[%d]" % specs.index(spec)
-    return "result.union.assets"
-
-
-# ------------------------------------------------------------------ findings builders
-def _finding(category: str, severity: str, code: str, message: str, fix: str, path: str,
-             target: str, evidence: List[Dict[str, Any]],
-             gaps: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
-    ev = [e for e in evidence if isinstance(e, dict) and e.get("kind") and e.get("digest")]
-    if not ev:  # 不变量：无空证据（这里兜底记 certificate 之外由调用方保证）
-        raise AssertionError("finding 必须有至少一条带 digest 的 evidence")
-    f: Dict[str, Any] = {"category": category, "severity": severity, "code": code,
-                         "message": message, "fix": fix, "path": path, "target": target,
-                         "evidence": ev}
-    if gaps:
-        f["gaps"] = [{"kind": g["kind"], "target": g["target"]} for g in gaps]
-    return f
-
-
-def _cert_evidence(doc: Dict[str, Any]) -> Dict[str, Any]:
-    res = doc.get("result") or {}
-    return {"kind": "certificate", "digest": str(res.get("combo_digest") or ""),
-            "path": "result.certificate",
-            "detail": "nf-combo/1 证书 digest=%s legal=%s" % (res.get("engine_certificate_digest"), res.get("legal"))}
-
-
-def _module_evidence(meta: _Meta, mid: str, pack: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    mm = meta.module_meta(mid)
-    if not mm.get("digest"):
-        return None
-    rec = mm.get("rec") or {}
-    ev = {"kind": "module", "module": mid, "digest": str(mm["digest"]), "path": str(mm.get("rel") or ""),
-          "pack": pack or str(rec.get("pack") or ""), "detail": "模块契约/文档（%s）" % (rec.get("stem") or mid)}
-    return ev
-
-
-def _gap_evidence(meta: _Meta, doc: Dict[str, Any], g: Dict[str, Any]) -> List[Dict[str, Any]]:
-    ev: List[Dict[str, Any]] = [_cert_evidence(doc)]
-    kind, target = g.get("kind"), g.get("target")
-    cert = (doc.get("result") or {}).get("certificate") or {}
-    if kind == "module_source_conflict":
-        for pname in _conflict_owner_packs(meta, doc, str(target)):
-            _, rel_s, d = meta.pack_module_doc(pname, str(target))
-            if d:
-                ev.append({"kind": "module", "pack": pname, "module": str(target), "digest": d,
-                           "path": rel_s, "detail": "同 id 声明来源（另一源包）"})
-    elif kind == "module_ambiguous":
-        for pname in sorted(meta._profiles):
-            for rec in (meta._profiles[pname].get("module_recs") or []):
-                if str(rec.get("id") or "").split(":")[-1] == str(target):
-                    p = Path(str(rec.get("path") or ""))
-                    d = meta.file_sha(p) if p.is_file() else None
-                    if d:
-                        ev.append({"kind": "module", "pack": pname, "module": str(rec.get("id")), "digest": d,
-                                   "path": _rel(meta.repo, p), "detail": "裸号候选"})
-    elif kind == "dependency_dangling":
-        for drow in (cert.get("dependency_closure") or {}).get("dangling") or []:
-            if str(drow.get("needs")) == str(target):
-                me = _module_evidence(meta, str(drow.get("module")))
-                if me:
-                    ev.append(me)
-    elif kind in ("event_unbridged", "event_unpublished"):
-        for mid in ((doc.get("result") or {}).get("union") or {}).get("modules") or []:
-            rec = meta._contracts.get(mid) or {}
-            if str(target) in [str(x) for x in (rec.get("subscribe") or [])]:
-                me = _module_evidence(meta, str(mid))
-                if me:
-                    ev.append(me)
-    else:
-        # 让 module 相关 gap 也带模块文档证据（如果有）
-        if isinstance(target, str) and target in (meta._contracts or {}):
-            me = _module_evidence(meta, target)
-            if me:
-                ev.append(me)
-    return ev
-
-
-def _conflict_owner_packs(meta: _Meta, doc: Dict[str, Any], mid: str) -> List[str]:
-    packs: List[str] = []
-    for pname in (doc.get("selection") or {}).get("packs") or []:
-        pr = meta._profiles.get(pname) or {}
-        if any(str(r.get("id")) == mid for r in (pr.get("module_recs") or [])):
-            packs.append(pname)
-    return sorted(set(packs))
-
-
-def _gap_path(meta: _Meta, doc: Dict[str, Any], g: Dict[str, Any]) -> str:
-    kind, target = g.get("kind"), str(g.get("target"))
-    cert = (doc.get("result") or {}).get("certificate") or {}
-    sel = doc.get("selection") or {}
-    if kind == "unknown_pack":
-        sp = sel.get("packs") or []
-        return "selection.packs[%d]" % sp.index(target) if target in sp else "result.gaps"
-    if kind in ("unknown_module", "module_ambiguous"):
-        sm = sel.get("modules") or []
-        return "selection.modules[%d]" % sm.index(target) if target in sm else "result.gaps"
-    if kind == "module_source_conflict":
-        owners = _conflict_owner_packs(meta, doc, target)
-        return _pack_loc(doc, owners[0]) if owners else "result.gaps"
-    if kind == "module_missing_contract":
-        return _module_loc(doc, target)
-    if kind == "dependency_dangling":
-        for drow in (cert.get("dependency_closure") or {}).get("dangling") or []:
-            if str(drow.get("needs")) == target:
-                return _module_loc(doc, str(drow.get("module")))
-        return "result.gaps"
-    if kind in ("event_unbridged", "event_unpublished"):
-        for mid in ((doc.get("result") or {}).get("union") or {}).get("modules") or []:
-            rec = meta._contracts.get(mid) or {}
-            if target in [str(x) for x in (rec.get("subscribe") or [])]:
-                return _module_loc(doc, str(mid))
-        un = (cert.get("event_closure") or {}).get("unbridged") or []
-        return "result.certificate.event_closure.unbridged[%d]" % un.index(target) if target in un else "result.gaps"
-    if kind == "reference_unresolved":
-        for r in cert.get("references_unresolved") or []:
-            if str(r.get("module_id")) == target:
-                return _pack_loc(doc, str(r.get("by") or ""))
-        return "result.gaps"
-    if kind == "asset_unresolved":
-        return _asset_loc(doc, target)
-    return "result.gaps"
-
-
-def _gap_findings(meta: _Meta, doc: Dict[str, Any]) -> List[Dict[str, Any]]:
-    res = doc.get("result") or {}
-    gaps = [g for g in (res.get("gaps") or []) if isinstance(g, dict)]
-    event_gaps: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    rest: List[Dict[str, Any]] = []
-    for g in gaps:
-        if g.get("kind") in ("event_unbridged", "event_unpublished"):
-            event_gaps[str(g.get("target"))].append(g)
-        else:
-            rest.append(g)
-    out: List[Dict[str, Any]] = []
-    # 事件：V6-14 对同一事件可能同时列 event_unbridged 与 event_unpublished（同一问题）-> 合并为一条
-    for ev in sorted(event_gaps):
-        gs = sorted(event_gaps[ev], key=lambda x: (str(x.get("kind")), str(x.get("detail"))))
-        kinds = sorted({str(g.get("kind")) for g in gs})
-        primary = next((g for g in gs if g.get("kind") == "event_unbridged"), gs[0])
-        detail = str(primary.get("detail") or "")
-        if "event_unpublished" in kinds and "event_unpublished" not in detail:
-            detail += "；全仓没有任何发布方（event_unpublished）"
-        fix = str(primary.get("fix") or "") or "选入发布该事件的模块，或去掉订阅该事件的模块后重算"
-        if "event_unpublished" in kinds:
-            fix = "去掉订阅该事件的模块，或选入/补齐发布该事件的模块后重算（不修改源包）"
-        code = _GAP_RULES["event_unbridged"][0]
-        out.append(_finding("dependency", "hard", code, detail, fix,
-                            _gap_path(meta, doc, primary), ev, _gap_evidence(meta, doc, primary), gaps=gs))
-    for g in rest:
-        kind = str(g.get("kind"))
-        rule = _GAP_RULES.get(kind)
-        if rule is None:
-            continue  # 未知 gap kind：工作台 schema 已封闭枚举，不会到这里
-        code, category, severity, fix_override = rule
-        fix = fix_override or str(g.get("fix") or "") or "按 V6-14 gaps 的修复指引改选择后重算"
-        out.append(_finding(category, severity, code, str(g.get("detail") or ""), fix,
-                            _gap_path(meta, doc, g), str(g.get("target")), _gap_evidence(meta, doc, g), gaps=[g]))
-    return out
-
-
-def _id_conflict_findings(meta: _Meta, doc: Dict[str, Any], existing_targets: set) -> List[Dict[str, Any]]:
-    """同 id 冲突按内容判定：不同内容 hard（通常已由 module_source_conflict gap 覆盖）；同内容重复 info。"""
-    out: List[Dict[str, Any]] = []
-    dd = ((doc.get("result") or {}).get("dedupe") or {})
-    cert_ev = _cert_evidence(doc)
-    for dup in dd.get("duplicates") or []:
-        mid = str(dup.get("id") or "")
-        pack_srcs = sorted({str(s)[5:] for s in (dup.get("sources") or []) if str(s).startswith("pack:")})
-        if len(pack_srcs) < 2:
-            continue
-        digs: List[Tuple[str, str, str]] = []
-        for pname in pack_srcs:
-            _, rel_s, d = meta.pack_module_doc(pname, mid)
-            if d:
-                digs.append((pname, d, rel_s))
-        digests = {d for _, d, _ in digs}
-        if digs and len(digs) == len(pack_srcs) and len(digests) == 1:
-            ev = [{"kind": "module", "pack": pn, "module": mid, "digest": d, "path": rel,
-                   "detail": "同 id 同内容（模块文档字节摘要相同）"} for pn, d, rel in digs]
-            out.append(_finding("id_conflict", "info", "NF-CC-102",
-                                "所选多个源包都声明模块 %s，且定义摘要相同（sha256=%s…）：视为同内容重复，去重为一份，不构成硬冲突"
-                                % (mid, sorted(digests)[0][:16]),
-                                "无需修改：工作台已去重为一份；若想消除重复来源，只保留一个声明该模块的源包后重算",
-                                _pack_loc(doc, pack_srcs[0]), mid, ev + [cert_ev]))
-        elif "module_source_conflict" not in existing_targets and (digs or len(pack_srcs) > 1):
-            ev = [{"kind": "module", "pack": pn, "module": mid, "digest": d, "path": rel,
-                   "detail": "同 id 不同内容"} for pn, d, rel in digs] + [cert_ev]
-            out.append(_finding("id_conflict", "hard", "NF-CC-101",
-                                "多个所选源包声明同 id 模块 %s 但定义内容不同（摘要不同）：同 id 不同内容 = 硬冲突"
-                                % mid,
-                                "只保留一个声明该模块 id 的源包（或移除冲突包）后重选；不修改源包",
-                                _pack_loc(doc, pack_srcs[0]), mid, ev))
-    # 同内容重复但 duplicates 未记录（极端受损工作台）不补造；不同内容必由 gap/上述分支出 hard。
-    return out
-
-
-def _slot_findings(meta: _Meta, doc: Dict[str, Any]) -> List[Dict[str, Any]]:
-    res = doc.get("result") or {}
-    union_mods = list((res.get("union") or {}).get("modules") or [])
-    contrib = _contributing_packs(meta, doc)
-    decls: List[Dict[str, Any]] = []
-    for pack in contrib:
-        pf = meta.facts(pack)
-        for s in pf["slots"]:
-            decls.append({**s, "path": _pack_loc(doc, pack)})
-    for mid in union_mods:
-        for s in _module_slots(meta, mid):
-            decls.append({**s, "path": _module_loc(doc, mid)})
-    groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for d in decls:
-        groups[d["key"]].append(d)
-    out: List[Dict[str, Any]] = []
-    for key in sorted(groups):
-        ds = groups[key]
-        owners = {(d["pack"], d["module"]) for d in ds}
-        if len(owners) < 2:
-            continue
-        conflicts: List[str] = []
-        unknown_attrs: List[str] = []
-        for attr, label in (("type", "类型"), ("required", "必填"), ("constraints", "约束")):
-            vals = sorted({json.dumps(d[attr], ensure_ascii=False, sort_keys=True) for d in ds if d[attr] is not None})
-            if len(vals) > 1:
-                conflicts.append("%s 不一致（%s）" % (label, " vs ".join(vals)))
-            elif len(vals) == 0 or any(d[attr] is None for d in ds):
-                unknown_attrs.append(label)
-        ev: List[Dict[str, Any]] = []
-        for d in ds:
-            kind = "module" if d["module"] else "pack"
-            e: Dict[str, Any] = {"kind": kind, "pack": d["pack"], "digest": d["digest"] or cw.canonical_digest(ds),
-                                 "path": d["rel"] or "", "detail": "slot=%s type=%s required=%s constraints=%s"
-                                 % (key, d["type"], d["required"], d["constraints"])}
-            if d["module"]:
-                e["module"] = d["module"]
-            ev.append(e)
-        first = sorted(ds, key=lambda x: (x["pack"], x["module"], x["path"]))[0]
-        path = first["path"]
-        target = "slot:" + key
-        if conflicts:
-            out.append(_finding("slot_conflict", "hard", "NF-CC-120",
-                                "槽 %s 被多个来源声明且不兼容：%s" % (key, "；".join(conflicts)),
-                                "改选只保留一种槽声明（去掉冲突模块/源包）后重算；不修改源包。槽 %s 的类型/必填/约束只能有一种"
-                                % key, path, target, ev))
-        elif unknown_attrs:
-            out.append(_finding("slot_conflict", "soft", "NF-CC-121",
-                                "槽 %s 被多个来源声明，但 %s 在部分声明中缺失，无法判定兼容（unknown，不当作兼容）"
-                                % (key, "、".join(unknown_attrs)),
-                                "改选只保留一个声明该槽的来源后重算，或显式 ack 该 unknown 后继续（不把缺元数据当兼容）",
-                                path, target, ev))
-        else:
-            out.append(_finding("slot_conflict", "info", "NF-CC-122",
-                                "槽 %s 被多个来源以完全一致的声明（类型/必填/约束相同）共享：视为兼容重合，不阻断" % key,
-                                "无需修改；如需消除重合，可只保留一个声明来源后重算", path, target, ev))
-    return out
-
-
-def _license_findings(meta: _Meta, doc: Dict[str, Any], facts: Dict[str, Dict[str, Any]],
-                      contrib: List[str]) -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
-    declared: Dict[str, Dict[str, Any]] = {}
-    for pack in contrib:
-        if pack not in meta._profiles:
-            continue  # 未知包由 unknown_pack hard finding 负责；不对不存在的源包编造许可/交付结论
-        pf = facts[pack]
-        src_ev = {"kind": "source_pack", "pack": pack, "digest": pf["source_digest"],
-                  "path": "community/" + pack, "detail": "源包元数据文件摘要"}
-        proto_ev = {"kind": "protocol", "pack": pack, "digest": pf["protocol_sha"] or pf["source_digest"],
-                    "path": "community/%s/protocol.yaml" % pack,
-                    "detail": "license=%s" % (pf["license_raw"] if pf["license_raw"] is not None else "(缺失)")}
-        path = _pack_loc(doc, pack)
-        if pf["license_status"] == "unknown":
-            raw_txt = "缺失" if pf["license_raw"] is None else "声明不可判定（%r）" % (pf["license_raw"],)
-            out.append(_finding("license", "soft", "NF-CC-130",
-                                "源包 %s 的许可声明 unknown（%s）：不视为兼容，也不断言冲突" % (pack, raw_txt),
-                                "换选已声明许可的源包后重算；或理解未知许可风险后对 finding 显式 ack 再继续（非法律意见）",
-                                path, "license:" + pack, [src_ev, proto_ev]))
-        elif pf["license_status"] == "invalid":
-            out.append(_finding("license", "soft", "NF-CC-130",
-                                "源包 %s 的许可声明无法解析（%r）→ unknown（不视为兼容）" % (pack, pf["license_raw"]),
-                                "改用可解析的 SPDX 风格 license 声明（改选择或换源包）后重算；或显式 ack 该 unknown",
-                                path, "license:" + pack, [src_ev, proto_ev]))
-        elif pf["license_status"] == "ok":
-            declared[pack] = {"expr": pf["license_expr"], "atoms": set(pf["license_atoms"]),
-                              "conflicts_with": set(pf.get("license_conflicts_with") or []),
-                              "src_ev": src_ev, "proto_ev": proto_ev, "path": path}
-    packs = sorted(declared)
-    for i in range(len(packs)):
-        for j in range(i + 1, len(packs)):
-            a, b = packs[i], packs[j]
-            da, db = declared[a], declared[b]
-            hit = None
-            for x in sorted(da["atoms"]):
-                for y in sorted(db["atoms"]):
-                    if frozenset({x, y}) in _INCOMPATIBLE_PAIRS:
-                        hit = (x, y)
-                        break
-                if hit:
-                    break
-            if hit is None:
-                for x in sorted(da["atoms"]):
-                    if x in db["conflicts_with"]:
-                        hit = (x, sorted(db["atoms"])[0] if db["atoms"] else x)
-                        break
-            if hit is None:
-                for y in sorted(db["atoms"]):
-                    if y in da["conflicts_with"]:
-                        hit = (sorted(da["atoms"])[0] if da["atoms"] else y, y)
-                        break
-            target = "license:%s|%s" % (a, b)
-            if hit is not None:
-                out.append(_finding("license", "hard", "NF-CC-131",
-                                    "源包 %s 声明 %s 与源包 %s 声明 %s 命中显式不兼容（%s × %s）——声明级比对，非法律意见"
-                                    % (a, da["expr"], b, db["expr"], hit[0], hit[1]),
-                                    "改选不冲突的源包/模块或去掉其中一个后重算；不修改源包。报告不做法律结论",
-                                    da["path"], target, [da["src_ev"], da["proto_ev"], db["src_ev"], db["proto_ev"]]))
-            elif da["atoms"] != db["atoms"]:
-                out.append(_finding("license", "info", "NF-CC-132",
-                                    "源包 %s 声明 %s 与源包 %s 声明 %s 不同；未命中显式不兼容规则，报告不做兼容/可再分发结论"
-                                    % (a, da["expr"], b, db["expr"]),
-                                    "无需修改；如需许可法律判断请人工复核（本报告不是法律意见）",
-                                    da["path"], target, [da["src_ev"], da["proto_ev"], db["src_ev"], db["proto_ev"]]))
-    return out
 
 
 def _delivery(meta: _Meta, doc: Dict[str, Any], facts: Dict[str, Dict[str, Any]],
@@ -1515,55 +480,46 @@ def _gate_provenance(report: Dict[str, Any]) -> Dict[str, Any]:
             "state": report.get("state"), "acks": acks}
 
 
-def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str, Any], *,
-             report_id: Optional[str] = None, action: str = "物化") -> Dict[str, Any]:
-    """V6-14 物化/建单前置硬/软门（在调用方锁内、_require_fresh 之后调用）。
-
-    - 没有 fresh 报告 -> NF-CC-006；显式 report_id 绑定失效/过期 -> NF-CC-003；
-    - hard>0 -> NF-CC-004（附 report id/digest + findings/fix；不写盘/不建单）；
-    - 未 ack soft>0 -> NF-CC-005（附未 ack findings + ack 指引）；
-    - 通过 -> 返回 provenance {report_id, report_digest, state, acks}。
-    """
-    rt = cw._root_path(root)
-    rp = cw._repo_path(repo)
-    ref_expected = {"workbench_id": str(doc.get("id")), "workbench_revision": int(doc.get("revision") or 0),
-                    "selection_digest": str(doc.get("selection_digest")),
-                    "combo_digest": str((doc.get("result") or {}).get("combo_digest") or "")}
+def _gate_load_report(rt: Path, rp: Path, wb_id: str, doc: Dict[str, Any],
+                      report_id: Optional[str], action: str,
+                      ref_expected: Dict[str, Any]) -> Dict[str, Any]:
     if report_id:
-        saved = _load_report(rt, str(report_id))
-    else:
-        try:
-            regen = _generate_from_doc(rp, doc)
-        except CompatError:
-            raise
-        except Exception as exc:  # noqa: BLE001 - 报告生成失败不得放行
-            raise _err("生成相容性报告失败，不能%s：%s" % (action, exc), "NF-CC-010",
-                       fix="检查源包元数据/工作台后 compat-save 重试；报告生成失败不放行",
-                       path="$.report_id") from exc
-        expected_id = regen["id"]
-        path = _report_path(rt, expected_id)
-        if not path.is_file():
-            # 是否有同一工作台的其他已保存报告（旧/stale）？给出更可读的提示但不放行。
-            stale_ids = []
-            d = report_dir(rt)
-            if d.is_dir():
-                for f in sorted(d.glob("ccp_*.json")):
-                    try:
-                        r = _load_report(rt, f.stem)
-                    except CompatError:
-                        continue
-                    if (r.get("workbench_ref") or {}).get("workbench_id") == wb_id:
-                        stale_ids.append(r["id"])
-            raise _err("工作台 %s@r%s 没有 fresh 相容性报告，不能%s（需与当前 revision/selection/combo/源包元数据一致的 ccp_ 报告）"
-                       % (wb_id, ref_expected["workbench_revision"], action),
-                       "NF-CC-006",
-                       fix="先 nf combine workbench compat-save <id> --confirm 生成并保存报告；再对 soft findings compat-ack",
-                       path="$.report_id",
-                       result={"workbench_id": wb_id, "workbench_revision": ref_expected["workbench_revision"],
-                               "expected_report_id": expected_id, "stale_report_ids": stale_ids,
-                               "summary": regen.get("summary")})
-        saved = _load_report(rt, expected_id)
+        return _load_report(rt, str(report_id))
+    try:
+        regen = _generate_from_doc(rp, doc)
+    except CompatError:
+        raise
+    except Exception as exc:  # noqa: BLE001 - 报告生成失败不得放行
+        raise _err("生成相容性报告失败，不能%s：%s" % (action, exc), "NF-CC-010",
+                   fix="检查源包元数据/工作台后 compat-save 重试；报告生成失败不放行",
+                   path="$.report_id") from exc
+    expected_id = regen["id"]
+    path = _report_path(rt, expected_id)
+    if not path.is_file():
+        # 是否有同一工作台的其他已保存报告（旧/stale）？给出更可读的提示但不放行。
+        stale_ids = []
+        d = report_dir(rt)
+        if d.is_dir():
+            for f in sorted(d.glob("ccp_*.json")):
+                try:
+                    r = _load_report(rt, f.stem)
+                except CompatError:
+                    continue
+                if (r.get("workbench_ref") or {}).get("workbench_id") == wb_id:
+                    stale_ids.append(r["id"])
+        raise _err("工作台 %s@r%s 没有 fresh 相容性报告，不能%s（需与当前 revision/selection/combo/源包元数据一致的 ccp_ 报告）"
+                   % (wb_id, ref_expected["workbench_revision"], action),
+                   "NF-CC-006",
+                   fix="先 nf combine workbench compat-save <id> --confirm 生成并保存报告；再对 soft findings compat-ack",
+                   path="$.report_id",
+                   result={"workbench_id": wb_id, "workbench_revision": ref_expected["workbench_revision"],
+                           "expected_report_id": expected_id, "stale_report_ids": stale_ids,
+                           "summary": regen.get("summary")})
+    return _load_report(rt, expected_id)
 
+
+def _gate_assert_current(saved: Dict[str, Any], wb_id: str, ref_expected: Dict[str, Any],
+                         rp: Path, doc: Dict[str, Any], action: str) -> None:
     ref = saved.get("workbench_ref") or {}
     bad = [k for k in ("workbench_id", "workbench_revision", "selection_digest", "combo_digest")
            if ref.get(k) != ref_expected.get(k)]
@@ -1591,11 +547,11 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
                            "fresh": False, "stale_reason": reason, "summary": shown["summary"],
                            "findings": [_finding_brief(f) for f in saved["findings"]],
                            "acks": saved.get("acks") or []})
-    report = _finish(saved, saved.get("acks") or [], True, "")
-    summary = report["summary"]
-    findings = report.get("findings") or []
-    base_result = {"report_id": report["id"], "report_digest": report["report_digest"],
-                   "state": report.get("state"), "summary": summary, "acks": report.get("acks") or []}
+
+
+def _gate_raise_findings(report: Dict[str, Any], summary: Dict[str, Any],
+                         findings: List[Dict[str, Any]], action: str,
+                         base_result: Dict[str, Any]) -> None:
     if summary["hard"] > 0:
         hard = [f for f in findings if f.get("severity") == "hard"]
         raise _err("存在 %d 条 hard 相容性冲突，禁止%s（报告 %s / %s）：%s"
@@ -1618,7 +574,32 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
                    path="$.report_id",
                    result={**base_result, "findings": [_finding_brief(f) for f in unacked],
                            "unacked": sorted(unacked_ids)})
+
+
+def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str, Any], *,
+             report_id: Optional[str] = None, action: str = "物化") -> Dict[str, Any]:
+    """V6-14 物化/建单前置硬/软门（在调用方锁内、_require_fresh 之后调用）。
+
+    - 没有 fresh 报告 -> NF-CC-006；显式 report_id 绑定失效/过期 -> NF-CC-003；
+    - hard>0 -> NF-CC-004（附 report id/digest + findings/fix；不写盘/不建单）；
+    - 未 ack soft>0 -> NF-CC-005（附未 ack findings + ack 指引）；
+    - 通过 -> 返回 provenance {report_id, report_digest, state, acks}。
+    """
+    rt = cw._root_path(root)
+    rp = cw._repo_path(repo)
+    ref_expected = {"workbench_id": str(doc.get("id")), "workbench_revision": int(doc.get("revision") or 0),
+                    "selection_digest": str(doc.get("selection_digest")),
+                    "combo_digest": str((doc.get("result") or {}).get("combo_digest") or "")}
+    saved = _gate_load_report(rt, rp, wb_id, doc, report_id, action, ref_expected)
+    _gate_assert_current(saved, wb_id, ref_expected, rp, doc, action)
+    report = _finish(saved, saved.get("acks") or [], True, "")
+    summary = report["summary"]
+    findings = report.get("findings") or []
+    base_result = {"report_id": report["id"], "report_digest": report["report_digest"],
+                   "state": report.get("state"), "summary": summary, "acks": report.get("acks") or []}
+    _gate_raise_findings(report, summary, findings, action, base_result)
     return _gate_provenance(report)
+
 
 
 # ------------------------------------------------------------------ Python-op surface (MCP/registry)

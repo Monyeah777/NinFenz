@@ -8,6 +8,13 @@ from pathlib import Path
 
 from conftest import REPO
 
+
+def _family_src(stem: str) -> str:
+    """读取 facade 及其拆分出的同族子模块源码（静态实现断言合并检查，不降低断言强度）。"""
+    root = REPO / "desktop" / "src" / "core"
+    return chr(10).join(p.read_text(encoding="utf-8") for p in sorted(root.glob(stem + "*.py")))
+
+
 SCHEMA = REPO / "app" / "schema"
 HEX = "^[0-9a-f]{64}$"
 DRAFT = "https://json-schema.org/draft/2020-12/schema"
@@ -105,7 +112,7 @@ def test_digest_named_fields_are_64_lower_hex():
 
 
 def test_digest_formulas_match_code_and_contract_docs():
-    src = (REPO / "desktop" / "src" / "core" / "combo_workbench.py").read_text(encoding="utf-8")
+    src = _family_src("combo_workbench")
     assert 'SELECTION_SCHEMA = "nf-combo-selection/1"' in src
     assert "def selection_digest(" in src and "canonical_digest({\"schema\": SELECTION_SCHEMA, **sel})" in src
     assert "def _combo_digest_of(" in src and "return canonical_digest(cert)" in src
@@ -135,7 +142,7 @@ def test_error_codes_registered_and_used():
         assert by[code]["message"].strip() and by[code]["fix"].strip()
     used = set()
     for rel in ("desktop/src/core/combo_workbench.py", "scripts/nf_commands/combine.py"):
-        text = (REPO / rel).read_text(encoding="utf-8")
+        text = _family_src("combo_workbench") if rel.endswith("combo_workbench.py") else (REPO / rel).read_text(encoding="utf-8")
         used |= set(re.findall(r"NF-CWB-\d{3}", text))
     assert used and used <= set(by), sorted(used - set(by))
     for code in ("NF-CWB-002", "NF-CWB-004", "NF-CWB-005", "NF-CWB-006", "NF-CWB-007", "NF-CWB-012"):

@@ -412,3 +412,35 @@ EXTRA_REQUEST_SPECS["adapter-matrix-list"] = {"required": [], "properties": {
     "matrix": {"type": "string"}, "samples": {"type": "string"}, "expect_digest": {"type": "string"}}}
 EXTRA_REQUEST_SPECS["domain-scaffold-templates"] = {"required": [], "properties": {
     "templates_dir": {"type": "string"}}}
+#: Phase1 第五批：需要 root 种子/必填参数的只读 op（typed closed，全部字符串路径/ID）。
+_V7_PARAM_OPS = {
+    "order-handoff-verify": ("root", "file_path"),
+    "order-timeline-show": ("root", "order_id"),
+    "order-timeline-verify": ("root", "order_id"),
+    "debug-session-show": ("root", "ref"),
+    "debug-session-verify": ("root", "ref"),
+    "tbd-draft-show": ("root", "target"),
+    "live-lint-rules": ("root",),
+    "live-lint-verify": ("root",),
+    "form-consistency-show": ("root",),
+    "form-consistency-receipts": ("root",),
+    "form-a11y-verify": ("root", "artifact_ref"),
+    "export-checksum-list": ("directory",),
+    "export-checksum-verify": ("directory",),
+    "cost-limit-status": ("root", "ref"),
+    "cost-limit-verify": ("root", "ref"),
+    "drag-drop-list-windows": ("root",),
+    "drag-drop-list-transfers": ("root",),
+    "drag-drop-verify": ("root",),
+    "a11y-route-status": ("root",),
+    "a11y-route-view": ("root",),
+    "a11y-route-verify": ("root",),
+    "schema-gen-verify": ("project",),
+}
+for _v7_name, _v7_keys in _V7_PARAM_OPS.items():
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": list(_v7_keys),
+                                   "properties": {k: {"type": "string", "minLength": 1} for k in _v7_keys}}
+# inline-help：root 可选（不给则读仓库默认 inline-help/bindings）；只读 list_view/verify。
+for _v7_name in ("inline-help-list", "inline-help-verify"):
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": [],
+                                   "properties": {"root": {"type": "string", "minLength": 1}}}
