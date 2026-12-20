@@ -37,7 +37,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-20.13"
+VERSION = "cap-reg-2026-12-20.14"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -390,6 +390,32 @@ EXTRA_REQUEST_SPECS = {
         "properties": {"root": {"type": "string", "minLength": 1}},
     },
 }
+#: Phase1 第二批 V7 只读 root-only list op（handler: desktop/src/core/v7_readonly_ops.py::_ROOT_LIST_OPS）。
+_V7_ROOT_LIST_OPS = (
+    "multiform-export-list",
+    "failure-diagnose-list",
+    "human-log-list",
+    "verify-only-list",
+    "build-receipt-list",
+    "saved-view-list",
+    "task-thread-list",
+    "undo-tree-list",
+    "workspace-layout-list",
+    "source-coloring-list",
+    "context-budget-list",
+    "handoff-list",
+    "permission-list",
+    "provider-trial-list",
+    "clarification-box-list",
+    "ai-task-board-list",
+    "assembly-report-list",
+    "preservation-archive-list",
+    "release-note-list",
+    "evidence-snapshot-list",
+)
+for _v7_op in _V7_ROOT_LIST_OPS:
+    EXTRA_REQUEST_SPECS[_v7_op] = {"required": ["root"],
+                                   "properties": {"root": {"type": "string", "minLength": 1}}}
 #: 已登记 op 中，CLI.md 的简写（斜杠备选、对象字面量、+ 继承）不能由通用解析器
 #: 精确还原的：按 core handler 的实读补正。仍以 registry 为唯一输出源。
 DOCUMENTED_SCHEMA_OVERRIDES = {

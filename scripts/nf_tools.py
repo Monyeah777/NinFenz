@@ -322,6 +322,27 @@ PY_OPS = {
     "delivery-spec-list": "none",
     "plugin-debug-capabilities": "none",
     "plugin-debug-sessions": "none",
+    # Phase1 第二批：20 个 V7 只读 root-only 列表 op（desktop/src/core/v7_readonly_ops.py::_ROOT_LIST_OPS）。
+    "multiform-export-list": "none",
+    "failure-diagnose-list": "none",
+    "human-log-list": "none",
+    "verify-only-list": "none",
+    "build-receipt-list": "none",
+    "saved-view-list": "none",
+    "task-thread-list": "none",
+    "undo-tree-list": "none",
+    "workspace-layout-list": "none",
+    "source-coloring-list": "none",
+    "context-budget-list": "none",
+    "handoff-list": "none",
+    "permission-list": "none",
+    "provider-trial-list": "none",
+    "clarification-box-list": "none",
+    "ai-task-board-list": "none",
+    "assembly-report-list": "none",
+    "preservation-archive-list": "none",
+    "release-note-list": "none",
+    "evidence-snapshot-list": "none",
 }
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")

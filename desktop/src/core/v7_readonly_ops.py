@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import importlib
 import sys
 from pathlib import Path
 from typing import Any, Dict
@@ -23,6 +24,31 @@ PY_OPS: Dict[str, str] = {
     "plugin-debug-capabilities": "none",
     "plugin-debug-sessions": "none",
 }
+
+#: Phase1 第二批：root-only 只读列表 op → (nf_app 模块, 引擎函数)；一律 side_effect=none。
+_ROOT_LIST_OPS: Dict[str, tuple] = {
+    "multiform-export-list": ("multiform_export", "list_exports"),
+    "failure-diagnose-list": ("failure_diagnosis", "list_diagnoses"),
+    "human-log-list": ("human_log", "list_sources"),
+    "verify-only-list": ("verify_only", "list_manifests"),
+    "build-receipt-list": ("build_receipt", "list_receipts"),
+    "saved-view-list": ("saved_view", "list_views"),
+    "task-thread-list": ("task_thread", "list_threads"),
+    "undo-tree-list": ("undo_tree", "list_trees"),
+    "workspace-layout-list": ("workspace_layout", "list_layouts"),
+    "source-coloring-list": ("source_coloring", "list_colorings"),
+    "context-budget-list": ("context_budget", "list_plans"),
+    "handoff-list": ("handoff_pack", "list_handoffs"),
+    "permission-list": ("permission_request", "list_requests"),
+    "provider-trial-list": ("provider_trial", "list_records"),
+    "clarification-box-list": ("clarification_box", "list_boxes"),
+    "ai-task-board-list": ("ai_task_board", "list_boards"),
+    "assembly-report-list": ("assembly_report", "list_reports"),
+    "preservation-archive-list": ("preservation_archive", "list_archives"),
+    "release-note-list": ("release_note", "list_notes"),
+    "evidence-snapshot-list": ("evidence_snapshot", "list_snapshots"),
+}
+PY_OPS.update({_name: "none" for _name in _ROOT_LIST_OPS})
 
 
 def _ensure_nf_app() -> None:
@@ -92,6 +118,14 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         except ImportError as exc:
             raise ValueError("缺少 nf_app.plugin_debug（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return pd.sessions_list(_root(req))
+    spec = _ROOT_LIST_OPS.get(name)
+    if spec is not None:
+        mod_name, fn_name = spec
+        try:
+            mod = importlib.import_module("nf_app." + mod_name)
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
+        return getattr(mod, fn_name)(_root(req))
     raise ValueError("未知 V7 只读 op：%r" % (name,))
 
 

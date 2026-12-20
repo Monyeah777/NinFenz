@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 634
+    "pro": 654
   },
   "daily": [
     {
@@ -856,6 +856,22 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "ai-task-board-list",
+      "ops": [
+        "ai-task-board-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-task-board-list"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "apply_outline",
       "ops": [
@@ -1024,6 +1040,22 @@
         "export"
       ],
       "title": "assemble-run"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "assembly-report-list",
+      "ops": [
+        "assembly-report-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-report-list"
     },
     {
       "default": "allow",
@@ -1232,6 +1264,22 @@
         "export"
       ],
       "title": "build-plan"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "build-receipt-list",
+      "ops": [
+        "build-receipt-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-receipt-list"
     },
     {
       "default": "ask",
@@ -1764,6 +1812,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "clarification-box-list",
+      "ops": [
+        "clarification-box-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "clarification-box-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "combo-workbench-catalog",
       "ops": [
         "combo-workbench-catalog"
@@ -2287,6 +2351,22 @@
         "export"
       ],
       "title": "context-assemble"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "context-budget-list",
+      "ops": [
+        "context-budget-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-budget-list"
     },
     {
       "default": "allow",
@@ -3495,6 +3575,22 @@
     {
       "default": "ask",
       "effect": "read",
+      "name": "evidence-snapshot-list",
+      "ops": [
+        "evidence-snapshot-list"
+      ],
+      "reversible": true,
+      "risk": "R3",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "evidence-snapshot-list"
+    },
+    {
+      "default": "ask",
+      "effect": "read",
       "name": "evidence-verify",
       "ops": [
         "evidence-verify"
@@ -3647,6 +3743,22 @@
         "export"
       ],
       "title": "extension-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "failure-diagnose-list",
+      "ops": [
+        "failure-diagnose-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "failure-diagnose-list"
     },
     {
       "default": "allow",
@@ -3953,6 +4065,22 @@
       "title": "graph-validate"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "handoff-list",
+      "ops": [
+        "handoff-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "handoff-list"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "human-confirm",
@@ -4063,6 +4191,22 @@
         "export"
       ],
       "title": "human-gate-apply"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "human-log-list",
+      "ops": [
+        "human-log-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "human-log-list"
     },
     {
       "default": "ask",
@@ -5415,6 +5559,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "multiform-export-list",
+      "ops": [
+        "multiform-export-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-export-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "my-action-list",
       "ops": [
         "my-action-list"
@@ -6496,6 +6656,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "permission-list",
+      "ops": [
+        "permission-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "permission-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "plan-explain",
       "ops": [
         "plan-explain"
@@ -6762,6 +6938,22 @@
         "export"
       ],
       "title": "portable-import"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "preservation-archive-list",
+      "ops": [
+        "preservation-archive-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "preservation-archive-list"
     },
     {
       "default": "ask",
@@ -7354,6 +7546,22 @@
         "export"
       ],
       "title": "provider-needs-attach"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "provider-trial-list",
+      "ops": [
+        "provider-trial-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "provider-trial-list"
     },
     {
       "default": "ask",
@@ -8672,6 +8880,22 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "release-note-list",
+      "ops": [
+        "release-note-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "release-note-list"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "replace_step",
       "ops": [
@@ -9024,6 +9248,22 @@
         "export"
       ],
       "title": "运行系列"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "saved-view-list",
+      "ops": [
+        "saved-view-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-list"
     },
     {
       "default": "allow",
@@ -9412,6 +9652,22 @@
         "export"
       ],
       "title": "source-chain-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "source-coloring-list",
+      "ops": [
+        "source-coloring-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "source-coloring-list"
     },
     {
       "default": "allow",
@@ -10030,6 +10286,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "task-thread-list",
+      "ops": [
+        "task-thread-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-thread-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "template-induce",
       "ops": [
         "template-induce"
@@ -10148,6 +10420,22 @@
         "export"
       ],
       "title": "trust-root-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "undo-tree-list",
+      "ops": [
+        "undo-tree-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "undo-tree-list"
     },
     {
       "default": "allow",
@@ -10322,6 +10610,22 @@
       "title": "variant-build"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "verify-only-list",
+      "ops": [
+        "verify-only-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "verify-only-list"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "workbench-assemble-v2",
@@ -10432,6 +10736,22 @@
         "export"
       ],
       "title": "workspace-bundle-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "workspace-layout-list",
+      "ops": [
+        "workspace-layout-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-list"
     },
     {
       "default": "allow",

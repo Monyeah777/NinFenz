@@ -1,4 +1,4 @@
-"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（8 op / 7 家族）。
+"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（28 op / 27 家族）。
 
 锁定：typed-closed schema 入 registry；PY_OPS side_effect=none；nf dev run / MCP generated
 tool / nf_op 三入口均走同一 core.py_ops → V7 引擎函数（返回结构一致、不是 echo）；
@@ -32,6 +32,31 @@ SLICE = {
     "plugin-debug-sessions": "nf-plugin-debug-sessions/1",
 }
 
+#: Phase1 第二批（20 个 root-only V7 只读 list op / 20 家族）。
+SLICE2 = {
+    "multiform-export-list": "nf-multiform-export-list/1",
+    "failure-diagnose-list": "nf-failure-diagnosis-list/1",
+    "human-log-list": "nf-human-log-list/1",
+    "verify-only-list": "nf-verify-only-list/1",
+    "build-receipt-list": "nf-build-receipt-list/1",
+    "saved-view-list": "nf-saved-view-list/1",
+    "task-thread-list": "nf-task-thread-list/1",
+    "undo-tree-list": "nf-undo-tree-list/1",
+    "workspace-layout-list": "nf-workspace-layout-list/1",
+    "source-coloring-list": "nf-source-coloring-list/1",
+    "context-budget-list": "nf-context-budget-list/1",
+    "handoff-list": "nf-handoff-list/1",
+    "permission-list": "nf-permission-list/1",
+    "provider-trial-list": "nf-provider-trial-list/1",
+    "clarification-box-list": "nf-clarification-box-list/1",
+    "ai-task-board-list": "nf-ai-task-board-list/1",
+    "assembly-report-list": "nf-assembly-report-list/1",
+    "preservation-archive-list": "nf-preservation-list/1",
+    "release-note-list": "nf-release-note-list/1",
+    "evidence-snapshot-list": "nf-evidence-list/1",
+}
+ALL = {**SLICE, **SLICE2}
+
 
 def _registry() -> dict:
     return json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
@@ -45,7 +70,7 @@ def test_slice_entries_are_typed_closed_readonly_and_manifested(tmp_path: Path) 
     reg = _registry()
     by = {e["name"]: e for e in reg["entries"]}
     import nf_tools
-    for name in SLICE:
+    for name in ALL:
         e = by[name]
         assert e["side_effect"] == "none" and e["capability"] is None
         assert e["consent_required"] is False and e["annotations"]["readOnlyHint"] is True
@@ -61,13 +86,13 @@ def test_slice_entries_are_typed_closed_readonly_and_manifested(tmp_path: Path) 
         assert nf_tools.PY_OPS[name] == "none"
         assert name in py_ops.names() and py_ops.is_python_op(name)
     # plugin-debug-capabilities 只读静态清单 → root 可选；其余需数据根
-    for name in SLICE:
+    for name in ALL:
         req = by[name]["input_schema"]["required"]
         assert req == ([] if name == "plugin-debug-capabilities" else ["root"]), (name, req)
 
 
 def test_dev_run_executes_real_v7_engine_result_parity(tmp_path: Path) -> None:
-    for name, schema in SLICE.items():
+    for name, schema in ALL.items():
         req = _req(name, tmp_path)
         env = run_cli("--json", "dev", "run", "--op", name, "--input", json.dumps(req)).envelope()
         assert env["ok"] is True, (name, env)
@@ -93,11 +118,11 @@ def test_mcp_generated_tools_and_nf_op_call_same_python_router(tmp_path: Path) -
     rt = mcp_ops.OpsRuntime({}, schema_check=None, ingress=None)
     listed = rt.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
     tools = {t["name"]: t for t in listed["result"]["tools"]}
-    for name in SLICE:
+    for name in ALL:
         assert name in tools, name
         assert tools[name]["inputSchema"] == by[name]["input_schema"]
         assert tools[name]["registry_digest"] == reg["registry_digest"]
-    for name in SLICE:
+    for name in ALL:
         req = _req(name, tmp_path)
         direct = py_ops.run(name, req)
         resp = rt.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/call",
@@ -134,7 +159,7 @@ def test_generated_views_and_generator_checks_are_consistent() -> None:
     pro_ops = set()
     for t in at["pro"]:
         pro_ops.update(t.get("ops") or [])
-    for name in SLICE:
+    for name in ALL:
         assert name in mcp_names and name in idx_by and name in pro_ops
         row = rows[name]
         assert row["kind"] == "read" and row["side_effect"] == "none"
