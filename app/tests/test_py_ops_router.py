@@ -33,7 +33,7 @@ def test_router_names_and_side_effects_are_single_source() -> None:
     expected.update(v7.PY_OPS)
     assert py_ops.side_effects() == expected
     assert set(py_ops.names()) == set(nf_tools.PY_OPS)
-    assert len(py_ops.names()) == 50
+    assert len(py_ops.names()) == 74
     assert all(py_ops.is_python_op(n) for n in py_ops.names())
     assert not py_ops.is_python_op("canonical") and not py_ops.is_python_op(None)
 

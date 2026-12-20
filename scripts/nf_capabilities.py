@@ -37,7 +37,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-20.14"
+VERSION = "cap-reg-2026-12-20.15"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -412,6 +412,30 @@ _V7_ROOT_LIST_OPS = (
     "preservation-archive-list",
     "release-note-list",
     "evidence-snapshot-list",
+    "recipe-pack-list",
+    "review-pack-list",
+    "style-pack-list",
+    "data-source-list",
+    "slot-candidates-list",
+    "version-matrix-list",
+    "fact-conflict-list",
+    "recipe-composition-list",
+    "recipe-variant-list",
+    "conditional-route-list",
+    "repair-list",
+    "recipe-change-impact-list",
+    "run-replay-list",
+    "recipe-standoff-list",
+    "param-snippet-list",
+    "shared-block-list",
+    "content-branch-list",
+    "outline-list",
+    "duplicate-list",
+    "order-merge-list",
+    "order-freeze-list",
+    "watch-list",
+    "i18n-list",
+    "change-set-list",
 )
 for _v7_op in _V7_ROOT_LIST_OPS:
     EXTRA_REQUEST_SPECS[_v7_op] = {"required": ["root"],

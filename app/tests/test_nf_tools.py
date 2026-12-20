@@ -47,8 +47,9 @@ READ_NAME_EXCEPTIONS = frozenset({"ai-run-verify", "export-accessible", "import-
                                   "regression-run",
                                   # V6-53：task-package-run-result 是只读（由已复核 V6-51 local-run 计算 nf-task-result/1 对象，不写盘、不确认；写面是 export/import-result/confirm）
                                   "task-package-run-result",
-                                  # Phase1 V7 只读：multiform-export-list 是只读列表（名字含 export，非写）
-                                  "multiform-export-list"})
+                                  # Phase1 V7 只读：名字含写语义词但确为只读 list 的（导出/冻结/合并/修复/重放都是读列表，不改写）
+                                  "multiform-export-list", "order-freeze-list", "order-merge-list",
+                                  "repair-list", "run-replay-list"})
 # address-* 是 V6-07 只读地址解析/索引（address 含 add 被词法误伤）；address-alias-add 只在返回的别名表里追加记录，写盘由 address_cmd 控制面做。
 
 

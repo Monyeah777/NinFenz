@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 618,
+  "count": 642,
   "documented_count": 486,
   "undocumented": [
     "agent-policy-resolve",
@@ -19,13 +19,17 @@
     "build-journal",
     "build-receipt-list",
     "build-why",
+    "change-set-list",
     "clarification-box-list",
     "compose-render",
     "compose-validate",
+    "conditional-route-list",
+    "content-branch-list",
     "context-budget-list",
     "contract-compile",
     "contract-explain",
     "contract-solve",
+    "data-source-list",
     "dataset-binding-list",
     "dataset-binding-save",
     "dataset-binding-show",
@@ -51,7 +55,9 @@
     "dataset-verify",
     "delivery-receipt-list",
     "delivery-spec-list",
+    "duplicate-list",
     "evidence-snapshot-list",
+    "fact-conflict-list",
     "failure-diagnose-list",
     "form-check",
     "form-list",
@@ -60,6 +66,7 @@
     "fragment-validate",
     "handoff-list",
     "human-log-list",
+    "i18n-list",
     "iade-claim-create",
     "iade-claim-list",
     "iade-claim-update",
@@ -103,6 +110,10 @@
     "object-type-validate",
     "order-batch-list",
     "order-branch-list",
+    "order-freeze-list",
+    "order-merge-list",
+    "outline-list",
+    "param-snippet-list",
     "permission-list",
     "plugin-debug-capabilities",
     "plugin-debug-sessions",
@@ -124,8 +135,18 @@
     "quantity-render",
     "quantity-units",
     "quantity-validate",
+    "recipe-change-impact-list",
+    "recipe-composition-list",
+    "recipe-pack-list",
+    "recipe-standoff-list",
+    "recipe-variant-list",
     "release-note-list",
+    "repair-list",
+    "review-pack-list",
+    "run-replay-list",
     "saved-view-list",
+    "shared-block-list",
+    "slot-candidates-list",
     "source-add",
     "source-chain-build",
     "source-chain-verify",
@@ -136,15 +157,18 @@
     "stale-preflight",
     "stale-recompute",
     "stale-show",
+    "style-pack-list",
     "task-thread-list",
     "undo-tree-list",
     "verify-only-list",
+    "version-matrix-list",
+    "watch-list",
     "workbench-assemble-v2",
     "workbench-graph",
     "workspace-layout-list"
   ],
   "side_effects": {
-    "none": 414,
+    "none": 438,
     "fs_write": 204,
     "unknown": 0
   },
@@ -1750,6 +1774,22 @@
       ]
     },
     {
+      "name": "change-set-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "claim-add",
       "documented": true,
       "request_fields": [
@@ -2135,6 +2175,22 @@
       ]
     },
     {
+      "name": "conditional-route-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "consistency-check",
       "documented": true,
       "request_fields": [
@@ -2416,6 +2472,22 @@
       ]
     },
     {
+      "name": "content-branch-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "context-assemble",
       "documented": true,
       "request_fields": [
@@ -2546,6 +2618,22 @@
       "request_fields": [
         "contract",
         "values"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "data-source-list",
+      "documented": false,
+      "request_fields": [
+        "root"
       ],
       "request": "",
       "result": "",
@@ -3480,6 +3568,22 @@
       ]
     },
     {
+      "name": "duplicate-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "edit-append",
       "documented": true,
       "request_fields": [
@@ -3972,6 +4076,22 @@
       "request": "`dir` / `manifest,strict?`",
       "result": "`nf-extension-list/1` / report",
       "exit": "非法/未签名 strict → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "fact-conflict-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -4493,6 +4613,22 @@
     },
     {
       "name": "human-log-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "i18n-list",
       "documented": false,
       "request_fields": [
         "root"
@@ -6708,6 +6844,22 @@
       ]
     },
     {
+      "name": "order-freeze-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-from-goal",
       "documented": true,
       "request_fields": [
@@ -6763,6 +6915,22 @@
       "request": "`dir`",
       "result": "`{total, orders:[{id,title,state,revision,latest_run,next_action,updated_at,tag_count,file}], invalid:[{file,error}]}`",
       "exit": "只读；坏文件放 invalid；目录不存在→空",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "order-merge-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -6895,6 +7063,22 @@
       "request": "`draft`: nf-draft/1, `outline[]`（`{title, level?, block_ids[]}`）, `reorder?`: bool（默认 true）",
       "result": "`nf-draft/1`（outline 写入 + 按大纲重排块 + 新 digest）",
       "exit": "空大纲/块不存在/块重复引用 → 2（NF-E-003）；草稿非法 → 3",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "outline-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -7325,6 +7509,22 @@
       "request": "`left`: object, `right`: object, `left_defaulted?`: array, `right_defaulted?`: array",
       "result": "`nf-param-diff/1`（same, changes[], counts, left/right_digest）",
       "exit": "只读（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "param-snippet-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9164,6 +9364,22 @@
       ]
     },
     {
+      "name": "recipe-change-impact-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "recipe-compile",
       "documented": true,
       "request_fields": [
@@ -9174,6 +9390,22 @@
       "request": "`recipe`: nf-recipe/1, `graph`: nf-pipeline-graph/1 或 /2, `spec?`: nf-md-spec/1",
       "result": "`nf-assembly-plan/1` 或 /2（复用 graph-compile；overrides.weights 合并到 graph.weights）",
       "exit": "配方/引用不一致 → 1/2/3；图校验失败 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "recipe-composition-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9352,6 +9584,38 @@
       ]
     },
     {
+      "name": "recipe-pack-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "recipe-standoff-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "recipe-upgrades",
       "documented": true,
       "request_fields": [
@@ -9379,6 +9643,22 @@
       "request": "`recipe`: nf-recipe/1, `graph?`, `spec?`（可选引用对齐）",
       "result": "`nf-validate-report/1`（target=recipe）",
       "exit": "失败 → 1（NF-E-002）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "recipe-variant-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -9990,6 +10270,22 @@
       ]
     },
     {
+      "name": "repair-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "report-a11y",
       "documented": true,
       "request_fields": [
@@ -10125,6 +10421,22 @@
       "request": "`projects:[{id,sdir}]`",
       "result": "`nf-reuse-index/1`",
       "exit": "SDIR 非法 → 1",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "review-pack-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -10328,6 +10640,22 @@
       ]
     },
     {
+      "name": "run-replay-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "saved-view-list",
       "documented": false,
       "request_fields": [
@@ -10512,6 +10840,38 @@
       "request": "`title?`, `recipe_id?`, `output_preset?`, `inputs[]`（字符串或 `{label,values}`）",
       "result": "`nf-series/1`（jobs 全 queued；只产计划不执行）",
       "exit": "空/超 1000 条/values 非字符串 → 2（NF-E-003）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "shared-block-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "slot-candidates-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -10997,6 +11357,22 @@
       "result": "template",
       "exit": "blank, `sample_id?`, `template_id?`, `title?`, `confirm`: bool, `at?`, `actor?`",
       "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "style-pack-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
       "ends": [
         "cli",
         "android",
@@ -11808,6 +12184,38 @@
       ]
     },
     {
+      "name": "version-matrix-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "watch-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "workbench-assemble-v2",
       "documented": false,
       "request_fields": [
@@ -11974,7 +12382,7 @@
       ]
     }
   ],
-  "registry_digest": "c18f7e4001dd11c7eb67613cae80e937caca6e932ffd980b794bae370664a3e6",
-  "registry_version": "cap-reg-2026-12-20.14",
-  "digest": "e1074585a1d648c917805403593b2eb8ffe1cdf93667681396b7366a2f04ca0a"
+  "registry_digest": "d5cbe0458a5a82d3146633e0a34d1ecd4a04f382ba11821611f286a08939347b",
+  "registry_version": "cap-reg-2026-12-20.15",
+  "digest": "9f99c5a700e5289e0c19fb29a408f62367859b7c95362735b8d4dfa3982af328"
 }

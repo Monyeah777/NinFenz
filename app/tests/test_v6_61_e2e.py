@@ -169,7 +169,7 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
         assert code in codes and codes[code]["message"] and codes[code]["fix"], code
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 618
+    assert len(reg["entries"]) == 642
     for op in PL_READ_OPS:
         assert op in by, op
         assert by[op]["surfaces"]["cli"] and by[op]["surfaces"]["mcp"], op
@@ -902,9 +902,9 @@ def test_13_concurrent_create_release_and_guard_performance(tmp_path):
 # ---------------------------------------------------------------- 14 regression
 def test_14_regression_generators_surface_matrix_and_plan_section_10(tmp_path):
     envl = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert envl["ok"] is True and envl["result"]["ok"] is True and envl["result"]["ops_total"] == 618
+    assert envl["ok"] is True and envl["result"]["ok"] is True and envl["result"]["ops_total"] == 642
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
-    assert len(reg["entries"]) == 618
+    assert len(reg["entries"]) == 642
     assert _call("capability-registry", {})["registry_digest"] == reg["registry_digest"]
     # 无锁时旧行为：check-change allow 空报告
     root = _fresh(tmp_path, "reg_root")

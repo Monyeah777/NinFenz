@@ -1,4 +1,4 @@
-"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（28 op / 27 家族）。
+"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（52 op / 51 家族）。
 
 锁定：typed-closed schema 入 registry；PY_OPS side_effect=none；nf dev run / MCP generated
 tool / nf_op 三入口均走同一 core.py_ops → V7 引擎函数（返回结构一致、不是 echo）；
@@ -55,7 +55,35 @@ SLICE2 = {
     "release-note-list": "nf-release-note-list/1",
     "evidence-snapshot-list": "nf-evidence-list/1",
 }
-ALL = {**SLICE, **SLICE2}
+
+#: Phase1 第三批（24 个 root-only V7 只读 list op）。
+SLICE3 = {
+    "recipe-pack-list": "nf-recipe-pack-list/1",
+    "review-pack-list": "nf-review-list/1",
+    "style-pack-list": "nf-style-pack-list/1",
+    "data-source-list": "nf-data-source-list/1",
+    "slot-candidates-list": "nf-slot-candidate-list/1",
+    "version-matrix-list": "nf-version-matrix-list/1",
+    "fact-conflict-list": "nf-fact-conflict-list/1",
+    "recipe-composition-list": "nf-recipe-composition-list/1",
+    "recipe-variant-list": "nf-recipe-variant-list/1",
+    "conditional-route-list": "nf-conditional-route-list/1",
+    "repair-list": "nf-repair-list/1",
+    "recipe-change-impact-list": "nf-recipe-change-impact-list/1",
+    "run-replay-list": "nf-run-replay-list/1",
+    "recipe-standoff-list": "nf-recipe-standoff-list/1",
+    "param-snippet-list": "nf-param-snippet-list/1",
+    "shared-block-list": "nf-shared-block-list/1",
+    "content-branch-list": "nf-content-branch-list/1",
+    "outline-list": "nf-outline-list/1",
+    "duplicate-list": "nf-duplicate-list/1",
+    "order-merge-list": "nf-order-merge-list/1",
+    "order-freeze-list": "nf-order-freeze-list/1",
+    "watch-list": "nf-watch-list/1",
+    "i18n-list": "nf-i18n-list/1",
+    "change-set-list": "nf-change-set-list/1",
+}
+ALL = {**SLICE, **SLICE2, **SLICE3}
 
 
 def _registry() -> dict:

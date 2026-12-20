@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 654
+    "pro": 678
   },
   "daily": [
     {
@@ -1778,6 +1778,22 @@
       "title": "ccos-import-result"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "change-set-list",
+      "ops": [
+        "change-set-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "change-set-list"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "claim-add",
@@ -2099,6 +2115,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "conditional-route-list",
+      "ops": [
+        "conditional-route-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "conditional-route-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "consistency-check",
       "ops": [
         "consistency-check"
@@ -2337,6 +2369,22 @@
       "title": "constraint-pack-validate"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "content-branch-list",
+      "ops": [
+        "content-branch-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "content-branch-list"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "context-assemble",
@@ -2477,6 +2525,22 @@
         "draft"
       ],
       "title": "新建草稿"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "data-source-list",
+      "ops": [
+        "data-source-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "data-source-list"
     },
     {
       "default": "allow",
@@ -3305,6 +3369,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "duplicate-list",
+      "ops": [
+        "duplicate-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "duplicate-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "edit-append",
       "ops": [
         "edit-append"
@@ -3743,6 +3823,22 @@
         "export"
       ],
       "title": "extension-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "fact-conflict-list",
+      "ops": [
+        "fact-conflict-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "fact-conflict-list"
     },
     {
       "default": "allow",
@@ -4207,6 +4303,22 @@
         "export"
       ],
       "title": "human-log-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "i18n-list",
+      "ops": [
+        "i18n-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-list"
     },
     {
       "default": "ask",
@@ -6087,6 +6199,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-freeze-list",
+      "ops": [
+        "order-freeze-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-freeze-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-from-goal",
       "ops": [
         "order-from-goal"
@@ -6131,6 +6259,22 @@
         "export"
       ],
       "title": "order-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-merge-list",
+      "ops": [
+        "order-merge-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-merge-list"
     },
     {
       "default": "allow",
@@ -6243,6 +6387,22 @@
         "export"
       ],
       "title": "outline-apply"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "outline-list",
+      "ops": [
+        "outline-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-list"
     },
     {
       "default": "allow",
@@ -6608,6 +6768,22 @@
         "export"
       ],
       "title": "param-diff"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "param-snippet-list",
+      "ops": [
+        "param-snippet-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "param-snippet-list"
     },
     {
       "default": "allow",
@@ -8225,6 +8401,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "recipe-change-impact-list",
+      "ops": [
+        "recipe-change-impact-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-change-impact-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "recipe-compile",
       "ops": [
         "recipe-compile"
@@ -8237,6 +8429,22 @@
         "export"
       ],
       "title": "recipe-compile"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "recipe-composition-list",
+      "ops": [
+        "recipe-composition-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-composition-list"
     },
     {
       "default": "allow",
@@ -8369,6 +8577,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "recipe-pack-list",
+      "ops": [
+        "recipe-pack-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-pack-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "recipe-standoff-list",
+      "ops": [
+        "recipe-standoff-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-standoff-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "recipe-upgrades",
       "ops": [
         "recipe-upgrades"
@@ -8397,6 +8637,22 @@
         "export"
       ],
       "title": "recipe-validate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "recipe-variant-list",
+      "ops": [
+        "recipe-variant-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "recipe-variant-list"
     },
     {
       "default": "ask",
@@ -8896,6 +9152,22 @@
     },
     {
       "default": "allow",
+      "effect": "read",
+      "name": "repair-list",
+      "ops": [
+        "repair-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repair-list"
+    },
+    {
+      "default": "allow",
       "effect": "write",
       "name": "replace_step",
       "ops": [
@@ -9061,6 +9333,22 @@
         "export"
       ],
       "title": "reuse-index"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "review-pack-list",
+      "ops": [
+        "review-pack-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "review-pack-list"
     },
     {
       "default": "ask",
@@ -9235,6 +9523,22 @@
         "export"
       ],
       "title": "run-lock-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "run-replay-list",
+      "ops": [
+        "run-replay-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "run-replay-list"
     },
     {
       "default": "ask",
@@ -9460,6 +9764,38 @@
         "export"
       ],
       "title": "分享文本"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "shared-block-list",
+      "ops": [
+        "shared-block-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "shared-block-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "slot-candidates-list",
+      "ops": [
+        "slot-candidates-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "slot-candidates-list"
     },
     {
       "default": "ask",
@@ -9876,6 +10212,22 @@
         "export"
       ],
       "title": "start-start"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "style-pack-list",
+      "ops": [
+        "style-pack-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "style-pack-list"
     },
     {
       "default": "ask",
@@ -10624,6 +10976,38 @@
         "export"
       ],
       "title": "verify-only-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "version-matrix-list",
+      "ops": [
+        "version-matrix-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "version-matrix-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "watch-list",
+      "ops": [
+        "watch-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "watch-list"
     },
     {
       "default": "ask",
