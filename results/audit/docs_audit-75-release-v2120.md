@@ -13,9 +13,11 @@ subjects:
   - desktop/tests/test_changelog_gen.py:acde329ef16701c680c1eb15df0cc8edbe3d13bdbdc45a7ee4821bf9949f24da
   - protocol/release_policy.json:1f2fc3f2a3c1ca2e26a8bbd15c1ed8a589e29756a219a4a93c857c732d156c66
   - docs/release.md:09b0c6bbd0f2514a32cef0e404bb4dac877f42d57a6674157ea45b1629290aa2
-  - scripts/nf.py:7ca5daa31afed317ecbcb3cbb35d4c1564470d136ac4b54a85c5c35ccdae36b7
+  - scripts/nf.py:86c92dc85d7ec74eb377fc65e6c615d4ab49993c47daeab296254b122b6a8334
 
 ---
+> 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
 
 > 重审（2026-12-14）：U-089：shell 注入 main 后重算

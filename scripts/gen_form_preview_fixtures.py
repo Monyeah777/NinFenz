@@ -69,9 +69,9 @@ def generate(tmp: Path) -> dict[str, str]:
         try:
             env = json.loads(p.stdout.decode("utf-8"))
         except Exception as exc:  # pragma: no cover
-            raise SystemExit(f"core {op} 输出不是 JSON：{p.stdout[:300]!r} {p.stderr[:300]!r} ({exc})")
+            raise SystemExit(f"core {op} 输出不是 JSON：{p.stdout[:300]!r} {p.stderr[:300]!r} ({exc})；请核对 core 可执行文件与参数后重试")
         if env.get("exit") != 0:
-            raise SystemExit(f"core {op} 失败：{json.dumps(env.get('error') or env, ensure_ascii=False)[:1200]}")
+            raise SystemExit(f"core {op} 失败：{json.dumps(env.get('error') or env, ensure_ascii=False)[:1200]}；请核对 core 可执行文件、输入与仓库根后重试")
         return env["result"]
 
     points = []

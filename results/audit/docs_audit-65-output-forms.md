@@ -10,7 +10,7 @@ subjects:
   - desktop/src/core/quant_metrics.py:988069e28093e239dba65ef1efd5838ea3adba041e80cb07a8167c26648e2005
   - desktop/src/core/quality_depth_scan.py:563059e8a929bbbba16d5d15a9c77d1f362f9518351860b5ca0682aeb07a23f9
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
-  - scripts/nf.py:7ca5daa31afed317ecbcb3cbb35d4c1564470d136ac4b54a85c5c35ccdae36b7
+  - scripts/nf.py:86c92dc85d7ec74eb377fc65e6c615d4ab49993c47daeab296254b122b6a8334
   - protocol/output_forms.json:aff71eccf1cd0b57c51a86681c613580e79d346bb6e5dfdd97a873a2436943e9
   - community/量化金融域包/outputs/INDEX.json:cfe9272a362e138f9cb6d15615176cbb348716336d31b372bf411645f74a7bb6
   - community/AI系统域包/outputs/INDEX.json:95103926c6736571fb38e5c95f8234b76dddf26ee286270e3bdbdf3fd4c33a99
@@ -19,6 +19,8 @@ subjects:
   - desktop/tests/test_quant_metrics.py:d9caa12d2afcfc6652d5a67b05fe5172028676f1af0e59b4010f79eaccaf6286
 
 ---
+> 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
 
 > 重审（2026-12-14）：U-089：shell 注入 main 后重算

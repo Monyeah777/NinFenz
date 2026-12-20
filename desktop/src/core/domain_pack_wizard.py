@@ -85,6 +85,12 @@ class WizardError(Exception):
         return {"ok": False, "error": err, "exit": self.exit_code}
 
 
+def _fail(message: str, code: str, fix: str = "", path: str = "", exit_code: int = 1,
+          details: Any = None) -> WizardError:
+    """构造带码向导错误：message 在前（R4 修复指引随首参消息呈现），code 保留为机读码。"""
+    return WizardError(code, message, fix=fix, path=path, exit_code=exit_code, details=details)
+
+
 # ------------------------------------------------------------------ paths / canonical
 def default_repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
@@ -171,7 +177,7 @@ def local_repo_dir(root: Optional[Any] = None) -> Path:
 
 def _check_draft_id(draft_id: Any) -> str:
     if not isinstance(draft_id, str) or not DRAFT_ID_RE.fullmatch(draft_id):
-        raise WizardError("NF-DPW-002", "草案 id 不合法：%r（需 dpd_<16 位小写 hex>）" % (draft_id,),
+        raise _fail("草案 id 不合法：%r（需 dpd_<16 位小写 hex>）" % (draft_id,), "NF-DPW-002",
                           fix="用 nf domain-pack list 查 dpd_... id", path="$.id", exit_code=2)
     return draft_id
 
@@ -445,7 +451,7 @@ def _fill(text: str, mapping: Dict[str, Any]) -> str:
         out = out.replace("@@" + key + "@@", str(value))
     if "@@" in out:
         left = sorted(set(re.findall(r"@@[A-Z_]+@@", out)))
-        raise WizardError("NF-DPW-001", "模板占位符未填：%s" % ", ".join(left),
+        raise _fail("模板占位符未填：%s" % ", ".join(left), "NF-DPW-001",
                           fix="内置模板与渲染器版本不一致；请用 template digest 对应版本", exit_code=4)
     return out
 
@@ -454,10 +460,10 @@ def _fill(text: str, mapping: Dict[str, Any]) -> str:
 def normalize_params(raw: Any) -> Dict[str, Any]:
     """补齐缺省 + 严格校验（id/版本/计数/语言）；返回新 dict（PARAM_KEYS 顺序）。"""
     if not isinstance(raw, dict):
-        raise WizardError("NF-DPW-003", "params 必须是 JSON object", fix="传 {} 形式的参数", path="$.params", exit_code=2)
+        raise _fail("params 必须是 JSON object", "NF-DPW-003", fix="传 {} 形式的参数", path="$.params", exit_code=2)
     unknown = sorted(set(raw) - set(PARAM_KEYS))
     if unknown:
-        raise WizardError("NF-DPW-003", "params 含未知字段：%s" % ", ".join(unknown),
+        raise _fail("params 含未知字段：%s" % ", ".join(unknown), "NF-DPW-003",
                           fix="只用 %s" % ", ".join(PARAM_KEYS), path="$.params", exit_code=2)
     raw2 = {k: raw[k] for k in raw}
     if raw2.get("category") in (None, ""):
@@ -472,14 +478,14 @@ def normalize_params(raw: Any) -> Dict[str, Any]:
         p["title"] = p["pack_id"]
     for key in ("domain", "category", "pack_id", "title", "module_prefix", "version", "license", "language"):
         if key not in p or p[key] is None or not str(p[key]).strip():
-            raise WizardError("NF-DPW-003", "缺必填参数：%s" % key,
+            raise _fail("缺必填参数：%s" % key, "NF-DPW-003",
                               fix="填 %s 后重试（标签见 nf-domain-pack-draft schema）" % key,
                               path="$.params.%s" % key, exit_code=2)
         p[key] = str(p[key]).strip()
     p["description"] = str(p.get("description") or "").strip()
     for key in ("module_count", "pipeline_count", "asset_count", "sample_count"):
         if isinstance(p[key], bool) or not isinstance(p[key], int):
-            raise WizardError("NF-DPW-003", "%s 必须是整数" % key, fix="传整数（模块 1-8 / 管线 1-3 / 资产 1-3 / 样例 1-3）",
+            raise _fail("%s 必须是整数" % key, "NF-DPW-003", fix="传整数（模块 1-8 / 管线 1-3 / 资产 1-3 / 样例 1-3）",
                               path="$.params.%s" % key, exit_code=2)
     problems: List[Tuple[str, str, str]] = []
     if not (1 <= len(p["domain"]) <= 80):
@@ -508,7 +514,7 @@ def normalize_params(raw: Any) -> Dict[str, Any]:
             problems.append(("$.params.%s" % key, "%s 须在 %d-%d" % (key, lo, hi), "调整计数"))
     if problems:
         details = [{"path": a, "message": b, "fix": c} for a, b, c in problems]
-        raise WizardError("NF-DPW-003", "参数校验失败：%s" % "；".join(x[1] for x in problems[:3]),
+        raise _fail("参数校验失败：%s" % "；".join(x[1] for x in problems[:3]), "NF-DPW-003",
                           fix=problems[0][2], path=problems[0][0], exit_code=2, details=details)
     return {k: p[k] for k in PARAM_KEYS}
 
@@ -831,9 +837,9 @@ def allocate_new(params: Dict[str, Any], ns: Dict[str, Any]) -> Dict[str, Any]:
             if k not in seen:
                 seen.add(k)
                 uniq.append(c)
-        raise WizardError(
-            "NF-DPW-004",
+        raise _fail(
             "编号/命名空间冲突：%s" % "；".join("%s:%s（属 %s）" % (c["namespace"], c["value"], c["owner"]) for c in uniq[:4]),
+            "NF-DPW-004",
             fix=(uniq[0]["fix"] + "；可用候选见 details.suggestions"),
             path="$.allocation", exit_code=3,
             details={"conflicts": uniq, "suggestions": suggestions})
@@ -1127,7 +1133,7 @@ def _schema_errors(doc: Any, name: str, path: str = "$") -> List[str]:
 def _assert_record_schema(record: Dict[str, Any]) -> None:
     errs = _schema_errors(record, "nf-domain-pack-draft")
     if errs:
-        raise WizardError("NF-DPW-001", "草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400],
+        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], "NF-DPW-001",
                           fix="按 app/schema/nf-domain-pack-draft.schema.json 修正；或用向导重新生成草案",
                           path=(errs[0].split(":", 1)[0] if ":" in errs[0] else "$"), exit_code=1)
 
@@ -1160,15 +1166,15 @@ def compose_record(tref: Dict[str, str], params: Dict[str, Any], allocation: Dic
 def _normalize_loaded(record: Any) -> Dict[str, Any]:
     """读盘规范化：文件 digest 以 content 重算；draft_digest 重算；state 由事实推导（不能手改状态）。"""
     if not isinstance(record, dict) or record.get("schema") != DRAFT_SCHEMA:
-        raise WizardError("NF-DPW-001", "草案记录不是 nf-domain-pack-draft/1",
+        raise _fail("草案记录不是 nf-domain-pack-draft/1；请核对输入后重试", "NF-DPW-001",
                           fix="用 nf domain-pack list 看有效草案；损坏文件不要手改", path="$.schema")
     rec = copy.deepcopy(record)
     files = rec.get("files")
     if not isinstance(files, list):
-        raise WizardError("NF-DPW-001", "草案 files 缺失/非数组", fix="按 schema 修正记录", path="$.files")
+        raise _fail("草案 files 缺失/非数组", "NF-DPW-001", fix="按 schema 修正记录", path="$.files")
     for f in files:
         if not isinstance(f, dict) or not isinstance(f.get("content"), str):
-            raise WizardError("NF-DPW-001", "草案 files[] 缺 content/非字符串", fix="按 schema 修正记录", path="$.files")
+            raise _fail("草案 files[] 缺 content/非字符串", "NF-DPW-001", fix="按 schema 修正记录", path="$.files")
         f["digest"] = _sha256_text(f["content"])
     basis = rec.get("basis") if isinstance(rec.get("basis"), dict) else {}
     try:
@@ -1176,7 +1182,7 @@ def _normalize_loaded(record: Any) -> Dict[str, Any]:
                                               rec.get("allocation") or {}, files,
                                               basis.get("copied_from"))
     except Exception as exc:  # noqa: BLE001
-        raise WizardError("NF-DPW-001", "草案 draft_digest 复算失败：%s" % exc, fix="按 schema 修正记录", path="$")
+        raise _fail("草案 draft_digest 复算失败：%s" % exc, "NF-DPW-001", fix="按 schema 修正记录", path="$")
     if isinstance(rec.get("derived_from"), dict):
         rec["derived_from"]["params_digest"] = canonical_digest(rec.get("params") or {})
     rec["state"] = derive_state(rec)
@@ -1187,21 +1193,21 @@ def _load_draft(root: Optional[Any], draft_id: str) -> Dict[str, Any]:
     did = _check_draft_id(draft_id)
     p = draft_path(root, did)
     if not p.is_file():
-        raise WizardError("NF-DPW-002", "草案不存在：%s" % did,
+        raise _fail("草案不存在：%s" % did, "NF-DPW-002",
                           fix="用 nf domain-pack list 查看已有 dpd_ id，检查 --root / NFSTUDIO_HOME",
                           path=str(p), exit_code=1)
     try:
         raw = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise WizardError("NF-DPW-001", "草案文件不可读/非 JSON：%s（%s）" % (p, exc),
+        raise _fail("草案文件不可读/非 JSON：%s（%s）" % (p, exc), "NF-DPW-001",
                           fix="从备份恢复或用向导重新生成；不得手改损坏记录", path=str(p))
     rec = _normalize_loaded(raw)
     if rec.get("id") != did:
-        raise WizardError("NF-DPW-001", "草案文件 id 与文件名不一致：%s != %s" % (rec.get("id"), did),
+        raise _fail("草案文件 id 与文件名不一致：%s != %s" % (rec.get("id"), did), "NF-DPW-001",
                           fix="用 list 查有效 id；不要重命名草案文件", path="$.id")
     errs = _schema_errors(rec, "nf-domain-pack-draft")
     if errs:
-        raise WizardError("NF-DPW-001", "草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400],
+        raise _fail("草案记录不满足 nf-domain-pack-draft/1：%s" % errs[0][:400], "NF-DPW-001",
                           fix="按 app/schema/nf-domain-pack-draft.schema.json 修正记录", path=errs[0][:120])
     return rec
 
@@ -1234,7 +1240,7 @@ def new_draft(root: Optional[Any] = None, repo: Optional[Any] = None,
         existing = _load_draft(rt, did)
         if existing["draft_digest"] == rec["draft_digest"]:
             return existing
-        raise WizardError("NF-DPW-005", "草案 id 冲突：%s 已存在且内容不同" % did,
+        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, "NF-DPW-005",
                           fix="换参数，或显式删除旧草案文件后重试", path="$.id", exit_code=3)
     _save_draft(rt, rec)
     return rec
@@ -1270,7 +1276,7 @@ def list_drafts(root: Optional[Any] = None) -> Dict[str, Any]:
            "drafts": drafts, "invalid": invalid}
     errs = _schema_errors(doc, "nf-domain-pack-list")
     if errs:
-        raise WizardError("NF-DPW-001", "草案清单自检失败：%s" % errs[0][:300],
+        raise _fail("草案清单自检失败：%s" % errs[0][:300], "NF-DPW-001",
                           fix="报告为内部一致性缺陷；请重跑 list", path="$")
     return doc
 
@@ -1709,21 +1715,21 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
     rt, rp = _root_path(root), _repo_path(repo)
     rec = _load_draft(rt, draft_id)
     if rec["state"] == "installed" or (rec.get("install") or {}).get("status") == "installed":
-        raise WizardError("NF-DPW-023", "已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"],
+        raise _fail("已安装草案不可再改（%s）；安装包保留只读快照" % rec["id"], "NF-DPW-023",
                           fix="新建草案或直接编辑本地安装包（本向导不提供已安装草案回写）", exit_code=3)
     if params is not None and file_path is not None:
-        raise WizardError("NF-DPW-012", "edit 一次只能改参数或改一个文件", fix="分两次 edit 调用", exit_code=2)
+        raise _fail("edit 一次只能改参数或改一个文件；请核对输入后重试", "NF-DPW-012", fix="分两次 edit 调用", exit_code=2)
     if params is not None:
         if rec["basis"].get("copied_from"):
-            raise WizardError("NF-DPW-012", "复制来源草案不支持参数重生成（可改文件内容，或重新 copy 新草案）",
+            raise _fail("复制来源草案不支持参数重生成（可改文件内容，或重新 copy 新草案）", "NF-DPW-012",
                               fix="用 edit --file <path> --content/--from-file 改文件；或 domain-pack copy 重新复制",
                               exit_code=3)
         if not isinstance(params, dict):
-            raise WizardError("NF-DPW-003", "params 补丁必须是 object", fix="传 {title: ...} 形式", exit_code=2)
+            raise _fail("params 补丁必须是 object", "NF-DPW-003", fix="传 {title: ...} 形式", exit_code=2)
         merged = {k: rec["params"].get(k) for k in PARAM_KEYS}
         for k, v in params.items():
             if k not in PARAM_KEYS:
-                raise WizardError("NF-DPW-003", "未知参数：%s" % k, fix="只用 %s" % ", ".join(PARAM_KEYS),
+                raise _fail("未知参数：%s" % k, "NF-DPW-003", fix="只用 %s" % ", ".join(PARAM_KEYS),
                                   path="$.params.%s" % k, exit_code=2)
             merged[k] = v
         p = normalize_params(merged)
@@ -1739,11 +1745,11 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
         return new_rec
     if file_path is not None:
         if content is None:
-            raise WizardError("NF-DPW-012", "edit --file 需要新内容（content / --from-file）", fix="补 --content 或 --from-file", exit_code=2)
+            raise _fail("edit --file 需要新内容（content / --from-file）", "NF-DPW-012", fix="补 --content 或 --from-file", exit_code=2)
         files = copy.deepcopy(rec["files"])
         hit = next((f for f in files if f["path"] == file_path), None)
         if hit is None:
-            raise WizardError("NF-DPW-012", "草案无此文件：%s" % file_path,
+            raise _fail("草案无此文件：%s" % file_path, "NF-DPW-012",
                               fix="只能改既有生成文件；path 见 nf domain-pack show 的 files[]",
                               path="$.files", exit_code=2)
         if str(hit["content"]) == str(content):
@@ -1754,7 +1760,7 @@ def edit_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_id:
                                  validation=rec.get("validation"), install=None, draft_id=rec["id"])
         _save_draft(rt, new_rec)
         return new_rec
-    raise WizardError("NF-DPW-012", "edit 需要 params 或 file_path", fix="传 --title ... 或 --file <path> --content ...", exit_code=2)
+    raise _fail("edit 需要 params 或 file_path", "NF-DPW-012", fix="传 --title ... 或 --file <path> --content ...", exit_code=2)
 
 
 # ------------------------------------------------------------------ copy from existing pack
@@ -1805,18 +1811,18 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
     rt, rp = _root_path(root), _repo_path(repo)
     src_names = str(source_pack or "").strip()
     if not src_names:
-        raise WizardError("NF-DPW-011", "copy 需要 source_pack（community/<包名> 或本地已安装包名）",
+        raise _fail("copy 需要 source_pack（community/<包名> 或本地已安装包名）", "NF-DPW-011",
                           fix="用 nf domain-pack check --json 或 nf combine workbench catalog 查源包名", exit_code=2)
     cand = [rp / "community" / src_names, installed_root(rt) / src_names]
     src_dir = next((d for d in cand if (d / "protocol.yaml").is_file()), None)
     if src_dir is None:
-        raise WizardError("NF-DPW-011", "源包不存在或没有 protocol.yaml：%s" % src_names,
+        raise _fail("源包不存在或没有 protocol.yaml：%s" % src_names, "NF-DPW-011",
                           fix="检查源包名与 --repo；不得对缺 protocol.yaml 的目录复制", exit_code=1)
     before = _tree_digest_of(src_dir)
     try:
         src_doc = yaml.safe_load((src_dir / "protocol.yaml").read_text(encoding="utf-8")) or {}
     except Exception as exc:  # noqa: BLE001
-        raise WizardError("NF-DPW-011", "源包 protocol.yaml 不可解析：%s（%s）" % (src_names, exc),
+        raise _fail("源包 protocol.yaml 不可解析：%s（%s）" % (src_names, exc), "NF-DPW-011",
                           fix="修复源包或换一个源包；不近似复制损坏包") from exc
     pkg = src_doc.get("package") or {}
     old_pack_id = str(pkg.get("id") or src_dir.name)
@@ -1826,7 +1832,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         old_version = "1.0.0"
     old_cats = [str(c) for c in (pkg.get("categories") or []) if str(c).strip()]
     if not old_cats:
-        raise WizardError("NF-DPW-011", "源包 %s 缺 categories，无法确定旧前缀并完整重写" % src_names,
+        raise _fail("源包 %s 缺 categories，无法确定旧前缀并完整重写" % src_names, "NF-DPW-011",
                           fix="选择带独占类别的域包作为复制源", exit_code=1)
     old_category = old_cats[0]
     ns = scan_namespace(rp, rt)
@@ -1838,12 +1844,12 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
     # --- source module inventory
     mod_files = sorted((src_dir / "modules").glob("*.md")) if (src_dir / "modules").is_dir() else []
     if not mod_files:
-        raise WizardError("NF-DPW-011", "源包 %s 没有 modules/*.md（组合包/空包不能按域包模板复制）" % src_names,
+        raise _fail("源包 %s 没有 modules/*.md（组合包/空包不能按域包模板复制）" % src_names, "NF-DPW-011",
                           fix="选择带模块的域包作为复制源", exit_code=1)
     range_ids = [str(x) for x in (pkg.get("module_id_range") or [])]
     if len(range_ids) != len(mod_files):
-        raise WizardError("NF-DPW-011", "源包 %s 的 module_id_range(%d) 与 modules 文件数(%d) 不一致，无法完整改写"
-                          % (src_names, len(range_ids), len(mod_files)),
+        raise _fail("源包 %s 的 module_id_range(%d) 与 modules 文件数(%d) 不一致，无法完整改写"
+                          % (src_names, len(range_ids), len(mod_files)), "NF-DPW-011",
                           fix="修复源包登记一致后再复制；不近似复制", exit_code=1)
     src_mods: List[Dict[str, Any]] = []
     for i, mf in enumerate(mod_files):
@@ -1852,32 +1858,32 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         mc = parsed.get("machine_contract") if isinstance(parsed, dict) else None
         old_mid = str((mc or {}).get("id") or range_ids[i]) if isinstance(mc, dict) else range_ids[i]
         if old_mid not in range_ids:
-            raise WizardError("NF-DPW-011", "源包模块文档 %s 的 id=%s 不在 protocol.module_id_range 内，无法完整改写"
-                              % (mf.name, old_mid), fix="修复源包登记一致后再复制", exit_code=1)
+            raise _fail("源包模块文档 %s 的 id=%s 不在 protocol.module_id_range 内，无法完整改写"
+                              % (mf.name, old_mid), "NF-DPW-011", fix="修复源包登记一致后再复制", exit_code=1)
         src_mods.append({"old_id": old_mid, "file": mf.name, "text": text,
                          "layer": str((mc or {}).get("layer") or "P40") if isinstance(mc, dict) else "P40",
                          "name": str((mc or {}).get("name") or mf.stem.split("_", 1)[-1]) if isinstance(mc, dict) else mf.stem,
                          "publish": [str(x) for x in (((mc or {}).get("events") or {}).get("publish") or [])] if isinstance(mc, dict) else []})
     if len({m["old_id"] for m in src_mods}) != len(src_mods):
-        raise WizardError("NF-DPW-011", "源包模块 id 重复，无法一一改写", fix="修复源包后再复制", exit_code=1)
+        raise _fail("源包模块 id 重复，无法一一改写；请核对输入后重试", "NF-DPW-011", fix="修复源包后再复制", exit_code=1)
     src_mods.sort(key=lambda m: range_ids.index(m["old_id"]))
     old_module_ids = [m["old_id"] for m in src_mods]
 
     # --- source pipeline inventory
     pipe_files = sorted((src_dir / "pipelines").glob("*.md")) if (src_dir / "pipelines").is_dir() else []
     if not pipe_files:
-        raise WizardError("NF-DPW-011", "源包 %s 没有 pipelines/*.md，无法完整复制" % src_names,
+        raise _fail("源包 %s 没有 pipelines/*.md，无法完整复制" % src_names, "NF-DPW-011",
                           fix="选择带管线的域包作为复制源", exit_code=1)
     src_pipes: List[Dict[str, Any]] = []
     for pf in pipe_files:
         t = pf.read_text(encoding="utf-8")
         m = re.search(r"(?m)^\s*id:\s*(P[0-9]{2,3})\s*$", t)
         if not m:
-            raise WizardError("NF-DPW-011", "源包管线文件 %s 缺 id，无法完整改写" % pf.name,
+            raise _fail("源包管线文件 %s 缺 id，无法完整改写" % pf.name, "NF-DPW-011",
                               fix="修复源包管线声明后再复制", exit_code=1)
         src_pipes.append({"old_id": m.group(1), "file": pf.name, "text": t})
     if len({p["old_id"] for p in src_pipes}) != len(src_pipes):
-        raise WizardError("NF-DPW-011", "源包管线 id 重复，无法一一改写", fix="修复源包后再复制", exit_code=1)
+        raise _fail("源包管线 id 重复，无法一一改写；请核对输入后重试", "NF-DPW-011", fix="修复源包后再复制", exit_code=1)
     old_pipeline_ids = [p["old_id"] for p in src_pipes]
 
     # --- source asset inventory
@@ -1892,7 +1898,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         try:
             src_prov = json.loads(prov_path.read_text(encoding="utf-8")) or {}
         except ValueError as exc:
-            raise WizardError("NF-DPW-011", "源包 assets/provenance.json 不可解析：%s" % exc,
+            raise _fail("源包 assets/provenance.json 不可解析：%s" % exc, "NF-DPW-011",
                               fix="修复源包 provenance 后再复制", exit_code=1) from exc
     src_assets: List[Dict[str, Any]] = []
     for entry in (src_prov.get("assets") or []):
@@ -1900,7 +1906,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
             continue
         f = str(entry.get("file") or "")
         if not f or f not in src_asset_files:
-            raise WizardError("NF-DPW-011", "源包 provenance 指向缺失资产文件：%r，无法完整复制" % f,
+            raise _fail("源包 provenance 指向缺失资产文件：%r，无法完整复制" % f, "NF-DPW-011",
                               fix="修复源包资产台账后再复制（不近似复制）", exit_code=1)
         src_assets.append(dict(entry))
     listed = {str(a.get("file")) for a in src_assets}
@@ -1935,25 +1941,25 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         sug = {"pack_ids": [c for c in (_suggest_pack_id(new_pack, ns),) if c],
                "categories": [_suggest_free_category(new_cat, ns)],
                "pipeline_ids": available_pipeline_ids(ns, 3)}
-        raise WizardError("NF-DPW-004", "复制目标命名空间冲突：%s" % "；".join(
-            "%s:%s" % (c["namespace"], c["value"]) for c in conflicts[:4]),
+        raise _fail("复制目标命名空间冲突：%s" % "；".join(
+            "%s:%s" % (c["namespace"], c["value"]) for c in conflicts[:4]), "NF-DPW-004",
             fix=conflicts[0]["fix"], path="$.allocation", exit_code=3,
             details={"conflicts": conflicts, "suggestions": sug})
     new_pipe_ids = available_pipeline_ids(ns, len(old_pipeline_ids))
     if len(new_pipe_ids) < len(old_pipeline_ids):
-        raise WizardError("NF-DPW-004", "可用管线号不足（需要 %d 个）" % len(old_pipeline_ids),
+        raise _fail("可用管线号不足（需要 %d 个）" % len(old_pipeline_ids), "NF-DPW-004",
                           fix="减少源包管线数量或清理占用", exit_code=3)
     slug_new = _slug(new_pack)
     stem_prefix = "Dp" + slug_new
     new_mod_ids = ["%s:M%02d" % (new_cat, i + 1) for i in range(len(src_mods))]
     for i, mid in enumerate(new_mod_ids):
         if mid in ns["module_ids"]:
-            raise WizardError("NF-DPW-004", "新模块号已被占用：%s（属 %s）" % (mid, ns["module_ids"][mid]),
+            raise _fail("新模块号已被占用：%s（属 %s）" % (mid, ns["module_ids"][mid]), "NF-DPW-004",
                               fix="换 --category 使类内段独占", exit_code=3)
     for i in range(len(src_mods)):
         st = stem_prefix + "M%02d" % (i + 1)
         if st in ns["module_stems"] or st in ns["core_stems"]:
-            raise WizardError("NF-DPW-004", "新模块文件名裸号与已有冲突：%s" % st,
+            raise _fail("新模块文件名裸号与已有冲突：%s" % st, "NF-DPW-004",
                               fix="换 --pack-id 改变哈希前缀", exit_code=3)
     used_keys = set(ns["asset_keys"])
     new_asset_keys: List[str] = []
@@ -2014,8 +2020,8 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         parsed = csc._fence_yaml(ntext, "machine_contract") or {}
         nmc = parsed.get("machine_contract") if isinstance(parsed, dict) else None
         if not isinstance(nmc, dict) or str(nmc.get("id")) != new_mod_ids[i]:
-            raise WizardError("NF-DPW-011", "模块 %s 无法完整重写为新 id %s（machine_contract.id 不匹配）"
-                              % (om["file"], new_mod_ids[i]),
+            raise _fail("模块 %s 无法完整重写为新 id %s（machine_contract.id 不匹配）"
+                              % (om["file"], new_mod_ids[i]), "NF-DPW-011",
                               fix="源包模块文档格式特殊；请换源包或手写模板草案", exit_code=1)
         rest = om["file"].split("_", 1)[1] if "_" in om["file"] else om["file"]
         nrest = _rewrite_text(rest, pairs)
@@ -2031,7 +2037,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
     for i, op in enumerate(src_pipes):
         ptext = _rewrite_text(op["text"], pairs)
         if not re.search(r"(?m)^\s*id:\s*" + re.escape(new_pipe_ids[i]) + r"\s*$", ptext):
-            raise WizardError("NF-DPW-011", "管线 %s 无法完整重写为新 id %s" % (op["file"], new_pipe_ids[i]),
+            raise _fail("管线 %s 无法完整重写为新 id %s" % (op["file"], new_pipe_ids[i]), "NF-DPW-011",
                               fix="源包管线声明格式特殊；请换源包", exit_code=1)
         oname = op["file"]
         if oname.startswith(op["old_id"]):
@@ -2057,7 +2063,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         try:
             atext = srcf.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as exc:
-            raise WizardError("NF-DPW-011", "资产文件不可读/非 UTF-8：%s（%s）" % (of, exc),
+            raise _fail("资产文件不可读/非 UTF-8：%s（%s）" % (of, exc), "NF-DPW-011",
                               fix="换一个纯文本资产源包或先修复源包", exit_code=1) from exc
         files.append({"kind": "asset", "path": "assets/" + nf, "content": _rewrite_text(atext, pairs)})
         omid = str(old_entry.get("module") or "")
@@ -2103,12 +2109,12 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
     rec = compose_record(tref, params, allocation, files, cf, draft_id=did)
     sissues = _structural_issues(rec)
     if sissues:
-        raise WizardError("NF-DPW-011", "复制无法完整重写/生成（%d 项）：%s" % (len(sissues), sissues[0]["message"]),
+        raise _fail("复制无法完整重写/生成（%d 项）：%s" % (len(sissues), sissues[0]["message"]), "NF-DPW-011",
                           fix=sissues[0]["fix"], path=sissues[0]["path"], exit_code=1,
                           details={"issues": sissues, "conflicts": []})
     after = _tree_digest_of(src_dir)
     if after != before:
-        raise WizardError("NF-DPW-019", "源包在复制过程中被修改（%s）" % src_names,
+        raise _fail("源包在复制过程中被修改（%s）" % src_names, "NF-DPW-019",
                           fix="复制必须只读源包；检查并发写者后重试", exit_code=1,
                           details={"before": before, "after": after})
     path = draft_path(rt, did)
@@ -2116,7 +2122,7 @@ def copy_pack(root: Optional[Any] = None, repo: Optional[Any] = None, source_pac
         existing = _load_draft(rt, did)
         if existing["draft_digest"] == rec["draft_digest"]:
             return existing
-        raise WizardError("NF-DPW-005", "草案 id 冲突：%s 已存在且内容不同" % did,
+        raise _fail("草案 id 冲突：%s 已存在且内容不同" % did, "NF-DPW-005",
                           fix="显式换 --pack-id/--category 或删除旧草案后重试", path="$.id", exit_code=3)
     _save_draft(rt, rec)
     return rec
@@ -2130,10 +2136,10 @@ def _load_catalog(root: Optional[Any]) -> Dict[str, Any]:
     try:
         doc = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise WizardError("NF-DPW-016", "本地安装清单 catalog.json 不可读/非 JSON：%s" % exc,
+        raise _fail("本地安装清单 catalog.json 不可读/非 JSON：%s" % exc, "NF-DPW-016",
                           fix="从备份恢复 catalog.json；不覆盖损坏清单；检查数据根权限", path=str(p)) from exc
     if not isinstance(doc, dict) or not isinstance(doc.get("entries"), list):
-        raise WizardError("NF-DPW-016", "本地安装清单 catalog.json 结构非法（entries 非数组）",
+        raise _fail("本地安装清单 catalog.json 结构非法（entries 非数组）；请核对输入后重试", "NF-DPW-016",
                           fix="从备份恢复 catalog.json；不覆盖损坏清单", path=str(p))
     return doc
 
@@ -2248,11 +2254,11 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
     rt, rp = _root_path(root), _repo_path(repo)
     rec = _load_draft(rt, draft_id)
     if confirm is not True:
-        raise WizardError("NF-DPW-007", "安装需显式确认（--confirm / MCP consent=true）",
+        raise _fail("安装需显式确认（--confirm / MCP consent=true）", "NF-DPW-007",
                           fix="确认草案、校验结果与安装目标后带 --confirm 重试；无确认零副作用",
                           path="$.confirm", exit_code=3)
     if rec["state"] == "installed":
-        raise WizardError("NF-DPW-008", "草案已安装（%s）；不重复安装、不覆盖" % rec["id"],
+        raise _fail("草案已安装（%s）；不重复安装、不覆盖" % rec["id"], "NF-DPW-008",
                           fix="用 nf domain-pack list 查看已安装记录；需要新版本请新建草案", exit_code=3)
     v = rec.get("validation")
     fresh_ok = (rec["state"] == "validated" and isinstance(v, dict) and v.get("ok") is True
@@ -2260,12 +2266,12 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
                 and v.get("validated_digest") == rec["draft_digest"]
                 and not (v.get("issues") or []))
     if not fresh_ok:
-        raise WizardError("NF-DPW-006", "安装被拒：草案不是 fresh validated（state=%s）" % rec["state"],
+        raise _fail("安装被拒：草案不是 fresh validated（state=%s）" % rec["state"], "NF-DPW-006",
                           fix="先 nf domain-pack validate <id> 到 state=validated；修改后旧校验失效须重验",
                           path="$.validation", exit_code=3)
     sissues = _structural_issues(rec)
     if sissues:
-        raise WizardError("NF-DPW-020", "安装被拒：草案结构/类别不完整（%s）" % sissues[0]["message"],
+        raise _fail("安装被拒：草案结构/类别不完整（%s）" % sissues[0]["message"], "NF-DPW-020",
                           fix=sissues[0]["fix"], path=sissues[0]["path"], exit_code=3,
                           details={"issues": sissues})
     alloc = rec["allocation"]
@@ -2275,8 +2281,8 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
     target = installed_root(rt) / pack
     conflicts = _install_conflicts(rec, ns, catalog, target)
     if conflicts:
-        raise WizardError("NF-DPW-008", "安装目标已被占用：%s" % "；".join(
-            "%s:%s（%s）" % (c["namespace"], c["value"], c["owner"]) for c in conflicts[:4]),
+        raise _fail("安装目标已被占用：%s" % "；".join(
+            "%s:%s（%s）" % (c["namespace"], c["value"], c["owner"]) for c in conflicts[:4]), "NF-DPW-008",
             fix=conflicts[0]["fix"], path=conflicts[0]["value"], exit_code=3,
             details={"conflicts": conflicts})
     stage = staging_root(rt) / ("%s__%s__%s" % (pack, rec["id"][-8:], os.getpid()))
@@ -2297,7 +2303,7 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
         for f in rec["files"]:
             rel = str(f["path"])
             if not _safe_rel(rel):
-                raise WizardError("NF-DPW-015", "安装路径不安全：%r" % rel, fix="拒绝越界/绝对路径", exit_code=3)
+                raise _fail("安装路径不安全：%r" % rel, "NF-DPW-015", fix="拒绝越界/绝对路径", exit_code=3)
             _write_staged_file(stage / Path(*rel.split("/")), str(f["content"]))
         for f in rec["files"]:
             sp = stage / Path(*str(f["path"]).split("/"))
@@ -2345,7 +2351,7 @@ def install_draft(root: Optional[Any] = None, repo: Optional[Any] = None, draft_
                 shutil.rmtree(stage, ignore_errors=True)
         if isinstance(exc, WizardError):
             raise
-        raise WizardError("NF-DPW-016", "安装失败（已回滚，无半成品）：%s: %s" % (type(exc).__name__, exc),
+        raise _fail("安装失败（已回滚，无半成品）：%s: %s" % (type(exc).__name__, exc), "NF-DPW-016",
                           fix="检查数据根写权限/磁盘后重试；catalog 与既有包保持原状", path=str(target),
                           exit_code=1, details={"rolled_back": True}) from exc
 
@@ -2367,12 +2373,12 @@ PY_OPS: Dict[str, str] = {
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     """registry 发布的 Python op（domain-pack-*）：MCP / nf_op / CLI 共用同一入口。"""
     if name not in PY_OPS:
-        raise WizardError("NF-DPW-017", "未知域包向导 op：%r" % (name,),
+        raise _fail("未知域包向导 op：%r" % (name,), "NF-DPW-017",
                           fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)), exit_code=2)
     if req is None:
         req = {}
     if not isinstance(req, dict):
-        raise WizardError("NF-DPW-017", "op 请求体必须是 JSON object", fix="传 {root?, repo?, ...}", exit_code=2)
+        raise _fail("op 请求体必须是 JSON object", "NF-DPW-017", fix="传 {root?, repo?, ...}", exit_code=2)
     root = req.get("root") or None
     repo = req.get("repo") or None
     did = str(req.get("draft_id") or req.get("id") or "")
@@ -2399,7 +2405,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         return validate_draft(root, repo, did, at=req.get("at"))
     if name == "domain-pack-install":
         return install_draft(root, repo, did, confirm=req.get("confirm") is True, at=req.get("at"))
-    raise WizardError("NF-DPW-017", "未知域包向导 op：%r" % (name,), exit_code=2)
+    raise _fail("未知域包向导 op：%r" % (name,), "NF-DPW-017", exit_code=2)
 
 
 __all__ = [

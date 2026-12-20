@@ -223,6 +223,8 @@ def cli_commands(root: str = ".") -> set:
 
     别名也算命令面（2026-10-01 修）：`add_parser("shell", aliases=["terminal"])` 的 `nf terminal`
     是 argparse 真能跑的；只认主名会把文档里的别名误判成「不是 CLI 子命令」。
+    Phase0.3 起 scripts/nf.py 把 nf 未拥有、但 nf_app.cli 真实注册的 app-only 顶层命令同进程转发
+    （`_forward_to_nf_app`），故命令面 = nf argparse 面 ∪ 转发面（真实可执行的都算；重名仍归 nf）。
     """
     nf_path = os.path.join(root, "scripts", "nf.py")
     if not os.path.exists(nf_path):
@@ -232,7 +234,31 @@ def cli_commands(root: str = ".") -> set:
     cmds = set(re.findall(r'sub\.add_parser\(\s*"([a-z0-9-]+)"', nf_src))
     for group in re.findall(r"aliases\s*=\s*\[([^\]]*)\]", nf_src):
         cmds.update(re.findall(r'"([a-z0-9-]+)"', group))
+    cmds |= _forwarded_app_commands(root)
     return cmds
+
+
+def _forwarded_app_commands(root: str) -> set:
+    """nf_app.cli 注册、且 scripts/nf.py 会转发的顶层命令名；缺 nf_app/坏件即空集（不改变原行为）。"""
+    cli_dir = os.path.abspath(os.path.join(root, "app", "cli"))
+    if not os.path.isfile(os.path.join(cli_dir, "nf_app", "cli.py")):
+        return set()
+    try:
+        import sys
+        if cli_dir not in sys.path:
+            sys.path.insert(0, cli_dir)
+        try:
+            from nf_app.cli import build_parser as _build_nf_app_parser
+        except ImportError:
+            return set()
+        parser = _build_nf_app_parser()
+    except Exception:
+        return set()
+    for action in getattr(parser, "_actions", ()):
+        choices = getattr(action, "choices", None)
+        if choices is not None and hasattr(action, "add_parser"):
+            return {str(c) for c in choices}
+    return set()
 
 
 def command_face(root: str = ".") -> tuple:

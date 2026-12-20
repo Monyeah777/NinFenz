@@ -1,8 +1,8 @@
 {
-  "approved_at": "2026-12-14",
+  "approved_at": "2026-12-20",
   "approved_by": "Monyeah777",
-  "note": "U-090 后重算",
+  "note": "全量收口重算：clean HEAD 修复纯度/审计/命令面/终端策展后 27/27 conformant；按 AGENTS 重新批准",
   "schema": "nf-approval/1",
   "subject": "protocol/conformance_report.json",
-  "subject_digest": "4db74c546560223a8a5bebb178c60cc2137c9275db684aa520045a61b9fb7443"
+  "subject_digest": "a09e4b106e07a6a9575298f9090c6732cae831d195ad0f00a6e6d602d85a7661"
 }

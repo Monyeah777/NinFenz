@@ -18,7 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "app" / "cli") not in sys.path:
     sys.path.insert(0, str(ROOT / "app" / "cli"))
 
-from nf_app.capability_index import main  # noqa: E402
+try:
+    from nf_app.capability_index import main  # noqa: E402
+except ImportError as exc:
+    raise SystemExit("缺少 nf_app.capability_index（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
 
 if __name__ == "__main__":
     raise SystemExit(main())

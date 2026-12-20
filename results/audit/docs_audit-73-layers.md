@@ -10,8 +10,8 @@ subjects:
   - desktop/src/core/layer_model.py:aa8d635330e16e611bf5a4582806be2b3cec7102d07c44a1aca05dc553934330
   - desktop/tests/test_layer_model.py:8cea98de879a4bdf795f95afff9c8fa9a7675ebac227018b7b7694a158bfd69c
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - desktop/tests/test_purity_scan.py:6979d6c7f88822141daf73d04ac6e86b29ae47e01f5f35a8be80145925fca2d3
-  - scripts/nf.py:7ca5daa31afed317ecbcb3cbb35d4c1564470d136ac4b54a85c5c35ccdae36b7
+  - desktop/tests/test_purity_scan.py:ecdd86186a482e48ce9ee6fc1107c27c888e24eab70d8dd23d448a87a9de9c2b
+  - scripts/nf.py:86c92dc85d7ec74eb377fc65e6c615d4ab49993c47daeab296254b122b6a8334
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - docs/layers.md:c7defb75c9060444fd5e9ca8736897c2e5d868a9de8350d82ad3632e411e70a5
   - docs/L3_FROZEN.md:019608fb2660c25643679007d1b5b324cde5c4a689ee6d2c1dcda5146f950652
@@ -23,6 +23,10 @@ subjects:
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
 
 ---
+> 重审（2026-12-20）：延续本波重审：desktop/tests/test_purity_scan.py 的 sink 棘轮计数随 V6-14/15/17 已登记站点更新（23→33，附理由）；按 audit rebind 更新摘要，不改审计结论
+
+> 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
 
 > 重审（2026-12-14）：U-089：shell 注入 main 后重算

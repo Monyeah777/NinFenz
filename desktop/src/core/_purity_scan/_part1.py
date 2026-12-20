@@ -136,6 +136,28 @@ SINK_ALLOW = {
         "Preset 删除（remove_preset）：路径由 Store._safe_name 拼装且限于 presets_root 之下",
     "watch.py:unlink":
         "监听机制自检自建临时目录内的探针件（probe.txt）清理；路径不来自外部输入",
+    "combo_compat.py:unlink":
+        "相容性报告写锁的自清：只删 <NFSTUDIO_HOME>/combos/compat_reports/<ccp_16hex>.lock 这个本模块用 "
+        "O_CREAT|O_EXCL 刚创建的锁文件；report_id 已由 _check_report_id 正则校验为 ccp_<16hex>，路径由 data "
+        "root 单源拼装，不接收任意路径；拿到锁后才进入 finally，不误删别人的锁",
+    "combo_workbench.py:unlink":
+        "组合工作台写锁与失败回滚自清：(a) data-root/combos/workbenches/<cwb_16hex>.lock 为本模块用 "
+        "O_CREAT|O_EXCL 现建、wb_id 已过正则校验；(b) _restore_tree/_restore_file 只删本轮物化在 "
+        "community/<package>（package 经 PACKAGE_NAME_RE 与 _check_materialize_target 查验）内新增的文件，或"
+        "回滚新增的登记件（快照证明本轮前不存在）；(c) create_order 失败只删本轮刚创建、id 来自 order "
+        "对象的 orders/<order_id>.json。落点由 data root/repo root 单源拼装，不接收任意外部删除路径",
+    "combo_workbench.py:shutil.rmtree":
+        "_restore_tree 的快照回滚：仅当快照 existed=False（该 community/<package> 目录本轮前不存在）才整目录"
+        "删除；若目录本来存在，则只按快照删本轮新增子项并恢复旧字节。target_dir 的 package 经 "
+        "PACKAGE_NAME_RE 与 _check_materialize_target 查验，不接受任意外部删除路径",
+    "domain_pack_wizard.py:shutil.rmtree":
+        "向导的临时/新建目录自清：(a) _run_validators 的 vroot 由 tempfile.mkdtemp 在 "
+        "data-root/domain_packs/tmp 下现建；(b) install_draft 失败回滚只删本轮刚建的 staging 及已 moved=True 的"
+        " installed/<pack>（pack 来自通过结构校验的草案 allocation，安装前 _install_conflicts 已确认目标不存在）"
+        "；不删除既有数据、主目录或仓库根",
+    "domain_pack_wizard.py:unlink":
+        "install_draft 失败回滚时删除刚新建的本地清单 catalog.json：仅当 catalog_before is None（该文件本轮"
+        "前不存在）才删；catalog_file 由 catalog_path(rt) 在 data-root 下拼装，不接收外部路径",
 }
 
 

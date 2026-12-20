@@ -313,7 +313,10 @@ class PurityScanTest(unittest.TestCase):
         # 2026-11-08 再 +1（22 -> 23）：快照互斥锁的自清 lock.unlink()——只删自己写的
         #   .worktrees/gate-snap/.snapshot.lock（落点单源、删前核对 pid），理由已登记
         #   SINK_ALLOW["release_conclusion.py:unlink"]。用于并发会话互清 worktree 的实测问题。
-        self.assertLessEqual(stats.get("sinks", 0), 23)
+        # 2026-12-20：23 -> 33（V6-14/15/17 新面的 11 处已登记站点：combo_compat 写锁 1、
+        #   combo_workbench 写锁/物化回滚/建单回滚 5、domain_pack_wizard 校验临时根/安装回滚 5；
+        #   均在 SINK_ALLOW 写明不可注入理由，未登记 sink 仍由上一断言判死）
+        self.assertLessEqual(stats.get("sinks", 0), 33)
 
 
 class SinkRegistryTest(unittest.TestCase):

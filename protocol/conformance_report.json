@@ -121,8 +121,8 @@
     },
     {
       "description": "内容建模三件（词表/规范说明件/数据契约）",
-      "detail": "词表 12 · 规范件 37 / 说明件 2838 · 数据契约 106",
-      "digest": "30baaccec14e8ce7c3898903183a4b9908e3af37f110d97097e502b567941792",
+      "detail": "词表 12 · 规范件 37 / 说明件 2840 · 数据契约 106",
+      "digest": "38a534317c580e0caf1d31c9a66a6e6235e4caadec14401817c8a60c08913acf",
       "id": "modeling",
       "ok": true
     },
@@ -191,7 +191,7 @@
     }
   ],
   "passed": 27,
-  "root": "bc46b78858c7acf3d2415371abfbf726edb8178af50050f7dafb8b605125c164",
+  "root": "91f3e00e3bd6ea9988fbb802062f2f7ea79d690c6bc47c1c42628fd959ad0543",
   "schema": "nf-conformance/1",
   "total": 27,
   "verdict": "conformant"

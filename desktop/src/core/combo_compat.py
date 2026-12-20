@@ -81,8 +81,9 @@ class CompatError(WorkbenchError):
     """带 NF-CC 码/fix/path 的相容性报告错误（fail-closed）；与 WorkbenchError 同一信封。"""
 
 
-def _err(code: str, message: str, fix: str = "", path: str = "", exit_code: int = 1,
+def _err(message: str, code: str, fix: str = "", path: str = "", exit_code: int = 1,
          result: Any = None) -> CompatError:
+    """构造带码相容性错误：message 在前（R4 修复指引随首参消息呈现），code 保留为机读码。"""
     return CompatError(code, message, fix=fix, path=path, exit_code=exit_code, result=result)
 
 
@@ -97,7 +98,7 @@ def _report_path(root: Optional[Any], report_id: str) -> Path:
 
 def _check_report_id(report_id: Any) -> str:
     if not isinstance(report_id, str) or not REPORT_ID_RE.fullmatch(report_id):
-        raise _err("NF-CC-009", "报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,),
+        raise _err("报告 id 不合法：%r（需 ccp_<16 位小写 hex>）" % (report_id,), "NF-CC-009",
                    fix="用 compat-list 查看已保存报告 id；不要用文件路径/前缀当 id", path="$.id", exit_code=2)
     return report_id
 
@@ -110,10 +111,10 @@ def _report_lock(root: Optional[Any], report_id: str) -> Iterator[Path]:
     try:
         fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError as exc:
-        raise _err("NF-CC-011", "报告 %s 正被另一个写入者锁住：%s" % (report_id, lock),
+        raise _err("报告 %s 正被另一个写入者锁住：%s" % (report_id, lock), "NF-CC-011",
                    fix="等另一个写者完成；确认是残留锁后手工删除该 .lock 再试", path=str(lock)) from exc
     except OSError as exc:
-        raise _err("NF-CC-012", "创建报告写锁失败：%s：%s" % (lock, exc),
+        raise _err("创建报告写锁失败：%s：%s" % (lock, exc), "NF-CC-012",
                    fix="检查数据根权限/磁盘") from exc
     try:
         os.write(fd, json.dumps({"pid": os.getpid(), "at": cw._now()}).encode("utf-8"))
@@ -133,7 +134,7 @@ def _write_report(root: Optional[Any], report_id: str, doc: Dict[str, Any]) -> P
     try:
         cw._atomic_write_text(path, cw._pretty(doc))
     except OSError as exc:
-        raise _err("NF-CC-012", "报告写盘失败：%s：%s" % (path, exc),
+        raise _err("报告写盘失败：%s：%s" % (path, exc), "NF-CC-012",
                    fix="检查数据根权限/磁盘空间后重试；失败不得留下半截报告") from exc
     return path
 
@@ -235,33 +236,33 @@ def _finish(report: Dict[str, Any], acks: Optional[Sequence[Dict[str, Any]]] = N
 def _verify_report(doc: Dict[str, Any], *, require_saved: bool = False) -> None:
     errs = _validate_schema(doc)
     if errs:
-        raise _err("NF-CC-001", "报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]),
+        raise _err("报告不符合 nf-combo-compat/1 schema：%s" % "；".join(errs[:4]), "NF-CC-001",
                    fix="按 app/schema/nf-combo-compat.schema.json 修正；不要手改报告文件硬过",
                    path=errs[0].split(":", 1)[0])
     digest = report_digest_of(doc)
     if digest != doc.get("report_digest"):
-        raise _err("NF-CC-001", "report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
-                   % (doc.get("report_digest"), digest),
+        raise _err("report_digest 与报告内容不一致（文件被改或损坏）：存 %s ≠ 复算 %s"
+                   % (doc.get("report_digest"), digest), "NF-CC-001",
                    fix="丢弃被改的报告，从工作台 compat-save 重新生成；不要手改 digest", path="$.report_digest")
     want_id = "ccp_" + digest[:16]
     if doc.get("id") != want_id:
-        raise _err("NF-CC-001", "报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id),
+        raise _err("报告 id（%r）与 report_digest 派生值（%s）不一致" % (doc.get("id"), want_id), "NF-CC-001",
                    fix="重新 compat-save 生成", path="$.id")
     ids = [f.get("id") for f in doc.get("findings") or []]
     if len(ids) != len(set(ids)):
-        raise _err("NF-CC-001", "findings[].id 重复", fix="重新 compat-save 生成", path="$.findings")
+        raise _err("findings[].id 重复；请核对输入后重试", "NF-CC-001", fix="重新 compat-save 生成", path="$.findings")
     by_id = {f["id"]: f for f in doc.get("findings") or []}
     for a in doc.get("acks") or []:
         f = by_id.get(a.get("finding_id"))
         if f is None or f.get("severity") != "soft":
-            raise _err("NF-CC-001", "acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
-                       % (a.get("finding_id"),), fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
+            raise _err("acks 非法：finding %r 不存在或不是 soft（hard 永不可 ack）"
+                       % (a.get("finding_id"),), "NF-CC-001", fix="不得手改 acks；只经 compat-ack 对 soft finding 显式确认",
                        path="$.acks")
         if a.get("report_digest") != doc.get("report_digest"):
-            raise _err("NF-CC-001", "acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）",
+            raise _err("acks 非法：report_digest 与本报告不符（旧报告的 ack 不可复用）；请核对输入后重试", "NF-CC-001",
                        fix="在当前报告上重新 compat-ack", path="$.acks")
     if require_saved and not doc.get("saved_at"):
-        raise _err("NF-CC-001", "报告缺少 saved_at（非 compat-save 保存的文件）",
+        raise _err("报告缺少 saved_at（非 compat-save 保存的文件）", "NF-CC-001",
                    fix="用 compat-save 保存", path="$.saved_at")
 
 
@@ -269,21 +270,21 @@ def _load_report(root: Optional[Any], report_id: str) -> Dict[str, Any]:
     rid = _check_report_id(report_id)
     path = _report_path(root, rid)
     if not path.is_file():
-        raise _err("NF-CC-002", "报告不存在：%s（%s）" % (rid, path),
+        raise _err("报告不存在：%s（%s）" % (rid, path), "NF-CC-002",
                    fix="用 nf combine workbench compat-list 查看已保存报告；先 compat-save <cwb_id> 生成",
                    path=str(path))
     try:
         if path.stat().st_size > MAX_REPORT_BYTES:
-            raise _err("NF-CC-001", "报告文件过大（>%d 字节），拒绝读取" % MAX_REPORT_BYTES,
+            raise _err("报告文件过大（>%d 字节），拒绝读取" % MAX_REPORT_BYTES, "NF-CC-001",
                        fix="报告应很小；从 compat-save 重新生成，不要塞入大对象", path=str(path))
         doc = json.loads(path.read_text(encoding="utf-8"))
     except CompatError:
         raise
     except (OSError, ValueError) as exc:
-        raise _err("NF-CC-001", "报告不是合法 JSON：%s（%s）" % (path, exc),
+        raise _err("报告不是合法 JSON：%s（%s）" % (path, exc), "NF-CC-001",
                    fix="从 compat-save 重新生成；不要改名冒充好报告", path=str(path)) from exc
     if not isinstance(doc, dict):
-        raise _err("NF-CC-001", "报告顶层不是 JSON object：%s" % path, path=str(path))
+        raise _err("报告顶层不是 JSON object：%s" % path, "NF-CC-001", path=str(path))
     _verify_report(doc, require_saved=True)
     return doc
 
@@ -1232,13 +1233,13 @@ def _generate_from_doc(repo: Path, doc: Dict[str, Any]) -> Dict[str, Any]:
     # 这里不再重复 stat 全源面（大选择下 ~100ms/次）。
     sel_doc = doc.get("selection") or {}
     if not any((sel_doc.get(k) or []) for k in ("packs", "modules", "assets")):
-        raise _err("NF-CC-010", "工作台选择为空（packs/modules/assets 都未选），无法生成相容性报告",
+        raise _err("工作台选择为空（packs/modules/assets 都未选），无法生成相容性报告", "NF-CC-010",
                    fix="先用 nf combine workbench edit <id> --add-packs/--add-modules ... --confirm 选入来源，再生成报告",
                    path="$.selection")
     meta = _Meta(repo)
     res = doc.get("result") or {}
     if not isinstance(res.get("certificate"), dict):
-        raise _err("NF-CC-010", "工作台缺 result.certificate，无法生成相容性报告",
+        raise _err("工作台缺 result.certificate，无法生成相容性报告", "NF-CC-010",
                    fix="重新 solve/save 工作台后再生成", path="$.result.certificate")
     contrib = _contributing_packs(meta, doc)
     # 先读并缓存 union 模块文档（摘要/契约/槽/许可一次读完并回填 file_sha），再聚合 pack facts，
@@ -1345,7 +1346,7 @@ def save_report(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
                 confirm: bool = False) -> Dict[str, Any]:
     """生成并保存报告（写需 confirm）：绑定当前 workbench revision/selection/combo/源元数据；不覆盖既有 acks。"""
     if confirm is not True:
-        raise _err("NF-CC-007", "保存相容性报告是写操作，需要显式确认（--confirm / _meta.consent=true）",
+        raise _err("保存相容性报告是写操作，需要显式确认（--confirm / _meta.consent=true）", "NF-CC-007",
                    fix="加 --confirm（CLI）或 params._meta.consent=true + capability grant（MCP）",
                    exit_code=2)
     rt = cw._root_path(root)
@@ -1354,7 +1355,7 @@ def save_report(root: Optional[Any], repo: Optional[Any], wb_id: str, *,
     cur = doc if revision is None else cw.load_workbench(rt, rp, wb_id)
     fresh, reason = _binding_fresh(rp, doc, cur)
     if not fresh:
-        raise _err("NF-CC-010", "工作台 %s@r%s 已陈旧（%s），不能保存 fresh 相容性报告" % (wb_id, doc.get("revision"), reason),
+        raise _err("工作台 %s@r%s 已陈旧（%s），不能保存 fresh 相容性报告" % (wb_id, doc.get("revision"), reason), "NF-CC-010",
                    fix="先 nf combine workbench edit <id> --expected-revision %s --confirm 重新求解并保存新 revision，再 compat-save"
                        % cur.get("revision"),
                    path="$.result", result={"freshness": {"fresh": False, "reason": reason}})
@@ -1453,7 +1454,7 @@ def ack_finding(root: Optional[Any], repo: Optional[Any], report_id: str, findin
                 confirm: bool = False) -> Dict[str, Any]:
     """对 soft finding 记录显式 ack（写需 confirm）；hard/info/未知 finding 拒绝；旧报告/stale 拒绝。"""
     if confirm is not True:
-        raise _err("NF-CC-007", "ack 是写操作，需要显式确认（--confirm / _meta.consent=true）",
+        raise _err("ack 是写操作，需要显式确认（--confirm / _meta.consent=true）", "NF-CC-007",
                    fix="加 --confirm（CLI）或 params._meta.consent=true + capability grant（MCP）",
                    exit_code=2)
     rt = cw._root_path(root)
@@ -1461,8 +1462,8 @@ def ack_finding(root: Optional[Any], repo: Optional[Any], report_id: str, findin
     shown = show_report(rt, rp, report_id)
     rid = shown["id"]
     if not shown.get("fresh"):
-        raise _err("NF-CC-003", "报告 %s 已过期/绑定失效（%s），不能在其上记录 ack 作为通过凭据"
-                   % (rid, shown.get("stale_reason") or "stale"),
+        raise _err("报告 %s 已过期/绑定失效（%s），不能在其上记录 ack 作为通过凭据"
+                   % (rid, shown.get("stale_reason") or "stale"), "NF-CC-003",
                    fix="按当前工作台 revision 重新 compat-save 生成报告，再对 soft finding ack",
                    path="$.report_id", result={"report_id": rid, "report_digest": shown.get("report_digest"),
                                                "state": shown.get("state"), "stale_reason": shown.get("stale_reason")})
@@ -1470,15 +1471,15 @@ def ack_finding(root: Optional[Any], repo: Optional[Any], report_id: str, findin
     by_id = {f["id"]: f for f in shown.get("findings") or []}
     f = by_id.get(fid)
     if f is None:
-        raise _err("NF-CC-008", "finding %r 不在报告 %s 中" % (fid, rid),
+        raise _err("finding %r 不在报告 %s 中" % (fid, rid), "NF-CC-008",
                    fix="用 compat-show <report_id> 看 findings[].id（形如 F-001）", path="$.finding_id")
     if f.get("severity") == "hard":
-        raise _err("NF-CC-008", "finding %s 是 hard 冲突，永不可 ack：只能按 fix 改选择后重算" % fid,
+        raise _err("finding %s 是 hard 冲突，永不可 ack：只能按 fix 改选择后重算" % fid, "NF-CC-008",
                    fix=f.get("fix") or "按 findings[].fix 修复后重新生成报告", path="$.finding_id",
                    result={"finding": f})
     if f.get("severity") != "soft":
-        raise _err("NF-CC-008", "finding %s 是 %s 级，无需/不可 ack（只对 soft 记录显式知悉）"
-                   % (fid, f.get("severity")), fix="只有 soft finding 需要 ack", path="$.finding_id")
+        raise _err("finding %s 是 %s 级，无需/不可 ack（只对 soft 记录显式知悉）"
+                   % (fid, f.get("severity")), "NF-CC-008", fix="只有 soft finding 需要 ack", path="$.finding_id")
     ts = cw._now(at)
     actor = str(by or "").strip() or "local-user"
     with _report_lock(rt, rid):
@@ -1536,7 +1537,7 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
         except CompatError:
             raise
         except Exception as exc:  # noqa: BLE001 - 报告生成失败不得放行
-            raise _err("NF-CC-010", "生成相容性报告失败，不能%s：%s" % (action, exc),
+            raise _err("生成相容性报告失败，不能%s：%s" % (action, exc), "NF-CC-010",
                        fix="检查源包元数据/工作台后 compat-save 重试；报告生成失败不放行",
                        path="$.report_id") from exc
         expected_id = regen["id"]
@@ -1553,9 +1554,9 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
                         continue
                     if (r.get("workbench_ref") or {}).get("workbench_id") == wb_id:
                         stale_ids.append(r["id"])
-            raise _err("NF-CC-006",
-                       "工作台 %s@r%s 没有 fresh 相容性报告，不能%s（需与当前 revision/selection/combo/源包元数据一致的 ccp_ 报告）"
+            raise _err("工作台 %s@r%s 没有 fresh 相容性报告，不能%s（需与当前 revision/selection/combo/源包元数据一致的 ccp_ 报告）"
                        % (wb_id, ref_expected["workbench_revision"], action),
+                       "NF-CC-006",
                        fix="先 nf combine workbench compat-save <id> --confirm 生成并保存报告；再对 soft findings compat-ack",
                        path="$.report_id",
                        result={"workbench_id": wb_id, "workbench_revision": ref_expected["workbench_revision"],
@@ -1568,9 +1569,9 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
            if ref.get(k) != ref_expected.get(k)]
     if ref.get("workbench_id") != wb_id or bad:
         shown = _finish(saved, saved.get("acks") or [], False, "binding_mismatch")
-        raise _err("NF-CC-003",
-                   "报告 %s 绑定的工作台/revision/selection/combo 与当前 %s@r%s 不一致（%s）：stale，不可作%s的通过凭据"
+        raise _err("报告 %s 绑定的工作台/revision/selection/combo 与当前 %s@r%s 不一致（%s）：stale，不可作%s的通过凭据"
                    % (saved["id"], wb_id, ref_expected["workbench_revision"], ",".join(bad) or "workbench_id", action),
+                   "NF-CC-003",
                    fix="用当前 revision 重新 compat-save 并处理 findings/ack 后重试；旧报告保留审计但不放行",
                    path="$.report_id",
                    result={"report_id": saved["id"], "report_digest": saved["report_digest"],
@@ -1582,8 +1583,8 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
     if not ok or regen["report_digest"] != saved.get("report_digest"):
         reason = why or "source_metadata_changed"
         shown = _finish(saved, saved.get("acks") or [], False, reason)
-        raise _err("NF-CC-003",
-                   "报告 %s 已过期（%s）：源包/元数据或工作台结果已变，stale 报告不可作%s的通过凭据" % (saved["id"], reason, action),
+        raise _err("报告 %s 已过期（%s）：源包/元数据或工作台结果已变，stale 报告不可作%s的通过凭据" % (saved["id"], reason, action),
+                   "NF-CC-003",
                    fix="先 nf combine workbench edit/save 刷新工作台，再 compat-save 生成新报告并 ack；旧报告保留但不可作通过",
                    path="$.report_id",
                    result={"report_id": saved["id"], "report_digest": saved["report_digest"], "state": "stale",
@@ -1597,10 +1598,10 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
                    "state": report.get("state"), "summary": summary, "acks": report.get("acks") or []}
     if summary["hard"] > 0:
         hard = [f for f in findings if f.get("severity") == "hard"]
-        raise _err("NF-CC-004",
-                   "存在 %d 条 hard 相容性冲突，禁止%s（报告 %s / %s）：%s"
+        raise _err("存在 %d 条 hard 相容性冲突，禁止%s（报告 %s / %s）：%s"
                    % (len(hard), action, report["id"], report["report_digest"][:16],
                       "；".join("%s %s@%s" % (f.get("id"), f.get("code"), f.get("target")) for f in hard[:6])),
+                   "NF-CC-004",
                    fix="按 result.findings[].fix 改选择或补依赖后重新 solve/save 并 compat-save；hard 不可 ack，不写盘/不建单",
                    path="$.report_id",
                    result={**base_result, "findings": [_finding_brief(f) for f in hard],
@@ -1608,10 +1609,10 @@ def gate_for(root: Optional[Any], repo: Optional[Any], wb_id: str, doc: Dict[str
     if summary["soft_unacked"] > 0:
         unacked_ids = {f["id"] for f in findings if f.get("severity") == "soft"} - {a["finding_id"] for a in _valid_acks(report)}
         unacked = [f for f in findings if f["id"] in unacked_ids]
-        raise _err("NF-CC-005",
-                   "存在 %d 条未显式 ack 的 soft 告警（报告 %s / %s），不能%s：%s"
+        raise _err("存在 %d 条未显式 ack 的 soft 告警（报告 %s / %s），不能%s：%s"
                    % (len(unacked), report["id"], report["report_digest"][:16], action,
                       "；".join("%s %s@%s" % (f.get("id"), f.get("code"), f.get("target")) for f in unacked[:6])),
+                   "NF-CC-005",
                    fix="逐条 nf combine workbench compat-ack %s --finding <id> --by <who> --confirm 后重试；或改选择消除告警"
                        % report["id"],
                    path="$.report_id",
@@ -1632,11 +1633,11 @@ PY_OPS: Dict[str, str] = {
 
 def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if name not in PY_OPS:
-        raise _err("NF-CC-009", "未知相容性报告 op：%r" % (name,), fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)))
+        raise _err("未知相容性报告 op：%r" % (name,), "NF-CC-009", fix="只在 %s 内选" % ", ".join(sorted(PY_OPS)))
     if req is None:
         req = {}
     if not isinstance(req, dict):
-        raise _err("NF-CC-009", "op 请求体必须是 JSON object", fix="传 {root?, repo?, ...}")
+        raise _err("op 请求体必须是 JSON object", "NF-CC-009", fix="传 {root?, repo?, ...}")
     root = req.get("root") or None
     repo = req.get("repo") or None
     if name == "combo-workbench-compat":
@@ -1656,7 +1657,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
                            str(req.get("finding_id") or req.get("finding") or ""),
                            by=str(req.get("by") or "local-user"), at=req.get("at"),
                            note=req.get("note"), confirm=req.get("confirm") is True)
-    raise _err("NF-CC-009", "未知相容性报告 op：%r" % (name,))
+    raise _err("未知相容性报告 op：%r" % (name,), "NF-CC-009")
 
 
 __all__ = ["CompatError", "SCHEMA", "LIST_SCHEMA", "DISCLAIMER", "REPORT_ID_RE", "report_dir",

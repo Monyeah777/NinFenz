@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import json
 import os
 
 from core import atomic_write
@@ -11,6 +12,7 @@ from core import repo_face as _repo_face
 from ._part1 import (
     HEADER_MARK,
     LEDGER_FILE,
+    LEDGER_SCHEMA_VERSION,
     SHELF_GLOBS,
     VALID_STATUS,
     VALID_TIER,
@@ -22,6 +24,23 @@ from ._part1 import (
     parse_header,
     save_ledger,
 )
+
+
+def _is_asset_ledger_file(ledger_path: str) -> bool:
+    """同名 provenance.json 是否为资产台账（而非 V7 run/recipe 的 provenance 工件）。
+
+    资产台账真源带 schema_version="1" 或 assets；V7 run provenance 用 schema="nf-provenance/1"、
+    recipe provenance 用 recipe/steps，均不含台账字段（app/fixtures 下同名文件曾被误当台账判红）。
+    不可读/非 JSON/非对象仍返回 True，让 verify_ledger_dir 如实报损坏而非静默跳过。
+    """
+    try:
+        with open(ledger_path, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    return data.get("schema_version") == LEDGER_SCHEMA_VERSION or "assets" in data
 
 
 def remove_entry(assets_root: str, key: str, ledger_path: str | None = None) -> dict:
@@ -233,7 +252,7 @@ def verify_root(root: str) -> tuple:
     issues.extend(shape_issues)
     stats["shelves"] = shape_stats["shelves"]
     for base, dirs, files in _walk_repo(root):
-        if LEDGER_FILE in files:
+        if LEDGER_FILE in files and _is_asset_ledger_file(os.path.join(base, LEDGER_FILE)):
             dir_issues, dir_stats = verify_ledger_dir(base, os.path.join(base, LEDGER_FILE))
             issues.extend(dir_issues)
             stats["ledgers"] += 1
@@ -246,7 +265,7 @@ def iter_assets(root: str):
     """浏览：逐台账展开为行（台账级 package/tier 与条目字段合并），按目录+文件排序。"""
     rows = []
     for base, dirs, files in _walk_repo(root):
-        if LEDGER_FILE not in files:
+        if LEDGER_FILE not in files or not _is_asset_ledger_file(os.path.join(base, LEDGER_FILE)):
             continue
         try:
             ledger = load_ledger(os.path.join(base, LEDGER_FILE))
@@ -292,7 +311,7 @@ def inventory_root(root: str) -> list:
     """库存盘点：返回台账摘要行（目录/package/tier/在册数/未托管数/问题数），按目录排序。"""
     rows = []
     for base, dirs, files in _walk_repo(root):
-        if LEDGER_FILE not in files:
+        if LEDGER_FILE not in files or not _is_asset_ledger_file(os.path.join(base, LEDGER_FILE)):
             continue
         lp = os.path.join(base, LEDGER_FILE)
         try:

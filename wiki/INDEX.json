@@ -834,7 +834,7 @@
       "type": "pipeline"
     },
     {
-      "digest": "d9009968db9e6adcfbb906fd4be3fa4b454ee294447d9827fa3cb2dd5bfb8e94",
+      "digest": "23ba498124bd0ffd42e58dbb5339e3aca9f6513a67fd8958f796e224013aae6a",
       "id": "wiki:protocol:production/assembly",
       "source": "protocol/production/assembly.schema.json",
       "summary": "assembly.schema.json 契约（https://ninfenz.dev/production/assembly.schema.json）",

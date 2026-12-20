@@ -4124,7 +4124,7 @@
         ]
       },
       "provenance": {
-        "digest": "d9009968db9e6adcfbb906fd4be3fa4b454ee294447d9827fa3cb2dd5bfb8e94",
+        "digest": "23ba498124bd0ffd42e58dbb5339e3aca9f6513a67fd8958f796e224013aae6a",
         "source": "protocol/production/assembly.schema.json"
       },
       "relations": [],

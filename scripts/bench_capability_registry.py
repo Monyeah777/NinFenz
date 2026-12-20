@@ -21,7 +21,10 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 import nf_capabilities as nc  # noqa: E402
-from nf_app.capability_contract import validate_instance  # noqa: E402
+try:
+    from nf_app.capability_contract import validate_instance  # noqa: E402
+except ImportError as exc:
+    raise SystemExit("缺少 nf_app.capability_contract（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
 
 
 def synthetic_doc(n: int = 1000) -> dict:

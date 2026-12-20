@@ -9,7 +9,7 @@
 
 KIND = 'nf-terminal-surface'
 SCHEMA = 'nf-terminal-surface/1'
-DIGEST = 'sha256:dd30a88586652fbea86953ec372172ae5401a00cd927b28d4463cf326dfbffe9'
+DIGEST = 'sha256:586c9df6c7c164f6e5eaa220a448fda743b81de22f5439e36dbd5416c3ace8da'
 SOURCE = {'module': 'desktop/src/core/terminal.py',
  'tables': ['ZONES',
             'FAMILIES',
@@ -483,7 +483,8 @@ FAMILIES = [{'id': 'start',
                'import',
                'cockpit',
                'cockpit-ab',
-               'agent']},
+               'agent',
+               'plan-token']},
  {'id': 'shelf',
   'name': '资产与货架',
   'summary': '市场、资产台账、模块生命周期、管线派生、组合引擎、域包工厂、产出形态',

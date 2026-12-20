@@ -25,8 +25,11 @@ for p in (ROOT / "scripts", ROOT / "app" / "cli"):
         sys.path.insert(0, str(p))
 
 import nf_tools  # noqa: E402
-from nf_app.canonical import canonical_bytes  # noqa: E402
-from nf_app.capability_contract import validate_instance  # noqa: E402
+try:
+    from nf_app.canonical import canonical_bytes  # noqa: E402
+    from nf_app.capability_contract import validate_instance  # noqa: E402
+except ImportError as exc:
+    raise SystemExit("缺少 nf_app（app/cli 控制面）；请确认 app/cli/nf_app 在场并可通过 PYTHONPATH 导入后重试") from exc
 
 OUT = ROOT / "app" / "capability-registry.json"
 CAPS = ROOT / "protocol" / "capabilities.json"

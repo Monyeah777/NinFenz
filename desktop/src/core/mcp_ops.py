@@ -560,8 +560,11 @@ def _tool_recipe_card(args: Dict[str, Any]) -> Dict[str, Any]:
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
         _sys.path.insert(0, cli_dir)
-    from nf_app import core
-    from nf_app.errors import AppError
+    try:
+        from nf_app import core
+        from nf_app.errors import AppError
+    except ImportError as exc:
+        raise RuntimeError("缺少 nf_app（app/cli 控制面）；请确认 app/cli/nf_app 在场并可通过 PYTHONPATH 导入后重试") from exc
 
     recipe = args.get("recipe")
     if not isinstance(recipe, dict):
@@ -588,8 +591,11 @@ def _tool_param_table(args: Dict[str, Any]) -> Dict[str, Any]:
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
         _sys.path.insert(0, cli_dir)
-    from nf_app import core
-    from nf_app.errors import AppError
+    try:
+        from nf_app import core
+        from nf_app.errors import AppError
+    except ImportError as exc:
+        raise RuntimeError("缺少 nf_app（app/cli 控制面）；请确认 app/cli/nf_app 在场并可通过 PYTHONPATH 导入后重试") from exc
 
     recipe = args.get("recipe")
     if not isinstance(recipe, dict):
@@ -607,8 +613,11 @@ def _tool_repro_verify(args: Dict[str, Any]) -> Dict[str, Any]:
     cli_dir = str(root / "app" / "cli")
     if cli_dir not in _sys.path:
         _sys.path.insert(0, cli_dir)
-    from nf_app import core
-    from nf_app.errors import AppError, envelope_from_core
+    try:
+        from nf_app import core
+        from nf_app.errors import AppError, envelope_from_core
+    except ImportError as exc:
+        raise RuntimeError("缺少 nf_app（app/cli 控制面）；请确认 app/cli/nf_app 在场并可通过 PYTHONPATH 导入后重试") from exc
 
     dir_ = args.get("dir")
     if not isinstance(dir_, str) or not dir_:
@@ -622,7 +631,7 @@ def _tool_repro_verify(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("%s: %s（%s）" % (err.code, err.message, err.fix or ""))
     result = env.get("result")
     if not isinstance(result, dict):
-        raise ValueError("repro-verify 未返回对象结果")
+        raise ValueError("repro-verify 未返回对象结果；请核对 core 版本与输入后重试")
     # ok=false 是校验结果（exit 0 的 report），不是协议错误：原样返回给 agent 读 missing/fix。
     return dict(result)
 
