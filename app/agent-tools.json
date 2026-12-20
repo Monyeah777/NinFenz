@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 626
+    "pro": 634
   },
   "daily": [
     {
@@ -2777,6 +2777,38 @@
         "draft"
       ],
       "title": "删除草稿"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "delivery-receipt-list",
+      "ops": [
+        "delivery-receipt-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "delivery-receipt-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "delivery-spec-list",
+      "ops": [
+        "delivery-spec-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "delivery-spec-list"
     },
     {
       "default": "allow",
@@ -5799,6 +5831,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "order-batch-list",
+      "ops": [
+        "order-batch-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-batch-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "order-branch-list",
+      "ops": [
+        "order-branch-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "order-branch-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "order-can-build",
       "ops": [
         "order-can-build"
@@ -6492,6 +6556,38 @@
       "title": "系列计划"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "plugin-debug-capabilities",
+      "ops": [
+        "plugin-debug-capabilities"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plugin-debug-capabilities"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "plugin-debug-sessions",
+      "ops": [
+        "plugin-debug-sessions"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "plugin-debug-sessions"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "point-create",
@@ -6762,6 +6858,38 @@
         "export"
       ],
       "title": "preview-verify"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "production-series-list",
+      "ops": [
+        "production-series-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "production-series-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "production-template-list",
+      "ops": [
+        "production-template-list"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "production-template-list"
     },
     {
       "default": "allow",

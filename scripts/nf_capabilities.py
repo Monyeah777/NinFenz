@@ -37,7 +37,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-18.12"
+VERSION = "cap-reg-2026-12-20.13"
 
 #: S5：examples 是契约（能过自身 schema；有 output 的会同时过 output schema）。
 #: 写入能力的例子要真实执行成本/落盘风险，未核实前留空，由 warnings 明示欠账。
@@ -347,6 +347,48 @@ EXTRA_REQUEST_SPECS = {
     "quantity-locales": {"required": [], "properties": {"locale": {"type": "string", "minLength": 1, "description": "可选：只回该 locale 的格式表"}}},
     "quantity-date": {"required": ["value", "locale"], "properties": {"value": {"type": "string", "minLength": 1}, "locale": {"type": "string", "minLength": 1}}},
     "quantity-render": {"required": [], "anyOf": [{"required": ["quantity"]}, {"required": ["value", "unit", "precision", "locale"]}], "properties": {"quantity": {"type": "object"}, "value": {"type": "string"}, "unit": {"type": "string"}, "precision": {"type": "object"}, "locale": {"type": "string"}, "dimension": {"type": "string"}, "targets": {"type": "array", "items": {"enum": ["md", "html", "docx", "pdf", "card", "qa"]}}, "title": {"type": "string"}, "out_dir": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}},
+    # Phase1 V7 只读垂直切片（desktop/src/core/v7_readonly_ops.py；CLI.md §3 未登记，
+    # 字段按 nf_app 引擎函数实读 + handler；全部 side_effect=none；root 为数据根路径）。
+    "production-template-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "status": {"type": "string", "enum": ["draft", "locked"]},
+                       "name": {"type": "string"}},
+    },
+    "production-series-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "name": {"type": "string"}},
+    },
+    "order-batch-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
+    },
+    "order-branch-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "main": {"type": "string"},
+                       "state": {"type": "string",
+                                 "enum": ["active", "adopted", "discarded", "superseded"]}},
+    },
+    "delivery-receipt-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1},
+                       "order": {"type": "string"}},
+    },
+    "delivery-spec-list": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
+    },
+    "plugin-debug-capabilities": {
+        "required": [],
+        "properties": {"root": {"type": "string",
+                                   "description": "可选：兼容同族 --root 选项；capabilities 为静态清单，不读盘"}},
+    },
+    "plugin-debug-sessions": {
+        "required": ["root"],
+        "properties": {"root": {"type": "string", "minLength": 1}},
+    },
 }
 #: 已登记 op 中，CLI.md 的简写（斜杠备选、对象字面量、+ 继承）不能由通用解析器
 #: 精确还原的：按 core handler 的实读补正。仍以 registry 为唯一输出源。

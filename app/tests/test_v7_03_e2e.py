@@ -989,12 +989,15 @@ def test_q13_cli_human_honest_surface_and_order_regression(tmp_path):
     h = run_cli("order-batch", "--root", str(root), "retry", "--id", "ob_human-0002", "--row", "2", "--confirm")
     assert h.returncode == 0 and "retry row 2" in h.stdout and "→ succeeded" in h.stdout
 
-    # 纯 Python 先例如实登记：不新增 Rust op / capability-registry entry / MCP / Studio
+    # Phase1 只读垂直切片：order-batch-list 已入 registry（side_effect=none，MCP/CLI py_ops 可调）；
+    # 其余 order-batch-* 写面仍未注册（不新增 Rust op / 写面 entry）。
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     entries = reg.get("entries") or reg.get("ops") or []
     assert entries, "capability-registry 应有 entries"
     names = [str(e.get("name", "")) for e in entries]
-    assert not any("order-batch" in n for n in names), "V7-03 纯 Python：不新增 capability-registry entry"
+    e = next((x for x in entries if x.get("name") == "order-batch-list"), None)
+    assert e is not None and e["side_effect"] == "none" and e["annotations"]["readOnlyHint"] is True
+    assert not any(n.startswith("order-batch-") and n != "order-batch-list" for n in names)
     assert not any("batch-plan" in n or "batch-run" in n for n in names)
     # 既有 order 语义：批量生成的每单可原 check/show/release；释放后 batch show 仍不误报篡改
     chk = run_cli("--json", "order", "--root", str(root), "check", oid)

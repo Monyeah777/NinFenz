@@ -312,6 +312,16 @@ PY_OPS = {
     "domain-pack-edit": "fs_write",
     "domain-pack-validate": "fs_write",
     "domain-pack-install": "fs_write",
+    # Phase1 V7 只读垂直切片（desktop/src/core/v7_readonly_ops.py；直调既有 nf_app 读函数，
+    # 全部 side_effect=none，不写盘）。
+    "production-template-list": "none",
+    "production-series-list": "none",
+    "order-batch-list": "none",
+    "order-branch-list": "none",
+    "delivery-receipt-list": "none",
+    "delivery-spec-list": "none",
+    "plugin-debug-capabilities": "none",
+    "plugin-debug-sessions": "none",
 }
 
 SIDE_EFFECTS = ("none", "fs_write", "unknown")

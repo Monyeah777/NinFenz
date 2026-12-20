@@ -125,7 +125,7 @@ def test_01_schema_fixtures_registry_docs_errors_and_studio_static():
         assert code in codes, code
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 590
+    assert len(reg["entries"]) == 598
     for op in ("my-action-save", "my-action-update", "my-action-list", "my-action-show", "my-action-run"):
         assert op in by, op
         assert by[op]["surfaces"]["cli"] and by[op]["surfaces"]["mcp"], op
@@ -712,9 +712,9 @@ def test_13_performance_64_step_show_12_step_run_and_30_action_list(tmp_path):
 def test_14_regression_surface_matrix_existing_ops_and_plan_section_10(tmp_path):
     root = tmp_path / "root"; root.mkdir()
     envl = run_cli("surface-matrix", "verify", "--json").envelope()
-    assert envl["ok"] is True and envl["result"]["ok"] is True and envl["result"]["ops_total"] == 590
+    assert envl["ok"] is True and envl["result"]["ok"] is True and envl["result"]["ops_total"] == 598
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
-    assert len(reg["entries"]) == 590
+    assert len(reg["entries"]) == 598
     assert _call("capability-registry", {})["registry_digest"] == reg["registry_digest"]
     c = _call("canonical", {"value": {"a": 1}})
     assert c == {"canonical": '{"a":1}', "digest": "015abd7f5cc57a2dd94b7590f04ad8084273905ee33ec5cebeae62276a97f862"}

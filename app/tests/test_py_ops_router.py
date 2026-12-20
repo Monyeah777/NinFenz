@@ -1,6 +1,6 @@
 """Phase0：Python 面 op 的共享路由（core.py_ops）与 CLI/matrix 真实性回归。
 
-- 22 条 PY_OPS（combo-workbench-* 13 + domain-pack-* 9）不走 Rust dispatch；
+ - Python 面 PY_OPS（combo-workbench-* 13 + domain-pack-* 9 + Phase1 V7 只读 8）不走 Rust dispatch；
   曾因 dev run 无条件 core.call_ok 而报 NF-E-003，而 matrix 仍记 cli present。
 - 锁定：名称/副作用的单一真源、两族读走通、业务错误统一转 PyOpError、
   matrix 的 cli present 必须同时有 catalog 映射与真实路由（Rust dispatch / Python py_ops）。
@@ -27,11 +27,13 @@ import nf_tools  # noqa: E402
 def test_router_names_and_side_effects_are_single_source() -> None:
     from core import combo_workbench as cw
     from core import domain_pack_wizard as dpw
+    from core import v7_readonly_ops as v7
     expected = dict(cw.PY_OPS)
     expected.update(dpw.PY_OPS)
+    expected.update(v7.PY_OPS)
     assert py_ops.side_effects() == expected
     assert set(py_ops.names()) == set(nf_tools.PY_OPS)
-    assert len(py_ops.names()) == 22
+    assert len(py_ops.names()) == 30
     assert all(py_ops.is_python_op(n) for n in py_ops.names())
     assert not py_ops.is_python_op("canonical") and not py_ops.is_python_op(None)
 

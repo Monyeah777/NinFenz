@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 590,
+  "count": 598,
   "documented_count": 486,
   "undocumented": [
     "agent-policy-resolve",
@@ -44,6 +44,8 @@
     "dataset-swap-preview",
     "dataset-validate",
     "dataset-verify",
+    "delivery-receipt-list",
+    "delivery-spec-list",
     "form-check",
     "form-list",
     "form-show",
@@ -89,6 +91,10 @@
     "object-type-register",
     "object-type-show",
     "object-type-validate",
+    "order-batch-list",
+    "order-branch-list",
+    "plugin-debug-capabilities",
+    "plugin-debug-sessions",
     "point-create",
     "point-edit",
     "point-list",
@@ -97,6 +103,8 @@
     "point-usage",
     "point-view-create",
     "point-view-show",
+    "production-series-list",
+    "production-template-list",
     "quantity-date",
     "quantity-locales",
     "quantity-parse",
@@ -116,7 +124,7 @@
     "workbench-graph"
   ],
   "side_effects": {
-    "none": 386,
+    "none": 394,
     "fs_write": 204,
     "unknown": 0
   },
@@ -2871,6 +2879,39 @@
         "id",
         "root",
         "text"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "delivery-receipt-list",
+      "documented": false,
+      "request_fields": [
+        "order",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "delivery-spec-list",
+      "documented": false,
+      "request_fields": [
+        "root"
       ],
       "request": "",
       "result": "",
@@ -6373,6 +6414,40 @@
       ]
     },
     {
+      "name": "order-batch-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "order-branch-list",
+      "documented": false,
+      "request_fields": [
+        "main",
+        "root",
+        "state"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "order-can-build",
       "documented": true,
       "request_fields": [
@@ -7165,6 +7240,38 @@
       ]
     },
     {
+      "name": "plugin-debug-capabilities",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "plugin-debug-sessions",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "point-create",
       "documented": false,
       "request_fields": [
@@ -7509,6 +7616,41 @@
       "request": "`preview`: nf-form-preview/1, `root?`, `artifact?`（内联）或 `artifact_kind/artifact_id`",
       "result": "`nf-form-preview-verify/1`（valid,stale,freshness_checked,preview_digest_recorded/computed/matches,preview_html_digest_*,id_matches,export_parity{重算+recorded_aligned/recorded_*_digest/digests_match},current_preview_digest,current_matches,current_artifact_digest,issues[],verify_digest）",
       "exit": "只读；复算 digest/html/id、重跑真实 export parity、按 root/artifact 检查 stale 与 anchor；内容被改/摘要不符 → NF-PRV-021，过期 → NF-PRV-022，来源缺失/过期 → NF-PRV-023；valid=false 仍返回报告（exit 0）",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "production-series-list",
+      "documented": false,
+      "request_fields": [
+        "name",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "production-template-list",
+      "documented": false,
+      "request_fields": [
+        "name",
+        "root",
+        "status"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
       "side_effect": "none",
       "ends": [
         "cli",
@@ -11492,7 +11634,7 @@
       ]
     }
   ],
-  "registry_digest": "ee5838660dee2a8a08544c3ffa3d1022417ec7e9fba17d7d151aca4910ca3793",
-  "registry_version": "cap-reg-2026-12-18.12",
-  "digest": "31becdc59e4f89ab488e20e62fed6f1ce107098c437a9a5bd839fdda0e2264c6"
+  "registry_digest": "331368376ea1b7cb876eed53a4ec710b41b90758791938e2071935d1daacd81a",
+  "registry_version": "cap-reg-2026-12-20.13",
+  "digest": "c36a611ab6f45a47ed6e6dbb74b55e43a764460665e9d0bf02d54f26c628f728"
 }

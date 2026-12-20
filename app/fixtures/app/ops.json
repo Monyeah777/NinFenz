@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "86629c55ce8a04a0ce083a107ccad016f9fabf27a286a17e2de95300aec13273",
+  "source_sha256": "3e7441b866c536c3e79d40eb5a52e98c73446351261780a66f7ec723bbe285de",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1304,6 +1304,8 @@
     "dataset-swap-preview",
     "dataset-validate",
     "dataset-verify",
+    "delivery-receipt-list",
+    "delivery-spec-list",
     "diff-accept",
     "diff-acceptance-list",
     "diff-acceptance-show",
@@ -1466,6 +1468,8 @@
     "object-type-show",
     "object-type-validate",
     "order-archive",
+    "order-batch-list",
+    "order-branch-list",
     "order-can-build",
     "order-check",
     "order-close",
@@ -1496,6 +1500,8 @@
     "param-validate",
     "plan-explain",
     "plan-solve",
+    "plugin-debug-capabilities",
+    "plugin-debug-sessions",
     "point-create",
     "point-edit",
     "point-list",
@@ -1511,6 +1517,8 @@
     "preview-show",
     "preview-source",
     "preview-verify",
+    "production-series-list",
+    "production-template-list",
     "projection-create",
     "projection-history",
     "projection-impact",
@@ -1920,11 +1928,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 590,
+    "total_ops": 598,
     "app_facing": 67,
-    "engine_only": 523,
+    "engine_only": 531,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 104
+    "unknown_documented": 112
   }
 }
