@@ -1,0 +1,109 @@
+{
+ "content": {
+  "blocks": [
+   {
+    "kind": "paragraph",
+    "text": "星桥 3.0 发布说明"
+   },
+   {
+    "kind": "paragraph",
+    "text": "离线优先的协作发布"
+   },
+   {
+    "kind": "heading",
+    "level": 1,
+    "text": "一、离线可用"
+   },
+   {
+    "kind": "paragraph",
+    "text": "断网时仍可编辑、审阅与导出，恢复连接后再同步变更。"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "text": "二、发布节奏"
+   },
+   {
+    "kind": "paragraph",
+    "text": "稳定版每两周发布一次"
+   },
+   {
+    "kind": "paragraph",
+    "text": "安全修复随到随发"
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "text": "回退保障"
+   },
+   {
+    "kind": "paragraph",
+    "text": "升级前保留上一版本"
+   },
+   {
+    "kind": "paragraph",
+    "text": "异常时一键回退且不丢内容"
+   },
+   {
+    "kind": "paragraph",
+    "text": "发布检查：A & B < C"
+   },
+   {
+    "kind": "paragraph",
+    "text": "最后一段正文。"
+   }
+  ],
+  "blocks_count": 12,
+  "chars": 132,
+  "content_digest": "7ccc155f09d60a87a0493aa2d873bb60fc453a743ead16daf7af1bc0ac40e4b1",
+  "headings": [
+   "一、离线可用",
+   "二、发布节奏",
+   "回退保障"
+  ],
+  "headings_count": 3,
+  "title": "一、离线可用",
+  "words": 18
+ },
+ "pins": {
+  "source_rich.document.xml": {
+   "bytes": 2034,
+   "sha256": "c6bdcb4d0fbb9e125ae54dd15526e600461ed6178f6d4c6c04760889de1cb94d"
+  },
+  "source_rich.numbering.xml": {
+   "bytes": 699,
+   "sha256": "99e36c1dd13ee2d371724e68e343a85c45cb7d50d1787e63d7647c2b948b1b52"
+  }
+ },
+ "render": {
+  "rendered_at": "2026-12-20T04:00:00Z",
+  "rendered_by": "human:alice",
+  "styles": {
+   "sty_formal_paper": {
+    "bytes": 3686,
+    "sha256": "35a69f1644dfd3b68000f04f6e4d617b30474d700b07f2f31bfa4349b9a41da8"
+   },
+   "sty_modern_brief": {
+    "bytes": 3648,
+    "sha256": "f234919b029d94581c824fdaf0c2a63d0771df79cd62cb5102bd0f71b5d97c1c"
+   }
+  }
+ },
+ "schema": "nf-style-pack-render-examples/1",
+ "zip_build": {
+  "bytes": 1273,
+  "parts": [
+   "word/document.xml",
+   "word/numbering.xml"
+  ],
+  "sha256": "ac1ecd4bec8e8623486cb5056f71b21f71765d03aa46326215a65bc8da5397f9",
+  "zip_date_time": [
+   2026,
+   12,
+   19,
+   8,
+   0,
+   0
+  ]
+ }
+}

@@ -59,6 +59,7 @@ SCHEMA_FILES = [
     "nf-style-pack-doc-state.schema.json",
     "nf-style-pack-show.schema.json",
     "nf-style-pack-preview.schema.json",
+    "nf-style-pack-render-docx.schema.json",
     "nf-style-pack-apply.schema.json",
     "nf-style-pack-diff.schema.json",
     "nf-style-pack-export.schema.json",
@@ -66,7 +67,7 @@ SCHEMA_FILES = [
     "nf-style-pack-verify.schema.json",
     "nf-style-pack-list.schema.json",
 ]
-SUBCOMMANDS = ["apply", "diff", "export", "import", "list", "preview", "show", "verify"]
+SUBCOMMANDS = ["apply", "diff", "export", "import", "list", "preview", "render-docx", "show", "verify"]
 ERROR_CODES = {"NF-SPK-001": 2, "NF-SPK-002": 3, "NF-SPK-003": 3, "NF-SPK-004": 3, "NF-SPK-005": 3}
 EXPECTED_TESTS = [
     "test_t01_schemas_errorcodes_cli_docs_pure_python_exactly_14",

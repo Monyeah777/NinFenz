@@ -1,4 +1,4 @@
-"""V7-83 style-pack CLI（纯 Python）：list/show/preview/apply/diff/export/import/verify。"""
+"""V7-83 style-pack CLI（纯 Python）：list/show/preview/apply/diff/export/import/verify/render-docx。"""
 from __future__ import annotations
 
 import json
@@ -134,6 +134,22 @@ def cmd_import(args) -> Outcome:
     return Outcome(result=r, human=NL.join(lines))
 
 
+def cmd_render_docx(args) -> Outcome:
+    r = sp.render_docx(_root(args), args.style, args.doc, args.out, at=getattr(args, "at", None),
+                       by=getattr(args, "by", None), expect_digest=getattr(args, "expect_digest", None))
+    lines = ["style-pack render-docx: " + r["style_ref"]["id"] + "@" + r["style_ref"]["version"]
+             + " -> " + r["out"],
+             "  bytes=" + str(r["bytes"]) + " sha256=" + r["sha256"],
+             "  content_digest: " + r["content_digest"] + " (preserved=" + ("true" if r["content_preserved"] else "false")
+             + ", source_modified=" + ("true" if r["source_modified"] else "false") + ")",
+             "  words=" + str(r["words"]) + " chars=" + str(r["chars"]) + " blocks=" + str(r["blocks_count"])
+             + " headings=" + str(r["headings_count"]),
+             "  parts: " + ", ".join(r["docx_parts"]) + " (zip_timestamp=" + r["zip_timestamp"] + ")",
+             "  rendered_at=" + r["rendered_at"] + " rendered_by=" + r["rendered_by"],
+             "result_digest: " + r["result_digest"]]
+    return Outcome(result=r, human=NL.join(lines))
+
+
 def cmd_verify(args) -> Outcome:
     r = sp.verify(_root(args), getattr(args, "style", None), getattr(args, "expect_digest", None))
     c = r["counts"]
@@ -151,4 +167,3 @@ def cmd_verify(args) -> Outcome:
         lines.append("  issue [" + i["kind"] + "] " + i["code"] + ": " + i["message"])
     lines.append("state_digest: " + r["state_digest"] + " result_digest: " + r["result_digest"])
     return Outcome(result=r, human=NL.join(lines))
-

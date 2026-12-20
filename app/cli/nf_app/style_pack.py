@@ -4,7 +4,9 @@
 （markdown / docx / html 文档模型与投影）；show/preview 输出真实 tokens + CSS + HTML 样张；
 apply 把样式应用到文档只改 style_ref/tokens/CSS/render，正文内容摘要逐字节保持；
 diff 只读列出 changed token paths old→new + 左右并排样张；export/import 校验摘要；
-verify 全量/单样式 fail-closed 检出篡改/过期。标准库 + canonical/errors；未接 Rust/MCP/Studio。
+verify 全量/单样式 fail-closed 检出篡改/过期；render-docx 把 tokens 渲染为真实 .docx（OOXML zip：
+styles.xml 字体/字号/颜色/标题/行高/段距 + sectPr 页边距 + 固定元数据；正文只来自源 docx、不丢字，
+输出 O_EXCL 不覆盖已有路径、不改源文档）。标准库 + canonical/errors；未接 Rust/MCP/Studio。
 """
 from __future__ import annotations
 
@@ -31,6 +33,7 @@ STATE_SCHEMA = "nf-style-pack-doc-state/1"
 SHOW_SCHEMA = "nf-style-pack-show/1"
 PREVIEW_SCHEMA = "nf-style-pack-preview/1"
 APPLY_SCHEMA = "nf-style-pack-apply/1"
+RENDER_DOCX_SCHEMA = "nf-style-pack-render-docx/1"
 DIFF_SCHEMA = "nf-style-pack-diff/1"
 EXPORT_SCHEMA = "nf-style-pack-export/1"
 IMPORT_SCHEMA = "nf-style-pack-import/1"
@@ -72,7 +75,16 @@ STATE_KEYS = {"schema", "doc_id", "doc_format", "doc_source", "source_sha256", "
               "style_ref", "previous_style_ref", "applied_at", "applied_by", "history", "state_digest"}
 HIST_KEYS = {"seq", "style_id", "style_version", "pack_digest", "applied_at", "applied_by", "content_digest",
              "prev_history_digest", "history_digest"}
-W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+W_URI = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+R_URI = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+REL_URI = "http://schemas.openxmlformats.org/package/2006/relationships"
+CT_URI = "http://schemas.openxmlformats.org/package/2006/content-types"
+CP_URI = "http://schemas.openxmlformats.org/package/2006/metadata/core-properties"
+W_NS = "{" + W_URI + "}"
+DOCX_ZIP_DT = (1980, 1, 1, 0, 0, 0)
+DOCX_XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+DOCX_PARTS = ("[Content_Types].xml", "_rels/.rels", "docProps/core.xml", "word/document.xml",
+              "word/_rels/document.xml.rels", "word/styles.xml", "word/numbering.xml")
 
 
 # ---------------------------------------------------------------- 基础
@@ -515,7 +527,28 @@ def _parse_html(raw: bytes) -> list:
     return parser.blocks
 
 
-def _parse_docx(raw: bytes) -> list:
+def _docx_style_key(val: Any) -> str:
+    return re.sub(r"[\s_-]+", "", val if isinstance(val, str) else "").lower()
+
+
+def _docx_heading_level(val: Any) -> int | None:
+    m = re.fullmatch(r"heading([123])", _docx_style_key(val))
+    return int(m.group(1)) if m else None
+
+
+def _iter_docx_paragraphs(node: Any):
+    """正文顺序遍历 w:p（含表格/sdt 内段落；不深入 w:p 内部，避免文本框嵌套重复）。"""
+    stack = list(reversed(list(node)))
+    while stack:
+        el = stack.pop()
+        if el.tag == W_NS + "p":
+            yield el
+        else:
+            stack.extend(reversed(list(el)))
+
+
+def _load_docx_body(raw: bytes) -> tuple:
+    """读取真实 OOXML zip 的 w:body（可选 numbering.xml 只用于列表格式识别）。"""
     try:
         zf = zipfile.ZipFile(io.BytesIO(raw))
     except (zipfile.BadZipFile, OSError) as exc:
@@ -531,6 +564,13 @@ def _parse_docx(raw: bytes) -> list:
             xml = zf.read(info)
         except Exception as exc:  # noqa: BLE001
             raise ValueError("docx word/document.xml 读取失败: %s" % exc)
+        num_xml = None
+        try:
+            ni = zf.getinfo("word/numbering.xml")
+            if ni.file_size <= MAX_DOC_BYTES:
+                num_xml = zf.read(ni)
+        except Exception:  # noqa: BLE001 - numbering 是可选的列表元数据，缺失/坏掉不影响文本抽取
+            num_xml = None
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
@@ -538,19 +578,94 @@ def _parse_docx(raw: bytes) -> list:
     body = root.find(W_NS + "body")
     if body is None:
         raise ValueError("docx 缺少 w:body")
+    num_root = None
+    if num_xml:
+        try:
+            num_root = ET.fromstring(num_xml)
+        except ET.ParseError:
+            num_root = None
+    return body, num_root
+
+
+def _parse_docx(raw: bytes) -> list:
+    """真实 OOXML 正文 → 内容块。Heading1..3 → heading；其余（含 Title/Subtitle/ListParagraph/表格内段落）→ paragraph；文本不丢。"""
+    body, _ = _load_docx_body(raw)
     blocks: list = []
-    for p in body.findall(W_NS + "p"):
+    for p in _iter_docx_paragraphs(body):
         ppr = p.find(W_NS + "pPr")
         style = ppr.find(W_NS + "pStyle") if ppr is not None else None
         val = style.get(W_NS + "val") if style is not None else ""
         text = "".join(t.text or "" for t in p.iter(W_NS + "t")).strip()
         if not text:
             continue
-        if val in ("Heading1", "Heading2", "Heading3"):
-            blocks.append({"kind": "heading", "level": int(val[-1]), "text": text})
+        level = _docx_heading_level(val)
+        if level is not None:
+            blocks.append({"kind": "heading", "level": level, "text": text})
         else:
             blocks.append({"kind": "paragraph", "text": text})
     return blocks
+
+
+def _docx_num_formats(num_root: Any) -> dict:
+    out: dict = {}
+    if num_root is None:
+        return out
+    abstracts: dict = {}
+    for an in num_root.findall(W_NS + "abstractNum"):
+        aid = an.get(W_NS + "abstractNumId")
+        lvl = an.find(W_NS + "lvl")
+        fmt = ""
+        if lvl is not None:
+            nf = lvl.find(W_NS + "numFmt")
+            if nf is not None:
+                fmt = nf.get(W_NS + "val") or ""
+        if aid is not None:
+            abstracts[aid] = fmt
+    for num in num_root.findall(W_NS + "num"):
+        nid = num.get(W_NS + "numId")
+        ref = num.find(W_NS + "abstractNumId")
+        aid = ref.get(W_NS + "val") if ref is not None else None
+        if nid is not None:
+            out[nid] = abstracts.get(aid or "", "")
+    return out
+
+
+def _parse_docx_render_blocks(raw: bytes) -> list:
+    """渲染用语义块：保留源 Title/Subtitle/Heading1..3/段落/列表（正文内容口径仍由 _parse_docx 统一计算）。"""
+    body, num_root = _load_docx_body(raw)
+    fmts = _docx_num_formats(num_root)
+    out: list = []
+    for p in _iter_docx_paragraphs(body):
+        ppr = p.find(W_NS + "pPr")
+        style = ppr.find(W_NS + "pStyle") if ppr is not None else None
+        val = style.get(W_NS + "val") if style is not None else ""
+        text = "".join(t.text or "" for t in p.iter(W_NS + "t"))
+        if not text.strip():
+            continue
+        level = _docx_heading_level(val)
+        if level is not None:
+            out.append({"kind": "heading", "level": level, "text": text})
+            continue
+        key = _docx_style_key(val)
+        if key == "title":
+            out.append({"kind": "title", "text": text})
+            continue
+        if key == "subtitle":
+            out.append({"kind": "subtitle", "text": text})
+            continue
+        numpr = ppr.find(W_NS + "numPr") if ppr is not None else None
+        if numpr is not None:
+            nid_el = numpr.find(W_NS + "numId")
+            nid = nid_el.get(W_NS + "val") if nid_el is not None else None
+            fmt = fmts.get(nid or "", "")
+            ordered = bool(fmt) and fmt not in ("bullet", "none")
+            out.append({"kind": "list", "ordered": ordered, "text": text})
+            continue
+        if key.startswith("list"):
+            out.append({"kind": "list", "ordered": ("number" in key), "text": text})
+            continue
+        out.append({"kind": "paragraph", "text": text})
+    return out
 
 
 def _validate_doc_model(obj: Any) -> tuple:
@@ -852,6 +967,416 @@ def _docx_projection(pack: dict, content: dict) -> dict:
 def _render_digest(css: str, styled_html: str, styled_markdown: str, docx_projection: dict) -> str:
     return digest({"schema": "nf-style-pack-render/1", "css": css, "styled_html": styled_html,
                    "styled_markdown": styled_markdown, "docx_projection": docx_projection})
+
+
+# ---------------------------------------------------------------- 真实 DOCX 样式渲染（render-docx）
+def _xml_attr(v: Any) -> str:
+    return _escape(str(v), quote=True)
+
+
+def _xml_text(v: Any) -> str:
+    return _escape(str(v), quote=False)
+
+
+def _twips(pt: int) -> int:
+    return int(pt) * 20
+
+
+def _half_pt(pt: int) -> int:
+    return int(pt) * 2
+
+
+def _line_units(line_height: int) -> int:
+    """tokens.line_height 百分比整数 → OOXML w:spacing w:line（240 = 单倍行高，lineRule=auto）。"""
+    return (int(line_height) * 240 + 50) // 100
+
+
+def _hex6(color: str) -> str:
+    return color[1:] if color.startswith("#") else color
+
+
+def _docx_rpr(tokens: dict, *, size_pt: int, color: str, bold: bool = False, lang: bool = False) -> str:
+    f = _xml_attr(tokens["font_family"])
+    bits = ['<w:rFonts w:ascii="%s" w:hAnsi="%s" w:eastAsia="%s" w:cs="%s"/>' % (f, f, f, f)]
+    if bold:
+        bits.append("<w:b/><w:bCs/>")
+    bits.append('<w:color w:val="%s"/>' % _hex6(color))
+    hp = _half_pt(size_pt)
+    bits.append('<w:sz w:val="%d"/><w:szCs w:val="%d"/>' % (hp, hp))
+    if lang:
+        bits.append('<w:lang w:val="en-US" w:eastAsia="zh-CN"/>')
+    return "".join(bits)
+
+
+def _docx_ppr(tokens: dict, *, after_pt: int | None = None, keep_next: bool = False,
+              outline: int | None = None, border_color: str | None = None,
+              ind: tuple | None = None) -> str:
+    if after_pt is None:
+        after_pt = tokens["paragraph_spacing_pt"]
+    bits: list = []
+    if keep_next:
+        bits.append("<w:keepNext/>")
+    if border_color is not None:
+        bits.append('<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="%s"/></w:pBdr>'
+                    % _hex6(border_color))
+    bits.append('<w:shd w:val="clear" w:color="auto" w:fill="%s"/>' % _hex6(tokens["colors"]["background"]))
+    bits.append('<w:spacing w:before="0" w:after="%d" w:line="%d" w:lineRule="auto"/>'
+                % (_twips(after_pt), _line_units(tokens["line_height"])))
+    if ind is not None:
+        bits.append('<w:ind w:left="%d" w:hanging="%d"/>' % (int(ind[0]), int(ind[1])))
+    if outline is not None:
+        bits.append('<w:outlineLvl w:val="%d"/>' % int(outline))
+    return "".join(bits)
+
+
+def _docx_style_xml(style_id: str, name: str, *, based: str | None = "Normal", nxt: str | None = "Normal",
+                    default: bool = False, ppr: str = "", rpr: str = "") -> str:
+    attrs = 'w:type="paragraph" w:styleId="%s"' % _xml_attr(style_id)
+    if default:
+        attrs += ' w:default="1"'
+    inner = ['<w:name w:val="%s"/>' % _xml_attr(name)]
+    if based:
+        inner.append('<w:basedOn w:val="%s"/>' % _xml_attr(based))
+    if nxt:
+        inner.append('<w:next w:val="%s"/>' % _xml_attr(nxt))
+    inner.append("<w:qFormat/>")
+    if ppr:
+        inner.append("<w:pPr>" + ppr + "</w:pPr>")
+    if rpr:
+        inner.append("<w:rPr>" + rpr + "</w:rPr>")
+    return '<w:style %s>%s</w:style>' % (attrs, "".join(inner))
+
+
+def _docx_styles_xml(tokens: dict) -> str:
+    col = tokens["colors"]
+    cov = tokens["cover"]
+    hs = tokens["heading_sizes_pt"]
+    base_ppr = _docx_ppr(tokens)
+    normal_rpr = _docx_rpr(tokens, size_pt=tokens["font_size_pt"], color=col["text"])
+    styles = [
+        _docx_style_xml("Normal", "Normal", based=None, nxt=None, default=True,
+                        ppr=base_ppr, rpr=normal_rpr),
+        _docx_style_xml("Title", "Title",
+                        ppr=_docx_ppr(tokens, keep_next=True,
+                                      border_color=(col["accent"] if cov["rule"] else None)),
+                        rpr=_docx_rpr(tokens, size_pt=cov["title_size_pt"], color=col["heading"], bold=True)),
+        _docx_style_xml("Subtitle", "Subtitle", ppr=_docx_ppr(tokens),
+                        rpr=_docx_rpr(tokens, size_pt=cov["subtitle_size_pt"], color=col["accent"])),
+        _docx_style_xml("Heading1", "heading 1",
+                        ppr=_docx_ppr(tokens, keep_next=True, outline=0),
+                        rpr=_docx_rpr(tokens, size_pt=hs[0], color=col["heading"], bold=True)),
+        _docx_style_xml("Heading2", "heading 2",
+                        ppr=_docx_ppr(tokens, keep_next=True, outline=1),
+                        rpr=_docx_rpr(tokens, size_pt=hs[1], color=col["heading"], bold=True)),
+        _docx_style_xml("Heading3", "heading 3",
+                        ppr=_docx_ppr(tokens, keep_next=True, outline=2),
+                        rpr=_docx_rpr(tokens, size_pt=hs[2], color=col["heading"], bold=True)),
+        _docx_style_xml("ListParagraph", "List Paragraph", ppr=_docx_ppr(tokens, ind=(720, 360)),
+                        rpr=normal_rpr),
+        _docx_style_xml("Footer", "footer", ppr=_docx_ppr(tokens, after_pt=0),
+                        rpr=_docx_rpr(tokens, size_pt=cov["footer_size_pt"], color=col["text"])),
+    ]
+    defaults = (
+        "<w:docDefaults><w:rPrDefault><w:rPr>"
+        + _docx_rpr(tokens, size_pt=tokens["font_size_pt"], color=col["text"], lang=True)
+        + "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>"
+        + base_ppr
+        + "</w:pPr></w:pPrDefault></w:docDefaults>"
+    )
+    return NL.join([DOCX_XML_DECL, '<w:styles xmlns:w="%s">' % W_URI, defaults, *styles,
+                    "</w:styles>", ""])
+
+
+def _docx_paragraph_xml(style: str, text: str, num_id: int | None = None) -> str:
+    ppr = '<w:pStyle w:val="%s"/>' % _xml_attr(style)
+    if num_id is not None:
+        ppr += '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="%d"/></w:numPr>' % num_id
+    return ('<w:p><w:pPr>' + ppr + '</w:pPr><w:r><w:t xml:space="preserve">'
+            + _xml_text(text) + "</w:t></w:r></w:p>")
+
+
+def _docx_document_xml(render_blocks: list, tokens: dict) -> str:
+    out: list = []
+    for b in render_blocks:
+        kind = b["kind"]
+        if kind == "title":
+            out.append(_docx_paragraph_xml("Title", b["text"]))
+        elif kind == "subtitle":
+            out.append(_docx_paragraph_xml("Subtitle", b["text"]))
+        elif kind == "heading":
+            lv = b["level"]
+            if lv not in (1, 2, 3):
+                raise ValueError("docx heading level 必须为 1..3：%r" % (lv,))
+            out.append(_docx_paragraph_xml("Heading%d" % lv, b["text"]))
+        elif kind == "list":
+            out.append(_docx_paragraph_xml("ListParagraph", b["text"], 2 if b.get("ordered") else 1))
+        elif kind == "paragraph":
+            out.append(_docx_paragraph_xml("Normal", b["text"]))
+        else:
+            raise ValueError("未知 docx 语义块：%r" % (kind,))
+    m = tokens["margins_pt"]
+    sect = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+            '<w:pgMar w:top="%d" w:right="%d" w:bottom="%d" w:left="%d" '
+            'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>'
+            % (_twips(m["top"]), _twips(m["right"]), _twips(m["bottom"]), _twips(m["left"])))
+    return NL.join([
+        DOCX_XML_DECL,
+        '<w:document xmlns:w="%s" xmlns:r="%s">' % (W_URI, R_URI),
+        '<w:background w:color="%s"/>' % _hex6(tokens["colors"]["background"]),
+        "<w:body>",
+        *out,
+        sect,
+        "</w:body>",
+        "</w:document>",
+        "",
+    ])
+
+
+def _docx_numbering_xml(tokens: dict) -> str:
+    f = _xml_attr(tokens["font_family"])
+    return NL.join([
+        DOCX_XML_DECL,
+        '<w:numbering xmlns:w="%s">' % W_URI,
+        '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>'
+        '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+        '<w:lvlText w:val="\u2022"/><w:lvlJc w:val="left"/>'
+        '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>'
+        '<w:rPr><w:rFonts w:ascii="%s" w:hAnsi="%s"/></w:rPr></w:lvl></w:abstractNum>' % (f, f),
+        '<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>'
+        '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+        '<w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>'
+        '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>',
+        '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>',
+        '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>',
+        "</w:numbering>",
+        "",
+    ])
+
+
+def _docx_content_types_xml() -> str:
+    return NL.join([
+        DOCX_XML_DECL,
+        '<Types xmlns="%s">' % CT_URI,
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+        '<Default Extension="xml" ContentType="application/xml"/>',
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+        '<Override PartName="/word/styles.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+        '<Override PartName="/word/numbering.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>',
+        '<Override PartName="/docProps/core.xml" '
+        'ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>',
+        "</Types>",
+        "",
+    ])
+
+
+def _docx_root_rels_xml() -> str:
+    return NL.join([
+        DOCX_XML_DECL,
+        '<Relationships xmlns="%s">' % REL_URI,
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+        'Target="word/document.xml"/>',
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" '
+        'Target="docProps/core.xml"/>',
+        "</Relationships>",
+        "",
+    ])
+
+
+def _docx_document_rels_xml() -> str:
+    return NL.join([
+        DOCX_XML_DECL,
+        '<Relationships xmlns="%s">' % REL_URI,
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+        'Target="styles.xml"/>',
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" '
+        'Target="numbering.xml"/>',
+        "</Relationships>",
+        "",
+    ])
+
+
+def _docx_core_xml(pack: dict, title: str) -> str:
+    title = title or pack["name"]
+    at = _xml_text(pack["created_at"])
+    subject = "nf-style-pack/1 %s@%s" % (pack["id"], pack["version"])
+    keywords = "nf-style-pack;%s;%s;%s" % (pack["id"], pack["version"], pack["pack_digest"])
+    return NL.join([
+        DOCX_XML_DECL,
+        '<cp:coreProperties xmlns:cp="%s" xmlns:dc="http://purl.org/dc/elements/1.1/" '
+        'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" '
+        'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' % CP_URI,
+        "<dc:title>" + _xml_text(title) + "</dc:title>",
+        "<dc:subject>" + _xml_text(subject) + "</dc:subject>",
+        "<dc:creator>nf-style-pack/1</dc:creator>",
+        "<cp:keywords>" + _xml_text(keywords) + "</cp:keywords>",
+        "<cp:lastModifiedBy>nf-style-pack/1</cp:lastModifiedBy>",
+        "<cp:revision>1</cp:revision>",
+        '<dcterms:created xsi:type="dcterms:W3CDTF">' + at + "</dcterms:created>",
+        '<dcterms:modified xsi:type="dcterms:W3CDTF">' + at + "</dcterms:modified>",
+        "</cp:coreProperties>",
+        "",
+    ])
+
+
+def _render_docx_bytes(pack: dict, render_blocks: list, content: dict) -> bytes:
+    tokens = pack["tokens"]
+    core_title = next((b["text"] for b in render_blocks if b["kind"] == "title"), "") or content["title"]
+    parts = [
+        ("[Content_Types].xml", _docx_content_types_xml()),
+        ("_rels/.rels", _docx_root_rels_xml()),
+        ("docProps/core.xml", _docx_core_xml(pack, core_title)),
+        ("word/document.xml", _docx_document_xml(render_blocks, tokens)),
+        ("word/_rels/document.xml.rels", _docx_document_rels_xml()),
+        ("word/styles.xml", _docx_styles_xml(tokens)),
+        ("word/numbering.xml", _docx_numbering_xml(tokens)),
+    ]
+    if tuple(name for name, _ in parts) != DOCX_PARTS:
+        raise ValueError("内部部件顺序与 DOCX_PARTS 不一致")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for name, text in parts:
+            data = text.encode("utf-8")
+            zi = zipfile.ZipInfo(name, date_time=DOCX_ZIP_DT)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 0
+            zi.create_version = 20
+            zi.extract_version = 20
+            zi.external_attr = 0
+            zi.internal_attr = 0
+            zi.flag_bits = 0
+            zi.extra = b""
+            zi.comment = b""
+            zf.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    return buf.getvalue()
+
+
+def _write_new_file_bytes(path: Path, data: bytes) -> None:
+    """原子创建新文件（O_EXCL 抢占目标名）；已存在绝不覆盖，失败清理半成品。"""
+    if os.path.lexists(str(path)):
+        raise FileExistsError(str(path))
+    if path.parent.exists() and not path.parent.is_dir():
+        raise NotADirectoryError(str(path.parent))
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    except FileExistsError as exc:
+        raise NotADirectoryError(str(path.parent)) from exc
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(str(path), flags, 0o666)
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+    except BaseException:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+
+
+def render_docx(root: str | Path | None, style_id: Any, doc_path: Any, out_path: Any, *,
+                at: str | None = None, by: str | None = None, expect_digest: str | None = None) -> dict:
+    """把样式包 tokens 渲染为真实 .docx（OOXML zip）：styles.xml 字体/字号/颜色/标题/行高/段距 + sectPr 页边距；
+    正文只来自 --doc 的 OOXML 文本块（Title/Subtitle/Heading1..3/段落/列表），不改写、不增造正文，
+    ZIP 元数据固定（1980-01-01）且 docProps 取 pack.created_at → 同样输入字节确定；输出文件绝不覆盖已有路径。
+    """
+    rt = _norm_root(root)
+    sid = _check_style_id(style_id)
+    exp = _norm_hex(expect_digest, "--expect-digest")
+    ats = _norm_at(at)
+    actor = _norm_by(by)
+    if not isinstance(doc_path, (str, Path)) or str(doc_path) == "":
+        _err("NF-SPK-001", "--doc 必须为文档路径", path="$.doc")
+    if not isinstance(out_path, (str, Path)) or str(out_path) == "":
+        _err("NF-SPK-001", "--out 必须为输出文件路径", path="$.out")
+    dp = Path(doc_path).expanduser()
+    if not dp.exists():
+        _err("NF-SPK-002", "文档未找到: %s" % dp, path="$.doc")
+    if not dp.is_file():
+        _err("NF-SPK-001", "--doc 不是普通文件: %s" % dp, path="$.doc")
+    if dp.suffix.lower() != ".docx":
+        _err("NF-SPK-001", "render-docx 的 --doc 必须为 .docx 源文档: %s" % dp, path="$.doc")
+    try:
+        raw = dp.read_bytes()
+    except OSError as exc:
+        _err("NF-SPK-001", "文档不可读: %s (%s)" % (dp, exc), path="$.doc")
+    if len(raw) == 0:
+        _err("NF-SPK-001", "文档解析失败: 文档为空", path="$.doc")
+    if len(raw) > MAX_DOC_BYTES:
+        _err("NF-SPK-001", "文档解析失败: 文档超过 %d 字节上限" % MAX_DOC_BYTES, path="$.doc")
+    try:
+        content_blocks = _parse_docx(raw)
+        render_blocks = _parse_docx_render_blocks(raw)
+    except ValueError as exc:
+        _err("NF-SPK-001", "文档解析失败: %s" % exc, path="$.doc")
+    if not content_blocks:
+        _err("NF-SPK-001", "文档解析失败: 文档未解析到任何标题/段落内容", path="$.doc")
+    if len(content_blocks) > MAX_BLOCKS:
+        _err("NF-SPK-001", "文档解析失败: 文档块数超过上限 %d" % MAX_BLOCKS, path="$.doc")
+    content = _content_from_blocks(content_blocks)
+    pack = _load_pack(rt, sid)
+    if exp is not None and exp != pack["pack_digest"]:
+        _err("NF-SPK-004", "--expect-digest 与当前样式包 pack_digest 不符（stale）；零写", path="$.expect_digest")
+    try:
+        data = _render_docx_bytes(pack, render_blocks, content)
+    except (ValueError, KeyError, TypeError) as exc:
+        _err("NF-SPK-003", "内部渲染失败：%s；零写" % exc)
+    try:
+        round_content = _content_from_blocks(_parse_docx(data))
+    except ValueError as exc:
+        _err("NF-SPK-003", "内部不变量失败：生成 docx 无法回读（%s）；零写" % exc)
+    if round_content["content_digest"] != content["content_digest"] \
+            or round_content["words"] != content["words"] \
+            or [b["text"] for b in round_content["blocks"]] != [b["text"] for b in content["blocks"]]:
+        _err("NF-SPK-003", "内部不变量失败：生成 docx 正文摘要/字数与源不一致；零写")
+    outp = Path(out_path).expanduser()
+    if os.path.lexists(str(outp)):
+        if outp.is_dir() and not outp.is_symlink():
+            _err("NF-SPK-001", "--out 指向目录，必须为文件路径: %s" % outp, path="$.out")
+        _err("NF-SPK-005", "渲染目标已存在，拒绝覆盖: %s（请换新路径）" % outp, path="$.out",
+             fix="render-docx 换一个新的 --out 文件路径；已有文件/目录/符号链接一律不覆盖")
+    try:
+        _write_new_file_bytes(outp, data)
+    except FileExistsError:
+        _err("NF-SPK-005", "渲染目标已存在，拒绝覆盖: %s（请换新路径）" % outp, path="$.out",
+             fix="render-docx 换一个新的 --out 文件路径；已有文件/目录/符号链接一律不覆盖")
+    except OSError as exc:
+        _err("NF-SPK-001", "渲染写入失败: %s (%s)" % (outp, exc), path="$.out")
+    title = content["title"]
+    body = {
+        "schema": RENDER_DOCX_SCHEMA,
+        "action": "render-docx",
+        "style_ref": _style_ref(pack),
+        "tokens": pack["tokens"],
+        "doc_source": _doc_source_display(rt, dp),
+        "source_sha256": sha256_hex(raw),
+        "source_bytes": len(raw),
+        "source_modified": False,
+        "content_digest": content["content_digest"],
+        "content_preserved": True,
+        "title": title,
+        "words": content["words"],
+        "chars": content["chars"],
+        "blocks_count": content["blocks_count"],
+        "headings_count": content["headings_count"],
+        "out": outp.resolve().as_posix(),
+        "bytes": len(data),
+        "sha256": sha256_hex(data),
+        "docx_parts": list(DOCX_PARTS),
+        "zip_timestamp": "1980-01-01T00:00:00Z",
+        "rendered_at": ats,
+        "rendered_by": actor,
+    }
+    body["result_digest"] = digest(body)
+    return body
+
 
 
 # ---------------------------------------------------------------- 只读：list / show / preview / diff
@@ -1271,4 +1796,3 @@ def verify(root: str | Path | None, style_id: Any = None, expect_digest: str | N
     if state == "stale":
         raise AppError("NF-SPK-004", message="verify stale：存在过期绑定/源变化或 --expect-digest 不符（%d issue）" % len(issues), result=body)
     return body
-
