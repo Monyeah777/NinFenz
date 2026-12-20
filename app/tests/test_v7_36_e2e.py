@@ -36,6 +36,7 @@ SCHEMA_FILES = sorted([
     "nf-multiform-show.schema.json", "nf-multiform-links.schema.json", "nf-multiform-trace.schema.json",
     "nf-multiform-graph.schema.json", "nf-multiform-check.schema.json", "nf-multiform-verify.schema.json",
     "nf-multiform-list.schema.json", "nf-multiform-build-result.schema.json",
+    "nf-multiform-source-create-result.schema.json", "nf-multiform-item-create-result.schema.json",
 ])
 SCHEMA_BY_ID = {
     "nf-multiform-source/1": "nf-multiform-source.schema.json",
@@ -49,6 +50,8 @@ SCHEMA_BY_ID = {
     "nf-multiform-verify/1": "nf-multiform-verify.schema.json",
     "nf-multiform-list/1": "nf-multiform-list.schema.json",
     "nf-multiform-build-result/1": "nf-multiform-build-result.schema.json",
+    "nf-multiform-source-create-result/1": "nf-multiform-source-create-result.schema.json",
+    "nf-multiform-item-create-result/1": "nf-multiform-item-create-result.schema.json",
 }
 MFM_CODES = {"NF-MFM-001": 1, "NF-MFM-002": 3, "NF-MFM-003": 3, "NF-MFM-004": 1, "NF-MFM-005": 1, "NF-MFM-006": 3}
 ALL_CODES = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}

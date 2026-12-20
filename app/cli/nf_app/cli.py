@@ -84,12 +84,15 @@ from .commands import (
     length_variant_cmd,
     card_writeback_cmd,
     multiform_cmd,
+    multiform_create_cmd,
     delivery_spec_cmd,
+    delivery_spec_source_cmd,
     i18n_cmd,
     form_consistency_cmd,
     form_pack_cmd,
     multiform_export_cmd,
     form_a11y_cmd,
+    form_a11y_list_cmd,
     build_receipt_cmd,
     verify_only_cmd,
     repro_failure_cmd,
@@ -5041,7 +5044,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--plan", default=None, metavar="JSON|FILE", help="校验外部 nf-term-change-plan/1（内联 JSON / 文件 / - stdin）")
 
     # ---------------------------------------------------------------- outline (V7-30)
-    olp = sub.add_parser("outline", help="V7-30 大纲拖拽双向同步（确定性 move 原子动作）：nf-outline-doc/1 有序章节树（id/number/title/children/blocks）+ xrefs + history；move-preview 只读零写重算层级编号/派生 ID/全部 xref to+label/正文 heading，给出 before/after 树与逐项 changes、content_hash 前后一致；非法 move（环/坏 parent/越界 index/no-op）拒；move-apply 须 --confirm+具名 --by+非空 --reason 且计划仍对应当前文档字节，写新 revision+history+旧版本归档+receipt(pre_state 原始字节 base64)；undo 精确恢复移动前字节/revision，receipt/plan 保留，改后再 undo→stale；tamper→NF-OL-004、stale→NF-OL-005；show/list/verify；纯 Python CLI/模块，未接 Rust op/MCP/Studio（真实 GUI 拖拽未做）", description="V7-30 大纲拖拽双向同步（outline move sync）：move-preview|move-apply|show|list|undo|verify（章节树移动、层级编号/派生 ID/xref/正文 heading 同步、内容不丢、可撤销）")
+    olp = sub.add_parser("outline", help="V7-30 大纲拖拽双向同步（确定性 move 原子动作）：nf-outline-doc/1 有序章节树（id/number/title/children/blocks）+ xrefs + history；move-preview 只读零写重算层级编号/派生 ID/全部 xref to+label/正文 heading，给出 before/after 树与逐项 changes、content_hash 前后一致；非法 move（环/坏 parent/越界 index/no-op）拒；move-apply 须 --confirm+具名 --by+非空 --reason 且计划仍对应当前文档字节，写新 revision+history+旧版本归档+receipt(pre_state 原始字节 base64)；undo 精确恢复移动前字节/revision，receipt/plan 保留，改后再 undo→stale；tamper→NF-OL-004、stale→NF-OL-005；show/list/verify；纯 Python CLI/模块，未接 Rust op/MCP/Studio（真实 GUI 拖拽未做）", description="V7-30 大纲拖拽双向同步（outline move sync）：create|move-preview|move-apply|show|list|undo|verify（草稿创建文档；章节树移动、层级编号/派生 ID/xref/正文 heading 同步、内容不丢、可撤销）")
     _add_json_flag(olp)
     olp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 outline-docs/、outline-plans|receipts|undos/；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
     olsub = olp.add_subparsers(dest="outline_cmd", required=True, parser_class=NfParser)
@@ -5050,6 +5053,10 @@ def build_parser() -> argparse.ArgumentParser:
         pp = leaf(olsub, name, help_text, func)
         pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         return pp
+
+    p = _ol_leaf("create", "写（须 --confirm）：create <DRAFT.json|-> → 读 nf-outline-doc/1 草稿（closed；必需 schema,id,title,sections；xrefs? 缺省 []；revision 必须省略或为 1；history 必须省略或为 []；doc_digest 可省略由本命令按内容计算，给出须复算一致）→ 复用既有文档结构校验（编号 sec-<number>/首块 heading 文本/xref 解析/长度限制；非法→NF-OL-001 零写）→ 写 outline-docs/<outl_id>.json（canonical JSON+LF 原子写；已存在相同内容→idempotent 不写；已有不同内容→NF-OL-001 零写不覆盖；缺 --confirm→NF-OL-003 零写）→ nf-outline-doc-create-result/1 {schema,action:doc-create,doc_id,idempotent,doc_digest,revision:1,sections,xrefs,path,result_digest}；之后可 outline move-preview/show/verify", outline_cmd.cmd_create)
+    p.add_argument("file", metavar="DRAFT.json", help="nf-outline-doc/1 草稿路径、内联 JSON、@文件或 -（stdin）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写大纲文档（缺→NF-OL-003 零写）")
 
     p = _ol_leaf("move-preview", "只读零写：move-preview --id <sec-id> [--parent <sec-id|root>] --index N [--doc <outl_...>]；从 outline-docs/*.json 当前 nf-outline-doc/1 计算一次确定性 move（先 detach 再 insert，index 为 detach 后父 children 的 0 基插入位置；parent 缺省/root=顶层；from 与 to.parent 均为移动前命名空间）：重算整棵树层级编号 1,1.1,1.1.1… → ID 派生 sec-<number>（id_changes old→new）→ 全部 xref.to 更新到新 ID、xref.label 更新为新编号+标题 → 各正文 heading 块 text 同步；返回 closed nf-outline-move-preview/1 {schema,id:omp_<16hex>,doc_id,base_revision,base_doc_digest,base_doc_sha256,from,from_after,to{parent,parent_after,index},before_tree,after_tree,numbering_changes[{id_before,id_after,title,number_before,number_after}],id_changes,id_changes,xref_changes[{id,from,to_before,to_after,label_before,label_after}],body_heading_changes[{block_id,section_before,section_after,text_before,text_after}],content_hash_before,content_hash_after,block_counts_before,block_counts_after,summary,preview_digest}；非法 move（from/parent 不存在、移入自身或后代成环、index 越界或负、no-op）→NF-OL-001 零写；同输入 preview_digest 确定、不写任何文件", outline_cmd.cmd_move_preview)
     p.add_argument("--id", required=True, metavar="SEC_ID", help="要移动的章节 id（移动前命名空间，sec-<编号>，如 sec-1.2）")
@@ -5246,7 +5253,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--set", dest="set_id", default=None, metavar="ID", help="变体组 id lvs_<16hex> 或源 id ls_<...>")
 
     # ---------------------------------------------------------------- card-writeback (V7-35)
-    cwp = sub.add_parser("card-writeback", help="V7-35 卡片回写源：writeback-units/<wu>.json（nf-writeback-unit/1）→ writeback-cards/<wc>.json（nf-writeback-card/1，初始 text==unit.text，provenance 解析到真实 unit id/digest/revision，可多卡同源）。编辑卡显式选两条路：writeback=先只读 preview 给卡片 old→new diff + 源 unit old→new diff + 同源其他卡 affected → apply 须 preview_digest+--confirm+human:<name> --by+非空 --reason，升源 revision 并把旧 text/旧 digest 留在 unit.history，原卡 rebased；only_card=仅卡本地 override（only_this_form=true + override.local_override），源文件字节/digest/revision/history 绝对不变；改卡/改源后旧预览 stale→NF-CWB-005 零写；reproject 只刷新受影响的非本地覆盖卡；undo 撤销最近回执（writeback/only_card 均可，恢复前态，追加历史，回执/撤销记录保留）；tamper→NF-CWB-003；缺 confirm→NF-CWB-004 零写；verify 校验摘要链/回执/撤销/来源；纯 Python CLI；未接 Rust op/MCP/Studio")
+    cwp = sub.add_parser("card-writeback", help="V7-35 卡片回写源：writeback-units/<wu>.json（nf-writeback-unit/1；unit-create 从草稿创建 revision=1 要点单元，写须 --confirm）→ writeback-cards/<wc>.json（nf-writeback-card/1，初始 text==unit.text，provenance 解析到真实 unit id/digest/revision，可多卡同源）。编辑卡显式选两条路：writeback=先只读 preview 给卡片 old→new diff + 源 unit old→new diff + 同源其他卡 affected → apply 须 preview_digest+--confirm+human:<name> --by+非空 --reason，升源 revision 并把旧 text/旧 digest 留在 unit.history，原卡 rebased；only_card=仅卡本地 override（only_this_form=true + override.local_override），源文件字节/digest/revision/history 绝对不变；改卡/改源后旧预览 stale→NF-CWB-005 零写；reproject 只刷新受影响的非本地覆盖卡；undo 撤销最近回执（writeback/only_card 均可，恢复前态，追加历史，回执/撤销记录保留）；tamper→NF-CWB-003；缺 confirm→NF-CWB-004 零写；verify 校验摘要链/回执/撤销/来源；纯 Python CLI；未接 Rust op/MCP/Studio")
     _add_json_flag(cwp)
     cwp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 writeback-units/writeback-cards/writeback-receipts/writeback-undos；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
     cwsub = cwp.add_subparsers(dest="card_writeback_cmd", required=True, parser_class=NfParser)
@@ -5255,6 +5262,10 @@ def build_parser() -> argparse.ArgumentParser:
         pp = leaf(cwsub, name, help_text, func)
         pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         return pp
+
+    p = _cw_leaf("unit-create", "写（须 --confirm）：unit-create <DRAFT.json|-> → 读 nf-writeback-unit/1 草稿 {schema,id,title,text,unit_digest?}（closed；revision=1/history=[] 由系统生成，草稿带 revision/history 或额外字段→NF-WBS-001 零写；unit_digest 可省由内容计算，给出则须复算一致）→ 写 writeback-units/<wu_id>.json（canonical JSON+LF 原子写；已有相同内容→idempotent 不写；已有不同内容→NF-WBS-001 零写不覆盖）→ nf-writeback-unit-create-result/1 {schema,action:unit-create,unit_id,idempotent,unit_digest,revision:1,path,result_digest}；缺 --confirm→NF-WBS-004 零写；坏 JSON→NF-WBS-001", card_writeback_cmd.cmd_unit_create)
+    p.add_argument("file", metavar="UNIT.json", help="nf-writeback-unit/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写要点单元文件（缺→NF-WBS-004 零写）")
 
     p = _cw_leaf("derive", "写（须 --confirm）：derive <wu_...> --card wc_... --confirm → 从真实要点单元 text 派生初始卡片：text==unit.text、only_this_form=false、provenance{derived_from_unit:true,unit_id,unit_digest,revision}、history=[]；多张卡可源自同一 unit；写 writeback-cards/<wc>.json（canonical+LF，原子写）；同 id 已存在且等价→idempotent 不写，不同→NF-CWB-001 不覆盖；缺 --confirm→NF-CWB-004 零写", card_writeback_cmd.cmd_derive)
     p.add_argument("unit", metavar="UNIT", help="源要点单元 id wu_<小写标识符>（writeback-units/<id>.json 必须存在且 closed/digest 有效）")
@@ -5305,7 +5316,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # ---------------------------------------------------------------- multiform (V7-36)
     # ---------------------------------------------------------------- multiform (V7-36)
-    mfp = sub.add_parser("multiform", help="V7-36 多形互链：multiform-sources/<src>.json（nf-multiform-source/1 原文 paragraphs=unit）→ multiform-items/<it>.json（nf-multiform-item/1 long|card|qa，projects 指向 unit）→ build 编译 multiform-maps/<mfm>.json（nf-multiform-map/1 快照：units+ref{path,pointer,quote,digest}/items/forms/graph/links/broken_links/map_digest）。show/links/trace/graph/check/verify/list 全部只读零写：links <unit|item> 返回同一 unit 的全部 long/card/qa 形态项及可解析 source_ref；trace <item> 走 item→unit→其他形态→回原 item（同 unit 链接对称双向、edge 可逆）；graph 展示 source→unit→form→item 投影；源文件被删/改字节→broken_links 明确 source_missing|digest_mismatch 与 affected_items，不静默；item 改动→stale；tamper map/items→fail-closed；纯 Python CLI；未接 Rust op/MCP/Studio", description="V7-36 多形互链 nf-multiform-source/1 + nf-multiform-item/1 + nf-multiform-map/1：build|show|links|trace|graph|check|verify|list；只读不改源，断链/篡改/stale 显式提示")
+    mfp = sub.add_parser("multiform", help="V7-36 多形互链：multiform-sources/<src>.json（nf-multiform-source/1 原文 paragraphs=unit）→ multiform-items/<it>.json（nf-multiform-item/1 long|card|qa，projects 指向 unit）→ build 编译 multiform-maps/<mfm>.json（nf-multiform-map/1 快照：units+ref{path,pointer,quote,digest}/items/forms/graph/links/broken_links/map_digest）。show/links/trace/graph/check/verify/list 全部只读零写：links <unit|item> 返回同一 unit 的全部 long/card/qa 形态项及可解析 source_ref；trace <item> 走 item→unit→其他形态→回原 item（同 unit 链接对称双向、edge 可逆）；graph 展示 source→unit→form→item 投影；源文件被删/改字节→broken_links 明确 source_missing|digest_mismatch 与 affected_items，不静默；item 改动→stale；tamper map/items→fail-closed；纯 Python CLI；未接 Rust op/MCP/Studio", description="V7-36 多形互链 nf-multiform-source/1 + nf-multiform-item/1 + nf-multiform-map/1：source-create|item-create|build|show|links|trace|graph|check|verify|list；只读不改源，断链/篡改/stale 显式提示")
     _add_json_flag(mfp)
     mfp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 multiform-sources/multiform-items/multiform-maps；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
     mfsub = mfp.add_subparsers(dest="multiform_cmd", required=True, parser_class=NfParser)
@@ -5315,7 +5326,15 @@ def build_parser() -> argparse.ArgumentParser:
         pp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         return pp
 
-    p = _mf_leaf("build", "唯一写命令（须 --confirm）：build <src_...> → 读取 multiform-sources/<src>.json 原文段落（units，ref 钉住源文件原始字节 sha256/path/pointer/quote）+ 全部 multiform-items/*.json（形状/digest 校验，坏→003/001）→ 选 projects 指向本源 units 的项（long/card/qa）编译 nf-multiform-map/1：units、items(source_refs)、forms、links(same_unit 双向)、graph(nodes/edges 全可逆)、broken_links=[]、map_digest；确定性 map id mfm_<16hex>；写 multiform-maps/<id>.json（canonical+LF 原子写）；同 id 等价→idempotent 不写；缺 --confirm→NF-MFM-004 零写；不写/不改源与 items；投影含未知 unit→NF-MFM-005 零写", multiform_cmd.cmd_build)
+    p = _mf_leaf("source-create", "写（须 --confirm）：source-create <DRAFT.json|-> → 读 nf-multiform-source/1 草稿 {schema,id,title,paragraphs[{id,text}]}（closed；paragraphs 1..300，unit id 唯一，text 1..4000 非空原文）→ 复用 multiform 源形状校验 → 写 multiform-sources/<src_id>.json（canonical JSON+LF 原子写；已有相同字节→idempotent 不写；已有不同内容→NF-MFM-001 零写不覆盖）→ nf-multiform-source-create-result/1 {schema,action:source-create,source_id,idempotent,paragraphs,path,raw_digest,result_digest}；坏 JSON/形状→NF-MFM-001 零写；缺 --confirm→NF-MFM-004 零写；不写 items/maps", multiform_create_cmd.cmd_source_create)
+    p.add_argument("file", metavar="SOURCE.json", help="nf-multiform-source/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写源文档（缺→NF-MFM-004 零写）")
+
+    p = _mf_leaf("item-create", "写（须 --confirm）：item-create <DRAFT.json|-> → 读 nf-multiform-item/1 草稿 {schema,id,form:long|card|qa,title/text 或 question/answer,projects[1..8],item_digest?}（closed；item_digest 可省略由内容计算，给出则须复算一致）→ 复用 multiform 形态项形状校验（id/projects 唯一/文本非空）→ 写 multiform-items/<it_id>.json（canonical JSON+LF 原子写；已有相同字节→idempotent 不写；已有不同内容→NF-MFM-001 零写不覆盖）→ nf-multiform-item-create-result/1 {schema,action:item-create,item_id,form,idempotent,item_digest,path,result_digest}；坏 JSON/形状→NF-MFM-001 零写；缺 --confirm→NF-MFM-004 零写；不写 sources/maps", multiform_create_cmd.cmd_item_create)
+    p.add_argument("file", metavar="ITEM.json", help="nf-multiform-item/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写形态项（缺→NF-MFM-004 零写）")
+
+    p = _mf_leaf("build", "写（须 --confirm）：build <src_...> → 读取 multiform-sources/<src>.json 原文段落（units，ref 钉住源文件原始字节 sha256/path/pointer/quote）+ 全部 multiform-items/*.json（形状/digest 校验，坏→003/001）→ 选 projects 指向本源 units 的项（long/card/qa）编译 nf-multiform-map/1：units、items(source_refs)、forms、links(same_unit 双向)、graph(nodes/edges 全可逆)、broken_links=[]、map_digest；确定性 map id mfm_<16hex>；写 multiform-maps/<id>.json（canonical+LF 原子写）；同 id 等价→idempotent 不写；缺 --confirm→NF-MFM-004 零写；不写/不改源与 items；投影含未知 unit→NF-MFM-005 零写", multiform_cmd.cmd_build)
     p.add_argument("source", metavar="SRC", help="源文档 id src_<小写标识符>（multiform-sources/<id>.json）")
     p.add_argument("--confirm", action="store_true", help="显式确认写 map 文件（缺→NF-MFM-004 零写）")
 
@@ -5347,7 +5366,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
     # ---------------------------------------------------------------- delivery-spec (V7-37)
-    dsp = sub.add_parser("delivery-spec", help="V7-37 交付规格包：nf-delivery-spec/1 可加多规格（card|qa|long × 多目标：card_size/max_chars/min_chars/max_words/max_lines/required_field）→ 同一真实源 delivery-sources/<dsrc>.json 针对每个规格各 generate 一份独立 nf-delivery-output/1（钉 spec_id/spec_version/spec_digest + source{id,digest} + content + source_refs + status + issues[{rule_id,path,actual,limit,message}] + output_digest）→ outputs <source> 同源查全部输出/规格；不合规定位到 /content/<field> 不假 pass；规格 update 写新版本保留旧版本与旧输出；源/规格变→旧输出 stale；tamper fail-closed；纯 Python CLI；未接 MCP/Studio", description="V7-37 交付规格包 nf-delivery-spec/1 + nf-delivery-output/1：add|update|list|show|generate|outputs|check|verify；多规格同源各出一份；违规 actual/limit/path 定位；stale/tamper；写须 --confirm")
+    dsp = sub.add_parser("delivery-spec", help="V7-37 交付规格包：nf-delivery-spec/1 可加多规格（card|qa|long × 多目标：card_size/max_chars/min_chars/max_words/max_lines/required_field）→ 同一真实源 delivery-sources/<dsrc>.json 针对每个规格各 generate 一份独立 nf-delivery-output/1（钉 spec_id/spec_version/spec_digest + source{id,digest} + content + source_refs + status + issues[{rule_id,path,actual,limit,message}] + output_digest）→ outputs <source> 同源查全部输出/规格；不合规定位到 /content/<field> 不假 pass；规格 update 写新版本保留旧版本与旧输出；源/规格变→旧输出 stale；tamper fail-closed；纯 Python CLI；未接 MCP/Studio", description="V7-37 交付规格包 nf-delivery-spec/1 + nf-delivery-output/1：add|update|source-create|list|show|generate|outputs|check|verify；多规格同源各出一份；违规 actual/limit/path 定位；stale/tamper；写须 --confirm")
     _add_json_flag(dsp)
     dsp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 delivery-sources/delivery-specs/delivery-spec-outputs；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
     dspsub = dsp.add_subparsers(dest="delivery_spec_cmd", required=True, parser_class=NfParser)
@@ -5364,6 +5383,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = _dsp_leaf("update", "写（须 --confirm）：update <SPEC> <draft.json|-> → 在现有最新版本上递增新版本（旧版本文件保留、旧输出不覆盖；draft.version/spec_digest 被系统覆盖）→ 写 delivery-specs/<id>.v<新版本>.json；草稿 id 须等于 SPEC；不存在→NF-DSP-002；缺 --confirm→NF-DSP-004 零写；结果 nf-delivery-spec-write-result/1（action=update, previous_version）；更新后旧输出 state=stale（spec_superseded）", delivery_spec_cmd.cmd_update)
     p.add_argument("spec", metavar="SPEC", help="目标规格 id ds_<小写标识符>")
     p.add_argument("file", metavar="SPEC.json", help="新版本规格草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-DSP-004 零写）")
+
+    p = _dsp_leaf("source-create", "写（须 --confirm）：source-create <SOURCE_DRAFT.json|-> → 读 nf-delivery-source/1 草稿 {schema,id,title,fields,width,height,source_digest?}（closed；source_digest 可省略，由本命令按内容计算；给出则须复算一致）→ 复用 _validate_source_doc 校验（坏 JSON/schema/字段/尺寸/digest 不符→NF-DSP-001 零写）→ 写 delivery-sources/<id>.json（canonical JSON+LF 原子写，不覆盖已存在→NF-DSP-007 零写；缺 confirm→NF-DSP-004 零写）→ nf-delivery-source-create-result/1 {schema,action:create,source,id,title,fields_count,source_digest,path,result_digest}；之后可 delivery-spec generate <SPEC> <SOURCE>", delivery_spec_source_cmd.cmd_source_create)
+    p.add_argument("file", metavar="SOURCE.json", help="nf-delivery-source/1 草稿路径；- 表示 stdin")
     p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-DSP-004 零写）")
 
     p = _dsp_leaf("list", "只读零写：list → nf-delivery-spec-list/1 {specs[{id,version,name,form,rules_count,spec_digest,path,latest}],sources[{id,title,fields_count,source_digest,path}],invalid[{path,code,message}],counts{specs,versions,sources,invalid},list_digest}；坏规格/源列 invalid 不静默跳过", delivery_spec_cmd.cmd_list)
@@ -5712,7 +5735,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--receipt", required=True, metavar="FILE", help="生产证明 nf-build-receipt/1 JSON 文件路径（或 root/build-receipt/receipts 下的 brc id）")
 
     # ---------------------------------------------------------------- form-a11y (V7-42)
-    faa = sub.add_parser("form-a11y", help="V7-42 形态可访问性检查 nf-form-a11y/1：长文/卡片/问答同一套 a11y 规则集（图片缺 alt/alt 空、标题多 h1/跳级、阅读顺序缺失/非法/异常、卡片/问答必填为空）；每条 violation 带 id/rule_id/severity/form/path/pointer/message/why/fix；per_form pass/errors/warns + overall pass|fail；fix-preview 给 changes[{issue_id,rule_id,form,path,pointer,old,new}]/diff/preview_digest 且不可修列 unrepairable；fix-apply 须 --confirm --by 具名人类 --reason 只改目标 alt 并写复检报告+receipt（保留 old/digests）；show/verify/check 只读（check/fix-preview 的 --out 只写该报告/预览文件）；tamper→NF-FAA-003、源变/过期→NF-FAA-006；纯 Python，未接 MCP/Studio）", description="V7-42 形态可访问性检查：check|show|fix-preview|fix-apply|verify；三形态同一规则集、per-form+overall 状态、违规定位、修复预览/确认应用/复检、tamper/stale；纯 Python")
+    faa = sub.add_parser("form-a11y", help="V7-42 形态可访问性检查 nf-form-a11y/1：长文/卡片/问答同一套 a11y 规则集（图片缺 alt/alt 空、标题多 h1/跳级、阅读顺序缺失/非法/异常、卡片/问答必填为空）；每条 violation 带 id/rule_id/severity/form/path/pointer/message/why/fix；per_form pass/errors/warns + overall pass|fail；fix-preview 给 changes[{issue_id,rule_id,form,path,pointer,old,new}]/diff/preview_digest 且不可修列 unrepairable；fix-apply 须 --confirm --by 具名人类 --reason 只改目标 alt 并写复检报告+receipt（保留 old/digests）；show/verify/check 只读（check/fix-preview 的 --out 只写该报告/预览文件）；tamper→NF-FAA-003、源变/过期→NF-FAA-006；纯 Python，未接 MCP/Studio）", description="V7-42 形态可访问性检查：check|show|fix-preview|fix-apply|verify|list；三形态同一规则集、per-form+overall 状态、违规定位、修复预览/确认应用/复检、tamper/stale、只读清单；纯 Python")
     _add_json_flag(faa)
     faa.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（含 form-a11y/reports|receipts；缺省 NFSTUDIO_HOME / LOCALAPPDATA/NFStudio）")
     faasub = faa.add_subparsers(dest="form_a11y_cmd", required=True, parser_class=NfParser)
@@ -5748,6 +5771,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _faa_leaf("verify", "只读 fail-closed：verify [ARTIFACT] [--root ROOT] → 自动识别 report(nf-a11y-result/1)/preview(nf-a11y-fix-preview/1)/receipt(nf-a11y-receipt/1) 或 args 缺省时扫描 root/form-a11y/{reports,receipts,previews}/*.json → 核验 closed schema/digest/id/规则集/docs 新鲜（sha256）/按当前文档重算报告与预览/由当前文档回退 receipt.changes 旧值得到 docs_before 并重算修复前结果/复检报告一致 → nf-a11y-verify/1 {verified,scope{kind:artifact|root,artifact,target},counts{artifacts,valid,invalid,stale},checks[],items[{artifact,path,id,valid,stale,overall?,issues[{code,message,path?}]}],verify_digest}；篡改/损坏→NF-FAA-003 exit3 且 result.verified=false；仅源变/缺失 stale→NF-FAA-006 exit3 报告；空 root→verified=true counts 0 零写", form_a11y_cmd.cmd_verify)
     p.add_argument("artifact", nargs="?", default=None, metavar="ARTIFACT", help="可选：report/preview/receipt 路径或 store 下 id；缺省=核验 --root 下全部产物")
+
+    p = _faa_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/form-a11y/{reports,receipts,previews}/*.json，逐项复用 verify 的核验（closed schema/digest/id/规则集/源文档 sha256 新鲜/按当前文档重算）→ nf-a11y-list/1 {schema,items[{artifact,path,id,valid,stale,overall?,issues[{code,message,path?}]}],counts{artifacts,valid,invalid,stale},ok,checks,list_digest}；坏/被改产物标 valid=false、源变/缺失标 stale，均列入 items 不抛错、不静默、不修复（exit0，ok=false）；空/缺失 root→空清单 counts 0 且不建目录；零写", form_a11y_list_cmd.cmd_list)
 
     # ---------------------------------------------------------------- build-receipt (V7-43)
     brc = sub.add_parser("build-receipt", help="V7-43 生产证明（Build Receipt）nf-build-receipt/1：从真实订单/源文件/做法锁/步骤/门报告生成每单一份自包含证明（输入 sha256+bytes、recipe lock、steps input/output digest、输出 sha256+bytes、已过 gates report digest、human 可读摘要、receipt_digest 可复算）；独立只读 verify 重读实际文件逐项比对（被改/缺/多具体 path 定位）、tamper→NF-BRC-003/stale→NF-BRC-004、恢复通过；generate|show|list|verify|render；另提供等价入口 nf order verify-receipt；本地 canonical sha256 链非签名；纯 Python，未接 MCP/Studio", description="V7-43 生产证明：generate|show|list|verify|render；真实文件 digests、做法锁、步骤、门、human 可读、独立只读校验、tamper/stale 定位；纯 Python")
@@ -6137,7 +6162,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", nargs="?", default=None, metavar="TARGET", help="可选：档案 par_ id 或文件路径；省略=核验 --root 下全部档案与 blobs")
 
     # ---------------------------------------------------------------- export-checksum (V7-52)
-    xcs = sub.add_parser("export-checksum", help="V7-52 导出校验清单（export checksum manifest）nf-export-checksum/1：对真实导出目录递归普通文件生成 checksums.nf-export-checksum.json（files[{path,role?,sha256,bytes}]/exclude/counts/manifest_digest/id）+ detached 摘要 checksums.nf-export-checksum.digest（manifest/manifest_digest/manifest_sha256/bytes/algorithm=sha256）；verify 只读零写重算清单自校验并逐项重读导出文件 sha256+bytes、扫额外文件：缺 missing/改 mismatch/多 unexpected/清单或 detached 被篡改全部列出；generate --from-receipt 与 verify --receipt 读 V7-43 nf-build-receipt/1 outputs 与真实导出文件互通；show 只读查看清单自校验。纯 Python，未接 MCP/Studio", description="V7-52 导出校验清单 nf-export-checksum/1：generate|verify|show；真实 sha256/bytes 清单 + detached 自校验；改一字即失败并定位 path；缺/多/多问题全列；--from-receipt/--receipt 与 V7-43 证明互通；纯 Python，MCP/Studio 如实未做")
+    xcs = sub.add_parser("export-checksum", help="V7-52 导出校验清单（export checksum manifest）nf-export-checksum/1：对真实导出目录递归普通文件生成 checksums.nf-export-checksum.json（files[{path,role?,sha256,bytes}]/exclude/counts/manifest_digest/id）+ detached 摘要 checksums.nf-export-checksum.digest（manifest/manifest_digest/manifest_sha256/bytes/algorithm=sha256）；verify 只读零写重算清单自校验并逐项重读导出文件 sha256+bytes、扫额外文件：缺 missing/改 mismatch/多 unexpected/清单或 detached 被篡改全部列出；generate --from-receipt 与 verify --receipt 读 V7-43 nf-build-receipt/1 outputs 与真实导出文件互通；show 只读查看清单自校验；list 只读递归发现 root 下全部校验清单并列出各自自校验状态（不重读导出文件、坏清单列入不抛错）。纯 Python，未接 MCP/Studio", description="V7-52 导出校验清单 nf-export-checksum/1：generate|verify|show|list；真实 sha256/bytes 清单 + detached 自校验；改一字即失败并定位 path；缺/多/多问题全列；--from-receipt/--receipt 与 V7-43 证明互通；list 只读清单发现；纯 Python，MCP/Studio 如实未做")
     _add_json_flag(xcs)
     xcssub = xcs.add_subparsers(dest="export_checksum_cmd", required=True, parser_class=NfParser)
 
@@ -6162,6 +6187,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = _xcs_leaf("show", "只读（零写）：show DIR → 仅做清单自身校验（closed schema/canonical/manifest_digest/id/counts/exclude/重复/排序 + detached manifest_digest/manifest_sha256/bytes/canonical），不重读导出文件；返回清单摘要与 detached 状态 → nf-export-checksum-show/1 {dir,manifest_path,state:valid|invalid,valid,id?,...,counts?,files?,detached{present,valid,issues,...},issues[],human,show_digest}；invalid→NF-XCS-003 exit3；缺清单/坏 JSON→NF-XCS-002 exit2", export_checksum_cmd.cmd_show)
     p.add_argument("dir", nargs="?", default=None, metavar="DIR", help="真实导出目录（也接受 --dir DIR）")
     p.add_argument("--dir", dest="dir_opt", default=None, metavar="DIR", help="真实导出目录（与位置参数 DIR 等价）")
+
+    p = _xcs_leaf("list", "只读零写：list ROOT [--dir ROOT] → 递归扫描 ROOT 下所有含 checksums.nf-export-checksum.json 的导出目录（ROOT 自身可就是导出目录；不跟随符号链接），对每份清单做与 show 相同的清单+detached 自校验（不重读导出文件）→ nf-export-checksum-list/1 {schema,root,manifests[{dir,manifest_path,state:valid|invalid,valid,detached_valid,id?,manifest_digest?,counts?,issues[{code,message,path?}]}],counts{manifests,valid,invalid},list_digest}；坏 JSON/缺清单的导出目录列入 invalid 不抛错、不静默、不修复；ROOT 不存在→NF-XCS-002；空/无清单→空清单 exit0；不写任何文件、不建目录", export_checksum_cmd.cmd_list)
+    p.add_argument("dir", nargs="?", default=None, metavar="ROOT", help="要扫描的根目录（也接受 --dir ROOT；不存在→NF-XCS-002）")
+    p.add_argument("--dir", dest="dir_opt", default=None, metavar="ROOT", help="与位置参数 ROOT 等价")
 
     # ---------------------------------------------------------------- ai-task-board (V7-53)
     atbp = sub.add_parser("ai-task-board", help="V7-53 AI 任务计划板（nf-ai-task-board/1）：从 --root 内真实 nf-production-order/1 的输入槽位派生每槽位一个 AI 任务（att_ 确定性 id；slot{slot_id,path,pointer} 指回真实订单 input 对象）；plan 声明 depends_on → 未完成依赖进 blocked_by（todo），依赖全 done 自动 ready；summary{todo,ready,running,done,failed,blocked} 一眼看阻塞多少/谁；start 仅 ready→running；complete 仅 running，且给定候选必须真实存在于 V7-17 slot-candidate-sets store（nf-slot-candidate-set/1，完整性复算）且 source.kind=ai_task、source.ref=ai-task-board:<board_id>:<task_id>、候选集合 slot_id/path/object_ref 与本任务槽位匹配，写 result{candidate_id,candidate_set_id,candidate_path,digest} 标 done，不自动 select；fail 仅 running→failed+reason；retry 仅 failed→attempt+1（新 attempt 必须 < max_attempts，用尽拒绝）后回 ready/todo，history 全保留；verify 只读复算 board_digest/id/summary/blocked_by/状态/attempt/history/order+slot stale/候选缺失或改/候选集合 tamper；show/list/blockers 只读。纯 Python，不调用 AI/LLM/provider，无调度 daemon；未接 Rust op / MCP / Studio / TUI（MCP/Studio 如实未做）", description="V7-53 AI 任务计划板 nf-ai-task-board/1：derive|show|list|blockers|start|complete|fail|retry|verify；真实生产单槽位派生 + 依赖阻塞 + 状态机/重试上限/history + 结果入 V7-17 候选区 + tamper/stale；纯 Python")

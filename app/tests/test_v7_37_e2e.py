@@ -34,7 +34,7 @@ SCHEMA_FILES = sorted([
     "nf-delivery-spec-write-result.schema.json", "nf-delivery-spec-show.schema.json",
     "nf-delivery-spec-list.schema.json", "nf-delivery-generate-result.schema.json",
     "nf-delivery-outputs.schema.json", "nf-delivery-spec-check.schema.json",
-    "nf-delivery-spec-verify.schema.json",
+    "nf-delivery-spec-verify.schema.json", "nf-delivery-source-create-result.schema.json",
 ])
 SCHEMA_BY_ID = {
     "nf-delivery-source/1": "nf-delivery-source.schema.json",
@@ -47,6 +47,7 @@ SCHEMA_BY_ID = {
     "nf-delivery-outputs/1": "nf-delivery-outputs.schema.json",
     "nf-delivery-spec-check/1": "nf-delivery-spec-check.schema.json",
     "nf-delivery-spec-verify/1": "nf-delivery-spec-verify.schema.json",
+    "nf-delivery-source-create-result/1": "nf-delivery-source-create-result.schema.json",
 }
 DSP_CODES = {"NF-DSP-001": 1, "NF-DSP-002": 2, "NF-DSP-003": 3, "NF-DSP-004": 1, "NF-DSP-005": 1,
              "NF-DSP-006": 3, "NF-DSP-007": 3}

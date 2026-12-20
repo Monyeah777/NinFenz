@@ -1,0 +1,13 @@
+{
+  "schema": "nf-delivery-source/1",
+  "id": "dsrc_gap_demo",
+  "title": "收口示例源",
+  "fields": {
+    "title": "收口示例标题",
+    "text": "这是用于 V7 CLI 局部缺口闭环的真实交付源正文。",
+    "question": "收口补了什么？",
+    "answer": "补齐了 form-a11y list、export-checksum list 与三个 create 子命令。"
+  },
+  "width": 1080,
+  "height": 1080
+}

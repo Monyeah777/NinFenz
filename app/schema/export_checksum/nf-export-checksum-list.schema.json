@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/export_checksum/nf-export-checksum-list.schema.json",
+  "title": "nf-export-checksum-list/1 — 导出校验清单发现（V7-52：只读递归列出 root 下所有含校验清单的导出目录，逐清单自校验状态；不重读导出文件、不改写）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "root",
+    "manifests",
+    "counts",
+    "list_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "nf-export-checksum-list/1"
+    },
+    "root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "manifests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/manifestRow"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifests",
+        "valid",
+        "invalid"
+      ],
+      "properties": {
+        "manifests": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "list_digest": {
+      "$ref": "#/$defs/sha256"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "manifestRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dir",
+        "manifest_path",
+        "state",
+        "valid",
+        "detached_valid",
+        "issues"
+      ],
+      "properties": {
+        "dir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "manifest_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "enum": [
+            "valid",
+            "invalid"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "detached_valid": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^xcs_[0-9a-f]{16}$"
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/sha256"
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        }
+      }
+    }
+  }
+}

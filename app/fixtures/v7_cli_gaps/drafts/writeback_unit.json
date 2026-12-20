@@ -1,0 +1,6 @@
+{
+  "schema": "nf-writeback-unit/1",
+  "id": "wu_gap_demo",
+  "title": "收口要点",
+  "text": "局部缺口能用 CLI 补齐，就不该继续要求用户按 schema 手放文件。"
+}

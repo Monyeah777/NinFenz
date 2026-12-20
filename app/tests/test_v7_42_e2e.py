@@ -43,13 +43,14 @@ ALL_DOCS = CLEAN + BAD + FIX
 SCHEMA_FILES = [
     "nf-a11y-doc.schema.json", "nf-a11y-ruleset.schema.json", "nf-a11y-result.schema.json",
     "nf-a11y-fix-preview.schema.json", "nf-a11y-receipt.schema.json", "nf-a11y-fix-apply-result.schema.json",
-    "nf-a11y-show.schema.json", "nf-a11y-verify.schema.json",
+    "nf-a11y-show.schema.json", "nf-a11y-verify.schema.json", "nf-a11y-list.schema.json",
 ]
 SCHEMA_FOR = {
     "doc": "nf-a11y-doc.schema.json", "ruleset": "nf-a11y-ruleset.schema.json",
     "result": "nf-a11y-result.schema.json", "preview": "nf-a11y-fix-preview.schema.json",
     "receipt": "nf-a11y-receipt.schema.json", "apply": "nf-a11y-fix-apply-result.schema.json",
     "show": "nf-a11y-show.schema.json", "verify": "nf-a11y-verify.schema.json",
+    "list": "nf-a11y-list.schema.json",
 }
 ALL_CODES = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
 VALIDATORS: dict[str, Draft202012Validator] = {}
@@ -178,7 +179,7 @@ def _issue_refs(issues: list[dict]) -> list[tuple]:
 
 # --------------------------------------------------------------------------- T01
 def test_t01_schema_fixtures_errors_docs_help(tmp_path):
-    assert len(SCHEMA_FILES) == 8
+    assert len(SCHEMA_FILES) == 9
     assert sorted(p.name for p in SCHEMA_ROOT.glob("*.json")) == sorted(SCHEMA_FILES)
     for name in SCHEMA_FILES:
         raw = (SCHEMA_ROOT / name).read_bytes()
@@ -1085,7 +1086,7 @@ def test_t14_regression_hygiene_docs_and_no_temp_leaks():
         data.decode("utf-8")
         if f.suffix == ".json":
             json.loads(data.decode("utf-8"))
-    assert len(list(SCHEMA_ROOT.glob("*.json"))) == 8
+    assert len(list(SCHEMA_ROOT.glob("*.json"))) == 9
     assert len(list(FX.glob("*.json"))) == 2 and len(list(FORMS_FX.glob("*.json"))) == 9
 
     doc = CLI_DOC.read_text(encoding="utf-8")

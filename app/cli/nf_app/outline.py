@@ -40,6 +40,7 @@ UNDO_RESULT_SCHEMA = "nf-outline-move-undo-result/1"
 SHOW_SCHEMA = "nf-outline-show/1"
 LIST_SCHEMA = "nf-outline-list/1"
 VERIFY_SCHEMA = "nf-outline-verify/1"
+CREATE_SCHEMA = "nf-outline-doc-create-result/1"
 
 DOCS_DIR = "outline-docs"
 VERSIONS_DIR = "outline-docs/versions"
@@ -1661,3 +1662,54 @@ def verify(root: Any, target: Any = None, plan: Any = None) -> dict:
 
     return _verify_result("all", None, counts, items, checks)
 
+
+
+# --------------------------------------------------------------------------- create (草稿创建)
+def create_doc(root: Any, draft_ref: Any, *, confirm: bool = False) -> dict:
+    """写（须 --confirm）：从 nf-outline-doc/1 草稿创建 revision=1 大纲文档（doc_digest 可省略由本命令计算）。"""
+    if not confirm:
+        _err("NF-OL-003", "outline create 会写 outline-docs/<outl_id>.json，须显式 --confirm（缺省零写）", path="$.confirm")
+    draft = read_input_json(draft_ref, what="doc-create draft")
+    if not isinstance(draft, dict):
+        _err("NF-OL-001", "大纲文档草稿非法：顶层必须是 JSON 对象")
+    extra = sorted(set(draft) - DOC_KEYS)
+    if extra:
+        _err("NF-OL-001", "大纲文档草稿多出未允许字段 " + str(extra) + "（closed）", path="$.file")
+    required = {"schema", "id", "title", "sections"}
+    missing = sorted(required - set(draft))
+    if missing:
+        _err("NF-OL-001", "大纲文档草稿缺字段 " + str(missing), path="$.file")
+    doc = copy.deepcopy(draft)
+    doc.setdefault("revision", 1)
+    doc.setdefault("history", [])
+    doc.setdefault("xrefs", [])
+    if not _is_int(doc["revision"]) or doc["revision"] != 1:
+        _err("NF-OL-001", "doc-create 只能创建 revision=1 的新文档（草稿 revision 必须省略或为 1）", path="$.revision")
+    if doc["history"] != []:
+        _err("NF-OL-001", "doc-create 只能创建 history=[] 的新文档（history 由 move-apply 追加）", path="$.history")
+    if "doc_digest" in doc:
+        if not _hex64(doc["doc_digest"]) or _doc_digest(doc) != doc["doc_digest"]:
+            _err("NF-OL-001", "doc_digest 与草稿内容复算不一致（可省略由 create 计算）", path="$.doc_digest")
+    else:
+        doc["doc_digest"] = _doc_digest(doc)
+    did = doc["id"]
+    rel = "outline-docs/" + str(did) + ".json"
+    _validate_doc_shape(doc, rel)
+    rootp = Path(root)
+    path = _doc_path(rootp, did)
+    if path.is_symlink():
+        _tamper("目标大纲文档路径是符号链接：" + rel)
+    idem = False
+    if path.exists():
+        existing, _raw, _rel = _load_doc(rootp, did)
+        if existing == doc:
+            idem = True
+        else:
+            _err("NF-OL-001", "大纲文档已存在且内容不同；doc-create 不覆盖：" + rel + "（请换一个 id）", path=rel)
+    else:
+        _atomic_write(path, _archive_bytes(doc))
+    res: dict[str, Any] = {"schema": CREATE_SCHEMA, "action": "doc-create", "doc_id": did, "idempotent": idem,
+                           "doc_digest": doc["doc_digest"], "revision": 1,
+                           "sections": _count_sections(doc["sections"]), "xrefs": len(doc["xrefs"]), "path": rel}
+    res["result_digest"] = digest(res)
+    return res

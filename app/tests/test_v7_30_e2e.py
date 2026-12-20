@@ -38,7 +38,7 @@ SCHEMA_FILES = sorted([
     "nf-outline-doc.schema.json", "nf-outline-move-preview.schema.json", "nf-outline-move-receipt.schema.json",
     "nf-outline-move-undo.schema.json", "nf-outline-move-apply-result.schema.json",
     "nf-outline-move-undo-result.schema.json", "nf-outline-show.schema.json", "nf-outline-list.schema.json",
-    "nf-outline-verify.schema.json",
+    "nf-outline-verify.schema.json", "nf-outline-doc-create-result.schema.json",
 ])
 OL_CODES = {"NF-OL-001": 1, "NF-OL-002": 2, "NF-OL-003": 1, "NF-OL-004": 3, "NF-OL-005": 3}
 CODES = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}
@@ -52,6 +52,7 @@ SCHEMA_BY_ID = {
     "nf-outline-show/1": "nf-outline-show.schema.json",
     "nf-outline-list/1": "nf-outline-list.schema.json",
     "nf-outline-verify/1": "nf-outline-verify.schema.json",
+    "nf-outline-doc-create-result/1": "nf-outline-doc-create-result.schema.json",
 }
 VALIDATORS: dict[str, Draft202012Validator] = {}
 BY = EXAMPLES["apply"]["by"]

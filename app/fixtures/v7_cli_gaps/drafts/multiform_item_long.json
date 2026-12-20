@@ -1,0 +1,10 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_gap_long",
+  "form": "long",
+  "title": "收口长文",
+  "text": "局部缺口补齐要沿用真实校验与原子写。",
+  "projects": [
+    "u_gap_one"
+  ]
+}

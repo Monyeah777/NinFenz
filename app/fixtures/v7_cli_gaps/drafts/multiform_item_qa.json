@@ -1,0 +1,10 @@
+{
+  "schema": "nf-multiform-item/1",
+  "id": "it_gap_qa",
+  "form": "qa",
+  "question": "写命令为什么必须确认？",
+  "answer": "避免未确认的覆盖/写入；所有 create 都先校验再原子写。",
+  "projects": [
+    "u_gap_two"
+  ]
+}

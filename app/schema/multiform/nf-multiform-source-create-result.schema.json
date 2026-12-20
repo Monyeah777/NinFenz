@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/multiform/nf-multiform-source-create-result.schema.json",
+  "title": "nf-multiform-source-create-result/1 — V7-36 multiform source-create 写结果（写 multiform-sources/<src_id>.json）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-source-create-result/1"
+    },
+    "action": {
+      "const": "source-create"
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^src_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "paragraphs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^multiform-sources/src_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "raw_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "source_id",
+    "idempotent",
+    "paragraphs",
+    "path",
+    "raw_digest",
+    "result_digest"
+  ]
+}

@@ -13,11 +13,12 @@ import copy
 import json
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
 
-from .canonical import canonical_bytes, digest, sha256_hex
+from .canonical import canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
 
 UNIT_SCHEMA = "nf-writeback-unit/1"
@@ -30,6 +31,7 @@ VERIFY_SCHEMA = "nf-writeback-verify/1"
 DERIVE_SCHEMA = "nf-writeback-derive-result/1"
 APPLY_SCHEMA = "nf-writeback-apply-result/1"
 REPROJECT_SCHEMA = "nf-writeback-reproject-result/1"
+UNIT_CREATE_SCHEMA = "nf-writeback-unit-create-result/1"
 
 UNITS_DIR = "writeback-units"
 CARDS_DIR = "writeback-cards"
@@ -601,6 +603,70 @@ def derive(root: Any, unit_id: Any, card_id: Any, *, confirm: bool = False) -> d
     res: dict[str, Any] = {
         "schema": DERIVE_SCHEMA, "action": "derive", "card_id": card_id, "unit_id": unit["id"],
         "idempotent": idem, "card_digest": card["card_digest"], "unit_digest": unit["unit_digest"],
+    }
+    res["result_digest"] = _dg(res)
+    return res
+
+
+# --------------------------------------------------------------------------- unit create
+def _read_unit_draft(file: Any) -> Any:
+    if file == "-":
+        raw = sys.stdin.buffer.read()
+    else:
+        try:
+            raw = Path(str(file)).read_bytes()
+        except OSError as exc:
+            _err("NF-WBS-002", "无法读取要点单元草稿：" + str(file) + "（" + str(exc)[:120] + "）")
+    try:
+        return loads_strict(raw)
+    except Exception as exc:  # noqa: BLE001
+        _err("NF-WBS-001", "要点单元草稿不是合法 UTF-8 JSON（禁 BOM/重复键/浮点）：" + str(exc)[:140])
+
+
+def create_unit(root: Any, file: Any, *, confirm: bool = False) -> dict:
+    """写（须 --confirm）：从 nf-writeback-unit/1 草稿创建 revision=1 要点单元；幂等/不覆盖已有不同内容。"""
+    if not confirm:
+        _err("NF-WBS-004", "card-writeback unit-create 是写操作：须显式 --confirm（未写任何文件）")
+    draft = _read_unit_draft(file)
+    if not isinstance(draft, dict):
+        _err("NF-WBS-001", "要点单元草稿非法：顶层必须是 JSON 对象", path="$.file")
+    allowed = {"schema", "id", "title", "text", "unit_digest"}
+    extra = sorted(set(draft) - allowed)
+    if extra:
+        _err("NF-WBS-001", "要点单元草稿只能含 {schema,id,title,text,unit_digest?}（revision/history 由本命令生成），多出 " + str(extra), path="$.file")
+    missing = sorted({"schema", "id", "title", "text"} - set(draft))
+    if missing:
+        _err("NF-WBS-001", "要点单元草稿缺字段 " + str(missing), path="$.file")
+    if draft["schema"] != UNIT_SCHEMA:
+        _err("NF-WBS-001", "unit.schema 必须为 " + UNIT_SCHEMA, path="$.schema")
+    uid = _check_unit_id(draft["id"])
+    if not _valid_title(draft["title"]):
+        _err("NF-WBS-001", "unit.title 必须是 1.." + str(MAX_TITLE) + " 单行非空文本", path="$.title")
+    if not _valid_text(draft["text"]):
+        _err("NF-WBS-001", "unit.text 必须是 1.." + str(MAX_TEXT) + " 非空文本（无 NUL）", path="$.text")
+    unit: dict[str, Any] = {"schema": UNIT_SCHEMA, "id": uid, "title": draft["title"], "text": draft["text"],
+                            "revision": 1, "history": []}
+    want_digest = _dg(unit)
+    if "unit_digest" in draft and draft["unit_digest"] != want_digest:
+        _err("NF-WBS-001", "unit_digest 与草稿内容复算不一致（期望 " + want_digest + "）", path="$.unit_digest")
+    unit["unit_digest"] = want_digest
+    _check_unit_shape(unit, expected_id=uid)
+    rootp = Path(root)
+    path = _unit_path(rootp, uid)
+    if path.is_symlink():
+        _tamper("目标要点单元路径是符号链接：" + UNITS_DIR + "/" + uid + ".json")
+    idem = False
+    if path.exists():
+        existing = _load_unit(rootp, uid)
+        if existing == unit:
+            idem = True
+        else:
+            _err("NF-WBS-001", "要点单元 " + uid + " 已存在且内容不同；unit-create 不覆盖既有单元（换一个 id）")
+    else:
+        _write_obj(path, unit)
+    res: dict[str, Any] = {
+        "schema": UNIT_CREATE_SCHEMA, "action": "unit-create", "unit_id": uid, "idempotent": idem,
+        "unit_digest": unit["unit_digest"], "revision": 1, "path": UNITS_DIR + "/" + uid + ".json",
     }
     res["result_digest"] = _dg(res)
     return res

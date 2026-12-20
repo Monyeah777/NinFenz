@@ -1,0 +1,33 @@
+{
+  "docs": {
+    "delivery_source.json": {
+      "bytes": 399,
+      "sha256": "ef1846d8333c1757539641c816af04a8e1172ca754b13f953a04f345f22c312e"
+    },
+    "multiform_item_long.json": {
+      "bytes": 211,
+      "sha256": "a4339918ba68d6af950b015f023d605d643540b2c447ab84834e19bf06cb100b"
+    },
+    "multiform_item_qa.json": {
+      "bytes": 254,
+      "sha256": "2bcc6ba06bb4c68ad65c2bc884e7432fd7e9f7b4d52e707d4a8d00debb318d91"
+    },
+    "multiform_source.json": {
+      "bytes": 331,
+      "sha256": "49c52c4facad5441cc9c06a4c645fec855c4882a59fd34e5caed2e4203044f2f"
+    },
+    "outline_doc.json": {
+      "bytes": 1454,
+      "sha256": "af714349deb559c366706abe2d6dd6e3cf45e0edbd696668074e7451525b331d"
+    },
+    "writeback_unit.json": {
+      "bytes": 187,
+      "sha256": "0dfc5ca923e7b8e2f50e52585d8c9a43408c063c65e43a56b03d1c4c2419e9e2"
+    }
+  },
+  "multiform_item_long_digest": "a724c0a4ea8198dc34ccda01b95b6f1d7f6db3d313f8bd38df0beeeccd31330e",
+  "multiform_item_qa_digest": "fef2c5c49e9ce39d33d46d489b68ba55a7c3850359a16a80c19439cf51e5b736",
+  "outline_doc_digest": "f39ba060fdd59a35f550873adf5848b8c4eb3298461a518ed7a22573fb03d789",
+  "schema": "nf-v7-cli-gaps-examples/1",
+  "writeback_unit_digest": "c54e8a3e5de61e3ea52e4b8b3198d4435930e2d70408b54ed7e4cf94d9b5c08f"
+}

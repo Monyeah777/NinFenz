@@ -31,13 +31,15 @@ DIGEST_SCHEMA = "nf-export-checksum-digest/1"
 VERIFY_SCHEMA = "nf-export-checksum-verify/1"
 GENERATE_SCHEMA = "nf-export-checksum-generate-result/1"
 SHOW_SCHEMA = "nf-export-checksum-show/1"
+LIST_SCHEMA = "nf-export-checksum-list/1"
 
 MANIFEST_FILE = "nf-export-checksum.schema.json"
 DIGEST_FILE = "nf-export-checksum-digest.schema.json"
 VERIFY_FILE = "nf-export-checksum-verify.schema.json"
 GENERATE_FILE = "nf-export-checksum-generate-result.schema.json"
 SHOW_FILE = "nf-export-checksum-show.schema.json"
-SCHEMA_FILES = (MANIFEST_FILE, DIGEST_FILE, VERIFY_FILE, GENERATE_FILE, SHOW_FILE)
+LIST_FILE = "nf-export-checksum-list.schema.json"
+SCHEMA_FILES = (MANIFEST_FILE, DIGEST_FILE, VERIFY_FILE, GENERATE_FILE, SHOW_FILE, LIST_FILE)
 SCHEMA_DIR_NAME = "export_checksum"
 
 MANIFEST_NAME = "checksums.nf-export-checksum.json"
@@ -740,3 +742,87 @@ def render_verify(res: dict) -> str:
 
 def render_show(res: dict) -> str:
     return res["human"] + NL + "show_digest=" + res["show_digest"]
+
+
+# --------------------------------------------------------------------------- list (只读清单发现)
+def _manifest_dirs(rootp: Path) -> list[tuple[Path, Path]]:
+    """递归找出 root 下所有含校验清单的导出目录（不跟随符号链接；确定性排序）。"""
+    found: list[tuple[Path, Path]] = []
+    for cur, dirs, names in os.walk(rootp, followlinks=False):
+        curp = Path(cur)
+        dirs[:] = sorted(d for d in dirs if not (curp / d).is_symlink())
+        mpath = curp / MANIFEST_NAME
+        if MANIFEST_NAME in names and _is_regular_file(mpath):
+            found.append((curp, mpath))
+    found.sort(key=lambda pair: pair[0].relative_to(rootp).as_posix())
+    return found
+
+
+def list_manifests(directory: Any) -> dict:
+    """只读零写：递归列出 root 下所有导出目录的校验清单自校验状态（不重读导出文件；坏清单列入不抛错）。"""
+    dirp = _resolve_dir(directory)
+    rows: list[dict] = []
+    for curp, mpath in _manifest_dirs(dirp):
+        row: dict[str, Any] = {
+            "dir": curp.relative_to(dirp).as_posix(),
+            "manifest_path": mpath.relative_to(dirp).as_posix(),
+            "state": "invalid",
+            "valid": False,
+            "detached_valid": False,
+            "issues": [],
+        }
+        try:
+            a = _assess_manifest(curp)
+        except AppError as exc:
+            issue: dict[str, Any] = {"code": exc.code, "message": exc.message or str(exc)}
+            raw_path = getattr(exc, "path", None)
+            if isinstance(raw_path, str) and raw_path:
+                issue["path"] = raw_path.replace(chr(92), "/")
+            row["issues"] = [issue]
+        else:
+            doc = a.get("doc")
+            if isinstance(doc, dict):
+                if isinstance(doc.get("id"), str) and ID_RE.fullmatch(doc["id"]):
+                    row["id"] = doc["id"]
+                if isinstance(doc.get("manifest_digest"), str) and SHA_RE.fullmatch(doc["manifest_digest"]):
+                    row["manifest_digest"] = doc["manifest_digest"]
+                counts = doc.get("counts")
+                if (isinstance(counts, dict) and isinstance(counts.get("files"), int)
+                        and not isinstance(counts.get("files"), bool)
+                        and isinstance(counts.get("bytes"), int) and not isinstance(counts.get("bytes"), bool)
+                        and counts["files"] >= 0 and counts["bytes"] >= 0):
+                    row["counts"] = {"files": counts["files"], "bytes": counts["bytes"]}
+            issues = [dict(i) for i in a.get("issues", []) if isinstance(i, dict)]
+            row["issues"] = issues
+            row["detached_valid"] = bool(a["detached"]["valid"])
+            row["valid"] = not issues and bool(a.get("schema_ok"))
+            row["state"] = "valid" if row["valid"] else "invalid"
+        rows.append(row)
+    counts = {"manifests": len(rows), "valid": sum(1 for r in rows if r["valid"]),
+              "invalid": sum(1 for r in rows if not r["valid"])}
+    res: dict[str, Any] = {"schema": LIST_SCHEMA, "root": dirp.as_posix(), "manifests": rows, "counts": counts}
+    res["list_digest"] = _result_digest(res, "list_digest")
+    errs = _schema_errors(res, LIST_FILE)
+    if errs:
+        _err("NF-XCS-001", f"list 结果不符合 {LIST_SCHEMA}：{errs[0]['path']} {errs[0]['message']}")
+    return res
+
+
+def render_list(res: dict) -> str:
+    c = res["counts"]
+    lines = [
+        "导出校验清单 list · root=" + res["root"] + " · manifests=" + str(c["manifests"])
+        + " · valid=" + str(c["valid"]) + " · invalid=" + str(c["invalid"]),
+    ]
+    for r in res["manifests"]:
+        line = "  [" + r["state"] + "] " + r["manifest_path"]
+        if "id" in r:
+            line += " · id=" + r["id"]
+        if "counts" in r:
+            line += " · files=" + str(r["counts"]["files"]) + " · bytes=" + str(r["counts"]["bytes"])
+        line += " · detached_valid=" + ("true" if r["detached_valid"] else "false")
+        lines.append(line)
+        for i in r["issues"]:
+            lines.append("    ! " + i["code"] + " " + i.get("path", "/") + " " + i["message"])
+    lines.append("list_digest=" + res["list_digest"])
+    return NL.join(lines)

@@ -1,0 +1,15 @@
+{
+  "schema": "nf-multiform-source/1",
+  "id": "src_gap_demo",
+  "title": "收口多形源",
+  "paragraphs": [
+    {
+      "id": "u_gap_one",
+      "text": "局部缺口补齐要沿用真实校验与原子写。"
+    },
+    {
+      "id": "u_gap_two",
+      "text": "读命令只读零写，写命令必须带确认。"
+    }
+  ]
+}

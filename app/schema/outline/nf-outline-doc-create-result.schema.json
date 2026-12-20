@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/outline/nf-outline-doc-create-result.schema.json",
+  "title": "nf-outline-doc-create-result/1 — V7-30 outline doc-create 写结果（创建 revision=1/history=[] 的大纲文档，doc_digest 由内容计算或校验一致）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-outline-doc-create-result/1"
+    },
+    "action": {
+      "const": "doc-create"
+    },
+    "doc_id": {
+      "type": "string",
+      "pattern": "^outl_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "doc_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "revision": {
+      "const": 1
+    },
+    "sections": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2000
+    },
+    "xrefs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^outline-docs/outl_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "doc_id",
+    "idempotent",
+    "doc_digest",
+    "revision",
+    "sections",
+    "xrefs",
+    "path",
+    "result_digest"
+  ]
+}

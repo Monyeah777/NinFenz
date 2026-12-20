@@ -47,6 +47,7 @@ SCHEMA_FOR = {
     "verify": "nf-export-checksum-verify.schema.json",
     "generate": "nf-export-checksum-generate-result.schema.json",
     "show": "nf-export-checksum-show.schema.json",
+    "list": "nf-export-checksum-list.schema.json",
 }
 VALIDATORS: dict[str, Draft202012Validator] = {}
 FORBIDDEN_MODULES = {"subprocess", "tempfile", "shutil", "zipfile", "socket", "urllib", "requests", "http", "ftplib", "telnetlib"}
@@ -149,7 +150,7 @@ def _closed(node, path: str = "#", cond: bool = False) -> None:
 
 # --------------------------------------------------------------------------- T01
 def test_t01_schema_fixtures_errors_help_docs_plan_pure_python() -> None:
-    assert len(xc.SCHEMA_FILES) == 5 and set(xc.SCHEMA_FILES) == set(SCHEMA_FOR.values())
+    assert len(xc.SCHEMA_FILES) == 6 and set(xc.SCHEMA_FILES) == set(SCHEMA_FOR.values())
     assert sorted(p.name for p in SCHEMA_ROOT.glob("*.json")) == sorted(SCHEMA_FOR.values())
     for name in SCHEMA_FOR.values():
         schema = json.loads((SCHEMA_ROOT / name).read_text(encoding="utf-8"))

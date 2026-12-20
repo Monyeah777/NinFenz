@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/multiform/nf-multiform-item-create-result.schema.json",
+  "title": "nf-multiform-item-create-result/1 — V7-36 multiform item-create 写结果（写 multiform-items/<it_id>.json，item_digest 由内容计算/校验）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-multiform-item-create-result/1"
+    },
+    "action": {
+      "const": "item-create"
+    },
+    "item_id": {
+      "type": "string",
+      "pattern": "^it_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "form": {
+      "enum": [
+        "long",
+        "card",
+        "qa"
+      ]
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "item_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^multiform-items/it_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "item_id",
+    "form",
+    "idempotent",
+    "item_digest",
+    "path",
+    "result_digest"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "nf-outline-doc/1",
+  "id": "outl_gap_demo",
+  "title": "收口大纲示例",
+  "revision": 1,
+  "history": [],
+  "sections": [
+    {
+      "id": "sec-1",
+      "number": "1",
+      "title": "总览",
+      "blocks": [
+        {
+          "id": "h_overview",
+          "type": "heading",
+          "text": "1 总览"
+        },
+        {
+          "id": "b_scope",
+          "type": "para",
+          "text": "局部缺口以可执行子命令收口。"
+        }
+      ],
+      "children": [
+        {
+          "id": "sec-1.1",
+          "number": "1.1",
+          "title": "范围",
+          "blocks": [
+            {
+              "id": "h_scope",
+              "type": "heading",
+              "text": "1.1 范围"
+            },
+            {
+              "id": "b_note",
+              "type": "note",
+              "text": "复用既有校验与原子写。"
+            }
+          ],
+          "children": []
+        }
+      ]
+    },
+    {
+      "id": "sec-2",
+      "number": "2",
+      "title": "验证",
+      "blocks": [
+        {
+          "id": "h_verify",
+          "type": "heading",
+          "text": "2 验证"
+        },
+        {
+          "id": "b_check",
+          "type": "para",
+          "text": "见本节引用：1.1 范围。"
+        }
+      ],
+      "children": []
+    }
+  ],
+  "xrefs": [
+    {
+      "id": "xr_scope",
+      "from": "b_check",
+      "to": "sec-1.1",
+      "label": "1.1 范围"
+    }
+  ]
+}

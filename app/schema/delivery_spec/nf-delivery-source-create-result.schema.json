@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/delivery_spec/nf-delivery-source-create-result.schema.json",
+  "title": "nf-delivery-source-create-result/1 — V7-37 delivery-spec source-create 写结果（source 为已写入的 nf-delivery-source/1；source_digest 由内容计算或校验一致）",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "hex64": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "field_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 20000,
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "const": "nf-delivery-source/1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[^\\r\\n\\t\\u0000]+$"
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]{0,31}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/field_text"
+          },
+          "minProperties": 1,
+          "maxProperties": 40
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "source_digest": {
+          "$ref": "#/$defs/hex64"
+        }
+      },
+      "required": [
+        "schema",
+        "id",
+        "title",
+        "fields",
+        "width",
+        "height",
+        "source_digest"
+      ]
+    }
+  },
+  "properties": {
+    "schema": {
+      "const": "nf-delivery-source-create-result/1"
+    },
+    "action": {
+      "const": "create"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dsrc_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "fields_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40
+    },
+    "source_digest": {
+      "$ref": "#/$defs/hex64"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^delivery-sources/dsrc_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "result_digest": {
+      "$ref": "#/$defs/hex64"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "source",
+    "id",
+    "title",
+    "fields_count",
+    "source_digest",
+    "path",
+    "result_digest"
+  ]
+}

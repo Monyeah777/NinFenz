@@ -37,6 +37,7 @@ SCHEMA_FILES = sorted([
     "nf-writeback-receipt.schema.json", "nf-writeback-undo.schema.json", "nf-writeback-show.schema.json",
     "nf-writeback-verify.schema.json", "nf-writeback-derive-result.schema.json",
     "nf-writeback-apply-result.schema.json", "nf-writeback-reproject-result.schema.json",
+    "nf-writeback-unit-create-result.schema.json",
 ])
 SCHEMA_BY_ID = {
     "nf-writeback-unit/1": "nf-writeback-unit.schema.json",
@@ -49,6 +50,7 @@ SCHEMA_BY_ID = {
     "nf-writeback-derive-result/1": "nf-writeback-derive-result.schema.json",
     "nf-writeback-apply-result/1": "nf-writeback-apply-result.schema.json",
     "nf-writeback-reproject-result/1": "nf-writeback-reproject-result.schema.json",
+    "nf-writeback-unit-create-result/1": "nf-writeback-unit-create-result.schema.json",
 }
 WBS_CODES = {"NF-WBS-001": 1, "NF-WBS-002": 2, "NF-WBS-003": 3, "NF-WBS-004": 1, "NF-WBS-005": 3}
 ALL_CODES = {c["code"]: c for c in json.loads((SCHEMA_DIR / "error_codes.json").read_text(encoding="utf-8"))["codes"]}

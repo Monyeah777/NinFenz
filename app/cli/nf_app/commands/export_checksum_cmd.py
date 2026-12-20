@@ -1,4 +1,4 @@
-"""V7-52 导出校验清单 CLI：nf export-checksum generate|verify|show（纯 Python）。"""
+"""V7-52 导出校验清单 CLI：nf export-checksum generate|verify|show|list（纯 Python）。"""
 from __future__ import annotations
 
 from .. import export_checksum as xc
@@ -36,4 +36,9 @@ def cmd_verify(args) -> Outcome:
 def cmd_show(args) -> Outcome:
     res = xc.show(_dir_arg(args))
     return _finish(res, xc.render_show(res), args)
+
+
+def cmd_list(args) -> Outcome:
+    res = xc.list_manifests(_dir_arg(args))
+    return Outcome(result=res, human=xc.render_list(res))
 

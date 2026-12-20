@@ -1,4 +1,4 @@
-"""V7-35 卡片回写源 CLI：nf card-writeback derive|show|preview|edit|apply|reproject|undo|verify（纯 Python）。"""
+"""V7-35 卡片回写源 CLI：nf card-writeback unit-create|derive|show|preview|edit|apply|reproject|undo|verify（纯 Python）。"""
 from __future__ import annotations
 
 import os
@@ -65,6 +65,15 @@ def _preview_lines(p: dict) -> list[str]:
     lines.append("只读预览零写；apply 须带 --preview-digest " + p["preview_digest"]
                  + " --confirm --by human:<name> --reason <原因>")
     return lines
+
+
+def cmd_unit_create(args) -> Outcome:
+    res = cw.create_unit(_root(args), getattr(args, "file", None), confirm=bool(getattr(args, "confirm", False)))
+    human = ("card-writeback unit-create ✓ · " + res["unit_id"]
+             + (" · idempotent（已存在且等价，未写）" if res["idempotent"] else " · 已写 " + res["path"])
+             + " · revision=1 · history=[] · unit_digest=" + res["unit_digest"]
+             + " · result_digest=" + res["result_digest"])
+    return Outcome(result=res, human=human)
 
 
 def cmd_derive(args) -> Outcome:

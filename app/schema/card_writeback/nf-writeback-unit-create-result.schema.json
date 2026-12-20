@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/card_writeback/nf-writeback-unit-create-result.schema.json",
+  "title": "nf-writeback-unit-create-result/1 — V7-35 card-writeback unit-create 写结果（revision=1/history=[] 的新建或幂等确认）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-writeback-unit-create-result/1"
+    },
+    "action": {
+      "const": "unit-create"
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^wu_[a-z0-9][a-z0-9_-]{0,40}$"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "unit_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "revision": {
+      "const": 1
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^writeback-units/wu_[a-z0-9][a-z0-9_-]{0,40}\\.json$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "unit_id",
+    "idempotent",
+    "unit_digest",
+    "revision",
+    "path",
+    "result_digest"
+  ]
+}

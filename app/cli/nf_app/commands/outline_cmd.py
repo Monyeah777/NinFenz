@@ -1,4 +1,4 @@
-"""V7-30 大纲拖拽双向同步 CLI：nf outline move-preview|move-apply|show|list|undo|verify（纯 Python）。"""
+"""V7-30 大纲拖拽双向同步 CLI：nf outline create|move-preview|move-apply|show|list|undo|verify（纯 Python）。"""
 from __future__ import annotations
 
 import os
@@ -192,3 +192,12 @@ def cmd_verify(args) -> Outcome:
     lines.append("checks: " + ", ".join(res["checks"]))
     lines.append("verify_digest=" + res["verify_digest"])
     return Outcome(result=res, human="\n".join(lines))
+
+
+def cmd_create(args) -> Outcome:
+    res = ol.create_doc(_root(args), getattr(args, "file", None), confirm=bool(getattr(args, "confirm", False)))
+    human = ("outline create ✓ · " + res["doc_id"]
+             + (" · idempotent（已存在且内容一致，未写）" if res["idempotent"] else " · 已写 " + res["path"])
+             + " · revision=1 · sections=" + str(res["sections"]) + " · xrefs=" + str(res["xrefs"])
+             + " · doc_digest=" + res["doc_digest"] + " · result_digest=" + res["result_digest"])
+    return Outcome(result=res, human=human)
