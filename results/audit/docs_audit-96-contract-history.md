@@ -9,12 +9,14 @@ subjects:
   - desktop/src/core/contract_history.py:b11cb570d6acdda9c554ec085930fcc2c0b076f2c3c3016d8cc8271fe50d991e
   - desktop/src/core/contract_text.py:2d6102f49530d4eae897ed27ae0490a3ef613bf8220347c131e620f4d2d71c32
   - desktop/src/core/knowledge_sig.py:019b241a8f3f691b788e5b85b4040e5136a9a143568267e0169a4f401a06979a
-  - scripts/nf.py:86c92dc85d7ec74eb377fc65e6c615d4ab49993c47daeab296254b122b6a8334
+  - scripts/nf.py:3421923b138461f14a487eeade399a5a0cf8a46e9452150320bd89278f78116e
   - desktop/tests/test_knowledge_sig.py:4705091a139b4fc4da9a61bc816e30eeec3221688f3d923e43afc3b11609c17e
   - desktop/tests/test_nf_cli.py:2576ccea756130689943262275ae375bd4ec6114b8d75ae10c6ba85af7358a95
   - docs/迁移指南-基于nf-sig-diff.md:02115fdf6e19c01142bc8f2561613ca421318db755769dedbd11498b6149c7b8
   - changes/unreleased/20261030-contract-history.md:4aa6c0df999193ab102115105c450ddae136dfa32c47d07fdebfe271f1059398
 ---
+> 重审（2026-12-20）：第五轮全量收口重审：Phase1 batch4 24只读op/registry666、micro3 三缺口及 metrics 减债拆分（prose_lint/text_hygiene/mcp_ops/nf.py 等）后被审对象摘要漂移；本波补 nf_capabilities_schema.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)

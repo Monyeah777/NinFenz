@@ -12,7 +12,10 @@ import re
 from pathlib import Path
 
 import nf_tools
-from nf_app.capability_contract import validate_instance
+try:
+    from nf_app.capability_contract import validate_instance
+except ImportError as exc:
+    raise SystemExit("缺少 nf_app.capability_contract（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
 
 from nf_capabilities_request_specs import EXTRA_REQUEST_SPECS
 from nf_capabilities_schema_overrides_a import DOCUMENTED_SCHEMA_OVERRIDES as _OVERRIDES_A

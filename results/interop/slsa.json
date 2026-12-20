@@ -218,7 +218,7 @@
         "id": "https://ninfenz.dev/builder/verify-sh"
       },
       "metadata": {
-        "invocationId": "be26af4de504dceb",
+        "invocationId": "9c4fab2a3214661f",
         "note": "本地门禁执行事实；**不构成 SLSA 等级声明**（无远程 builder）"
       }
     }
@@ -257,7 +257,7 @@
     },
     {
       "digest": {
-        "sha256": "4f33823575f38f4a567af192a0c9339cf31c0541e7ac3ffdc2b0e330a4450966"
+        "sha256": "0803a60e24084d14543835259b7a19d2f346f439f0752f5b0e2131ec8ba686d3"
       },
       "name": "llms.txt"
     },

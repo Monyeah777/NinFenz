@@ -8,15 +8,15 @@ auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
-  - desktop/src/core/text_hygiene.py:0c40b43c80883cd7d5ec571703c9b18a34eafe70b309eb11f0a73564bb4604ce
+  - desktop/src/core/text_hygiene.py:427ebedf9e347bd7ce739fe5522a20dfdcaf1723513de421e7d21bfc01e18326
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - desktop/src/core/prose_lint.py:46f3f200f1e0a355cf6a06581e90189f3b57fa8cb1b93ce46cb842619955f262
+  - desktop/src/core/prose_lint.py:b60db23dcbed9f936f5db256c3855bbdfd55dfa9910cce579714b65a42ec5868
   - desktop/src/core/license_gate.py:a5c59479537e3a2e09a2cf7b9386ab937e8fb9558e1aa119ede05092ab083428
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:86c92dc85d7ec74eb377fc65e6c615d4ab49993c47daeab296254b122b6a8334
+  - scripts/nf.py:3421923b138461f14a487eeade399a5a0cf8a46e9452150320bd89278f78116e
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:4f33823575f38f4a567af192a0c9339cf31c0541e7ac3ffdc2b0e330a4450966
+  - llms.txt:0803a60e24084d14543835259b7a19d2f346f439f0752f5b0e2131ec8ba686d3
 
 ---
+> 重审（2026-12-20）：第五轮全量收口重审：Phase1 batch4 24只读op/registry666、micro3 三缺口及 metrics 减债拆分（prose_lint/text_hygiene/mcp_ops/nf.py 等）后被审对象摘要漂移；本波补 nf_capabilities_schema.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：第四轮全量收口重审：Phase1 第三批 24 个只读 V7 能力入 registry642/PY_OPS74 与 micro2 的 i18n/manifest/schema-gen/adapter 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：第三轮全量收口重审：Phase1 第二批 20 个只读 V7 能力入 registry618 与 6 项 CLI 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
