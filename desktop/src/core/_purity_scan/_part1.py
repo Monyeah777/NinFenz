@@ -158,6 +158,24 @@ SINK_ALLOW = {
     "domain_pack_wizard.py:unlink":
         "install_draft 失败回滚时删除刚新建的本地清单 catalog.json：仅当 catalog_before is None（该文件本轮"
         "前不存在）才删；catalog_file 由 catalog_path(rt) 在 data-root 下拼装，不接收外部路径",
+    "combo_compat_base.py:unlink":
+        "相容性报告写锁的自清（metrics 拆分自 combo_compat.py）：只删 <NFSTUDIO_HOME>/combos/compat_reports/<ccp_16hex>.lock "
+        "这个本模块用 O_CREAT|O_EXCL 刚创建的锁文件；report_id 已由正则校验为 ccp_<16hex>，路径由 data root 单源拼装，"
+        "拿到锁后才进入 finally，不误删别人的锁",
+    "combo_workbench_base.py:unlink":
+        "组合工作台写锁的自清（metrics 拆分自 combo_workbench.py）：只删 data-root/combos/workbenches/<cwb_16hex>.lock，"
+        "该锁由本模块用 O_CREAT|O_EXCL 现建、wb_id 已过 _check_id 正则校验；拿到锁后 finally 才删，不误删他人锁",
+    "combo_workbench_materialize.py:shutil.rmtree":
+        "物化失败回滚的快照清理（metrics 拆分自 combo_workbench.py 的 _restore_tree）：仅当快照 existed=False（该 "
+        "community/<package> 目录本轮前不存在）才整目录删；package 经 PACKAGE_NAME_RE 与 _check_materialize_target 查验，"
+        "不接受任意外部删除路径",
+    "combo_workbench_materialize.py:unlink":
+        "物化失败回滚（metrics 拆分自 combo_workbench.py 的 _restore_tree/_restore_file）：只删本轮在 "
+        "community/<package>（已过 PACKAGE_NAME_RE 与 _check_materialize_target）内新增的文件，或回滚新增的登记件"
+        "（快照证明本轮前不存在）；落点由 repo root 单源拼装，不接收外部删除路径",
+    "domain_pack_wizard_validate.py:shutil.rmtree":
+        "向导校验临时根的自清（metrics 拆分自 domain_pack_wizard.py 的 _run_validators）：vroot 由 tempfile.mkdtemp 在 "
+        "data-root/domain_packs/tmp 下现建，只删刚创建的这一份临时校验根；不删除既有数据、主目录或仓库根",
 }
 
 
