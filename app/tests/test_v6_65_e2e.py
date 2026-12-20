@@ -157,8 +157,8 @@ def test_02_all_ops_fields_groups_and_digests():
     ops = doc["ops"]
     names = [o["name"] for o in ops]
     assert names == sorted(by), "索引必须全量覆盖当前 registry 全部 op，且按 name 排序"
-    assert len(names) == len(set(names)) == len(entries) == doc["counts"]["ops"] == 758
-    assert doc["counts"]["read"] == sum(1 for e in entries if e["annotations"]["readOnlyHint"]) == 550
+    assert len(names) == len(set(names)) == len(entries) == doc["counts"]["ops"] == 809
+    assert doc["counts"]["read"] == sum(1 for e in entries if e["annotations"]["readOnlyHint"]) == 601
     assert doc["counts"]["write"] == doc["counts"]["ops"] - doc["counts"]["read"] == 208
     group_names: list[str] = []
     for g in doc["groups"]:
@@ -185,7 +185,7 @@ def test_02_all_ops_fields_groups_and_digests():
         assert o["llms"]["path"] == "llms.txt" and o["example_status"] in ("verified", "not_included", "missing")
         assert (o["example"] is not None) == (o["example_status"] == "verified")
     assert doc["counts"]["examples"] == sum(1 for o in ops if o["example"] is not None)
-    assert doc["counts"]["ops_without_example"] == 758 - doc["counts"]["examples"]
+    assert doc["counts"]["ops_without_example"] == 809 - doc["counts"]["examples"]
 
 
 # ------------------------------------------------------------------ 03
@@ -265,7 +265,7 @@ def test_06_verify_ok_cli_parity_script_check_and_docs():
     assert report["ok"] is True and report["issues"] == [] and report["stale"] is False
     assert report["mode"] == "verify" and report["schema_checked"] is True
     assert report["index_digest"] == report["expected_index_digest"] == doc["index_digest"]
-    assert report["counts"] == {"expected_ops": 758, "stored_ops": 758}
+    assert report["counts"] == {"expected_ops": 809, "stored_ops": 809}
     assert ci.check(REPO)["ok"] is True
     env = _cli("verify")
     assert env.returncode == 0
@@ -317,8 +317,8 @@ def test_08_new_op_auto_included_without_manual_list(tmp_path):
     repo = _clone(tmp_path)
     reg = _load(repo / ci.REGISTRY_REL)
     fake = copy.deepcopy(next(e for e in reg["entries"] if e["name"] == "canonical"))
-    fake["name"] = "v757-fake-probe"
-    fake["title"] = "V757 Fake Probe"
+    fake["name"] = "v808-fake-probe"
+    fake["title"] = "V808 Fake Probe"
     fake["summary"] = "fake op added by v6-65 e2e: proves new op auto inclusion"
     fake["examples"] = []
     reg["entries"].append(fake)
@@ -326,19 +326,19 @@ def test_08_new_op_auto_included_without_manual_list(tmp_path):
     r = ci.check(repo)
     assert r["ok"] is False
     assert "CI-STALE-OPS-ADDED" in {i["code"] for i in r["issues"]}
-    assert "v757-fake-probe" in r["ops"]["added"]
+    assert "v808-fake-probe" in r["ops"]["added"]
     wr = ci.write(repo)
-    assert wr["ok"] is True and wr["counts"]["ops"] == 759
+    assert wr["ok"] is True and wr["counts"]["ops"] == 810
     doc = _load(repo / ci.INDEX_REL)
     names = [o["name"] for o in doc["ops"]]
-    assert "v757-fake-probe" in names and len(names) == 759
-    new = next(o for o in doc["ops"] if o["name"] == "v757-fake-probe")
+    assert "v808-fake-probe" in names and len(names) == 810
+    new = next(o for o in doc["ops"] if o["name"] == "v808-fake-probe")
     assert new["kind"] == "read" and new["example"] is None and new["example_status"] == "not_included"
-    assert any(g["domain"] == "v757" and g["ops"] == ["v757-fake-probe"] for g in doc["groups"])
+    assert any(g["domain"] == "v808" and g["ops"] == ["v808-fake-probe"] for g in doc["groups"])
     assert ci.check(repo)["ok"] is True and ci.verify(repo)["ok"] is True
     # 生成器不硬编码 op 名单
     src = GENERATOR_SRC.read_text(encoding="utf-8") + SCRIPT_SRC.read_text(encoding="utf-8")
-    assert "v757-fake-probe" not in src and "action-apply" not in src and "slot-task-create" not in src
+    assert "v808-fake-probe" not in src and "action-apply" not in src and "slot-task-create" not in src
     first = (repo / ci.INDEX_REL).read_bytes()
     wr2 = ci.write(repo)
     assert wr2["changed"] == [] and (repo / ci.INDEX_REL).read_bytes() == first
@@ -355,14 +355,14 @@ def test_09_removed_op_stale_then_write_excludes_it(tmp_path):
     assert "CI-STALE-OPS-REMOVED" in {i["code"] for i in r["issues"]}
     assert "canonical" in r["ops"]["removed"]
     wr = ci.write(repo)
-    assert wr["ok"] is True and wr["counts"]["ops"] == 757 and wr["counts"]["read_examples"] == 15
+    assert wr["ok"] is True and wr["counts"]["ops"] == 808 and wr["counts"]["read_examples"] == 15
     doc = _load(repo / ci.INDEX_REL)
     assert "canonical" not in [o["name"] for o in doc["ops"]]
     assert doc["counts"]["examples"] == 50
     # 夹具里 canonical 的旧捕获变成孤儿：不阻塞、不进索引；写后 check/verify 为绿
     assert ci.check(repo)["ok"] is True and ci.verify(repo)["ok"] is True
     region = ci.extract_region((repo / ci.LLMS_REL).read_text(encoding="utf-8"))
-    assert "ops=757" in region and "entries=757" in region
+    assert "ops=808" in region and "entries=808" in region
 
 
 # ------------------------------------------------------------------ 10
@@ -382,8 +382,8 @@ def test_10_tamper_index_llms_agent_start_detected():
         repo2 = _clone(tmp_path / "b")
         lp = repo2 / ci.LLMS_REL
         txt = lp.read_text(encoding="utf-8")
-        assert "ops=758" in txt
-        lp.write_text(txt.replace("ops=758", "ops=999", 1), encoding="utf-8")
+        assert "ops=809" in txt
+        lp.write_text(txt.replace("ops=809", "ops=999", 1), encoding="utf-8")
         r2 = ci.verify(repo2)
         codes2 = {i["code"] for i in r2["issues"]}
         assert r2["ok"] is False and {"CI-STALE-LLMS", "CI-TAMPER-LLMS-DIGEST"} <= codes2, codes2
@@ -413,7 +413,7 @@ class tempfile_tmp:
 
     def __enter__(self):
         import tempfile
-        self._td = tempfile.TemporaryDirectory(prefix="v757-tamper-")
+        self._td = tempfile.TemporaryDirectory(prefix="v808-tamper-")
         return Path(self._td.name)
 
     def __exit__(self, *exc):
@@ -428,7 +428,7 @@ def test_11_llms_and_agent_start_generated_digest_pointer_no_manual_list(tmp_pat
     region = ci.extract_region(llms_text)
     assert region is not None and llms_text.count(ci.LLMS_BEGIN) == 1 and llms_text.count(ci.LLMS_END) == 1
     for needle in (doc["index_digest"], doc["index_id"], doc["generated_from"]["registry"]["digest"],
-                   "app/capability-index.json", "ops=758", "read=550", "write=208", "可跑例子=51",
+                   "app/capability-index.json", "ops=809", "read=601", "write=208", "可跑例子=51",
                    "--write", "verify", "search", "不手抄"):
         assert needle in region, needle
     assert len(region.splitlines()) <= 30, "llms 生成区应是摘要，不是手抄全量 op 清单"
@@ -449,7 +449,7 @@ def test_11_llms_and_agent_start_generated_digest_pointer_no_manual_list(tmp_pat
         assert _sha_file(repo / rel) == _sha_file(REPO / rel), rel
     lp = repo / ci.LLMS_REL
     original = lp.read_text(encoding="utf-8")
-    lp.write_text(original.replace("ops=758", "ops=1", 1), encoding="utf-8")
+    lp.write_text(original.replace("ops=809", "ops=1", 1), encoding="utf-8")
     assert ci.check(repo)["ok"] is False
     w2 = ci.write(repo)
     assert w2["changed"] == [ci.LLMS_REL] and lp.read_text(encoding="utf-8") == original
@@ -528,7 +528,7 @@ def test_13_cli_show_search_verify_read_only_and_validation(tmp_path):
     env = _cli("show")
     assert env.returncode == 0
     body = env.envelope()["result"]
-    assert body["counts"]["ops"] == 758 == body["ops_total"] == body["ops_shown"] == len(body["ops"])
+    assert body["counts"]["ops"] == 809 == body["ops_total"] == body["ops_shown"] == len(body["ops"])
     assert len(body["groups"]) == 151 and body["index_digest"] == _index()["index_digest"]
     env = _cli("show", "--op", "canonical")
     one = env.envelope()["result"]
@@ -538,18 +538,18 @@ def test_13_cli_show_search_verify_read_only_and_validation(tmp_path):
     assert dom["ops"] and all(o["domain"] == "agent" for o in dom["ops"]) and dom["ops_shown"] == len(dom["ops"])
     env = _cli("show", "--summary")
     summ = env.envelope()["result"]
-    assert summ["ops"] == [] and summ["ops_total"] == 758 and summ["counts"]["examples"] == 51
+    assert summ["ops"] == [] and summ["ops_total"] == 809 and summ["counts"]["examples"] == 51
     env = _cli("search", "canonical")
     res = env.envelope()["result"]
     assert res["total"] >= 1 and res["ops"][0]["name"] == "canonical" and res["ops"][0]["has_example"] is True
     assert res["ops"][0]["example_id"].startswith("canonical::")
     env = _cli("search", "write action")
     assert env.returncode == 0 and env.envelope()["result"]["total"] >= 1
-    env = _cli("search", "zzz-no-such-op-v757")
+    env = _cli("search", "zzz-no-such-op-v808")
     assert env.returncode == 0 and env.envelope()["result"]["total"] == 0 and env.envelope()["result"]["count"] == 0
     # 非法参数 / 路径穿越 / 不存在
     for args, code in ((["show", "--op", "../../etc/passwd"], "NF-CIDX-003"),
-                       (["show", "--op", "no-such-op-v757"], "NF-CIDX-003"),
+                       (["show", "--op", "no-such-op-v808"], "NF-CIDX-003"),
                        (["show", "--domain", "../x"], "NF-CIDX-003"),
                        (["search", ""], "NF-CIDX-003"),
                        (["search", "canonical", "--limit", "0"], "NF-CIDX-003"),
@@ -575,7 +575,7 @@ def test_13_cli_show_search_verify_read_only_and_validation(tmp_path):
 
 
 # ------------------------------------------------------------------ 14
-def test_14_performance_758_and_large_synthetic_index(tmp_path):
+def test_14_performance_809_and_large_synthetic_index(tmp_path):
     t0 = time.perf_counter()
     assert ci.check(REPO)["ok"] is True
     t_check = time.perf_counter() - t0
@@ -586,15 +586,15 @@ def test_14_performance_758_and_large_synthetic_index(tmp_path):
     s = ci.search(REPO, "task", limit=20)
     t_search = time.perf_counter() - t0
     assert s["count"] == 20
-    assert t_check < 3.0, "758 op --check 耗时 %.3fs > 3s" % t_check
-    assert t_verify < 6.0, "758 op verify(含 schema) 耗时 %.3fs > 6s" % t_verify
+    assert t_check < 3.0, "809 op --check 耗时 %.3fs > 3s" % t_check
+    assert t_verify < 6.0, "809 op verify(含 schema) 耗时 %.3fs > 6s" % t_verify
     assert t_search < 1.0, "search 耗时 %.3fs > 1s" % t_search
     assert INDEX.stat().st_size < 4 * 1024 * 1024
     t0 = time.perf_counter()
     env = _cli("verify")
     t_cli = time.perf_counter() - t0
     assert env.returncode == 0 and t_cli < 20.0, "CLI verify 子进程耗时 %.3fs" % t_cli
-    # 大索引（758 + 2400 fake ops = 3158）：生成/校验/搜索仍在预算内
+    # 大索引（809 + 2400 fake ops = 3209）：生成/校验/搜索仍在预算内
     repo = _clone(tmp_path)
     reg = _load(repo / ci.REGISTRY_REL)
     tpl = copy.deepcopy(next(e for e in reg["entries"] if e["name"] == "canonical"))
@@ -609,19 +609,19 @@ def test_14_performance_758_and_large_synthetic_index(tmp_path):
     t0 = time.perf_counter()
     wr = ci.write(repo)
     t_write_big = time.perf_counter() - t0
-    assert wr["ok"] is True and wr["counts"]["ops"] == 3158
+    assert wr["ok"] is True and wr["counts"]["ops"] == 3209
     t0 = time.perf_counter()
     big = ci.verify(repo)
     t_verify_big = time.perf_counter() - t0
     assert big["ok"] is True, big["issues"][:3]
     doc = _load(repo / ci.INDEX_REL)
-    assert doc["counts"]["ops"] == 3158 and len({o["name"] for o in doc["ops"]}) == 3158
-    assert len(doc["groups"]) == 151 + 1 and sum(g["count"] for g in doc["groups"]) == 3158
+    assert doc["counts"]["ops"] == 3209 and len({o["name"] for o in doc["ops"]}) == 3209
+    assert len(doc["groups"]) == 151 + 1 and sum(g["count"] for g in doc["groups"]) == 3209
     t0 = time.perf_counter()
     hit = ci.search(repo, "perf-2399")
     t_search_big = time.perf_counter() - t0
     assert [o["name"] for o in hit["ops"]] == ["perf-2399"]
-    assert t_write_big < 30.0, "3158 op --write 耗时 %.3fs" % t_write_big
-    assert t_verify_big < 30.0, "3158 op verify 耗时 %.3fs" % t_verify_big
-    assert t_search_big < 2.0, "3158 op search 耗时 %.3fs" % t_search_big
+    assert t_write_big < 30.0, "3209 op --write 耗时 %.3fs" % t_write_big
+    assert t_verify_big < 30.0, "3209 op verify 耗时 %.3fs" % t_verify_big
+    assert t_search_big < 2.0, "3209 op search 耗时 %.3fs" % t_search_big
     assert (repo / ci.INDEX_REL).stat().st_size < 16 * 1024 * 1024

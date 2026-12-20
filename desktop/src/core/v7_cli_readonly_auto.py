@@ -106,7 +106,10 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if not isinstance(root, str) or not root: raise ValueError("V7 CLI 只读 op %s 需要非空 root" % (name,))
     family, verb = OPS[name]
     _ensure_nf_app()
-    from nf_app import cli as nf_cli
+    try:
+        from nf_app import cli as nf_cli
+    except ImportError as exc:
+        raise ValueError("缺少 nf_app 控制面（app/cli）；请确认 app/cli/nf_app 在场后重试") from exc
     out = io.StringIO(); err = io.StringIO()
     argv = ["--json", family, "--root", root, verb]
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):

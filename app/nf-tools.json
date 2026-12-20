@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 758,
+  "count": 809,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-landmarks",
@@ -17,38 +17,54 @@
     "a11y-route-verify",
     "a11y-route-view",
     "action-chain-list",
+    "action-chain-show",
+    "action-chain-verify",
     "adapter-matrix-list",
     "agent-policy-resolve",
     "agent-report-v2",
     "ai-plan",
     "ai-retry-list",
+    "ai-retry-show",
+    "ai-retry-verify",
     "ai-run-verify",
     "ai-task-board-list",
     "assembly-report-list",
+    "assembly-report-show",
     "assembly-report-verify",
     "build-journal",
     "build-receipt-list",
     "build-receipt-verify",
     "build-why",
+    "card-writeback-show",
     "card-writeback-verify",
     "change-set-list",
+    "change-set-search",
+    "change-set-show",
     "change-set-verify",
     "clarification-box-list",
     "collab-edit-list",
+    "collab-edit-show",
     "collab-edit-verify",
     "compare-version-list",
+    "compare-version-show",
     "compare-version-verify",
     "compose-render",
     "compose-validate",
     "conditional-route-list",
+    "content-branch-doc-show",
     "content-branch-list",
+    "content-branch-merge-preview",
+    "content-branch-show",
     "content-branch-verify",
     "context-action-bar-list",
     "context-action-bar-verify",
     "context-budget-list",
+    "context-budget-show",
+    "context-budget-verify",
     "contract-compile",
     "contract-explain",
     "contract-solve",
+    "cost-limit-bill",
     "cost-limit-raise",
     "cost-limit-status",
     "cost-limit-verify",
@@ -81,8 +97,10 @@
     "debug-session-verify",
     "delivery-receipt-list",
     "delivery-receipt-verify",
+    "delivery-spec-check",
     "delivery-spec-list",
     "delivery-spec-outputs",
+    "delivery-spec-show",
     "delivery-spec-verify",
     "domain-scaffold-links",
     "domain-scaffold-templates",
@@ -92,7 +110,9 @@
     "drag-drop-verify",
     "duplicate-list",
     "duplicate-verify",
+    "evidence-snapshot-compare",
     "evidence-snapshot-list",
+    "evidence-snapshot-show",
     "evidence-snapshot-verify",
     "export-checksum-list",
     "export-checksum-verify",
@@ -100,7 +120,9 @@
     "extension-source-list-updates",
     "extension-source-scan",
     "extension-source-verify",
+    "fact-conflict-history",
     "fact-conflict-list",
+    "fact-conflict-show",
     "fact-conflict-verify",
     "failure-diagnose-list",
     "form-a11y-list",
@@ -116,6 +138,7 @@
     "fragment-validate",
     "handoff-list",
     "human-log-list",
+    "human-log-show",
     "i18n-list",
     "i18n-verify",
     "iade-claim-create",
@@ -135,6 +158,8 @@
     "length-variant-list",
     "length-variant-verify",
     "length-verify",
+    "live-lint-check",
+    "live-lint-explain",
     "live-lint-rules",
     "live-lint-verify",
     "macro-plan",
@@ -150,11 +175,15 @@
     "memory-conflict-check",
     "memory-context",
     "memory-list",
+    "memory-search",
+    "memory-show",
     "memory-verify",
     "multiform-check",
     "multiform-export-list",
     "multiform-export-verify",
+    "multiform-links",
     "multiform-list",
+    "multiform-trace",
     "multiform-verify",
     "number-eval",
     "number-list",
@@ -187,8 +216,12 @@
     "outline-list",
     "outline-verify",
     "param-snippet-list",
+    "param-snippet-references",
+    "param-snippet-show",
+    "param-snippet-verify",
     "permission-audit",
     "permission-list",
+    "permission-show",
     "permission-verify",
     "plugin-debug-capabilities",
     "plugin-debug-sessions",
@@ -203,10 +236,14 @@
     "point-view-create",
     "point-view-show",
     "preservation-archive-list",
+    "preservation-archive-show",
     "preservation-archive-verify",
     "production-series-list",
     "production-template-list",
+    "provider-trial-compare",
     "provider-trial-list",
+    "provider-trial-show",
+    "provider-trial-verify",
     "quantity-date",
     "quantity-locales",
     "quantity-parse",
@@ -231,16 +268,22 @@
     "saved-view-create",
     "saved-view-list",
     "saved-view-pin",
+    "saved-view-show",
     "saved-view-sidebar",
     "saved-view-verify",
     "schema-gen-verify",
     "session-snapshot-list",
+    "session-snapshot-show",
     "session-snapshot-verify",
     "shared-block-list",
     "shared-block-notifications",
+    "shared-block-refs",
+    "shared-block-show",
     "shared-block-verify",
     "side-by-side-list",
+    "side-by-side-show",
     "side-by-side-verify",
+    "side-by-side-view",
     "slot-candidates-list",
     "slot-template-instances",
     "slot-template-list",
@@ -249,7 +292,9 @@
     "source-chain-build",
     "source-chain-verify",
     "source-coloring-list",
+    "source-coloring-show",
     "source-coloring-verify",
+    "source-coloring-view",
     "source-verify",
     "stale-check",
     "stale-ignore",
@@ -263,9 +308,14 @@
     "tbd-draft-show",
     "term-change-list",
     "term-change-verify",
+    "undo-tree-branches",
     "undo-tree-list",
+    "undo-tree-show",
+    "undo-tree-tree",
     "undo-tree-verify",
     "verify-only-list",
+    "verify-only-show",
+    "verify-only-verify",
     "version-matrix-list",
     "version-matrix-verify",
     "watch-add",
@@ -281,10 +331,11 @@
     "workspace-layout-current",
     "workspace-layout-list",
     "workspace-layout-resolve",
+    "workspace-layout-show",
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 550,
+    "none": 601,
     "fs_write": 208,
     "unknown": 0
   },
@@ -410,6 +461,40 @@
       "name": "action-chain-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-chain-show",
+      "documented": false,
+      "request_fields": [
+        "chain",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-chain-verify",
+      "documented": false,
+      "request_fields": [
+        "chain",
         "root"
       ],
       "request": "",
@@ -963,6 +1048,40 @@
       ]
     },
     {
+      "name": "ai-retry-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "run"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-retry-verify",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "run"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "ai-run-verify",
       "documented": false,
       "request_fields": [
@@ -1173,6 +1292,23 @@
       "name": "assembly-report-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-report-show",
+      "documented": false,
+      "request_fields": [
+        "report",
         "root"
       ],
       "request": "",
@@ -2031,6 +2167,23 @@
       ]
     },
     {
+      "name": "card-writeback-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "card-writeback-verify",
       "documented": false,
       "request_fields": [
@@ -2088,6 +2241,40 @@
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "change-set-search",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "set"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "change-set-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "set"
       ],
       "request": "",
       "result": "",
@@ -2173,6 +2360,23 @@
       "name": "collab-edit-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "collab-edit-show",
+      "documented": false,
+      "request_fields": [
+        "collab",
         "root"
       ],
       "request": "",
@@ -2484,6 +2688,23 @@
       "name": "compare-version-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "compare-version-show",
+      "documented": false,
+      "request_fields": [
+        "report",
         "root"
       ],
       "request": "",
@@ -2862,10 +3083,61 @@
       ]
     },
     {
+      "name": "content-branch-doc-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "content-branch-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "content-branch-merge-preview",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "content-branch-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
       ],
       "request": "",
       "result": "",
@@ -2953,6 +3225,40 @@
       "name": "context-budget-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-budget-show",
+      "documented": false,
+      "request_fields": [
+        "plan",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-budget-verify",
+      "documented": false,
+      "request_fields": [
+        "plan",
         "root"
       ],
       "request": "",
@@ -3056,6 +3362,23 @@
       "request_fields": [
         "contract",
         "values"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "cost-limit-bill",
+      "documented": false,
+      "request_fields": [
+        "ledger",
+        "root"
       ],
       "request": "",
       "result": "",
@@ -3656,6 +3979,23 @@
       ]
     },
     {
+      "name": "delivery-spec-check",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "delivery-spec-list",
       "documented": false,
       "request_fields": [
@@ -3676,6 +4016,23 @@
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "delivery-spec-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "spec"
       ],
       "request": "",
       "result": "",
@@ -4603,10 +4960,44 @@
       ]
     },
     {
+      "name": "evidence-snapshot-compare",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "snapshot"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "evidence-snapshot-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "evidence-snapshot-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "snapshot"
       ],
       "request": "",
       "result": "",
@@ -4900,10 +5291,44 @@
       ]
     },
     {
+      "name": "fact-conflict-history",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "fact-conflict-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "fact-conflict-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
       ],
       "request": "",
       "result": "",
@@ -5545,6 +5970,23 @@
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "human-log-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
       ],
       "request": "",
       "result": "",
@@ -6821,6 +7263,40 @@
       ]
     },
     {
+      "name": "live-lint-check",
+      "documented": false,
+      "request_fields": [
+        "doc",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "live-lint-explain",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "live-lint-rules",
       "documented": false,
       "request_fields": [
@@ -7270,6 +7746,40 @@
       ]
     },
     {
+      "name": "memory-search",
+      "documented": false,
+      "request_fields": [
+        "query",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "memory-show",
+      "documented": false,
+      "request_fields": [
+        "entry",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "memory-verify",
       "documented": false,
       "request_fields": [
@@ -7398,9 +7908,43 @@
       ]
     },
     {
+      "name": "multiform-links",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "multiform-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "multiform-trace",
+      "documented": false,
+      "request_fields": [
+        "item",
         "root"
       ],
       "request": "",
@@ -8833,6 +9377,57 @@
       ]
     },
     {
+      "name": "param-snippet-references",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "param-snippet-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "param-snippet-verify",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "param-table",
       "documented": true,
       "request_fields": [
@@ -8885,6 +9480,23 @@
       "name": "permission-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "permission-show",
+      "documented": false,
+      "request_fields": [
+        "request",
         "root"
       ],
       "request": "",
@@ -9265,6 +9877,23 @@
       "name": "preservation-archive-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preservation-archive-show",
+      "documented": false,
+      "request_fields": [
+        "archive",
         "root"
       ],
       "request": "",
@@ -10007,9 +10636,60 @@
       ]
     },
     {
+      "name": "provider-trial-compare",
+      "documented": false,
+      "request_fields": [
+        "record",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "provider-trial-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-trial-show",
+      "documented": false,
+      "request_fields": [
+        "record",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "provider-trial-verify",
+      "documented": false,
+      "request_fields": [
+        "record",
         "root"
       ],
       "request": "",
@@ -12189,6 +12869,23 @@
       ]
     },
     {
+      "name": "saved-view-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "saved-view-sidebar",
       "documented": false,
       "request_fields": [
@@ -12429,6 +13126,23 @@
       ]
     },
     {
+      "name": "session-snapshot-show",
+      "documented": false,
+      "request_fields": [
+        "name",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "session-snapshot-verify",
       "documented": false,
       "request_fields": [
@@ -12477,6 +13191,40 @@
       ]
     },
     {
+      "name": "shared-block-refs",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "shared-block-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "shared-block-verify",
       "documented": false,
       "request_fields": [
@@ -12509,10 +13257,44 @@
       ]
     },
     {
+      "name": "side-by-side-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "view"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "side-by-side-verify",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "side-by-side-view",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "view"
       ],
       "request": "",
       "result": "",
@@ -12829,9 +13611,43 @@
       ]
     },
     {
+      "name": "source-coloring-show",
+      "documented": false,
+      "request_fields": [
+        "coloring",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "source-coloring-verify",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "source-coloring-view",
+      "documented": false,
+      "request_fields": [
+        "coloring",
         "root"
       ],
       "request": "",
@@ -13766,10 +14582,61 @@
       ]
     },
     {
+      "name": "undo-tree-branches",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "tree"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "undo-tree-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "undo-tree-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "tree"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "undo-tree-tree",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "tree"
       ],
       "request": "",
       "result": "",
@@ -13993,6 +14860,40 @@
       "name": "verify-only-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "verify-only-show",
+      "documented": false,
+      "request_fields": [
+        "manifest",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "verify-only-verify",
+      "documented": false,
+      "request_fields": [
+        "manifest",
         "root"
       ],
       "request": "",
@@ -14355,6 +15256,23 @@
       ]
     },
     {
+      "name": "workspace-layout-show",
+      "documented": false,
+      "request_fields": [
+        "name",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "workspace-layout-verify",
       "documented": false,
       "request_fields": [
@@ -14388,7 +15306,7 @@
       ]
     }
   ],
-  "registry_digest": "5b9eab1457ac4a7d3b6d987499b263e70bf3a04ad967fc705816f356459aaf93",
-  "registry_version": "cap-reg-2026-12-20.19",
-  "digest": "d1f9348dee76768e3823118d7db7b47d2a9a4e707286ebf1a07895467b2ad796"
+  "registry_digest": "a619f8031ec72e187e57a9ebce9b67a76c8bddd2a6c069b5587f132c21df92d0",
+  "registry_version": "cap-reg-2026-12-21.20",
+  "digest": "c04c84da2eca812dd62745b63e9ea2585d5cbd54a0fa48e32f931840218d2ff0"
 }

@@ -121,6 +121,8 @@ from .commands import (
     source_coloring_cmd,
     slot_task_template_cmd,
     provider_trial_cmd,
+    provider_http_cmd,
+    integrity_cmd,
     task_thread_cmd,
     undo_tree_cmd,
     session_snapshot_cmd,
@@ -6611,6 +6613,26 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("record", metavar="PTR", help="provider-trial 记录 prt_<16hex> id 或路径")
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64", help="可选乐观并发前置条件：与当前 trial_digest 不符 → state=stale NF-PRT-004 exit3")
 
+    # ---------------------------------------------------------------- provider-http (V7-59/60 real OpenAI-compatible HTTP)
+    php = sub.add_parser("provider-http", help="V7-59/60 真实 provider HTTP 适配器（nf-provider-http/1）：显式 --base-url 才发起 OpenAI-compatible POST /v1/chat/completions；api key 仅 env:VAR 引用并从环境读入内存，不打印/不落盘/错误脱敏；无内置生产端点", description="V7-59/60 真实 provider HTTP：provider-http chat --base-url URL --model MODEL (--messages JSON|@FILE|- | --message ROLE:TEXT ...) [--api-key-ref env:VAR]；真实请求本地/自建 mock 端点，返回 text/usage/finish_reason 或脱敏错误")
+    _add_json_flag(php)
+    phpsub = php.add_subparsers(dest="provider_http_cmd", required=True, parser_class=NfParser)
+
+    def _php_leaf(name, help_text, func):
+        pp = leaf(phpsub, name, help_text, func)
+        return pp
+
+    p = _php_leaf("chat", "真实网络请求（opt-in：只调用你显式给出的 --base-url；无内置生产端点）→ POST {base-url}/v1/chat/completions（base-url 以 /v1 结尾则 append /chat/completions；禁止 userinfo/query/fragment；仅 http/https；默认不跟随重定向，max_redirects=0）：--messages JSON 数组（1..200 项，role system|user|assistant|tool|developer，content 字符串或片段数组）或可重复 --message ROLE:TEXT（普通文本=user）二选一；--api-key-ref 只接受 env:VAR（值仅从环境读入 Authorization: Bearer，绝不回显/落盘）；--timeout/--max-bytes/--max-tokens/--temperature 显式控制；成功返回 nf-provider-http/1 {schema,ok:true,status,endpoint,model,response_model?,response_id?,text,finish_reason?,usage{input_tokens,output_tokens,total_tokens},error:null}；参数非法/缺 env key→NF-E-003，HTTP/网络/provider 错→NF-E-004（result 带脱敏 error{reason,message,provider_error}）；human/JSON 均不打印 secret", provider_http_cmd.cmd_chat)
+    p.add_argument("--base-url", required=True, metavar="URL", help="OpenAI-compatible base URL（如 http://127.0.0.1:PORT 或 http://host/v1；仅 http/https；禁止 userinfo/query/fragment）")
+    p.add_argument("--model", required=True, metavar="MODEL", help="模型名（1..200 非空字符串）")
+    p.add_argument("--messages", default=None, metavar="JSON|@FILE|-", help="messages JSON 数组（内联 JSON、@文件、文件路径或 - stdin）；与 --message 二选一")
+    p.add_argument("--message", action="append", default=None, metavar="ROLE:TEXT", help="可重复：便捷消息；普通文本=user，或 role:文本（role∈system|user|assistant|tool|developer）")
+    p.add_argument("--api-key-ref", dest="api_key_ref", default=None, metavar="env:VAR", help="可选：环境变量引用名（仅 env:[A-Z_][A-Z0-9_]*；不接收明文 key；缺省不带 Authorization）")
+    p.add_argument("--timeout", type=float, default=None, metavar="SEC", help="可选：超时秒数 (0,60]，缺省 10")
+    p.add_argument("--max-bytes", dest="max_bytes", type=int, default=None, metavar="N", help="可选：响应体最大字节数（默认 1000000）")
+    p.add_argument("--max-tokens", dest="max_tokens", type=int, default=None, metavar="N", help="可选：max_tokens 正整数")
+    p.add_argument("--temperature", type=float, default=None, metavar="X", help="可选：0..2")
+
     # ---------------------------------------------------------------- cost-limit (V7-60 single-run cost limit)
     clp = sub.add_parser("cost-limit", help="V7-60 单次成本上限（nf-cost-ledger/1）：create|authorize|record|status|bill|raise|raise-limit|verify；生产单(order)级与任务级 token/amount_micro 预算；authorize 只读预检（allowed / denied 具明 which/kind/limit/used/remaining/projected/over_by/reason），record 记录实际 usage（含 failed 的 tokens+成本）累计 per-task/order totals，达到→limit_reached/超过→stopped+stop 说明，之后 authorize/record 一律拒绝零写；raise 需 --confirm+具名人类 --by+--reason 只提高既有额度并留 history 旧值，提高后 used<新 limit 恢复 active；status/bill 回看逐次 usage/subtotal/totals/remaining/overage/stop/history；verify 复算 ledger_digest/id/limits/usage entry_digest/totals/state/stop/history，tamper→invalid、--expect-digest 不符→stale；纯 Python，未接 Rust op/MCP/Studio/TUI", description="V7-60 单次成本上限 nf-cost-ledger/1：order/task 预算、authorize 预检、record 实际消耗含失败、达线停手说明+后续拒零写、bill 回看、raise 人工闸与 history、verify tamper/stale；纯 Python")
     _add_json_flag(clp)
@@ -7808,7 +7830,7 @@ def build_parser() -> argparse.ArgumentParser:
     # ---------------------------------------------------------------- extension-source (V7-82)
     esp = sub.add_parser(
         "extension-source",
-        help="V7-82 扩展源与更新通道（nf-extension-update/1，纯 Python）：登记多个本地扩展源（folder|zip|intranet-mirror）→ scan/list-updates 只读列可用更新（SemVer current→available、source、candidate_digest；不写 installed 不自动升级；坏源 state=invalid+reason 不崩；多源/多版本/同版不同摘要冲突列出并须 --source）→ diff-update 升级前看 version/metadata/permissions/files added removed changed(path/sha256/bytes)/digest 与新增权限提醒、plan_digest（只读零写）→ upgrade 必须 --confirm + 具名人类 --by + 非空 --reason（歧义须 --source；可选 --plan-digest/--expect-digest 钉住 diff 防 stale）才重验源/摘要/文件 bytes 并复制 payload 到 store，写 active_version+previous_version+history（原子记录/版本快照）；未确认/非人类/空原因/冲突/tamper/stale 零写；install 首装同闸；rollback 同样需 --confirm+--by+--reason，回上一已装版本 exact 旧 files/permissions/digest（验证快照）并留 history，无 previous 拒，rollback 后可再升级；show 只读校验已装记录；verify 只读全量/单扩展 fail-closed。错误码 NF-EXTU-001..008。未接 Rust op/capability-registry/MCP/Studio/TUI",
+        help="V7-82 扩展源与更新通道（nf-extension-update/1，纯 Python）：登记多个扩展源（本地 folder|zip|intranet-mirror 与真实 HTTP http-index|intranet-http：仅 http/https，std-lib net_http；显式 URL 才联网）→ scan/list-updates 只读列可用更新（SemVer current→available、source、candidate_digest；不写 installed 不自动升级；坏源 state=invalid+reason 不崩；多源/多版本/同版不同摘要冲突列出并须 --source）→ diff-update 升级前看 version/metadata/permissions/files added removed changed(path/sha256/bytes)/digest 与新增权限提醒、plan_digest（只读零写）→ upgrade 必须 --confirm + 具名人类 --by + 非空 --reason（歧义须 --source；可选 --plan-digest/--expect-digest 钉住 diff 防 stale）才重验源/摘要/文件 bytes 并复制 payload 到 store，写 active_version+previous_version+history（原子记录/版本快照）；未确认/非人类/空原因/冲突/tamper/stale 零写；install 首装同闸；rollback 同样需 --confirm+--by+--reason，回上一已装版本 exact 旧 files/permissions/digest（验证快照）并留 history，无 previous 拒，rollback 后可再升级；show 只读校验已装记录；verify 只读全量/单扩展 fail-closed。错误码 NF-EXTU-001..008。未接 Rust op/capability-registry/MCP/Studio/TUI",
         description="V7-82 扩展源与更新通道 nf-extension-update/1：extension-source add|list|remove|scan|list-updates|diff-update|install|upgrade|rollback|show|verify；多源只读列更新、显式确认升级、diff、回退",
     )
     _add_json_flag(esp)
@@ -7820,9 +7842,9 @@ def build_parser() -> argparse.ArgumentParser:
         cp.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
         return cp
 
-    p = _es_leaf("add", "写源注册表：add ID --kind folder|zip|intranet-mirror --path PATH [--priority 0..999] → 校验 id/kind/路径存在且类型匹配（folder/intranet-mirror=目录、zip=文件）；路径解析为绝对路径；重复 id 拒 NF-EXTU-001 零写；写 <root>/extension-sources.json（canonical LF + registry_digest）→ nf-extension-source-result/1 action=add", extension_update_cmd.cmd_add)
+    p = _es_leaf("add", "写源注册表：add ID --kind folder|zip|intranet-mirror|http-index|intranet-http --path PATH [--priority 0..999] → 校验 id/kind（本地 folder/intranet-mirror=目录、zip=文件，路径解析为绝对路径；HTTP http-index/intranet-http 的 --path 必须是 http/https 绝对 URL，禁 userinfo/query/fragment，仅显式 URL 才联网、不发明端点）；重复 id 拒 NF-EXTU-001 零写；写 <root>/extension-sources.json（canonical LF + registry_digest）→ nf-extension-source-result/1 action=add", extension_update_cmd.cmd_add)
     p.add_argument("id", metavar="ID", help="源 id（^[a-z][a-z0-9_-]{1,31}$）")
-    p.add_argument("--kind", required=True, choices=["folder", "zip", "intranet-mirror"], help="源类型（intranet-mirror 是本地镜像目录，不联网）")
+    p.add_argument("--kind", required=True, choices=["folder", "zip", "intranet-mirror", "http-index", "intranet-http"], help="源类型：folder/zip/intranet-mirror 本地；http-index/intranet-http 为真实 HTTP GET index.json/payloads 源（仅 http/https 绝对 URL，不联网其他地址）")
     p.add_argument("--path", required=True, metavar="PATH", help="源路径（folder/intranet-mirror 为目录，zip 为 .zip 文件；相对路径相对 --root）")
     p.add_argument("--priority", type=int, default=100, help="优先级 0..999（大者优先；同内容多源未 --source 时取高优先级，缺省 100）")
 
@@ -7831,9 +7853,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = _es_leaf("remove", "写源注册表：remove ID → 仅移出注册表，不删源文件、不删已安装扩展/历史；未知 id→NF-EXTU-002 零写 → nf-extension-source-result/1 action=remove", extension_update_cmd.cmd_remove)
     p.add_argument("id", metavar="ID", help="已登记源 id")
 
-    p = _es_leaf("scan", "只读零写：scan → 逐个读取已登记源 index.json 与 payload 字节（folder/intranet 目录、真实 zip 用 zipfile 只读解压到内存，拒绝 ../绝对路径/反斜杠/符号链接/重复条目/加密/过大 zip），校验 index_digest/manifest_digest/candidate_digest 与每文件 sha256/bytes；坏源 state=invalid+reason 不崩；→ nf-extension-scan/1 {schema,sources[{id,kind,path,priority,state,reason,detail,index_digest,candidates[{id,version,manifest_digest,candidate_digest}]}],counts,scan_digest}", extension_update_cmd.cmd_scan)
+    p = _es_leaf("scan", "只读零写：scan → 逐个读取已登记源 index.json 与 payload 字节（本地 folder/intranet 目录、真实 zip 用 zipfile 只读解压到内存，拒绝 ../绝对路径/反斜杠/符号链接/重复条目/加密/过大 zip；http-index/intranet-http 用 net_http 真实 GET 同一 origin 下的 index.json 与 payloads/<ext>/<version>/<rel>，超时/过大/重定向限制/非 2xx→state=invalid 不崩），校验 index_digest/manifest_digest/candidate_digest 与每文件 sha256/bytes；坏源 state=invalid+reason 不崩；→ nf-extension-scan/1 {schema,sources[{id,kind,path,priority,state,reason,detail,index_digest,candidates[{id,version,manifest_digest,candidate_digest}]}],counts,scan_digest}", extension_update_cmd.cmd_scan)
 
-    p = _es_leaf("list-updates", "只读零写：list-updates → 读取每个已安装扩展 active_version（SemVer 2.0.0 比较），列所有来自有效源的新版本候选（不写 installed、不自动升级）；→ nf-extension-update-list/1 {schema,sources,updates[{extension,current_version,available_version,source,source_kind,priority,candidate_digest,manifest_digest,conflict,selected}],conflicts[{extension,current_version,candidates[],reason,message}],up_to_date,counts,list_digest}；同 id 多个不同候选（版本或摘要）标 conflict 并在 conflicts 列出、不静默选；坏源 state=invalid 不崩；已装被篡改→NF-EXTU-003", extension_update_cmd.cmd_list_updates)
+    p = _es_leaf("list-updates", "只读零写：list-updates →（含本地与 http-index/intranet-http 源，HTTP 只读 GET）读取每个已安装扩展 active_version（SemVer 2.0.0 比较），列所有来自有效源的新版本候选（不写 installed、不自动升级）；→ nf-extension-update-list/1 {schema,sources,updates[{extension,current_version,available_version,source,source_kind,priority,candidate_digest,manifest_digest,conflict,selected}],conflicts[{extension,current_version,candidates[],reason,message}],up_to_date,counts,list_digest}；同 id 多个不同候选（版本或摘要）标 conflict 并在 conflicts 列出、不静默选；坏源 state=invalid 不崩；已装被篡改→NF-EXTU-003", extension_update_cmd.cmd_list_updates)
 
     p = _es_leaf("diff-update", "只读零写（升级前看 diff）：diff-update EXT [--source SRC] [--version VER] → 解析候选（歧义/冲突未 --source→NF-EXTU-006）→ nf-extension-diff/1 {schema,extension,from{version,manifest,permissions,files,manifest_digest,digest},to{version,manifest,permissions,files,manifest_digest,candidate_digest},version_change,metadata{added,removed,changed},permissions{added,removed},files{added[{path,sha256,bytes}],removed[...],changed[{path,from{sha256,bytes},to{...},sha256{from,to},bytes{from,to}}]},digest{from,to,changed},source,candidate_digest,manifest_digest{from,to},warnings(新增权限/文件变化提醒),diff_digest,plan,schema plan_digest=plan.plan_digest,plan_digest,result_digest}；不写任何文件；无更新→NF-EXTU-008", extension_update_cmd.cmd_diff)
     p.add_argument("extension", metavar="EXT", help="扩展 id（如 com.nf.export）")
@@ -7932,8 +7954,8 @@ def build_parser() -> argparse.ArgumentParser:
     # ---------------------------------------------------------------- data-source (V7-84)
     dsp = sub.add_parser(
         "data-source",
-        help="V7-84 数据源适配器（nf-data-source/1，纯 Python）：数据槽位接本地 CSV/JSON/SQLite：配置 {schema_version:\"nf-data-source/1\",id ds_*,name,slot_id,kind csv|json|sqlite,locator 相对root,table|query?(只读 SELECT),schema{fields[{name,type string|integer|number|boolean,required?}],primary?},refresh{policy manual|on_open|ttl_seconds?},credential_ref? env:VAR 仅引用名,created_at,created_by,config_digest} → add --config FILE（closed 校验；inline password/token/api_key/secret/dsn 明文键拒；同 id 同内容幂等，异内容冲突）→ list/show/remove → refresh 离线解析 CSV 表头+typed rows / JSON 对象数组 / SQLite 只读查询，按 schema 校验类型/必填，写 data-source-cache/<id>.json {state connected|invalid_schema|disconnected,rows,row_count,rows_digest,rows_seen,issue_count,issues,reason,refreshed_at,expires_at,source_sha256,source_bytes,cache_digest} → read 仅 current 返回 typed rows/fields/rows_digest（manual 只读缓存；on_open 每次读取刷新；ttl 过期 status=stale、read NF-DSA-004 要求 refresh，不静默旧数据；源文件变了 stale；缺文件/坏 CSV/坏 JSON/DB 缺表/查询错误 disconnected+reason，不崩不返回假数据）→ status/verify（tamper config/cache/schema/rows/digest/refresh 时间/policy 失败；verify 全量/单源，--expect-digest；无效 NF-DSA-003、stale/未刷新/断连 NF-DSA-004）；credential_ref env:VAR 只存引用名，环境变量值永不写入 config/cache/status/error/output；错误码 NF-DSA-001..007。未接 Rust op/capability-registry/MCP/Studio/TUI",
-        description="V7-84 数据源适配器 nf-data-source/1：data-source add|list|show|remove|refresh|read|status|verify；本地 CSV/JSON/SQLite 离线可用、声明 schema 与刷新方式、凭据仅引用名、断连清晰提示",
+        help="V7-84 数据源适配器（nf-data-source/1，纯 Python）：数据槽位接本地 CSV/JSON/SQLite 或真实 HTTP http-json|http-csv（locator 为 http/https URL，net_http GET；credential_ref 仅 env:VAR 引用，secret 不落盘/不输出）：配置 {schema_version:\"nf-data-source/1\",id ds_*,name,slot_id,kind csv|json|sqlite|http-json|http-csv,locator,table|query?(只读 SELECT),schema{fields[{name,type string|integer|number|boolean,required?}],primary?},refresh{policy manual|on_open|ttl_seconds?},credential_ref? env:VAR 仅引用名,created_at,created_by,config_digest} → add --config FILE（closed 校验；inline password/token/api_key/secret/dsn 明文键拒；同 id 同内容幂等，异内容冲突）→ list/show/remove → refresh 离线解析 CSV 表头+typed rows / JSON 对象数组 / SQLite 只读查询，按 schema 校验类型/必填，写 data-source-cache/<id>.json {state connected|invalid_schema|disconnected,rows,row_count,rows_digest,rows_seen,issue_count,issues,reason,refreshed_at,expires_at,source_sha256,source_bytes,cache_digest} → read 仅 current 返回 typed rows/fields/rows_digest（manual 只读缓存；on_open 每次读取刷新；ttl 过期 status=stale、read NF-DSA-004 要求 refresh，不静默旧数据；源文件变了 stale；缺文件/坏 CSV/坏 JSON/DB 缺表/查询错误 disconnected+reason，不崩不返回假数据）→ status/verify（tamper config/cache/schema/rows/digest/refresh 时间/policy 失败；verify 全量/单源，--expect-digest；无效 NF-DSA-003、stale/未刷新/断连 NF-DSA-004）；credential_ref env:VAR 只存引用名，环境变量值永不写入 config/cache/status/error/output；错误码 NF-DSA-001..007。未接 Rust op/capability-registry/MCP/Studio/TUI",
+        description="V7-84 数据源适配器 nf-data-source/1：data-source add|list|show|remove|refresh|read|status|verify；本地 CSV/JSON/SQLite 离线可用 + 真实 HTTP http-json|http-csv（仅显式 URL 联网、env:VAR 凭据引用、超时/大小上限/脱敏）、声明 schema 与刷新方式、断连清晰提示",
     )
     _add_json_flag(dsp)
     dsp.add_argument("--root", default=argparse.SUPPRESS, help="数据源数据根目录（data-sources/ 与 data-source-cache/ 所在；源 locator 相对此 root；缺省当前目录；只读命令不创建目录）")
@@ -8096,7 +8118,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     _pdbg_leaf("capabilities", "只读：capabilities → nf-plugin-debug-capabilities/1 {schema,capabilities[{capability,read_only:true,version,description,handler_digest}],count,list_digest,result_digest}；列出已注册的确定性只读纯函数 replay handlers（debug.echo/text.stats/json.canonicalize/collection.filter）；写能力/未知 capability 不在列且 replay 拒绝", plugin_debug_cmd.cmd_capabilities)
 
-    return parser
+    # ---------------------------------------------------------------- integrity (Ed25519/WORM/multi-file txn)
+    igp = sub.add_parser("integrity", help="真实签名/WORM 账本/多文件事务/跨进程锁：转发到独立入口 nf_app.integrity_cli（Ed25519 keygen|sign|verify、ledger-init|append|verify、checkpoint-create|verify、anchor-append|verify|pin、txn-apply|recover|list）；独立入口 python -m nf_app.integrity_cli 保持可用", description="nf integrity ... → integrity_cli（真实 Ed25519 签名、WORM 哈希链、签名 checkpoint/外部锚点 pin、多文件事务 journal/recover/list）；参数原样透传，--json 可放 nf 全局或子命令后")
+    _add_json_flag(igp)
+    igp.add_argument("rest", nargs=argparse.REMAINDER, metavar="INTEGRITY_ARGS", help="透传给 integrity_cli 的参数，例：keygen --private priv.bin --public pub.json；sign --input FILE --key priv.bin；verify --input FILE --signature FILE.sig --public pub.json；ledger-init --ledger L.json；txn-list --journal-root DIR")
+    igp.set_defaults(func=integrity_cmd.cmd_integrity)
+
     return parser
 
 

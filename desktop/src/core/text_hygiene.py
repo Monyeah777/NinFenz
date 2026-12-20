@@ -148,6 +148,27 @@ def _keys(doc: Any, out: List[str]) -> None:
             _keys(v, out)
 
 
+def _key_items(doc: Any, out: List[Tuple[str, bool]]) -> None:
+    """收集 (键, 是否按标识符校验)。
+
+    JSON Schema `patternProperties` 的直接键是**正则模式**而非标识符（如 `^[a-z_]+$`），
+    合法含 `^[]+$` 等正则元字符；只豁免这些直接键的标识面字符集判据，其值内的 schema
+    子键仍照常收集校验（键总数也不变，只跳过对这些模式键的 identifier_issue）。
+    """
+    if isinstance(doc, dict):
+        for k, v in doc.items():
+            out.append((k, True))
+            if k == "patternProperties" and isinstance(v, dict):
+                for pat, sub in v.items():
+                    out.append((pat, False))
+                    _key_items(sub, out)
+            else:
+                _key_items(v, out)
+    elif isinstance(doc, list):
+        for v in doc:
+            _key_items(v, out)
+
+
 #: 标识**值**面（键之外）：登记册里作为值出现的 id/类别/键/模块号同样要过词法——
 #: 键有判据而值没有，等于给同形字符留了后门（如 registry.json 里某人写 `М00` 西里尔 М）。
 VALUE_SOURCES = (
@@ -303,10 +324,12 @@ def _json_issues(rel: str, text: str, issues: List[str],
     doc, ok = _dup_check(text, rel, issues)
     if not ok:
         return
-    ks: List[str] = []
-    _keys(doc, ks)
-    for k in ks:
+    ks: List[Tuple[str, bool]] = []
+    _key_items(doc, ks)
+    for k, check_identifier in ks:
         counters["keys_checked"] += 1
+        if not check_identifier:
+            continue
         msg = identifier_issue(k)
         if msg:
             issues.append("%s JSON 键 %r 违规：%s（修复指引：键须 NFC + 字符集内；"
