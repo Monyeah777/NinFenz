@@ -168,8 +168,10 @@ def test_manifest_registry_mcp_capabilities_agree():
     assert set(PY_OPS) == set(combo_workbench.PY_OPS)
     # nf_op 只放行只读面：写能力不得从 nf_op 绕过
     opsrc = (REPO / "desktop" / "src" / "core" / "mcp_ops.py").read_text(encoding="utf-8")
-    assert "if name in _combo_op_names():" in opsrc and "def _tool_py_combo_op" in opsrc
-    assert "combo-workbench-" in opsrc
+    assert "py_ops.is_python_op(name)" in opsrc and "py_ops.run(name, args)" in opsrc
+    assert "def _tool_py_op" in opsrc
+    py_src = (REPO / "desktop" / "src" / "core" / "py_ops.py").read_text(encoding="utf-8")
+    assert "combo-workbench-" in py_src and "from core import combo_workbench as cw" in py_src
 
 
 def test_order_schema_and_rust_editable_fields():

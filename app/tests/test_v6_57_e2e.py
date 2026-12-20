@@ -146,6 +146,12 @@ def test_05_generated_from_real_sources_not_hand_list():
     inv = sm.collect_inventories(REPO, reg["registry_digest"])
     assert len(inv["studio"]) == 91 and len(inv["cli"]) == 590 and len(inv["mcp"]) == 590
     assert len(inv["tui"]) == 590 and len(inv["android"]) == 16
+    cli_routes = [ev.get("route") for ev in inv["cli"].values()]
+    assert cli_routes.count("python") == 22 and cli_routes.count("rust") == 568
+    assert inv["cli"]["combo-workbench-catalog"]["route"] == "python"
+    assert inv["cli"]["combo-workbench-catalog"]["dispatch_source"] == "desktop/src/core/py_ops.py"
+    assert inv["cli"]["action-kinds"]["route"] == "rust"
+    assert all(ev.get("command", "").startswith("python -m nf_app dev run --op ") for ev in inv["cli"].values())
     first2 = reg["entries"][:2]
     sub = sm.build_matrix(first2, inv, reg["version"], reg["registry_digest"])
     assert [r["op"] for r in sub["ops"]] == sorted(e["name"] for e in first2)
@@ -277,7 +283,8 @@ def test_10_same_op_cli_vs_core_digest_action_kinds(core: Path):
     doc = _load_matrix()
     row = next(r for r in doc["ops"] if r["op"] == "action-kinds")
     assert row["surfaces"]["cli"]["status"] == "present"
-    assert row["surfaces"]["cli"]["evidence"]["command"] == "nf dev run --op action-kinds"
+    assert row["surfaces"]["cli"]["evidence"]["command"] == "python -m nf_app dev run --op action-kinds"
+    assert row["surfaces"]["cli"]["evidence"]["route"] == "rust"
     assert row["surfaces"]["mcp"]["status"] == "present" and row["surfaces"]["tui"]["status"] == "present"
     mcp = json.loads((REPO / "app" / "mcp-capability-tools.json").read_text(encoding="utf-8"))
     assert any(t["name"] == "action-kinds" and t["registry_digest"] == doc["registry_digest"] for t in mcp["tools"])

@@ -202,7 +202,8 @@ def test_manifest_registry_mcp_capabilities_agree():
         assert not fx["examples"][name][0]["name"].endswith("-input-shape")
     # nf_op 只放行只读面；写 compat 不得从 nf_op 绕过（mcp_ops 对 PY_OPS 的同一路由）
     opsrc = _src("desktop/src/core/mcp_ops.py")
-    assert "if name in _combo_op_names():" in opsrc and "def _tool_py_combo_op" in opsrc
+    assert "py_ops.is_python_op(name)" in opsrc and "py_ops.run(name, args)" in opsrc
+    assert "def _tool_py_op" in opsrc
 
 
 def test_order_and_workbench_schema_compat_is_optional_additive():

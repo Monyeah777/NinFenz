@@ -143,7 +143,9 @@ def test_manifest_registry_mcp_agree_for_domain_pack_ops():
     assert entries["domain-pack-new"]["input_schema"]["properties"]["params"]["type"] == "object"
     # MCP 路由：读经 nf_op 放行；写经 capability+consent；执行同一 Python 核心
     msrc = _src("desktop/src/core/mcp_ops.py")
-    assert "_domain_pack_op_names()" in msrc and "_tool_py_domain_pack_op" in msrc and "dpw.run_op(name, args)" in msrc
+    assert "py_ops.is_python_op(name)" in msrc and "py_ops.run(name, args)" in msrc
+    assert "def _tool_py_op" in msrc
+    assert "from core import domain_pack_wizard as dpw" in _src("desktop/src/core/py_ops.py")
     assert "params._meta.consent = true" in msrc and "cap-check" in msrc
     wsrc = _src("desktop/src/core/domain_pack_wizard.py")
     assert "PY_OPS: Dict[str, str] = {" in wsrc and "def run_op(name: str, req: Any = None)" in wsrc

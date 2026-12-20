@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
 from core import trust_boundary
+from core import py_ops
 from core._mcp._tool_defs import TOOL_DEFS
 from core._mcp._uris import _sources_of, _texts_of, _trust_note
 from core.mcp_runtime import McpRuntime
@@ -212,37 +213,11 @@ def _validate_capability_args(name: str, args: Dict[str, Any]) -> None:
         raise ValueError(format_issues(name, issues, source="input_schema"))
 
 
-def _combo_op_names() -> set:
-    """V6-14 Python 面 op（combo-workbench-*）：与 registry/MCP 同一 input_schema，执行走 Python 核心。"""
+def _tool_py_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Python 面 op（combo-workbench-* / domain-pack-*）：与 CLI dev run 共用 core.py_ops。"""
     try:
-        from core import combo_workbench as cw
-        return set(cw.PY_OPS)
-    except Exception:  # noqa: BLE001 - 缺件由调用方的清单检查报告
-        return set()
-
-
-def _tool_py_combo_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
-    from core import combo_workbench as cw
-    try:
-        return cw.run_op(name, args)
-    except cw.WorkbenchError as exc:
-        raise ValueError("%s %s（%s）" % (exc.code, exc.message, exc.fix or "按错误码修复")) from exc
-
-
-def _domain_pack_op_names() -> set:
-    """V6-17 Python 面 op（domain-pack-*）：与 registry/MCP 同一 input_schema，执行走 Python 核心。"""
-    try:
-        from core import domain_pack_wizard as dpw
-        return set(dpw.PY_OPS)
-    except Exception:  # noqa: BLE001 - 缺件由调用方的清单检查报告
-        return set()
-
-
-def _tool_py_domain_pack_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
-    from core import domain_pack_wizard as dpw
-    try:
-        return dpw.run_op(name, args)
-    except dpw.WizardError as exc:
+        return py_ops.run(name, args)
+    except py_ops.PyOpError as exc:
         raise ValueError("%s %s（%s）" % (exc.code, exc.message, exc.fix or "按错误码修复")) from exc
 
 
@@ -251,10 +226,8 @@ def _tool_capability_op(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     root = _repo_root()
     if _manifest_ops(root).get(name) not in ("none", "fs_write"):
         raise ValueError("工具 %s 不在 registry/nf-tools 生成面（修复指引：先登记能力）" % name)
-    if name in _combo_op_names():
-        return _tool_py_combo_op(name, args)
-    if name in _domain_pack_op_names():
-        return _tool_py_domain_pack_op(name, args)
+    if py_ops.is_python_op(name):
+        return _tool_py_op(name, args)
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "
@@ -335,10 +308,8 @@ def _tool_op(args: Dict[str, Any]) -> Dict[str, Any]:
                          % (name, effect))
     # 兼容面与 registry 生成工具共用同一 input_schema（同一能力同参数判定）。
     _validate_capability_args(name, payload)
-    if name in _combo_op_names():
-        return {"ok": True, "exit": 0, "result": _tool_py_combo_op(name, payload), "error": None}
-    if name in _domain_pack_op_names():
-        return {"ok": True, "exit": 0, "result": _tool_py_domain_pack_op(name, payload), "error": None}
+    if py_ops.is_python_op(name):
+        return {"ok": True, "exit": 0, "result": _tool_py_op(name, payload), "error": None}
     binary = _core_binary(root)
     if binary is None:
         raise ValueError("找不到核心二进制 nf-app-core（修复指引：cd app/core && cargo build "

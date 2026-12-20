@@ -106,3 +106,32 @@ def test_dev_schema_show() -> None:
     env = run_cli("dev", "schema", "show", "--name", "nf-draft", "--json").envelope()
     assert env["ok"] is True
     assert env["result"]["properties"]["schema"]["const"] == "nf-draft/1"
+
+
+def test_dev_run_python_op_combo_and_domain_reads_succeed() -> None:
+    combo = run_cli("--json", "dev", "run", "--op", "combo-workbench-catalog", "--input", "{}").envelope()
+    assert combo["ok"] is True, combo
+    assert combo["result"]["schema"] == "nf-combo-workbench-catalog/1"
+    assert combo["result"]["counts"]["packs"] >= 1
+    dom = run_cli("--json", "dev", "run", "--op", "domain-pack-templates", "--input", "{}").envelope()
+    assert dom["ok"] is True, dom
+    assert dom["result"]["schema"] == "nf-domain-pack-template/1"
+
+
+def test_dev_run_python_write_gate_and_business_error_through_shared_router(tmp_path: Path) -> None:
+    req = '{"confirm":true}'
+    no_consent = run_cli("dev", "run", "--op", "combo-workbench-save", "--input", req, "--json").envelope()
+    assert no_consent["ok"] is False and no_consent["exit"] == 2
+    assert no_consent["error"]["code"] == "NF-E-003" and "--approve" in no_consent["error"]["fix"]
+    no_grant = run_cli("dev", "run", "--op", "combo-workbench-save", "--input", req,
+                       "--approve", "--json").envelope()
+    assert no_grant["ok"] is False and no_grant["exit"] == 1
+    assert no_grant["error"]["code"] == "NF-AUTH-001"
+    allowed = _grant(tmp_path, ["edit"])
+    root = tmp_path / "root"
+    root.mkdir()
+    body = json.dumps({"confirm": True, "workbench_id": "cwb_0000000000000000", "root": str(root)})
+    bad = run_cli("dev", "run", "--op", "combo-workbench-save", "--input", body, "--approve", "--json",
+                  env={"NF_CAPABILITY_GRANT": str(allowed)}).envelope()
+    assert bad["ok"] is False and bad["exit"] == 1
+    assert bad["error"]["code"] == "NF-CWB-002", bad

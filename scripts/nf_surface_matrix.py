@@ -4,7 +4,8 @@
 真源：app/capability-registry.json 的 entries（当前 579 op）。五面 presence 由真实面清单/源码扫描得出，
 不手抄 op 名单：
   studio  = app/windows/src/**/*.cs 中 CoreClient.Call("<op>") 字面绑定（排除 obj/bin）
-  cli     = app/agent-tools.json pro 工具同名 op 的 ops 映射（nf dev run --op 的 evaluate(pro) 放行依据）
+  cli     = app/agent-tools.json pro 映射（evaluate 放行依据）且真实可路由：Rust dispatch match arm 或
+            Python core.py_ops（combo-workbench-* / domain-pack-*；与 nf dev run 同一路）
   mcp     = app/mcp-capability-tools.json tools（registry_digest 一致才被 mcp_ops._capability_tools 采纳）
   tui     = tui/_capability_catalog.py CAPABILITIES（只读目录 inspect；registry_digest 一致）
   android = app/android AgentToolRegistry.kt TOOLS（Daily 30）工具的 ops 映射
@@ -32,7 +33,7 @@ SURFACE_META = [
     {"id": "studio", "name": "NF Studio（WinUI）",
      "semantics": "可执行接线：app/windows/src 下 *.cs（排除 obj/bin）存在 CoreClient.Call(\"<op>\") 字面调用；CommandPalettePage 经 CapabilityCatalog 只读展示全量注册表，不算执行接线。"},
     {"id": "cli", "name": "CLI（nf-app）",
-     "semantics": "可执行分派：nf dev run --op <op> 经 agent_policy.evaluate(pro) 放行（当前 569 op 读直接 ALLOW、写需 --approve；无 DENY）；依据 app/agent-tools.json pro 中同名工具的 ops 含该 op。CLI.md §3 登记只作附加 evidence。"},
+     "semantics": "可执行分派：nf dev run --op <op>（python -m nf_app）经 agent_policy.evaluate(pro) 放行（读直接 ALLOW、写需 --approve + capability grant）。present 需同时有：app/agent-tools.json pro 同名工具的 ops 含该 op，且真实路由存在——Rust dispatch match arm（app/core/src/ops/mod.rs）或 Python core.py_ops（desktop/src/core/py_ops.py；combo-workbench-* / domain-pack-*）。旧判据只看 pro 映射会把 22 条 Python op 误报 present。CLI.md §3 登记只作附加 evidence。"},
     {"id": "mcp", "name": "MCP（nf serve --ops）",
      "semantics": "app/mcp-capability-tools.json 在 registry_digest 一致时导出为该 op 的 MCP 工具；运行时由 desktop/src/core/mcp_ops.py#_capability_tools 读取。"},
     {"id": "tui", "name": "TUI（nf-tui --capabilities）",
@@ -118,10 +119,36 @@ def _cli_doc_lines(root: Path) -> dict:
     return out
 
 
+def _rust_route_names(root: Path) -> set:
+    """真实 Rust dispatch arm 名单（复用 nf_tools.parse_dispatch 的 regex 真源）。"""
+    scripts_dir = str(root / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    try:
+        import nf_tools  # noqa: PLC0415
+        return set(nf_tools.parse_dispatch(root))
+    except Exception:  # noqa: BLE001 - 缺件时 present 不放水，交给 verify 报缺失
+        return set()
+
+
+def _python_route_names(root: Path) -> set:
+    """真实 Python 面 op 名单（core.py_ops.names() → 两模块 PY_OPS 并集）。"""
+    src = str(root / "desktop" / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    try:
+        from core import py_ops  # noqa: PLC0415
+        return set(py_ops.names())
+    except Exception:  # noqa: BLE001 - 缺件时 present 不放水
+        return set()
+
+
 def scan_cli(root: Path) -> dict:
     inv: dict[str, dict] = {}
     doc = _read_json(root, "app/agent-tools.json")
     doclines = _cli_doc_lines(root)
+    rust_names = _rust_route_names(root)
+    py_names = _python_route_names(root)
     for tool in doc.get("pro") or []:
         if not isinstance(tool, dict):
             continue
@@ -129,8 +156,22 @@ def scan_cli(root: Path) -> dict:
         ops = tool.get("ops") or []
         if not name or name not in ops or name in inv:
             continue
-        ev = {"source": "app/agent-tools.json", "ref": "pro[name=%s].ops" % name,
-              "mode": "executable", "command": "nf dev run --op %s" % name}
+        # 不只手抄目录映射：必须有真实可分派的路由（Rust dispatch 或 Python py_ops）。
+        # 否则 evaluate(pro) 虽放行，dev run 仍会走到未知 op（存量 22 条 PY_OPS 曾如此）。
+        if name in py_names:
+            route, ref = "python", "core.py_ops.run(name, args)"
+            dispatch_source = "desktop/src/core/py_ops.py"
+        elif name in rust_names:
+            route, ref = "rust", "core.call_ok -> nf-app-core dispatch"
+            dispatch_source = "app/core/src/ops/mod.rs"
+        else:
+            continue
+        ev = {"source": "app/cli/nf_app/commands/dev_cmd.py",
+              "ref": "cmd_run -> %s" % ref,
+              "mode": "executable", "route": route,
+              "command": "python -m nf_app dev run --op %s" % name,
+              "catalog": "app/agent-tools.json pro[name=%s].ops" % name,
+              "dispatch_source": dispatch_source}
         if name in doclines:
             ev["cli_doc"] = "app/docs/CLI.md:%d" % doclines[name]
         inv[name] = ev

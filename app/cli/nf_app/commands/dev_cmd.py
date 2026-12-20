@@ -4,16 +4,26 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 
 from .. import core
 from ..agent_policy import ALLOW, ASK, DENY, evaluate
 from ..errors import AppError
 from ..io_utils import read_json, read_text
-from ..paths import app_dir
+from ..paths import app_dir, repo_root
 from .common import Outcome, format_human
 
 SCOPES = ("draft", "project", "library", "export", "pack", "module", "network")
+
+
+def _python_op_router():
+    """共享 Python 面 op 路由：与 mcp_ops 同一实现（desktop/src/core/py_ops.py）。"""
+    src = str(repo_root() / "desktop" / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    from core import py_ops  # noqa: PLC0415 - 延迟到真正执行 op 时才挂 desktop/src
+    return py_ops
 
 
 def _ops() -> dict:
@@ -99,7 +109,18 @@ def cmd_run(args) -> Outcome:
         err = core.envelope_from_core(auth_env)
         if err is not None:
             raise err
-    result = core.call_ok(args.op, req)
+    router = _python_op_router()
+    if router.is_python_op(args.op):
+        # 22 条 Python 面 op（combo-workbench-* / domain-pack-*）不经 Rust dispatch；
+        # 与 MCP 生成工具同一路由，consent/capability 闸门已在上面判过。
+        try:
+            result = router.run(args.op, req)
+        except router.PyOpError as exc:
+            raise AppError(code=exc.code, message=exc.message, fix=exc.fix or None,
+                           path=exc.path or None, exit=exc.exit_code,
+                           result=exc.result) from exc
+    else:
+        result = core.call_ok(args.op, req)
     human = format_human("Op 执行完成", [("op", args.op), ("keys", ",".join(sorted(result)[:8]))])
     return Outcome(result=result, human=human)
 
