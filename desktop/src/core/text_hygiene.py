@@ -22,6 +22,9 @@ from typing import Any, Dict, List, Tuple
 
 from core import json_doc
 from core import repo_face as _repo_face
+from core.text_hygiene_version import (  # noqa: F401 - 拆出子域，保持既有调用面
+    VERSION_SOURCES, _SEMVER, _version_issues, semver_issue, version_issues,
+)
 
 #: 扫描面 = **仓库件**（`core.repo_face.walk_repo_paths` 单点定义：静态目录名 + `.gitignore`
 #: 覆盖面）。此前这里自持一份排除表且不看 `.gitignore`，生成物会以第二份正文进面（2026-10-03）。
@@ -95,39 +98,6 @@ def _bounds_issue(text: str) -> str:
     if {unicodedata.category(c) for c in text} & {"Cc", "Cf", "Cs", "Co", "Cn"}:
         return "含控制/格式/未分配码位"
     return ""
-
-
-#: 版本面词法（SemVer 2.0.0 §9/§10）：数字标识不得有前导零、三段数字必填、
-#: 预发布/构建标识只许 [0-9A-Za-z-]，空标识（如 `1.0.0-` 或 `1.0.0+`）非法。
-_SEMVER = re.compile(
-    r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
-    r"(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?"
-    r"(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$")
-
-
-def semver_issue(value: str) -> str:
-    """SemVer 2.0.0 词法体检 → 违规说明（空串 = 合规）。"""
-    v = str(value or "").strip()
-    if not v:
-        return "版本为空"
-    if _SEMVER.match(v):
-        return ""
-    if re.match(r"^\d+\.\d+\.\d+$", v):
-        return "数字标识含前导零（SemVer §9：`01` 不是合法数字标识）"
-    if re.match(r"^\d+\.\d+$", v):
-        return "缺补丁号（SemVer 要求 MAJOR.MINOR.PATCH 三段）"
-    if v.endswith(("-", "+")) or "-." in v or "+." in v:
-        return "预发布/构建标识为空段（SemVer §9/§10）"
-    return "不符合 SemVer 2.0.0 形态（修复指引：MAJOR.MINOR.PATCH[-prerelease][+build]）"
-
-
-#: 版本字段声明面（真源 → 字段）：**域包内容版本**必须过 SemVer 词法。
-#: 边界写明：资产槽位 `05_资产库/provenance.json: assets[].version` 是**自由槽版本**
-#: （asset.schema.json 只约束 minLength），既有值 2 段（`1.0`）——属另一语义面，不入本判据；
-#: 域包 `version` 是包内容版本（既有值全为 3 段 SemVer），故在此判定。
-VERSION_SOURCES = (
-    ("community/*/protocol.yaml", r'(?m)^\s*version:\s*"?([^"\s#]+)"?'),
-)
 
 
 def _walk(root: str) -> List[str]:
@@ -359,25 +329,6 @@ def _value_issues(rel: str, doc, issues: List[str], counters: Dict[str, int]) ->
                     issues.append("%s 的 %s = %r 违规：%s（修复指引：标识值须 NFC + "
                                   "字符集内——键有判据而值没有，等于给同形留后门）"
                                   % (rel, jp, val, msg))
-
-
-def _version_issues(root: str, issues: List[str]) -> int:
-    """声明件里的 version 值过 SemVer 2.0.0 词法 → 检查数。"""
-    import glob as _glob
-    n_versions = 0
-    for pattern, regex in VERSION_SOURCES:
-        for path in sorted(_glob.glob(os.path.join(root, pattern))):
-            rel = os.path.relpath(path, root).replace(os.sep, "/")
-            with open(path, encoding="utf-8") as fh:
-                text = fh.read()
-            for m in re.finditer(regex, text):
-                value = m.group(1)
-                n_versions += 1
-                bad = semver_issue(value)
-                if bad:
-                    issues.append("%s 的版本值 %r 违规：%s（修复指引：按 SemVer 2.0.0 改写，"
-                                  "破坏性变更须 bump 主版本并留迁移记录）" % (rel, value, bad))
-    return n_versions
 
 
 def summary(stats: Dict[str, Any]) -> str:

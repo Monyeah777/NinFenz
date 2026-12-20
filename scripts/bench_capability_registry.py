@@ -79,8 +79,7 @@ def run(times: int = 9) -> dict:
         "entries": len(doc["entries"]),
         "times": times,
         "cases": cases,
-        "budget_note": "内部预算：1k cap list --json p95 <= 200ms；全量 --check p95 <= 1s；"
-                       "单卡渲染 p95 <= 100ms。本脚本只测纯函数，不含核心子进程启动。",
+        "budget_note": "内部预算：1k cap list --json p95 <= 200ms；全量 --check p95 <= 1s；单卡渲染 p95 <= 100ms。本脚本只测纯函数，不含核心子进程启动。",
     }
 
 
@@ -90,11 +89,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     for s in (sys.stdout, sys.stderr):
-        if hasattr(s, "reconfigure"):
-            s.reconfigure(encoding="utf-8")
+        if hasattr(s, "reconfigure"): s.reconfigure(encoding="utf-8")
     out = run(max(1, args.times))
-    print(json.dumps(out, ensure_ascii=False, indent=2) if args.json
-          else json.dumps(out, ensure_ascii=False))
+    print(json.dumps(out, ensure_ascii=False, indent=2) if args.json else json.dumps(out, ensure_ascii=False))
     return 0
 
 

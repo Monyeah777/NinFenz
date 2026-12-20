@@ -71,8 +71,36 @@ _ROOT_LIST_OPS: Dict[str, tuple] = {
     "watch-list": ("watch", "list_watches"),
     "i18n-list": ("i18n", "list_all"),
     "change-set-list": ("change_set", "list_sets"),
+    "refactor-list": ("refactor", "list_all"),
+    "term-change-list": ("term_change", "list_all"),
+    "length-variant-list": ("length_variant", "list_all"),
+    "multiform-list": ("multiform", "list_multiform"),
+    "repro-failure-list": ("repro_failure", "list_reports"),
+    "compare-version-list": ("compare_version", "list_reports"),
+    "action-chain-list": ("action_chain", "list_chains"),
+    "ai-retry-list": ("ai_retry", "list_runs"),
+    "collab-edit-list": ("collab_edit", "list_collabs"),
+    "session-snapshot-list": ("session_snapshot", "list_snapshots"),
+    "side-by-side-list": ("side_by_side", "list_views"),
+    "window-object-list": ("window_object", "list_objects"),
+    "plugin-lifecycle-list": ("plugin_lifecycle", "list_plugins"),
+    "memory-list": ("project_memory", "list_entries"),
+    "extension-source-list": ("extension_update", "list_sources"),
+    "extension-source-list-updates": ("extension_update", "list_updates"),
+    "slot-template-list": ("slot_task_template", "list_templates"),
+    "form-pack-list": ("form_pack", "list_library"),
+    "domain-scaffold-links": ("domain_scaffold", "list_links"),
+    "context-action-bar-list": ("context_action_bar", "list_view"),
+    "card-writeback-verify": ("card_writeback", "verify"),
+}
+#: Phase1 第四批：无 root 参数的只读 op → (module, function, allowed kwarg fields)。
+_KW_NO_ROOT_OPS: Dict[str, tuple] = {
+    "work-mode-modes": ("work_mode", "list_modes", ("definitions_file", "expect_digest")),
+    "adapter-matrix-list": ("adapter_matrix", "list_adapters", ("matrix", "samples", "expect_digest")),
+    "domain-scaffold-templates": ("domain_scaffold", "list_templates", ("templates_dir",)),
 }
 PY_OPS.update({_name: "none" for _name in _ROOT_LIST_OPS})
+PY_OPS.update({_name: "none" for _name in _KW_NO_ROOT_OPS})
 
 
 def _ensure_nf_app() -> None:
@@ -150,6 +178,14 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         except ImportError as exc:
             raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
         return getattr(mod, fn_name)(_root(req))
+    spec = _KW_NO_ROOT_OPS.get(name)
+    if spec is not None:
+        mod_name, fn_name, fields = spec
+        try:
+            mod = importlib.import_module("nf_app." + mod_name)
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.%s（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试" % mod_name) from exc
+        return getattr(mod, fn_name)(**{k: req[k] for k in fields if k in req})
     raise ValueError("未知 V7 只读 op：%r" % (name,))
 
 

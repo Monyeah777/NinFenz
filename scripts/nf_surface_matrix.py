@@ -353,6 +353,66 @@ def _nonempty_str(v: Any) -> bool:
     return isinstance(v, str) and bool(v.strip())
 
 
+def _cell_issues(op: str, sid: str, cell: Any) -> list[str]:
+    """单格（op × surface）校验：状态 + evidence/reason 互斥与必填。"""
+    if not isinstance(cell, dict):
+        return ["%s.%s: cell 必须是 object" % (op, sid)]
+    status = cell.get("status")
+    if status not in ("present", "missing", "not_applicable"):
+        return ["%s.%s: status 非法 %r" % (op, sid, status)]
+    ev = cell.get("evidence")
+    reason = cell.get("reason")
+    issues: list[str] = []
+    if status == "present":
+        if not isinstance(ev, dict) or not _nonempty_str(ev.get("source")) or not _nonempty_str(ev.get("ref")):
+            issues.append("%s.%s: present 必须有 evidence{source,ref}" % (op, sid))
+        if reason is not None:
+            issues.append("%s.%s: present 不得带 reason" % (op, sid))
+    else:
+        if not isinstance(reason, dict) or not _nonempty_str(reason.get("code")) or not _nonempty_str(reason.get("message")):
+            issues.append("%s.%s: %s 必须有 reason{code,message}（禁止裸缺位）" % (op, sid, status))
+        if ev is not None:
+            issues.append("%s.%s: %s 不得带 evidence" % (op, sid, status))
+    return issues
+
+
+def _row_issues(row: Any, seen: set[str]) -> list[str]:
+    """单条 ops[] 行校验；`seen` 跨行累计用于重复 op 检测。"""
+    if not isinstance(row, dict):
+        return ["ops[] 必须是 object"]
+    op = row.get("op")
+    if not _nonempty_str(op):
+        return ["op 行缺 op 名"]
+    issues: list[str] = []
+    if op in seen:
+        issues.append("op 重复：%s" % op)
+    seen.add(op)
+    if row.get("kind") not in ("read", "write"):
+        issues.append("%s: kind 必须是 read/write" % op)
+    cell_surfaces = row.get("surfaces")
+    if not isinstance(cell_surfaces, dict) or set(cell_surfaces) != set(SURFACE_IDS):
+        issues.append("%s: surfaces 必须恰含五面 %s" % (op, list(SURFACE_IDS)))
+        return issues
+    for sid in SURFACE_IDS:
+        issues += _cell_issues(op, sid, cell_surfaces.get(sid))
+    return issues
+
+
+def _surface_meta_issues(doc: dict) -> list[str]:
+    """surfaces 五面描述块的顺序/必填校验。"""
+    surfaces = doc.get("surfaces")
+    if not isinstance(surfaces, list) or len(surfaces) != len(SURFACE_IDS):
+        return ["surfaces 必须恰为 5 面"]
+    issues: list[str] = []
+    ids = [s.get("id") if isinstance(s, dict) else None for s in surfaces]
+    if ids != list(SURFACE_IDS):
+        issues.append("surfaces 顺序/集合必须为 %s，实际 %s" % (list(SURFACE_IDS), ids))
+    for s in surfaces:
+        if not isinstance(s, dict) or not _nonempty_str(s.get("semantics")) or not _nonempty_str(s.get("name")):
+            issues.append("surface 描述缺 name/semantics")
+    return issues
+
+
 def validate_doc(doc: Any) -> list:
     issues: list[str] = []
     if not isinstance(doc, dict):
@@ -363,59 +423,14 @@ def validate_doc(doc: Any) -> list:
         issues.append("registry_version 不能为空")
     if not (isinstance(doc.get("registry_digest"), str) and re.fullmatch(r"[0-9a-f]{64}", doc["registry_digest"])):
         issues.append("registry_digest 必须是 64 位小写 hex")
-    surfaces = doc.get("surfaces")
-    if not isinstance(surfaces, list) or len(surfaces) != len(SURFACE_IDS):
-        issues.append("surfaces 必须恰为 5 面")
-    else:
-        ids = [s.get("id") if isinstance(s, dict) else None for s in surfaces]
-        if ids != list(SURFACE_IDS):
-            issues.append("surfaces 顺序/集合必须为 %s，实际 %s" % (list(SURFACE_IDS), ids))
-        for s in surfaces:
-            if not isinstance(s, dict) or not _nonempty_str(s.get("semantics")) or not _nonempty_str(s.get("name")):
-                issues.append("surface 描述缺 name/semantics")
+    issues += _surface_meta_issues(doc)
     rows = doc.get("ops")
     if not isinstance(rows, list) or not rows:
         issues.append("ops 必须是非空数组")
         return issues
     seen: set[str] = set()
     for row in rows:
-        if not isinstance(row, dict):
-            issues.append("ops[] 必须是 object")
-            continue
-        op = row.get("op")
-        if not _nonempty_str(op):
-            issues.append("op 行缺 op 名")
-            continue
-        if op in seen:
-            issues.append("op 重复：%s" % op)
-        seen.add(op)
-        if row.get("kind") not in ("read", "write"):
-            issues.append("%s: kind 必须是 read/write" % op)
-        cell_surfaces = row.get("surfaces")
-        if not isinstance(cell_surfaces, dict) or set(cell_surfaces) != set(SURFACE_IDS):
-            issues.append("%s: surfaces 必须恰含五面 %s" % (op, list(SURFACE_IDS)))
-            continue
-        for sid in SURFACE_IDS:
-            cell = cell_surfaces.get(sid)
-            if not isinstance(cell, dict):
-                issues.append("%s.%s: cell 必须是 object" % (op, sid))
-                continue
-            status = cell.get("status")
-            if status not in ("present", "missing", "not_applicable"):
-                issues.append("%s.%s: status 非法 %r" % (op, sid, status))
-                continue
-            ev = cell.get("evidence")
-            reason = cell.get("reason")
-            if status == "present":
-                if not isinstance(ev, dict) or not _nonempty_str(ev.get("source")) or not _nonempty_str(ev.get("ref")):
-                    issues.append("%s.%s: present 必须有 evidence{source,ref}" % (op, sid))
-                if reason is not None:
-                    issues.append("%s.%s: present 不得带 reason" % (op, sid))
-            else:
-                if not isinstance(reason, dict) or not _nonempty_str(reason.get("code")) or not _nonempty_str(reason.get("message")):
-                    issues.append("%s.%s: %s 必须有 reason{code,message}（禁止裸缺位）" % (op, sid, status))
-                if ev is not None:
-                    issues.append("%s.%s: %s 不得带 evidence" % (op, sid, status))
+        issues += _row_issues(row, seen)
     computed = _summary(rows)
     if doc.get("summary") != computed:
         issues.append("summary 与 ops 重算不一致")

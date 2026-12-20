@@ -1544,6 +1544,10 @@ def _add_parser_integration(sub):
     p.add_argument("--note", default=None, help="可选确认说明")
     p.add_argument("--confirm", action="store_true", help="显式确认写入 ack")
     p.add_argument("--at", default=None, help="ISO8601 时间（确定性测试用）")
+    _add_integration_decision_tools(sub)
+
+
+def _add_integration_decision_tools(sub):
     dc = sub.add_parser("decide",
                         help="决策层（typed-decision 三原语 choice/noul/score：候选集上报概率 + arg"
                             "max）",
@@ -1876,6 +1880,10 @@ def _add_parser_governance(sub):
     pts.add_argument("token", help="令牌 JSON 文件")
     pts.add_argument("--json", action="store_true", help="机读输出")
 
+    _add_governance_wiki_keywords(sub)
+
+
+def _add_governance_wiki_keywords(sub):
     kwp = sub.add_parser("keywords",
                          help="关键词/扩展口（WP-52：§17 标签索引 + §18 OPEN 扩展口）",
                          description="标签必须在册、OPEN 不得静默关闭、禁用词需 [HONESTY]；无孤儿标签")
@@ -2161,203 +2169,95 @@ def _cmd_register(args) -> int:
     return run(args, ROOT)
 
 
-
-
-
-
-
 def _cmd_market(args) -> int:
-
     """nf market：依赖闭包 + 挂载冲突预检（B4 CLI 先行；信息查询，冲突不阻断）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.market import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/market.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_who_refers(args) -> int:
-
     """nf who-refers <module_id>：谁在 references 中引用了该模块（A2 反查）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.who_refers import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/who_refers.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_impact(args) -> int:
-
     """nf impact <target>：拟删除目标（module/protocol）的破坏性影响预检（A4 前置）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.impact import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/impact.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_rename(args) -> int:
-
     """nf rename <old> <new>：模块改名引用重链（A5 变更助手）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.rename import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/rename.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_import(args) -> int:
-
     """nf import <file> [--register]：读入外部产物（A4 遗留闭环）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.import_cmd import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/import_cmd.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _open_store, _portable_path)
 
 
-
-
-
-
-
 def _cmd_spec(args) -> int:
-
     """nf spec：Spec Registry 查询（ls）/ intent→spec→task 编译（compile，WP-11）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.spec import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/spec.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
 
 
-
-
-
-
-
 def _cmd_render(args) -> int:
-
     """nf render <pkg_dir> --fmt：协议多出口渲染（A3：protocol.yaml → rules）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.render import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/render.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _machine_fail)
-
-
-
 
 
 def _ingress_from(args, extra_effects=None):
@@ -2393,111 +2293,55 @@ def _ingress_from(args, extra_effects=None):
 
 
 def _cmd_serve(args) -> int:
-
     """nf serve [mcp.json]：stdio JSON-RPC 服务（C1，MCP client 拉起）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.serve import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/serve.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _ingress_from, NF_CLI_VERSION)
 
 
-
-
-
 def _cmd_design(args) -> int:
-
     """nf design steelman：钢人论证工作单（v2.6-A，可选决策辅助）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.design import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/design.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_design_audit(args) -> int:
-
     """nf design audit：M_AUDIT 协议设计审计（决策过程质量）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.design_audit import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/design_audit.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
 
 
-
-
-
-
-
 def _cmd_asset(args) -> int:
-
     """nf asset：资产供应链台账族（40 总纲 S2）。纯信息命令缺省只读，写操作显式子命令。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.asset import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/asset.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _machine_fail, _asset_contract)
-
-
-
 
 
 def _asset_contract(args) -> int:
@@ -2507,7 +2351,6 @@ def _asset_contract(args) -> int:
     越过 code_metrics 冻结的函数长上限（棘轮只增不减）。
     """
     import json as _json
-
     from core import asset_contract as ac
     if args.export:
         n = ac.write_export(args.root)
@@ -2543,81 +2386,42 @@ def _asset_contract(args) -> int:
 
 
 def _cmd_pipeline(args) -> int:
-
     """nf pipeline new：P00 骨架派生新管线（v2.8.0 波B S4）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.pipeline import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/pipeline.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
 def _cmd_module(args) -> int:
-
     """nf module：模块生命周期（v2.8.0 波B S5）。ls/verify 只读；deprecate/restore 写文件状态位。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.module import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/module.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _machine_fail)
 
 
-
-
-
 def _cmd_demo(args) -> int:
-
     """nf demo：一键演示（官方标准管线 P01 全链 → 导出）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.demo import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/demo.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _open_store, _seed_store)
-
-
-
 
 
 def _rel_to_root(target):
@@ -2982,62 +2786,29 @@ CHECK_GUIDE = {
 }
 
 def _cmd_preset(args):
-
     """nf preset：预设配置（一份存档 = 管线 + 模块 + 资产包 的一次组装）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.preset import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/preset.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _open_store, _portable_path, _machine_fail, _rel_out)
 
 
-
-
-
-
-
 def _cmd_sig(args):
-
     """nf sig：41 波C C1 —— 结构化签名（知识指纹）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.sig import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/sig.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_to_root)
-
-
-
-
-
-
-
-
 
 
 def _rel_display_keys(info):
@@ -3061,15 +2832,6 @@ def _cmd_label(args):
     return run(args, ROOT, _machine_fail, _rel_out, _rel_display, _rel_display_keys)
 
 
-
-
-
-
-
-
-
-
-
 def _cmd_revocations(args):
     """nf evidence revocations：吊销分发件的签名 / 校验 / 合并。"""
     _here = os.path.dirname(os.path.abspath(__file__))
@@ -3081,24 +2843,6 @@ def _cmd_revocations(args):
         print("  ✗ 缺 scripts/nf_commands/revocations.py（修复指引：恢复该分片）", file=sys.stderr)
         return 2
     return run(args, _machine_fail, _rel_out, _rel_display)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def _timestamp_stamp(args, ts, _json):
@@ -3156,8 +2900,6 @@ def _timestamp_verify(args, ts, _json):
     return 0 if res["ok"] else 1
 
 
-
-
 def _cmd_evidence(args):
     """nf evidence：证据包打包 / 第三方复验（cc_verify 的 CLI 面）的派发。"""
     _here = os.path.dirname(os.path.abspath(__file__))
@@ -3171,39 +2913,22 @@ def _cmd_evidence(args):
     return run(args, ROOT, _machine_fail, _rel_out, _rel_display, _rel_to_root, _portable_out, _cmd_revocations, _timestamp_stamp, _timestamp_verify)
 
 
-
-
 def _cmd_resolve(args):
-
     """nf resolve：对象 → 契约集（cc_resolve：这个文件该守哪些契约）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.resolve import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/resolve.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out)
-
-
-
-
 
 
 def _check_intent_from_text(args):
     """nf check --intent-from-text：法规原文 → 意图草稿（规则抽取，不是法律理解）。"""
     import json as _json
-
     from core import atomic_write, check_text_to_intent
     path = _rel_out(args.intent_from_text)
     try:
@@ -3244,36 +2969,21 @@ def _check_intent_from_text(args):
 
 
 def _cmd_check(args):
-
     """nf check：单对象策略体检 + 意图编译器（cc_check 的判定面与编译面）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.check import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/check.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _machine_fail, _rel_out, _check_intent_from_text, _check_compile)
-
-
-
-
 
 
 def _check_compile(args):
     """nf check --compile：意图 → 策略（编不出来就说清楚为什么，不静默丢要求）。"""
     import json as _json
-
     from core import atomic_write, check_compile, check_policy, json_doc
     path = _rel_out(args.compile)
     try:
@@ -3324,64 +3034,30 @@ def _check_compile(args):
     return 0 if res["coverage"]["complete"] else 3
 
 
-
-
-
-
 def _cmd_attest(args):
-
     """nf attest：内容 attestation 生成/校验（三级信任；缺锚一律拒绝）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.attest import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/attest.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out, _rel_to_root, _rel_display)
 
 
-
-
-
-
-
 def _cmd_lint(args):
-
     """nf lint：机械检查/修复（与 doc_hygiene / prose_lint 同源判据）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.lint import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/lint.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_conformance(args):
@@ -3439,29 +3115,16 @@ def _cmd_patterns(args):
 
 
 def _cmd_bench(args):
-
     """nf bench：执行结果跑分（run / compare / report）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.bench import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/bench.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _file_shape_issue, _rel_out, _load_runs)
-
-
-
 
 
 def _cmd_endpoint(args):
@@ -3478,29 +3141,16 @@ def _cmd_endpoint(args):
 
 
 def _cmd_interop(args):
-
     """nf interop：互操作导出面（纯派生；--check 走门禁）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.interop import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/interop.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out)
-
-
-
 
 
 def _cmd_review(args):
@@ -3547,14 +3197,12 @@ def _add_parser_domain_pack(sub):
                         help="V6-17 域包制作向导：参数化模板草案 → 编号查重 → 现有校验器实跑 → 本地安装；也可从现有包复制",
                         description="域包制作向导（V6-17）：内置模板 domain-pack-basic@1.0.0 生成 protocol/modules/pipelines/assets/samples/README 完整草案；编号查重；既有校验器实跑（schema_lint/pipelinerun/conformance_scan/protocol_wizard.self_check/pack_combo）；validate ok + --confirm 后原子本地安装（不改 community 源包）。数据根 --root（缺省 NFSTUDIO_HOME/平台数据根）。")
     dps = dp.add_subparsers(dest="domain_pack_cmd", required=True)
-
     def _common(p, *, root=True, repo=True):
         p.add_argument("--json", action="store_true", help="输出结构化 JSON")
         if root:
             p.add_argument("--root", default=None, help="数据根（草案/本地库；缺省 NFSTUDIO_HOME/平台数据根）")
         if repo:
             p.add_argument("--repo", default=None, help="仓库根（community 源包/校验器镜像；缺省本仓库）")
-
     def _param_args(p, *, with_file=True):
         if with_file:
             p.add_argument("--params-file", dest="params_file", default=None, help="JSON 参数文件（flags 覆盖 file 字段）")
@@ -3571,7 +3219,6 @@ def _add_parser_domain_pack(sub):
         p.add_argument("--pipeline-count", dest="pipeline_count", type=int, default=None)
         p.add_argument("--asset-count", dest="asset_count", type=int, default=None)
         p.add_argument("--sample-count", dest="sample_count", type=int, default=None)
-
     t = dps.add_parser("templates", help="内置模板清单（id/version/digest/files/placeholders）")
     _common(t, root=False, repo=False)
     l = dps.add_parser("list", help="列出数据根中的草案（只读）")
@@ -3631,87 +3278,42 @@ def _cmd_domain_pack(args):
 
 
 def _cmd_combine(args):
-
     """nf combine：域包自由组合（plan / breadth / verify / materialize）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.combine import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/combine.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_domain(args):
-
     """nf domain：域包工厂（build / verify / specs）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.domain import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/domain.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_output(args):
-
     """nf output：产出形态面（清单 / 判件 / 全量机检 / 渲染 / 机验率）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.output import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/output.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_transparency(args):
@@ -3729,255 +3331,120 @@ def _cmd_transparency(args):
 
 
 def _cmd_state_front(args):
-
     """nf state-front：条件先行排布（确定性；不调模型）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.state_front import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/state_front.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_st_validate(args):
-
     """nf st-validate：ST 制卡校验器原型（A-S3）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.st_validate import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/st_validate.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_cognition(args):
-
     """nf cognition：行话术语表 / 执行分档 / 研究计划（切片 + 检索词 + 方法论路径）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.cognition import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/cognition.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out, _rel_display)
 
 
-
-
-
-
-
 def _cmd_audit(args):
-
     """nf audit：审计/验收（列表 / 单件机检 / 全量机检）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.audit import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/audit.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_postmortem(args):
-
     """nf postmortem：复盘（列表 / 单件机检 / 全量机检）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.postmortem import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/postmortem.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out)
 
 
-
-
-
-
-
 def _cmd_handover(args):
-
     """nf handover：接力协议（列表 / 单件机检 / 全量机检）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.handover import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/handover.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_decisions(args):
-
     """nf decisions：决策记录（列表 / 单条 / 机检 / 投影重建）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.decisions import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/decisions.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_model(args):
-
     """nf model：内容建模三件（词表 / 规范说明件 / 数据契约）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.model import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/model.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_assertions(args):
-
     """nf assertions：跑数据化断言表（封闭 kind 集，不引第三方）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.assertions import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/assertions.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 #: 收路径的旗标 dest（`--out` / `--dest` / `--store` / `--key-file` / `--trace` …）——写法闸门
@@ -4134,31 +3601,16 @@ def _rel_out(path):
 
 
 def _cmd_knowledge(args):
-
     """nf knowledge：双源知识层（状态 / 顺序 / 巡检 / 消化记录）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.knowledge import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/knowledge.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _load_runs(path):
@@ -4198,363 +3650,172 @@ def _load_runs(path):
 
 
 def _cmd_receipts(args):
-
     """nf receipts：协议层回执单根（生成 / 校验 / 单条验证）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.receipts import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/receipts.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_events(args):
-
     """nf events：全仓事件背书核对。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.events import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/events.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_approve(args):
-
     """nf approve：内容绑定批准记录（生成 / 校验）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.approve import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/approve.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_library(args):
-
     """nf library：云端图书馆机器面（真源 = 条目 frontmatter）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.library import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/library.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out, _trust_note, _trust_line)
 
 
-
-
-
-
-
 def _cmd_telemetry(args):
-
     """nf telemetry：trace 记录 → OTel GenAI semconv 属性 / OTLP 形状。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.telemetry import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/telemetry.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
-
-
-
-
-
 
 
 def _cmd_license(args):
-
     """nf license：图书馆许可证门（登记行 + 内联声明双源）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.license import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/license.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_lsp(args):
-
     """nf lsp：LSP 服务器（stdio）／客户端配置生成。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.lsp import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/lsp.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_score(args):
-
     """nf score：基线相对回归评分（绝对门之上的 no-silent-worsening 面）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.score import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/score.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _existing_nonfile_issue, _rel_display)
 
 
-
-
-
-
-
 def _cmd_diff(args):
-
     """nf diff：结构化差异、兼容判定与契约演进时间线。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.diff import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/diff.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
 
 
-
-
-
-
 def _cmd_explain(args):
-
     """nf explain：41 波C C5 —— check 修复指引（缺什么/补什么/示例）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.explain import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/explain.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, CHECK_GUIDE)
 
 
-
-
-
-
 def _cmd_related(args):
-
     """nf related：41 波C C4 —— 图书馆 See-Also 人读引用链（含模块级依赖图）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.related import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/related.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_help(args):
-
     """nf help [COMMAND]：显示 nf 总帮助或指定子命令帮助。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.help import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/help.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _build_parser)
 
 
-
-
-
-
-
 def _cmd_doctor(args):
-
     """nf doctor：环境自检（快速只读体检；不开 verify 慢跑）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.doctor import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/doctor.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _no_machine_paths, NF_CLI_VERSION)
-
-
-
 
 
 #: 终端检索索引里单行摘要的截断长度（列出命令面时保持一行一条）
@@ -4607,7 +3868,6 @@ def _shell_command_index() -> list:
                 continue
             out += list(act.option_strings)
         return sorted(set(out))
-
     def _summary(parser):
         text = (parser.description or "").strip()
         if not text:
@@ -4615,7 +3875,6 @@ def _shell_command_index() -> list:
         first = text.splitlines()[0].strip()
         return first if len(first) <= _SHELL_SUMMARY_MAX \
             else first[:_SHELL_SUMMARY_MAX - 1] + "…"
-
     root = _build_parser()
     out = []
     for act in root._actions:
@@ -4673,33 +3932,17 @@ def _cmd_layers(args) -> int:
     return run(args, ROOT, _machine_fail)
 
 
-
 def _cmd_shell(args):
-
     """nf shell：交互/批处理终端命令面。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.shell import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/shell.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _collect_cli_tree, _page_text, _portable_path, _shell_baseline, _shell_command_index, _surface_module_on_disk, main)
-
-
-
-
-
 
 
 def _collect_cli_tree():
@@ -4708,7 +3951,6 @@ def _collect_cli_tree():
     if _TREE_CACHE is not None:
         return _TREE_CACHE
     root = _build_parser()
-
     def flags(parser):
         out = []
         for act in parser._actions:
@@ -4716,7 +3958,6 @@ def _collect_cli_tree():
                 continue
             out += list(act.option_strings)
         return sorted(set(out))
-
     tree = {}
     for act in root._actions:
         if not isinstance(act, argparse._SubParsersAction):
@@ -4737,59 +3978,29 @@ def _collect_cli_tree():
 
 
 def _cmd_completion(args):
-
     """nf completion <bash|zsh|fish>：从 argparse 命令面生成 shell 补全脚本。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.completion import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/completion.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _collect_cli_tree)
 
 
-
-
-
-
-
 def _cmd_assemble(args):
-
     """nf assemble：需求 → 澄清漏斗 → 装配计划；--check 对成品完整版做机器验收。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.assemble import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/assemble.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _session_load, _session_write, _write_trace_file)
-
-
-
-
-
 
 
 def _release_freeze(args):
@@ -4800,9 +4011,7 @@ def _release_freeze(args):
     """
     import shlex
     import subprocess  # nosec B404 —— argv 列表直调，无 shell
-
     from core import release_gate as rg
-
     by = (getattr(args, "by", None) or "").strip()
     note = (getattr(args, "note", None) or "").strip()
     # 顺序真源 = 策略件 protocol/release_policy.json 的 freeze_chain（缺件退回 rg.DEFAULT_FREEZE_CHA
@@ -4842,85 +4051,42 @@ def _release_freeze(args):
 
 
 def _cmd_locales(args):
-
     """nf locales：语言面自检；--write 重签文档译件的源件摘要。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.locales import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/locales.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
 
 
 def _cmd_changelog(args):
-
     """nf changelog：从变更条目 + 约定式提交生成版本节（默认预览；--write 落盘并归档）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.changelog import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/changelog.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
 
 
-
-
-
-
-
 def _cmd_release(args):
-
     """nf release：发布前体检；--plan 出计划；--freeze [--apply] 按序走冻结链。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.release import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/release.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _release_freeze)
-
-
-
-
-
 
 
 def _write_trace_file(path, payload):
@@ -4963,115 +4129,55 @@ def _session_write(path, requirement, answers):
 
 
 def _cmd_toolface(args):
-
     """nf toolface：浏览模块工具面（machine_contract.tool_face）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.toolface import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/toolface.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
 
 
-
-
-
-
-
 def _cmd_worldmodel(args):
-
     """nf worldmodel：浏览确定性抽象状态契约（machine_contract.world_model）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.worldmodel import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/worldmodel.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _rel_out)
 
 
-
-
-
-
-
 def _cmd_verify(args) -> int:
-
     """nf verify：门禁单进程引擎入口（已迁入的 check 与 verify.sh 判据逐字等价）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.verify import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/verify.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail)
 
 
-
-
-
-
-
 def _cmd_daemon(args) -> int:
-
     """nf daemon：执行层常驻守护（毫秒级响应）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.daemon import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/daemon.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT, _machine_fail, _portable_path)
-
-
-
-
-
 
 
 def _cmd_stats(args) -> int:
@@ -5097,31 +4203,16 @@ def _resolve_bridge_paths(args):
 
 
 def _cmd_nfal(args) -> int:
-
     """Dispatch optional command families kept outside the main CLI body."""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.nfal import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/nfal.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, _resolve_bridge_paths)
-
-
-
-
-
 
 
 def _rust_engine_argv(args) -> Optional[list]:
@@ -5174,85 +4265,42 @@ def _try_rust_face(args) -> Optional[int]:
 
 
 def _cmd_agent(args) -> int:
-
     """nf agent：list / run（adapter 只接有界 task；输出契约 + parity）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.agent import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/agent.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_keywords(args) -> int:
-
     """nf keywords：§17 标签/关键词索引 + §18 扩展口一致性检查。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.keywords import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/keywords.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
 
 
 def _cmd_wiki(args) -> int:
-
     """nf wiki：LLMWiki 编译/自检/取页/检索/邻居/上下文（投影，非第二真源）。"""
-
     _here = os.path.dirname(os.path.abspath(__file__))
-
     if _here not in sys.path:
-
         sys.path.insert(0, _here)
-
     try:
-
         from nf_commands.wiki import run
-
     except ImportError:
-
         print("  ✗ 缺 scripts/nf_commands/wiki.py（修复指引：恢复该分片）", file=sys.stderr)
-
         return 2
-
     return run(args, ROOT)
-
-
-
-
-
 
 
 def _cmd_plan_token(args) -> int:
@@ -5537,6 +4585,10 @@ def main(argv=None) -> int:
         _build_parser().print_help()
         return 2
 
+    return _cmd_run(args)
+
+
+def _cmd_run(args) -> int:
     # --pipeline 收「管线 md 路径」**或**「在场管线编号」（极端渗透 D8 实证：此前只当路径，
     # 传最自然的编号 `--pipeline P01` 会报「管线解析失败：P01」——P01 明明是合法管线，
     # 属**错误归因**且无修复指引；`nf pipeline dryrun` 的同类参数则明写「管线 md 路径」）。

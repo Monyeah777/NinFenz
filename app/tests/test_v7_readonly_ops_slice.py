@@ -1,4 +1,4 @@
-"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（52 op / 51 家族）。
+"""Phase1 V7 只读能力注册 + 真实可执行垂直切片（76 op / 73 家族）。
 
 锁定：typed-closed schema 入 registry；PY_OPS side_effect=none；nf dev run / MCP generated
 tool / nf_op 三入口均走同一 core.py_ops → V7 引擎函数（返回结构一致、不是 echo）；
@@ -83,7 +83,37 @@ SLICE3 = {
     "i18n-list": "nf-i18n-list/1",
     "change-set-list": "nf-change-set-list/1",
 }
-ALL = {**SLICE, **SLICE2, **SLICE3}
+
+#: Phase1 第四批（24 个只读 op：21 root-only + 3 无 root 参数；覆盖 22 个新家族）。
+SLICE4 = {
+    "refactor-list": "nf-refactor-list/1",
+    "term-change-list": "nf-term-change-list/1",
+    "length-variant-list": "nf-length-variant-list/1",
+    "multiform-list": "nf-multiform-list/1",
+    "repro-failure-list": "nf-repro-failure-list/1",
+    "compare-version-list": "nf-compare-list/1",
+    "action-chain-list": "nf-action-chain-list/1",
+    "ai-retry-list": "nf-retry-list/1",
+    "collab-edit-list": "nf-collab-edit-list/1",
+    "session-snapshot-list": "nf-session-snapshot-list/1",
+    "side-by-side-list": "nf-side-by-side-list/1",
+    "window-object-list": "nf-window-object-list/1",
+    "plugin-lifecycle-list": "nf-plugin-lifecycle-list/1",
+    "memory-list": "nf-project-memory-list/1",
+    "extension-source-list": "nf-extension-source-result/1",
+    "extension-source-list-updates": "nf-extension-update-list/1",
+    "slot-template-list": "nf-slot-task-template-list/1",
+    "form-pack-list": "nf-form-pack-library/1",
+    "domain-scaffold-links": "nf-domain-scaffold-links/1",
+    "domain-scaffold-templates": "nf-domain-scaffold-templates/1",
+    "context-action-bar-list": "nf-context-action-bar-list/1",
+    "card-writeback-verify": "nf-writeback-verify/1",
+    "work-mode-modes": "nf-work-mode-modes/1",
+    "adapter-matrix-list": "nf-adapter-matrix-list/1",
+}
+#: 无 root 参数（schema required=[]；NO_ROOT 也含第一批 plugin-debug-capabilities）。
+NO_ROOT = {"plugin-debug-capabilities", "work-mode-modes", "adapter-matrix-list", "domain-scaffold-templates"}
+ALL = {**SLICE, **SLICE2, **SLICE3, **SLICE4}
 
 
 def _registry() -> dict:
@@ -91,7 +121,7 @@ def _registry() -> dict:
 
 
 def _req(name: str, root: Path) -> dict:
-    return {"root": str(root)}
+    return {} if name in NO_ROOT else {"root": str(root)}
 
 
 def test_slice_entries_are_typed_closed_readonly_and_manifested(tmp_path: Path) -> None:
@@ -116,7 +146,7 @@ def test_slice_entries_are_typed_closed_readonly_and_manifested(tmp_path: Path) 
     # plugin-debug-capabilities 只读静态清单 → root 可选；其余需数据根
     for name in ALL:
         req = by[name]["input_schema"]["required"]
-        assert req == ([] if name == "plugin-debug-capabilities" else ["root"]), (name, req)
+        assert req == ([] if name in NO_ROOT else ["root"]), (name, req)
 
 
 def test_dev_run_executes_real_v7_engine_result_parity(tmp_path: Path) -> None:

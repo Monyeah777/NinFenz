@@ -7,7 +7,7 @@
         "candidate-verify",
         "candidate-list"
       ],
-      "bar_digest": "2b4b84827c16b80ac87de80fec81c2f7868a4df6ac3ca6434edf4682fc6c6d51",
+      "bar_digest": "733f16df9cf5ad3f54a0a3ae8490064d16388c7de22483702e3df35fd79fe70e",
       "count": 4,
       "selection": {
         "id": "cd_0123456789abcdef",
@@ -27,7 +27,7 @@
         "reading-set-gate",
         "reading-set-list"
       ],
-      "bar_digest": "e80a6d648445a3384411fc694f06e7ff6c9b7db725c83e4822a3b7b9f7cadb6c",
+      "bar_digest": "eb05f1477dce6b16d66f22deaaa5f1c29c5c318c0b6251311a832201e9e2da50",
       "count": 4,
       "selection": {
         "digest": "2222222222222222222222222222222222222222222222222222222222222222",
@@ -48,7 +48,7 @@
         "slot-task-chain",
         "slot-task-list"
       ],
-      "bar_digest": "586d8a93ade9c24dc8de4a6e696f5f52888e204d7adb75fc1bd5dd10214351f5",
+      "bar_digest": "1262684764b29eb3a378b55f0bde800c316c4f6920c4d483f7a63241a90353c1",
       "count": 4,
       "selection": {
         "digest": "1111111111111111111111111111111111111111111111111111111111111111",
@@ -71,7 +71,7 @@
         "task-center-retry",
         "task-center-cancel"
       ],
-      "bar_digest": "ccb650f2ce71977dbc887c6ab5b71ac1535e81dcbc8309f8c5cd2577015a5912",
+      "bar_digest": "dd23fa9c239447337811079966960d7cd5b8b4606af172cd86922b60a3b7d0ba",
       "count": 6,
       "selection": {
         "id": "tc_0123456789abcdef",
@@ -88,7 +88,7 @@
     },
     "unknown_kind": {
       "action_ids": [],
-      "bar_digest": "9abd570fc349778967856d32b5bbcbb3ca88d75d3362996583350bf5b2af57ff",
+      "bar_digest": "ca0d3fcbea254f53efe1d841040bcd41669ab4cd798f160711795cfaddf9c78e",
       "count": 0,
       "selection": {
         "id": "wh_0001",
@@ -97,11 +97,11 @@
       "shortcuts": []
     }
   },
-  "bindings_digest": "b0efe0cfce516858f216d3f79bbc9b7509be7b5d5d6d4c5a122245126008c865",
-  "bindings_sha256": "9d0d40d626b471475838ecd75f6bb8f3a713516e4b745650a66e43bf44be90b3",
-  "list_digest": "752b1dc08827d80a15c6a1d39728db540d401a90e2cf091bbe8b9cdb742591f4",
-  "registry_digest": "d5cbe0458a5a82d3146633e0a34d1ecd4a04f382ba11821611f286a08939347b",
-  "registry_sha256": "1709923d5a6eb756b1dfb8f68756b4f4e082de590062cb4749aa8951f52d451c",
+  "bindings_digest": "e4813a51834c2786abd7e0bf9f663015c025db436409110fb24deb65a01fc5ca",
+  "bindings_sha256": "ace2bff902b1e0853ef2876b80353390a32b69fb90be5e72fbae6dcc35a73ac6",
+  "list_digest": "2f695cab13d2b1e14718203b43813ef0af69fa0efbfb6e39753719e44ac9becc",
+  "registry_digest": "e2d372cd027163e910f8c2c4b9e38c931825d6b5cd347b5b11eb2bcc7f127ea5",
+  "registry_sha256": "364c68beb8d8e46a9b41307ac388c32f2a0c7e1e42afd01c0750bcc3ddf96976",
   "schema": "nf-context-action-bar-examples/1",
   "searches": [
     {
@@ -110,13 +110,13 @@
         "slot-task-verify"
       ],
       "query": "verify",
-      "search_digest": "cfa076cfc86563672be01802600401f8583aca73c82edcd041611a27b7669479"
+      "search_digest": "f9d815600a1af83b05cc8e2c8dae6f4241150c471c7ce191baae1752a4a6203b"
     },
     {
       "kind": "slot_task",
       "match_ids": [],
       "query": "retry",
-      "search_digest": "73a8a552abec0af7513f50fd1e741b2ac144ac079a18383fcaef2f8fddac1098"
+      "search_digest": "cfe0fb70ce10e0db636330eeb296bdfb71b873ca21f496700164f21f9e271766"
     },
     {
       "kind": "task_center_task",
@@ -124,7 +124,7 @@
         "task-center-retry"
       ],
       "query": "retry",
-      "search_digest": "53310e9e0c40ce114933213b25baf6cfc6ca908aa4ff5e8262477c3bac0d6b4b"
+      "search_digest": "773b1b669d3e3e3c6b3384bf96cbb6304287f1355d2caa7acf494ffde5156303"
     },
     {
       "kind": "candidate",
@@ -132,14 +132,14 @@
         "candidate-diff"
       ],
       "query": "ALT+2",
-      "search_digest": "7c52426eb64dce531713310e89eabae9edb839a360d10cb2005553738689630c"
+      "search_digest": "4598cefe8256eb7c40d1f8f11faffbd05df1537aaa7b8267101978fa572cd3cc"
     },
     {
       "kind": "slot_task",
       "match_ids": [],
       "query": "",
-      "search_digest": "524e465a04b823e293a8e29a1a0a06ce4d39d25286a899d66b2cb2bd34eecf8e"
+      "search_digest": "21f7fc3c19441da3944f9cae151598856396a08df16aa21fa20f2b74340a52db"
     }
   ],
-  "verify_digest": "6ecb0f961bd68a4a6c7c5c41e0f10107be181fe1438e4f6cce7e1f6f3869b879"
+  "verify_digest": "6064e20551558753f8c314c792db2ea4cb8641b9714a8ab5dff3ec3efcf579ae"
 }
