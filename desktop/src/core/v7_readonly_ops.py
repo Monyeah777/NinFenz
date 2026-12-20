@@ -45,28 +45,52 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         raise ValueError("op 请求体必须是 JSON object")
     _ensure_nf_app()
     if name == "production-template-list":
-        from nf_app import production_template as pt
+        try:
+            from nf_app import production_template as pt
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.production_template（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return pt.list_templates(_root(req), status=req.get("status"), name=req.get("name"))
     if name == "production-series-list":
-        from nf_app import production_series as ps
+        try:
+            from nf_app import production_series as ps
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.production_series（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return ps.list_series(_root(req), name=req.get("name"))
     if name == "order-batch-list":
-        from nf_app import order_batch as ob
+        try:
+            from nf_app import order_batch as ob
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.order_batch（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return ob.list_batches(_root(req))
     if name == "order-branch-list":
-        from nf_app import order_branch as ob
+        try:
+            from nf_app import order_branch as ob
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.order_branch（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return ob.list_branches(_root(req), main=req.get("main"), state=req.get("state"))
     if name == "delivery-receipt-list":
-        from nf_app import delivery_receipt as dr
+        try:
+            from nf_app import delivery_receipt as dr
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.delivery_receipt（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return dr.list_receipts(_root(req), order_id=req.get("order"))
     if name == "delivery-spec-list":
-        from nf_app import delivery_spec as ds
+        try:
+            from nf_app import delivery_spec as ds
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.delivery_spec（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return ds.list_specs(_root(req))
     if name == "plugin-debug-capabilities":
-        from nf_app import plugin_debug as pd
+        try:
+            from nf_app import plugin_debug as pd
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.plugin_debug（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return pd.list_capabilities()
     if name == "plugin-debug-sessions":
-        from nf_app import plugin_debug as pd
+        try:
+            from nf_app import plugin_debug as pd
+        except ImportError as exc:
+            raise ValueError("缺少 nf_app.plugin_debug（app/cli 控制面）；请确认 app/cli/nf_app 在场后重试") from exc
         return pd.sessions_list(_root(req))
     raise ValueError("未知 V7 只读 op：%r" % (name,))
 
