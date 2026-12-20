@@ -1,6 +1,6 @@
 """V7-41 一次性多形导出（one-shot multiform export）：nf-multiform-export/1。
 
-同一真实源（nf-multiform-export-source/1）按 targets 一次导出 long|card|qa × md|json|html
+同一真实源（nf-multiform-export-source/1）按 targets 一次导出 long|card|qa × md|json|html|docx
 到受控目录（--root/multiform-exports/<id>/），并写一份清单 manifest 列出全部产出：
 - manifest 条目逐项 {target_id,form,format,path,status,bytes,sha256,output_digest,attempt,error?}；
 - 任一项失败只标该 entry failed（bytes=0, sha256/output_digest=null, error{code,message}），
@@ -10,15 +10,19 @@
 - verify/show/list fail-closed：tamper→NF-MFX-003，源变→NF-MFX-006 stale，零写。
 
 纯 Python（stdlib + 仓库内 jsonschema 结构校验）；确定性投影/渲染，无外部排版引擎；
+docx 是真实 OOXML zip 包（zipfile + WordprocessingML：Content_Types/_rels/document/styles/numbering），
+固定 ZIP 元数据、无时间戳，字节确定；PDF/EPUB 仍诚实 unsupported_format。
 不接 Rust op / MCP / Studio。不读写其它 V7/V6 store。
 """
 from __future__ import annotations
 
 import copy
+import io
 import json
 import os
 import re
 import tempfile
+import zipfile
 from datetime import datetime, timezone
 from functools import lru_cache
 from html import escape as _esc
@@ -41,9 +45,24 @@ VERIFY_SCHEMA = "nf-multiform-export-verify/1"
 STORE_DIR = "multiform-exports"
 MANIFESTS_DIR = "multiform-exports/manifests"
 FORMS = ("long", "card", "qa")
-SUPPORTED_FORMATS = ("md", "json", "html")
+SUPPORTED_FORMATS = ("md", "json", "html", "docx")
 MAX_TARGETS = 32
 MAX_TEXT = 500
+
+DOCX_ZIP_DT = (1980, 1, 1, 0, 0, 0)
+DOCX_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+DOCX_R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+DOCX_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+DOCX_CT_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
+DOCX_XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+DOCX_PARTS = (
+    "[Content_Types].xml",
+    "_rels/.rels",
+    "word/document.xml",
+    "word/_rels/document.xml.rels",
+    "word/styles.xml",
+    "word/numbering.xml",
+)
 
 MANIFEST_FILE = "nf-multiform-export.schema.json"
 SOURCE_FILE = "nf-multiform-export-source.schema.json"
@@ -380,7 +399,272 @@ def render_bytes(proj: dict, fmt: str) -> bytes:
         return _md(proj).encode("utf-8")
     if fmt == "html":
         return _html(proj).encode("utf-8")
+    if fmt == "docx":
+        return _docx(proj)
     raise ValueError(f"格式 {fmt!r} 无可用 renderer（支持：{', '.join(SUPPORTED_FORMATS)}）")
+
+
+def docx_blocks(proj: dict) -> list[dict]:
+    """把现有形态投射对象映射为 docx 语义块（只来自投影内容，确定性）。
+
+    块类型：title / heading(level 1..3) / paragraph(style?) / list(ordered, items)。
+    当前 long|card|qa 投影映射为标题、章节标题与段落；list 块由块级 API 提供
+    （写真实 numbering.xml + w:numPr），当前三种投影没有列表来源，不凭空造列表。
+    """
+    form = proj["form"]
+    blocks: list[dict] = [{"kind": "title", "text": proj["title"]}]
+    if form == "long":
+        if proj.get("summary"):
+            blocks.append({"kind": "paragraph", "text": proj["summary"], "style": "Subtitle"})
+        for sec in proj["sections"]:
+            blocks.append({"kind": "heading", "level": 1, "text": sec["heading"]})
+            for para in sec["paragraphs"]:
+                blocks.append({"kind": "paragraph", "text": para})
+        return blocks
+    if form == "card":
+        for card in proj["cards"]:
+            blocks.append({"kind": "heading", "level": 1, "text": card["front"]})
+            blocks.append({"kind": "paragraph", "text": card["back"]})
+        return blocks
+    if form == "qa":
+        for i, item in enumerate(proj["items"], 1):
+            blocks.append({"kind": "heading", "level": 1, "text": f"Q{i}. {item['question']}"})
+            blocks.append({"kind": "paragraph", "text": item["answer"]})
+        return blocks
+    raise ValueError(f"未知形态：{form!r}")
+
+
+_DOCX_BAD_XML_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
+def _docx_xml_clean(text: str) -> str:
+    """XML 1.0 不允许的字符替换为 U+FFFD；统一换行（CRLF/CR → LF）。"""
+    clean = _DOCX_BAD_XML_RE.sub("\ufffd", text).replace("\r\n", "\n").replace("\r", "\n")
+    return clean
+
+
+def _docx_run(text: str, *, bold: bool = False) -> str:
+    clean = _docx_xml_clean(text)
+    rpr = "<w:rPr><w:b/><w:bCs/></w:rPr>" if bold else ""
+    chunks: list[str] = []
+    lines = clean.split("\n")
+    for li, line in enumerate(lines):
+        if li:
+            chunks.append("<w:br/>")
+        for ci, seg in enumerate(line.split("\t")):
+            if ci:
+                chunks.append("<w:tab/>")
+            if seg:
+                chunks.append('<w:t xml:space="preserve">' + _esc(seg, quote=False) + "</w:t>")
+            elif len(lines) == 1 and line == "":
+                chunks.append('<w:t xml:space="preserve"></w:t>')
+    if not chunks:
+        chunks.append('<w:t xml:space="preserve"></w:t>')
+    return "<w:r>" + rpr + "".join(chunks) + "</w:r>"
+
+
+def _docx_paragraph(style: str, run_xml: str, *, num_id: int | None = None) -> str:
+    ppr = f'<w:pStyle w:val="{style}"/>'
+    if num_id is not None:
+        ppr += f'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="{num_id}"/></w:numPr>'
+    return "<w:p><w:pPr>" + ppr + "</w:pPr>" + run_xml + "</w:p>"
+
+
+def _docx_body_xml(blocks: list[dict]) -> str:
+    out: list[str] = []
+    for block in blocks:
+        kind = block.get("kind")
+        if kind == "title":
+            out.append(_docx_paragraph("Title", _docx_run(str(block["text"]))))
+        elif kind == "heading":
+            level = block.get("level", 1)
+            if level not in (1, 2, 3):
+                raise ValueError(f"docx heading level 必须为 1..3：{level!r}")
+            out.append(_docx_paragraph(f"Heading{level}", _docx_run(str(block["text"]))))
+        elif kind == "paragraph":
+            style = block.get("style") or "Normal"
+            if style not in ("Normal", "Subtitle"):
+                raise ValueError(f"未知 docx paragraph style：{style!r}")
+            out.append(_docx_paragraph(style, _docx_run(str(block["text"]))))
+        elif kind == "list":
+            items = block.get("items")
+            if not isinstance(items, list) or not items:
+                raise ValueError("docx list 块需要非空 items")
+            num_id = 2 if block.get("ordered") else 1
+            for item in items:
+                out.append(_docx_paragraph("ListParagraph", _docx_run(str(item)), num_id=num_id))
+        else:
+            raise ValueError(f"未知 docx block kind：{kind!r}")
+    return "\n".join(out)
+
+
+def _docx_style(style_id: str, name: str, *, based: str | None = "Normal", nxt: str | None = "Normal",
+                default: bool = False, ppr: str = "", rpr: str = "") -> str:
+    attrs = f'w:type="paragraph" w:styleId="{style_id}"' + (' w:default="1"' if default else "")
+    inner = [f'<w:name w:val="{name}"/>']
+    if based:
+        inner.append(f'<w:basedOn w:val="{based}"/>')
+    if nxt:
+        inner.append(f'<w:next w:val="{nxt}"/>')
+    inner.append("<w:qFormat/>")
+    if ppr:
+        inner.append("<w:pPr>" + ppr + "</w:pPr>")
+    if rpr:
+        inner.append("<w:rPr>" + rpr + "</w:rPr>")
+    return f"<w:style {attrs}>" + "".join(inner) + "</w:style>"
+
+
+def _docx_styles_xml() -> str:
+    styles = [
+        _docx_style("Normal", "Normal", based=None, nxt=None, default=True),
+        _docx_style(
+            "Title", "Title",
+            ppr='<w:keepNext/><w:spacing w:before="240" w:after="240"/>',
+            rpr='<w:b/><w:bCs/><w:color w:val="1F3864"/><w:sz w:val="44"/><w:szCs w:val="44"/>',
+        ),
+        _docx_style(
+            "Subtitle", "Subtitle",
+            ppr='<w:spacing w:before="0" w:after="240"/>',
+            rpr='<w:i/><w:iCs/><w:color w:val="404040"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+        ),
+        _docx_style(
+            "Heading1", "heading 1",
+            ppr='<w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/>',
+            rpr='<w:b/><w:bCs/><w:color w:val="1F3864"/><w:sz w:val="32"/><w:szCs w:val="32"/>',
+        ),
+        _docx_style(
+            "Heading2", "heading 2",
+            ppr='<w:keepNext/><w:spacing w:before="240" w:after="100"/><w:outlineLvl w:val="1"/>',
+            rpr='<w:b/><w:bCs/><w:color w:val="2E5496"/><w:sz w:val="28"/><w:szCs w:val="28"/>',
+        ),
+        _docx_style(
+            "Heading3", "heading 3",
+            ppr='<w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="2"/>',
+            rpr='<w:b/><w:bCs/><w:color w:val="2E5496"/><w:sz w:val="24"/><w:szCs w:val="24"/>',
+        ),
+        _docx_style("ListParagraph", "List Paragraph", ppr='<w:spacing w:after="80"/>'),
+    ]
+    return "\n".join([
+        DOCX_XML_DECL,
+        f'<w:styles xmlns:w="{DOCX_W_NS}">',
+        "<w:docDefaults><w:rPrDefault><w:rPr>"
+        '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei" w:cs="Calibri"/>'
+        '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="zh-CN"/>'
+        "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>"
+        '<w:spacing w:after="120" w:line="300" w:lineRule="auto"/>'
+        "</w:pPr></w:pPrDefault></w:docDefaults>",
+        *styles,
+        "</w:styles>",
+        "",
+    ])
+
+
+def _docx_document_xml(blocks: list[dict]) -> str:
+    body = _docx_body_xml(blocks)
+    sect_pr = ('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/>'
+               '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
+               'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>')
+    return "\n".join([
+        DOCX_XML_DECL,
+        f'<w:document xmlns:w="{DOCX_W_NS}" xmlns:r="{DOCX_R_NS}">',
+        "<w:body>",
+        body,
+        sect_pr,
+        "</w:body>",
+        "</w:document>",
+        "",
+    ])
+
+
+_DOCX_CONTENT_TYPES = "\n".join([
+    DOCX_XML_DECL,
+    f'<Types xmlns="{DOCX_CT_NS}">',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '<Default Extension="xml" ContentType="application/xml"/>',
+    '<Override PartName="/word/document.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+    '<Override PartName="/word/styles.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+    '<Override PartName="/word/numbering.xml" '
+    'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>',
+    "</Types>",
+    "",
+])
+
+_DOCX_ROOT_RELS = "\n".join([
+    DOCX_XML_DECL,
+    f'<Relationships xmlns="{DOCX_REL_NS}">',
+    '<Relationship Id="rId1" '
+    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+    'Target="word/document.xml"/>',
+    "</Relationships>",
+    "",
+])
+
+_DOCX_DOCUMENT_RELS = "\n".join([
+    DOCX_XML_DECL,
+    f'<Relationships xmlns="{DOCX_REL_NS}">',
+    '<Relationship Id="rId1" '
+    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+    'Target="styles.xml"/>',
+    '<Relationship Id="rId2" '
+    'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" '
+    'Target="numbering.xml"/>',
+    "</Relationships>",
+    "",
+])
+
+_DOCX_NUMBERING_XML = "\n".join([
+    DOCX_XML_DECL,
+    f'<w:numbering xmlns:w="{DOCX_W_NS}">',
+    '<w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="hybridMultilevel"/>'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/>'
+    '<w:lvlText w:val="\u2022"/><w:lvlJc w:val="left"/>'
+    '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>'
+    '<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/></w:rPr></w:lvl></w:abstractNum>',
+    '<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="hybridMultilevel"/>'
+    '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/>'
+    '<w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>'
+    '<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>',
+    '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>',
+    '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>',
+    "</w:numbering>",
+    "",
+])
+
+
+def render_docx_blocks(blocks: list[dict]) -> bytes:
+    """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳。"""
+    parts: list[tuple[str, bytes]] = [
+        ("[Content_Types].xml", _DOCX_CONTENT_TYPES.encode("utf-8")),
+        ("_rels/.rels", _DOCX_ROOT_RELS.encode("utf-8")),
+        ("word/document.xml", _docx_document_xml(blocks).encode("utf-8")),
+        ("word/_rels/document.xml.rels", _DOCX_DOCUMENT_RELS.encode("utf-8")),
+        ("word/styles.xml", _docx_styles_xml().encode("utf-8")),
+        ("word/numbering.xml", _DOCX_NUMBERING_XML.encode("utf-8")),
+    ]
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for name, data in parts:
+            zi = zipfile.ZipInfo(name, date_time=DOCX_ZIP_DT)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 0
+            zi.create_version = 20
+            zi.extract_version = 20
+            zi.external_attr = 0
+            zi.internal_attr = 0
+            zi.flag_bits = 0
+            zi.extra = b""
+            zi.comment = b""
+            zf.writestr(zi, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    return buf.getvalue()
+
+
+def _docx(proj: dict) -> bytes:
+    return render_docx_blocks(docx_blocks(proj))
+
+
+
 
 
 # --------------------------------------------------------------------------- run

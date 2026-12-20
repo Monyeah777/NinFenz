@@ -99,7 +99,8 @@
         },
         "format": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9]{0,15}$"
+          "pattern": "^[a-z][a-z0-9]{0,15}$",
+          "description": "built-in deterministic renderers: md (UTF-8 text), json (canonical JSON+LF), html (UTF-8 HTML5), docx (real OOXML zip via stdlib zipfile; title/heading/paragraph/list blocks, fixed metadata, no timestamps); other valid format tokens are accepted and fail isolated per target as unsupported_format"
         }
       }
     },
@@ -223,7 +224,8 @@
         },
         "format": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9]{0,15}$"
+          "pattern": "^[a-z][a-z0-9]{0,15}$",
+          "description": "built-in deterministic renderers: md (UTF-8 text), json (canonical JSON+LF), html (UTF-8 HTML5), docx (real OOXML zip via stdlib zipfile; title/heading/paragraph/list blocks, fixed metadata, no timestamps); other valid format tokens are accepted and fail isolated per target as unsupported_format"
         },
         "path": {
           "type": "string",

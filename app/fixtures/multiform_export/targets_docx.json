@@ -1,0 +1,20 @@
+{
+  "schema": "nf-multiform-export-request/1",
+  "targets": [
+    {
+      "id": "t_long_docx",
+      "form": "long",
+      "format": "docx"
+    },
+    {
+      "id": "t_card_docx",
+      "form": "card",
+      "format": "docx"
+    },
+    {
+      "id": "t_qa_docx",
+      "form": "qa",
+      "format": "docx"
+    }
+  ]
+}

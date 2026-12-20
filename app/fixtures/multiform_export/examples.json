@@ -10,6 +10,7 @@
   },
   "targets_all": "targets_all.json",
   "targets_partial": "targets_partial.json",
+  "targets_docx": "targets_docx.json",
   "complete": {
     "export_id": "mfx_27ffbcb924520a21",
     "status": "complete",
@@ -122,7 +123,7 @@
       "failed": 1
     },
     "manifest": "multiform-exports/manifests/mfx_eeed462e1b72eb79.json",
-    "manifest_digest": "19f2a2854ac6c65d6b599d48bdff71bb95482a071892d20fc0eb98d25c8d609b",
+    "manifest_digest": "3c269bcc8657f104cfac257fe374a2ef08ae43579e2d2419dd5a3451b5694437",
     "outputs": [
       {
         "target_id": "t_long_md",
@@ -183,11 +184,55 @@
         "path": "multiform-exports/mfx_eeed462e1b72eb79/qa-t_qa_pdf.pdf",
         "error": {
           "code": "unsupported_format",
-          "message": "格式 'pdf' 无可用 renderer（未实现，不依赖外部排版引擎；支持：md, json, html）"
+          "message": "格式 'pdf' 无可用 renderer（未实现，不依赖外部排版引擎；支持：md, json, html, docx）"
         },
         "attempt": 1
       }
     ]
+  },
+  "docx": {
+    "export_id": "mfx_b7beeb6e740b649a",
+    "status": "complete",
+    "counts": {
+      "targets": 3,
+      "done": 3,
+      "failed": 0
+    },
+    "manifest": "multiform-exports/manifests/mfx_b7beeb6e740b649a.json",
+    "manifest_digest": "f8234637eabbb38799c35261a7dfcf7ff4a015eca72c944b95ebe3ba04737f74",
+    "outputs": [
+      {
+        "target_id": "t_long_docx",
+        "form": "long",
+        "format": "docx",
+        "path": "multiform-exports/mfx_b7beeb6e740b649a/long-t_long_docx.docx",
+        "bytes": 3127,
+        "sha256": "9a6ba562fc00e449cb5a095ff5728a82c7e687d52919dfed3b4b0c97c888f441",
+        "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_card_docx",
+        "form": "card",
+        "format": "docx",
+        "path": "multiform-exports/mfx_b7beeb6e740b649a/card-t_card_docx.docx",
+        "bytes": 2943,
+        "sha256": "d2581907e9d09cdea6923ad54496bd82e70535fef26834794f9f6dea4b2d004f",
+        "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
+        "attempt": 1
+      },
+      {
+        "target_id": "t_qa_docx",
+        "form": "qa",
+        "format": "docx",
+        "path": "multiform-exports/mfx_b7beeb6e740b649a/qa-t_qa_docx.docx",
+        "bytes": 3085,
+        "sha256": "3587c06c4d225e5c2980095a312c65584fc04c22183a83bde560679208bc23f5",
+        "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
+        "attempt": 1
+      }
+    ],
+    "failed": []
   },
   "form_output_digests": {
     "long": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
