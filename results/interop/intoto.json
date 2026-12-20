@@ -4,7 +4,7 @@
     "algorithm": "RFC6962-style sha256 domain-separated",
     "count": 66,
     "note": "派生自 protocol/RECEIPTS.json；inclusion proof 留在原回执单根内。",
-    "root": "9537c1db1066857c529f5f3aad04eaa62a0e96583072887daa9b3c6fe6b7948d",
+    "root": "63021c6aec5bdd19fd2c709ca736691fceda8b7dacc220181b73f9193da70f78",
     "scope": "protocol"
   },
   "predicateType": "https://ninfenz.dev/attestation/protocol-receipts/v1",
@@ -41,7 +41,7 @@
     },
     {
       "digest": {
-        "sha256": "b72d6e9b69e6922569911ad3fc3c239f11f8f692804226da74f52fe57ded2e67"
+        "sha256": "149b859b83c9b8e1ee0b2c1865ed653ece93940377cda563ed853f4abe5a7928"
       },
       "name": "llms.txt"
     },
