@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:149b859b83c9b8e1ee0b2c1865ed653ece93940377cda563ed853f4abe5a7928
+  - llms.txt:4f33823575f38f4a567af192a0c9339cf31c0541e7ac3ffdc2b0e330a4450966
 
 ---
+> 重审（2026-12-20）：第四轮全量收口重审：Phase1 第三批 24 个只读 V7 能力入 registry642/PY_OPS74 与 micro2 的 i18n/manifest/schema-gen/adapter 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：第三轮全量收口重审：Phase1 第二批 20 个只读 V7 能力入 registry618 与 6 项 CLI 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：第二轮全量收口重审：Phase1 八项只读 V7 能力入 registry598 并重生成 llms.txt 等视图后被审对象摘要漂移；本波补 v7_readonly_ops.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
