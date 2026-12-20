@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/recipe-composition/nf-recipe-composition-apply-upgrade.schema.json",
+  "title": "nf-recipe-composition-apply-upgrade/1 — V7-11 apply-upgrade 结果（默认跳过 breaking 接口；写新版组合并保留旧文件）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-recipe-composition-apply-upgrade/1"
+    },
+    "action": {
+      "enum": [
+        "upgraded",
+        "already",
+        "noop"
+      ]
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "source_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "new_id": {
+      "type": "string",
+      "pattern": "^rcpcomp-[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "new_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "new_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "upgraded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recipe_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "to_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "step_id",
+          "recipe_id",
+          "from_version",
+          "to_version",
+          "from_digest",
+          "to_digest"
+        ]
+      }
+    },
+    "skipped_breaking": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "target_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "source_id",
+    "source_version",
+    "source_digest",
+    "new_id",
+    "new_version",
+    "new_digest",
+    "upgraded",
+    "skipped_breaking",
+    "written",
+    "idempotent",
+    "target_path",
+    "result_digest"
+  ]
+}

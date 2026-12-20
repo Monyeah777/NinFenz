@@ -53,12 +53,14 @@ from .commands import (
     order_batch_cmd,
     order_branch_cmd,
     watch_cmd,
+    watch_admin_cmd,
     order_merge_cmd,
     order_freeze_cmd,
     delivery_receipt_cmd,
     order_handoff_cmd,
     order_timeline_cmd,
     recipe_composition_cmd,
+    recipe_composition_upgrade_cmd,
     recipe_variant_cmd,
     conditional_route_cmd,
     debug_session_cmd,
@@ -69,6 +71,7 @@ from .commands import (
     run_replay_cmd,
     recipe_standoff_cmd,
     failure_diagnosis_cmd,
+    failure_diagnosis_exec_cmd,
     human_log_cmd,
     param_snippet_cmd,
     shared_block_cmd,
@@ -3945,7 +3948,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("ref", metavar="obr_...|po_...", help="支线 id 或主线/支线/历史订单 id")
 
     # ---------------------------------------------------------------- watch (V7-05)
-    wp = sub.add_parser("watch", help="V7-05 触发式重跑（nf-watch/1 + nf-watch-event/1 + nf-watch-pending/1）：声明看哪些 source（input_file|template|dataset|order_param）与动作 mark_pending|auto_rerun；add 记真实 baseline digest；scan 对比真实当前 digest：无变化无事件，有变化按真实订单 inputs uri / template tags+history / dataset uri 解析相关单，每个变化 source 写一条事件（old/new digest + triggered[] 含 reason/action/new_order_id）；mark_pending 只写事件+pending 标记绝不改订单；auto_rerun 只给 draft 派生全新 draft 子单（父单字节永不变），released/closed/archived/带 release_digest 单一律只 pending 不覆盖；pause/resume 持久状态（paused scan skipped 不写事件 baseline 不变）；tamper watch/event/pending fail-closed。纯 Python CLI，未接 Rust op/MCP")
+    wp = sub.add_parser("watch", help="V7-05 触发式重跑（nf-watch/1 + nf-watch-event/1 + nf-watch-pending/1）：声明看哪些 source（input_file|template|dataset|order_param）与动作 mark_pending|auto_rerun；add 记真实 baseline digest；scan 对比真实当前 digest：无变化无事件，有变化按真实订单 inputs uri / template tags+history / dataset uri 解析相关单，每个变化 source 写一条事件（old/new digest + triggered[] 含 reason/action/new_order_id）；mark_pending 只写事件+pending 标记绝不改订单；auto_rerun 只给 draft 派生全新 draft 子单（父单字节永不变），released/closed/archived/带 release_digest 单一律只 pending 不覆盖；pause/resume 持久状态（paused scan skipped 不写事件 baseline 不变）；tamper watch/event/pending fail-closed。纯 Python CLI，未接 Rust op/MCP；2026-12-20 第三批补 edit/delete（edit 可改 name/action/watches 并记 activity=edited；delete 归档到 watches/archive/ 并移除活动规则，事件/pending/订单不动）")
     _add_json_flag(wp)
     wp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（orders/、watches/、watch-events/、watch-pending/、production-templates/、datasets/、dataset-slots/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
     wps = wp.add_subparsers(dest="watch_cmd", required=True, parser_class=NfParser)
@@ -3996,6 +3999,26 @@ def build_parser() -> argparse.ArgumentParser:
     p = leaf(wps, "pending", "只读：列 watch-pending 标记（nf-watch-pending-list/1），可按 --order po_... 过滤；每单 append-only entries（watch_id/event_id/source/reason/action/at/by/old_digest/new_digest/protected_reason），pending_digest tamper→invalid[] NF-WCH-010", watch_cmd.cmd_pending)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("--order", help="按订单 id（po_...）过滤")
+
+    p = leaf(wps, "edit", "写（须 --confirm --reason 非空 --by 具名）：edit <wt_...> [--name NAME] [--action mark_pending|auto_rerun] [--watch KIND:VALUE ...] [--watches JSON|@file|-] [--by NAME] [--reason TEXT] [--at ISO8601] → 读取并校验现有 watch（缺失 NF-WCH-002、tamper NF-WCH-003）；至少给一项变更；--name/action 改字段；给 --watch/--watches 时重新规范化并读取每个新 source 当前真实 digest 作为新 baseline（source 缺失→NF-WCH-005 零写；不重扫事件/订单）；无法解析/空/未知 action→NF-WCH-007；缺 confirm/by/reason→NF-WCH-006 零写；无实际变化→action=already 零写；成功则 updated_at=at、activity 追加 {action:edited,at,by,reason}、重算 watch_digest，单文件 canonical 原子写，事件/pending/订单不动 → nf-watch-edit/1 {schema,action:edited|already,watch_id,changed_fields[],written,idempotent,watch,watch_digest,recomputed_digest,path}", watch_admin_cmd.cmd_edit)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("watch_id", metavar="wt_...", help="要编辑的 watch id")
+    p.add_argument("--name", default=None, metavar="NAME", help="可选：新名称（非空）")
+    p.add_argument("--action", default=None, metavar="ACTION", help="可选：新动作 mark_pending|auto_rerun")
+    p.add_argument("--watch", action="append", default=None, metavar="KIND:VALUE", help="可选（可重复）：替换全部受 watch source（与 --watches 二选一）")
+    p.add_argument("--watches", default=None, help="可选：替换全部受 watch source 的 JSON 数组（@文件/-/路径）")
+    p.add_argument("--by", default="", metavar="NAME", help="必须：具名操作者（非空）")
+    p.add_argument("--reason", default="", metavar="TEXT", help="必须：非空原因（写入 activity）")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：更新时间（确定性测试用）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-WCH-006 零写）")
+
+    p = leaf(wps, "delete", "写（须 --confirm --reason 非空 --by 具名）：delete <wt_...> → 校验现有 watch；把规则原样归档到 watches/archive/<id>.<watch_digest前8位>.json（已存在须内容相同否则 NF-WCH-004）并移除活动 watches/<id>.json；事件 watch-events/、pending watch-pending/、订单文件全部不动；缺 confirm/by/reason→NF-WCH-006 零写，缺失 watch→NF-WCH-002；返回 nf-watch-delete/1 {schema,action:deleted,watch_id,watch_digest,archived_path,path,deleted_at,by,reason}", watch_admin_cmd.cmd_delete)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("watch_id", metavar="wt_...", help="要删除的 watch id")
+    p.add_argument("--by", default="", metavar="NAME", help="必须：具名操作者（非空）")
+    p.add_argument("--reason", default="", metavar="TEXT", help="必须：非空删除原因")
+    p.add_argument("--at", default=None, metavar="ISO8601", help="可选：删除时间（确定性测试用）")
+    p.add_argument("--confirm", action="store_true", help="显式确认归档并删除活动规则（缺→NF-WCH-006 零写）")
 
     # ---------------------------------------------------------------- order-merge (V7-06)
     omp = sub.add_parser("order-merge", help="V7-06 生产单合并（nf-order-merge-plan/1 + nf-order-merge-receipt/1）：plan 只读字段级 diff/冲突明示（两路或 --base/V7-02 系列 LCA 三路）；apply 必须每个 conflict 在 --choices 显式逐项选择（缺失/未知/重复/类型错→NF-OMG-006 零写零新单），成功创建全新 merged draft（新 po_ id/revision=1/state=draft/runs=[]），父母单字节与 digest 永不变，持久化计划+回执并可由 show/list/verify 追溯；plan_digest/receipt_digest tamper fail-closed。纯 Python CLI，未接 Rust op/MCP")
@@ -4191,6 +4214,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
     p.add_argument("--file", help="组合 JSON 文件路径")
+    p = leaf(rcpsub, "apply-upgrade", "写（须 --confirm）：apply-upgrade <rcpcomp-...|composition.json> [--file FILE] [--new-id ID] [--version N] [--step STEP_ID ...] [--allow-breaking] → 先做完整组合校验/upgrades 分析；默认只升级 interface 非 breaking 且有 upgrade_available 的组件到 store 最新 recipe_version+recipe_digest，breaking 组件跳过并列入 skipped_breaking（--allow-breaking 才升级）；新 id 缺省 <old-id>-v<新version>、新 version 缺省 old+1；重算 composition_digest 并复验新组合；写 <root>/recipe-compositions/<new-id>.json（旧组合文件保留作回退）；无升级项→action=noop 零写；同一目标已存在等价→action=already idempotent 零写；目标存在不同→NF-RCP-012 零写；缺 confirm→NF-RCP-011；坏参数→NF-RCP-001；结果 closed nf-recipe-composition-apply-upgrade/1", recipe_composition_upgrade_cmd.cmd_apply_upgrade)
+    p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
+    p.add_argument("--file", help="组合 JSON 文件路径")
+    p.add_argument("--new-id", dest="new_id", default=None, metavar="ID", help="可选：新版组合 id（缺省 <old-id>-v<新version>；须 rcpcomp-...）")
+    p.add_argument("--version", dest="version", default=None, metavar="N", help="可选：新版 version（缺省 old+1，必须更大）")
+    p.add_argument("--step", action="append", default=None, metavar="STEP_ID", help="可选（可重复）：只升级指定组件 step_id")
+    p.add_argument("--allow-breaking", dest="allow_breaking", action="store_true", help="显式允许升级 interface.breaking 的组件（默认跳过）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入新版组合文件（缺→NF-RCP-011 零写）")
+
     p = leaf(rcpsub, "verify", "只读强校验：重新校验 schema + composition_digest 复算 + 语义接口 + 每个组件钉住 recipe digest 对 store 真实文件 canonical digest → nf-recipe-composition-verify/1 {verified,checks,issues,pinned_recipes_checked,verify_digest}；摘要被改 NF-RCP-009 exit 3、钉住 recipe digest 不符 NF-RCP-003 exit 3、其余首 issue code", recipe_composition_cmd.cmd_verify)
     p.add_argument("--root", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     p.add_argument("ref", nargs="?", metavar="rcpcomp-...|composition.json", help="组合 id 或 JSON 文件路径")
@@ -4621,7 +4654,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("standoff_id", metavar="rso_...", help="standoff id（rso_<16hex>）")
 
     # ---------------------------------------------------------------- failure-diagnose (V7-21)
-    fdp = sub.add_parser("failure-diagnose", help="V7-21 失败诊断（nf-failure-diagnosis/1）：从真实 V7-14 debug_session 的 failed 步骤只读提取 failed_step/failure{class,missing,expected,actual,path}/当时 inputs+params+slots 快照/基于真实 code+message 的 suggestions/object_refs（debug_session:<id>#<pointer> 可解析）/copy_text/retry（只生成命令不自动执行）；分类只依据记录，证据不足→unknown 不编造；来源改/缺失→stale NF-FD-004，诊断或来源 tamper→NF-FD-003；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-21 失败诊断 nf-failure-diagnosis/1：diagnose|show|list|verify")
+    fdp = sub.add_parser("failure-diagnose", help="V7-21 失败诊断（nf-failure-diagnosis/1）：从真实 V7-14 debug_session 的 failed 步骤只读提取 failed_step/failure{class,missing,expected,actual,path}/当时 inputs+params+slots 快照/基于真实 code+message 的 suggestions/object_refs（debug_session:<id>#<pointer> 可解析）/copy_text/retry（只生成命令不自动执行）；分类只依据记录，证据不足→unknown 不编造；来源改/缺失→stale NF-FD-004，诊断或来源 tamper→NF-FD-003；纯 Python CLI，未接 Rust op/MCP/Studio", description="V7-21 失败诊断 nf-failure-diagnosis/1：diagnose|show|list|verify|execute|retry")
     _add_json_flag(fdp)
     fdp.add_argument("--root", default=argparse.SUPPRESS, help="NF Studio 数据根（debug-sessions/ 与 failure-diagnoses/ 所在；缺省 NFSTUDIO_HOME/LOCALAPPDATA/XDG/home）")
     fdsub = fdp.add_subparsers(dest="failure_diagnose_cmd", required=True, parser_class=NfParser)
@@ -4643,6 +4676,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _fd_leaf("verify", "只读零写：强校验 nf-failure-diagnosis/1——closed schema/diagnosis_digest/id 确定性派生/source 文件 sha256 与 digest 一致（变化→stale 004）/来源 debug 会话 debug_digest+源计划新鲜度/按当前来源重新构建诊断逐字段一致/context+suggestions+retry 一致/copy_text 重算 parity/每个 object_ref 实际解析到 debug_session 的 session/step/error/inputs/params/slot_values/history JSON Pointer；任一不符 tamper→NF-FD-003 或 stale→NF-FD-004 exit 3 零写、不自动修复；成功 verified=true issues=[] checks 全 true verify_digest 可复算", failure_diagnosis_cmd.cmd_verify)
     p.add_argument("diagnosis_id", metavar="fd_...", help="诊断 id（fd_<16hex>）")
+
+    p = _fd_leaf("execute", "写（须 --confirm；真实执行，非 echo）：execute <fd_...> (--slot NAME=JSON ... | --params JSON) --confirm → 先 _check_diagnosis 完整核验（tamper 003/stale 004/缺失 005 零写）；仅当 failure 诊断有可用修复建议（provide_slot/fix_schema/fix_input/reduce_scope）才允许；missing_input 只允许 --slot 且名字必须是 failure.missing 列出的缺失槽位、不接受 --params；然后真实调用 V7-14 debug_session.edit_session(root, source.id, at=failed_step.id, params, slots, confirm=True) 重设该步并立即重走一次（真实状态机/attempt+1/history 保留旧 attempt）；结果即 nf-debug-session-operation/1；debug_session 失败按原错误码（如 NF-DBG-007 已记 failed attempt）；旧诊断随会话字节变化而 stale", failure_diagnosis_exec_cmd.cmd_execute)
+    p.add_argument("diagnosis_id", metavar="fd_...", help="当前有效的 failure diagnosis id")
+    p.add_argument("--slot", action="append", default=None, metavar="NAME=JSON", help="可重复：修正的槽位真实值（JSON；missing_input 必填且仅限 failure.missing）")
+    p.add_argument("--params", default=None, metavar="JSON", help="修正后的完整 params JSON 对象（内联 JSON/@文件/路径/- 从 stdin；由用户提供）")
+    p.add_argument("--confirm", action="store_true", help="显式确认真实修改调试会话并重走该步（缺→NF-FD-001 零写）")
+
+    p = _fd_leaf("retry", "写（须 --confirm；真实执行，非 echo）：retry <fd_...> --confirm → _check_diagnosis 核验当前有效；仅当 diagnosis.retry.available=true（timeout/unknown 且会话 active 且 cursor 指向失败步）才真实调用 V7-14 debug_session.step_session(root, source.id, confirm=True) 重试该步一次（attempt+1、旧失败记录保留 history，不保证成功；失败沿用 debug_session 错误码/结果）；不可重试（missing_input/invalid_schema/invalid_input/aborted/completed）→NF-FD-002 零写；结果即 nf-debug-session-operation/1；旧诊断随会话字节变化而 stale", failure_diagnosis_exec_cmd.cmd_retry)
+    p.add_argument("diagnosis_id", metavar="fd_...", help="当前有效的 failure diagnosis id")
+    p.add_argument("--confirm", action="store_true", help="显式确认真实重试失败步骤（缺→NF-FD-001 零写）")
 
     # ---------------------------------------------------------------- human-log (V7-22)
     hlp = sub.add_parser("human-log", help="V7-22 人话日志（nf-human-log/1）：从真实来源（V7-10 order timeline 的真实订单事件 / V7-14 debug session 的真实 history）只读生成一条事件一句人话 {seq,at,who,kind,what,used[],next?,details_ref,related_refs[]}——何时/谁/做了什么/用了哪些对象/基于真实状态的下一步；对象/时间/人取自真实记录（缺→null，不编造）；details_ref 带 path+JSON Pointer+canonical digest 可展开可复算（show --expand）；默认对人读输出脱敏（Authorization/Bearer/api_key/token/password/secret/查询串敏感值/敏感键→***），源文件只读不改；human_log_digest/id 确定性可复算；export --out <新目录|.zip> --confirm 写诊断包 manifest+log.json+README.md(+source-summary) 逐文件 sha256+manifest_digest，verify 支持 live/快照/--pack，tamper→NF-HL-003、stale→NF-HL-004、越界→NF-HL-007；纯 Python CLI/模块，未接 Rust op/MCP/Studio", description="V7-22 人话日志 nf-human-log/1：show|export|verify|list（默认人话、可展开细节、可导出诊断包、不泄密钥）")

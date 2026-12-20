@@ -300,22 +300,21 @@ def validate_watch(doc: Any) -> list[dict]:
     paused = doc.get("paused")
     p_at, p_by, p_reason = doc.get("paused_at"), doc.get("paused_by"), doc.get("pause_reason")
     activity = doc.get("activity") or []
-    for i, a in enumerate(activity):
-        if not isinstance(a, dict):
-            continue
+    state_activity = [a for a in activity if isinstance(a, dict) and a.get("action") in ("paused", "resumed")]
+    for i, a in enumerate(state_activity):
         expected = "paused" if i % 2 == 0 else "resumed"
         if a.get("action") != expected:
-            issues.append(_issue("NF-WCH-001", f"$.activity[{i}].action", f"activity 必须 paused/resumed 交替（第 {i} 条应为 {expected}）"))
+            issues.append(_issue("NF-WCH-001", f"$.activity[{i}].action", f"paused/resumed 活动必须交替（第 {i} 条应为 {expected}；edited 为审计项不计入交替）"))
     if paused is True:
         if not (_nonempty_str(p_at) and _nonempty_str(p_by) and _nonempty_str(p_reason)):
             issues.append(_issue("NF-WCH-001", "$.paused", "paused=true 要求 paused_at/paused_by/pause_reason 均为非空字符串"))
-        if not activity or activity[-1].get("action") != "paused":
-            issues.append(_issue("NF-WCH-001", "$.activity", "paused=true 要求 activity 最后一条为 paused"))
+        if not state_activity or state_activity[-1].get("action") != "paused":
+            issues.append(_issue("NF-WCH-001", "$.activity", "paused=true 要求最近一条 paused/resumed 活动为 paused"))
     elif paused is False:
         if p_at is not None or p_by is not None or p_reason is not None:
             issues.append(_issue("NF-WCH-001", "$.paused", "paused=false 要求 paused_at/paused_by/pause_reason 全为 null"))
-        if activity and activity[-1].get("action") != "resumed":
-            issues.append(_issue("NF-WCH-001", "$.activity", "paused=false 且 activity 非空时最后一条必须为 resumed"))
+        if state_activity and state_activity[-1].get("action") != "resumed":
+            issues.append(_issue("NF-WCH-001", "$.activity", "paused=false 且存在 paused/resumed 活动时最后一条必须为 resumed"))
     last = doc.get("last_scanned_at")
     sc = doc.get("scan_count")
     le = doc.get("last_event_ids") or []
