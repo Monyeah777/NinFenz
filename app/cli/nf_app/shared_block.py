@@ -12,10 +12,15 @@ update --revision 不符或 notify --revision 非当前→NF-SB-005；verify --c
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
+import stat as _stat
 import tempfile
+import threading
+import time
+from collections import OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -74,6 +79,152 @@ _FIX_INPUT = "按 nf shared-block --help 与 app/schema/shared-block/*.schema.js
 _FIX_TAMPER = "不要手改 shared-blocks/、shared-block-uses/、shared-block-notifications/ 下的文件；从可信副本恢复，或重新 create/update/use/notify"
 _FIX_NEST = "检查 --root 与 id；nf shared-block list / notifications 查看已有对象"
 
+
+# --------------------------------------------------------------------------- bounded validated-store cache
+# 每个公开调用都会多次读取/校验同一批落盘文件（verify/refs/update/... 全量验 registry）。
+# 这里按文件指纹缓存“已经通过 canonical/摘要/结构校验的原始字节”，命中时重新解析出独立对象，
+# 不把可变 dict 共享给调用方；每次公开调用另有一个调用内作用域复用 lstat/scandir/派生结果。
+# 只缓存校验通过的结果：指纹（类型/大小/修改时间/创建时间/文件索引）变化、文件增删、symlink、
+# 非 canonical、摘要不符都会回落到原始读取路径重新校验；本模块写入成功后立刻失效对应条目；
+# 缓存有上限且只在进程内存在，不写盘、不影响任何落盘字节或输出字段/错误码。
+_MAX_CACHE_ENTRIES = 4096
+_MAX_TARGET_ENTRIES = 1024
+_CACHE_LOCK = threading.RLock()
+_FILE_CACHE: "OrderedDict[str, tuple[tuple, bytes]]" = OrderedDict()
+_USE_CACHE: "OrderedDict[str, tuple[tuple, bytes]]" = OrderedDict()
+_VERSION_CACHE: "OrderedDict[str, tuple[tuple, bytes]]" = OrderedDict()
+_NOTIFICATION_CACHE: "OrderedDict[str, tuple[tuple, bytes]]" = OrderedDict()
+_TARGET_CACHE: "OrderedDict[tuple, tuple[tuple, Any]]" = OrderedDict()
+_LOCAL = threading.local()
+
+
+class _CallScope:
+    __slots__ = ("stats", "dirs", "memo")
+
+    def __init__(self) -> None:
+        self.stats: dict[str, Any] = {}
+        self.dirs: dict[str, list[tuple[str, Any]]] = {}
+        self.memo: dict[Any, Any] = {}
+
+
+def _scope_cur() -> "_CallScope | None":
+    return getattr(_LOCAL, "scope", None)
+
+
+class _store_scope:
+    def __enter__(self) -> _CallScope:
+        depth = getattr(_LOCAL, "depth", 0)
+        if depth == 0:
+            _LOCAL.scope = _CallScope()
+        _LOCAL.depth = depth + 1
+        return _LOCAL.scope
+
+    def __exit__(self, *exc: Any) -> bool:
+        _LOCAL.depth -= 1
+        if _LOCAL.depth == 0:
+            _LOCAL.scope = None
+        return False
+
+
+def _scoped(fn):
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with _store_scope():
+            return fn(*args, **kwargs)
+    return wrapper
+
+
+def _abs_key(path: Any) -> str:
+    return os.path.abspath(os.fspath(path))
+
+
+def _fp_of(st: os.stat_result) -> tuple:
+    # Windows 的 DirEntry.stat() 不填 st_ino/st_dev（为 0），这里只用两边都稳定提供的字段。
+    return (st.st_mode, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+def _get_stat(path: Any):
+    """调用内复用的 os.lstat（symlink/缺失/非普通文件均如实返回或 None）。"""
+    key = _abs_key(path)
+    sc = _scope_cur()
+    if sc is not None and key in sc.stats:
+        return sc.stats[key]
+    try:
+        st = os.lstat(key)
+    except OSError:
+        st = None
+    if sc is not None:
+        sc.stats[key] = st
+    return st
+
+
+def _scan_entries(dir_path: Any) -> list[tuple[str, Any]]:
+    """调用内复用的目录枚举：名字 + lstat 指纹（scandir 自带，不再逐文件 stat）。"""
+    key = _abs_key(dir_path)
+    sc = _scope_cur()
+    if sc is not None and key in sc.dirs:
+        return sc.dirs[key]
+    out: list[tuple[str, Any]] = []
+    with os.scandir(key) as it:
+        for e in it:
+            try:
+                est = e.stat(follow_symlinks=False)
+            except OSError:
+                est = None
+            out.append((e.name, est))
+    out.sort(key=lambda t: t[0])
+    if sc is not None:
+        sc.dirs[key] = out
+        for name, est in out:
+            sc.stats[os.path.join(key, name)] = est
+    return out
+
+
+# 文件系统 mtime 是量化时钟（本机约 0.5ms 一跳，极端文件系统更粗）。缓存条目只有在“校验完成时刻”
+# 晚于文件 mtime 足够久（> 跳窗口）后才可信：此后任何再次写入的 mtime 都必然不同于已缓存的 mtime，
+# 于是同一时间跳内“读后立刻同长度篡改”也不会因为指纹相同而漏检（窗口内的条目每次重读重验，直到过窗）。
+_FP_GRACE_NS = 50_000_000
+
+
+def _resolved_root(root: Path) -> Path:
+    sc = _scope_cur()
+    key = ("resolved-root", _abs_key(root))
+    if sc is not None and key in sc.memo:
+        return sc.memo[key]
+    resolved = Path(root).resolve()
+    if sc is not None:
+        sc.memo[key] = resolved
+    return resolved
+
+
+def _cache_take(cache: dict, key: Any, fp: tuple):
+    with _CACHE_LOCK:
+        ent = cache.get(key)
+        if ent is not None and ent[0] == fp and ent[2]:
+            cache.move_to_end(key)
+            return ent[1]
+    return None
+
+
+def _cache_save(cache: dict, key: Any, fp: tuple, value: Any, *, limit: int = _MAX_CACHE_ENTRIES) -> None:
+    trusted = (time.time_ns() - fp[2]) > _FP_GRACE_NS
+    with _CACHE_LOCK:
+        cache[key] = (fp, value, trusted)
+        cache.move_to_end(key)
+        while len(cache) > limit:
+            cache.popitem(last=False)
+
+
+def _note_written(path: Any) -> None:
+    key = _abs_key(path)
+    with _CACHE_LOCK:
+        for cache in (_FILE_CACHE, _USE_CACHE, _VERSION_CACHE, _NOTIFICATION_CACHE):
+            cache.pop(key, None)
+    sc = _scope_cur()
+    if sc is not None:
+        sc.stats.clear()
+        sc.dirs.clear()
+        sc.memo.clear()
 
 def _err(code: str, message: str, *, fix: str | None = None, path: str | None = None, result: Any = None):
     raise AppError(code, message=message, fix=fix or _FIX_INPUT, path=path, result=result)
@@ -229,11 +380,18 @@ def _write_new_file(path: Path, data: bytes) -> None:
         except OSError:
             pass
         raise
+    _note_written(path)
 
 
 def _read_stored_obj(path: Path, *, what: str) -> tuple[bytes, dict]:
-    if path.is_symlink() or not path.is_file():
+    key = _abs_key(path)
+    st = _get_stat(path)
+    if st is None or _stat.S_ISLNK(st.st_mode) or not _stat.S_ISREG(st.st_mode):
         _err("NF-SB-006", f"{what} 缺失或不是普通文件: {path.name}", fix=_FIX_TAMPER, result={"tamper": what})
+    fp = _fp_of(st)
+    cached = _cache_take(_FILE_CACHE, key, fp)
+    if cached is not None:
+        return cached, json.loads(cached)
     try:
         raw = path.read_bytes()
     except OSError as exc:
@@ -253,6 +411,7 @@ def _read_stored_obj(path: Path, *, what: str) -> tuple[bytes, dict]:
         _err("NF-SB-006", f"{what} 不可 canonical: {exc}", fix=_FIX_TAMPER, result={"tamper": what})
     if not isinstance(rec, dict):
         _err("NF-SB-006", f"{what} 必须是 JSON 对象", fix=_FIX_TAMPER, result={"tamper": what})
+    _cache_save(_FILE_CACHE, key, fp, raw)
     return raw, rec
 
 
@@ -309,37 +468,52 @@ def _json_pointer(obj: Any, ptr: str) -> Any:
 def _locate_target(root: Path, target: dict, *, stored: bool) -> dict:
     """真实解析 target：root 内普通文件（无 symlink）、id 与 JSON 根 id 一致、pointer 可解析。
     返回 {target_digest, locator}。错误分类：输入非法 001；登记时缺文件 002；已登记 use 缺文件 003(stale)/路径越界 006；定位失败 006。
+    每个公开调用内同一 target 只做一次真实定位；跨调用按目标文件指纹复用已通过校验的结果。
     """
     root = Path(root)
     _validate_target_shape(target, code="NF-SB-006" if stored else "NF-SB-001")
+    sc = _scope_cur()
+    root_key = _abs_key(root)
+    mkey = ("locate", root_key, target["kind"], target["id"], target["path"], target["pointer"], stored)
+    if sc is not None and mkey in sc.memo:
+        hit = sc.memo[mkey]
+        return {"target_digest": hit["target_digest"], "locator": dict(hit["locator"])}
+    code = "NF-SB-006" if stored else "NF-SB-001"
+    fix = _FIX_TAMPER if stored else _FIX_INPUT
     parts = target["path"].split("/")
     cur = root
+    st = None
     for part in parts:
         cur = cur / part
-        if cur.is_symlink():
-            _err("NF-SB-006" if stored else "NF-SB-001",
-                 f"target.path 含符号链接，拒绝: {target['path']}", fix=_FIX_TAMPER if stored else _FIX_INPUT,
-                 path="$.target.path")
-    if not cur.is_file():
+        st = _get_stat(cur)
+        if st is not None and _stat.S_ISLNK(st.st_mode):
+            _err(code, f"target.path 含符号链接，拒绝: {target['path']}", fix=fix, path="$.target.path")
+    if st is None or not _stat.S_ISREG(st.st_mode):
         if stored:
             _err("NF-SB-003", f"目标文件已不存在（use 已 stale）: {target['path']}", path="$.target.path",
                  result={"stale": True, "target": target, "reason": "target_missing"})
         _err("NF-SB-002", f"目标文件不存在: {target['path']}（kind={target['kind']} id={target['id']}）",
              path="$.target.path")
-    root_res = root.resolve()
+    fp = _fp_of(st)
+    # 每次定位（含缓存命中）都复核 symlink/规范化根内包含关系，避免仅凭指纹跳过路径越界检查。
+    root_res = _resolved_root(root)
     resolved = cur.resolve()
     try:
         resolved.relative_to(root_res)
     except ValueError:
-        _err("NF-SB-006" if stored else "NF-SB-001", f"target.path 越出 root: {target['path']}",
-             fix=_FIX_TAMPER if stored else _FIX_INPUT, path="$.target.path")
+        _err(code, f"target.path 越出 root: {target['path']}", fix=fix, path="$.target.path")
+    tkey = (root_key, target["kind"], target["id"], target["path"], target["pointer"], stored)
+    cached = _cache_take(_TARGET_CACHE, tkey, fp)
+    if cached is not None:
+        result = {"target_digest": cached[0], "locator": dict(cached[1])}
+        if sc is not None:
+            sc.memo[mkey] = result
+        return {"target_digest": result["target_digest"], "locator": dict(result["locator"])}
     try:
         raw = cur.read_bytes()
     except OSError as exc:
         _err("NF-SB-003" if stored else "NF-SB-002", f"目标文件读取失败: {exc}", path="$.target.path")
     td = sha256_hex(raw)
-    code = "NF-SB-006" if stored else "NF-SB-001"
-    fix = _FIX_TAMPER if stored else _FIX_INPUT
     pointer = target["pointer"]
     if pointer.startswith("line:"):
         num = pointer[5:]
@@ -354,26 +528,31 @@ def _locate_target(root: Path, target: dict, *, stored: bool) -> dict:
         if n > len(lines):
             _err(code, f"target.pointer {pointer!r} 超出目标文件行数 {len(lines)}: {target['path']}", fix=fix,
                  path="$.target.pointer")
-        return {"target_digest": td, "locator": {"kind": "line", "line": n}}
-    if pointer != "" and not pointer.startswith("/"):
-        _err(code, f"target.pointer 既不是 JSON Pointer（'' 或 '/...'）也不是 'line:<N>': {pointer!r}", fix=fix,
-             path="$.target.pointer")
-    if target["kind"] == "order" and target["path"].endswith(".md"):
-        _err(code, "order 目标必须是 JSON 文件 + JSON Pointer，不能用文本文档 line 定位", fix=fix, path="$.target.pointer")
-    try:
-        obj = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dup_pairs, parse_constant=_bad_const)
-    except (UnicodeDecodeError, ValueError, TypeError) as exc:
-        _err(code, f"target.pointer 为 JSON Pointer 但目标文件不是合法 JSON: {target['path']} ({exc})", fix=fix,
-             path="$.target.pointer")
-    try:
-        value = _json_pointer(obj, pointer)
-    except KeyError:
-        _err(code, f"target.pointer 无法解析: {pointer!r} @ {target['path']}", fix=fix, path="$.target.pointer")
-    if not isinstance(obj, dict) or obj.get("id") != target["id"]:
-        _err(code, f"target.id 与目标文件根 id 不一致: 期望 {target['id']!r}，文件 {target['path']} 为 "
-                  f"{obj.get('id') if isinstance(obj, dict) else None!r}", fix=fix, path="$.target.id")
-    return {"target_digest": td, "locator": {"kind": "json_pointer", "pointer": pointer,
-                                             "value_type": type(value).__name__}}
+        result = {"target_digest": td, "locator": {"kind": "line", "line": n}}
+    else:
+        if pointer != "" and not pointer.startswith("/"):
+            _err(code, f"target.pointer 既不是 JSON Pointer（'' 或 '/...'）也不是 'line:<N>': {pointer!r}", fix=fix,
+                 path="$.target.pointer")
+        if target["kind"] == "order" and target["path"].endswith(".md"):
+            _err(code, "order 目标必须是 JSON 文件 + JSON Pointer，不能用文本文档 line 定位", fix=fix, path="$.target.pointer")
+        try:
+            obj = json.loads(raw.decode("utf-8"), object_pairs_hook=_no_dup_pairs, parse_constant=_bad_const)
+        except (UnicodeDecodeError, ValueError, TypeError) as exc:
+            _err(code, f"target.pointer 为 JSON Pointer 但目标文件不是合法 JSON: {target['path']} ({exc})", fix=fix,
+                 path="$.target.pointer")
+        try:
+            value = _json_pointer(obj, pointer)
+        except KeyError:
+            _err(code, f"target.pointer 无法解析: {pointer!r} @ {target['path']}", fix=fix, path="$.target.pointer")
+        if not isinstance(obj, dict) or obj.get("id") != target["id"]:
+            _err(code, f"target.id 与目标文件根 id 不一致: 期望 {target['id']!r}，文件 {target['path']} 为 "
+                      f"{obj.get('id') if isinstance(obj, dict) else None!r}", fix=fix, path="$.target.id")
+        result = {"target_digest": td, "locator": {"kind": "json_pointer", "pointer": pointer,
+                                                   "value_type": type(value).__name__}}
+    _cache_save(_TARGET_CACHE, tkey, fp, (result["target_digest"], dict(result["locator"])), limit=_MAX_TARGET_ENTRIES)
+    if sc is not None:
+        sc.memo[mkey] = result
+    return {"target_digest": result["target_digest"], "locator": dict(result["locator"])}
 
 
 # --------------------------------------------------------------------------- record validators
@@ -562,20 +741,37 @@ def _notification_path(root: Path, nid: str) -> Path:
     return Path(root) / NOTIFICATIONS_DIR / (nid + ".json")
 
 
+def _read_version_file(vp: Path, what: str) -> tuple[bytes, dict]:
+    """版本文件：canonical + 块记录结构/摘要校验按文件指纹缓存；identity/链校验由调用方每次执行。"""
+    key = _abs_key(vp)
+    st = _get_stat(vp)
+    fp = None
+    if st is not None and not _stat.S_ISLNK(st.st_mode) and _stat.S_ISREG(st.st_mode):
+        fp = _fp_of(st)
+        cached = _cache_take(_VERSION_CACHE, key, fp)
+        if cached is not None:
+            return cached, json.loads(cached)
+    vraw, vrec = _read_stored_obj(vp, what=what)
+    _validate_block(vrec, code="NF-SB-006")
+    if fp is not None:
+        _cache_save(_VERSION_CACHE, key, fp, vraw)
+    return vraw, vrec
+
+
 def _verify_block_versions(root: Path, rec: dict, raw_current: bytes) -> list[dict]:
     root = Path(root)
     bid = rec["id"]
     rev = rec["revision"]
     vdir = _versions_dir(root, bid)
-    if vdir.is_symlink() or not vdir.is_dir():
+    vst = _get_stat(vdir)
+    if vst is None or _stat.S_ISLNK(vst.st_mode) or not _stat.S_ISDIR(vst.st_mode):
         _err("NF-SB-006", f"版本目录缺失: {_rel(root, vdir)}", fix=_FIX_TAMPER,
              result={"tamper": "versions dir missing"})
+    entries = _scan_entries(vdir)
     versions: list[dict] = []
     prev_digest: str | None = None
     for i in range(1, rev + 1):
-        vp = vdir / f"v{i}.json"
-        vraw, vrec = _read_stored_obj(vp, what=f"版本 v{i}.json")
-        _validate_block(vrec, code="NF-SB-006")
+        vraw, vrec = _read_version_file(vdir / f"v{i}.json", what=f"版本 v{i}.json")
         if vrec["id"] != bid or vrec["revision"] != i or vrec["title"] != rec["title"]:
             _err("NF-SB-006", f"版本文件 v{i}.json 与当前记录的 id/revision/title 不一致", fix=_FIX_TAMPER,
                  result={"tamper": "version identity", "revision": i})
@@ -598,20 +794,26 @@ def _verify_block_versions(root: Path, rec: dict, raw_current: bytes) -> list[di
         prev_digest = vrec["digest"]
         versions.append({"revision": i, "digest": vrec["digest"], "current": i == rev})
     allowed = {f"v{i}.json" for i in range(1, rev + 1)}
-    for p in sorted(vdir.iterdir()):
-        if p.name not in allowed:
-            _err("NF-SB-006", f"版本目录多余文件: {_rel(root, p)}", fix=_FIX_TAMPER,
+    for name, _est in entries:
+        if name not in allowed:
+            _err("NF-SB-006", f"版本目录多余文件: {_rel(root, vdir / name)}", fix=_FIX_TAMPER,
                  result={"tamper": "extra version file"})
     return versions
 
 
 def _load_block_file(root: Path, path: Path) -> dict:
+    sc = _scope_cur()
+    key = _abs_key(path)
+    if sc is not None and ("blockfile", key) in sc.memo:
+        return sc.memo[("blockfile", key)]
     raw, rec = _read_stored_obj(path, what=path.name)
     _validate_block(rec, code="NF-SB-006")
     if path.name != rec["id"] + ".json":
         _err("NF-SB-006", f"块文件名与 id 不一致: {path.name} vs {rec['id']}", fix=_FIX_TAMPER,
              result={"tamper": "block filename"})
     _verify_block_versions(root, rec, raw)
+    if sc is not None:
+        sc.memo[("blockfile", key)] = rec
     return rec
 
 
@@ -630,7 +832,8 @@ def _load_block(root: Path, ref: Any) -> dict:
     root = Path(root)
     bid = _block_id_from_ref(ref)
     path = _block_path(root, bid)
-    if path.is_symlink() or not path.is_file():
+    st = _get_stat(path)
+    if st is None or _stat.S_ISLNK(st.st_mode) or not _stat.S_ISREG(st.st_mode):
         _err("NF-SB-002", f"共享块不存在: {ref!r}（{bid}）", fix=_FIX_NEST + "；或用 nf shared-block list 查看",
              result={"unknown_block": bid})
     return _load_block_file(root, path)
@@ -640,8 +843,7 @@ def _load_version(root: Path, block: dict, rev: int) -> dict:
     if not _is_int(rev) or rev < 1 or rev > block["revision"]:
         _err("NF-SB-002", f"块 {block['id']} 不存在 revision {rev}（当前 {block['revision']}）", fix=_FIX_NEST)
     vp = _versions_dir(Path(root), block["id"]) / f"v{rev}.json"
-    _raw, vrec = _read_stored_obj(vp, what=f"版本 v{rev}.json")
-    _validate_block(vrec, code="NF-SB-006")
+    _raw, vrec = _read_version_file(vp, what=f"版本 v{rev}.json")
     if vrec["revision"] != rev or vrec["id"] != block["id"]:
         _err("NF-SB-006", f"版本 v{rev}.json 与块 identity/revision 不一致", fix=_FIX_TAMPER,
              result={"tamper": "version record"})
@@ -653,26 +855,29 @@ def _scan_block_files(root: Path) -> list[dict]:
     bdir = _blocks_dir(root)
     if not bdir.exists():
         return []
-    if bdir.is_symlink() or not bdir.is_dir():
+    bst = _get_stat(bdir)
+    if bst is None or _stat.S_ISLNK(bst.st_mode) or not _stat.S_ISDIR(bst.st_mode):
         _err("NF-SB-006", f"{BLOCKS_DIR} 不是目录", fix=_FIX_TAMPER, result={"tamper": "blocks dir"})
     out: list[dict] = []
     ids: set[str] = set()
-    for p in sorted(bdir.iterdir()):
-        if p.name == VERSIONS_DIR:
-            if p.is_symlink() or not p.is_dir():
+    for name, est in _scan_entries(bdir):
+        p = bdir / name
+        if name == VERSIONS_DIR:
+            if est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISDIR(est.st_mode):
                 _err("NF-SB-006", f"{BLOCKS_DIR}/{VERSIONS_DIR} 不是目录", fix=_FIX_TAMPER)
             continue
-        if p.is_symlink() or not p.is_file() or not p.name.endswith(".json"):
-            _err("NF-SB-006", f"{BLOCKS_DIR} 下有多余/非法条目: {p.name}", fix=_FIX_TAMPER,
+        if est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISREG(est.st_mode) or not name.endswith(".json"):
+            _err("NF-SB-006", f"{BLOCKS_DIR} 下有多余/非法条目: {name}", fix=_FIX_TAMPER,
                  result={"tamper": "extra block entry"})
         rec = _load_block_file(root, p)
         ids.add(rec["id"])
         out.append(rec)
     vroot = bdir / VERSIONS_DIR
-    if vroot.is_dir():
-        for p in sorted(vroot.iterdir()):
-            if p.name not in ids or p.is_symlink() or not p.is_dir():
-                _err("NF-SB-006", f"版本目录有多余条目: {_rel(root, p)}", fix=_FIX_TAMPER,
+    vst = _get_stat(vroot)
+    if vst is not None and _stat.S_ISDIR(vst.st_mode):
+        for name, est in _scan_entries(vroot):
+            if name not in ids or est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISDIR(est.st_mode):
+                _err("NF-SB-006", f"版本目录有多余条目: {_rel(root, vroot / name)}", fix=_FIX_TAMPER,
                      result={"tamper": "extra version dir"})
     out.sort(key=lambda r: r["id"])
     return out
@@ -685,14 +890,21 @@ def _read_use(root: Path, use_id: Any) -> dict:
     if not isinstance(use_id, str) or not USE_ID_RE.fullmatch(use_id):
         _err("NF-SB-002", f"use id 非法或不存在: {use_id!r}（需 sbu_<16hex>）", path="$.use_id", fix=_FIX_NEST)
     path = _use_path(root, use_id)
-    if path.is_symlink() or not path.is_file():
+    st = _get_stat(path)
+    if st is None or _stat.S_ISLNK(st.st_mode) or not _stat.S_ISREG(st.st_mode):
         _err("NF-SB-002", f"use 不存在: {use_id}", fix=_FIX_NEST + "；或 nf shared-block refs <块> 查看引用方",
              result={"unknown_use": use_id})
+    key = _abs_key(path)
+    fp = _fp_of(st)
+    cached = _cache_take(_USE_CACHE, key, fp)
+    if cached is not None:
+        return json.loads(cached)
     _raw, rec = _read_stored_obj(path, what=path.name)
     _validate_use_shape(rec, code="NF-SB-006")
     if rec["id"] != use_id:
         _err("NF-SB-006", f"use 文件名与 id 不一致: {path.name} vs {rec['id']}", fix=_FIX_TAMPER,
              result={"tamper": "use filename"})
+    _cache_save(_USE_CACHE, key, fp, _raw)
     return rec
 
 
@@ -731,16 +943,17 @@ def _scan_uses(root: Path) -> list[tuple[dict, dict, dict, dict]]:
     udir = root / USES_DIR
     if not udir.exists():
         return []
-    if udir.is_symlink() or not udir.is_dir():
+    ust = _get_stat(udir)
+    if ust is None or _stat.S_ISLNK(ust.st_mode) or not _stat.S_ISDIR(ust.st_mode):
         _err("NF-SB-006", f"{USES_DIR} 不是目录", fix=_FIX_TAMPER, result={"tamper": "uses dir"})
     out: list[tuple[dict, dict, dict, dict]] = []
-    for p in sorted(udir.iterdir()):
-        if p.is_symlink() or not p.is_file() or not p.name.endswith(".json"):
-            _err("NF-SB-006", f"{USES_DIR} 下有多余/非法条目: {p.name}", fix=_FIX_TAMPER,
+    for name, est in _scan_entries(udir):
+        if est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISREG(est.st_mode) or not name.endswith(".json"):
+            _err("NF-SB-006", f"{USES_DIR} 下有多余/非法条目: {name}", fix=_FIX_TAMPER,
                  result={"tamper": "extra use entry"})
-        uid = p.name[:-5]
+        uid = name[:-5]
         if not USE_ID_RE.fullmatch(uid):
-            _err("NF-SB-006", f"use 文件名非法: {p.name}", fix=_FIX_TAMPER, result={"tamper": "use filename"})
+            _err("NF-SB-006", f"use 文件名非法: {name}", fix=_FIX_TAMPER, result={"tamper": "use filename"})
         out.append(_load_use(root, uid))
     return out
 
@@ -807,14 +1020,21 @@ def _load_notification(root: Path, nid: Any) -> dict:
     if not isinstance(nid, str) or not NOTIFICATION_ID_RE.fullmatch(nid):
         _err("NF-SB-002", f"通知 id 非法或不存在: {nid!r}（需 sbn_<16hex>）", fix=_FIX_NEST)
     path = _notification_path(root, nid)
-    if path.is_symlink() or not path.is_file():
+    st = _get_stat(path)
+    if st is None or _stat.S_ISLNK(st.st_mode) or not _stat.S_ISREG(st.st_mode):
         _err("NF-SB-002", f"通知不存在: {nid}", fix=_FIX_NEST + "；或 nf shared-block notifications 查看已有通知",
              result={"unknown_notification": nid})
+    key = _abs_key(path)
+    fp = _fp_of(st)
+    cached = _cache_take(_NOTIFICATION_CACHE, key, fp)
+    if cached is not None:
+        return json.loads(cached)
     _raw, rec = _read_stored_obj(path, what=path.name)
     _validate_notification_shape(rec, code="NF-SB-006")
     if rec["id"] != nid:
         _err("NF-SB-006", f"通知文件名与 id 不一致: {path.name} vs {rec['id']}", fix=_FIX_TAMPER,
              result={"tamper": "notification filename"})
+    _cache_save(_NOTIFICATION_CACHE, key, fp, _raw)
     return rec
 
 
@@ -880,16 +1100,17 @@ def _scan_notifications(root: Path) -> list[dict]:
     ndir = root / NOTIFICATIONS_DIR
     if not ndir.exists():
         return []
-    if ndir.is_symlink() or not ndir.is_dir():
+    nst = _get_stat(ndir)
+    if nst is None or _stat.S_ISLNK(nst.st_mode) or not _stat.S_ISDIR(nst.st_mode):
         _err("NF-SB-006", f"{NOTIFICATIONS_DIR} 不是目录", fix=_FIX_TAMPER, result={"tamper": "notifications dir"})
     out: list[dict] = []
-    for p in sorted(ndir.iterdir()):
-        if p.is_symlink() or not p.is_file() or not p.name.endswith(".json"):
-            _err("NF-SB-006", f"{NOTIFICATIONS_DIR} 下有多余/非法条目: {p.name}", fix=_FIX_TAMPER,
+    for name, est in _scan_entries(ndir):
+        if est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISREG(est.st_mode) or not name.endswith(".json"):
+            _err("NF-SB-006", f"{NOTIFICATIONS_DIR} 下有多余/非法条目: {name}", fix=_FIX_TAMPER,
                  result={"tamper": "extra notification entry"})
-        nid = p.name[:-5]
+        nid = name[:-5]
         if not NOTIFICATION_ID_RE.fullmatch(nid):
-            _err("NF-SB-006", f"通知文件名非法: {p.name}", fix=_FIX_TAMPER, result={"tamper": "notification filename"})
+            _err("NF-SB-006", f"通知文件名非法: {name}", fix=_FIX_TAMPER, result={"tamper": "notification filename"})
         out.append(_load_notification(root, nid))
     return out
 
@@ -922,6 +1143,7 @@ def _coverage_for_block(block: dict, uses_all: list[dict], notifications: list[d
 
 # --------------------------------------------------------------------------- public: create / update / show / list
 
+@_scoped
 def create_block(root: Path, doc: Any, *, by: Any = None, at: Any = None) -> dict:
     root = Path(root)
     by_v = _by_arg(by)
@@ -967,6 +1189,7 @@ def create_block(root: Path, doc: Any, *, by: Any = None, at: Any = None) -> dic
     return out
 
 
+@_scoped
 def update_block(root: Path, ref: Any, patch: Any, *, revision: Any = None, confirm: bool = False,
                  by: Any = None, at: Any = None, reason: Any = None) -> dict:
     root = Path(root)
@@ -1048,6 +1271,7 @@ def _use_counts_lenient(root: Path, bid: str) -> dict:
     return out
 
 
+@_scoped
 def show_block(root: Path, ref: Any, *, revision: Any = None) -> dict:
     root = Path(root)
     block = _load_block(root, ref)
@@ -1073,6 +1297,7 @@ def show_block(root: Path, ref: Any, *, revision: Any = None) -> dict:
     return out
 
 
+@_scoped
 def list_blocks(root: Path) -> dict:
     root = Path(root)
     bdir = _blocks_dir(root)
@@ -1155,6 +1380,7 @@ def list_blocks(root: Path) -> dict:
 
 # --------------------------------------------------------------------------- public: use / resolve / refs
 
+@_scoped
 def use_block(root: Path, block_ref: Any, *, mode: Any = "latest", revision: Any = None, kind: Any = None,
               target_id: Any = None, path: Any = None, pointer: Any = None, use_id: Any = None,
               confirm: bool = False, by: Any = None, at: Any = None) -> dict:
@@ -1220,6 +1446,7 @@ def use_block(root: Path, block_ref: Any, *, mode: Any = "latest", revision: Any
     return out
 
 
+@_scoped
 def resolve_use(root: Path, use_id: Any) -> dict:
     root = Path(root)
     use, block, resolved, loc = _load_use(root, use_id)
@@ -1237,6 +1464,7 @@ def resolve_use(root: Path, use_id: Any) -> dict:
     return out
 
 
+@_scoped
 def refs_block(root: Path, block_ref: Any) -> dict:
     root = Path(root)
     block = _load_block(root, block_ref)
@@ -1274,6 +1502,7 @@ def refs_block(root: Path, block_ref: Any) -> dict:
 
 # --------------------------------------------------------------------------- public: notify / notifications
 
+@_scoped
 def notify_block(root: Path, block_ref: Any, *, revision: Any = None, confirm: bool = False, by: Any = None,
                  at: Any = None, reason: Any = None) -> dict:
     root = Path(root)
@@ -1335,18 +1564,20 @@ def _scan_use_records_shape(root: Path) -> list[dict]:
     udir = root / USES_DIR
     if not udir.exists():
         return []
-    if udir.is_symlink() or not udir.is_dir():
+    ust = _get_stat(udir)
+    if ust is None or _stat.S_ISLNK(ust.st_mode) or not _stat.S_ISDIR(ust.st_mode):
         _err("NF-SB-006", f"{USES_DIR} 不是目录", fix=_FIX_TAMPER, result={"tamper": "uses dir"})
     out: list[dict] = []
-    for p in sorted(udir.iterdir()):
-        if p.is_symlink() or not p.is_file() or not p.name.endswith(".json"):
-            _err("NF-SB-006", f"{USES_DIR} 下有多余/非法条目: {p.name}", fix=_FIX_TAMPER,
+    for name, est in _scan_entries(udir):
+        if est is None or _stat.S_ISLNK(est.st_mode) or not _stat.S_ISREG(est.st_mode) or not name.endswith(".json"):
+            _err("NF-SB-006", f"{USES_DIR} 下有多余/非法条目: {name}", fix=_FIX_TAMPER,
                  result={"tamper": "extra use entry"})
-        rec = _read_use(root, p.name[:-5])
+        rec = _read_use(root, name[:-5])
         out.append(rec)
     return out
 
 
+@_scoped
 def list_notifications(root: Path, block_ref: Any = None) -> dict:
     root = Path(root)
     blocks = _scan_block_files(root)
@@ -1377,6 +1608,7 @@ def list_notifications(root: Path, block_ref: Any = None) -> dict:
     return out
 
 
+@_scoped
 def show_notification(root: Path, nid: Any) -> dict:
     root = Path(root)
     notif = _load_notification(root, nid)
@@ -1409,6 +1641,7 @@ def _verify_error(code: str, message: str, *, result: dict | None = None):
     _err(code, message, fix=fix, result=result)
 
 
+@_scoped
 def verify(root: Path, target: Any = None, *, current: bool = False) -> dict:
     root = Path(root)
     scope = "store"
