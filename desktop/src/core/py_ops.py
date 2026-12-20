@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Any, Dict, Tuple
 
 from core import v7_readonly_ops as _v7_readonly
+from core import v7_write_ops as _v7_write
 
 _COMBO_PREFIX = "combo-workbench-"
 _DOMAIN_PREFIX = "domain-pack-"
@@ -42,7 +43,7 @@ def is_python_op(name: Any) -> bool:
     """是否属于 Python 面 op 命名空间（廉价前缀判定，执行时才导入模块）。"""
     return isinstance(name, str) and (
         name.startswith(_COMBO_PREFIX) or name.startswith(_DOMAIN_PREFIX)
-        or name in _v7_readonly.PY_OPS)
+        or name in _v7_readonly.PY_OPS or name in _v7_write.PY_OPS)
 
 
 def side_effects() -> Dict[str, str]:
@@ -53,6 +54,7 @@ def side_effects() -> Dict[str, str]:
     out.update(cw.PY_OPS)
     out.update(dpw.PY_OPS)
     out.update(_v7_readonly.PY_OPS)
+    out.update(_v7_write.PY_OPS)
     return out
 
 
@@ -93,7 +95,9 @@ def run(name: str, req: Any = None) -> Dict[str, Any]:
         if name.startswith(_DOMAIN_PREFIX):
             from core import domain_pack_wizard as dpw
             return dpw.run_op(name, req)
-        return _v7_readonly.run_op(name, req)
+        if name in _v7_readonly.PY_OPS:
+            return _v7_readonly.run_op(name, req)
+        return _v7_write.run_op(name, req)
     except PyOpError:
         raise
     except Exception as exc:  # noqa: BLE001 - 只转带 code 的模块业务错误，其余照抛

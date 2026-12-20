@@ -100,6 +100,10 @@ PY_OPS = {
     "order-timeline-verify": "none",
     "schema-gen-verify": "none",
     "tbd-draft-show": "none",
+    "saved-view-create": "fs_write",
+    "saved-view-pin": "fs_write",
+    "cost-limit-raise": "fs_write",
+    "watch-add": "fs_write",
 }
 
 

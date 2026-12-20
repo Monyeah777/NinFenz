@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 726
+    "pro": 730
   },
   "daily": [
     {
@@ -2671,6 +2671,22 @@
         "export"
       ],
       "title": "contract-solve"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "cost-limit-raise",
+      "ops": [
+        "cost-limit-raise"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "cost-limit-raise"
     },
     {
       "default": "allow",
@@ -10194,6 +10210,22 @@
       "title": "运行系列"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "saved-view-create",
+      "ops": [
+        "saved-view-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-create"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "saved-view-list",
@@ -10208,6 +10240,22 @@
         "export"
       ],
       "title": "saved-view-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "saved-view-pin",
+      "ops": [
+        "saved-view-pin"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-pin"
     },
     {
       "default": "allow",
@@ -11728,6 +11776,22 @@
         "export"
       ],
       "title": "version-matrix-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "watch-add",
+      "ops": [
+        "watch-add"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "watch-add"
     },
     {
       "default": "allow",

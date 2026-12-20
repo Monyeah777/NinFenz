@@ -444,3 +444,51 @@ for _v7_name, _v7_keys in _V7_PARAM_OPS.items():
 for _v7_name in ("inline-help-list", "inline-help-verify"):
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": [],
                                    "properties": {"root": {"type": "string", "minLength": 1}}}
+
+#: Phase2 V7 写能力垂直切片（4 op）：typed closed schema；fs_write + capability bucket + consent。
+EXTRA_REQUEST_SPECS["saved-view-create"] = {
+    "required": ["root", "name", "query", "confirm", "by", "at"],
+    "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "query": {"type": "object"},
+        "description": {"type": "string"},
+        "confirm": {"type": "boolean"},
+        "by": {"type": "string", "minLength": 1},
+        "at": {"type": "string", "minLength": 1},
+    },
+}
+EXTRA_REQUEST_SPECS["saved-view-pin"] = {
+    "required": ["root", "target", "confirm"],
+    "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "confirm": {"type": "boolean"},
+        "expect_sidebar_digest": {"type": "string"},
+    },
+}
+EXTRA_REQUEST_SPECS["cost-limit-raise"] = {
+    "required": ["root", "ref", "order_tokens", "confirm", "by", "reason", "at"],
+    "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "ref": {"type": "string", "minLength": 1},
+        "order_tokens": {"type": "integer", "minimum": 1},
+        "confirm": {"type": "boolean"},
+        "by": {"type": "string", "minLength": 1},
+        "reason": {"type": "string", "minLength": 1},
+        "at": {"type": "string", "minLength": 1},
+    },
+}
+EXTRA_REQUEST_SPECS["watch-add"] = {
+    "required": ["root", "name", "action", "watches", "confirm", "by", "at"],
+    "properties": {
+        "root": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "action": {"type": "string", "minLength": 1},
+        "watches": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "watch_id": {"type": "string", "minLength": 1},
+        "confirm": {"type": "boolean"},
+        "by": {"type": "string", "minLength": 1},
+        "at": {"type": "string", "minLength": 1},
+    },
+}

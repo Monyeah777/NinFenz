@@ -1423,6 +1423,194 @@
         }
       }
     ],
+    "assembly-view-execute": [
+      {
+        "input": {
+          "at": "2026-12-18T14:50:00+08:00",
+          "by": "v6-62-golden",
+          "confirm": true,
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "order_id": "po_wsb-0001",
+          "reason": "V6-62 golden: export artifact via human gate",
+          "root": "$TMP/root"
+        },
+        "name": "assembly-view-execute-real",
+        "output": {
+          "action": "execute",
+          "already": false,
+          "changed": true,
+          "gate_action": "export",
+          "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
+          "gate_record": {
+            "action": "export",
+            "action_digest": "8c6d4d39d05fa8e9599bfb986af09a3a8c6fc2b2fc204313e297e68d0f0fe2ce",
+            "already": false,
+            "at": "2026-12-18T14:50:00+08:00",
+            "by": "v6-62-golden",
+            "confirmations": [
+              {
+                "confirmation_id": "hc_377cba823868a86a",
+                "confirmations": [
+                  {
+                    "at": "2026-12-18T14:50:00+08:00",
+                    "batch_id": null,
+                    "confirmation_digest": "377cba823868a86a7dc7670425593ab889c952e45936d1696fa5d16ba3e00f1f",
+                    "confirmation_id": "hc_377cba823868a86a",
+                    "method": "single",
+                    "path": "human-confirmations/hc_377cba823868a86a.json",
+                    "principal": {
+                      "id": "human:alice",
+                      "kind": "human",
+                      "name": "Alice",
+                      "role": "editor"
+                    },
+                    "reason": "V6-62 golden human review of artifact"
+                  }
+                ],
+                "legacy": null,
+                "non_ai": false,
+                "subject": {
+                  "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+                  "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+                  "kind": "artifact",
+                  "path": "runs/po_wsb-0001/r1-01/result.md"
+                }
+              }
+            ],
+            "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
+            "id": "hga_8c6d4d39d05fa8e9",
+            "reason": "V6-62 golden: export artifact via human gate",
+            "schema": "nf-human-gate-action/1",
+            "subjects": [
+              {
+                "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+                "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+                "kind": "artifact",
+                "path": "runs/po_wsb-0001/r1-01/result.md"
+              }
+            ]
+          },
+          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "ok": true,
+          "order_id": "po_wsb-0001",
+          "record_id": "hga_8c6d4d39d05fa8e9",
+          "schema": "nf-assembly-view-operation/1",
+          "view_digest": "548939e7f96b709da5ed2a62a9907b05adfc466f314ba225a68ae27bfb020aaf",
+          "view_id": "av_548939e7f96b709d"
+        }
+      }
+    ],
+    "assembly-view-submit-task": [
+      {
+        "input": {
+          "at": "2026-12-18T14:50:00+08:00",
+          "by": "v6-62-golden",
+          "confirm": true,
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "order_id": "po_wsb-0001",
+          "reason": "V6-62 golden: submit task for result.md node",
+          "root": "$TMP/root"
+        },
+        "name": "assembly-view-submit-task-real",
+        "output": {
+          "action": "submit-task",
+          "already": false,
+          "changed": true,
+          "link": {
+            "by": "v6-62-golden",
+            "created_at": "2026-12-18T14:50:00+08:00",
+            "id": "avl_b1d6a877712285d9",
+            "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
+            "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+            "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+            "node_kind": "artifact",
+            "order_digest": "da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645",
+            "order_id": "po_wsb-0001",
+            "reason": "V6-62 golden: submit task for result.md node",
+            "schema": "nf-assembly-view-link/1",
+            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+            "task_id": "tc_a31f7d2e42afd045",
+            "task_kind": "export",
+            "task_status": "queued",
+            "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
+            "view_id": "av_e4956be21a9a8b1b"
+          },
+          "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
+          "link_id": "avl_b1d6a877712285d9",
+          "link_path": "assembly-view/links/tc_a31f7d2e42afd045.json",
+          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
+          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
+          "ok": true,
+          "order_id": "po_wsb-0001",
+          "schema": "nf-assembly-view-operation/1",
+          "task": {
+            "artifacts": [],
+            "attempt": 1,
+            "cancel_requested": false,
+            "created_at": "2026-12-18T14:50:00+08:00",
+            "error": null,
+            "id": "tc_a31f7d2e42afd045",
+            "kind": "export",
+            "logs": [
+              {
+                "at": "2026-12-18T14:50:00+08:00",
+                "level": "info",
+                "message": "task submitted via cli: kind=export title=装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
+                "seq": 0
+              }
+            ],
+            "progress": {
+              "current": 0,
+              "message": "已排队，等待 run",
+              "percent": 0,
+              "total": 4
+            },
+            "request": {
+              "content": "{\"node_digest\":\"921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1\",\"node_id\":\"artifact:runs/po_wsb-0001/r1-01/result.md\",\"node_kind\":\"artifact\",\"node_path\":\"runs/po_wsb-0001/r1-01/result.md\",\"node_state\":\"available\",\"order_digest\":\"da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645\",\"order_id\":\"po_wsb-0001\",\"schema\":\"nf-assembly-view-task-request/1\",\"title\":\"装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md\"}",
+              "kind": "export",
+              "pace_ms": 0,
+              "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md"
+            },
+            "request_digest": "87826e0cc60b85a7408a594e40bbc7ecbb1c5323a45ab22f0da1fb2d52f3e3ba",
+            "retry_key": null,
+            "retry_of": null,
+            "schema": "nf-task-center/1",
+            "status": "queued",
+            "steps": [
+              {
+                "index": 0,
+                "name": "read-input",
+                "status": "pending"
+              },
+              {
+                "index": 1,
+                "name": "render-export",
+                "status": "pending"
+              },
+              {
+                "index": 2,
+                "name": "write-artifact",
+                "status": "pending"
+              },
+              {
+                "index": 3,
+                "name": "finalize",
+                "status": "pending"
+              }
+            ],
+            "submitted_via": "cli",
+            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+            "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
+            "updated_at": "2026-12-18T14:50:00+08:00"
+          },
+          "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
+          "task_id": "tc_a31f7d2e42afd045",
+          "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
+          "view_id": "av_e4956be21a9a8b1b"
+        }
+      }
+    ],
     "audit-append": [
       {
         "input": {
@@ -9919,6 +10107,622 @@
             "version": "1"
           },
           "tokens_used": 150
+        }
+      }
+    ],
+    "cost-limit-raise": [
+      {
+        "input": {
+          "at": "2026-12-19T06:10:00Z",
+          "by": "alice",
+          "confirm": true,
+          "order_tokens": 100000,
+          "reason": "Phase2 golden raise",
+          "ref": "cst_d7ea586b3269087d",
+          "root": "$TMP/root"
+        },
+        "name": "cost-limit-raise-phase2",
+        "output": {
+          "action": "raise",
+          "already": false,
+          "changed": true,
+          "changes": [
+            {
+              "from": 10000,
+              "kind": "tokens",
+              "scope": "order",
+              "task_id": null,
+              "to": 100000
+            }
+          ],
+          "doc": {
+            "currency": "USD",
+            "history": [
+              {
+                "action": "create",
+                "at": "2026-12-19T05:59:00Z",
+                "by": {
+                  "id": "system",
+                  "kind": "system",
+                  "name": "nf cost-limit create"
+                },
+                "changes": [
+                  {
+                    "from": null,
+                    "kind": "tokens",
+                    "scope": "order",
+                    "task_id": null,
+                    "to": 5000
+                  },
+                  {
+                    "from": null,
+                    "kind": "amount_micro",
+                    "scope": "order",
+                    "task_id": null,
+                    "to": 500000
+                  },
+                  {
+                    "from": null,
+                    "kind": "tokens",
+                    "scope": "task",
+                    "task_id": "att_0123456789abcdef",
+                    "to": 4000
+                  },
+                  {
+                    "from": null,
+                    "kind": "amount_micro",
+                    "scope": "task",
+                    "task_id": "att_0123456789abcdef",
+                    "to": 120000
+                  },
+                  {
+                    "from": null,
+                    "kind": "amount_micro",
+                    "scope": "task",
+                    "task_id": "att_fedcba9876543210",
+                    "to": 100000
+                  }
+                ],
+                "entry_digest": "bf44d2028739166faeb114558ba80792a7aac6592f7e3e1c9222e64191e7afc7",
+                "limits_after": {
+                  "order": {
+                    "amount_micro": 500000,
+                    "tokens": 5000
+                  },
+                  "tasks": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 120000,
+                      "tokens": 4000
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 100000
+                    }
+                  }
+                },
+                "limits_before": {
+                  "order": {},
+                  "tasks": {}
+                },
+                "reason": "initial limits",
+                "seq": 1,
+                "state_after": "active",
+                "state_before": "active",
+                "totals_at": {
+                  "by_task": {},
+                  "order": {
+                    "amount_micro": 0,
+                    "failed_count": 0,
+                    "tokens": 0,
+                    "tokens_in": 0,
+                    "tokens_out": 0,
+                    "usage_count": 0
+                  }
+                }
+              },
+              {
+                "action": "raise",
+                "at": "2026-12-19T06:02:30Z",
+                "by": {
+                  "id": "alice",
+                  "kind": "human",
+                  "name": "alice"
+                },
+                "changes": [
+                  {
+                    "from": 5000,
+                    "kind": "tokens",
+                    "scope": "order",
+                    "task_id": null,
+                    "to": 10000
+                  }
+                ],
+                "entry_digest": "7570c3450119c9dbca2aa4aec810602d48f2265f39a322dacc9ae6a129a00e2d",
+                "limits_after": {
+                  "order": {
+                    "amount_micro": 500000,
+                    "tokens": 10000
+                  },
+                  "tasks": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 120000,
+                      "tokens": 4000
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 100000
+                    }
+                  }
+                },
+                "limits_before": {
+                  "order": {
+                    "amount_micro": 500000,
+                    "tokens": 5000
+                  },
+                  "tasks": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 120000,
+                      "tokens": 4000
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 100000
+                    }
+                  }
+                },
+                "reason": "追加订单 token 额度以完成收尾",
+                "seq": 2,
+                "state_after": "active",
+                "state_before": "active",
+                "totals_at": {
+                  "by_task": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 78000,
+                      "failed_count": 1,
+                      "tokens": 2300,
+                      "tokens_in": 1900,
+                      "tokens_out": 400,
+                      "usage_count": 2
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 36000,
+                      "failed_count": 0,
+                      "tokens": 1150,
+                      "tokens_in": 900,
+                      "tokens_out": 250,
+                      "usage_count": 1
+                    }
+                  },
+                  "order": {
+                    "amount_micro": 114000,
+                    "failed_count": 1,
+                    "tokens": 3450,
+                    "tokens_in": 2800,
+                    "tokens_out": 650,
+                    "usage_count": 3
+                  }
+                }
+              },
+              {
+                "action": "raise",
+                "at": "2026-12-19T06:10:00Z",
+                "by": {
+                  "id": "alice",
+                  "kind": "human",
+                  "name": "alice"
+                },
+                "changes": [
+                  {
+                    "from": 10000,
+                    "kind": "tokens",
+                    "scope": "order",
+                    "task_id": null,
+                    "to": 100000
+                  }
+                ],
+                "entry_digest": "46f8d688ddd5a1596a8e58d2e5f23489edfd6b71d1e649297717cf5fb2b0cee3",
+                "limits_after": {
+                  "order": {
+                    "amount_micro": 500000,
+                    "tokens": 100000
+                  },
+                  "tasks": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 120000,
+                      "tokens": 4000
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 100000
+                    }
+                  }
+                },
+                "limits_before": {
+                  "order": {
+                    "amount_micro": 500000,
+                    "tokens": 10000
+                  },
+                  "tasks": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 120000,
+                      "tokens": 4000
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 100000
+                    }
+                  }
+                },
+                "reason": "Phase2 golden raise",
+                "seq": 3,
+                "state_after": "stopped",
+                "state_before": "stopped",
+                "totals_at": {
+                  "by_task": {
+                    "att_0123456789abcdef": {
+                      "amount_micro": 126000,
+                      "failed_count": 1,
+                      "tokens": 4120,
+                      "tokens_in": 3300,
+                      "tokens_out": 820,
+                      "usage_count": 3
+                    },
+                    "att_fedcba9876543210": {
+                      "amount_micro": 36000,
+                      "failed_count": 0,
+                      "tokens": 1150,
+                      "tokens_in": 900,
+                      "tokens_out": 250,
+                      "usage_count": 1
+                    }
+                  },
+                  "order": {
+                    "amount_micro": 162000,
+                    "failed_count": 1,
+                    "tokens": 5270,
+                    "tokens_in": 4200,
+                    "tokens_out": 1070,
+                    "usage_count": 4
+                  }
+                }
+              }
+            ],
+            "id": "cst_d7ea586b3269087d",
+            "ledger_digest": "9e63df0a71ec62c2b5eb7240a817bbe96704c084084a00157e7d081a508fd5e2",
+            "limits": {
+              "order": {
+                "amount_micro": 500000,
+                "tokens": 100000
+              },
+              "tasks": {
+                "att_0123456789abcdef": {
+                  "amount_micro": 120000,
+                  "tokens": 4000
+                },
+                "att_fedcba9876543210": {
+                  "amount_micro": 100000
+                }
+              }
+            },
+            "order_id": "po_cost-limit-0001",
+            "schema": "nf-cost-ledger/1",
+            "state": "stopped",
+            "stop": {
+              "at": "2026-12-19T06:10:00Z",
+              "breaches": [
+                {
+                  "kind": "tokens",
+                  "limit": 4000,
+                  "over_by": 120,
+                  "remaining": 0,
+                  "scope": "task",
+                  "task_id": "att_0123456789abcdef",
+                  "used": 4120,
+                  "which": "task.att_0123456789abcdef.tokens"
+                },
+                {
+                  "kind": "amount_micro",
+                  "limit": 120000,
+                  "over_by": 6000,
+                  "remaining": 0,
+                  "scope": "task",
+                  "task_id": "att_0123456789abcdef",
+                  "used": 126000,
+                  "which": "task.att_0123456789abcdef.amount_micro"
+                }
+              ],
+              "kind": "tokens",
+              "limit": 4000,
+              "message": "任务 att_0123456789abcdef tokens 已超限：used=4120 limit=4000 over_by=120；已停止继续消耗，raise 提高限额后方可继续",
+              "over_by": 120,
+              "scope": "task",
+              "task_id": "att_0123456789abcdef",
+              "used": 4120,
+              "which": "task.att_0123456789abcdef.tokens"
+            },
+            "totals": {
+              "by_task": {
+                "att_0123456789abcdef": {
+                  "amount_micro": 126000,
+                  "failed_count": 1,
+                  "tokens": 4120,
+                  "tokens_in": 3300,
+                  "tokens_out": 820,
+                  "usage_count": 3
+                },
+                "att_fedcba9876543210": {
+                  "amount_micro": 36000,
+                  "failed_count": 0,
+                  "tokens": 1150,
+                  "tokens_in": 900,
+                  "tokens_out": 250,
+                  "usage_count": 1
+                }
+              },
+              "order": {
+                "amount_micro": 162000,
+                "failed_count": 1,
+                "tokens": 5270,
+                "tokens_in": 4200,
+                "tokens_out": 1070,
+                "usage_count": 4
+              }
+            },
+            "usage": [
+              {
+                "amount_micro": 36000,
+                "at": "2026-12-19T06:00:01Z",
+                "entry_digest": "529368afb3e4b3ea52118432b295055d1471ba8f02ad4a623e1478c42985aa96",
+                "id": "cus_2e371b3a826eac3e",
+                "provider": "provider-a",
+                "purpose": "outline",
+                "ref": "trial:provider-a",
+                "status": "succeeded",
+                "task_id": "att_0123456789abcdef",
+                "tokens": 1500,
+                "tokens_in": 1200,
+                "tokens_out": 300
+              },
+              {
+                "amount_micro": 42000,
+                "at": "2026-12-19T06:00:02Z",
+                "entry_digest": "4a6b5340f6ed6bbd51b6a828b0f6c3c092ecf7afb6d932d6ffb16cecc8a93caa",
+                "error": "provider timeout",
+                "id": "cus_70ec9bce807e45d5",
+                "provider": "provider-b",
+                "purpose": "outline.retry",
+                "ref": "trial:provider-b",
+                "status": "failed",
+                "task_id": "att_0123456789abcdef",
+                "tokens": 800,
+                "tokens_in": 700,
+                "tokens_out": 100
+              },
+              {
+                "amount_micro": 36000,
+                "at": "2026-12-19T06:00:03Z",
+                "entry_digest": "8a0f02afc35bf538676d28f7405f134bc691708f02ab6af354fe892e8eabc712",
+                "id": "cus_c40dcaeffed5ee22",
+                "provider": "provider-a",
+                "purpose": "draft",
+                "status": "succeeded",
+                "task_id": "att_fedcba9876543210",
+                "tokens": 1150,
+                "tokens_in": 900,
+                "tokens_out": 250
+              },
+              {
+                "amount_micro": 48000,
+                "at": "2026-12-19T06:03:00Z",
+                "entry_digest": "f21d317d3496bf76b9276948b532ccac51a8f5230f17f6eb596f33efbd82d556",
+                "id": "cus_a092fa538999139c",
+                "provider": "provider-a",
+                "purpose": "revise",
+                "status": "succeeded",
+                "task_id": "att_0123456789abcdef",
+                "tokens": 1820,
+                "tokens_in": 1400,
+                "tokens_out": 420
+              }
+            ]
+          },
+          "history_count": 3,
+          "history_entry": {
+            "action": "raise",
+            "at": "2026-12-19T06:10:00Z",
+            "by": {
+              "id": "alice",
+              "kind": "human",
+              "name": "alice"
+            },
+            "changes": [
+              {
+                "from": 10000,
+                "kind": "tokens",
+                "scope": "order",
+                "task_id": null,
+                "to": 100000
+              }
+            ],
+            "entry_digest": "46f8d688ddd5a1596a8e58d2e5f23489edfd6b71d1e649297717cf5fb2b0cee3",
+            "limits_after": {
+              "order": {
+                "amount_micro": 500000,
+                "tokens": 100000
+              },
+              "tasks": {
+                "att_0123456789abcdef": {
+                  "amount_micro": 120000,
+                  "tokens": 4000
+                },
+                "att_fedcba9876543210": {
+                  "amount_micro": 100000
+                }
+              }
+            },
+            "limits_before": {
+              "order": {
+                "amount_micro": 500000,
+                "tokens": 10000
+              },
+              "tasks": {
+                "att_0123456789abcdef": {
+                  "amount_micro": 120000,
+                  "tokens": 4000
+                },
+                "att_fedcba9876543210": {
+                  "amount_micro": 100000
+                }
+              }
+            },
+            "reason": "Phase2 golden raise",
+            "seq": 3,
+            "state_after": "stopped",
+            "state_before": "stopped",
+            "totals_at": {
+              "by_task": {
+                "att_0123456789abcdef": {
+                  "amount_micro": 126000,
+                  "failed_count": 1,
+                  "tokens": 4120,
+                  "tokens_in": 3300,
+                  "tokens_out": 820,
+                  "usage_count": 3
+                },
+                "att_fedcba9876543210": {
+                  "amount_micro": 36000,
+                  "failed_count": 0,
+                  "tokens": 1150,
+                  "tokens_in": 900,
+                  "tokens_out": 250,
+                  "usage_count": 1
+                }
+              },
+              "order": {
+                "amount_micro": 162000,
+                "failed_count": 1,
+                "tokens": 5270,
+                "tokens_in": 4200,
+                "tokens_out": 1070,
+                "usage_count": 4
+              }
+            }
+          },
+          "human": "raise limits: ledger=cst_d7ea586b3269087d state stopped -> stopped; resumed=False still_stopped=True\n  change: order.tokens 10000 -> 100000\n  history#3 by=alice at=2026-12-19T06:10:00Z reason=Phase2 golden raise\n  limits: order.tokens=100000, order.amount_micro=500000, task att_0123456789abcdef.tokens=4000, task att_0123456789abcdef.amount_micro=120000, task att_fedcba9876543210.amount_micro=100000\n  totals: tokens=5270 (in=4200 out=1070) amount_micro=162000 usage_count=4 failed_count=1\n  STOP which=task.att_0123456789abcdef.tokens kind=tokens limit=4000 used=4120 over_by=120 at=2026-12-19T06:10:00Z message=任务 att_0123456789abcdef tokens 已超限：used=4120 limit=4000 over_by=120；已停止继续消耗，raise 提高限额后方可继续",
+          "id": "cst_d7ea586b3269087d",
+          "ledger_digest": "9e63df0a71ec62c2b5eb7240a817bbe96704c084084a00157e7d081a508fd5e2",
+          "ledger_digest_before": "3cc68008418477b74af8b351df528c9bde51d73b963a1233f449257b13401fa9",
+          "limits": {
+            "order": {
+              "amount_micro": 500000,
+              "tokens": 100000
+            },
+            "tasks": {
+              "att_0123456789abcdef": {
+                "amount_micro": 120000,
+                "tokens": 4000
+              },
+              "att_fedcba9876543210": {
+                "amount_micro": 100000
+              }
+            }
+          },
+          "overage": {
+            "by_task": {
+              "att_0123456789abcdef": {
+                "amount_micro": 6000,
+                "tokens": 120
+              },
+              "att_fedcba9876543210": {
+                "amount_micro": 0,
+                "tokens": 0
+              }
+            },
+            "order": {
+              "amount_micro": 0,
+              "tokens": 0
+            }
+          },
+          "path": "cost-ledgers/cst_d7ea586b3269087d.json",
+          "raise_digest": "2b4e6416bcab27f6b3a74373869959ccc8badf44a5392d6515e8865514de26d1",
+          "remaining": {
+            "by_task": {
+              "att_0123456789abcdef": {
+                "amount_micro": 0,
+                "tokens": 0
+              },
+              "att_fedcba9876543210": {
+                "amount_micro": 64000,
+                "tokens": null
+              }
+            },
+            "order": {
+              "amount_micro": 338000,
+              "tokens": 94730
+            }
+          },
+          "resumed": false,
+          "schema": "nf-cost-raise/1",
+          "state": "stopped",
+          "state_before": "stopped",
+          "still_stopped": true,
+          "stop": {
+            "at": "2026-12-19T06:10:00Z",
+            "breaches": [
+              {
+                "kind": "tokens",
+                "limit": 4000,
+                "over_by": 120,
+                "remaining": 0,
+                "scope": "task",
+                "task_id": "att_0123456789abcdef",
+                "used": 4120,
+                "which": "task.att_0123456789abcdef.tokens"
+              },
+              {
+                "kind": "amount_micro",
+                "limit": 120000,
+                "over_by": 6000,
+                "remaining": 0,
+                "scope": "task",
+                "task_id": "att_0123456789abcdef",
+                "used": 126000,
+                "which": "task.att_0123456789abcdef.amount_micro"
+              }
+            ],
+            "kind": "tokens",
+            "limit": 4000,
+            "message": "任务 att_0123456789abcdef tokens 已超限：used=4120 limit=4000 over_by=120；已停止继续消耗，raise 提高限额后方可继续",
+            "over_by": 120,
+            "scope": "task",
+            "task_id": "att_0123456789abcdef",
+            "used": 4120,
+            "which": "task.att_0123456789abcdef.tokens"
+          },
+          "totals": {
+            "by_task": {
+              "att_0123456789abcdef": {
+                "amount_micro": 126000,
+                "failed_count": 1,
+                "tokens": 4120,
+                "tokens_in": 3300,
+                "tokens_out": 820,
+                "usage_count": 3
+              },
+              "att_fedcba9876543210": {
+                "amount_micro": 36000,
+                "failed_count": 0,
+                "tokens": 1150,
+                "tokens_in": 900,
+                "tokens_out": 250,
+                "usage_count": 1
+              }
+            },
+            "order": {
+              "amount_micro": 162000,
+              "failed_count": 1,
+              "tokens": 5270,
+              "tokens_in": 4200,
+              "tokens_out": 1070,
+              "usage_count": 4
+            }
+          },
+          "written": true
         }
       }
     ],
@@ -30364,6 +31168,72 @@
         }
       }
     ],
+    "saved-view-create": [
+      {
+        "input": {
+          "at": "2026-12-19T06:10:00Z",
+          "by": "tester",
+          "confirm": true,
+          "description": "Phase2 golden",
+          "name": "Phase2 保存查询示例",
+          "query": {
+            "field": "kind",
+            "op": "eq",
+            "value": "claim"
+          },
+          "root": "$TMP/root"
+        },
+        "name": "saved-view-create-phase2",
+        "output": {
+          "already": false,
+          "schema": "nf-saved-view-create/1",
+          "view": {
+            "by": "tester",
+            "created": "2026-12-19T06:10:00Z",
+            "description": "Phase2 golden",
+            "id": "vw_aa8780d2d7bf7928",
+            "name": "Phase2 保存查询示例",
+            "query": {
+              "field": "kind",
+              "op": "eq",
+              "value": "claim"
+            },
+            "schema": "nf-saved-view/1",
+            "updated": "2026-12-19T06:10:00Z",
+            "view_digest": "dc00773507edb5ab31f4c95554d82bd80089b87ceebaface92ab7d1296cd2bd7"
+          },
+          "view_digest": "dc00773507edb5ab31f4c95554d82bd80089b87ceebaface92ab7d1296cd2bd7",
+          "view_id": "vw_aa8780d2d7bf7928",
+          "view_path": "saved-views/vw_aa8780d2d7bf7928.json",
+          "written": true
+        }
+      }
+    ],
+    "saved-view-pin": [
+      {
+        "input": {
+          "confirm": true,
+          "root": "$TMP/root",
+          "target": "过期术语"
+        },
+        "name": "saved-view-pin-phase2",
+        "output": {
+          "action": "pin",
+          "already": false,
+          "changed": true,
+          "pinned": [
+            "vw_0b58a8a525e101e5",
+            "vw_679272827f438fb0",
+            "vw_f8f710cfc5f65eec"
+          ],
+          "schema": "nf-view-pin-result/1",
+          "sidebar_digest": "a81f31b2fe528309918833d5167ab7b17762ab87dc2266e7c811adb19ddf60c7",
+          "sidebar_path": "view-sidebar.json",
+          "view_id": "vw_f8f710cfc5f65eec",
+          "view_name": "过期术语"
+        }
+      }
+    ],
     "sdir-export": [
       {
         "input": {
@@ -39324,6 +40194,70 @@
         }
       }
     ],
+    "watch-add": [
+      {
+        "input": {
+          "action": "mark_pending",
+          "at": "2026-12-19T06:10:00Z",
+          "by": "alice",
+          "confirm": true,
+          "name": "phase2-watch",
+          "root": "$TMP/root",
+          "watch_id": "wt_phase2",
+          "watches": [
+            "input_file:inputs/brief.md"
+          ]
+        },
+        "name": "watch-add-phase2",
+        "output": {
+          "action": "created",
+          "path": "$TMP/root\\watches\\wt_phase2.json",
+          "recomputed_digest": "6819afc881d75b487f7d505dbe1a0136d22ba95fcc75ad082a3ddba5ba272b1f",
+          "schema": "nf-watch-create/1",
+          "sources": [
+            "input_file:inputs/brief.md"
+          ],
+          "watch": {
+            "action": "mark_pending",
+            "activity": [],
+            "baseline": {
+              "input_file:inputs/brief.md": {
+                "dataset_id": null,
+                "digest": "bb31b64661937041d592a0ffd26af0b8f91db077e035623d6041751582844f23",
+                "kind": "input_file",
+                "path": "inputs/brief.md",
+                "ref": null,
+                "source": "input_file:inputs/brief.md",
+                "state": "present"
+              }
+            },
+            "created_at": "2026-12-19T06:10:00Z",
+            "created_by": "alice",
+            "id": "wt_phase2",
+            "last_event_ids": [],
+            "last_scanned_at": null,
+            "name": "phase2-watch",
+            "pause_reason": null,
+            "paused": false,
+            "paused_at": null,
+            "paused_by": null,
+            "scan_count": 0,
+            "schema": "nf-watch/1",
+            "updated_at": "2026-12-19T06:10:00Z",
+            "watch_digest": "6819afc881d75b487f7d505dbe1a0136d22ba95fcc75ad082a3ddba5ba272b1f",
+            "watches": [
+              {
+                "kind": "input_file",
+                "path": "inputs/brief.md",
+                "ref": null
+              }
+            ]
+          },
+          "watch_digest": "6819afc881d75b487f7d505dbe1a0136d22ba95fcc75ad082a3ddba5ba272b1f",
+          "watch_id": "wt_phase2"
+        }
+      }
+    ],
     "workbench-assemble-v2": [
       {
         "input": {
@@ -39619,194 +40553,6 @@
           "status": "ready",
           "zip_bytes": 21391,
           "zip_sha256": "a2d255e2a92bf89798c3940ad542111188430007f8448904eb2e72b7fb2fd739"
-        }
-      }
-    ],
-    "assembly-view-submit-task": [
-      {
-        "name": "assembly-view-submit-task-real",
-        "input": {
-          "root": "$TMP/root",
-          "order_id": "po_wsb-0001",
-          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-          "confirm": true,
-          "reason": "V6-62 golden: submit task for result.md node",
-          "by": "v6-62-golden",
-          "at": "2026-12-18T14:50:00+08:00"
-        },
-        "output": {
-          "action": "submit-task",
-          "already": false,
-          "changed": true,
-          "link": {
-            "by": "v6-62-golden",
-            "created_at": "2026-12-18T14:50:00+08:00",
-            "id": "avl_b1d6a877712285d9",
-            "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
-            "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
-            "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-            "node_kind": "artifact",
-            "order_digest": "da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645",
-            "order_id": "po_wsb-0001",
-            "reason": "V6-62 golden: submit task for result.md node",
-            "schema": "nf-assembly-view-link/1",
-            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
-            "task_id": "tc_a31f7d2e42afd045",
-            "task_kind": "export",
-            "task_status": "queued",
-            "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
-            "view_id": "av_e4956be21a9a8b1b"
-          },
-          "link_digest": "b1d6a877712285d96bd6f09ab856be97b22d90438680da0013f6387f1581e793",
-          "link_id": "avl_b1d6a877712285d9",
-          "link_path": "assembly-view/links/tc_a31f7d2e42afd045.json",
-          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
-          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-          "ok": true,
-          "order_id": "po_wsb-0001",
-          "schema": "nf-assembly-view-operation/1",
-          "task": {
-            "artifacts": [],
-            "attempt": 1,
-            "cancel_requested": false,
-            "created_at": "2026-12-18T14:50:00+08:00",
-            "error": null,
-            "id": "tc_a31f7d2e42afd045",
-            "kind": "export",
-            "logs": [
-              {
-                "at": "2026-12-18T14:50:00+08:00",
-                "level": "info",
-                "message": "task submitted via cli: kind=export title=装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
-                "seq": 0
-              }
-            ],
-            "progress": {
-              "current": 0,
-              "message": "已排队，等待 run",
-              "percent": 0,
-              "total": 4
-            },
-            "request": {
-              "content": "{\"node_digest\":\"921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1\",\"node_id\":\"artifact:runs/po_wsb-0001/r1-01/result.md\",\"node_kind\":\"artifact\",\"node_path\":\"runs/po_wsb-0001/r1-01/result.md\",\"node_state\":\"available\",\"order_digest\":\"da4cffd0f79941219243fae88247f81378bba09bb064a4e9f4e621a9909b5645\",\"order_id\":\"po_wsb-0001\",\"schema\":\"nf-assembly-view-task-request/1\",\"title\":\"装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md\"}",
-              "kind": "export",
-              "pace_ms": 0,
-              "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md"
-            },
-            "request_digest": "87826e0cc60b85a7408a594e40bbc7ecbb1c5323a45ab22f0da1fb2d52f3e3ba",
-            "retry_key": null,
-            "retry_of": null,
-            "schema": "nf-task-center/1",
-            "status": "queued",
-            "steps": [
-              {
-                "index": 0,
-                "name": "read-input",
-                "status": "pending"
-              },
-              {
-                "index": 1,
-                "name": "render-export",
-                "status": "pending"
-              },
-              {
-                "index": 2,
-                "name": "write-artifact",
-                "status": "pending"
-              },
-              {
-                "index": 3,
-                "name": "finalize",
-                "status": "pending"
-              }
-            ],
-            "submitted_via": "cli",
-            "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
-            "title": "装配视图任务 po_wsb-0001 · artifact:runs/po_wsb-0001/r1-01/result.md · 产物 runs/po_wsb-0001/r1-01/result.md",
-            "updated_at": "2026-12-18T14:50:00+08:00"
-          },
-          "task_digest": "e7b143103f67b67b33fed3c778a53da7ca6dda13cc33ee0d56fad19acef7ac64",
-          "task_id": "tc_a31f7d2e42afd045",
-          "view_digest": "e4956be21a9a8b1b57fd896f80383e569f00ac7d77e4ffe09167266d7ee33e48",
-          "view_id": "av_e4956be21a9a8b1b"
-        }
-      }
-    ],
-    "assembly-view-execute": [
-      {
-        "name": "assembly-view-execute-real",
-        "input": {
-          "root": "$TMP/root",
-          "order_id": "po_wsb-0001",
-          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-          "confirm": true,
-          "reason": "V6-62 golden: export artifact via human gate",
-          "by": "v6-62-golden",
-          "at": "2026-12-18T14:50:00+08:00"
-        },
-        "output": {
-          "action": "execute",
-          "already": false,
-          "changed": true,
-          "gate_action": "export",
-          "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
-          "gate_record": {
-            "action": "export",
-            "action_digest": "8c6d4d39d05fa8e9599bfb986af09a3a8c6fc2b2fc204313e297e68d0f0fe2ce",
-            "already": false,
-            "at": "2026-12-18T14:50:00+08:00",
-            "by": "v6-62-golden",
-            "confirmations": [
-              {
-                "confirmation_id": "hc_377cba823868a86a",
-                "confirmations": [
-                  {
-                    "at": "2026-12-18T14:50:00+08:00",
-                    "batch_id": null,
-                    "confirmation_digest": "377cba823868a86a7dc7670425593ab889c952e45936d1696fa5d16ba3e00f1f",
-                    "confirmation_id": "hc_377cba823868a86a",
-                    "method": "single",
-                    "path": "human-confirmations/hc_377cba823868a86a.json",
-                    "principal": {
-                      "id": "human:alice",
-                      "kind": "human",
-                      "name": "Alice",
-                      "role": "editor"
-                    },
-                    "reason": "V6-62 golden human review of artifact"
-                  }
-                ],
-                "legacy": null,
-                "non_ai": false,
-                "subject": {
-                  "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
-                  "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-                  "kind": "artifact",
-                  "path": "runs/po_wsb-0001/r1-01/result.md"
-                }
-              }
-            ],
-            "gate_digest": "20c7f8c68a57dc29000a9f4521c21644ecc54b42061112068f0fd4859d6749b6",
-            "id": "hga_8c6d4d39d05fa8e9",
-            "reason": "V6-62 golden: export artifact via human gate",
-            "schema": "nf-human-gate-action/1",
-            "subjects": [
-              {
-                "digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
-                "id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-                "kind": "artifact",
-                "path": "runs/po_wsb-0001/r1-01/result.md"
-              }
-            ]
-          },
-          "node_digest": "921564424c83e38d60bafb428ade76e215662ab326436c8d07a2c4f3ac06fdc1",
-          "node_id": "artifact:runs/po_wsb-0001/r1-01/result.md",
-          "ok": true,
-          "order_id": "po_wsb-0001",
-          "record_id": "hga_8c6d4d39d05fa8e9",
-          "schema": "nf-assembly-view-operation/1",
-          "view_digest": "548939e7f96b709da5ed2a62a9907b05adfc466f314ba225a68ae27bfb020aaf",
-          "view_id": "av_548939e7f96b709d"
         }
       }
     ]

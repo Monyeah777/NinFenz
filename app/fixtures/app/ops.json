@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "5ed5131497d0b2251e3cc94dc82668a8810486793ed3b85cecd5ef714bb1fdf5",
+  "source_sha256": "9771af505d0e16a0e11853f87b25ac0124268b57c873d4c5b7d325cb49e54e3c",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1299,6 +1299,7 @@
     "context-list",
     "context-show",
     "context-verify",
+    "cost-limit-raise",
     "cost-limit-status",
     "cost-limit-verify",
     "data-source-list",
@@ -1708,7 +1709,9 @@
     "run-lock-upgrades",
     "run-lock-verify",
     "run-replay-list",
+    "saved-view-create",
     "saved-view-list",
+    "saved-view-pin",
     "schema-gen-verify",
     "schema-induce",
     "sdir-diff",
@@ -1788,6 +1791,7 @@
     "var-usage",
     "verify-only-list",
     "version-matrix-list",
+    "watch-add",
     "watch-list",
     "window-object-list",
     "work-mode-modes",
@@ -2020,11 +2024,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 690,
+    "total_ops": 694,
     "app_facing": 67,
-    "engine_only": 623,
+    "engine_only": 627,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 204
+    "unknown_documented": 208
   }
 }

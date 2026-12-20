@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 690,
+  "count": 694,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-status",
@@ -39,6 +39,7 @@
     "contract-compile",
     "contract-explain",
     "contract-solve",
+    "cost-limit-raise",
     "cost-limit-status",
     "cost-limit-verify",
     "data-source-list",
@@ -184,7 +185,9 @@
     "repro-failure-list",
     "review-pack-list",
     "run-replay-list",
+    "saved-view-create",
     "saved-view-list",
+    "saved-view-pin",
     "schema-gen-verify",
     "session-snapshot-list",
     "shared-block-list",
@@ -208,6 +211,7 @@
     "undo-tree-list",
     "verify-only-list",
     "version-matrix-list",
+    "watch-add",
     "watch-list",
     "window-object-list",
     "work-mode-modes",
@@ -217,7 +221,7 @@
   ],
   "side_effects": {
     "none": 486,
-    "fs_write": 204,
+    "fs_write": 208,
     "unknown": 0
   },
   "ops": [
@@ -2833,6 +2837,28 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "cost-limit-raise",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "order_tokens",
+        "reason",
+        "ref",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -11354,6 +11380,28 @@
       ]
     },
     {
+      "name": "saved-view-create",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "by",
+        "confirm",
+        "description",
+        "name",
+        "query",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "saved-view-list",
       "documented": false,
       "request_fields": [
@@ -11363,6 +11411,25 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "saved-view-pin",
+      "documented": false,
+      "request_fields": [
+        "confirm",
+        "expect_sidebar_digest",
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -12995,6 +13062,29 @@
       ]
     },
     {
+      "name": "watch-add",
+      "documented": false,
+      "request_fields": [
+        "action",
+        "at",
+        "by",
+        "confirm",
+        "name",
+        "root",
+        "watch_id",
+        "watches"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "watch-list",
       "documented": false,
       "request_fields": [
@@ -13210,7 +13300,7 @@
       ]
     }
   ],
-  "registry_digest": "da96e51b1dc7b96a6767ba9b427961dc62c0176221cb969c62ac27b6cc2fb7d0",
-  "registry_version": "cap-reg-2026-12-20.17",
-  "digest": "95877ed0fc8a9f39af377c307273ebaf5e551e900938aa5e232429f0844b0d6e"
+  "registry_digest": "603680d76bcbd78c3b8120ed02b29d2e5fc307ce2a039779acfd040010cc66bf",
+  "registry_version": "cap-reg-2026-12-20.18",
+  "digest": "b209f7d83cfe0eac353ae5211f941b3824696158b2fc0d31bfce9dafc1c22375"
 }
