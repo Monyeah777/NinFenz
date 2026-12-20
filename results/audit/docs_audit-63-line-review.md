@@ -11,11 +11,13 @@ subjects:
   - protocol/data_contracts.json:e2babf2aa7090e1019fdea7dc48ff03fb12a567d0095393f4b02504838a0db75
   - protocol/assertions.json:7f0009dbfc308c35b924f4f943532489c9f9c916488c705ff22eaebce4993679
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
-  - desktop/src/core/text_hygiene.py:427ebedf9e347bd7ce739fe5522a20dfdcaf1723513de421e7d21bfc01e18326
+  - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
   - desktop/src/core/workloop.py:2f399772dfcf886ea1d54b7dccd8463afa834ae6a7d6eb99fbacc0bc0d0afc3c
   - scripts/serve_decision_model.py:bbb36dff0e3816c2253150b7de6ab619877c3c78269a644c4c966083df15afee
   - scripts/nf.py:3421923b138461f14a487eeade399a5a0cf8a46e9452150320bd89278f78116e
 ---
+> 重审（2026-12-21）：第十轮全量收口重审：波次2（51 seeded只读op/registry809、provider-http/integrity/extension HTTP CLI、docs149/150）与 gate9 软导入/text_hygiene 修复后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：第五轮全量收口重审：Phase1 batch4 24只读op/registry666、micro3 三缺口及 metrics 减债拆分（prose_lint/text_hygiene/mcp_ops/nf.py 等）后被审对象摘要漂移；本波补 nf_capabilities_schema.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论

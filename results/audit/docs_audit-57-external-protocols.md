@@ -8,7 +8,7 @@ auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
-  - desktop/src/core/text_hygiene.py:427ebedf9e347bd7ce739fe5522a20dfdcaf1723513de421e7d21bfc01e18326
+  - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
   - desktop/src/core/prose_lint.py:b60db23dcbed9f936f5db256c3855bbdfd55dfa9910cce579714b65a42ec5868
@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:5aa52dc0a308b26cb3ca834f2365594fcb75f23d96a81882012ad510185b5145
+  - llms.txt:feb70ee36ccd857e853dce09dee147c03749fd322320934e8c40b6b01c4798c2
 
 ---
+> 重审（2026-12-21）：第十轮全量收口重审：波次2（51 seeded只读op/registry809、provider-http/integrity/extension HTTP CLI、docs149/150）与 gate9 软导入/text_hygiene 修复后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-20）：第八轮全量收口重审：Phase2写能力pilot（saved-view-create/pin、cost-limit-raise、watch-add 4个真实V7写op，registry694/write208/PY_OPS126、protocol/capabilities与write-examples等视图重生成）后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：第六轮全量收口重审：Phase1 batch5 100只读op/registry690、metrics 组合模块拆分与最后4条减债、real docx MVP 导出实现后重生成 llms.txt 等视图，被审对象摘要漂移；本波为拆分后的 combo/domain_pack sink 站点补 SINK_ALLOW 同源理由并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论

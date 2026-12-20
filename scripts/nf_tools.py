@@ -32,7 +32,7 @@ from nf_tools_build import (
     SIDE_EFFECTS as SIDE_EFFECTS, _expand_cell as _expand_cell, _rel as _rel,
     _request_fields as _request_fields, build_payload as _build_payload, classify as _classify_impl,
     parse_dispatch as parse_dispatch, parse_doc as parse_doc, parse_fields as parse_fields,
-    render as render,
+    render as render, STAGE2_PY_OPS as STAGE2_PY_OPS,
     )
 
 #: 纯计算 / 校验 / 只读渲染：无落盘、无网络、无子进程（条目按名排序，一行多列）。
@@ -174,59 +174,7 @@ PY_OPS.update({
 })
 
 
-PY_OPS.update({
-    "action-chain-show": "none",
-    "action-chain-verify": "none",
-    "ai-retry-show": "none",
-    "ai-retry-verify": "none",
-    "assembly-report-show": "none",
-    "card-writeback-show": "none",
-    "change-set-search": "none",
-    "change-set-show": "none",
-    "collab-edit-show": "none",
-    "compare-version-show": "none",
-    "content-branch-doc-show": "none",
-    "content-branch-merge-preview": "none",
-    "content-branch-show": "none",
-    "context-budget-show": "none",
-    "context-budget-verify": "none",
-    "cost-limit-bill": "none",
-    "delivery-spec-check": "none",
-    "delivery-spec-show": "none",
-    "evidence-snapshot-compare": "none",
-    "evidence-snapshot-show": "none",
-    "fact-conflict-history": "none",
-    "fact-conflict-show": "none",
-    "human-log-show": "none",
-    "live-lint-check": "none",
-    "live-lint-explain": "none",
-    "memory-search": "none",
-    "memory-show": "none",
-    "multiform-links": "none",
-    "multiform-trace": "none",
-    "param-snippet-references": "none",
-    "param-snippet-show": "none",
-    "param-snippet-verify": "none",
-    "permission-show": "none",
-    "preservation-archive-show": "none",
-    "provider-trial-compare": "none",
-    "provider-trial-show": "none",
-    "provider-trial-verify": "none",
-    "saved-view-show": "none",
-    "session-snapshot-show": "none",
-    "shared-block-refs": "none",
-    "shared-block-show": "none",
-    "side-by-side-show": "none",
-    "side-by-side-view": "none",
-    "source-coloring-show": "none",
-    "source-coloring-view": "none",
-    "undo-tree-branches": "none",
-    "undo-tree-show": "none",
-    "undo-tree-tree": "none",
-    "verify-only-show": "none",
-    "verify-only-verify": "none",
-    "workspace-layout-show": "none",
-})
+PY_OPS.update(STAGE2_PY_OPS)
 
 
 def classify(name: str) -> str:
