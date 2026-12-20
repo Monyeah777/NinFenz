@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ninfenz.local/schema/i18n/nf-i18n-asset-create-result.schema.json",
+  "title": "nf-i18n-asset-create-result/1 — V7-38 i18n source-create / termbase-create / tm-create 写结果（canonical+LF 原子写；同字节幂等，不同内容不覆盖）",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "nf-i18n-asset-create-result/1"
+    },
+    "action": {
+      "enum": [
+        "source-create",
+        "termbase-create",
+        "tm-create"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "source",
+        "termbase",
+        "tm"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locale": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "written": {
+      "type": "boolean"
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "items": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schema",
+    "action",
+    "kind",
+    "id",
+    "locale",
+    "path",
+    "written",
+    "idempotent",
+    "items",
+    "digest",
+    "result_digest"
+  ]
+}

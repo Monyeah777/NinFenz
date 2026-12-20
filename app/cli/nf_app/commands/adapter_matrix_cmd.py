@@ -1,4 +1,4 @@
-"""V7-78 adapter-matrix CLI：nf adapter-matrix show|list|query|loss-check|report|verify（纯 Python）。"""
+"""V7-78 adapter-matrix CLI：nf adapter-matrix show|list|query|loss-check|report|test-report|verify（纯 Python）。"""
 from __future__ import annotations
 
 from .. import adapter_matrix as am
@@ -208,3 +208,29 @@ def cmd_report(args) -> Outcome:
 def cmd_verify(args) -> Outcome:
     rec = am.verify(matrix=_matrix(args), samples=_samples(args), expect_digest=_expect(args))
     return Outcome(result=rec, human=_render_verify(rec))
+
+def _render_test_report(r: dict) -> str:
+    c = r["cases"]
+    lines = [
+        "adapter-matrix test-report: " + r["id"] + " version=" + r["version"]
+        + " execution=" + r["execution"] + " verdict=" + r["verdict"],
+        "  cases: total=" + str(c["total"]) + " passed=" + str(c["passed"])
+        + " failed=" + str(c["failed"]) + " not_tested=" + str(c["not_tested"])
+        + " · summary: pass=" + str(r["summary"]["pass"]) + " fail=" + str(r["summary"]["fail"])
+        + " not_tested=" + str(r["summary"]["not_tested"]),
+    ]
+    for a in r["adapters"]:
+        lines.append("  [" + a["id"] + "] format=" + a["format"] + " direction=" + a["direction"]
+                     + " tested_status=" + a["tested_status"])
+        for cse in a["cases"]:
+            lines.append("    - " + cse["case_id"] + " declared=" + cse["declared_status"]
+                         + " verdict=" + cse["verdict"] + " sample=" + cse["sample"]
+                         + " sha256=" + cse["sample_sha256"] + " bytes=" + str(cse["sample_bytes"]))
+    lines.append("matrix_digest: " + r["matrix_digest"])
+    lines.append("test_report_digest: " + r["test_report_digest"])
+    return NL.join(lines)
+
+
+def cmd_test_report(args) -> Outcome:
+    rec = am.test_report(matrix=_matrix(args), samples=_samples(args), expect_digest=_expect(args))
+    return Outcome(result=rec, human=_render_test_report(rec))

@@ -1,0 +1,1 @@
+{"locale":"en-US","schema":"nf-i18n-termbase/1","terms":[{"required":true,"source_term":"星桥","target_term":"StarBridge","term_id":"term_starbridge"},{"required":true,"source_term":"主数据","target_term":"master data","term_id":"term_masterdata"},{"required":false,"source_term":"平台","target_term":"platform","term_id":"term_platform"}]}

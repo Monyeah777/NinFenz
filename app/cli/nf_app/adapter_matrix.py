@@ -31,6 +31,7 @@ LIST_SCHEMA = "nf-adapter-matrix-list/1"
 QUERY_SCHEMA = "nf-adapter-matrix-query/1"
 LOSS_SCHEMA = "nf-adapter-matrix-loss-check/1"
 REPORT_SCHEMA = "nf-adapter-matrix-report/1"
+TEST_REPORT_SCHEMA = "nf-adapter-matrix-test-report/1"
 VERIFY_SCHEMA = "nf-adapter-matrix-verify/1"
 
 MAX_MATRIX_BYTES = 4 * 1024 * 1024
@@ -728,6 +729,57 @@ def report(*, matrix: str | Path | None = None, samples: str | Path | None = Non
         "matrix_digest": m["matrix_digest"],
     }
     body["report_digest"] = digest(body)
+    return body
+
+
+def test_report(*, matrix: str | Path | None = None, samples: str | Path | None = None, expect_digest: Any = None) -> dict:
+    """只读测试报告回执：逐 case 重读样例字节确认 digest，与声明的 tested 状态对照；不执行适配器转换。"""
+    m, _ = _load_verified(matrix, samples, expect_digest)
+    _mp, sp = _paths(matrix, samples)
+    rows = []
+    totals = {"total": 0, "passed": 0, "failed": 0, "not_tested": 0}
+    for a in sorted(m["adapters"], key=lambda x: x["id"]):
+        cases = []
+        cc = _case_counts(a)
+        for c in a["tested_cases"]:
+            data = (sp / c["sample"]).read_bytes()
+            actual = sha256_hex(data)
+            declared = c["status"]
+            if declared in ("passed", "pass"):
+                verdict = "confirmed_pass" if actual == c["sample_digest"] else "sample_mismatch"
+            elif declared in ("failed", "fail"):
+                verdict = "declared_failure"
+            else:
+                verdict = "not_tested"
+            cases.append({
+                "case_id": c["case_id"], "sample": c["sample"], "sample_sha256": actual,
+                "sample_bytes": len(data), "declared_status": declared, "verdict": verdict,
+            })
+        rows.append({
+            "id": a["id"], "format": a["format"], "direction": a["direction"],
+            "adapter_version": a["adapter_version"], "tested_status": _tested_status(a),
+            "counts": cc, "cases": cases,
+        })
+        for k in ("total", "passed", "failed", "not_tested"):
+            totals[k] += cc[k]
+    if m["summary"]["fail"] > 0:
+        verdict = "failed"
+    elif m["summary"]["pass"] > 0:
+        verdict = "passed"
+    else:
+        verdict = "not_tested"
+    body: dict[str, Any] = {
+        "schema": TEST_REPORT_SCHEMA,
+        "id": m["id"], "version": m["version"], "generated_at": m["generated_at"],
+        "matrix_digest": m["matrix_digest"],
+        "execution": "evidence_only",
+        "checks": ["matrix-integrity", "sample-digests", "case-declarations"],
+        "adapters": rows,
+        "cases": totals,
+        "summary": dict(m["summary"]),
+        "verdict": verdict,
+    }
+    body["test_report_digest"] = digest(body)
     return body
 
 

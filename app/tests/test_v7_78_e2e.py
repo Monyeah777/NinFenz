@@ -54,6 +54,7 @@ SCHEMA_NAMES = [
     "nf-adapter-matrix-loss-check.schema.json",
     "nf-adapter-matrix-report.schema.json",
     "nf-adapter-matrix-verify.schema.json",
+    "nf-adapter-matrix-test-report.schema.json",
 ]
 RESULT_SCHEMAS = {
     "nf-adapter-matrix/1": "nf-adapter-matrix.schema.json",
@@ -62,6 +63,7 @@ RESULT_SCHEMAS = {
     "nf-adapter-matrix-loss-check/1": "nf-adapter-matrix-loss-check.schema.json",
     "nf-adapter-matrix-report/1": "nf-adapter-matrix-report.schema.json",
     "nf-adapter-matrix-verify/1": "nf-adapter-matrix-verify.schema.json",
+    "nf-adapter-matrix-test-report/1": "nf-adapter-matrix-test-report.schema.json",
 }
 EXPECTED_TESTS = [
     "test_t01_schemas_errorcodes_cli_docs_pure_python",
@@ -238,7 +240,7 @@ def _assert_closed(node: object) -> None:
 
 
 def test_t01_schemas_errorcodes_cli_docs_pure_python() -> None:
-    assert len(SCHEMA_NAMES) == 6
+    assert len(SCHEMA_NAMES) == 7
     for name in SCHEMA_NAMES:
         p = SCHEMA_ROOT / name
         raw = p.read_bytes()
@@ -256,6 +258,7 @@ def test_t01_schemas_errorcodes_cli_docs_pure_python() -> None:
     _validate("nf-adapter-matrix-loss-check.schema.json", am.loss_check("markdown", "title,comments", direction="export"))
     _validate("nf-adapter-matrix-report.schema.json", am.report())
     _validate("nf-adapter-matrix-verify.schema.json", am.verify())
+    _validate("nf-adapter-matrix-test-report.schema.json", am.test_report())
     codes = {row["code"]: row for row in json.loads(CODES_FILE.read_text(encoding="utf-8"))["codes"]}
     expected_codes = {"NF-AMX-001": 2, "NF-AMX-002": 3, "NF-AMX-003": 3, "NF-AMX-004": 3}
     assert sorted(c for c in codes if c.startswith("NF-AMX-")) == sorted(expected_codes)
@@ -274,12 +277,12 @@ def test_t01_schemas_errorcodes_cli_docs_pure_python() -> None:
             break
     assert sub is not None and "adapter-matrix" in sub.choices
     names = [a for a in sub.choices["adapter-matrix"]._actions if isinstance(a, argparse._SubParsersAction)][0].choices
-    assert sorted(names) == ["list", "loss-check", "query", "report", "show", "verify"], sorted(names)
+    assert sorted(names) == ["list", "loss-check", "query", "report", "show", "test-report", "verify"], sorted(names)
     help_text = _run_raw(["--help"]).stdout
     assert "adapter-matrix" in help_text
     am_help = _run_raw(["adapter-matrix", "--help"]).stdout
     assert "--matrix" in am_help and "--samples" in am_help
-    for name in ("show", "list", "query", "loss-check", "report", "verify"):
+    for name in ("show", "list", "query", "loss-check", "report", "test-report", "verify"):
         r = _run_raw(["adapter-matrix", name, "--help"])
         assert r.returncode == 0 and ("nf-app adapter-matrix " + name) in r.stdout, (name, r.stderr)
     cli_doc = CLI_DOC.read_text(encoding="utf-8")

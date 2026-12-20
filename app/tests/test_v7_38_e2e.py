@@ -36,6 +36,7 @@ SCHEMA_FILES = sorted([
     "nf-i18n-tm.schema.json", "nf-i18n-status.schema.json", "nf-i18n-lookup.schema.json",
     "nf-i18n-trace.schema.json", "nf-i18n-verify.schema.json", "nf-i18n-list.schema.json",
     "nf-i18n-build-result.schema.json", "nf-i18n-import-result.schema.json",
+    "nf-i18n-asset-create-result.schema.json",
 ])
 SCHEMA_BY_ID = {
     "nf-i18n-source/1": "nf-i18n-source.schema.json",
@@ -49,6 +50,7 @@ SCHEMA_BY_ID = {
     "nf-i18n-list/1": "nf-i18n-list.schema.json",
     "nf-i18n-build-result/1": "nf-i18n-build-result.schema.json",
     "nf-i18n-import-result/1": "nf-i18n-import-result.schema.json",
+    "nf-i18n-asset-create-result/1": "nf-i18n-asset-create-result.schema.json",
 }
 I18N_CODES = {"NF-I18N-001": 1, "NF-I18N-002": 2, "NF-I18N-003": 3, "NF-I18N-004": 1,
               "NF-I18N-005": 1, "NF-I18N-006": 3, "NF-I18N-007": 3}

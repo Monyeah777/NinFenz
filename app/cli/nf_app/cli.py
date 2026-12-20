@@ -88,6 +88,7 @@ from .commands import (
     delivery_spec_cmd,
     delivery_spec_source_cmd,
     i18n_cmd,
+    i18n_create_cmd,
     form_consistency_cmd,
     form_pack_cmd,
     multiform_export_cmd,
@@ -95,6 +96,7 @@ from .commands import (
     form_a11y_list_cmd,
     build_receipt_cmd,
     verify_only_cmd,
+    verify_only_manifest_cmd,
     repro_failure_cmd,
     change_set_cmd,
     release_note_cmd,
@@ -132,6 +134,7 @@ from .commands import (
     recipe_pack_cmd,
     review_pack_cmd,
     schema_gen_cmd,
+    schema_gen_html_cmd,
     extension_update_cmd,
     style_pack_cmd,
     data_source_cmd,
@@ -5593,6 +5596,18 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("file", metavar="translation.json", help="nf-i18n-translation/1 草稿路径；- 表示 stdin")
     p.add_argument("--confirm", action="store_true", help="显式确认写入 translation 文件（缺→NF-I18N-004 零写）")
 
+    p = _i18n_leaf("source-create", "写（须 --confirm）：source-create <DRAFT.json|-> → 读 nf-i18n-source/1 草稿 {schema,id,source_locale,segments,source_digest?}（closed；source_digest 可省略由本命令按内容计算，给出须复算一致）→ 复用 i18n 源校验（坏 JSON/形状/digest 不符→NF-I18N-001 零写）→ 写 i18n-sources/<isrc_id>.json（canonical+LF 原子写；同字节→idempotent 不写；已存在不同内容→NF-I18N-007 零写不覆盖；缺 --confirm→NF-I18N-004）→ nf-i18n-asset-create-result/1 {schema,action:source-create,kind:source,id,locale,path,written,idempotent,items,digest,result_digest}", i18n_create_cmd.cmd_source_create)
+    p.add_argument("file", metavar="SOURCE.json", help="nf-i18n-source/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-I18N-004 零写）")
+
+    p = _i18n_leaf("termbase-create", "写（须 --confirm）：termbase-create <DRAFT.json|-> → 读 nf-i18n-termbase/1 草稿 {schema,locale,terms,termbase_digest?}（closed；termbase_digest 可省略由本命令计算，给出须一致；term_id 唯一、source_term 唯一、required 为 bool）→ 复用 i18n 术语表校验 → 写 i18n-terms/<locale>.json（canonical+LF 原子写；同字节幂等；不同内容→NF-I18N-007 零写；缺 confirm→NF-I18N-004；坏草稿→NF-I18N-001）→ nf-i18n-asset-create-result/1 {schema,action:termbase-create,kind:termbase,id:null,locale,path,written,idempotent,items,digest,result_digest}", i18n_create_cmd.cmd_termbase_create)
+    p.add_argument("file", metavar="TERMBASE.json", help="nf-i18n-termbase/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-I18N-004 零写）")
+
+    p = _i18n_leaf("tm-create", "写（须 --confirm）：tm-create <DRAFT.json|-> → 读 nf-i18n-tm/1 草稿 {schema,locale,entries, tm_digest?}（closed；tm_digest 可省略由本命令计算，给出须一致；tm_id/source_text 唯一）→ 复用 i18n TM 校验 → 写 i18n-tm/<locale>.json（canonical+LF 原子写；同字节幂等；不同内容→NF-I18N-007 零写；缺 confirm→NF-I18N-004；坏草稿→NF-I18N-001）→ nf-i18n-asset-create-result/1 {schema,action:tm-create,kind:tm,id:null,locale,path,written,idempotent,items,digest,result_digest}", i18n_create_cmd.cmd_tm_create)
+    p.add_argument("file", metavar="TM.json", help="nf-i18n-tm/1 草稿路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写入（缺→NF-I18N-004 零写）")
+
     p = _i18n_leaf("status", "只读：status <SOURCE> <LOCALE> → nf-i18n-status/1 {state:current|stale|missing|misaligned, ready, aligned, alignment{aligned,issues[{kind,path,segment_id,message,expected,actual}]}, counts{source_segments,translated,missing,stale,alignment_issues,term_violations,provenance_violations}, translated_ids/missing_ids/stale_ids, segments[{id,parent,order,kind,source_text,source_segment_digest,state,target,provenance,source_ref,current_source_ref,pinned_source_segment_digest,stale_reason,diff{old_source_text,new_source_text,old_source_segment_digest,new_source_segment_digest},term_hits,stored_state}], term_violations[{term_id,source_term,expected_target_term,segment_id,path,kind:term_untranslated|term_wrong,actual_target,message}], provenance_violations, status_digest}；无 translation 文件→全部 missing（不报错）；tamper→NF-I18N-003", i18n_cmd.cmd_status)
     p.add_argument("source", metavar="SOURCE", help="多语言源 id")
     p.add_argument("locale", metavar="LOCALE", help="目标 locale")
@@ -5825,6 +5840,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("manifest", metavar="MANIFEST", help="清单文件路径或 root/verify-only/manifests 下的 vfy_ id")
 
     p = _vfy_leaf("list", "只读零写：list [--root ROOT] → 扫描 root/verify-only/manifests/*.json 逐份只读校验 → nf-verify-only-list/1 {root,manifests[{manifest_path,id,digest,overall,valid,counts}],counts{manifests,valid,invalid},list_digest}；坏/被改清单标 INVALID 不静默、不自动修复；缺失/空 root→空清单 counts 0 exit0 且不建目录", verify_only_cmd.cmd_list)
+
+    p = _vfy_leaf("manifest-generate", "写（须 --confirm；只写单个派生清单文件）：manifest-generate [--root ROOT] [--scope DIR] [--exclude REL]... [--out FILE] [--confirm] → 读当前根 scope（缺省 .）内普通文件（不跟随/拒绝符号链接；跳过 --exclude 与自动排除的 verify-only store 及 scope 内 --out 目标；不执行/不解压/不重建）逐个只读流式 sha256+bytes → 生成并封签 nf-verify-only-manifest/1 {schema,id:vfy_<16hex>,tool{name,version},files[{path,sha256,bytes}],scope?,exclude?,manifest_digest}（files 按 path 升序；canonical JSON+LF 原子写）→ 缺省写 root/verify-only/manifests/<id>.json（或 --out FILE，相对 cwd）→ --json 的 result 即该 closed 清单本身（可直接 verify/show）；缺 --confirm/坏 scope/坏 exclude/符号链接→NF-VFY-001 零写；根不存在→NF-VFY-002", verify_only_manifest_cmd.cmd_manifest_generate)
+    p.add_argument("--scope", default=None, metavar="DIR", help="可选：根相对 POSIX 目录（缺省 . 整根）")
+    p.add_argument("--exclude", action="append", default=None, metavar="REL", help="可重复：忽略的根相对路径/前缀")
+    p.add_argument("--out", default=None, metavar="FILE", help="可选：清单输出文件（缺省 root/verify-only/manifests/<id>.json）")
+    p.add_argument("--confirm", action="store_true", help="显式确认写清单文件（缺→NF-VFY-001 零写）")
+
+    p = _vfy_leaf("manifest-import", "写（须 --confirm；只写静态清单 store）：manifest-import <MANIFEST.json|-> [--root ROOT] [--confirm] → 严格读已封签的 nf-verify-only-manifest/1（禁 BOM/重复键/浮点；closed schema；manifest_digest/id 复算；重复 path/不安全 path/scope 外声明/exclude 非法→NF-VFY-003 零写；文件不存在或过大→NF-VFY-002/001）→ canonical JSON+LF 原子写 root/verify-only/manifests/<id>.json（不验证当前根现物，导入后由 verify 逐项只读比对）→ --json 的 result 即该 closed 清单本身；缺 --confirm→NF-VFY-001 零写", verify_only_manifest_cmd.cmd_manifest_import)
+    p.add_argument("file", metavar="MANIFEST.json", help="nf-verify-only-manifest/1 文件路径；- 表示 stdin")
+    p.add_argument("--confirm", action="store_true", help="显式确认写清单文件（缺→NF-VFY-001 零写）")
 
     # ---------------------------------------------------------------- repro-failure (V7-45)
     rfr = sub.add_parser("repro-failure", help="V7-45 复现失败归因（repro-failure）nf-repro-failure-report/1：读预期快照 nf-repro-expectation/1（预期 Build Receipt 的 inputs/recipe lock/outputs + 环境指纹）与实际重建记录 nf-repro-actual/1（actual inputs/recipe lock/environment/outputs，可选 repeat_builds），逐维 checks{inputs,recipe_lock,environment,outputs,repeat_builds} 比较 sha256/bytes/fingerprint/fields 并归类 input_changed>recipe_lock_changed>environment_different>nondeterministic，证据不足→unknown 不猜判；每类 basis 带具体 diff path/旧值/新值 + evidence_refs(JSON Pointer) + 对应 actions；环境不同不称内容损坏；只读零写，tamper/stale fail-closed；classify|show|verify|list；纯 Python，未接 MCP/Studio", description="V7-45 复现失败归因：classify|show|verify|list；逐维证据、优先级分类、contributors、basis/evidence_refs/actions、只读零写；纯 Python")
@@ -7557,7 +7582,7 @@ def build_parser() -> argparse.ArgumentParser:
     amp = sub.add_parser(
         "adapter-matrix",
         help="V7-78 适配器兼容矩阵（nf-adapter-matrix/1，纯 Python）：登记多个 import|export|both 适配器的 format/adapter_version SemVer/supported_fields/lossy_fields(field,loss,reason,impact,severity?)/tested_cases(case_id,sample,sample_digest,status passed|failed|not_tested)。show/list/query --format [--direction import|export] 按格式查支持能力、会丢字段与 tested_status（任一样例 failed→fail；否则至少一个 passed→pass；无样例或仅 not_tested→not_tested，绝不无样例写 pass）；loss-check --format [--direction] --fields a,b,c 在转换前先告知将丢失字段+原因/影响/严重度、supported_fields、unknown_fields（多适配器未指定 direction 按最坏情况聚合并给逐适配器明细；无丢声明 lost_fields=[]）；report 按适配器列样例证据与状态计数；verify 复算 matrix_digest/canonical 字节/closed schema/counts/summary/全部样例 sha256：矩阵篡改或语义不自洽→NF-AMX-003 invalid，样例文件变/缺或 --expect-digest 过期→NF-AMX-004 stale；未知 format→NF-AMX-002 not_found；纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
-        description="V7-78 适配器兼容矩阵 nf-adapter-matrix/1：show|list|query|loss-check|report|verify；按格式查支持/丢失字段/样例状态，丢字段先告知，未测不写通过",
+        description="V7-78 适配器兼容矩阵 nf-adapter-matrix/1：show|list|query|loss-check|report|test-report|verify；按格式查支持/丢失字段/样例状态，丢字段先告知，未测不写通过；test-report 逐 case 样例回执",
     )
     _add_json_flag(amp)
     amp.add_argument("--matrix", default=argparse.SUPPRESS, help="可选：矩阵 JSON（缺省 app/fixtures/adapter_matrix/matrix.json；须 canonical JSON+LF）")
@@ -7588,6 +7613,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
 
     p = _am_leaf("report", "只读：report（测试报告）[--expect-digest HEX64] → nf-adapter-matrix-report/1 {schema,id,version,generated_at,count,adapters[完整 adapter+tested_status+case_counts],summary{pass,fail,not_tested},counts,cases{total,passed,failed,not_tested},matrix_digest,report_digest}；写明每个适配器通过/失败/未测的样例与 sample_digest；tamper/stale fail-closed", adapter_matrix_cmd.cmd_report)
+    p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
+
+    p = _am_leaf("test-report", "只读测试报告回执：test-report [--expect-digest HEX64] → 先按 verify 同一套校验矩阵/样例/样例摘要（invalid→NF-AMX-003，stale→NF-AMX-004），再逐 adapter 逐 case 重读样例原始字节确认 sha256+bytes 并与声明的 tested 状态对照 → nf-adapter-matrix-test-report/1 {schema,id,version,generated_at,matrix_digest,execution:evidence_only,checks[matrix-integrity,sample-digests,case-declarations],adapters[{id,format,direction,adapter_version,tested_status,counts{total,passed,failed,not_tested},cases[{case_id,sample,sample_sha256,sample_bytes,declared_status,verdict:confirmed_pass|declared_failure|not_tested|sample_mismatch}]}],cases{total,passed,failed,not_tested},summary,verdict:passed|failed|not_tested,test_report_digest}；不执行适配器转换、零写不修复", adapter_matrix_cmd.cmd_test_report)
     p.add_argument("--expect-digest", dest="expect_digest", default=None, metavar="HEX64")
 
     p = _am_leaf("verify", "只读零写 fail-closed：verify [--expect-digest HEX64] → nf-adapter-matrix-verify/1 {schema,id,state:current|stale|invalid,verified,scope:\"adapter-matrix\",counts{adapters,formats,cases,passed,failed,not_tested,lossy_fields,issues,invalid,stale},issues[{code,kind,message,path}],matrix_digest,verify_digest}；复算 canonical 字节/closed schema/matrix_digest/counts/summary/重复 id/版本 SemVer/字段排序与 supported-lossy 不重叠/样例路径安全与每个样例原始字节 sha256；篡改→NF-AMX-003 invalid；样例变缺或 --expect-digest 与 matrix_digest 不符→NF-AMX-004 stale（error.result=完整报告）；current→exit0；不修复不重建", adapter_matrix_cmd.cmd_verify)
@@ -7696,7 +7724,7 @@ def build_parser() -> argparse.ArgumentParser:
     sgp = sub.add_parser(
         "schema-gen",
         help="V7-81 声明式 schema 生成器（nf-declarative-schema/1，纯 Python）：唯一真源 source schema（canonical JSON+LF 的 JSON Schema Draft 2020-12 子集 + x-form：顶层 $schema/$id nf-generated:<slug>/title/version/description?/type object/properties/required?/additionalProperties:false/examples；字段 type string|integer|boolean 与 title/description/pattern/minLength/maxLength/minimum/maximum/enum/default、x-form widget(text|textarea|email|select|radio|checkbox|number)/label/options[{value,label}]/section/order；未知/不支持关键字明确 NF-SCG-001 拒绝）→ generate [--write] 确定性生成四件 types.py（TypedDict total=False + Required/NotRequired/Literal，__required_keys__/__optional_keys__ 反映必填/可选）+ validator.py（自包含可导入 validate(obj) 返回 [] 或 [{path,keyword,message}]，合法接受、required 缺失/类型/pattern/enum/min/max/minLength/maxLength/额外字段给 JSON Pointer path）+ form.json（fields 按有效顺序含 label/type/required/widget/options/section/constraints/default，sections 分组，与 schema 一致）+ docs.md（标题/字段表/类型/必填/分组/约束/示例）及 manifest.json{source_sha256,source_digest,artifacts[{kind types|validator|form|docs,path,sha256,bytes}],manifest_digest}；每产物头 GENERATED from digest <source_digest> DO NOT EDIT；无时间戳/随机，重复 generate 幂等。check 只读重算对比逐 artifact 报 artifact/path/mismatch/line；verify 校验 manifest/marker/摘要/缺多文件，--expect-digest；篡改→NF-SCG-003 invalid，改 schema 未重生成/漂移/缺件/多件→NF-SCG-004 drift（error.result=完整报告）；regen 后四件全同步。show 只读；validate --data FILE 跑生成器校验（不过→NF-SCG-005 exit1）；init NAME 写 starter schema.json。纯 Python，未接 Rust op / capability-registry / MCP / Studio / TUI（MCP/Studio 如实未做）",
-        description="V7-81 声明式 schema 生成器 nf-declarative-schema/1：init|generate [--write]|check|verify|show|validate；一份 schema 生成类型/校验器/表单/文档四件，deterministic+marker+drift/tamper",
+        description="V7-81 声明式 schema 生成器 nf-declarative-schema/1：init|generate [--write]|check|verify|show|validate|form-html；一份 schema 生成类型/校验器/表单/文档四件，deterministic+marker+drift/tamper；form-html 额外只生成静态 HTML 表单（无提交后端）",
     )
     _add_json_flag(sgp)
     sgp.add_argument("--project", default=argparse.SUPPRESS, help="schema 项目目录（内含 schema.json 与 generated/；缺省当前目录）")
@@ -7728,6 +7756,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = _sg_leaf("validate", "只读：validate --data FILE|- → 用当前 source 编译的校验规则校验待校验对象（与生成 validator.py 相同规则）；合法→exit0 返回 nf-schema-gen-validate/1 {schema,valid:true,error_count:0,errors:[],source_digest,data_sha256,result_digest}；非法→NF-SCG-005 exit1（error.result=完整 nf-schema-gen-validate/1，errors[{path,keyword,message}] 给 JSON Pointer）；数据文件缺失→NF-SCG-002，非法 JSON→NF-SCG-001", schema_gen_cmd.cmd_validate)
     p.add_argument("--data", required=True, metavar="FILE", help="待校验 JSON 对象文件路径；- 表示从 stdin 读取")
+
+    p = leaf(sgsub, "form-html", "只读（可选 --out 只写该 HTML 文件）：form-html [--project DIR] [--source FILE] [--out FILE.html] → 编译当前 source schema（canonical JSON+LF；不要求已 generate/不读 generated/）并按编译后的 form 字段/分组/默认值/约束生成确定性静态 HTML 表单（html.escape 转义；textarea/select/radio/checkbox/number/email/text 控件；required/pattern/minlength/maxlength/min/max 属性；明确 data-nf-no-backend=true 不含提交后端/JS/网络）→ nf-schema-gen-form-html/1 {schema,id,title,version,source_digest,html,html_sha256,html_bytes,out?,result_digest}；html 为 UTF-8 LF；--out 只写该文件（目录→NF-SCG-001）；source 非法/缺失→NF-SCG-001/002；不改 generated/、不写 store", schema_gen_html_cmd.cmd_form_html)
+    p.add_argument("--project", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--source", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
+    p.add_argument("--out", dest="html_out", default=None, metavar="FILE.html", help="可选：把 HTML 写到该文件（UTF-8 LF）；缺省只在结果/摘要中返回")
 
     # ---------------------------------------------------------------- extension-source (V7-82)
     esp = sub.add_parser(

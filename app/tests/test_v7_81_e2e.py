@@ -57,8 +57,9 @@ SCHEMA_FILES = [
     "nf-schema-gen-report.schema.json",
     "nf-schema-gen-show.schema.json",
     "nf-schema-gen-validate.schema.json",
+    "nf-schema-gen-form-html.schema.json",
 ]
-SUBCOMMANDS = ["init", "generate", "check", "verify", "show", "validate"]
+SUBCOMMANDS = ["init", "generate", "check", "verify", "show", "validate", "form-html"]
 ERROR_CODES = {"NF-SCG-001": 2, "NF-SCG-002": 3, "NF-SCG-003": 3, "NF-SCG-004": 3, "NF-SCG-005": 1}
 ARTIFACT_NAMES = ["types.py", "validator.py", "form.json", "docs.md"]
 EXPECTED_FIELD_ORDER = ["title", "slug", "status", "priority", "summary", "pinned"]
