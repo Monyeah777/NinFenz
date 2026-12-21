@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 854
+    "pro": 866
   },
   "daily": [
     {
@@ -1540,6 +1540,38 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "build-receipt-render",
+      "ops": [
+        "build-receipt-render"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-receipt-render"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "build-receipt-show",
+      "ops": [
+        "build-receipt-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-receipt-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "build-receipt-verify",
       "ops": [
         "build-receipt-verify"
@@ -2192,6 +2224,38 @@
         "export"
       ],
       "title": "clarification-box-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "clarification-box-show",
+      "ops": [
+        "clarification-box-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "clarification-box-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "clarification-box-verify",
+      "ops": [
+        "clarification-box-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "clarification-box-verify"
     },
     {
       "default": "allow",
@@ -8151,6 +8215,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "outline-show",
+      "ops": [
+        "outline-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "outline-suggest",
       "ops": [
         "outline-suggest"
@@ -9018,6 +9098,22 @@
         "export"
       ],
       "title": "preservation-archive-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "preservation-archive-open",
+      "ops": [
+        "preservation-archive-open"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "preservation-archive-open"
     },
     {
       "default": "allow",
@@ -11169,6 +11265,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "release-note-show",
+      "ops": [
+        "release-note-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "release-note-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "release-note-verify",
       "ops": [
         "release-note-verify"
@@ -11275,6 +11387,38 @@
         "export"
       ],
       "title": "repro-failure-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "repro-failure-show",
+      "ops": [
+        "repro-failure-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-failure-show"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "repro-failure-verify",
+      "ops": [
+        "repro-failure-verify"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "repro-failure-verify"
     },
     {
       "default": "ask",
@@ -11988,6 +12132,22 @@
         "export"
       ],
       "title": "shared-block-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "shared-block-notification",
+      "ops": [
+        "shared-block-notification"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "shared-block-notification"
     },
     {
       "default": "allow",
@@ -13086,6 +13246,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "task-thread-context",
+      "ops": [
+        "task-thread-context"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-thread-context"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "task-thread-list",
       "ops": [
         "task-thread-list"
@@ -13098,6 +13274,22 @@
         "export"
       ],
       "title": "task-thread-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "task-thread-show",
+      "ops": [
+        "task-thread-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "task-thread-show"
     },
     {
       "default": "allow",

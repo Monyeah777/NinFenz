@@ -1,4 +1,4 @@
-"""Phase1 自动化只读批次 B（51）：fixture 种子 + one-required 实跑成功零写的子命令。
+"""Phase1 自动化只读批次 B（51）+ B2（12）：fixture 种子 + one-required 实跑成功零写的子命令。
 
 元数据来自 `.nf-logs` 的自动发现（见 2026-12-20_PHASE1_AUTO_READONLY_64.md 方法）；
 每个 op 的 handler 真调 `nf_app.cli.main --json <family> --root <tmp> <verb> <required>`。
@@ -35,7 +35,7 @@ def _seed(op: str, root: Path) -> dict:
 
 
 def test_seeded_auto_registry_contract() -> None:
-    assert len(auto.OPS) == 51
+    assert len(auto.OPS) == 63
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
     import nf_tools

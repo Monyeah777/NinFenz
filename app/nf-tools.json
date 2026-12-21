@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 818,
+  "count": 830,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -34,6 +34,8 @@
     "assembly-report-verify",
     "build-journal",
     "build-receipt-list",
+    "build-receipt-render",
+    "build-receipt-show",
     "build-receipt-verify",
     "build-why",
     "card-writeback-show",
@@ -43,6 +45,8 @@
     "change-set-show",
     "change-set-verify",
     "clarification-box-list",
+    "clarification-box-show",
+    "clarification-box-verify",
     "collab-edit-list",
     "collab-edit-show",
     "collab-edit-verify",
@@ -222,6 +226,7 @@
     "order-timeline-show",
     "order-timeline-verify",
     "outline-list",
+    "outline-show",
     "outline-verify",
     "param-snippet-list",
     "param-snippet-references",
@@ -244,6 +249,7 @@
     "point-view-create",
     "point-view-show",
     "preservation-archive-list",
+    "preservation-archive-open",
     "preservation-archive-show",
     "preservation-archive-verify",
     "production-series-list",
@@ -267,9 +273,12 @@
     "refactor-list",
     "refactor-verify",
     "release-note-list",
+    "release-note-show",
     "release-note-verify",
     "repair-list",
     "repro-failure-list",
+    "repro-failure-show",
+    "repro-failure-verify",
     "review-pack-list",
     "review-pack-verify",
     "run-replay-list",
@@ -284,6 +293,7 @@
     "session-snapshot-show",
     "session-snapshot-verify",
     "shared-block-list",
+    "shared-block-notification",
     "shared-block-notifications",
     "shared-block-refs",
     "shared-block-show",
@@ -311,7 +321,9 @@
     "stale-show",
     "style-pack-list",
     "style-pack-verify",
+    "task-thread-context",
     "task-thread-list",
+    "task-thread-show",
     "task-thread-verify",
     "tbd-draft-show",
     "term-change-list",
@@ -344,7 +356,7 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 606,
+    "none": 618,
     "fs_write": 212,
     "unknown": 0
   },
@@ -1633,6 +1645,40 @@
       ]
     },
     {
+      "name": "build-receipt-render",
+      "documented": false,
+      "request_fields": [
+        "receipt",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-receipt-show",
+      "documented": false,
+      "request_fields": [
+        "receipt",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "build-receipt-verify",
       "documented": false,
       "request_fields": [
@@ -2369,6 +2415,40 @@
       "name": "clarification-box-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "clarification-box-show",
+      "documented": false,
+      "request_fields": [
+        "box",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "clarification-box-verify",
+      "documented": false,
+      "request_fields": [
+        "box",
         "root"
       ],
       "request": "",
@@ -9052,6 +9132,23 @@
       ]
     },
     {
+      "name": "outline-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "outline-suggest",
       "documented": true,
       "request_fields": [
@@ -10014,6 +10111,23 @@
       "name": "preservation-archive-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "preservation-archive-open",
+      "documented": false,
+      "request_fields": [
+        "archive",
         "root"
       ],
       "request": "",
@@ -12515,6 +12629,23 @@
       ]
     },
     {
+      "name": "release-note-show",
+      "documented": false,
+      "request_fields": [
+        "note",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "release-note-verify",
       "documented": false,
       "request_fields": [
@@ -12609,6 +12740,40 @@
       "name": "repro-failure-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-failure-show",
+      "documented": false,
+      "request_fields": [
+        "report",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "repro-failure-verify",
+      "documented": false,
+      "request_fields": [
+        "report",
         "root"
       ],
       "request": "",
@@ -13299,6 +13464,23 @@
       "name": "shared-block-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "shared-block-notification",
+      "documented": false,
+      "request_fields": [
+        "notification_id",
         "root"
       ],
       "request": "",
@@ -14528,10 +14710,44 @@
       ]
     },
     {
+      "name": "task-thread-context",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "thread"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "task-thread-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "task-thread-show",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "thread"
       ],
       "request": "",
       "result": "",
@@ -15459,7 +15675,7 @@
       ]
     }
   ],
-  "registry_digest": "8ff101dde8e955d6acde323c0f93526f6280cb08cb473d3c78cea68205e9fee9",
-  "registry_version": "cap-reg-2026-12-21.21",
-  "digest": "22a868bb2ad0bf03bee9e43f3b9491d6a1dcb37d4ac8fa1412fbe3b6b4c88e1d"
+  "registry_digest": "f68fc151710eb188c4e8178ec9297514e5984fda2f49261cbf0a347e615e9af2",
+  "registry_version": "cap-reg-2026-12-21.22",
+  "digest": "b7b2a369ebc25c61a87a4d534c4ad91a6f6298ca657ed8373dcabe7f09eed7cd"
 }

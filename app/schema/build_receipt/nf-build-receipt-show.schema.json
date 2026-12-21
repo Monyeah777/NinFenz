@@ -93,6 +93,32 @@
         ]
       }
     },
+    "signature_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["present","valid","status","issues"],
+      "properties": {
+        "present": {"type": "boolean"},
+        "valid": {"type": "boolean"},
+        "status": {"enum": ["valid","invalid"]},
+        "path": {"type": "string","minLength": 1,"maxLength": 500},
+        "key_id": {"type": "string","minLength": 1,"maxLength": 128},
+        "domain": {"type": "string","minLength": 1,"maxLength": 128},
+        "issues": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code","message"],
+            "properties": {
+              "code": {"type": "string","minLength": 1,"maxLength": 80},
+              "message": {"type": "string","minLength": 1,"maxLength": 800}
+            }
+          }
+        }
+      }
+    },
     "verify": {
       "type": "object"
     },

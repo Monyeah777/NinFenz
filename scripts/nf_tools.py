@@ -192,6 +192,22 @@ PY_OPS.update({
     "a11y-route-init": "fs_write",
 })
 
+PY_OPS.update({
+    "build-receipt-render": "none",
+    "build-receipt-show": "none",
+    "clarification-box-show": "none",
+    "clarification-box-verify": "none",
+    "outline-show": "none",
+    "preservation-archive-open": "none",
+    "release-note-show": "none",
+    "repro-failure-show": "none",
+    "repro-failure-verify": "none",
+    "shared-block-notification": "none",
+    "task-thread-context": "none",
+    "task-thread-show": "none",
+})
+
+
 
 
 def classify(name: str) -> str:

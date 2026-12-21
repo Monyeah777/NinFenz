@@ -30,6 +30,9 @@ from typing import Any
 
 from .canonical import CanonicalError, JsonParseError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
+from .file_lock import FileLock, LockError, LockTimeout
+from .file_txn import FileTransaction, TxnError, recover_transactions
+from .integrity_integration import sidecar_signature_check
 from .paths import schema_dir
 
 RECEIPT_SCHEMA = "nf-build-receipt/1"
@@ -201,6 +204,33 @@ def _safe_rel(raw: Any, rootp: Path) -> Path | None:
     return target
 
 
+TXN_DIR_NAME = ".nf-build-receipt-txn"
+_txn_failpoint = None  # 仅测试/故障注入：callable(stage)，生产保持 None
+
+
+def _receipt_txn_journal_root(rootp: Path, out_path: Path) -> Path:
+    key = sha256_hex(out_path.resolve().as_posix().encode("utf-8"))[:24]
+    rp = Path(rootp).resolve()
+    if rp.parent == rp:
+        return rp / TXN_DIR_NAME / key
+    return rp.parent / TXN_DIR_NAME / key
+
+
+def _recover_receipt_txn(jr: Path) -> list[dict]:
+    if not (jr / "journals").is_dir():
+        return []
+    try:
+        receipts = recover_transactions(jr, lock_timeout=30.0, lease=60.0)
+    except (TxnError, LockError) as exc:
+        _err("NF-BRC-001", f"生产证明事务恢复失败：{exc}", path=str(jr))
+    try:
+        for jp in (jr / "journals").glob("*.json"):
+            jp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return receipts
+
+
 def _write_artifact(out: Path | str, obj: Any) -> Path:
     p = Path(out).expanduser().resolve()
     if p.exists() and p.is_dir():
@@ -364,10 +394,11 @@ def _scan_rel_dir(rootp: Path, rel: str) -> list[str]:
     return sorted(out)
 
 
-def _inspect(receipt_path: Path, rootp: Path) -> dict:
+def _inspect(receipt_path: Path, rootp: Path, *, trusted_public_keys: Any = None) -> dict:
     issues: list[dict] = []
     counts: dict[str, int] = {"inputs": 0, "outputs": 0, "steps": 0, "gates": 0, "issues": 0}
     rec: Any = None
+    sig_check: dict | None = None
 
     def add(code: str, kind: str, message: str, path: str, file: str | None = None) -> None:
         _issue(issues, code, kind, message, path, file)
@@ -377,14 +408,22 @@ def _inspect(receipt_path: Path, rootp: Path) -> dict:
         state = "invalid" if any(x["kind"] == "integrity" for x in issues) else ("stale" if issues else "current")
         rid = rec.get("id") if isinstance(rec, dict) and isinstance(rec.get("id"), str) else None
         rd = rec.get("receipt_digest") if isinstance(rec, dict) and isinstance(rec.get("receipt_digest"), str) else None
-        return {"receipt_path": str(receipt_path), "receipt": rec, "issues": issues, "counts": counts,
-                "state": state, "valid": state == "current", "id": rid, "receipt_digest": rd}
+        out: dict[str, Any] = {"receipt_path": str(receipt_path), "receipt": rec, "issues": issues, "counts": counts,
+                              "state": state, "valid": state == "current", "id": rid, "receipt_digest": rd}
+        if sig_check is not None:
+            out["signature_check"] = sig_check
+        return out
 
     try:
         raw = receipt_path.read_bytes()
     except OSError as exc:
         add("receipt_unreadable", "integrity", f"证明文件不可读：{exc}", "/")
         return result()
+    sig_check = sidecar_signature_check(Path(str(receipt_path) + ".sig"), raw, "nf.build-receipt/1",
+                                         trusted_public_keys, path_label=receipt_path.name + ".sig")
+    if sig_check is not None:
+        for si in sig_check["issues"]:
+            add(si["code"], "integrity", si["message"], "/" + receipt_path.name + ".sig")
     try:
         obj = loads_strict(raw)
     except (JsonParseError, CanonicalError, ValueError) as exc:
@@ -804,7 +843,30 @@ def generate(record_ref: str, root: Path | str | None = None, *, at: str | None 
     if verrs:  # 自身产物不合格 = 实现缺陷，fail-closed
         _err("NF-BRC-001", f"生成的生产证明不符合 {RECEIPT_SCHEMA}：{verrs[0]['path']} {verrs[0]['message']}")
     out_path = Path(out).expanduser().resolve() if out else (rootp / RECEIPTS_REL / (receipt["id"] + ".json"))
-    written = _write_artifact(out_path, receipt)
+    if out_path.exists() and out_path.is_dir():
+        _err("NF-BRC-001", f"--out 不是普通文件路径：{out_path}", path=str(out_path))
+    # 单文件写入也走跨进程锁+事务 journal：并发 generate 串行、崩溃可恢复、异常回滚
+    jr = _receipt_txn_journal_root(rootp, out_path)
+    lock = FileLock(jr / "generate.lock", timeout=30.0, lease=60.0)
+    try:
+        lock.acquire()
+    except (LockTimeout, LockError) as exc:
+        _err("NF-BRC-001", f"生产证明写入锁获取失败：{exc}", path=str(out_path))
+    try:
+        _recover_receipt_txn(jr)
+        tx = FileTransaction(out_path.parent, journal_root=jr, lock_timeout=30.0, lease=60.0)
+        tx.stage(out_path.name, canonical_bytes(receipt) + b"\n")
+        try:
+            receipt_tx = tx.commit(failpoint=_txn_failpoint)
+        except (TxnError, LockError, LockTimeout) as exc:
+            _err("NF-BRC-001", f"生产证明事务提交失败：{exc}", path=str(out_path))
+        try:
+            (jr / "journals" / (receipt_tx["txid"] + ".json")).unlink(missing_ok=True)
+        except OSError:
+            pass
+    finally:
+        lock.release()
+    written = out_path.resolve()
     res = {"schema": GENERATE_SCHEMA, "action": "generate", "receipt_path": str(written), "id": receipt["id"],
            "receipt_digest": receipt["receipt_digest"], "receipt": receipt}
     res["generate_digest"] = digest({k: v for k, v in res.items() if k != "generate_digest"})
@@ -815,9 +877,12 @@ def generate(record_ref: str, root: Path | str | None = None, *, at: str | None 
 def _build_verify_result(scope_kind: str, receipt_path: str | None, rootp: Path, inspections: list[dict]) -> dict:
     items = []
     for ins in inspections:
-        items.append({"receipt_path": ins["receipt_path"], "id": ins["id"], "state": ins["state"],
-                      "valid": ins["valid"], "receipt_digest": ins["receipt_digest"], "counts": ins["counts"],
-                      "issues": ins["issues"]})
+        item: dict[str, Any] = {"receipt_path": ins["receipt_path"], "id": ins["id"], "state": ins["state"],
+                                "valid": ins["valid"], "receipt_digest": ins["receipt_digest"], "counts": ins["counts"],
+                                "issues": ins["issues"]}
+        if ins.get("signature_check") is not None:
+            item["signature_check"] = ins["signature_check"]
+        items.append(item)
     valid = sum(1 for x in items if x["state"] == "current")
     invalid = sum(1 for x in items if x["state"] == "invalid")
     stale = sum(1 for x in items if x["state"] == "stale")
@@ -850,11 +915,14 @@ def _build_verify_result(scope_kind: str, receipt_path: str | None, rootp: Path,
     }
     if not items and scope_kind == "receipt":
         res["verified"] = False
+    if scope_kind == "receipt" and len(items) == 1 and items[0].get("signature_check") is not None:
+        res["signature_check"] = items[0]["signature_check"]
     res["verify_digest"] = digest(res)
     return res
 
 
-def verify(receipt_ref: str | None = None, root: Path | str | None = None) -> dict:
+def verify(receipt_ref: str | None = None, root: Path | str | None = None, *,
+           trusted_public_keys: Any = None) -> dict:
     """独立只读校验。receipt_ref 为空时扫描 root/build-receipt/receipts/*.json。"""
     if receipt_ref is not None:
         rroot = Path(root).expanduser().resolve() if root is not None else None
@@ -862,12 +930,12 @@ def verify(receipt_ref: str | None = None, root: Path | str | None = None) -> di
         rootp = _resolve_root_for_receipt(rpath, root)
         if not rpath.is_file():
             _err("NF-BRC-002", f"生产证明不存在：{rpath}", path=str(rpath))
-        ins = _inspect(rpath, rootp)
+        ins = _inspect(rpath, rootp, trusted_public_keys=trusted_public_keys)
         return _build_verify_result("receipt", str(rpath), rootp, [ins])
     rootp = _root(root)
     rdir = rootp / RECEIPTS_REL
     files = sorted(p for p in rdir.glob("*.json") if p.is_file()) if rdir.is_dir() else []
-    inspections = [_inspect(p.resolve(), rootp) for p in files]
+    inspections = [_inspect(p.resolve(), rootp, trusted_public_keys=trusted_public_keys) for p in files]
     return _build_verify_result("root", None, rootp, inspections)
 
 
@@ -875,11 +943,11 @@ def _failure_code(result: dict) -> str:
     return "NF-BRC-003" if result["state"] == "invalid" else "NF-BRC-004"
 
 
-def show(receipt_ref: str, root: Path | str | None = None) -> dict:
+def show(receipt_ref: str, root: Path | str | None = None, *, trusted_public_keys: Any = None) -> dict:
     rroot = Path(root).expanduser().resolve() if root is not None else None
     rpath = _locate_receipt(receipt_ref, rroot)
     rootp = _resolve_root_for_receipt(rpath, root)
-    ins = _inspect(rpath, rootp)
+    ins = _inspect(rpath, rootp, trusted_public_keys=trusted_public_keys)
     vres = _build_verify_result("receipt", str(rpath), rootp, [ins])
     res: dict[str, Any] = {
         "schema": SHOW_SCHEMA,
@@ -894,6 +962,8 @@ def show(receipt_ref: str, root: Path | str | None = None) -> dict:
         "issues": ins["issues"],
         "verify": vres,
     }
+    if ins.get("signature_check") is not None:
+        res["signature_check"] = ins["signature_check"]
     res["show_digest"] = digest(res)
     if not ins["valid"]:
         _err(_failure_code(vres), "生产证明校验未通过（show 只读 fail-closed）：" + _first_issue(vres), result=res)

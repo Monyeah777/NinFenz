@@ -25,6 +25,7 @@ from typing import Any
 
 from .canonical import JsonParseError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
+from .integrity_integration import sidecar_signature_check
 from .paths import schema_dir
 
 NL = chr(10)
@@ -288,8 +289,15 @@ def _verify_archive_doc(rootp: Path, doc: Any, *, raw: bytes | None = None, file
     return issues
 
 
-def _scan_one(rootp: Path, path: Path, *, check_extra: bool) -> dict:
+def _scan_one(rootp: Path, path: Path, *, check_extra: bool, trusted_public_keys: Any = None) -> dict:
     rel = _display_path(path, rootp)
+    sig_rel = rel + ".sig"
+
+    def _sig_issues(sig: dict | None) -> list[dict]:
+        if sig is None:
+            return []
+        return [_issue(i["code"], "signature", i["message"], sig_rel) for i in sig.get("issues", [])]
+
     if not _is_regular_file(path):
         return {"path": path, "rel": rel, "raw": None, "doc": None,
                 "issues": [_issue("archive_unreadable", "integrity", "档案文件缺失或不是普通文件", rel)]}
@@ -298,26 +306,30 @@ def _scan_one(rootp: Path, path: Path, *, check_extra: bool) -> dict:
     except OSError as exc:
         return {"path": path, "rel": rel, "raw": None, "doc": None,
                 "issues": [_issue("archive_unreadable", "integrity", "档案文件不可读：" + str(exc)[:200], rel)]}
+    sig = sidecar_signature_check(Path(str(path) + ".sig"), raw, "nf.preservation-archive/1",
+                                  trusted_public_keys, path_label=sig_rel)
     if len(raw) > MAX_MANIFEST_BYTES:
         return {"path": path, "rel": rel, "raw": raw, "doc": None,
-                "issues": [_issue("archive_too_large", "integrity", "档案清单超过大小上限", rel)]}
+                "issues": [_issue("archive_too_large", "integrity", "档案清单超过大小上限", rel)] + _sig_issues(sig),
+                "signature_check": sig}
     try:
         doc = loads_strict(raw)
     except JsonParseError as exc:
         return {"path": path, "rel": rel, "raw": raw, "doc": None,
-                "issues": [_issue("archive_unparseable", "integrity", "档案文件坏 JSON：" + str(exc)[:200], rel)]}
+                "issues": [_issue("archive_unparseable", "integrity", "档案文件坏 JSON：" + str(exc)[:200], rel)] + _sig_issues(sig),
+                "signature_check": sig}
     stem = path.stem
-    issues = _verify_archive_doc(rootp, doc, raw=raw, filename_id=stem if ID_RE.fullmatch(stem) else None, check_extra=check_extra)
-    return {"path": path, "rel": rel, "raw": raw, "doc": doc, "issues": issues}
+    issues = _verify_archive_doc(rootp, doc, raw=raw, filename_id=stem if ID_RE.fullmatch(stem) else None, check_extra=check_extra) + _sig_issues(sig)
+    return {"path": path, "rel": rel, "raw": raw, "doc": doc, "issues": issues, "signature_check": sig}
 
 
-def _scan_archives(rootp: Path, *, check_extra: bool = False) -> list[dict]:
+def _scan_archives(rootp: Path, *, check_extra: bool = False, trusted_public_keys: Any = None) -> list[dict]:
     d = rootp / ARCHIVE_DIR
     out: list[dict] = []
     if not d.is_dir():
         return out
     for p in sorted(d.glob("*.json")):
-        out.append(_scan_one(rootp, p, check_extra=check_extra))
+        out.append(_scan_one(rootp, p, check_extra=check_extra, trusted_public_keys=trusted_public_keys))
     return out
 
 
@@ -604,7 +616,7 @@ def _archive_human(doc: Any, issues: list[dict]) -> str:
     return NL.join(lines)
 
 
-def show_archive(ref: Any, *, root: Path | str | None = None) -> dict:
+def show_archive(ref: Any, *, root: Path | str | None = None, trusted_public_keys: Any = None) -> dict:
     rt = _root(root)
     path = _resolve_target(rt, ref)
     if not _is_regular_file(path):
@@ -620,7 +632,11 @@ def show_archive(ref: Any, *, root: Path | str | None = None) -> dict:
     except JsonParseError as exc:
         _err("NF-PAR-002", "长期复现档案文件坏 JSON：" + str(exc)[:200], path=_display_path(path, rt))
     stem = path.stem
-    issues = _verify_archive_doc(rt, doc, raw=raw, filename_id=stem if ID_RE.fullmatch(stem) else None, check_extra=True)
+    sig_rel = _display_path(path, rt) + ".sig"
+    sig = sidecar_signature_check(Path(str(path) + ".sig"), raw, "nf.preservation-archive/1",
+                                  trusted_public_keys, path_label=sig_rel)
+    sig_issues = [_issue(i["code"], "signature", i["message"], sig_rel) for i in sig.get("issues", [])] if sig else []
+    issues = _verify_archive_doc(rt, doc, raw=raw, filename_id=stem if ID_RE.fullmatch(stem) else None, check_extra=True) + sig_issues
     state = "valid" if not issues else "invalid"
     out: dict[str, Any] = {
         "schema": SHOW_SCHEMA, "archive_path": _display_path(path, rt), "state": state,
@@ -633,6 +649,8 @@ def show_archive(ref: Any, *, root: Path | str | None = None) -> dict:
             out["archive_digest"] = doc["archive_digest"]
         if not _schema_errors(doc, ARCHIVE_FILE):
             out["archive"] = doc
+    if sig is not None:
+        out["signature_check"] = sig
     out["show_digest"] = _result_digest(out, "show_digest")
     return out
 
@@ -848,10 +866,12 @@ def _verify_entry_from_scan(s: dict) -> dict:
             e["id"] = doc["id"]
         if isinstance(doc.get("archive_digest"), str) and SHA_RE.fullmatch(doc["archive_digest"]):
             e["archive_digest"] = doc["archive_digest"]
+    if s.get("signature_check") is not None:
+        e["signature_check"] = s["signature_check"]
     return e
 
 
-def verify(target: Any = None, *, root: Path | str | None = None) -> dict:
+def verify(target: Any = None, *, root: Path | str | None = None, trusted_public_keys: Any = None) -> dict:
     rt = _root(root)
     scoped = target is not None and not (isinstance(target, str) and not target.strip())
     orphan_issues: list[dict] = []
@@ -859,10 +879,10 @@ def verify(target: Any = None, *, root: Path | str | None = None) -> dict:
         path = _resolve_target(rt, target)
         if not _is_regular_file(path):
             _err("NF-PAR-002", f"目标不存在或不可读：{target}", path=_display_path(path, rt))
-        scanned = [_scan_one(rt, path, check_extra=True)]
+        scanned = [_scan_one(rt, path, check_extra=True, trusted_public_keys=trusted_public_keys)]
         scope: dict[str, Any] = {"kind": "archive", "archive_path": _display_path(path, rt)}
     else:
-        scanned = _scan_archives(rt, check_extra=True)
+        scanned = _scan_archives(rt, check_extra=True, trusted_public_keys=trusted_public_keys)
         scope = {"kind": "root"}
         by_key: dict[tuple, set] = {}
         for s in scanned:
@@ -923,6 +943,8 @@ def verify(target: Any = None, *, root: Path | str | None = None) -> dict:
                          "missing": sum(1 for r in sc_items if r["status"] == "missing")},
         "verify_digest": "",
     }
+    if scoped and scanned[0].get("signature_check") is not None:
+        out["signature_check"] = scanned[0]["signature_check"]
     out["verify_digest"] = _result_digest(out, "verify_digest")
     return out
 
@@ -1050,4 +1072,3 @@ def render_verify(res: dict) -> str:
             lines.append("  ~ 现源 " + r["status"] + " " + r["kind"] + "/" + r["name"] + "@" + r["version"] + " path=" + r["path"])
     lines.append("verify_digest=" + res["verify_digest"])
     return NL.join(lines)
-

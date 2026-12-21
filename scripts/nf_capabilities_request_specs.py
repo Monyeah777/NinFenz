@@ -647,3 +647,24 @@ _V7_CLI_WRITE_AUTO_OPS = (
 for _v7_name in _V7_CLI_WRITE_AUTO_OPS:
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root"],
                                    "properties": {"root": {"type": "string", "minLength": 1}}}
+
+
+#: Phase1 自动只读批次 B2（12）：更大的 fixture 字符串候选值集下 one-required 成功且零写。
+_V7_CLI_SEEDED_AUTO_OPS_B2 = (
+    ("build-receipt-render", "receipt"),
+    ("build-receipt-show", "receipt"),
+    ("clarification-box-show", "box"),
+    ("clarification-box-verify", "box"),
+    ("outline-show", "target"),
+    ("preservation-archive-open", "archive"),
+    ("release-note-show", "note"),
+    ("repro-failure-show", "report"),
+    ("repro-failure-verify", "report"),
+    ("shared-block-notification", "notification_id"),
+    ("task-thread-context", "thread"),
+    ("task-thread-show", "thread"),
+)
+for _v7_name, _v7_arg in _V7_CLI_SEEDED_AUTO_OPS_B2:
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
+                                   "properties": {"root": {"type": "string", "minLength": 1},
+                                                  _v7_arg: {"type": "string", "minLength": 1}}}

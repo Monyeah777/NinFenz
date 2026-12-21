@@ -36,6 +36,7 @@ from ._lazy_jsonschema import Draft202012Validator
 from .canonical import CanonicalError, JsonParseError, canonical_bytes, loads_strict, sha256_hex
 from .errors import AppError
 from .io_utils import write_bytes_atomic
+from .integrity_integration import sidecar_signature_check
 from .paths import schema_dir
 
 NL = chr(10)
@@ -742,7 +743,7 @@ def export_doc(root: Any, doc_target: Any, *, at: Any = None, by: Any = None) ->
     return res
 
 
-def show_package(root: Any, target: Any) -> dict:
+def show_package(root: Any, target: Any, *, trusted_public_keys: Any = None) -> dict:
     rootp = Path(root)
     pfile, pkg = _load_package(rootp, target, check_view=True, check_source=False)
     issues: list = []
@@ -750,6 +751,12 @@ def show_package(root: Any, target: Any) -> dict:
     issues += si
     ret, ris = _sidecar_inspect(pfile.parent, pkg)
     issues += ris
+    sig_rel = _rel_path(rootp, pfile.parent / "package.json.sig")
+    sig_check = sidecar_signature_check(pfile.parent / "package.json.sig", pfile.read_bytes(),
+                                         "nf.review-package/1", trusted_public_keys, path_label=sig_rel)
+    if sig_check is not None:
+        for i in sig_check.get("issues", []):
+            issues.append(_iss(i["code"], "invalid", i["message"], sig_rel))
     invalid = [i for i in issues if i["kind"] == "invalid"]
     if invalid:
         _err("NF-RVP-003", "审阅包/批注 sidecar 完整性无效（tamper）：[%s] %s" % (invalid[0]["code"], invalid[0]["message"]), path=str(pfile))
@@ -764,6 +771,8 @@ def show_package(root: Any, target: Any) -> dict:
                     "return_digest": ret["return_digest"] if ret is not None and not ris else None,
                     "state": side_state},
     }
+    if sig_check is not None:
+        res["signature_check"] = sig_check
     res["show_digest"] = _digest_obj(res)
     return res
 
@@ -1144,7 +1153,7 @@ def list_packs(root: Any) -> dict:
 
 
 # ---------------------------------------------------------------- verify
-def verify(root: Any, target: Any = None, expect_digest: Any = None) -> dict:
+def verify(root: Any, target: Any = None, expect_digest: Any = None, *, trusted_public_keys: Any = None) -> dict:
     rootp = Path(root)
     expect = _norm_expect(expect_digest)
     scope_kind = "root"
@@ -1177,6 +1186,7 @@ def verify(root: Any, target: Any = None, expect_digest: Any = None) -> dict:
             pis: list = []
             pkg = None
             raw = None
+            sig_check: dict | None = None
             if not pfile.is_file():
                 pis = [_iss("package_missing", "invalid", "缺少 package.json", rel)]
             else:
@@ -1195,10 +1205,18 @@ def verify(root: Any, target: Any = None, expect_digest: Any = None) -> dict:
                     ret, ris = _sidecar_inspect(pdir, pkg)
                     for i in ris:
                         pis.append(dict(i, path=_rel_path(rootp, pdir / "annotations.json")))
+                sig_rel = _rel_path(rootp, pdir / "package.json.sig")
+                sig_check = sidecar_signature_check(pdir / "package.json.sig", raw, "nf.review-package/1",
+                                                     trusted_public_keys, path_label=sig_rel)
+                if sig_check is not None:
+                    for i in sig_check.get("issues", []):
+                        pis.append(_iss(i["code"], "invalid", i["message"], sig_rel))
             state = "invalid" if any(i["kind"] == "invalid" for i in pis) else ("stale" if pis else "current")
             pid = pkg["id"] if isinstance(pkg, dict) and isinstance(pkg.get("id"), str) else pdir.name
             pdig = pkg.get("pack_digest") if isinstance(pkg, dict) and isinstance(pkg.get("pack_digest"), str) else None
             rec = {"id": pid, "state": state, "pack_digest": pdig, "pkg": pkg, "dir": pdir, "issues": pis}
+            if sig_check is not None:
+                rec["signature_check"] = sig_check
             pkg_records.append(rec)
             if pkg is not None and not any(i["kind"] == "invalid" for i in pis):
                 pkg_by_id[pid] = rec
@@ -1328,15 +1346,23 @@ def verify(root: Any, target: Any = None, expect_digest: Any = None) -> dict:
         "annotations_unresolved": sum(int(r["counts"].get("unresolved", 0)) for r in sel_imps),
         "merged_annotations": sum(r["annotations"] for r in sel_stores),
     }
+    pkg_summaries = []
+    for r in sel_pkgs:
+        ps = {"id": r["id"], "state": r["state"], "pack_digest": r["pack_digest"]}
+        if r.get("signature_check") is not None:
+            ps["signature_check"] = r["signature_check"]
+        pkg_summaries.append(ps)
     report = {
         "schema": VERIFY_SCHEMA,
         "scope": {"kind": scope_kind, "target": scope_target},
         "state": state, "verified": state == "current", "counts": counts,
-        "packages": [{"id": r["id"], "state": r["state"], "pack_digest": r["pack_digest"]} for r in sel_pkgs],
+        "packages": pkg_summaries,
         "imports": [{"id": r["id"], "state": r["state"]} for r in sel_imps],
         "stores": [{"doc_id": r["doc_id"], "state": r["state"], "annotations": r["annotations"]} for r in sel_stores],
         "issues": all_issues, "state_digest": state_digest,
     }
+    if len(sel_pkgs) == 1 and sel_pkgs[0].get("signature_check") is not None:
+        report["signature_check"] = sel_pkgs[0]["signature_check"]
     report["result_digest"] = _digest_obj(report)
     if state == "invalid":
         _err("NF-RVP-003", "review-pack verify：完整性无效（invalid）%d 项，见 error.result.issues" % invalid_n, result=report)

@@ -118,4 +118,23 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     e = env.get("error") or {}
     raise V7CliOpError(str(e.get("code") or "NF-E-000"), str(e.get("message") or "CLI op 失败"), str(e.get("fix") or ""), str(e.get("path") or ""), int(env.get("exit") or rc or 1), env.get("result"))
 
+
+#: 2026-12-21 扩展候选值集（full fixture strings）新增的 12 个 one-required 只读 op。
+_B4_OPS = {
+    "build-receipt-render": {"family": "build-receipt", "verb": "render", "arg": "receipt", "kind": "@receipt", "fixture": "build_receipt", "value": "build-receipt/receipts/brc_c1798144e642efb7.json", "schema": "nf-build-receipt-render/1"},
+    "build-receipt-show": {"family": "build-receipt", "verb": "show", "arg": "receipt", "kind": "@receipt", "fixture": "build_receipt", "value": "build-receipt/receipts/brc_c1798144e642efb7.json", "schema": "nf-build-receipt-show/1"},
+    "clarification-box-show": {"family": "clarification-box", "verb": "show", "arg": "box", "kind": "@box", "fixture": "clarification_box", "value": "clb_4fc7695f460ec213", "schema": "nf-clarification-box-show/1"},
+    "clarification-box-verify": {"family": "clarification-box", "verb": "verify", "arg": "box", "kind": "@box", "fixture": "clarification_box", "value": "clb_4fc7695f460ec213", "schema": "nf-clarification-box-verify/1"},
+    "outline-show": {"family": "outline", "verb": "show", "arg": "target", "kind": "@target", "fixture": "outline", "value": "outline-docs/outl_handbook.json", "schema": "nf-outline-show/1"},
+    "preservation-archive-open": {"family": "preservation-archive", "verb": "open", "arg": "archive", "kind": "@archive", "fixture": "preservation_archive", "value": "preservation-archives/par_7dd6145d2577b580.json", "schema": "nf-preservation-open/1"},
+    "release-note-show": {"family": "release-note", "verb": "show", "arg": "note", "kind": "@note", "fixture": "release_note", "value": "release-note/notes/rnd_cfc142060bbe6003.json", "schema": "nf-release-note-show/1"},
+    "repro-failure-show": {"family": "repro-failure", "verb": "show", "arg": "report", "kind": "@report", "fixture": "repro_failure", "value": "repro-failure/reports/rfr_085d4d1c3e0c04ad.json", "schema": "nf-repro-failure-show/1"},
+    "repro-failure-verify": {"family": "repro-failure", "verb": "verify", "arg": "report", "kind": "@report", "fixture": "repro_failure", "value": "repro-failure/reports/rfr_085d4d1c3e0c04ad.json", "schema": "nf-repro-failure-verify/1"},
+    "shared-block-notification": {"family": "shared-block", "verb": "notification", "arg": "notification_id", "kind": "@notification_id", "fixture": "shared-block", "value": "sbn_2573440313332ced", "schema": "nf-shared-block-notification-show/1"},
+    "task-thread-context": {"family": "task-thread", "verb": "context", "arg": "thread", "kind": "@thread", "fixture": "task_thread", "value": "task-threads/thr_3800fadb314603ee.json", "schema": "nf-task-thread-context/1"},
+    "task-thread-show": {"family": "task-thread", "verb": "show", "arg": "thread", "kind": "@thread", "fixture": "task_thread", "value": "task-threads/thr_3800fadb314603ee.json", "schema": "nf-task-thread-show/1"},
+}
+OPS.update(_B4_OPS)
+PY_OPS.update({_name: "none" for _name in _B4_OPS})
+
 __all__ = ["OPS", "PY_OPS", "run_op"]

@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -142,3 +143,81 @@ def export_checksum_anchor_verify(directory: Any, *, ledger_path: Any, anchor_pa
         "signature_valid": bool(sig.get("valid")) if isinstance(sig, dict) else None,
         "signature_key_id": sig.get("key_id") if isinstance(sig, dict) and sig.get("valid") else None,
     }
+
+
+# --------------------------------------------------------------------------- 通用旁路 .sig 验签 helper（V7-51/80/43 等 verify/show 复用）
+def _sidecar_trusted_sources(trusted_public_keys: Any) -> list[Any]:
+    if trusted_public_keys is not None:
+        if isinstance(trusted_public_keys, (str, Path)):
+            return [trusted_public_keys]
+        return list(trusted_public_keys)
+    raw = os.environ.get("NF_INTEGRITY_TRUSTED_KEYS", "")
+    return [part for part in raw.split(os.pathsep) if part]
+
+
+def sidecar_signature_check(sidecar_path: Any, raw: bytes, domain: str, trusted_public_keys: Any = None,
+                            *, path_label: str | None = None) -> dict | None:
+    """可复用的旁路 Ed25519 .sig 检测：文件不存在返回 None（调用方不添加字段/旧输出不变）。
+
+    返回中性 signature_check 结构（issues 仅 {code,message}）；各调用模块再把 code/message 映射到
+    自己的 issue 形状（preservation: kind=signature；review: kind=invalid；build receipt: kind=integrity）。
+    """
+    sp = Path(sidecar_path)
+    if not (sp.exists() or sp.is_symlink()):
+        return None
+    from . import ed25519_sign as _es
+
+    label = path_label or sp.name
+    issues: list[dict] = []
+
+    def _fail(code: str, message: str) -> dict:
+        issues.append({"code": code, "message": message})
+        return {"present": True, "valid": False, "status": "invalid", "path": label, "issues": issues}
+
+    if not sp.is_file():
+        return _fail("sig_not_regular", "旁路签名文件存在但不是普通文件（拒绝跟符号链接/目录）: " + label)
+    try:
+        sraw = sp.read_bytes()
+    except OSError as exc:
+        return _fail("sig_unreadable", f"旁路签名文件不可读：{exc}")
+    try:
+        from .canonical import loads_strict as _loads_strict
+        env = _loads_strict(sraw)
+    except Exception as exc:
+        return _fail("sig_malformed", f"旁路签名信封不是合法 JSON：{exc}")
+    if not isinstance(env, dict):
+        return _fail("sig_malformed", "旁路签名信封必须是 JSON 对象")
+    key_id = env.get("key_id") if isinstance(env.get("key_id"), str) else None
+    env_domain = env.get("domain") if isinstance(env.get("domain"), str) else None
+    sources = _sidecar_trusted_sources(trusted_public_keys)
+    if not sources:
+        out = _fail("sig_trust_missing", "存在旁路签名 .sig 但未配置可信公钥（用 trusted_public_keys 或环境变量 NF_INTEGRITY_TRUSTED_KEYS 提供公钥 JSON 文件）")
+    else:
+        keys: dict[str, bytes] = {}
+        trust_errors: list[str] = []
+        for source in sources:
+            try:
+                pub = _es.load_public_key(source)
+            except Exception as exc:
+                trust_errors.append(str(exc))
+                continue
+            keys[sha256_hex(pub)] = pub
+        if not keys:
+            out = _fail("sig_trust_invalid", "可信公钥全部加载失败：" + "; ".join(trust_errors[:3]))
+        elif trust_errors:
+            out = _fail("sig_trust_invalid", "存在无法加载的可信公钥：" + "; ".join(trust_errors[:3]))
+        elif key_id not in keys:
+            out = _fail("sig_untrusted_key", "签名 key_id=" + str(key_id) + " 不在可信公钥集合中（错 key / 未信任）")
+        elif env_domain != domain:
+            out = _fail("sig_domain_mismatch", "旁路签名 domain 必须为 " + domain + "（域分离拒绝）")
+        elif env.get("payload_sha256") != sha256_hex(raw if isinstance(raw, bytes) else b""):
+            out = _fail("sig_payload_mismatch", "旁路签名 payload_sha256 与产物原始字节不一致（产物被改）")
+        elif not _es.verify_bytes(env, raw if isinstance(raw, bytes) else b"", keys[key_id], expected_domain=domain):
+            out = _fail("sig_invalid", "旁路签名 Ed25519 验签失败（签名被改/错 key/内容不符）")
+        else:
+            out = {"present": True, "valid": True, "status": "valid", "path": label, "issues": []}
+    if key_id:
+        out["key_id"] = key_id
+    if env_domain:
+        out["domain"] = env_domain
+    return out
