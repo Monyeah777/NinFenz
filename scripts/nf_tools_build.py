@@ -278,3 +278,6 @@ STAGE9_PY_OPS = {
     "i18n-retranslate": "fs_write",
     "compare-version-save": "fs_write",
 }
+
+#: 波次10 新增真实写 op 的副作用登记（从 nf_tools.py 迁出，控制模块行数棘轮）。
+STAGE10_PY_OPS = {"clarification-box-ask": "fs_write"}
