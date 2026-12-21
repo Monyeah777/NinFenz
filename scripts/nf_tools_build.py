@@ -222,3 +222,19 @@ STAGE2_PY_OPS = {
     "verify-only-verify": "none",
     "workspace-layout-show": "none",
 }
+
+#: 波次4 新增只读 op 的副作用登记（从 nf_tools.py 迁出，控制模块行数棘轮）。
+STAGE4_PY_OPS = {
+    "build-receipt-render": "none",
+    "build-receipt-show": "none",
+    "clarification-box-show": "none",
+    "clarification-box-verify": "none",
+    "outline-show": "none",
+    "preservation-archive-open": "none",
+    "release-note-show": "none",
+    "repro-failure-show": "none",
+    "repro-failure-verify": "none",
+    "shared-block-notification": "none",
+    "task-thread-context": "none",
+    "task-thread-show": "none",
+}
