@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 880
+    "pro": 882
   },
   "daily": [
     {
@@ -1077,6 +1077,22 @@
         "export"
       ],
       "title": "ai-retry-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "ai-retry-start",
+      "ops": [
+        "ai-retry-start"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-retry-start"
     },
     {
       "default": "allow",
@@ -3167,6 +3183,22 @@
         "export"
       ],
       "title": "context-budget-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "context-budget-plan",
+      "ops": [
+        "context-budget-plan"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "context-budget-plan"
     },
     {
       "default": "allow",

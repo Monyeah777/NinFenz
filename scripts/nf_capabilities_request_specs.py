@@ -703,3 +703,10 @@ for _v7_name, _v7_arg in _V7_CLI_WRITE_DISCOVERED_OPS:
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
                                    "properties": {"root": {"type": "string", "minLength": 1},
                                                   _v7_arg: {"type": "string", "minLength": 1}}}
+
+
+#: Phase2 写自动发现 B2（2）：required 为 $TMP/root 路径占位的 ai-retry-start、context-budget-plan。
+for _v7_name, _v7_arg in (("ai-retry-start", "schema"), ("context-budget-plan", "input")):
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
+                                   "properties": {"root": {"type": "string", "minLength": 1},
+                                                  _v7_arg: {"type": "string", "minLength": 1}}}

@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 844,
+  "count": 846,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -28,6 +28,7 @@
     "ai-plan",
     "ai-retry-list",
     "ai-retry-show",
+    "ai-retry-start",
     "ai-retry-verify",
     "ai-run-verify",
     "ai-task-board-derive",
@@ -73,6 +74,7 @@
     "context-action-bar-list",
     "context-action-bar-verify",
     "context-budget-list",
+    "context-budget-plan",
     "context-budget-show",
     "context-budget-verify",
     "contract-compile",
@@ -371,7 +373,7 @@
   ],
   "side_effects": {
     "none": 618,
-    "fs_write": 226,
+    "fs_write": 228,
     "unknown": 0
   },
   "ops": [
@@ -1150,6 +1152,23 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "ai-retry-start",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "schema"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -3522,6 +3541,23 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "context-budget-plan",
+      "documented": false,
+      "request_fields": [
+        "input",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -16053,7 +16089,7 @@
       ]
     }
   ],
-  "registry_digest": "c288979269eb2e0410ae2f61ae173e23ed65b4c3c7db3e61146855b6ec64df25",
-  "registry_version": "cap-reg-2026-12-21.25",
-  "digest": "cf26cb59eb0fce9e9b7d3951a8ddccaa1e3f6417e2279426df01deb16cdf7703"
+  "registry_digest": "9b1077e69bead1d13a9e1743d86d7678155f4768032fab9c4012c1818d8e1eee",
+  "registry_version": "cap-reg-2026-12-21.26",
+  "digest": "51c508e957c78551782791236487a88c9fba02764b468e806e1cfc5c5877b614"
 }

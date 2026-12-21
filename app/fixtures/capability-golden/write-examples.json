@@ -1481,6 +1481,174 @@
         }
       }
     ],
+    "ai-retry-start": [
+      {
+        "input": {
+          "root": "$TMP/root",
+          "schema": "$TMP/root/ai-retry-runs/rty_08802d6bb51ebaa7.json"
+        },
+        "name": "ai-retry-start-auto",
+        "output": {
+          "action": "start",
+          "already": false,
+          "attempt": null,
+          "attempts_added": 0,
+          "consumed": 0,
+          "human": "重试运行 rty_24d14db73d916b5b · start 已写入 · ai-retry-runs/rty_24d14db73d916b5b.json\n任务 task_ref=None · 状态 running · 尝试 attempts 0/3 · next_action=submit · needs_human=false · stop_reason=None · digest=e7c2be6e196d6728\n下一步：submit 首个候选；剩余 3 次机会",
+          "next_action": "submit",
+          "run": {
+            "attempt_count": 0,
+            "attempts": [],
+            "created_at": "2026-12-21T06:39:56Z",
+            "id": "rty_24d14db73d916b5b",
+            "max_attempts": 3,
+            "needs_human": false,
+            "next_action": "submit",
+            "policy": {
+              "max_attempts": 3
+            },
+            "run_digest": "e7c2be6e196d67284f5e88fc69a5e0fafba6d9c2bf962cda8ad6c8ff78cbf8cd",
+            "schema": "nf-retry-run/1",
+            "status": "running",
+            "stop_reason": null,
+            "target": {
+              "constraints": [],
+              "schema": {
+                "attempt_count": 1,
+                "attempts": [
+                  {
+                    "at": "2026-12-19T04:00:01Z",
+                    "candidate": {
+                      "items": [],
+                      "tag": "Release-1",
+                      "text": "短文本",
+                      "title": "V7-56"
+                    },
+                    "feedback_text": "候选校验未通过（2 个问题），请按以下反馈修正后重试：\n1. [minItems] /items：[] should be non-empty（expected=1，actual=0）\n   建议：为 /items 至少提供 1 项（当前 0）\n2. [pattern] /tag：'Release-1' does not match '^[a-z][a-z0-9-]*$'（expected=\"^[a-z][a-z0-9-]*$\"，actual=\"Release-1\"）\n   建议：让 /tag 匹配正则 ^[a-z][a-z0-9-]*$",
+                    "issues": [
+                      {
+                        "actual": 0,
+                        "expected": 1,
+                        "hint": "为 /items 至少提供 1 项（当前 0）",
+                        "message": "[] should be non-empty",
+                        "path": "/items",
+                        "rule": "minItems"
+                      },
+                      {
+                        "actual": "Release-1",
+                        "expected": "^[a-z][a-z0-9-]*$",
+                        "hint": "让 /tag 匹配正则 ^[a-z][a-z0-9-]*$",
+                        "message": "'Release-1' does not match '^[a-z][a-z0-9-]*$'",
+                        "path": "/tag",
+                        "rule": "pattern"
+                      }
+                    ],
+                    "output_digest": "28ca5e23ab1559ff3a724b377881206e599cd7744104a1b572988530dddd2777",
+                    "seq": 1,
+                    "status": "invalid"
+                  }
+                ],
+                "created_at": "2026-12-19T04:00:00Z",
+                "id": "rty_08802d6bb51ebaa7",
+                "max_attempts": 3,
+                "needs_human": false,
+                "next_action": "retry_with_feedback",
+                "policy": {
+                  "max_attempts": 3
+                },
+                "run_digest": "8362e5bac31f99b6404add3a5cba91a3a6d4cbe99953c9a45e1634661f42725c",
+                "schema": "nf-retry-run/1",
+                "status": "running",
+                "stop_reason": null,
+                "target": {
+                  "constraints": [
+                    {
+                      "field": "/text",
+                      "id": "text_max_24",
+                      "kind": "max_chars",
+                      "limit": 24
+                    },
+                    {
+                      "field": "/summary",
+                      "id": "need_summary",
+                      "kind": "required_field"
+                    },
+                    {
+                      "field": "/tag",
+                      "id": "tag_prefix",
+                      "kind": "pattern",
+                      "pattern": "^rel-"
+                    },
+                    {
+                      "field": "/title",
+                      "id": "title_min_4",
+                      "kind": "min_chars",
+                      "limit": 4
+                    }
+                  ],
+                  "schema": {
+                    "$schema": "https://json-schema.org/draft/2020-12/schema",
+                    "additionalProperties": false,
+                    "properties": {
+                      "items": {
+                        "items": {
+                          "maxLength": 80,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "maxItems": 5,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "summary": {
+                        "maxLength": 80,
+                        "type": "string"
+                      },
+                      "tag": {
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "type": "string"
+                      },
+                      "text": {
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "title": {
+                        "maxLength": 40,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "text",
+                      "tag",
+                      "items"
+                    ],
+                    "title": "V7-56 release note candidate",
+                    "type": "object"
+                  },
+                  "schema_digest": "07269bc5f3c0e8e6c4a35015dac28b826934bcd1b19f5631040926b4d0d5c80c",
+                  "schema_id": "v756-release-note"
+                },
+                "task_ref": "release-note",
+                "updated_at": "2026-12-19T04:00:01Z"
+              },
+              "schema_digest": "5c5abcef02f139dbf9884b53b55b4050a5eb18d6f8b83a05d4af318dd02d4b84",
+              "schema_id": "rty_08802d6bb51ebaa7"
+            },
+            "task_ref": null,
+            "updated_at": "2026-12-21T06:39:56Z"
+          },
+          "run_digest": "e7c2be6e196d67284f5e88fc69a5e0fafba6d9c2bf962cda8ad6c8ff78cbf8cd",
+          "run_id": "rty_24d14db73d916b5b",
+          "run_path": "ai-retry-runs/rty_24d14db73d916b5b.json",
+          "schema": "nf-retry-operation/1",
+          "unused_candidates": 0,
+          "written": true
+        }
+      }
+    ],
     "ai-task-board-derive": [
       {
         "input": {
@@ -11488,6 +11656,436 @@
             "version": "1"
           },
           "tokens_used": 150
+        }
+      }
+    ],
+    "context-budget-plan": [
+      {
+        "input": {
+          "input": "$TMP/root/context-inputs/att_58c0ffee1a2b3d4e.json",
+          "root": "$TMP/root"
+        },
+        "name": "context-budget-plan-auto",
+        "output": {
+          "action": "plan",
+          "already": false,
+          "changed": [
+            {
+              "field": "budget",
+              "from": 150,
+              "section_id": null,
+              "to": 96
+            }
+          ],
+          "human": "预算表 ctb_0a93157634eedd98 任务 att_58c0ffee1a2b3d4e：预算 96 / 已用 96 / 剩余 0 / 请求 290 / 裁剪 194\n  [full] sec_rules constraints p=100 used=42/42 dropped=0\n  [full] sec_evidence_memory evidence p=95 used=31/31 dropped=0\n  [full] sec_evidence_budget evidence p=90 used=20/20 dropped=0\n  [trimmed] sec_write_steps instructions p=70 used=3/34 dropped=31 reason=budget_exceeded_lowest_priority preview=按 1) 摘要 2) 证据 3) 风险 三节撰写，每节不超过五句，先写结论。\n  [excluded] sec_slot_draft slots p=40 used=0/29 dropped=29 reason=excluded_budget_exhausted preview=槽位 draft：这里是发布说明初稿的占位内容，写作时由 draft 槽位替换。\n  [excluded] sec_slot_outline slots p=20 used=0/23 dropped=23 reason=excluded_budget_exhausted preview=槽位 outline：标题、摘要、证据、风险、回滚五段提纲。\n  [excluded] sec_history_prior history p=30 used=0/28 dropped=28 reason=excluded_budget_exhausted preview=上一轮：用户确认采用 V7-58 方案，要求优先保留约束与证据。\n  [excluded] sec_history_note history p=10 used=0/29 dropped=29 reason=excluded_budget_exhausted preview=更早：讨论过上下文预算按段分配，禁止把整串上下文直接截断。\n  [excluded] sec_optional_appendix optional p=60 used=0/35 dropped=35 reason=excluded_budget_exhausted preview=可选附录：历次方案对标记录与外部参考资料清单，可在预算紧张时整体舍弃。\n  [excluded] sec_optional_links optional p=5 used=0/19 dropped=19 reason=excluded_budget_exhausted preview=可选链接：相关文档索引与历史讨论链接。\n裁剪报告：被裁 7 段：sec_write_steps(trimmed) dropped=31/34 reason=budget_exceeded_lowest_priority；sec_slot_draft(excluded) dropped=29/29 reason=excluded_budget_exhausted；sec_slot_outline(excluded) dropped=23/23 reason=excluded_budget_exhausted；sec_history_prior(excluded) dropped=28/28 reason=excluded_budget_exhausted；sec_history_note(excluded) dropped=29/29 reason=excluded_budget_exhausted；sec_optional_appendix(excluded) dropped=35/35 reason=excluded_budget_exhausted；sec_optional_links(excluded) dropped=19/19 reason=excluded_budget_exhausted\n规则：estimate: nf_tokens_v1 deterministic (ASCII word run=1, CJK ideograph=1, other non-space=1, whitespace ignored); not a provider tokenizer | protected: constraints and evidence are reserved first at min(tokens_requested, token_cap); budget < protected tokens -> budget_too_small (NF-CTB-005, zero write) | trim_order: optional < history < slots < instructions (kind tier), then priority ascending, then section id ascending | over_budget: reduce trim candidates in trim_order until used <= total_budget; constraints/evidence are never trimmed | status: full = tokens_used == tokens_requested; trimmed = 0 < tokens_used < tokens_requested (kept prefix by token boundary); excluded = tokens_used == 0 and requested > 0 | reason: manual_cap if token_cap is the binding limit; else budget_exceeded_lowest_priority (trimmed) / excluded_budget_exhausted (excluded) | manual: token_cap limits a section's effective request to min(tokens_requested, token_cap); adjust --budget / --section --tokens / --section --priority re-allocates and appends history keeping old settings | summary: requested = sum(tokens_requested); used = sum(tokens_used) <= total_budget; dropped = requested - used; budget_remaining = total_budget - used",
+          "plan": {
+            "estimate": {
+              "method": "nf_tokens_v1: whitespace ignored; contiguous ASCII [A-Za-z0-9_]+ = 1 token; each CJK ideograph (U+3400-U+4DBF, U+4E00-U+9FFF, U+F900-U+FAFF) = 1 token; every other non-whitespace character = 1 token; deterministic estimate, not a provider tokenizer",
+              "name": "nf_tokens_v1"
+            },
+            "history": [
+              {
+                "action": "plan",
+                "at": "2026-12-19T05:00:00Z",
+                "changes": [],
+                "seq": 1,
+                "settings": {
+                  "budget": 150,
+                  "caps": {},
+                  "priorities": {
+                    "sec_evidence_budget": 90,
+                    "sec_evidence_memory": 95,
+                    "sec_history_note": 10,
+                    "sec_history_prior": 30,
+                    "sec_optional_appendix": 60,
+                    "sec_optional_links": 5,
+                    "sec_rules": 100,
+                    "sec_slot_draft": 40,
+                    "sec_slot_outline": 20,
+                    "sec_write_steps": 70
+                  }
+                },
+                "total_budget": 150
+              },
+              {
+                "action": "adjust",
+                "at": "2026-12-21T06:40:03Z",
+                "changes": [
+                  {
+                    "field": "budget",
+                    "from": 150,
+                    "section_id": null,
+                    "to": 96
+                  }
+                ],
+                "seq": 2,
+                "settings": {
+                  "budget": 96,
+                  "caps": {},
+                  "priorities": {
+                    "sec_evidence_budget": 90,
+                    "sec_evidence_memory": 95,
+                    "sec_history_note": 10,
+                    "sec_history_prior": 30,
+                    "sec_optional_appendix": 60,
+                    "sec_optional_links": 5,
+                    "sec_rules": 100,
+                    "sec_slot_draft": 40,
+                    "sec_slot_outline": 20,
+                    "sec_write_steps": 70
+                  }
+                },
+                "total_budget": 96
+              }
+            ],
+            "id": "ctb_0a93157634eedd98",
+            "input_digest": "a0ea382a11c2a78a6fe8596364d364c9d2ccca24df3e372a32de59a6e8916ff7",
+            "input_ref": "context-inputs/att_58c0ffee1a2b3d4e.json",
+            "plan_digest": "85e8ddaae9630d5c0fb79bb6b349db5133de637bd3cf25d1e7c39df8a101cb13",
+            "rules": [
+              "estimate: nf_tokens_v1 deterministic (ASCII word run=1, CJK ideograph=1, other non-space=1, whitespace ignored); not a provider tokenizer",
+              "protected: constraints and evidence are reserved first at min(tokens_requested, token_cap); budget < protected tokens -> budget_too_small (NF-CTB-005, zero write)",
+              "trim_order: optional < history < slots < instructions (kind tier), then priority ascending, then section id ascending",
+              "over_budget: reduce trim candidates in trim_order until used <= total_budget; constraints/evidence are never trimmed",
+              "status: full = tokens_used == tokens_requested; trimmed = 0 < tokens_used < tokens_requested (kept prefix by token boundary); excluded = tokens_used == 0 and requested > 0",
+              "reason: manual_cap if token_cap is the binding limit; else budget_exceeded_lowest_priority (trimmed) / excluded_budget_exhausted (excluded)",
+              "manual: token_cap limits a section's effective request to min(tokens_requested, token_cap); adjust --budget / --section --tokens / --section --priority re-allocates and appends history keeping old settings",
+              "summary: requested = sum(tokens_requested); used = sum(tokens_used) <= total_budget; dropped = requested - used; budget_remaining = total_budget - used"
+            ],
+            "schema": "nf-context-budget/1",
+            "sections": [
+              {
+                "allocated": 42,
+                "dropped_tokens": 0,
+                "id": "sec_rules",
+                "kind": "constraints",
+                "priority": 100,
+                "reason": null,
+                "ref": "docs/CLI.md#119",
+                "status": "full",
+                "text": "约束：输出必须使用中文；只引用 context 中列出的证据；不得编造来源；必须保留风险与回滚步骤。",
+                "token_cap": null,
+                "tokens_requested": 42,
+                "tokens_used": 42
+              },
+              {
+                "allocated": 31,
+                "dropped_tokens": 0,
+                "id": "sec_evidence_memory",
+                "kind": "evidence",
+                "priority": 95,
+                "reason": null,
+                "ref": "app/tests/test_v7_57_e2e.py",
+                "status": "full",
+                "text": "证据 A：V7-57 项目记忆 14 道 e2e 全部通过，共 2873 项文本卫生检查通过。",
+                "token_cap": null,
+                "tokens_requested": 31,
+                "tokens_used": 31
+              },
+              {
+                "allocated": 20,
+                "dropped_tokens": 0,
+                "id": "sec_evidence_budget",
+                "kind": "evidence",
+                "priority": 90,
+                "reason": null,
+                "ref": "app/schema/context_budget/nf-context-budget.schema.json",
+                "status": "full",
+                "text": "Evidence B: nf_tokens_v1 counts each CJK ideograph as one token and each ASCII word run as one token.",
+                "token_cap": null,
+                "tokens_requested": 20,
+                "tokens_used": 20
+              },
+              {
+                "allocated": 3,
+                "dropped_tokens": 31,
+                "id": "sec_write_steps",
+                "kind": "instructions",
+                "priority": 70,
+                "reason": "budget_exceeded_lowest_priority",
+                "status": "trimmed",
+                "text": "指令：按 1) 摘要 2) 证据 3) 风险 三节撰写，每节不超过五句，先写结论。",
+                "token_cap": null,
+                "tokens_requested": 34,
+                "tokens_used": 3,
+                "trimmed_preview": "按 1) 摘要 2) 证据 3) 风险 三节撰写，每节不超过五句，先写结论。",
+                "trimmed_text": "指令："
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 29,
+                "id": "sec_slot_draft",
+                "kind": "slots",
+                "priority": 40,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "槽位 draft：这里是发布说明初稿的占位内容，写作时由 draft 槽位替换。",
+                "token_cap": null,
+                "tokens_requested": 29,
+                "tokens_used": 0,
+                "trimmed_preview": "槽位 draft：这里是发布说明初稿的占位内容，写作时由 draft 槽位替换。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 23,
+                "id": "sec_slot_outline",
+                "kind": "slots",
+                "priority": 20,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "槽位 outline：标题、摘要、证据、风险、回滚五段提纲。",
+                "token_cap": null,
+                "tokens_requested": 23,
+                "tokens_used": 0,
+                "trimmed_preview": "槽位 outline：标题、摘要、证据、风险、回滚五段提纲。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 28,
+                "id": "sec_history_prior",
+                "kind": "history",
+                "priority": 30,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "上一轮：用户确认采用 V7-58 方案，要求优先保留约束与证据。",
+                "token_cap": null,
+                "tokens_requested": 28,
+                "tokens_used": 0,
+                "trimmed_preview": "上一轮：用户确认采用 V7-58 方案，要求优先保留约束与证据。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 29,
+                "id": "sec_history_note",
+                "kind": "history",
+                "priority": 10,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "更早：讨论过上下文预算按段分配，禁止把整串上下文直接截断。",
+                "token_cap": null,
+                "tokens_requested": 29,
+                "tokens_used": 0,
+                "trimmed_preview": "更早：讨论过上下文预算按段分配，禁止把整串上下文直接截断。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 35,
+                "id": "sec_optional_appendix",
+                "kind": "optional",
+                "priority": 60,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "可选附录：历次方案对标记录与外部参考资料清单，可在预算紧张时整体舍弃。",
+                "token_cap": null,
+                "tokens_requested": 35,
+                "tokens_used": 0,
+                "trimmed_preview": "可选附录：历次方案对标记录与外部参考资料清单，可在预算紧张时整体舍弃。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 19,
+                "id": "sec_optional_links",
+                "kind": "optional",
+                "priority": 5,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "text": "可选链接：相关文档索引与历史讨论链接。",
+                "token_cap": null,
+                "tokens_requested": 19,
+                "tokens_used": 0,
+                "trimmed_preview": "可选链接：相关文档索引与历史讨论链接。"
+              }
+            ],
+            "summary": {
+              "allocated": 96,
+              "budget_remaining": 0,
+              "counts": {
+                "excluded": 6,
+                "full": 3,
+                "trimmed": 1
+              },
+              "dropped": 194,
+              "excluded_ids": [
+                "sec_slot_draft",
+                "sec_slot_outline",
+                "sec_history_prior",
+                "sec_history_note",
+                "sec_optional_appendix",
+                "sec_optional_links"
+              ],
+              "requested": 290,
+              "trimmed_ids": [
+                "sec_write_steps"
+              ],
+              "used": 96
+            },
+            "task_id": "att_58c0ffee1a2b3d4e",
+            "total_budget": 96
+          },
+          "plan_digest": "85e8ddaae9630d5c0fb79bb6b349db5133de637bd3cf25d1e7c39df8a101cb13",
+          "plan_id": "ctb_0a93157634eedd98",
+          "plan_path": "context-budgets/ctb_0a93157634eedd98.json",
+          "report": {
+            "dropped": [
+              {
+                "allocated": 3,
+                "dropped_tokens": 31,
+                "id": "sec_write_steps",
+                "kind": "instructions",
+                "priority": 70,
+                "reason": "budget_exceeded_lowest_priority",
+                "status": "trimmed",
+                "tokens_requested": 34,
+                "tokens_used": 3,
+                "trimmed_preview": "按 1) 摘要 2) 证据 3) 风险 三节撰写，每节不超过五句，先写结论。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 29,
+                "id": "sec_slot_draft",
+                "kind": "slots",
+                "priority": 40,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 29,
+                "tokens_used": 0,
+                "trimmed_preview": "槽位 draft：这里是发布说明初稿的占位内容，写作时由 draft 槽位替换。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 23,
+                "id": "sec_slot_outline",
+                "kind": "slots",
+                "priority": 20,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 23,
+                "tokens_used": 0,
+                "trimmed_preview": "槽位 outline：标题、摘要、证据、风险、回滚五段提纲。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 28,
+                "id": "sec_history_prior",
+                "kind": "history",
+                "priority": 30,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 28,
+                "tokens_used": 0,
+                "trimmed_preview": "上一轮：用户确认采用 V7-58 方案，要求优先保留约束与证据。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 29,
+                "id": "sec_history_note",
+                "kind": "history",
+                "priority": 10,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 29,
+                "tokens_used": 0,
+                "trimmed_preview": "更早：讨论过上下文预算按段分配，禁止把整串上下文直接截断。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 35,
+                "id": "sec_optional_appendix",
+                "kind": "optional",
+                "priority": 60,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 35,
+                "tokens_used": 0,
+                "trimmed_preview": "可选附录：历次方案对标记录与外部参考资料清单，可在预算紧张时整体舍弃。"
+              },
+              {
+                "allocated": 0,
+                "dropped_tokens": 19,
+                "id": "sec_optional_links",
+                "kind": "optional",
+                "priority": 5,
+                "reason": "excluded_budget_exhausted",
+                "status": "excluded",
+                "tokens_requested": 19,
+                "tokens_used": 0,
+                "trimmed_preview": "可选链接：相关文档索引与历史讨论链接。"
+              }
+            ],
+            "dropped_ids": [
+              "sec_write_steps",
+              "sec_slot_draft",
+              "sec_slot_outline",
+              "sec_history_prior",
+              "sec_history_note",
+              "sec_optional_appendix",
+              "sec_optional_links"
+            ],
+            "plan_id": "ctb_0a93157634eedd98",
+            "report_digest": "17fefef379dca3008f0f7bb06e8f3f6675cb2be1ded34d6c656cdec3e1275a82",
+            "rules": [
+              "estimate: nf_tokens_v1 deterministic (ASCII word run=1, CJK ideograph=1, other non-space=1, whitespace ignored); not a provider tokenizer",
+              "protected: constraints and evidence are reserved first at min(tokens_requested, token_cap); budget < protected tokens -> budget_too_small (NF-CTB-005, zero write)",
+              "trim_order: optional < history < slots < instructions (kind tier), then priority ascending, then section id ascending",
+              "over_budget: reduce trim candidates in trim_order until used <= total_budget; constraints/evidence are never trimmed",
+              "status: full = tokens_used == tokens_requested; trimmed = 0 < tokens_used < tokens_requested (kept prefix by token boundary); excluded = tokens_used == 0 and requested > 0",
+              "reason: manual_cap if token_cap is the binding limit; else budget_exceeded_lowest_priority (trimmed) / excluded_budget_exhausted (excluded)",
+              "manual: token_cap limits a section's effective request to min(tokens_requested, token_cap); adjust --budget / --section --tokens / --section --priority re-allocates and appends history keeping old settings",
+              "summary: requested = sum(tokens_requested); used = sum(tokens_used) <= total_budget; dropped = requested - used; budget_remaining = total_budget - used"
+            ],
+            "schema": "nf-context-budget-report/1",
+            "summary": {
+              "allocated": 96,
+              "budget_remaining": 0,
+              "counts": {
+                "excluded": 6,
+                "full": 3,
+                "trimmed": 1
+              },
+              "dropped": 194,
+              "excluded_ids": [
+                "sec_slot_draft",
+                "sec_slot_outline",
+                "sec_history_prior",
+                "sec_history_note",
+                "sec_optional_appendix",
+                "sec_optional_links"
+              ],
+              "requested": 290,
+              "trimmed_ids": [
+                "sec_write_steps"
+              ],
+              "used": 96
+            },
+            "task_id": "att_58c0ffee1a2b3d4e",
+            "total_budget": 96
+          },
+          "schema": "nf-context-budget-operation/1",
+          "summary": {
+            "allocated": 96,
+            "budget_remaining": 0,
+            "counts": {
+              "excluded": 6,
+              "full": 3,
+              "trimmed": 1
+            },
+            "dropped": 194,
+            "excluded_ids": [
+              "sec_slot_draft",
+              "sec_slot_outline",
+              "sec_history_prior",
+              "sec_history_note",
+              "sec_optional_appendix",
+              "sec_optional_links"
+            ],
+            "requested": 290,
+            "trimmed_ids": [
+              "sec_write_steps"
+            ],
+            "used": 96
+          },
+          "total_budget": 96,
+          "written": true
         }
       }
     ],

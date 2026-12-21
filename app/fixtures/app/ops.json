@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "b9854f3813747a7a53e5c7cc02c7426e9c5cd8034a59bf57d1705dbc9ce0dba9",
+  "source_sha256": "d9edfe3c4a78cd6d113a406ea9f1b1d7f6e74ec0f21bb8abdd99a50f956bae5d",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1214,6 +1214,7 @@
     "ai-ledger-verify",
     "ai-retry-list",
     "ai-retry-show",
+    "ai-retry-start",
     "ai-retry-verify",
     "ai-run-verify",
     "ai-task-board-derive",
@@ -1333,6 +1334,7 @@
     "context-action-bar-verify",
     "context-assemble",
     "context-budget-list",
+    "context-budget-plan",
     "context-budget-show",
     "context-budget-verify",
     "context-list",
@@ -2174,11 +2176,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 844,
+    "total_ops": 846,
     "app_facing": 67,
-    "engine_only": 777,
+    "engine_only": 779,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 358
+    "unknown_documented": 360
   }
 }

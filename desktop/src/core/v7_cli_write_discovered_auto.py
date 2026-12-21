@@ -24,6 +24,8 @@ OPS: Dict[str, dict] = {
     "release-note-draft": {"family": "release-note", "verb": "draft", "arg": "set", "kind": "@set", "fixture": "release_note", "value": "change-set/sets/chs_110c1e1f1fd127aa.json", "schema": "nf-release-note-write-result/1"},
     "undo-tree-undo": {"family": "undo-tree", "verb": "undo", "arg": "tree", "kind": "@tree", "fixture": "undo_tree", "value": "undo-trees/utr_b73bf743d6b75a65.json", "schema": "nf-undo-tree-operation/1"},
     "workspace-layout-switch": {"family": "workspace-layout", "verb": "switch", "arg": "name", "kind": "@name", "fixture": "workspace_layout", "value": "writing", "schema": "nf-workspace-layout-operation/1"},
+    "ai-retry-start": {"family": "ai-retry", "verb": "start", "arg": "schema", "kind": "schema", "fixture": "ai_retry", "value": "$TMP/root/ai-retry-runs/rty_08802d6bb51ebaa7.json", "schema": "nf-retry-operation/1"},
+    "context-budget-plan": {"family": "context-budget", "verb": "plan", "arg": "input", "kind": "@input", "fixture": "context_budget", "value": "$TMP/root/context-inputs/att_58c0ffee1a2b3d4e.json", "schema": "nf-context-budget-operation/1"},
 }
 PY_OPS: Dict[str, str] = {_name: "fs_write" for _name in OPS}
 
@@ -75,6 +77,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if not isinstance(req, dict): raise ValueError("op 请求体必须是 JSON object")
     spec = OPS[name]
     root, value = _checked_inputs(name, spec, req)
+    value = value.replace("$TMP/root", root)
     env, rc = _invoke(_argv_for(spec, root, value), name)
     return _result_or_raise(env, rc)
 __all__ = ["OPS", "PY_OPS", "run_op"]

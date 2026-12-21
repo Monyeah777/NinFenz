@@ -198,6 +198,11 @@ PY_OPS.update(STAGE5_WRITE_OPS)
 
 PY_OPS.update(STAGE7_WRITE_OPS)
 
+PY_OPS.update({
+    "ai-retry-start": "fs_write",
+    "context-budget-plan": "fs_write",
+})
+
 
 def classify(name: str) -> str:
     return _classify_impl(name, READ_OPS, WRITE_OPS)
