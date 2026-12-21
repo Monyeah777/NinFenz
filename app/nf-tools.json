@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 854,
+  "count": 855,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -52,6 +52,7 @@
     "change-set-search",
     "change-set-show",
     "change-set-verify",
+    "clarification-box-ask",
     "clarification-box-list",
     "clarification-box-show",
     "clarification-box-verify",
@@ -381,7 +382,7 @@
   ],
   "side_effects": {
     "none": 623,
-    "fs_write": 231,
+    "fs_write": 232,
     "unknown": 0
   },
   "ops": [
@@ -2578,6 +2579,25 @@
       "result": "`nf-claim-ledger/1` / `nf-claim-report/1`",
       "exit": "evidence 不符 → 1",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "clarification-box-ask",
+      "documented": false,
+      "request_fields": [
+        "kind",
+        "prompt",
+        "root",
+        "task"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -16243,7 +16263,7 @@
       ]
     }
   ],
-  "registry_digest": "a940d145832867eba320258f7b539973176c518af55dbe5e64732bfb92c92fe3",
-  "registry_version": "cap-reg-2026-12-21.27",
-  "digest": "acc12531556bbecd432422d4a73c6a13f03d3f8959ef03920f6d698be5d5eed6"
+  "registry_digest": "e5ca0c680a96c66442f6efe2f3db7d34e451f7ab1ef878b1e208627469b71c9c",
+  "registry_version": "cap-reg-2026-12-21.28",
+  "digest": "bb41883597dcebe38a9bae45e3d4ac53d02c31f23d6536184283d07fe35a592b"
 }

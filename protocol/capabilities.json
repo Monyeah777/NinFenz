@@ -42,6 +42,7 @@
     "ccos-build-task": "ccos",
     "ccos-import-result": "ccos",
     "claim-add": "audit",
+    "clarification-box-ask": "edit",
     "combo-workbench-compat-ack": "edit",
     "combo-workbench-compat-save": "edit",
     "combo-workbench-create-order": "edit",

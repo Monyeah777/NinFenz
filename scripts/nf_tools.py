@@ -198,6 +198,8 @@ PY_OPS.update(STAGE5_WRITE_OPS)
 PY_OPS.update(STAGE7_WRITE_OPS); PY_OPS.update(STAGE8_WRITE_OPS)
 PY_OPS.update(STAGE9_PY_OPS)
 
+PY_OPS.update({"clarification-box-ask": "fs_write"})
+
 
 def classify(name: str) -> str:
     return _classify_impl(name, READ_OPS, WRITE_OPS)

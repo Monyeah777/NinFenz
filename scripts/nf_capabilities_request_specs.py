@@ -732,3 +732,7 @@ for _v7_name, (_v7_args, _v7_types, _v7_conf) in _V7_MULTI_AUTO_SPECS.items():
         _props["confirm"] = {"type": "boolean"}
         _req.append("confirm")
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": _req, "properties": _props}
+#: 阶段10 3-required 写：clarification-box-ask（kind 带 choices）。
+EXTRA_REQUEST_SPECS["clarification-box-ask"] = {"required": ["root", "task", "kind", "prompt"],
+    "properties": {"root": {"type": "string", "minLength": 1}, "task": {"type": "string", "minLength": 1},
+                   "kind": {"type": "string", "enum": ["choice", "fill"]}, "prompt": {"type": "string", "minLength": 1}}}

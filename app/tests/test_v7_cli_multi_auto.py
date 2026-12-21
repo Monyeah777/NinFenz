@@ -24,10 +24,10 @@ def _grant(tmp_path: Path, name="grant.json", granted=("edit",)) -> Path:
     return p
 
 def test_multi_auto_registry_golden_contract() -> None:
-    assert len(auto.OPS) == 8
+    assert len(auto.OPS) == 9
     reads = [k for k, v in auto.OPS.items() if not v["write"]]
     writes = [k for k, v in auto.OPS.items() if v["write"]]
-    assert len(reads) == 5 and len(writes) == 3
+    assert len(reads) == 5 and len(writes) == 4
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
     caps = json.loads((REPO / "protocol" / "capabilities.json").read_text(encoding="utf-8"))["capabilities"]

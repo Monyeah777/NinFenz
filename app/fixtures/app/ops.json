@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "2124f9905469c268262b67b056f7b7cff448231909020924ca5d2c5503f38df6",
+  "source_sha256": "2b72b7c17447d53cf27c22648cf7e83bd89aee70489e4f904e2c5cc7ef8a977f",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1282,6 +1282,7 @@
     "change-set-verify",
     "claim-add",
     "claim-verify",
+    "clarification-box-ask",
     "clarification-box-list",
     "clarification-box-show",
     "clarification-box-verify",
@@ -2184,11 +2185,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 854,
+    "total_ops": 855,
     "app_facing": 67,
-    "engine_only": 787,
+    "engine_only": 788,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 368
+    "unknown_documented": 369
   }
 }

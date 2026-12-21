@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 890
+    "pro": 891
   },
   "daily": [
     {
@@ -2336,6 +2336,22 @@
         "export"
       ],
       "title": "claim-verify"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "clarification-box-ask",
+      "ops": [
+        "clarification-box-ask"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "clarification-box-ask"
     },
     {
       "default": "allow",

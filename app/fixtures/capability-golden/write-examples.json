@@ -8332,6 +8332,100 @@
         }
       }
     ],
+    "clarification-box-ask": [
+      {
+        "input": {
+          "kind": "fill",
+          "prompt": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+          "root": "$TMP/root",
+          "task": "att_b64076c1d871f744"
+        },
+        "name": "clarification-box-ask-auto",
+        "output": {
+          "action": "ask",
+          "already": false,
+          "box": {
+            "box_digest": "ee789a8d34296481dddfb803d900584b751356cf5026ef5f80839e56db4b25cc",
+            "created_at": "2026-12-21T07:29:47Z",
+            "history": [
+              {
+                "action": "ask",
+                "at": "2026-12-21T07:29:47Z",
+                "by": null,
+                "detail": "blocking",
+                "from": null,
+                "question_id": "clq_2a895388e6816df4",
+                "seq": 1,
+                "to": "open"
+              }
+            ],
+            "id": "clb_28e298e297fb30db",
+            "questions": [
+              {
+                "blocking": true,
+                "id": "clq_2a895388e6816df4",
+                "kind": "fill",
+                "prompt": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+                "status": "open"
+              }
+            ],
+            "schema": "nf-clarification-box/1",
+            "slot_id": "brief",
+            "task_id": "att_b64076c1d871f744",
+            "task_ref": {
+              "board_digest": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+              "board_id": "atb_459b75d93a2717dc",
+              "board_path": "ai-task-boards/atb_459b75d93a2717dc.json",
+              "slot_id": "brief",
+              "slot_path": "orders/po_ai-board-0001.json",
+              "slot_pointer": "/inputs/0",
+              "task_id": "att_b64076c1d871f744"
+            }
+          },
+          "box_digest": "ee789a8d34296481dddfb803d900584b751356cf5026ef5f80839e56db4b25cc",
+          "box_id": "clb_28e298e297fb30db",
+          "box_path": "clarification-boxes/clb_28e298e297fb30db.json",
+          "context": {
+            "blocking_questions": [
+              "clq_2a895388e6816df4"
+            ],
+            "box_digest": "ee789a8d34296481dddfb803d900584b751356cf5026ef5f80839e56db4b25cc",
+            "box_id": "clb_28e298e297fb30db",
+            "box_path": "clarification-boxes/clb_28e298e297fb30db.json",
+            "complete": false,
+            "context_digest": "86fc46b2161469f01c6df976f17ee9db9b627a429ccdc911807869ab0feaa110",
+            "items": [],
+            "open_questions": [
+              "clq_2a895388e6816df4"
+            ],
+            "schema": "nf-clarification-context/1",
+            "slot_id": "brief",
+            "task_id": "att_b64076c1d871f744",
+            "task_ref": {
+              "board_digest": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+              "board_id": "atb_459b75d93a2717dc",
+              "board_path": "ai-task-boards/atb_459b75d93a2717dc.json",
+              "slot_id": "brief",
+              "slot_path": "orders/po_ai-board-0001.json",
+              "slot_pointer": "/inputs/0",
+              "task_id": "att_b64076c1d871f744"
+            }
+          },
+          "human": "澄清问题箱 clb_28e298e297fb30db · ask 已写入 · clarification-boxes/clb_28e298e297fb30db.json\n- [open] clq_2a895388e6816df4 (fill, blocking) 133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d\n上下文：att_b64076c1d871f744 @ brief · items=0 open=1 blocking=1 complete=false\n仍阻塞（不猜值，需人类回答）：clq_2a895388e6816df4",
+          "question": {
+            "blocking": true,
+            "id": "clq_2a895388e6816df4",
+            "kind": "fill",
+            "prompt": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d",
+            "status": "open"
+          },
+          "schema": "nf-clarification-box-operation/1",
+          "slot_id": "brief",
+          "task_id": "att_b64076c1d871f744",
+          "written": true
+        }
+      }
+    ],
     "combo-workbench-compat-ack": [
       {
         "input": {

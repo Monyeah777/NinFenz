@@ -238,7 +238,7 @@ def test_q01_schema_fixtures_registry_docs_error_codes_and_freshness():
         assert p.returncode == 0, script + chr(10) + p.stdout[-800:] + p.stderr[-800:]
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
     by = {e["name"]: e for e in reg["entries"]}
-    assert len(reg["entries"]) == 854
+    assert len(reg["entries"]) == 855
     for op in READ_OPS:
         e = by[op]
         assert e["annotations"]["readOnlyHint"] is True and e["annotations"]["idempotentHint"] is True, op
@@ -979,5 +979,5 @@ def test_q14_existing_faces_regression_and_v645_646_647_semantics_unchanged(core
     stems = sorted(p.name[:-len(".schema.json")] for p in SCHEMA_DIR.glob("*.schema.json"))
     assert len(stems) == 383
     reg = json.loads((REPO / "app" / "capability-registry.json").read_text(encoding="utf-8"))
-    assert len(reg["entries"]) == 854
+    assert len(reg["entries"]) == 855
     assert _verify(core, root)["ok"] is True

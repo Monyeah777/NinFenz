@@ -26,6 +26,8 @@ OPS: Dict[str, dict] = {
         "args": [{"name": "source", "kind": "@source", "type": "string", "value": "isrc_intro"}, {"name": "locale", "kind": "@locale", "type": "string", "value": "en"}]},
     "compare-version-save": {"family": "compare-version", "verb": "save", "fixture": "compare_version", "schema": "nf-compare-write-result/1", "write": True, "confirm": False,
         "args": [{"name": "a", "kind": "@a", "type": "string", "value": "xingqiao-1.0"}, {"name": "b", "kind": "@b", "type": "string", "value": "xingqiao-1.0"}]},
+    "clarification-box-ask": {"family": "clarification-box", "verb": "ask", "fixture": "clarification_box", "schema": "nf-clarification-box-operation/1", "write": True, "confirm": False,
+        "args": [{"name": "task", "kind": "@task", "type": "string", "value": "att_b64076c1d871f744"}, {"name": "kind", "kind": "kind", "type": "string", "value": "fill", "choices": ["choice", "fill"]}, {"name": "prompt", "kind": "prompt", "type": "string", "value": "133b4a21df4555ece45baaca14a09583bd9e2f1b9427b5421612da24e2f77b4d"}]},
 }
 PY_OPS: Dict[str, str] = {_name: ("fs_write" if _spec["write"] else "none") for _name, _spec in OPS.items()}
 
