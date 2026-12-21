@@ -1,5 +1,53 @@
 {
   "examples": {
+    "a11y-route-init": [
+      {
+        "input": {
+          "root": "$TMP/root"
+        },
+        "name": "a11y-route-init-auto",
+        "output": {
+          "action": "init",
+          "already": false,
+          "changed": true,
+          "init_digest": "54784f547ec47a72fe50347b6e4338257fbf6fb6d93d74f16f9b4d527ee746f7",
+          "initialized": true,
+          "message": "a11y-route 初始化完成：state 就绪（尚未 start）；下一步 nf a11y-route start",
+          "order_digest": "71732a7798ce46d15fc4d811df109bcd3ea9963f72e94ea31eb25388f4a9984c",
+          "order_id": "po_ai-board-0001",
+          "order_sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+          "route_digest": "efa055f68b990e4664b427b375b907a2b209baec9143133b92928759958ef332",
+          "route_id": "a11y_po_ai-board-0001",
+          "route_sha256": "1dbd509b9b3cf11ffccbdf585d108efb72faa991fb0dc067a6aceeda8bafd8a8",
+          "schema": "nf-accessibility-route-init/1",
+          "session": "ars_e8d33291936675aa",
+          "state": {
+            "complete": false,
+            "completed_order": false,
+            "created_at": "2026-12-20T16:22:21Z",
+            "current": null,
+            "focus_index": -1,
+            "history": [],
+            "order_digest": "71732a7798ce46d15fc4d811df109bcd3ea9963f72e94ea31eb25388f4a9984c",
+            "order_id": "po_ai-board-0001",
+            "order_sha256": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+            "route_digest": "efa055f68b990e4664b427b375b907a2b209baec9143133b92928759958ef332",
+            "route_id": "a11y_po_ai-board-0001",
+            "route_sha256": "1dbd509b9b3cf11ffccbdf585d108efb72faa991fb0dc067a6aceeda8bafd8a8",
+            "schema": "nf-accessibility-route-state/1",
+            "session": "ars_e8d33291936675aa",
+            "started": false,
+            "state_digest": "b9e34da76d7b897f203c923b33fd570b93b16d894594960c9326024e2eb4612f",
+            "step": null,
+            "step_index": 0,
+            "steps_total": 5,
+            "updated_at": "2026-12-20T16:22:21Z"
+          },
+          "state_digest": "b9e34da76d7b897f203c923b33fd570b93b16d894594960c9326024e2eb4612f",
+          "written": true
+        }
+      }
+    ],
     "action-apply": [
       {
         "input": {
@@ -19095,6 +19143,50 @@
             "tree": "2938879a317b47d0b5d613422c830ee955fd4c29a5f8f35394e725c643d52048",
             "version": "0.1.0"
           }
+        }
+      }
+    ],
+    "inline-help-disable": [
+      {
+        "input": {
+          "root": "$TMP/root"
+        },
+        "name": "inline-help-disable-auto",
+        "output": {
+          "action": "disable",
+          "already": false,
+          "changed": true,
+          "enabled": false,
+          "schema": "nf-inline-help-toggle/1",
+          "settings": {
+            "digest": "0ec5e131fa1b1a8354b1915e86d8a3273a55f047063496a6425a0141f6e75a2e",
+            "enabled": false,
+            "schema": "nf-inline-help-settings/1",
+            "updated_at": "2026-12-20T16:22:21Z"
+          },
+          "toggle_digest": "4b5d34acf0f957a2eec6c479109a57074c107917155d8c7c951ca295fafcee16"
+        }
+      }
+    ],
+    "inline-help-enable": [
+      {
+        "input": {
+          "root": "$TMP/root"
+        },
+        "name": "inline-help-enable-auto",
+        "output": {
+          "action": "enable",
+          "already": false,
+          "changed": true,
+          "enabled": true,
+          "schema": "nf-inline-help-toggle/1",
+          "settings": {
+            "digest": "492e5501c7c196dbeab48627b44883130b64be0b9a6123e32287e78be5e66579",
+            "enabled": true,
+            "schema": "nf-inline-help-settings/1",
+            "updated_at": "2026-12-20T16:22:20Z"
+          },
+          "toggle_digest": "fbb0cafa57eaec27af1c6b6a146bd0f3b1e438edf397211ab5a9af2010cfb822"
         }
       }
     ],
@@ -40553,6 +40645,28 @@
           "status": "ready",
           "zip_bytes": 21391,
           "zip_sha256": "a2d255e2a92bf89798c3940ad542111188430007f8448904eb2e72b7fb2fd739"
+        }
+      }
+    ],
+    "workspace-layout-reset-default": [
+      {
+        "input": {
+          "root": "$TMP/root"
+        },
+        "name": "workspace-layout-reset-default-auto",
+        "output": {
+          "action": "reset",
+          "active": "writing",
+          "already": false,
+          "history_count": 1,
+          "id": "wlt_d8173d52bc7b9bbc",
+          "layout_digest": "246e70ca26d79293e5196a6668e3a808d631d08782c31934864d804e8c0f57e2",
+          "name": "writing",
+          "previous_active": "writing",
+          "result_digest": "6d216f6e5b04421c6f253a881e9ed41b880a48d788225fc038a0eb86f751e295",
+          "schema": "nf-workspace-layout-operation/1",
+          "state_digest": "30e32253892a3763e7b5b40cb1a23e73c3d068227fa59d24bb15c9586368e815",
+          "written": true
         }
       }
     ]

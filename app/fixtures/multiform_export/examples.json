@@ -244,15 +244,15 @@
       "failed": 0
     },
     "manifest": "multiform-exports/manifests/mfx_7b80dce306de829c.json",
-    "manifest_digest": "69cf92723ad89d44edf0f157ae8bcfc3b02cd2e5b9f26f32bacd50cd9fb230d3",
+    "manifest_digest": "7a17dc430c00ab9819496458dc80fbee9d78b1049cbec6a56295239e5dfaeaa7",
     "outputs": [
       {
         "target_id": "t_long_pdf",
         "form": "long",
         "format": "pdf",
         "path": "multiform-exports/mfx_7b80dce306de829c/long-t_long_pdf.pdf",
-        "bytes": 26987,
-        "sha256": "0b03cad791fecc5d7c663f05cc15b2ab99faba86d70a56f4ab62e72a21753afd",
+        "bytes": 27882,
+        "sha256": "4ba8c66bbde82fb3afd796decb6896572c8ea285561d84f734b086573ce7d8ee",
         "output_digest": "46030a75eb7008613426dda193a5f0c98f6fed9a6e64d503bd28bc0c0e95861c",
         "attempt": 1
       },
@@ -261,8 +261,8 @@
         "form": "card",
         "format": "pdf",
         "path": "multiform-exports/mfx_7b80dce306de829c/card-t_card_pdf.pdf",
-        "bytes": 22040,
-        "sha256": "209139eefb9760393c17a26d3de4ec9720060873321846500e916967fecd9b05",
+        "bytes": 23051,
+        "sha256": "9d916027a6c77e6604d7b575aab749d5d1dec195fea5e7c6c110dcc874a698d2",
         "output_digest": "4cf1e64f25d59d84b926ff2ac6fd824c97b79ad920278b1816268ecff879dfb4",
         "attempt": 1
       },
@@ -271,8 +271,8 @@
         "form": "qa",
         "format": "pdf",
         "path": "multiform-exports/mfx_7b80dce306de829c/qa-t_qa_pdf.pdf",
-        "bytes": 26319,
-        "sha256": "79d6ad24fe23c64e181d3ddee3fc9c5465eebb014545570b9c3d0daa4e72df54",
+        "bytes": 27497,
+        "sha256": "48146908e2aa587bcd0742116a8643757cc7d5935466fa9a3902a8de1a110165",
         "output_digest": "89dba883654636f2cb683d27d0fe35e633c7967a533ed4792206a1b6d25f5809",
         "attempt": 1
       },

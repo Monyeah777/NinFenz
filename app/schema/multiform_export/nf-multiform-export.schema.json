@@ -28,6 +28,9 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$"
     },
+    "style": {
+      "$ref": "#/$defs/style"
+    },
     "source": {
       "$ref": "#/$defs/sourceRef"
     },
@@ -389,6 +392,169 @@
         "partial",
         "failed"
       ]
+    },
+    "styleTokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "font_family",
+        "font_size_pt",
+        "heading_sizes_pt",
+        "line_height",
+        "paragraph_spacing_pt",
+        "margins_pt",
+        "cover",
+        "colors"
+      ],
+      "properties": {
+        "font_family": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "font_size_pt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "heading_sizes_pt": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          }
+        },
+        "line_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "paragraph_spacing_pt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        "margins_pt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "top",
+            "right",
+            "bottom",
+            "left"
+          ],
+          "properties": {
+            "top": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "right": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "bottom": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            },
+            "left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          }
+        },
+        "cover": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title_size_pt",
+            "subtitle_size_pt",
+            "footer_size_pt",
+            "rule"
+          ],
+          "properties": {
+            "title_size_pt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            },
+            "subtitle_size_pt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            },
+            "footer_size_pt": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 400
+            },
+            "rule": {
+              "type": "boolean"
+            }
+          }
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "text",
+            "heading",
+            "accent",
+            "background"
+          ],
+          "properties": {
+            "text": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "heading": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          }
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "pack_digest",
+        "tokens"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pack_digest": {
+          "$ref": "#/$defs/hex64"
+        },
+        "tokens": {
+          "$ref": "#/$defs/styleTokens"
+        }
+      }
     }
   }
 }

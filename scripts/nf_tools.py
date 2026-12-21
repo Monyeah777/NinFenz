@@ -176,6 +176,23 @@ PY_OPS.update({
 
 PY_OPS.update(STAGE2_PY_OPS)
 
+PY_OPS.update({
+    "compare-version-versions": "none",
+    "duplicate-scan": "none",
+    "form-consistency-check": "none",
+    "multiform-graph": "none",
+    "multiform-show": "none",
+})
+
+
+PY_OPS.update({
+    "workspace-layout-reset-default": "fs_write",
+    "inline-help-enable": "fs_write",
+    "inline-help-disable": "fs_write",
+    "a11y-route-init": "fs_write",
+})
+
+
 
 def classify(name: str) -> str:
     return _classify_impl(name, READ_OPS, WRITE_OPS)

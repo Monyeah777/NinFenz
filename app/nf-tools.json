@@ -7,9 +7,10 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 809,
+  "count": 818,
   "documented_count": 486,
   "undocumented": [
+    "a11y-route-init",
     "a11y-route-landmarks",
     "a11y-route-shortcuts",
     "a11y-route-show",
@@ -48,6 +49,7 @@
     "compare-version-list",
     "compare-version-show",
     "compare-version-verify",
+    "compare-version-versions",
     "compose-render",
     "compose-validate",
     "conditional-route-list",
@@ -109,6 +111,7 @@
     "drag-drop-list-windows",
     "drag-drop-verify",
     "duplicate-list",
+    "duplicate-scan",
     "duplicate-verify",
     "evidence-snapshot-compare",
     "evidence-snapshot-list",
@@ -128,6 +131,7 @@
     "form-a11y-list",
     "form-a11y-verify",
     "form-check",
+    "form-consistency-check",
     "form-consistency-receipts",
     "form-consistency-show",
     "form-list",
@@ -146,7 +150,9 @@
     "iade-claim-update",
     "iade-rename-document",
     "iade-workbench-graph",
+    "inline-help-disable",
     "inline-help-do",
+    "inline-help-enable",
     "inline-help-hint",
     "inline-help-list",
     "inline-help-show",
@@ -181,8 +187,10 @@
     "multiform-check",
     "multiform-export-list",
     "multiform-export-verify",
+    "multiform-graph",
     "multiform-links",
     "multiform-list",
+    "multiform-show",
     "multiform-trace",
     "multiform-verify",
     "number-eval",
@@ -330,16 +338,33 @@
     "workbench-graph",
     "workspace-layout-current",
     "workspace-layout-list",
+    "workspace-layout-reset-default",
     "workspace-layout-resolve",
     "workspace-layout-show",
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 601,
-    "fs_write": 208,
+    "none": 606,
+    "fs_write": 212,
     "unknown": 0
   },
   "ops": [
+    {
+      "name": "a11y-route-init",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
     {
       "name": "a11y-route-landmarks",
       "documented": false,
@@ -2734,6 +2759,22 @@
       ]
     },
     {
+      "name": "compare-version-versions",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "compose-render",
       "documented": false,
       "request_fields": [
@@ -4629,6 +4670,22 @@
       ]
     },
     {
+      "name": "duplicate-scan",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "duplicate-verify",
       "documented": false,
       "request_fields": [
@@ -5416,6 +5473,22 @@
         "root",
         "units",
         "version"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "form-consistency-check",
+      "documented": false,
+      "request_fields": [
+        "root"
       ],
       "request": "",
       "result": "",
@@ -6911,6 +6984,22 @@
       ]
     },
     {
+      "name": "inline-help-disable",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "inline-help-do",
       "documented": false,
       "request_fields": [
@@ -6920,6 +7009,22 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "inline-help-enable",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -7908,6 +8013,22 @@
       ]
     },
     {
+      "name": "multiform-graph",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "multiform-links",
       "documented": false,
       "request_fields": [
@@ -7926,6 +8047,22 @@
     },
     {
       "name": "multiform-list",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "multiform-show",
       "documented": false,
       "request_fields": [
         "root"
@@ -15240,6 +15377,22 @@
       ]
     },
     {
+      "name": "workspace-layout-reset-default",
+      "documented": false,
+      "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "workspace-layout-resolve",
       "documented": false,
       "request_fields": [
@@ -15306,7 +15459,7 @@
       ]
     }
   ],
-  "registry_digest": "a619f8031ec72e187e57a9ebce9b67a76c8bddd2a6c069b5587f132c21df92d0",
-  "registry_version": "cap-reg-2026-12-21.20",
-  "digest": "c04c84da2eca812dd62745b63e9ea2585d5cbd54a0fa48e32f931840218d2ff0"
+  "registry_digest": "8ff101dde8e955d6acde323c0f93526f6280cb08cb473d3c78cea68205e9fee9",
+  "registry_version": "cap-reg-2026-12-21.21",
+  "digest": "22a868bb2ad0bf03bee9e43f3b9491d6a1dcb37d4ac8fa1412fbe3b6b4c88e1d"
 }

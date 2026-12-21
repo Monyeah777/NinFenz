@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 845
+    "pro": 854
   },
   "daily": [
     {
@@ -406,6 +406,22 @@
     }
   ],
   "pro": [
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "a11y-route-init",
+      "ops": [
+        "a11y-route-init"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "a11y-route-init"
+    },
     {
       "default": "allow",
       "effect": "read",
@@ -2482,6 +2498,22 @@
       "title": "compare-version-verify"
     },
     {
+      "default": "allow",
+      "effect": "read",
+      "name": "compare-version-versions",
+      "ops": [
+        "compare-version-versions"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compare-version-versions"
+    },
+    {
       "default": "ask",
       "effect": "write",
       "name": "compile_recipe",
@@ -4233,6 +4265,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "duplicate-scan",
+      "ops": [
+        "duplicate-scan"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "duplicate-scan"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "duplicate-verify",
       "ops": [
         "duplicate-verify"
@@ -4959,6 +5007,22 @@
         "export"
       ],
       "title": "form-check"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "form-consistency-check",
+      "ops": [
+        "form-consistency-check"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "form-consistency-check"
     },
     {
       "default": "allow",
@@ -6255,6 +6319,22 @@
       "title": "induction-start"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "inline-help-disable",
+      "ops": [
+        "inline-help-disable"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-disable"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "inline-help-do",
@@ -6269,6 +6349,22 @@
         "export"
       ],
       "title": "inline-help-do"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "inline-help-enable",
+      "ops": [
+        "inline-help-enable"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "inline-help-enable"
     },
     {
       "default": "allow",
@@ -7175,6 +7271,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "multiform-graph",
+      "ops": [
+        "multiform-graph"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-graph"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "multiform-links",
       "ops": [
         "multiform-links"
@@ -7203,6 +7315,22 @@
         "export"
       ],
       "title": "multiform-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "multiform-show",
+      "ops": [
+        "multiform-show"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "multiform-show"
     },
     {
       "default": "allow",
@@ -13760,6 +13888,22 @@
         "export"
       ],
       "title": "workspace-layout-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "workspace-layout-reset-default",
+      "ops": [
+        "workspace-layout-reset-default"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-reset-default"
     },
     {
       "default": "allow",

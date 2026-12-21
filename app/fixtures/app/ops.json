@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "3282d8ff0eb8f6506a95dd5b8195ede9663acf8251177e3a839b7e9daebfb0e4",
+  "source_sha256": "d0246b6d449f61f0bc1af4267cf1012ec3ad6d1bd39eb9e80fecd56823d22a12",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1176,6 +1176,7 @@
     }
   ],
   "engine_only": [
+    "a11y-route-init",
     "a11y-route-landmarks",
     "a11y-route-shortcuts",
     "a11y-route-show",
@@ -1291,6 +1292,7 @@
     "compare-version-list",
     "compare-version-show",
     "compare-version-verify",
+    "compare-version-versions",
     "compose-render",
     "compose-run",
     "compose-validate",
@@ -1388,6 +1390,7 @@
     "drag-drop-verify",
     "dry-run-compare",
     "duplicate-list",
+    "duplicate-scan",
     "duplicate-verify",
     "edit-append",
     "edit-replay",
@@ -1426,6 +1429,7 @@
     "form-a11y-list",
     "form-a11y-verify",
     "form-check",
+    "form-consistency-check",
     "form-consistency-receipts",
     "form-consistency-show",
     "form-list",
@@ -1502,7 +1506,9 @@
     "induction-decide",
     "induction-show",
     "induction-start",
+    "inline-help-disable",
     "inline-help-do",
+    "inline-help-enable",
     "inline-help-hint",
     "inline-help-list",
     "inline-help-show",
@@ -1552,8 +1558,10 @@
     "multiform-check",
     "multiform-export-list",
     "multiform-export-verify",
+    "multiform-graph",
     "multiform-links",
     "multiform-list",
+    "multiform-show",
     "multiform-trace",
     "multiform-verify",
     "my-action-list",
@@ -1915,6 +1923,7 @@
     "workspace-bundle-verify",
     "workspace-layout-current",
     "workspace-layout-list",
+    "workspace-layout-reset-default",
     "workspace-layout-resolve",
     "workspace-layout-show",
     "workspace-layout-verify"
@@ -2139,11 +2148,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 809,
+    "total_ops": 818,
     "app_facing": 67,
-    "engine_only": 742,
+    "engine_only": 751,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 323
+    "unknown_documented": 332
   }
 }

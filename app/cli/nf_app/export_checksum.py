@@ -11,6 +11,15 @@ manifest/detached 自校验问题全部列出（不短路）。receipt 模式独
 写出同结构清单（role 保留）。纯 Python；未接 Rust op / MCP / Studio / TUI。
 摘要为本地 canonical sha256 链（非签名）；同时改写 manifest 与 detached 的拥有写权限者可重造自洽清单，
 本工具没有外部信任锚/透明日志，不承诺识破这种全量重造。
+
+可选增强（不影响旧无签行为/输出字节/verify_digest/list_digest）：
+  * 若导出目录存在旁路签名 checksums.nf-export-checksum.json.sig（Ed25519，域 nf.export-checksum/1），
+    verify/show/list 会用可信公钥（参数 trusted_public_keys 或环境变量 NF_INTEGRITY_TRUSTED_KEYS，
+    os.pathsep 分隔的公钥 JSON 文件）验签；.sig 存在但不可信/缺 key/被改 → 明确 signature_check 问题并 invalid；
+    没有 .sig 时完全不检查且输出保持不变（向后兼容）。签名用 `nf integrity sign --input <manifest> --key <seed>
+    --domain nf.export-checksum/1` 或 xc.sign_manifest()。
+  * generate 的 manifest+detached 双文件写入走 FileLock+FileTransaction（journal 位于导出目录外的兄弟隐藏目录
+    .nf-export-checksum-txn/<hash>/，崩溃后下次 generate 自动恢复；不污染导出内容）。
 """
 from __future__ import annotations
 
@@ -23,6 +32,8 @@ from typing import Any
 
 from .canonical import JsonParseError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
+from .file_lock import FileLock, LockError, LockTimeout
+from .file_txn import FileTransaction, TxnError, recover_transactions
 from .paths import schema_dir
 
 NL = chr(10)
@@ -45,6 +56,11 @@ SCHEMA_DIR_NAME = "export_checksum"
 MANIFEST_NAME = "checksums.nf-export-checksum.json"
 DIGEST_NAME = "checksums.nf-export-checksum.digest"
 CHECKSUM_ARTIFACTS = (MANIFEST_NAME, DIGEST_NAME)
+MANIFEST_SIG_NAME = MANIFEST_NAME + ".sig"
+SIGNATURE_DOMAIN = "nf.export-checksum/1"
+TRUSTED_KEYS_ENV = "NF_INTEGRITY_TRUSTED_KEYS"
+TXN_DIR_NAME = ".nf-export-checksum-txn"
+_txn_failpoint = None  # 仅测试/故障注入使用：callable(stage)；生产保持 None
 TOOL = "nf export-checksum"
 DEFAULT_ACTOR = "nf-export-checksum"
 RECEIPT_SCHEMA = "nf-build-receipt/1"
@@ -178,7 +194,7 @@ def _scan_regular_files(rootp: Path) -> dict[str, Path]:
     out: dict[str, Path] = {}
     for cur, dirs, names in os.walk(rootp, followlinks=False):
         curp = Path(cur)
-        dirs[:] = sorted(d for d in dirs if not (curp / d).is_symlink())
+        dirs[:] = sorted(d for d in dirs if not (curp / d).is_symlink() and d != TXN_DIR_NAME)
         for n in sorted(names):
             p = curp / n
             if p.is_symlink() or not p.is_file():
@@ -198,6 +214,119 @@ def _atomic_write(path: Path, data: bytes) -> None:
                 tmp.unlink()
         except OSError:
             pass
+
+
+# --------------------------------------------------------------------------- 签名（可选旁路 .sig）与事务辅助
+def _trusted_key_sources(trusted_public_keys: Any) -> list[Any]:
+    if trusted_public_keys is not None:
+        if isinstance(trusted_public_keys, (str, Path)):
+            return [trusted_public_keys]
+        return list(trusted_public_keys)
+    raw = os.environ.get(TRUSTED_KEYS_ENV, "")
+    return [part for part in raw.split(os.pathsep) if part]
+
+
+def _signature_check(dirp: Path, raw: bytes, trusted_public_keys: Any) -> dict | None:
+    """可选旁路签名校验：目录无 .sig → 返回 None（调用方不添加字段，旧输出完全不变）。"""
+    spath = dirp / MANIFEST_SIG_NAME
+    if not (spath.exists() or spath.is_symlink()):
+        return None
+    from . import ed25519_sign as _es
+
+    rel = "/" + MANIFEST_SIG_NAME
+    issues: list[dict] = []
+
+    def _fail(code: str, message: str) -> dict:
+        issues.append(_issue(code, message, rel))
+        return {"present": True, "valid": False, "status": "invalid", "path": rel, "issues": issues}
+
+    if not _is_regular_file(spath):
+        return _fail("sig_not_regular", "旁路签名文件存在但不是普通文件（拒绝跟符号链接/目录）: " + MANIFEST_SIG_NAME)
+    try:
+        sraw = spath.read_bytes()
+    except OSError as exc:
+        return _fail("sig_unreadable", f"旁路签名文件不可读：{exc}")
+    try:
+        env = loads_strict(sraw)
+    except JsonParseError as exc:
+        return _fail("sig_malformed", f"旁路签名信封不是合法 JSON：{exc}")
+    if not isinstance(env, dict):
+        return _fail("sig_malformed", "旁路签名信封必须是 JSON 对象")
+    key_id = env.get("key_id") if isinstance(env.get("key_id"), str) else None
+    domain = env.get("domain") if isinstance(env.get("domain"), str) else None
+    sources = _trusted_key_sources(trusted_public_keys)
+    if not sources:
+        out = _fail("sig_trust_missing", "存在旁路签名 .sig 但未配置可信公钥（用 trusted_public_keys 或环境变量 " + TRUSTED_KEYS_ENV + " 提供公钥 JSON 文件）")
+    else:
+        keys: dict[str, bytes] = {}
+        trust_errors: list[str] = []
+        for source in sources:
+            try:
+                pub = _es.load_public_key(source)
+            except Exception as exc:
+                trust_errors.append(str(exc))
+                continue
+            keys[sha256_hex(pub)] = pub
+        if not keys:
+            out = _fail("sig_trust_invalid", "可信公钥全部加载失败：" + "; ".join(trust_errors[:3]))
+        elif trust_errors:
+            out = _fail("sig_trust_invalid", "存在无法加载的可信公钥：" + "; ".join(trust_errors[:3]))
+        elif key_id not in keys:
+            out = _fail("sig_untrusted_key", "签名 key_id=" + str(key_id) + " 不在可信公钥集合中（错 key / 未信任）")
+        elif domain != SIGNATURE_DOMAIN:
+            out = _fail("sig_domain_mismatch", "旁路签名 domain 必须为 " + SIGNATURE_DOMAIN + "（域分离拒绝）")
+        elif env.get("payload_sha256") != sha256_hex(raw):
+            out = _fail("sig_payload_mismatch", "旁路签名 payload_sha256 与清单原始字节不一致（清单被改）")
+        elif not _es.verify_bytes(env, raw, keys[key_id], expected_domain=SIGNATURE_DOMAIN):
+            out = _fail("sig_invalid", "旁路签名 Ed25519 验签失败（签名被改/错 key/内容不符）")
+        else:
+            out = {"present": True, "valid": True, "status": "valid", "path": rel, "issues": []}
+    if key_id:
+        out["key_id"] = key_id
+    if domain:
+        out["domain"] = domain
+    return out
+
+
+def sign_manifest(directory: Any, private_key: Any, *, out_path: Any = None) -> dict:
+    """为导出目录的校验清单生成旁路 Ed25519 签名（默认 <dir>/checksums.nf-export-checksum.json.sig）。"""
+    dirp = _resolve_dir(directory)
+    mpath = dirp / MANIFEST_NAME
+    if not _is_regular_file(mpath):
+        _err("NF-XCS-002", f"导出目录缺少校验清单 {MANIFEST_NAME}（请先 generate）", path=mpath.as_posix())
+    from . import ed25519_sign as _es
+    target = Path(out_path) if out_path is not None else (dirp / MANIFEST_SIG_NAME)
+    env = _es.sign_file(mpath, private_key, domain=SIGNATURE_DOMAIN, out_path=target)
+    return {
+        "schema": "nf-export-checksum-signature/1",
+        "signature_path": target.as_posix(),
+        "manifest_path": mpath.as_posix(),
+        "domain": env["domain"],
+        "key_id": env["key_id"],
+        "payload_sha256": env["payload_sha256"],
+        "algorithm": "Ed25519",
+    }
+
+
+def _txn_journal_root(dirp: Path) -> Path:
+    key = sha256_hex(dirp.as_posix().encode("utf-8"))[:24]
+    return dirp.parent / TXN_DIR_NAME / key
+
+
+def _txn_relative_targets(dirp: Path) -> tuple[Path, str, str]:
+    if dirp.parent == dirp:
+        return dirp, MANIFEST_NAME, DIGEST_NAME
+    prefix = dirp.name + "/"
+    return dirp.parent, prefix + MANIFEST_NAME, prefix + DIGEST_NAME
+
+
+def recover_generate(directory: Any) -> list[dict]:
+    """恢复导出目录遗留的 generate 事务 journal（只动 .nf-export-checksum-txn，不改导出清单除非续做提交）。"""
+    dirp = _resolve_dir(directory)
+    try:
+        return recover_transactions(_txn_journal_root(dirp))
+    except (TxnError, LockError) as exc:
+        _err("NF-XCS-001", f"generate 事务恢复失败：{exc}")
 
 
 # --------------------------------------------------------------------------- ids / digests
@@ -406,7 +535,7 @@ def generate(directory: Any, *, from_receipt: Any = None, at: Any = None, by: An
         scanned = _scan_regular_files(dirp)
         entries = []
         for rel in sorted(scanned):
-            if rel in CHECKSUM_ARTIFACTS:
+            if rel in CHECKSUM_ARTIFACTS or rel == MANIFEST_SIG_NAME:
                 continue
             p = scanned[rel]
             try:
@@ -447,15 +576,34 @@ def generate(directory: Any, *, from_receipt: Any = None, at: Any = None, by: An
     draw = canonical_bytes(dd) + bytes([10])
     mpath = dirp / MANIFEST_NAME
     dpath = dirp / DIGEST_NAME
-    old_m = mpath.read_bytes() if _is_regular_file(mpath) else None
-    old_d = dpath.read_bytes() if _is_regular_file(dpath) else None
-    unchanged = old_m == mraw and old_d == draw
-    if unchanged:
-        action = "unchanged"
-    else:
-        action = "created" if old_m is None and old_d is None else "updated"
-        _atomic_write(mpath, mraw)
-        _atomic_write(dpath, draw)
+    journal_root = _txn_journal_root(dirp)
+    lock = FileLock(journal_root / "generate.lock", timeout=30.0, lease=60.0)
+    try:
+        lock.acquire()
+    except (LockTimeout, LockError) as exc:
+        _err("NF-XCS-001", f"generate 跨进程锁获取失败：{exc}")
+    try:
+        try:
+            recover_transactions(journal_root, lock_timeout=30.0, lease=60.0)
+        except (TxnError, LockError) as exc:
+            _err("NF-XCS-001", f"generate 事务恢复失败：{exc}")
+        old_m = mpath.read_bytes() if _is_regular_file(mpath) else None
+        old_d = dpath.read_bytes() if _is_regular_file(dpath) else None
+        unchanged = old_m == mraw and old_d == draw
+        if unchanged:
+            action = "unchanged"
+        else:
+            action = "created" if old_m is None and old_d is None else "updated"
+            txn_base, rel_m, rel_d = _txn_relative_targets(dirp)
+            try:
+                tx = FileTransaction(txn_base, journal_root=journal_root, lock_timeout=30.0, lease=60.0)
+                tx.stage(rel_m, mraw)
+                tx.stage(rel_d, draw)
+                tx.commit(failpoint=_txn_failpoint)
+            except (TxnError, LockError, LockTimeout) as exc:
+                _err("NF-XCS-001", f"generate 事务提交失败：{exc}")
+    finally:
+        lock.release()
     res: dict[str, Any] = {
         "schema": GENERATE_SCHEMA,
         "action": action,
@@ -533,7 +681,7 @@ def _unexpected_scan(dirp: Path, expected_paths: set[str]) -> tuple[list[dict], 
     unexpected: list[dict] = []
     issues: list[dict] = []
     scanned = _scan_regular_files(dirp)
-    extras = sorted(rel for rel in scanned if rel not in CHECKSUM_ARTIFACTS and rel not in expected_paths)
+    extras = sorted(rel for rel in scanned if rel not in CHECKSUM_ARTIFACTS and rel != MANIFEST_SIG_NAME and rel not in expected_paths)
     for rel in extras:
         try:
             raw = scanned[rel].read_bytes()
@@ -544,7 +692,7 @@ def _unexpected_scan(dirp: Path, expected_paths: set[str]) -> tuple[list[dict], 
     return unexpected, issues
 
 
-def verify(directory: Any, *, receipt: Any = None) -> dict:
+def verify(directory: Any, *, receipt: Any = None, trusted_public_keys: Any = None) -> dict:
     dirp = _resolve_dir(directory)
     if receipt is not None:
         rec, recp = _read_receipt(receipt)
@@ -592,6 +740,15 @@ def verify(directory: Any, *, receipt: Any = None) -> dict:
             unexpected = []
             cbase = {"files": 0, "ok": 0, "missing": 0, "mismatch": 0}
             top_issues = list(m_issues)
+        raw_manifest = assessment.get("raw")
+        if not isinstance(raw_manifest, bytes):
+            try:
+                raw_manifest = mpath.read_bytes()
+            except OSError:
+                raw_manifest = b""
+        sig_check = _signature_check(dirp, raw_manifest, trusted_public_keys)
+        if sig_check is not None:
+            top_issues = list(top_issues) + list(sig_check["issues"])
         counts = dict(cbase)
         counts["unexpected"] = len(unexpected)
         counts["issues"] = len(top_issues) + sum(len(it["issues"]) for it in items)
@@ -608,6 +765,8 @@ def verify(directory: Any, *, receipt: Any = None) -> dict:
             "unexpected": unexpected,
             "issues": top_issues,
         }
+        if sig_check is not None:
+            out["signature_check"] = sig_check
     out["human"] = _render_verify_body(out)
     out["verify_digest"] = _result_digest(out, "verify_digest")
     errs = _schema_errors(out, VERIFY_FILE)
@@ -617,12 +776,21 @@ def verify(directory: Any, *, receipt: Any = None) -> dict:
 
 
 # --------------------------------------------------------------------------- show
-def show(directory: Any) -> dict:
+def show(directory: Any, *, trusted_public_keys: Any = None) -> dict:
     dirp = _resolve_dir(directory)
     a = _assess_manifest(dirp)
     doc = a["doc"]
     det = a["detached"]
     issues = list(a["issues"])
+    raw_manifest = a.get("raw")
+    if not isinstance(raw_manifest, bytes):
+        try:
+            raw_manifest = (dirp / MANIFEST_NAME).read_bytes()
+        except OSError:
+            raw_manifest = b""
+    sig_check = _signature_check(dirp, raw_manifest, trusted_public_keys)
+    if sig_check is not None:
+        issues = issues + list(sig_check["issues"])
     valid = not issues and a["schema_ok"]
     mpath = dirp / MANIFEST_NAME
     out: dict[str, Any] = {
@@ -633,6 +801,8 @@ def show(directory: Any) -> dict:
         "valid": bool(valid),
         "issues": issues,
     }
+    if sig_check is not None:
+        out["signature_check"] = sig_check
     if isinstance(doc, dict):
         for k in ("id", "created_at", "by", "tool", "manifest_digest"):
             if isinstance(doc.get(k), str):
@@ -750,7 +920,7 @@ def _manifest_dirs(rootp: Path) -> list[tuple[Path, Path]]:
     found: list[tuple[Path, Path]] = []
     for cur, dirs, names in os.walk(rootp, followlinks=False):
         curp = Path(cur)
-        dirs[:] = sorted(d for d in dirs if not (curp / d).is_symlink())
+        dirs[:] = sorted(d for d in dirs if not (curp / d).is_symlink() and d != TXN_DIR_NAME)
         mpath = curp / MANIFEST_NAME
         if MANIFEST_NAME in names and _is_regular_file(mpath):
             found.append((curp, mpath))
@@ -758,7 +928,7 @@ def _manifest_dirs(rootp: Path) -> list[tuple[Path, Path]]:
     return found
 
 
-def list_manifests(directory: Any) -> dict:
+def list_manifests(directory: Any, *, trusted_public_keys: Any = None) -> dict:
     """只读零写：递归列出 root 下所有导出目录的校验清单自校验状态（不重读导出文件；坏清单列入不抛错）。"""
     dirp = _resolve_dir(directory)
     rows: list[dict] = []
@@ -793,6 +963,16 @@ def list_manifests(directory: Any) -> dict:
                         and counts["files"] >= 0 and counts["bytes"] >= 0):
                     row["counts"] = {"files": counts["files"], "bytes": counts["bytes"]}
             issues = [dict(i) for i in a.get("issues", []) if isinstance(i, dict)]
+            raw_manifest = a.get("raw")
+            if not isinstance(raw_manifest, bytes):
+                try:
+                    raw_manifest = mpath.read_bytes()
+                except OSError:
+                    raw_manifest = b""
+            sig_check = _signature_check(curp, raw_manifest, trusted_public_keys)
+            if sig_check is not None:
+                row["signature_check"] = sig_check
+                issues = issues + list(sig_check["issues"])
             row["issues"] = issues
             row["detached_valid"] = bool(a["detached"]["valid"])
             row["valid"] = not issues and bool(a.get("schema_ok"))

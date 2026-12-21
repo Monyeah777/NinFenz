@@ -222,7 +222,35 @@ def locate_manifest(root_arg, ref: str) -> tuple[Path, Path]:
     return root.resolve(), mpath
 
 
-def _identity_body(source_id: str, source_digest: str, order_id: str | None, targets: list[dict]) -> dict:
+def _style_identity_ref(style_rec: dict | None) -> dict | None:
+    if not style_rec:
+        return None
+    return {"id": style_rec["id"], "version": style_rec["version"], "pack_digest": style_rec["pack_digest"]}
+
+
+def _docx_style_record(style: Any) -> dict | None:
+    """把 V7-83 样式包/tokens 归一为 manifest.style 记录；非法抛 ValueError。"""
+    if style is None:
+        return None
+    if isinstance(style, dict) and isinstance(style.get("tokens"), dict):
+        tokens = _docx_style_values(style["tokens"])
+        sid = str(style.get("id") or "inline")
+        ver = str(style.get("version") or "0")
+        pd = str(style.get("pack_digest") or digest(tokens))
+    elif isinstance(style, dict):
+        tokens = _docx_style_values(style)
+        sid, ver, pd = "inline", "0", digest(tokens)
+    else:
+        raise ValueError("style 必须是 nf-style-pack/1 包对象或 tokens 对象")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", sid):
+        raise ValueError(f"style.id 非法：{sid!r}")
+    if not re.fullmatch(r"[0-9a-f]{64}", pd):
+        raise ValueError(f"style.pack_digest 非法：{pd!r}")
+    return {"id": sid, "version": ver, "pack_digest": pd, "tokens": copy.deepcopy(tokens)}
+
+
+def _identity_body(source_id: str, source_digest: str, order_id: str | None, targets: list[dict],
+                   style_ref: dict | None = None) -> dict:
     body: dict[str, Any] = {
         "schema": MANIFEST_SCHEMA,
         "source": {"id": source_id, "digest": source_digest},
@@ -230,11 +258,14 @@ def _identity_body(source_id: str, source_digest: str, order_id: str | None, tar
     }
     if order_id is not None:
         body["order_id"] = order_id
+    if style_ref is not None:
+        body["style"] = style_ref
     return body
 
 
-def expected_export_id(source_id: str, source_digest: str, order_id: str | None, targets: list[dict]) -> str:
-    return "mfx_" + digest(_identity_body(source_id, source_digest, order_id, targets))[:16]
+def expected_export_id(source_id: str, source_digest: str, order_id: str | None, targets: list[dict],
+                       style_ref: dict | None = None) -> str:
+    return "mfx_" + digest(_identity_body(source_id, source_digest, order_id, targets, style_ref))[:16]
 
 
 def _expected_rel_path(export_id: str, target: dict) -> str:
@@ -402,7 +433,7 @@ def _html(proj: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_bytes(proj: dict, fmt: str) -> bytes:
+def render_bytes(proj: dict, fmt: str, *, style: dict | None = None, pdf_password: str | None = None) -> bytes:
     if fmt == "json":
         return canonical_bytes(proj) + b"\n"
     if fmt == "md":
@@ -410,9 +441,9 @@ def render_bytes(proj: dict, fmt: str) -> bytes:
     if fmt == "html":
         return _html(proj).encode("utf-8")
     if fmt == "docx":
-        return _docx(proj)
+        return _docx(proj, style=style)
     if fmt == "pdf":
-        return _pdf(proj)
+        return _pdf(proj, user_password=pdf_password)
     if fmt == "epub":
         return _epub(proj)
     raise ValueError(f"格式 {fmt!r} 无可用 renderer（支持：{', '.join(SUPPORTED_FORMATS)}）")
@@ -457,9 +488,10 @@ def _docx_xml_clean(text: str) -> str:
     return clean
 
 
-def _docx_run(text: str, *, bold: bool = False) -> str:
+def _docx_run(text: str, *, bold: bool = False, italic: bool = False) -> str:
     clean = _docx_xml_clean(text)
-    rpr = "<w:rPr><w:b/><w:bCs/></w:rPr>" if bold else ""
+    bits = ("<w:b/><w:bCs/>" if bold else "") + ("<w:i/><w:iCs/>" if italic else "")
+    rpr = ("<w:rPr>" + bits + "</w:rPr>") if bits else ""
     chunks: list[str] = []
     lines = clean.split("\n")
     for li, line in enumerate(lines):
@@ -484,28 +516,389 @@ def _docx_paragraph(style: str, run_xml: str, *, num_id: int | None = None) -> s
     return "<w:p><w:pPr>" + ppr + "</w:pPr>" + run_xml + "</w:p>"
 
 
-def _docx_table(header: list, rows: list, ncols: int) -> str:
+_DOCX_REL_IMAGE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image"
+_DOCX_REL_HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink"
+_DOCX_REL_COMMENTS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"
+_DOCX_REL_COMMENTS_EXT = "http://schemas.microsoft.com/office/2011/relationships/commentsExtended"
+_DOCX_REL_COMMENTS_IDS = "http://schemas.microsoft.com/office/2016/09/relationships/commentsIds"
+_DOCX_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _hex6(color: str) -> str:
+    s = str(color)
+    return s[1:] if s.startswith("#") else s
+
+
+def _docx_style_values(style: Any) -> dict:
+    """校验 V7-83 tokens 结构（也接受整个 style pack：取 tokens）；非法抛 ValueError。"""
+    if isinstance(style, dict) and isinstance(style.get("tokens"), dict) and "font_family" not in style:
+        style = style["tokens"]
+    if not isinstance(style, dict):
+        raise ValueError("docx style 必须是 tokens 对象（nf-style-pack/1 tokens）")
+    fam = style.get("font_family")
+    if not isinstance(fam, str) or not fam.strip() or any(c in fam for c in "\r\n\0<>\"'&"):
+        raise ValueError("docx style.font_family 非法")
+    hs = style.get("heading_sizes_pt")
+    if not isinstance(hs, list) or len(hs) != 3 or not all(isinstance(x, int) and not isinstance(x, bool) and x > 0 for x in hs):
+        raise ValueError("docx style.heading_sizes_pt 必须是 3 个正整数")
+    for k in ("font_size_pt", "line_height", "paragraph_spacing_pt"):
+        v = style.get(k)
+        if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+            raise ValueError(f"docx style.{k} 必须是正整数")
+    margins = style.get("margins_pt")
+    if not isinstance(margins, dict) or any(not isinstance(margins.get(k), int) or isinstance(margins.get(k), bool) or margins.get(k) < 0 for k in ("top", "right", "bottom", "left")):
+        raise ValueError("docx style.margins_pt 必须含 top/right/bottom/left 非负整数")
+    colors = style.get("colors")
+    if not isinstance(colors, dict) or any(not isinstance(colors.get(k), str) or not _DOCX_HEX_RE.fullmatch(colors.get(k)) for k in ("text", "heading", "accent", "background")):
+        raise ValueError("docx style.colors 必须含 text/heading/accent/background 的 #rrggbb")
+    cover = style.get("cover")
+    if not isinstance(cover, dict) or any(not isinstance(cover.get(k), int) or isinstance(cover.get(k), bool) or cover.get(k) <= 0 for k in ("title_size_pt", "subtitle_size_pt", "footer_size_pt")) or not isinstance(cover.get("rule"), bool):
+        raise ValueError("docx style.cover 非法（title/subtitle/footer 正整数 + rule bool）")
+    return style
+
+
+def _docx_twips(pt: int) -> int:
+    return int(pt) * 20
+
+
+def _docx_half_pt(pt: int) -> int:
+    return int(pt) * 2
+
+
+def _docx_line_units(line_height: int) -> int:
+    return (int(line_height) * 240 + 50) // 100
+
+
+def _docx_rpr_t(tokens: dict, *, size_pt: int, color: str, bold: bool = False, italic: bool = False,
+                lang: bool = False) -> str:
+    f = _esc(str(tokens["font_family"]), quote=True)
+    bits = [f'<w:rFonts w:ascii="{f}" w:hAnsi="{f}" w:eastAsia="{f}" w:cs="{f}"/>']
+    if bold:
+        bits.append("<w:b/><w:bCs/>")
+    if italic:
+        bits.append("<w:i/><w:iCs/>")
+    bits.append(f'<w:color w:val="{_hex6(color)}"/>')
+    hp = _docx_half_pt(size_pt)
+    bits.append(f'<w:sz w:val="{hp}"/><w:szCs w:val="{hp}"/>')
+    if lang:
+        bits.append('<w:lang w:val="en-US" w:eastAsia="zh-CN"/>')
+    return "".join(bits)
+
+
+def _docx_ppr_t(tokens: dict, *, after_pt: int | None = None, keep_next: bool = False,
+                outline: int | None = None, border_color: str | None = None,
+                ind: tuple | None = None) -> str:
+    if after_pt is None:
+        after_pt = tokens["paragraph_spacing_pt"]
+    bits: list[str] = []
+    if keep_next:
+        bits.append("<w:keepNext/>")
+    if border_color is not None:
+        bits.append('<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="%s"/></w:pBdr>' % _hex6(border_color))
+    bits.append('<w:shd w:val="clear" w:color="auto" w:fill="%s"/>' % _hex6(tokens["colors"]["background"]))
+    bits.append('<w:spacing w:before="0" w:after="%d" w:line="%d" w:lineRule="auto"/>'
+                % (_docx_twips(after_pt), _docx_line_units(tokens["line_height"])))
+    if ind is not None:
+        bits.append('<w:ind w:left="%d" w:hanging="%d"/>' % (int(ind[0]), int(ind[1])))
+    if outline is not None:
+        bits.append('<w:outlineLvl w:val="%d"/>' % int(outline))
+    return "".join(bits)
+
+
+def _docx_style(style_id: str, name: str, *, based: str | None = "Normal", nxt: str | None = "Normal",
+                default: bool = False, ppr: str = "", rpr: str = "") -> str:
+    attrs = f'w:type="paragraph" w:styleId="{style_id}"' + (' w:default="1"' if default else "")
+    inner = [f'<w:name w:val="{name}"/>']
+    if based:
+        inner.append(f'<w:basedOn w:val="{based}"/>')
+    if nxt:
+        inner.append(f'<w:next w:val="{nxt}"/>')
+    inner.append("<w:qFormat/>")
+    if ppr:
+        inner.append("<w:pPr>" + ppr + "</w:pPr>")
+    if rpr:
+        inner.append("<w:rPr>" + rpr + "</w:rPr>")
+    return f"<w:style {attrs}>" + "".join(inner) + "</w:style>"
+
+
+def _docx_styled_styles_xml(tokens: dict) -> str:
+    col = tokens["colors"]
+    cov = tokens["cover"]
+    hs = tokens["heading_sizes_pt"]
+    base_ppr = _docx_ppr_t(tokens)
+    normal_rpr = _docx_rpr_t(tokens, size_pt=tokens["font_size_pt"], color=col["text"])
+    styles = [
+        _docx_style("Normal", "Normal", based=None, nxt=None, default=True, ppr=base_ppr, rpr=normal_rpr),
+        _docx_style("Title", "Title", ppr=_docx_ppr_t(tokens, keep_next=True, border_color=(col["accent"] if cov["rule"] else None)),
+                    rpr=_docx_rpr_t(tokens, size_pt=cov["title_size_pt"], color=col["heading"], bold=True)),
+        _docx_style("Subtitle", "Subtitle", ppr=_docx_ppr_t(tokens),
+                    rpr=_docx_rpr_t(tokens, size_pt=cov["subtitle_size_pt"], color=col["accent"])),
+        _docx_style("Heading1", "heading 1", ppr=_docx_ppr_t(tokens, keep_next=True, outline=0),
+                    rpr=_docx_rpr_t(tokens, size_pt=hs[0], color=col["heading"], bold=True)),
+        _docx_style("Heading2", "heading 2", ppr=_docx_ppr_t(tokens, keep_next=True, outline=1),
+                    rpr=_docx_rpr_t(tokens, size_pt=hs[1], color=col["heading"], bold=True)),
+        _docx_style("Heading3", "heading 3", ppr=_docx_ppr_t(tokens, keep_next=True, outline=2),
+                    rpr=_docx_rpr_t(tokens, size_pt=hs[2], color=col["heading"], bold=True)),
+        _docx_style("ListParagraph", "List Paragraph", ppr=_docx_ppr_t(tokens, ind=(720, 360)), rpr=normal_rpr),
+        _docx_style("Header", "header", ppr=_docx_ppr_t(tokens, after_pt=0),
+                    rpr=_docx_rpr_t(tokens, size_pt=cov["footer_size_pt"], color=col["text"])),
+        _docx_style("Footer", "footer", ppr=_docx_ppr_t(tokens, after_pt=0),
+                    rpr=_docx_rpr_t(tokens, size_pt=cov["footer_size_pt"], color=col["text"])),
+        '<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders>'
+        '<w:top w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '<w:left w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '<w:right w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '<w:insideH w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '<w:insideV w:val="single" w:sz="4" w:space="0" w:color="' + _hex6(col["accent"]) + '"/>'
+        '</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/>'
+        '<w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>',
+    ]
+    defaults = (
+        "<w:docDefaults><w:rPrDefault><w:rPr>"
+        + _docx_rpr_t(tokens, size_pt=tokens["font_size_pt"], color=col["text"], lang=True)
+        + "</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>" + base_ppr + "</w:pPr></w:pPrDefault></w:docDefaults>"
+    )
+    return "\n".join([
+        DOCX_XML_DECL,
+        f'<w:styles xmlns:w="{DOCX_W_NS}">',
+        defaults,
+        *styles,
+        "</w:styles>",
+        "",
+    ])
+
+
+def _docx_run_image_info(data: bytes) -> tuple[str, str, int, int]:
+    """返回 (ext, content_type, width_px, height_px)；只支持真实 PNG/JPEG，其余显式 ValueError。"""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        if len(data) < 24 or data[12:16] != b"IHDR":
+            raise ValueError("docx image PNG 缺少 IHDR")
+        w = int.from_bytes(data[16:20], "big")
+        h = int.from_bytes(data[20:24], "big")
+        if w <= 0 or h <= 0:
+            raise ValueError("docx image PNG 尺寸非法")
+        return "png", "image/png", w, h
+    if data.startswith(b"\xff\xd8"):
+        i = 2
+        while i + 4 <= len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            while i < len(data) and data[i] == 0xFF:
+                i += 1
+            if i >= len(data):
+                break
+            marker = data[i]
+            i += 1
+            if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                continue
+            if i + 2 > len(data):
+                break
+            seg_len = int.from_bytes(data[i:i + 2], "big")
+            if seg_len < 2:
+                break
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if i + 7 > len(data):
+                    break
+                h = int.from_bytes(data[i + 3:i + 5], "big")
+                w = int.from_bytes(data[i + 5:i + 7], "big")
+                if w > 0 and h > 0:
+                    return "jpeg", "image/jpeg", w, h
+                break
+            i += seg_len
+        raise ValueError("docx image JPEG 缺少 SOF 尺寸")
+    raise ValueError("docx image 仅支持有效 PNG/JPEG 字节")
+
+
+def _docx_image_bytes(block: dict) -> bytes:
+    if isinstance(block.get("data"), (bytes, bytearray)):
+        return bytes(block["data"])
+    hx = block.get("data_hex")
+    if hx is None:
+        hx = block.get("hex") or block.get("png_hex") or block.get("jpeg_hex")
+    if isinstance(hx, str):
+        try:
+            return bytes.fromhex(hx.replace(" ", "").replace("\n", ""))
+        except ValueError as exc:
+            raise ValueError("docx image 块 data_hex 不是合法十六进制") from exc
+    import base64
+
+    b64 = block.get("data_b64") or block.get("base64")
+    if isinstance(b64, str):
+        try:
+            return base64.b64decode(b64, validate=True)
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError("docx image 块 data_b64 不是合法 base64") from exc
+    raise ValueError("docx image 块需要 data_hex（或 data_b64/data bytes）")
+
+
+class _DocxCtx:
+    def __init__(self, style_tokens: dict | None = None) -> None:
+        self.style_tokens = style_tokens
+        self.next_rid = 5
+        self.extra_rels: list[tuple[str, str, str, bool]] = []
+        self.media: list[tuple[str, bytes]] = []
+        self.comments: list[dict] = []
+        self.comments_done = False
+        self.image_count = 0
+
+
+def _docx_new_rel(ctx: _DocxCtx, rel_type: str, target: str, *, external: bool = False) -> str:
+    rid = f"rId{ctx.next_rid}"
+    ctx.next_rid += 1
+    ctx.extra_rels.append((rid, rel_type, target, external))
+    return rid
+
+
+def _docx_ensure_comments(ctx: _DocxCtx) -> None:
+    if ctx.comments_done:
+        return
+    ctx.comments_done = True
+    _docx_new_rel(ctx, _DOCX_REL_COMMENTS, "comments.xml")
+    _docx_new_rel(ctx, _DOCX_REL_COMMENTS_EXT, "commentsExtended.xml")
+    _docx_new_rel(ctx, _DOCX_REL_COMMENTS_IDS, "commentsIds.xml")
+
+
+def _docx_sect_pr(ctx: _DocxCtx, *, orientation: str = "portrait", break_type: str | None = None) -> str:
+    tokens = ctx.style_tokens
+    if tokens is None:
+        m = {"top": 72, "right": 72, "bottom": 72, "left": 72}
+    else:
+        m = tokens["margins_pt"]
+    if orientation == "portrait":
+        w, h, orient = 11906, 16838, ""
+    elif orientation == "landscape":
+        w, h, orient = 16838, 11906, ' w:orient="landscape"'
+    else:
+        raise ValueError(f"docx section orientation 必须为 portrait|landscape：{orientation!r}")
+    type_el = f'<w:type w:val="{break_type}"/>' if break_type else ""
+    return ("<w:sectPr>" + type_el
+            + '<w:headerReference w:type="default" r:id="rId3"/>'
+              '<w:footerReference w:type="default" r:id="rId4"/>'
+            + f'<w:pgSz w:w="{w}" w:h="{h}"{orient}/>'
+            + f'<w:pgMar w:top="{_docx_twips(m["top"])}" w:right="{_docx_twips(m["right"])}" '
+              f'w:bottom="{_docx_twips(m["bottom"])}" w:left="{_docx_twips(m["left"])}" '
+              'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>')
+
+
+def _docx_table_cell(cell: Any) -> dict:
+    if isinstance(cell, dict):
+        text = str(cell.get("text", ""))
+        cs = cell.get("colspan", 1)
+        rs = cell.get("rowspan", 1)
+        if not isinstance(cs, int) or isinstance(cs, bool) or cs < 1:
+            raise ValueError("docx table colspan 必须是 >=1 的整数")
+        if not isinstance(rs, int) or isinstance(rs, bool) or rs < 1:
+            raise ValueError("docx table rowspan 必须是 >=1 的整数")
+        return {"text": text, "colspan": cs, "rowspan": rs}
+    return {"text": str(cell), "colspan": 1, "rowspan": 1}
+
+
+def _docx_table(header: list, rows: list) -> str:
+    raw_rows = ([header] if header else []) + list(rows)
+    norm = [[_docx_table_cell(c) for c in row] for row in raw_rows]
+    occupied: dict[tuple[int, int], tuple[int, int]] = {}
+    placements: list[list[tuple[int, dict]]] = []
+    for r, row in enumerate(norm):
+        placed: list[tuple[int, dict]] = []
+        c = 0
+        for cell in row:
+            while (r, c) in occupied:
+                c += 1
+            cs, rs = cell["colspan"], cell["rowspan"]
+            if rs > 1 and cs > 1:
+                raise ValueError("docx table 暂不支持 rowspan 与 colspan 同时 >1 的单元格")
+            for rr in range(r, r + rs):
+                for cc in range(c, c + cs):
+                    if (rr, cc) in occupied:
+                        raise ValueError("docx table 单元格跨度重叠")
+                    occupied[(rr, cc)] = (r, c)
+            placed.append((c, cell))
+            c += cs
+        placements.append(placed)
+    ncols = (max(cc for _r, cc in occupied) + 1) if occupied else 1
     total = 10000
     colw = total // ncols
     parts = [
         '<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr>',
         "<w:tblGrid>" + "".join(f'<w:gridCol w:w="{colw}"/>' for _ in range(ncols)) + "</w:tblGrid>",
     ]
-    all_rows = ([[header]] if header else []) + [rows]
-    for rows_set in all_rows:
-        for r_i, cells in enumerate(rows_set):
-            is_header = bool(header) and rows_set is not rows
-            parts.append("<w:tr>" + ("<w:trPr><w:tblHeader/></w:trPr>" if is_header else ""))
-            padded = list(cells) + [""] * (ncols - len(cells))
-            for cell in padded:
-                parts.append('<w:tc><w:tcPr><w:tcW w:w="' + str(colw) + '" w:type="dxa"/></w:tcPr>'
-                             + _docx_paragraph("Normal", _docx_run(str(cell), bold=is_header)) + "</w:tc>")
-            parts.append("</w:tr>")
+    starts = {r: {c: cell for c, cell in placed} for r, placed in enumerate(placements)}
+    for r in range(len(norm)):
+        is_header = bool(header) and r == 0
+        row_xml = ["<w:tr>" + ("<w:trPr><w:tblHeader/></w:trPr>" if is_header else "")]
+        c = 0
+        while c < ncols:
+            if c in starts[r]:
+                cell = starts[r][c]
+                cs, rs = cell["colspan"], cell["rowspan"]
+                tcpr = f'<w:tcW w:w="{colw * cs}" w:type="dxa"/>'
+                if cs > 1:
+                    tcpr += f'<w:gridSpan w:val="{cs}"/>'
+                if rs > 1:
+                    tcpr += '<w:vMerge w:val="restart"/>'
+                row_xml.append("<w:tc><w:tcPr>" + tcpr + "</w:tcPr>"
+                               + _docx_paragraph("Normal", _docx_run(cell["text"], bold=is_header)) + "</w:tc>")
+                c += cs
+            elif (r, c) in occupied:
+                row_xml.append('<w:tc><w:tcPr><w:tcW w:w="' + str(colw) + '" w:type="dxa"/><w:vMerge/></w:tcPr><w:p/></w:tc>')
+                c += 1
+            else:
+                row_xml.append('<w:tc><w:tcPr><w:tcW w:w="' + str(colw) + '" w:type="dxa"/></w:tcPr>'
+                               + _docx_paragraph("Normal", _docx_run("")) + "</w:tc>")
+                c += 1
+        row_xml.append("</w:tr>")
+        parts.extend(row_xml)
     parts.append("</w:tbl>")
     return "".join(parts)
 
 
-def _docx_body_xml(blocks: list[dict]) -> str:
+def _docx_image_block(block: dict, ctx: _DocxCtx) -> str:
+    raw = _docx_image_bytes(block)
+    ext, ctype, wpx, hpx = _docx_run_image_info(raw)
+    mt = block.get("media_type")
+    if mt is not None and str(mt) not in (ctype, "image/jpg" if ext == "jpeg" else ctype):
+        raise ValueError(f"docx image media_type 与字节不一致：{mt!r} vs {ctype}")
+    ctx.image_count += 1
+    n = ctx.image_count
+    fname = f"image{n}.{ext}"
+    rid = _docx_new_rel(ctx, _DOCX_REL_IMAGE, "media/" + fname)
+    ctx.media.append(("word/media/" + fname, raw))
+    alt = _esc(_docx_xml_clean(str(block.get("alt") or "")), quote=True)
+    wi, hi = block.get("width_in"), block.get("height_in")
+    max_emu = int(5.5 * 914400)
+    if wi is not None:
+        if not isinstance(wi, (int, float)) or isinstance(wi, bool) or wi <= 0:
+            raise ValueError("docx image width_in 必须为正数")
+        cx = int(float(wi) * 914400)
+    else:
+        cx = min(int(wpx) * 9525, max_emu)
+    if hi is not None:
+        if not isinstance(hi, (int, float)) or isinstance(hi, bool) or hi <= 0:
+            raise ValueError("docx image height_in 必须为正数")
+        cy = int(float(hi) * 914400)
+    else:
+        cy = int(cx * hpx / wpx) if wpx else cx
+    drawing = ('<w:p><w:pPr><w:pStyle w:val="Normal"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
+               '<wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">'
+               f'<wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{n}" name="Picture {n}" descr="{alt}"/>'
+               '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+               '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+               '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+               f'<pic:nvPicPr><pic:cNvPr id="{n}" name="{fname}"/><pic:cNvPicPr/></pic:nvPicPr>'
+               f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+               f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
+               '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+               '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
+    cap = block.get("caption")
+    if cap:
+        drawing += ('<w:p><w:pPr><w:pStyle w:val="Normal"/><w:jc w:val="center"/></w:pPr>'
+                    + _docx_run(str(cap), italic=True) + "</w:p>")
+    return drawing
+
+
+def _docx_body_xml(blocks: list[dict], ctx: _DocxCtx) -> str:
     out: list[str] = []
     for block in blocks:
         kind = block.get("kind")
@@ -538,36 +931,54 @@ def _docx_body_xml(blocks: list[dict]) -> str:
                     raise ValueError("docx table 的每一行必须是数组")
             if not header and not rows:
                 raise ValueError("docx table 块需要 header 或 rows 非空")
-            ncols = max([len(header)] + [len(r) for r in rows])
-            if ncols < 1:
-                raise ValueError("docx table 至少需要 1 列")
-            out.append(_docx_table(header, rows, ncols))
+            out.append(_docx_table(header, rows))
         elif kind == "image":
-            raise ValueError("docx image 块未实现（MVP 边界：无图片）")
+            out.append(_docx_image_block(block, ctx))
+        elif kind == "hyperlink":
+            text = block.get("text")
+            url = block.get("url")
+            if not isinstance(text, str) or not text:
+                raise ValueError("docx hyperlink 块需要非空 text")
+            if not isinstance(url, str) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", url) or any(c in url for c in "\r\n\x00"):
+                raise ValueError("docx hyperlink url 必须是带协议的绝对 URI（如 https://）")
+            rid = _docx_new_rel(ctx, _DOCX_REL_HYPERLINK, url, external=True)
+            run = ('<w:hyperlink r:id="' + rid + '" w:history="1"><w:r><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr>'
+                   '<w:t xml:space="preserve">' + _esc(_docx_xml_clean(text), quote=False) + '</w:t></w:r></w:hyperlink>')
+            out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>' + run + "</w:p>")
         elif kind == "comment":
-            raise ValueError("docx comment 块未实现（MVP 边界：无批注）")
+            anchor = block.get("anchor")
+            ctext = block.get("text")
+            if not isinstance(anchor, str) or not anchor or not isinstance(ctext, str) or not ctext:
+                raise ValueError("docx comment 块需要非空 anchor 与 text")
+            _docx_ensure_comments(ctx)
+            cid = len(ctx.comments)
+            ctx.comments.append({
+                "id": cid, "text": ctext,
+                "author": str(block.get("author") or "NF multiform-export"),
+                "initials": str(block.get("initials") or "NF"),
+                "para_id": f"{cid + 1:08X}",
+            })
+            out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>'
+                       f'<w:commentRangeStart w:id="{cid}"/>' + _docx_run(anchor)
+                       + f'<w:commentRangeEnd w:id="{cid}"/>'
+                       f'<w:r><w:rPr><w:vertAlign w:val="superscript"/><w:color w:val="C00000"/></w:rPr>'
+                       f'<w:commentReference w:id="{cid}"/></w:r></w:p>')
+        elif kind == "page_break":
+            out.append('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
+        elif kind == "section_break":
+            orient = block.get("orientation") or "portrait"
+            br = block.get("break") or "nextPage"
+            if br not in ("nextPage", "continuous", "evenPage", "oddPage"):
+                raise ValueError(f"docx section_break break 非法：{br!r}")
+            out.append("<w:p><w:pPr>" + _docx_sect_pr(ctx, orientation=orient, break_type=br) + "</w:pPr></w:p>")
         else:
             raise ValueError(f"未知 docx block kind：{kind!r}")
     return "\n".join(out)
 
 
-def _docx_style(style_id: str, name: str, *, based: str | None = "Normal", nxt: str | None = "Normal",
-                default: bool = False, ppr: str = "", rpr: str = "") -> str:
-    attrs = f'w:type="paragraph" w:styleId="{style_id}"' + (' w:default="1"' if default else "")
-    inner = [f'<w:name w:val="{name}"/>']
-    if based:
-        inner.append(f'<w:basedOn w:val="{based}"/>')
-    if nxt:
-        inner.append(f'<w:next w:val="{nxt}"/>')
-    inner.append("<w:qFormat/>")
-    if ppr:
-        inner.append("<w:pPr>" + ppr + "</w:pPr>")
-    if rpr:
-        inner.append("<w:rPr>" + rpr + "</w:rPr>")
-    return f"<w:style {attrs}>" + "".join(inner) + "</w:style>"
-
-
-def _docx_styles_xml() -> str:
+def _docx_styles_xml(style: dict | None = None) -> str:
+    if style is not None:
+        return _docx_styled_styles_xml(style)
     styles = [
         _docx_style("Normal", "Normal", based=None, nxt=None, default=True),
         _docx_style(
@@ -625,24 +1036,98 @@ def _docx_styles_xml() -> str:
     ])
 
 
-def _docx_document_xml(blocks: list[dict]) -> str:
-    body = _docx_body_xml(blocks)
-    sect_pr = ('<w:sectPr>'
-               '<w:headerReference w:type="default" r:id="rId3"/>'
-               '<w:footerReference w:type="default" r:id="rId4"/>'
-               '<w:pgSz w:w="11906" w:h="16838"/>'
-               '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" '
-               'w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>')
+def _docx_document_xml(blocks: list[dict], ctx: _DocxCtx) -> str:
+    body = _docx_body_xml(blocks, ctx)
     return "\n".join([
         DOCX_XML_DECL,
         f'<w:document xmlns:w="{DOCX_W_NS}" xmlns:r="{DOCX_R_NS}">',
         "<w:body>",
         body,
-        sect_pr,
+        _docx_sect_pr(ctx),
         "</w:body>",
         "</w:document>",
         "",
     ])
+
+
+def _docx_comments_xml(comments: list[dict]) -> str:
+    lines = [DOCX_XML_DECL,
+             f'<w:comments xmlns:w="{DOCX_W_NS}" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml">']
+    for c in comments:
+        lines.append(f'<w:comment w:id="{c["id"]}" w:author="{_esc(c["author"], quote=True)}" '
+                     f'w:date="1980-01-01T00:00:00Z" w:initials="{_esc(c["initials"], quote=True)}">'
+                     f'<w:p w14:paraId="{c["para_id"]}" w14:textId="{c["para_id"]}"><w:r><w:annotationRef/></w:r>'
+                     + _docx_run(c["text"]) + "</w:p></w:comment>")
+    lines += ["</w:comments>", ""]
+    return "\n".join(lines)
+
+
+def _docx_comments_extended_xml(comments: list[dict]) -> str:
+    lines = [DOCX_XML_DECL, '<w15:commentsEx xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml">']
+    for c in comments:
+        lines.append(f'<w15:commentEx w15:paraId="{c["para_id"]}" w15:done="0"/>')
+    lines += ["</w15:commentsEx>", ""]
+    return "\n".join(lines)
+
+
+def _docx_comments_ids_xml(comments: list[dict]) -> str:
+    lines = [DOCX_XML_DECL, '<w16cid:commentsIds xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid">']
+    for c in comments:
+        lines.append(f'<w16cid:commentId w16cid:paraId="{c["para_id"]}" w16cid:durableId="{c["para_id"]}"/>')
+    lines += ["</w16cid:commentsIds>", ""]
+    return "\n".join(lines)
+
+
+def _docx_content_types_xml(ctx: _DocxCtx) -> str:
+    lines = [
+        DOCX_XML_DECL,
+        f'<Types xmlns="{DOCX_CT_NS}">',
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+        '<Default Extension="xml" ContentType="application/xml"/>',
+    ]
+    if any(name.endswith(".png") for name, _data in ctx.media):
+        lines.append('<Default Extension="png" ContentType="image/png"/>')
+    if any(name.endswith(".jpeg") for name, _data in ctx.media):
+        lines.append('<Default Extension="jpeg" ContentType="image/jpeg"/>')
+    lines += [
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
+        '<Override PartName="/word/styles.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>',
+        '<Override PartName="/word/numbering.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>',
+        '<Override PartName="/word/header1.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>',
+        '<Override PartName="/word/footer1.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>',
+    ]
+    if ctx.comments:
+        lines += [
+            '<Override PartName="/word/comments.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>',
+            '<Override PartName="/word/commentsExtended.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.commentsExtended+xml"/>',
+            '<Override PartName="/word/commentsIds.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.commentsIds+xml"/>',
+        ]
+    lines += ["</Types>", ""]
+    return "\n".join(lines)
+
+
+def _docx_document_rels_xml(ctx: _DocxCtx) -> str:
+    lines = [
+        DOCX_XML_DECL,
+        f'<Relationships xmlns="{DOCX_REL_NS}">',
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>',
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>',
+        '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>',
+        '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>',
+    ]
+    for rid, rel_type, target, external in ctx.extra_rels:
+        mode = ' TargetMode="External"' if external else ""
+        lines.append(f'<Relationship Id="{rid}" Type="{rel_type}" Target="{_esc(target, quote=True)}"{mode}/>')
+    lines += ["</Relationships>", ""]
+    return "\n".join(lines)
 
 
 _DOCX_CONTENT_TYPES = "\n".join([
@@ -738,20 +1223,7 @@ def _docx_footer_xml() -> str:
     ])
 
 
-def render_docx_blocks(blocks: list[dict]) -> bytes:
-    """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳；含页眉/页脚域、列表、表格。"""
-    title_block = next((b for b in blocks if b.get("kind") == "title"), None)
-    doc_title = str(title_block["text"]) if title_block is not None else "NF multiform-export"
-    parts: list[tuple[str, bytes]] = [
-        ("[Content_Types].xml", _DOCX_CONTENT_TYPES.encode("utf-8")),
-        ("_rels/.rels", _DOCX_ROOT_RELS.encode("utf-8")),
-        ("word/document.xml", _docx_document_xml(blocks).encode("utf-8")),
-        ("word/_rels/document.xml.rels", _DOCX_DOCUMENT_RELS.encode("utf-8")),
-        ("word/styles.xml", _docx_styles_xml().encode("utf-8")),
-        ("word/numbering.xml", _DOCX_NUMBERING_XML.encode("utf-8")),
-        ("word/header1.xml", _docx_header_xml(doc_title).encode("utf-8")),
-        ("word/footer1.xml", _docx_footer_xml().encode("utf-8")),
-    ]
+def _docx_zip_parts(parts: list[tuple[str, bytes]]) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for name, data in parts:
@@ -769,8 +1241,41 @@ def render_docx_blocks(blocks: list[dict]) -> bytes:
     return buf.getvalue()
 
 
-def _docx(proj: dict) -> bytes:
-    return render_docx_blocks(docx_blocks(proj))
+def render_docx_blocks(blocks: list[dict], *, style: dict | None = None) -> bytes:
+    """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳。
+
+    支持：title/heading/paragraph/list/table(colspan,rowspan)/image(PNG/JPEG)/hyperlink/comment/
+    page_break/section_break；style 为 V7-83 tokens 时真实改写 word/styles.xml 与页面边距。
+    """
+    tokens = _docx_style_values(style) if style is not None else None
+    ctx = _DocxCtx(tokens)
+    doc_xml = _docx_document_xml(blocks, ctx)
+    title_block = next((b for b in blocks if b.get("kind") == "title"), None)
+    doc_title = str(title_block["text"]) if title_block is not None else "NF multiform-export"
+    ct_xml = _docx_content_types_xml(ctx) if (ctx.media or ctx.comments) else _DOCX_CONTENT_TYPES
+    rels_xml = _docx_document_rels_xml(ctx) if ctx.extra_rels else _DOCX_DOCUMENT_RELS
+    parts: list[tuple[str, bytes]] = [
+        ("[Content_Types].xml", ct_xml.encode("utf-8")),
+        ("_rels/.rels", _DOCX_ROOT_RELS.encode("utf-8")),
+        ("word/document.xml", doc_xml.encode("utf-8")),
+        ("word/_rels/document.xml.rels", rels_xml.encode("utf-8")),
+        ("word/styles.xml", _docx_styles_xml(tokens).encode("utf-8")),
+        ("word/numbering.xml", _DOCX_NUMBERING_XML.encode("utf-8")),
+        ("word/header1.xml", _docx_header_xml(doc_title).encode("utf-8")),
+        ("word/footer1.xml", _docx_footer_xml().encode("utf-8")),
+    ]
+    if ctx.comments:
+        parts += [
+            ("word/comments.xml", _docx_comments_xml(ctx.comments).encode("utf-8")),
+            ("word/commentsExtended.xml", _docx_comments_extended_xml(ctx.comments).encode("utf-8")),
+            ("word/commentsIds.xml", _docx_comments_ids_xml(ctx.comments).encode("utf-8")),
+        ]
+    parts += ctx.media
+    return _docx_zip_parts(parts)
+
+
+def _docx(proj: dict, *, style: dict | None = None) -> bytes:
+    return render_docx_blocks(docx_blocks(proj), style=style)
 
 
 # --------------------------------------------------------------------------- PDF (reportlab soft dependency, real paginated output)
@@ -845,7 +1350,7 @@ def _pdf_markup(text: str) -> str:
 def _pdf_story(blocks: list[dict], font_name: str) -> list[Any]:
     from reportlab.lib import colors
     from reportlab.lib.styles import ParagraphStyle
-    from reportlab.platypus import ListFlowable, ListItem, Paragraph
+    from reportlab.platypus import Image as RLImage, ListFlowable, ListItem, Paragraph
 
     def ps(name: str, **kw):
         kw.setdefault("fontName", font_name)
@@ -869,12 +1374,18 @@ def _pdf_story(blocks: list[dict], font_name: str) -> list[Any]:
     for block in blocks:
         kind = block.get("kind")
         if kind == "title":
-            story.append(Paragraph(_pdf_markup(str(block["text"])), title_st))
+            para = Paragraph(_pdf_markup(str(block["text"])), title_st)
+            para._nf_outline_level = 0
+            para._nf_outline_title = _docx_xml_clean(str(block["text"])).replace("\n", " ")[:120]
+            story.append(para)
         elif kind == "heading":
             level = block.get("level", 1)
             if level not in heading_styles:
                 raise ValueError(f"pdf heading level 必须为 1..3：{level!r}")
-            story.append(Paragraph(_pdf_markup(str(block["text"])), heading_styles[level]))
+            para = Paragraph(_pdf_markup(str(block["text"])), heading_styles[level])
+            para._nf_outline_level = level
+            para._nf_outline_title = _docx_xml_clean(str(block["text"])).replace("\n", " ")[:120]
+            story.append(para)
         elif kind == "paragraph":
             style = block.get("style") or "Normal"
             if style not in ("Normal", "Subtitle"):
@@ -891,13 +1402,45 @@ def _pdf_story(blocks: list[dict], font_name: str) -> list[Any]:
             else:
                 story.append(ListFlowable(flowables, bulletType="bullet", start=_pdf_bullet_char(font_name), leftIndent=18,
                                           bulletFontName=font_name, bulletFontSize=10.5))
+        elif kind == "hyperlink":
+            text = block.get("text")
+            url = block.get("url")
+            if not isinstance(text, str) or not text:
+                raise ValueError("pdf hyperlink 块需要非空 text")
+            if not isinstance(url, str) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", url) or any(c in url for c in "\r\n\x00"):
+                raise ValueError("pdf hyperlink url 必须是带协议的绝对 URI（如 https://）")
+            link = f'<a href="{_esc(url, quote=True)}" color="#0B5D4B">{_esc(_docx_xml_clean(text), quote=False)}</a>'
+            story.append(Paragraph(link, body_st))
+        elif kind == "image":
+            raw = _docx_image_bytes(block)
+            ext, ctype, wpx, hpx = _docx_run_image_info(raw)
+            mt = block.get("media_type")
+            if mt is not None and str(mt) not in (ctype, "image/jpg" if ext == "jpeg" else ctype):
+                raise ValueError(f"pdf image media_type 与字节不一致：{mt!r} vs {ctype}")
+            wi, hi = block.get("width_in"), block.get("height_in")
+            if wi is not None:
+                if not isinstance(wi, (int, float)) or isinstance(wi, bool) or wi <= 0:
+                    raise ValueError("pdf image width_in 必须为正数")
+                width_pt = float(wi) * 72.0
+            else:
+                width_pt = min(wpx * 72.0 / 96.0, 396.0)
+            if hi is not None:
+                if not isinstance(hi, (int, float)) or isinstance(hi, bool) or hi <= 0:
+                    raise ValueError("pdf image height_in 必须为正数")
+                height_pt = float(hi) * 72.0
+            else:
+                height_pt = width_pt * hpx / wpx if wpx else width_pt
+            story.append(RLImage(io.BytesIO(raw), width=width_pt, height=height_pt))
+            if block.get("caption"):
+                story.append(Paragraph(_pdf_markup(str(block["caption"])), subtitle_st))
         else:
             raise ValueError(f"未知 pdf block kind：{kind!r}")
     return story
 
 
-def render_pdf_blocks(blocks: list[dict], *, title: str | None = None, subject: str = "") -> bytes:
-    """由语义块列表渲染真实分页 PDF（reportlab 软依赖；嵌入 CJK 字体；invariant 确定性无时间戳）。"""
+def render_pdf_blocks(blocks: list[dict], *, title: str | None = None, subject: str = "",
+                      user_password: str | None = None, owner_password: str | None = None) -> bytes:
+    """由语义块列表渲染真实分页 PDF：书签 outline、超链接、图片、元数据；可选 StandardEncryption。"""
     from reportlab import rl_config
 
     rl_config.invariant = 1
@@ -922,19 +1465,53 @@ def render_pdf_blocks(blocks: list[dict], *, title: str | None = None, subject: 
         canv.drawCentredString(A4[0] / 2.0, 28, str(canv.getPageNumber()))
         canv.restoreState()
 
+    if user_password is not None:
+        if not isinstance(user_password, str) or not user_password:
+            raise ValueError("pdf user_password 必须是非空字符串")
+        owner = owner_password if owner_password is not None else user_password
+        if not isinstance(owner, str) or not owner:
+            raise ValueError("pdf owner_password 必须是非空字符串")
+        from reportlab.lib.pdfencrypt import StandardEncryption
+
+        encrypt = StandardEncryption(user_password, owner, canPrint=1, canModify=0, canCopy=1,
+                                     canAnnotate=0, strength=128)
+    else:
+        if owner_password is not None:
+            raise ValueError("pdf owner_password 需要同时提供 user_password")
+        encrypt = None
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf, pagesize=A4, leftMargin=56.7, rightMargin=56.7, topMargin=56.7, bottomMargin=56.7,
         title=meta_title, author="NF multiform-export", subject=meta_subject,
-        creator="nf-multiform-export/1", invariant=1,
+        creator="nf-multiform-export/1", invariant=1, encrypt=encrypt,
     )
+    outline_state = {"prev": -1, "n": 0}
+
+    def _after_flowable(flowable):
+        lvl = getattr(flowable, "_nf_outline_level", None)
+        if lvl is None:
+            return
+        lvl = int(lvl)
+        if lvl > outline_state["prev"] + 1:
+            lvl = outline_state["prev"] + 1
+        if lvl < 0:
+            lvl = 0
+        key = f"nf_outline_{outline_state['n']}"
+        outline_state["n"] += 1
+        title_txt = getattr(flowable, "_nf_outline_title", "") or "section"
+        doc.canv.bookmarkPage(key)
+        doc.canv.addOutlineEntry(title_txt, key, level=lvl, closed=False)
+        outline_state["prev"] = lvl
+
+    doc.afterFlowable = _after_flowable
     doc.build(story, onFirstPage=_footer, onLaterPages=_footer)
     return buf.getvalue()
 
 
-def _pdf(proj: dict) -> bytes:
+def _pdf(proj: dict, *, user_password: str | None = None, owner_password: str | None = None) -> bytes:
     return render_pdf_blocks(docx_blocks(proj), title=str(proj.get("title") or ""),
-                             subject=f"nf-multiform-export form={proj.get('form', '')}")
+                             subject=f"nf-multiform-export form={proj.get('form', '')}",
+                             user_password=user_password, owner_password=owner_password)
 
 
 # --------------------------------------------------------------------------- EPUB 3 (stdlib zip + XHTML)
@@ -984,7 +1561,31 @@ def _epub_list_html(block: dict) -> str:
     return f"<{tag}>" + "".join(f"<li>{_epub_text(item)}</li>" for item in items) + f"</{tag}>"
 
 
-def _epub_section_html(blocks: list[dict], *, cover: bool) -> str:
+class _EpubCtx:
+    def __init__(self) -> None:
+        self.images: list[dict] = []
+        self.image_count = 0
+
+
+def _epub_image_html(block: dict, ctx: _EpubCtx) -> str:
+    raw = _docx_image_bytes(block)
+    ext, ctype, wpx, hpx = _docx_run_image_info(raw)
+    mt = block.get("media_type")
+    if mt is not None and str(mt) not in (ctype, "image/jpg" if ext == "jpeg" else ctype):
+        raise ValueError(f"epub image media_type 与字节不一致：{mt!r} vs {ctype}")
+    ctx.image_count += 1
+    n = ctx.image_count
+    filename = f"images/image{n}.{ext}"
+    ctx.images.append({"id": f"image-{n:02d}", "href": filename, "media_type": ctype, "bytes": raw})
+    alt = _epub_attr(block.get("alt") or "")
+    fig = f'<figure class="image"><img src="../{filename}" alt="{alt}"/>'
+    if block.get("caption"):
+        fig += f"<figcaption>{_epub_text(block['caption'])}</figcaption>"
+    fig += "</figure>"
+    return fig
+
+
+def _epub_section_html(blocks: list[dict], *, cover: bool, ctx: _EpubCtx) -> str:
     parts: list[str] = []
     for block in blocks:
         kind = block.get("kind")
@@ -1004,6 +1605,16 @@ def _epub_section_html(blocks: list[dict], *, cover: bool) -> str:
             parts.append(f"<p{cls}>{_epub_text(block['text'])}</p>")
         elif kind == "list":
             parts.append(_epub_list_html(block))
+        elif kind == "image":
+            parts.append(_epub_image_html(block, ctx))
+        elif kind == "hyperlink":
+            text = block.get("text")
+            url = block.get("url")
+            if not isinstance(text, str) or not text:
+                raise ValueError("epub hyperlink 块需要非空 text")
+            if not isinstance(url, str) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", url) or any(c in url for c in "\r\n\x00"):
+                raise ValueError("epub hyperlink url 必须是带协议的绝对 URI（如 https://）")
+            parts.append(f'<p class="link"><a href="{_epub_attr(url)}">{_epub_text(text)}</a></p>')
         else:
             raise ValueError(f"未知 epub block kind：{kind!r}")
     return "\n".join(parts)
@@ -1075,16 +1686,17 @@ def render_epub_blocks(blocks: list[dict], *, title: str | None = None, identifi
     plain_title = _epub_plain(title) or "NF export"
     ident = identifier or ("urn:nf:multiform-export:" + digest({"title": plain_title, "blocks": blocks})[:32])
 
+    ctx = _EpubCtx()
     docs: list[tuple[str, str, str, str]] = []  # (id, href, xhtml, nav_title)
     if cover:
         docs.append(("cover", "text/cover.xhtml",
-                     _epub_xhtml(plain_title, _epub_section_html(cover, cover=True), "titlepage", "../styles.css"),
+                     _epub_xhtml(plain_title, _epub_section_html(cover, cover=True, ctx=ctx), "titlepage", "../styles.css"),
                      plain_title))
     for i, (nav_title, cblocks) in enumerate(chapters, 1):
         cid = f"chapter-{i:02d}"
         href = f"text/{cid}.xhtml"
         docs.append((cid, href,
-                     _epub_xhtml(nav_title, _epub_section_html(cblocks, cover=False), "chapter", "../styles.css"),
+                     _epub_xhtml(nav_title, _epub_section_html(cblocks, cover=False, ctx=ctx), "chapter", "../styles.css"),
                      nav_title))
     if not docs:
         raise ValueError("epub 没有可渲染的块")
@@ -1114,6 +1726,7 @@ def render_epub_blocks(blocks: list[dict], *, title: str | None = None, identifi
         '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
         '<item id="css" href="styles.css" media-type="text/css"/>',
         *[f'<item id="{doc_id}" href="{href}" media-type="application/xhtml+xml"/>' for doc_id, href, _x, _n in docs],
+        *[f'<item id="{img["id"]}" href="{img["href"]}" media-type="{img["media_type"]}"/>' for img in ctx.images],
     ]
     spine_items = [f'<itemref idref="{doc_id}"/>' for doc_id, _h, _x, _n in docs]
     opf = "\n".join([
@@ -1136,13 +1749,19 @@ def render_epub_blocks(blocks: list[dict], *, title: str | None = None, identifi
         "",
     ])
 
+    extra_css = ""
+    if ctx.images:
+        extra_css = ("\nfigure.image { margin: 0 0 0.8em; }\nfigure.image img { max-width: 100%; height: auto; }\n"
+                     "figcaption { font-size: 0.9em; color: #404040; margin-top: 0.3em; }\n"
+                     "p.link a { color: #0B5D4B; text-decoration: underline; }\n")
     parts: list[tuple[str, bytes]] = [
         ("mimetype", EPUB_MIMETYPE),
         ("META-INF/container.xml", EPUB_CONTAINER_XML.encode("utf-8")),
         ("OEBPS/content.opf", opf.encode("utf-8")),
         ("OEBPS/nav.xhtml", nav_xhtml.encode("utf-8")),
-        ("OEBPS/styles.css", EPUB_STYLES_CSS.encode("utf-8")),
+        ("OEBPS/styles.css", (EPUB_STYLES_CSS + extra_css).encode("utf-8")),
         *[("OEBPS/" + href, xhtml.encode("utf-8")) for _id, href, xhtml, _n in docs],
+        *[("OEBPS/" + img["href"], img["bytes"]) for img in ctx.images],
     ]
     return _epub_zip(parts)
 
@@ -1174,7 +1793,8 @@ def _failed_entry(target: dict, rel: str, attempt: int, code: str, message: str)
     }
 
 
-def _export_one(root: Path, export_id: str, src: dict, target: dict, attempt: int) -> dict:
+def _export_one(root: Path, export_id: str, src: dict, target: dict, attempt: int, *,
+                style: dict | None = None) -> dict:
     rel = _expected_rel_path(export_id, target)
     fmt = target["format"]
     if fmt not in SUPPORTED_FORMATS:
@@ -1189,7 +1809,7 @@ def _export_one(root: Path, export_id: str, src: dict, target: dict, attempt: in
     except Exception as exc:  # noqa: BLE001 - 单目标隔离：任何投射异常只标该目标失败
         return _failed_entry(target, rel, attempt, "render_failed", f"{type(exc).__name__}: {exc}")
     try:
-        data = render_bytes(proj, fmt)
+        data = render_bytes(proj, fmt, style=style)
     except Exception as exc:  # noqa: BLE001
         return _failed_entry(target, rel, attempt, "render_failed", f"{type(exc).__name__}: {exc}")
     out = root / Path(*PurePosixPath(rel).parts)
@@ -1245,7 +1865,7 @@ def _run_result(m: dict, mpath: Path, root: Path, *, changed: bool, idempotent: 
 
 
 def run(root: Path | str | None, source_path: Path | str, targets_path: Path | str, *, order_id: str | None = None,
-        at: str | None = None) -> dict:
+        at: str | None = None, style: Any = None) -> dict:
     rootp = Path(root).expanduser().resolve() if root else default_root()
     at_s = _norm_at(at)
     raw, src = load_source(source_path)
@@ -1259,8 +1879,15 @@ def run(root: Path | str | None, source_path: Path | str, targets_path: Path | s
         _err("NF-MFX-001", "targets 中 id 重复（每个目标产物路径必须唯一）")
     if not targets or len(targets) > MAX_TARGETS:
         _err("NF-MFX-001", f"targets 数量必须在 1..{MAX_TARGETS}")
+    style_rec = None
+    if style is not None:
+        try:
+            style_rec = _docx_style_record(style)
+        except ValueError as exc:
+            _err("NF-MFX-001", f"style 非法：{exc}")
+    style_ref = _style_identity_ref(style_rec)
     src_digest = sha256_hex(raw)
-    export_id = expected_export_id(src["id"], src_digest, od, targets)
+    export_id = expected_export_id(src["id"], src_digest, od, targets, style_ref)
     manifests_dir = rootp / STORE_DIR / "manifests"
     mpath = manifests_dir / f"{export_id}.json"
 
@@ -1282,7 +1909,8 @@ def run(root: Path | str | None, source_path: Path | str, targets_path: Path | s
 
     entries: list[dict] = []
     for t in targets:
-        entries.append(_export_one(rootp, export_id, src, t, 1))
+        entries.append(_export_one(rootp, export_id, src, t, 1,
+                                   style=(style_rec["tokens"] if style_rec is not None else None)))
     done = sum(1 for e in entries if e["status"] == "done")
     failed = len(entries) - done
     counts = {"targets": len(entries), "done": done, "failed": failed}
@@ -1294,6 +1922,8 @@ def run(root: Path | str | None, source_path: Path | str, targets_path: Path | s
     m: dict[str, Any] = {"schema": MANIFEST_SCHEMA, "id": export_id}
     if od is not None:
         m["order_id"] = od
+    if style_rec is not None:
+        m["style"] = style_rec
     m["source"] = {"id": src["id"], "digest": src_digest, "path": _record_source_path(source_path, rootp)}
     m["targets"] = targets
     m["manifest"] = entries
@@ -1323,7 +1953,8 @@ def _semantic_issues(m: dict, mpath: Path, rootp: Path) -> list[dict]:
             item["path"] = path
         out.append(item)
 
-    exp_id = expected_export_id(m["source"]["id"], m["source"]["digest"], m.get("order_id"), m["targets"])
+    exp_id = expected_export_id(m["source"]["id"], m["source"]["digest"], m.get("order_id"), m["targets"],
+                                _style_identity_ref(m.get("style")))
     if m["id"] != exp_id:
         add("manifest_id_mismatch", f"id={m['id']} 与源摘要+targets 派生的确定 id {exp_id} 不符")
     exp_mpath = (rootp / STORE_DIR / "manifests" / f"{m['id']}.json").resolve()
@@ -1465,7 +2096,8 @@ def _inspect_artifacts(m: dict, rootp: Path, tamper: list[dict], stale: list[dic
             if src is not None:
                 try:
                     proj = project(src, e["form"])
-                    fresh = render_bytes(proj, e["format"])
+                    style_tokens = m["style"]["tokens"] if isinstance(m.get("style"), dict) else None
+                    fresh = render_bytes(proj, e["format"], style=style_tokens)
                 except Exception as exc:  # noqa: BLE001
                     _add_issue(tamper, "output_render_mismatch", f"按当前源重渲染失败：{type(exc).__name__}: {exc}", rel)
                 else:
@@ -1570,7 +2202,8 @@ def retry(manifest_ref: str, root: Path | str | None = None, *, failed_only: boo
         e = new_entries[i]
         target = {"id": e["target_id"], "form": e["form"], "format": e["format"]}
         retried.append(e["target_id"])
-        new_entries[i] = _export_one(rootp, m["id"], src, target, new_attempt)
+        new_entries[i] = _export_one(rootp, m["id"], src, target, new_attempt,
+                                     style=(m["style"]["tokens"] if isinstance(m.get("style"), dict) else None))
     done = sum(1 for e in new_entries if e["status"] == "done")
     failed = len(new_entries) - done
     counts = {"targets": len(new_entries), "done": done, "failed": failed}

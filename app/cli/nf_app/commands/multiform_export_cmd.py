@@ -52,13 +52,28 @@ def _manifest_lines(res: dict, title: str) -> list[str]:
         "  manifest=" + res["manifest_path"] + " · manifest_digest=" + res["manifest_digest"],
         "  source=" + m["source"]["id"] + " · digest=" + m["source"]["digest"] + " · path=" + m["source"]["path"],
     ]
+    if isinstance(m.get("style"), dict):
+        st = m["style"]
+        lines.append("  style=" + str(st.get("id")) + " · version=" + str(st.get("version"))
+                     + " · pack_digest=" + str(st.get("pack_digest")))
     lines.extend(_entry_lines(m["manifest"]))
     return lines
 
 
 def cmd_run(args) -> Outcome:
+    style_pack = None
+    style_id = getattr(args, "style", None)
+    if style_id:
+        from .. import style_pack as _style_pack
+        from ..errors import AppError
+
+        style_root = getattr(args, "style_root", None) or str(_root(args))
+        try:
+            style_pack = _style_pack.show(style_root, style_id)["pack"]
+        except AppError as exc:
+            raise AppError("NF-MFX-001", message=f"样式包不可用（{exc.code}）：{exc.message}", path=str(style_root))
     res = mfx.run(_root(args), args.source, args.targets, order_id=getattr(args, "order_id", None),
-                  at=getattr(args, "at", None))
+                  at=getattr(args, "at", None), style=style_pack)
     lines = _manifest_lines(
         res,
         "multiform-export run ✓ · changed=" + str(res["changed"]).lower()

@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from .canonical import loads_strict
+from .errors import AppError
 from .ed25519_sign import (
     SignatureError,
     generate_keypair,
@@ -37,6 +38,7 @@ from .ed25519_sign import (
 )
 from .file_lock import LockError, LockTimeout
 from .file_txn import FileTransaction, TxnError, list_transactions, recover_transactions
+from . import integrity_integration as _ii
 from .worm_ledger import (
     WormError,
     WormLedger,
@@ -50,7 +52,7 @@ from .worm_ledger import (
     write_checkpoint,
 )
 
-_ERRORS = (WormError, SignatureError, TxnError, LockTimeout, LockError, OSError, ValueError, json.JSONDecodeError)
+_ERRORS = (AppError, WormError, SignatureError, TxnError, LockTimeout, LockError, OSError, ValueError, json.JSONDecodeError)
 
 
 def _emit(obj: Any, code: int = 0) -> int:
@@ -180,6 +182,23 @@ def _cmd_txn_list(args: argparse.Namespace) -> int:
     return _emit({"ok": True, "transactions": list_transactions(args.journal_root)})
 
 
+def _cmd_xcs_anchor(args: argparse.Namespace) -> int:
+    res = _ii.export_checksum_anchor(
+        args.dir, ledger_path=args.ledger, anchor_path=args.anchor, private_key=args.key,
+        trusted_public_keys=list(args.public), pin_out=args.pin_out, at=args.at,
+    )
+    return _emit(res)
+
+
+def _cmd_xcs_anchor_verify(args: argparse.Namespace) -> int:
+    pin = _read_json_file(args.pin) if args.pin else None
+    res = _ii.export_checksum_anchor_verify(
+        args.dir, ledger_path=args.ledger, anchor_path=args.anchor,
+        trusted_public_keys=list(args.public), pin=pin,
+    )
+    return _emit(res)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m nf_app.integrity_cli", description="NF 真实签名/WORM账本/多文件事务独立工具")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -253,6 +272,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--public", action="append", required=True)
     p.add_argument("--out", required=True)
     p.set_defaults(func=_cmd_anchor_pin)
+
+    p = sub.add_parser("xcs-anchor", help="把 export-checksum verify 结果锚定到 WORM 账本+签名 checkpoint+外部锚点日志并导出 pin")
+    p.add_argument("--dir", required=True, help="导出目录（须已有 checksum 清单且 verify 通过）")
+    p.add_argument("--ledger", required=True, help="WORM JSONL 账本路径")
+    p.add_argument("--anchor", required=True, help="外部锚点日志 JSONL 路径")
+    p.add_argument("--key", required=True, help="Ed25519 私钥种子文件（签 checkpoint）")
+    p.add_argument("--public", action="append", required=True, help="可信公钥 JSON 文件（可重复；同时用于 verify .sig 与 checkpoint）")
+    p.add_argument("--pin-out", default=None, help="可选：把 anchor pin 写到该路径（复制到外部介质）")
+    p.add_argument("--at", type=int, default=None, help="可选：unix 秒（缺省当前时间）")
+    p.set_defaults(func=_cmd_xcs_anchor)
+
+    p = sub.add_parser("xcs-anchor-verify", help="用 WORM 账本+签名 checkpoint+外部锚点日志(可带 pin) 校验 export-checksum 当前结果未被回滚/篡改")
+    p.add_argument("--dir", required=True)
+    p.add_argument("--ledger", required=True)
+    p.add_argument("--anchor", required=True)
+    p.add_argument("--public", action="append", required=True)
+    p.add_argument("--pin", default=None, help="可选：外部保存的 anchor pin JSON")
+    p.set_defaults(func=_cmd_xcs_anchor_verify)
 
     p = sub.add_parser("txn-apply", help="按 JSON spec 执行多文件事务")
     p.add_argument("--base", required=True)

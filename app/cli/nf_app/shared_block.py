@@ -27,6 +27,8 @@ from typing import Any
 
 from .canonical import canonical_bytes, digest, sha256_hex
 from .errors import AppError
+from .file_lock import FileLock, LockError, LockTimeout
+from .file_txn import FileTransaction, TxnError, recover_transactions
 
 SCHEMA = "nf-shared-block/1"
 USE_SCHEMA = "nf-shared-block-use/1"
@@ -47,6 +49,8 @@ BLOCKS_DIR = "shared-blocks"
 VERSIONS_DIR = "versions"
 USES_DIR = "shared-block-uses"
 NOTIFICATIONS_DIR = "shared-block-notifications"
+TXN_DIR_NAME = ".nf-integrity-txn"
+_txn_failpoint = None  # 仅测试/故障注入：callable(stage)，生产保持 None
 
 MAX_TITLE = 120
 MAX_BODY = 65536
@@ -381,6 +385,89 @@ def _write_new_file(path: Path, data: bytes) -> None:
             pass
         raise
     _note_written(path)
+
+
+# --------------------------------------------------------------------------- 跨进程锁 + 多文件事务（create/update）
+def _txn_journal_root(root: Path) -> Path:
+    """共享块事务 journal 放在 root 之外的兄弟隐藏目录（不进入 shared-block 状态/确定性快照）。"""
+    rp = Path(root).resolve()
+    if rp.parent == rp:
+        return rp / TXN_DIR_NAME / "shared-block"
+    key = sha256_hex(rp.as_posix().encode("utf-8"))[:24]
+    return rp.parent / (".nf-shared-block-txn-" + key)
+
+
+def _acquire_write_lock(root: Path) -> FileLock:
+    lock = FileLock(_txn_journal_root(root) / "write.lock", timeout=30.0, lease=60.0)
+    try:
+        lock.acquire()
+    except (LockTimeout, LockError) as exc:
+        _err("NF-SB-006", f"shared-block 写入锁获取失败：{exc}", fix=_FIX_NEST, result={"lock_timeout": True})
+    return lock
+
+
+def _recover_write_txn(root: Path) -> list[dict]:
+    jr = _txn_journal_root(root)
+    if not (jr / "journals").exists():
+        return []
+    try:
+        receipts = recover_transactions(jr, lock_timeout=30.0, lease=60.0)
+    except (TxnError, LockError) as exc:
+        _err("NF-SB-006", f"shared-block 事务恢复失败：{exc}", fix=_FIX_TAMPER, result={"txn_recover_failed": True})
+    # 恢复完成后 journals 中只剩已定局记录；删除以避免长期累积拖慢后续恢复扫描
+    try:
+        for jp in (jr / "journals").glob("*.json"):
+            jp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return receipts
+
+
+def _recover_if_pending(root: Path) -> None:
+    """若存在未定局 journal（上次进程硬崩遗留），先加锁恢复并清掉作用域缓存；正常路径无 journal 时不建锁/零开销。"""
+    jr = _txn_journal_root(root)
+    jdir = jr / "journals"
+    if not jdir.is_dir():
+        return
+    try:
+        pending = any(jdir.iterdir())
+    except OSError:
+        pending = True
+    if not pending:
+        return
+    lock = _acquire_write_lock(root)
+    try:
+        receipts = _recover_write_txn(root)
+    finally:
+        lock.release()
+    if receipts:
+        _note_written(jr)
+
+
+def _write_files_txn(root: Path, files: list[tuple[Path, bytes]]) -> None:
+    rootp = Path(root).resolve()
+    jr = _txn_journal_root(root)
+    tx = FileTransaction(rootp, journal_root=jr, lock_timeout=30.0, lease=60.0)
+    written_paths: list[Path] = []
+    for path, data in files:
+        p = Path(path)
+        try:
+            rel = p.resolve().relative_to(rootp).as_posix()
+        except ValueError as exc:  # pragma: no cover - 内部调用都在 root 下
+            _err("NF-SB-006", f"事务目标越出 root：{p}", fix=_FIX_TAMPER)
+        tx.stage(rel, data)
+        written_paths.append(p)
+    try:
+        receipt = tx.commit(failpoint=_txn_failpoint)
+    except (TxnError, LockError, LockTimeout) as exc:
+        _err("NF-SB-006", f"shared-block 多文件事务提交失败：{exc}", fix=_FIX_TAMPER, result={"txn_failed": True})
+    # 提交成功即清理已定局 journal（shared_block 不需要 txid 重放；避免 journal 累积使每次恢复扫描变慢）
+    try:
+        (jr / "journals" / (receipt["txid"] + ".json")).unlink(missing_ok=True)
+    except OSError:
+        pass
+    for p in written_paths:
+        _note_written(p)
 
 
 def _read_stored_obj(path: Path, *, what: str) -> tuple[bytes, dict]:
@@ -1161,10 +1248,14 @@ def create_block(root: Path, doc: Any, *, by: Any = None, at: Any = None) -> dic
         _err("NF-SB-001", "title 非法（1..120 字符、首尾无空白、无控制符）", path="$.title")
     if not _valid_body(body):
         _err("NF-SB-001", "body 必须是非空字符串（<=65536 字符，无 NUL）", path="$.body")
+    _recover_if_pending(root)
     bid = block_id_for_title(title)
     path = _block_path(root, bid)
     relpath = _rel(root, path)
-    if path.exists() or path.is_symlink():
+
+    def _existing_out() -> dict | None:
+        if not (path.exists() or path.is_symlink()):
+            return None
         existing = _load_block(root, bid)
         if existing["title"] == title and existing["body"] == body:
             out = {"schema": CREATE_SCHEMA, "block": existing, "path": relpath, "written": False, "already": True,
@@ -1174,15 +1265,33 @@ def create_block(root: Path, doc: Any, *, by: Any = None, at: Any = None) -> dic
         _err("NF-SB-004", f"同名共享块已存在且 body 不同（id={bid}，当前 revision {existing['revision']}）；"
                           "用 update 修改现有块，或用不同 title 新建", path="$.title",
              result={"conflict": True, "block_id": bid, "current_revision": existing["revision"]})
-    entry = {"revision": 1, "previous_digest": None, "by": by_v, "at": at_v,
-             "changed": ["body"], "reason": None}
-    rec = {"schema": SCHEMA, "id": bid, "title": title, "body": body, "revision": 1, "digest": None,
-           "history": [entry]}
-    rec["digest"] = digest({k: v for k, v in rec.items() if k != "digest"})
-    _validate_block(rec, code="NF-SB-001")
-    vpath = _versions_dir(root, bid) / "v1.json"
-    _write_new_file(vpath, canonical_bytes(rec))
-    _write_new_file(path, canonical_bytes(rec))
+
+    def _build_rec() -> dict:
+        entry = {"revision": 1, "previous_digest": None, "by": by_v, "at": at_v,
+                 "changed": ["body"], "reason": None}
+        rec = {"schema": SCHEMA, "id": bid, "title": title, "body": body, "revision": 1, "digest": None,
+               "history": [entry]}
+        rec["digest"] = digest({k: v for k, v in rec.items() if k != "digest"})
+        _validate_block(rec, code="NF-SB-001")
+        return rec
+
+    # 快速只读路径（幂等已存在/冲突）：零写、不创建锁/事务目录，保持旧行为
+    early = _existing_out()
+    if early is not None:
+        return early
+    # 真正写入：跨进程锁内恢复遗留事务 + 重新检查冲突 + 用 FileTransaction 原子提交 v1+当前块
+    lock = _acquire_write_lock(root)
+    try:
+        _recover_write_txn(root)
+        _note_written(_txn_journal_root(root))
+        again = _existing_out()
+        if again is not None:
+            return again
+        rec = _build_rec()
+        vpath = _versions_dir(root, bid) / "v1.json"
+        _write_files_txn(root, [(vpath, canonical_bytes(rec)), (path, canonical_bytes(rec))])
+    finally:
+        lock.release()
     out = {"schema": CREATE_SCHEMA, "block": rec, "path": relpath, "written": True, "already": False,
            "block_digest": rec["digest"]}
     out["create_digest"] = digest(out)
@@ -1201,6 +1310,7 @@ def update_block(root: Path, ref: Any, patch: Any, *, revision: Any = None, conf
     body = patch.get("body")
     if not _valid_body(body):
         _err("NF-SB-001", "patch.body 必须是非空字符串（<=65536 字符，无 NUL）", path="$.body")
+    _recover_if_pending(root)
     block = _load_block(root, ref)
     bid = block["id"]
     by_v = _by_arg(by)
@@ -1230,23 +1340,46 @@ def update_block(root: Path, ref: Any, patch: Any, *, revision: Any = None, conf
                "latest_use_ids": latest_use_ids, "pinned_use_ids": pinned_use_ids}
         out["update_digest"] = digest(out)
         return out
-    new_rev = block["revision"] + 1
-    history = [dict(h) for h in block["history"]]
-    entry = {"revision": new_rev, "previous_digest": block["digest"], "by": by_v, "at": at_v,
-             "changed": ["body"], "reason": reason_v}
-    history.append(entry)
-    rec = {"schema": SCHEMA, "id": bid, "title": block["title"], "body": body, "revision": new_rev,
-           "digest": None, "history": history}
-    rec["digest"] = digest({k: v for k, v in rec.items() if k != "digest"})
-    _validate_block(rec, code="NF-SB-001")
-    vpath = _versions_dir(root, bid) / f"v{new_rev}.json"
-    if vpath.exists():
-        _err("NF-SB-006", f"目标版本文件已存在但当前 revision 为 {block['revision']}（存储不一致）", fix=_FIX_TAMPER,
-             result={"tamper": "target version exists"})
-    _write_new_file(vpath, canonical_bytes(rec))
-    _write_new_file(path, canonical_bytes(rec))
-    out = {"schema": UPDATE_SCHEMA, "block": rec, "revision": new_rev, "previous_revision": block["revision"],
-           "previous_digest": block["digest"], "changed": True, "changes": ["body"], "already": False,
+    def _already_out(cur_block: dict) -> dict:
+        out = {"schema": UPDATE_SCHEMA, "block": cur_block, "revision": cur_block["revision"],
+               "previous_revision": cur_block["revision"], "previous_digest": cur_block["digest"], "changed": False,
+               "changes": [], "already": True, "written": False, "path": relpath, "block_digest": cur_block["digest"],
+               "latest_use_ids": latest_use_ids, "pinned_use_ids": pinned_use_ids}
+        out["update_digest"] = digest(out)
+        return out
+
+    # 真正写入：跨进程锁内恢复遗留事务 → 重读当前块（防 lost update）→ FileTransaction 原子提交 vN+当前块
+    lock = _acquire_write_lock(root)
+    try:
+        _recover_write_txn(root)
+        _note_written(_txn_journal_root(root))
+        block = _load_block(root, ref)
+        if body == block["body"]:
+            return _already_out(block)
+        if revision is not None and revision != block["revision"]:
+            _err("NF-SB-005", f"update stale：--revision {revision} 与块当前 revision {block['revision']} 不符（零写）",
+                 result={"stale": True, "block_id": bid, "requested_revision": revision,
+                         "current_revision": block["revision"]})
+        new_rev = block["revision"] + 1
+        history = [dict(h) for h in block["history"]]
+        entry = {"revision": new_rev, "previous_digest": block["digest"], "by": by_v, "at": at_v,
+                 "changed": ["body"], "reason": reason_v}
+        history.append(entry)
+        rec = {"schema": SCHEMA, "id": bid, "title": block["title"], "body": body, "revision": new_rev,
+               "digest": None, "history": history}
+        rec["digest"] = digest({k: v for k, v in rec.items() if k != "digest"})
+        _validate_block(rec, code="NF-SB-001")
+        vpath = _versions_dir(root, bid) / f"v{new_rev}.json"
+        if vpath.exists():
+            _err("NF-SB-006", f"目标版本文件已存在但当前 revision 为 {block['revision']}（存储不一致）", fix=_FIX_TAMPER,
+                 result={"tamper": "target version exists"})
+        _write_files_txn(root, [(vpath, canonical_bytes(rec)), (path, canonical_bytes(rec))])
+        previous_revision = block["revision"]
+        previous_digest = block["digest"]
+    finally:
+        lock.release()
+    out = {"schema": UPDATE_SCHEMA, "block": rec, "revision": new_rev, "previous_revision": previous_revision,
+           "previous_digest": previous_digest, "changed": True, "changes": ["body"], "already": False,
            "written": True, "path": relpath, "block_digest": rec["digest"], "latest_use_ids": latest_use_ids,
            "pinned_use_ids": pinned_use_ids}
     out["update_digest"] = digest(out)
@@ -1419,23 +1552,29 @@ def use_block(root: Path, block_ref: Any, *, mode: Any = "latest", revision: Any
     uid = derived if use_id is None else use_id
     if not isinstance(uid, str) or not USE_ID_RE.fullmatch(uid):
         _err("NF-SB-001", f"--use-id 必须为 sbu_<16hex>，实际 {uid!r}", path="$.use_id")
-    upath = _use_path(root, uid)
-    if upath.exists() or upath.is_symlink():
-        _err("NF-SB-004", f"use 已存在（重复注册被拒）: {uid}", fix="每次引用用新的 use id；nf shared-block refs <块> 查看已有引用",
-             result={"duplicate": True, "use_id": uid})
-    # 同身份（block+target+mode+pinned_revision）重复注册即使换了显式 id 也拒绝
-    for existing, _b, _r, _l in _scan_uses(root):
-        if existing["block_id"] == block["id"] and existing["target"] == target and existing["mode"] == mode \
-                and existing["pinned_revision"] == pinned_revision:
-            _err("NF-SB-004", f"同一引用身份已登记（重复 use）: 已有 {existing['id']}，block={block['id']} "
-                              f"mode={mode} pinned_revision={pinned_revision} target={target['id']}@{target['path']}",
-                 result={"duplicate": True, "existing_use_id": existing["id"], "use_id": uid})
-    rec = {"schema": USE_SCHEMA, "id": uid, "block_id": block["id"], "mode": mode,
-           "pinned_revision": pinned_revision, "pinned_digest": pinned_digest, "target": target,
-           "target_digest": loc["target_digest"], "created_by": by_v, "at": at_v}
-    rec["use_digest"] = digest(rec)
-    _validate_use_shape(rec, code="NF-SB-001")
-    _write_new_file(upath, canonical_bytes(rec))
+    # 跨进程锁内做重复检查 + 写入，关闭「同身份并发 use」两个进程都通过检查的竞态
+    lock = _acquire_write_lock(root)
+    try:
+        _recover_write_txn(root)
+        upath = _use_path(root, uid)
+        if upath.exists() or upath.is_symlink():
+            _err("NF-SB-004", f"use 已存在（重复注册被拒）: {uid}", fix="每次引用用新的 use id；nf shared-block refs <块> 查看已有引用",
+                 result={"duplicate": True, "use_id": uid})
+        # 同身份（block+target+mode+pinned_revision）重复注册即使换了显式 id 也拒绝
+        for existing, _b, _r, _l in _scan_uses(root):
+            if existing["block_id"] == block["id"] and existing["target"] == target and existing["mode"] == mode \
+                    and existing["pinned_revision"] == pinned_revision:
+                _err("NF-SB-004", f"同一引用身份已登记（重复 use）: 已有 {existing['id']}，block={block['id']} "
+                                  f"mode={mode} pinned_revision={pinned_revision} target={target['id']}@{target['path']}",
+                     result={"duplicate": True, "existing_use_id": existing["id"], "use_id": uid})
+        rec = {"schema": USE_SCHEMA, "id": uid, "block_id": block["id"], "mode": mode,
+               "pinned_revision": pinned_revision, "pinned_digest": pinned_digest, "target": target,
+               "target_digest": loc["target_digest"], "created_by": by_v, "at": at_v}
+        rec["use_digest"] = digest(rec)
+        _validate_use_shape(rec, code="NF-SB-001")
+        _write_new_file(upath, canonical_bytes(rec))
+    finally:
+        lock.release()
     resolved_full = {"revision": resolved["revision"], "digest": resolved["digest"], "title": resolved["title"],
                      "body": resolved["body"]}
     out = {"schema": USE_CREATE_SCHEMA, "use": rec, "path": _rel(root, upath), "written": True,

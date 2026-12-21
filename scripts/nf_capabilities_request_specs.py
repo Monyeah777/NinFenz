@@ -623,3 +623,27 @@ for _v7_name, _v7_arg in _V7_CLI_SEEDED_AUTO_OPS:
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
                                    "properties": {"root": {"type": "string", "minLength": 1},
                                                   _v7_arg: {"type": "string", "minLength": 1}}}
+
+
+#: Phase1 自动只读批次 C（5）：fixture root 种子 + 零参成功且零写。
+_V7_CLI_FIXTURE_ZERO_AUTO_OPS = (
+    "compare-version-versions",
+    "duplicate-scan",
+    "form-consistency-check",
+    "multiform-graph",
+    "multiform-show",
+)
+for _v7_name in _V7_CLI_FIXTURE_ZERO_AUTO_OPS:
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root"],
+                                   "properties": {"root": {"type": "string", "minLength": 1}}}
+
+#: Phase2 自动写批次（4）：零参 root-only 实跑成功且写临时 root；fs_write + edit bucket + consent。
+_V7_CLI_WRITE_AUTO_OPS = (
+    "workspace-layout-reset-default",
+    "inline-help-enable",
+    "inline-help-disable",
+    "a11y-route-init",
+)
+for _v7_name in _V7_CLI_WRITE_AUTO_OPS:
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root"],
+                                   "properties": {"root": {"type": "string", "minLength": 1}}}

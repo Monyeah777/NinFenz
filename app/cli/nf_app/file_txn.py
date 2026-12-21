@@ -68,6 +68,22 @@ def _fsync_dir(path: Path) -> None:
         os.close(fd)
 
 
+def _prune_empty_parents(start: Path, stop: Path) -> None:
+    """回滚删除新建目标后，把因此变空的新建父目录逐级移除（不越过 base_dir，不删非空目录）。"""
+    base_res = Path(stop).resolve()
+    cur = Path(start).resolve()
+    while cur != base_res:
+        try:
+            cur.relative_to(base_res)
+        except ValueError:
+            break
+        try:
+            cur.rmdir()
+        except OSError:
+            break
+        cur = cur.parent
+
+
 def _write_atomic(path: Path, data: bytes, mode: int = 0o644) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -334,6 +350,7 @@ def _restore_entry(journal_root: Path, journal: dict, entry: dict) -> None:
             target.unlink()
         except FileNotFoundError:
             pass
+        _prune_empty_parents(target.parent, Path(journal["base_dir"]))
     _fsync_dir(target.parent)
 
 

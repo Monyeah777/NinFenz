@@ -756,7 +756,7 @@ def test_t09_pdf_epub_fixtures_docs_help_deps_and_hygiene():
     s103 = doc.split("## 103.", 1)[1].split("## 104.", 1)[0]
     for word in ["pdf", "epub", "EPUB3", "reportlab", "mimetype", "container.xml", "content.opf", "nav.xhtml",
                  "dcterms:modified", "targets_pdf_epub.json", "mfx_7b80dce306de829c",
-                 "69cf92723ad89d44edf0f157ae8bcfc3b02cd2e5b9f26f32bacd50cd9fb230d3",
+                 "7a17dc430c00ab9819496458dc80fbee9d78b1049cbec6a56295239e5dfaeaa7",
                  "t_qa_odt", "odt", "rtf", "test_v7_41_pdf_epub_e2e", "pypdf", "MCP/Studio 如实未做"]:
         assert word in s103, word
     plan = PLAN_DOC.read_text(encoding="utf-8")
