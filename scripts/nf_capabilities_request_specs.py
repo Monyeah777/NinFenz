@@ -683,3 +683,23 @@ from pathlib import Path as _v7_auto_path  # noqa: E402
 _V7_AUTO_FLAG_DOC = _v7_auto_json.loads((_v7_auto_path(__file__).resolve().parents[1] / "app" / "fixtures" / "v7_cli_auto_flags.json").read_text(encoding="utf-8"))
 for _v7_name, _v7_doc in _V7_AUTO_FLAG_DOC["ops"].items():
     EXTRA_REQUEST_SPECS[_v7_name] = _v7_doc["schema"]
+
+#: Phase2 写自动发现 B（12）：one-required 无 --confirm 但真实写临时 root；root+required 参数 typed closed。
+_V7_CLI_WRITE_DISCOVERED_OPS = (
+    ("action-chain-resume", "chain"),
+    ("action-chain-step", "chain"),
+    ("ai-task-board-derive", "order"),
+    ("assembly-report-attach", "report"),
+    ("assembly-report-generate", "receipt"),
+    ("assembly-report-omit", "report"),
+    ("build-receipt-generate", "record"),
+    ("content-branch-create", "doc"),
+    ("memory-refresh", "at"),
+    ("release-note-draft", "set"),
+    ("undo-tree-undo", "tree"),
+    ("workspace-layout-switch", "name"),
+)
+for _v7_name, _v7_arg in _V7_CLI_WRITE_DISCOVERED_OPS:
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
+                                   "properties": {"root": {"type": "string", "minLength": 1},
+                                                  _v7_arg: {"type": "string", "minLength": 1}}}

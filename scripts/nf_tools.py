@@ -196,6 +196,22 @@ PY_OPS.update(STAGE4_PY_OPS)
 
 PY_OPS.update(STAGE5_WRITE_OPS)
 
+PY_OPS.update({
+    "action-chain-resume": "fs_write",
+    "action-chain-step": "fs_write",
+    "ai-task-board-derive": "fs_write",
+    "assembly-report-attach": "fs_write",
+    "assembly-report-generate": "fs_write",
+    "assembly-report-omit": "fs_write",
+    "build-receipt-generate": "fs_write",
+    "content-branch-create": "fs_write",
+    "memory-refresh": "fs_write",
+    "release-note-draft": "fs_write",
+    "undo-tree-undo": "fs_write",
+    "workspace-layout-switch": "fs_write",
+})
+
+
 
 
 

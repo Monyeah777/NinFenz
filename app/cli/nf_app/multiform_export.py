@@ -433,7 +433,8 @@ def _html(proj: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_bytes(proj: dict, fmt: str, *, style: dict | None = None, pdf_password: str | None = None) -> bytes:
+def render_bytes(proj: dict, fmt: str, *, style: dict | None = None, pdf_password: str | None = None,
+                 embed_font: Any = None) -> bytes:
     if fmt == "json":
         return canonical_bytes(proj) + b"\n"
     if fmt == "md":
@@ -441,7 +442,7 @@ def render_bytes(proj: dict, fmt: str, *, style: dict | None = None, pdf_passwor
     if fmt == "html":
         return _html(proj).encode("utf-8")
     if fmt == "docx":
-        return _docx(proj, style=style)
+        return _docx(proj, style=style, embed_font=embed_font)
     if fmt == "pdf":
         return _pdf(proj, user_password=pdf_password)
     if fmt == "epub":
@@ -521,6 +522,9 @@ _DOCX_REL_HYPERLINK = "http://schemas.openxmlformats.org/officeDocument/2006/rel
 _DOCX_REL_COMMENTS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"
 _DOCX_REL_COMMENTS_EXT = "http://schemas.microsoft.com/office/2011/relationships/commentsExtended"
 _DOCX_REL_COMMENTS_IDS = "http://schemas.microsoft.com/office/2016/09/relationships/commentsIds"
+_DOCX_REL_FONT_TABLE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable"
+_DOCX_REL_FONT = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/font"
+_DOCX_REL_SETTINGS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings"
 _DOCX_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -742,6 +746,146 @@ class _DocxCtx:
         self.comments: list[dict] = []
         self.comments_done = False
         self.image_count = 0
+        self.fonts: list[dict] = []
+        self.font_table_rel_done = False
+        self.settings_rel_done = False
+        self.revisions = 0
+        self.bookmarks: list[dict] = []
+
+
+def _docx_ensure_settings(ctx: _DocxCtx) -> None:
+    if ctx.settings_rel_done:
+        return
+    ctx.settings_rel_done = True
+    _docx_new_rel(ctx, _DOCX_REL_SETTINGS, "settings.xml")
+
+
+_DOCX_FONT_NAME_MAP = {"simhei": "SimHei", "msyh": "Microsoft YaHei", "simsun": "SimSun",
+                       "deng": "DengXian", "dengb": "DengXian", "arial": "Arial", "arialn": "Arial Narrow"}
+
+
+def _docx_font_guid(name: str, data: bytes) -> str:
+    h = sha256_hex(name.encode("utf-8") + b"\x00" + data)
+    return "{" + f"{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}".upper() + "}"
+
+
+def _docx_font_key_bytes(guid: str) -> bytes:
+    return bytes.fromhex(guid.strip("{}").replace("-", ""))[::-1]
+
+
+def _docx_obfuscate_font(data: bytes, guid: str) -> bytes:
+    key = _docx_font_key_bytes(guid)
+    out = bytearray(data)
+    for i in range(32):
+        out[i] ^= key[i % 16]
+    return bytes(out)
+
+
+def _docx_font_spec(spec: Any) -> tuple[str, bytes]:
+    explicit = None
+    path_name = None
+    data = None
+    if isinstance(spec, dict):
+        explicit = spec.get("name") or spec.get("font_name")
+        p = spec.get("path") or spec.get("file")
+        if p is not None:
+            pp = Path(str(p)).expanduser()
+            path_name = pp.name
+            if not pp.is_file():
+                raise ValueError(f"docx embed_font 字体文件不存在：{pp}")
+            try:
+                data = pp.read_bytes()
+            except OSError as exc:
+                raise ValueError(f"docx embed_font 字体文件不可读：{pp}: {exc}") from exc
+        elif any(k in spec for k in ("data_hex", "hex", "data_b64", "base64", "data")):
+            data = _docx_image_bytes(spec)
+        else:
+            raise ValueError("docx embed_font 需要 path 或 data_hex/data_b64/data bytes")
+    elif isinstance(spec, (str, Path)):
+        pp = Path(spec).expanduser()
+        path_name = pp.name
+        if not pp.is_file():
+            raise ValueError(f"docx embed_font 字体文件不存在：{pp}")
+        try:
+            data = pp.read_bytes()
+        except OSError as exc:
+            raise ValueError(f"docx embed_font 字体文件不可读：{pp}: {exc}") from exc
+    else:
+        raise ValueError("docx embed_font 必须是字体路径或 {path|data_hex|data_b64|data, name}")
+    if not data or len(data) < 32:
+        raise ValueError("docx embed_font 字体数据为空/过短")
+    if data[:4] not in (b"\x00\x01\x00\x00", b"true"):
+        raise ValueError("docx embed_font 仅支持 TrueType .ttf（TTC/OTF/CFF/已混淆 .odttf 不支持）")
+    if not explicit and path_name:
+        stem = Path(path_name).stem.lower()
+        explicit = _DOCX_FONT_NAME_MAP.get(stem, Path(path_name).stem)
+    name = _docx_xml_clean(str(explicit or "NFEmbeddedFont"))
+    if not name.strip() or any(c in name for c in '<>"&\r\n\t'):
+        raise ValueError(f"docx 字体名非法：{name!r}")
+    return name, data
+
+
+def _docx_register_font(ctx: _DocxCtx, spec: Any) -> dict:
+    name, data = _docx_font_spec(spec)
+    for f in ctx.fonts:
+        if f["name"] == name:
+            if f["bytes"] != data:
+                raise ValueError(f"docx 同名字体 {name!r} 有不同字节")
+            return f
+    to_font = {"name": name, "bytes": data}
+    guid = _docx_font_guid(name, data)
+    to_font["font_key"] = guid
+    to_font["obfuscated"] = _docx_obfuscate_font(data, guid)
+    ctx.fonts.append(to_font)
+    if not ctx.font_table_rel_done:
+        ctx.font_table_rel_done = True
+        _docx_new_rel(ctx, _DOCX_REL_FONT_TABLE, "fontTable.xml")
+    _docx_ensure_settings(ctx)
+    return to_font
+
+
+def _docx_font_table_xml(fonts: list[dict]) -> str:
+    lines = [DOCX_XML_DECL, f'<w:fonts xmlns:w="{DOCX_W_NS}" xmlns:r="{DOCX_R_NS}">']
+    for i, f in enumerate(fonts, 1):
+        n = _esc(f["name"], quote=True)
+        lines.append(f'<w:font w:name="{n}"><w:altName w:val="{n}"/>'
+                     f'<w:embedRegular r:id="rId{i}" w:fontKey="{f["font_key"]}" w:subsetted="0"/></w:font>')
+    lines += ["</w:fonts>", ""]
+    return "\n".join(lines)
+
+
+def _docx_font_table_rels_xml(fonts: list[dict]) -> str:
+    lines = [DOCX_XML_DECL, f'<Relationships xmlns="{DOCX_REL_NS}">']
+    for i, _f in enumerate(fonts, 1):
+        lines.append(f'<Relationship Id="rId{i}" Type="{_DOCX_REL_FONT}" Target="fonts/font{i}.odttf"/>')
+    lines += ["</Relationships>", ""]
+    return "\n".join(lines)
+
+
+def _docx_settings_xml(ctx: _DocxCtx) -> str:
+    bits = []
+    if ctx.revisions:
+        bits.append("<w:trackRevisions/>")
+    if ctx.fonts:
+        bits.append("<w:embedTrueTypeFonts/>")
+    return "\n".join([DOCX_XML_DECL, f'<w:settings xmlns:w="{DOCX_W_NS}">', *bits,
+                       "</w:settings>", ""])
+
+
+def _docx_del_run(text: str) -> str:
+    clean = _docx_xml_clean(str(text))
+    chunks: list[str] = []
+    for li, line in enumerate(clean.split("\n")):
+        if li:
+            chunks.append("<w:br/>")
+        for ci, seg in enumerate(line.split("\t")):
+            if ci:
+                chunks.append("<w:tab/>")
+            if seg or (li == 0 and ci == 0 and clean == ""):
+                chunks.append('<w:delText xml:space="preserve">' + _esc(seg, quote=False) + "</w:delText>")
+    if not chunks:
+        chunks.append('<w:delText xml:space="preserve"></w:delText>')
+    return "<w:r>" + "".join(chunks) + "</w:r>"
 
 
 def _docx_new_rel(ctx: _DocxCtx, rel_type: str, target: str, *, external: bool = False) -> str:
@@ -937,32 +1081,99 @@ def _docx_body_xml(blocks: list[dict], ctx: _DocxCtx) -> str:
         elif kind == "hyperlink":
             text = block.get("text")
             url = block.get("url")
+            anchor = block.get("anchor")
             if not isinstance(text, str) or not text:
                 raise ValueError("docx hyperlink 块需要非空 text")
-            if not isinstance(url, str) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", url) or any(c in url for c in "\r\n\x00"):
-                raise ValueError("docx hyperlink url 必须是带协议的绝对 URI（如 https://）")
-            rid = _docx_new_rel(ctx, _DOCX_REL_HYPERLINK, url, external=True)
-            run = ('<w:hyperlink r:id="' + rid + '" w:history="1"><w:r><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr>'
-                   '<w:t xml:space="preserve">' + _esc(_docx_xml_clean(text), quote=False) + '</w:t></w:r></w:hyperlink>')
+            if url is not None and anchor is not None:
+                raise ValueError("docx hyperlink 不能同时给 url 与 anchor")
+            run_inner = ('<w:r><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr>'
+                         '<w:t xml:space="preserve">' + _esc(_docx_xml_clean(text), quote=False) + '</w:t></w:r>')
+            if anchor is not None:
+                if not isinstance(anchor, str) or anchor not in {b["name"] for b in ctx.bookmarks}:
+                    raise ValueError(f"docx hyperlink anchor 指向未定义 bookmark：{anchor!r}")
+                run = f'<w:hyperlink w:anchor="{_esc(anchor, quote=True)}" w:history="1">' + run_inner + "</w:hyperlink>"
+            else:
+                if not isinstance(url, str) or not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", url) or any(c in url for c in "\r\n\x00"):
+                    raise ValueError("docx hyperlink url 必须是带协议的绝对 URI（如 https://）或 anchor")
+                rid = _docx_new_rel(ctx, _DOCX_REL_HYPERLINK, url, external=True)
+                run = '<w:hyperlink r:id="' + rid + '" w:history="1">' + run_inner + "</w:hyperlink>"
             out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>' + run + "</w:p>")
-        elif kind == "comment":
+        elif kind == "bookmark":
+            bname = block.get("name")
+            btext = block.get("text")
+            if not isinstance(bname, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]{0,39}", bname):
+                raise ValueError("docx bookmark name 必须匹配 [A-Za-z_][A-Za-z0-9_.-]{0,39}")
+            if not isinstance(btext, str) or not btext:
+                raise ValueError("docx bookmark 块需要非空 text")
+            if any(b["name"] == bname for b in ctx.bookmarks):
+                raise ValueError(f"docx bookmark 名称重复：{bname}")
+            bid = len(ctx.bookmarks) + 1
+            ctx.bookmarks.append({"name": bname, "id": bid})
+            out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>'
+                       f'<w:bookmarkStart w:id="{bid}" w:name="{bname}"/>' + _docx_run(btext)
+                       + f'<w:bookmarkEnd w:id="{bid}"/></w:p>')
+        elif kind in ("comment", "comment_reply"):
             anchor = block.get("anchor")
             ctext = block.get("text")
-            if not isinstance(anchor, str) or not anchor or not isinstance(ctext, str) or not ctext:
-                raise ValueError("docx comment 块需要非空 anchor 与 text")
+            parent = block.get("reply_to", block.get("parent", block.get("parent_id")))
+            if parent is not None:
+                if not isinstance(parent, int) or isinstance(parent, bool) or parent < 0 or parent >= len(ctx.comments):
+                    raise ValueError("docx comment 的 reply_to/parent 必须是此前已定义的评论 id（0 基）")
+            elif kind == "comment_reply":
+                raise ValueError("docx comment_reply 块需要 reply_to/parent")
+            if parent is None and (not isinstance(anchor, str) or not anchor):
+                raise ValueError("docx 顶层 comment 块需要非空 anchor 与 text")
+            if anchor is not None and not isinstance(anchor, str):
+                raise ValueError("docx comment anchor 必须是字符串")
+            if not isinstance(ctext, str) or not ctext:
+                raise ValueError("docx comment 块需要非空 text")
+            resolved = block.get("resolved", False)
+            if not isinstance(resolved, bool):
+                raise ValueError("docx comment resolved 必须是布尔值")
             _docx_ensure_comments(ctx)
             cid = len(ctx.comments)
+            parent_para = ctx.comments[parent]["para_id"] if parent is not None else None
             ctx.comments.append({
                 "id": cid, "text": ctext,
                 "author": str(block.get("author") or "NF multiform-export"),
                 "initials": str(block.get("initials") or "NF"),
                 "para_id": f"{cid + 1:08X}",
+                "parent": parent, "parent_para_id": parent_para,
+                "done": 1 if resolved else 0,
             })
+            body = _docx_run(anchor) if (isinstance(anchor, str) and anchor) else ""
             out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>'
-                       f'<w:commentRangeStart w:id="{cid}"/>' + _docx_run(anchor)
+                       f'<w:commentRangeStart w:id="{cid}"/>' + body
                        + f'<w:commentRangeEnd w:id="{cid}"/>'
                        f'<w:r><w:rPr><w:vertAlign w:val="superscript"/><w:color w:val="C00000"/></w:rPr>'
                        f'<w:commentReference w:id="{cid}"/></w:r></w:p>')
+        elif kind in ("embed_font", "embedded_font"):
+            _docx_register_font(ctx, block)
+        elif kind in ("insert", "delete", "tracked_insert", "tracked_delete", "revision"):
+            if kind in ("insert", "tracked_insert"):
+                op = "ins"
+            elif kind in ("delete", "tracked_delete"):
+                op = "del"
+            else:
+                op = block.get("op")
+            if op not in ("ins", "del"):
+                raise ValueError("docx revision op 必须是 ins|del")
+            rtext = block.get("text")
+            if not isinstance(rtext, str) or not rtext:
+                raise ValueError("docx revision 块需要非空 text")
+            author = block.get("author") or "NF multiform-export"
+            if not isinstance(author, str) or not author.strip() or any(c in author for c in "\r\n\x00"):
+                raise ValueError("docx revision author 非法")
+            rdate = block.get("date") or "1980-01-01T00:00:00Z"
+            if not isinstance(rdate, str) or not AT_RE.fullmatch(rdate):
+                raise ValueError("docx revision date 必须是 ISO8601（如 2026-12-21T10:00:00Z）")
+            _docx_ensure_settings(ctx)
+            ctx.revisions += 1
+            r_id_num = ctx.revisions
+            tag = "ins" if op == "ins" else "del"
+            open_tag = (f'<w:{tag} w:id="{r_id_num}" w:author="{_esc(author, quote=True)}" w:date="{rdate}">')
+            run_xml = _docx_run(rtext) if op == "ins" else _docx_del_run(rtext)
+            out.append('<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr>' + open_tag + run_xml + f"</w:{tag}></w:p>")
         elif kind == "page_break":
             out.append('<w:p><w:r><w:br w:type="page"/></w:r></w:p>')
         elif kind == "section_break":
@@ -974,6 +1185,16 @@ def _docx_body_xml(blocks: list[dict], ctx: _DocxCtx) -> str:
         else:
             raise ValueError(f"未知 docx block kind：{kind!r}")
     return "\n".join(out)
+
+
+def _docx_styles_xml_with_default_font(font_name: str) -> str:
+    xml = _docx_styles_xml(None)
+    old = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei" w:cs="Calibri"/>'
+    f = _esc(font_name, quote=True)
+    new = f'<w:rFonts w:ascii="{f}" w:hAnsi="{f}" w:eastAsia="{f}" w:cs="{f}"/>'
+    if old not in xml:
+        raise ValueError("内部错误：默认 styles.xml 缺少 rFonts 映射锚点")
+    return xml.replace(old, new, 1)
 
 
 def _docx_styles_xml(style: dict | None = None) -> str:
@@ -1065,7 +1286,9 @@ def _docx_comments_xml(comments: list[dict]) -> str:
 def _docx_comments_extended_xml(comments: list[dict]) -> str:
     lines = [DOCX_XML_DECL, '<w15:commentsEx xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml">']
     for c in comments:
-        lines.append(f'<w15:commentEx w15:paraId="{c["para_id"]}" w15:done="0"/>')
+        parent = c.get("parent_para_id")
+        pattr = f' w15:paraIdParent="{parent}"' if parent else ""
+        lines.append(f'<w15:commentEx w15:paraId="{c["para_id"]}"{pattr} w15:done="{c.get("done", 0)}"/>')
     lines += ["</w15:commentsEx>", ""]
     return "\n".join(lines)
 
@@ -1089,6 +1312,8 @@ def _docx_content_types_xml(ctx: _DocxCtx) -> str:
         lines.append('<Default Extension="png" ContentType="image/png"/>')
     if any(name.endswith(".jpeg") for name, _data in ctx.media):
         lines.append('<Default Extension="jpeg" ContentType="image/jpeg"/>')
+    if ctx.fonts:
+        lines.append('<Default Extension="odttf" ContentType="application/vnd.openxmlformats-officedocument.obfuscatedFont"/>')
     lines += [
         '<Override PartName="/word/document.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>',
@@ -1101,6 +1326,12 @@ def _docx_content_types_xml(ctx: _DocxCtx) -> str:
         '<Override PartName="/word/footer1.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>',
     ]
+    if ctx.fonts:
+        lines.append('<Override PartName="/word/fontTable.xml" '
+                     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/>')
+    if ctx.fonts or ctx.revisions:
+        lines.append('<Override PartName="/word/settings.xml" '
+                     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>')
     if ctx.comments:
         lines += [
             '<Override PartName="/word/comments.xml" '
@@ -1241,29 +1472,50 @@ def _docx_zip_parts(parts: list[tuple[str, bytes]]) -> bytes:
     return buf.getvalue()
 
 
-def render_docx_blocks(blocks: list[dict], *, style: dict | None = None) -> bytes:
+def render_docx_blocks(blocks: list[dict], *, style: dict | None = None, embed_font: Any = None) -> bytes:
     """由语义块列表渲染真实 .docx（OOXML zip）字节；确定性、无时间戳。
 
-    支持：title/heading/paragraph/list/table(colspan,rowspan)/image(PNG/JPEG)/hyperlink/comment/
-    page_break/section_break；style 为 V7-83 tokens 时真实改写 word/styles.xml 与页面边距。
+    支持：title/heading/paragraph/list/table(colspan,rowspan)/image(PNG/JPEG)/hyperlink/comment(+reply/resolved)/
+    insert/delete/revision(track changes)/embed_font/page_break/section_break；style 为 V7-83 tokens 时真实改写
+    word/styles.xml 与页面边距；embed_font 真实嵌入 TrueType（fontTable.xml + odttf 混淆 + settings）。
     """
     tokens = _docx_style_values(style) if style is not None else None
     ctx = _DocxCtx(tokens)
+    if embed_font is not None:
+        _docx_register_font(ctx, embed_font)
     doc_xml = _docx_document_xml(blocks, ctx)
     title_block = next((b for b in blocks if b.get("kind") == "title"), None)
     doc_title = str(title_block["text"]) if title_block is not None else "NF multiform-export"
-    ct_xml = _docx_content_types_xml(ctx) if (ctx.media or ctx.comments) else _DOCX_CONTENT_TYPES
+    ct_xml = (_docx_content_types_xml(ctx) if (ctx.media or ctx.comments or ctx.fonts or ctx.revisions)
+              else _DOCX_CONTENT_TYPES)
     rels_xml = _docx_document_rels_xml(ctx) if ctx.extra_rels else _DOCX_DOCUMENT_RELS
+    if ctx.fonts:
+        if tokens is None:
+            styles_xml = _docx_styles_xml_with_default_font(ctx.fonts[0]["name"])
+        else:
+            mapped = dict(tokens)
+            mapped["font_family"] = ctx.fonts[0]["name"]
+            styles_xml = _docx_styled_styles_xml(_docx_style_values(mapped))
+    else:
+        styles_xml = _docx_styles_xml(tokens)
     parts: list[tuple[str, bytes]] = [
         ("[Content_Types].xml", ct_xml.encode("utf-8")),
         ("_rels/.rels", _DOCX_ROOT_RELS.encode("utf-8")),
         ("word/document.xml", doc_xml.encode("utf-8")),
         ("word/_rels/document.xml.rels", rels_xml.encode("utf-8")),
-        ("word/styles.xml", _docx_styles_xml(tokens).encode("utf-8")),
+        ("word/styles.xml", styles_xml.encode("utf-8")),
         ("word/numbering.xml", _DOCX_NUMBERING_XML.encode("utf-8")),
         ("word/header1.xml", _docx_header_xml(doc_title).encode("utf-8")),
         ("word/footer1.xml", _docx_footer_xml().encode("utf-8")),
     ]
+    if ctx.fonts or ctx.revisions:
+        parts.append(("word/settings.xml", _docx_settings_xml(ctx).encode("utf-8")))
+    if ctx.fonts:
+        parts += [
+            ("word/fontTable.xml", _docx_font_table_xml(ctx.fonts).encode("utf-8")),
+            ("word/_rels/fontTable.xml.rels", _docx_font_table_rels_xml(ctx.fonts).encode("utf-8")),
+            *[(f"word/fonts/font{i}.odttf", font["obfuscated"]) for i, font in enumerate(ctx.fonts, 1)],
+        ]
     if ctx.comments:
         parts += [
             ("word/comments.xml", _docx_comments_xml(ctx.comments).encode("utf-8")),
@@ -1274,8 +1526,8 @@ def render_docx_blocks(blocks: list[dict], *, style: dict | None = None) -> byte
     return _docx_zip_parts(parts)
 
 
-def _docx(proj: dict, *, style: dict | None = None) -> bytes:
-    return render_docx_blocks(docx_blocks(proj), style=style)
+def _docx(proj: dict, *, style: dict | None = None, embed_font: Any = None) -> bytes:
+    return render_docx_blocks(docx_blocks(proj), style=style, embed_font=embed_font)
 
 
 # --------------------------------------------------------------------------- PDF (reportlab soft dependency, real paginated output)

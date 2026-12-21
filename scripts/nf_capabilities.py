@@ -37,7 +37,7 @@ HELP_OUT = ROOT / "app" / "cli" / "nf_app" / "capability_help_generated.py"
 MCP_OUT = ROOT / "app" / "mcp-capability-tools.json"
 TUI_OUT = ROOT / "tui" / "_capability_catalog.py"
 GOLDEN_WRITE_EXAMPLES = ROOT / "app" / "fixtures" / "capability-golden" / "write-examples.json"
-VERSION = "cap-reg-2026-12-21.24"
+VERSION = "cap-reg-2026-12-21.25"
 
 
 from nf_capabilities_request_specs import EXTRA_REQUEST_SPECS, _V7_ROOT_LIST_OPS  # noqa: F401

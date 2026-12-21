@@ -161,6 +161,484 @@
         }
       }
     ],
+    "action-chain-resume": [
+      {
+        "input": {
+          "chain": "action-chains/acl_6dc9733f4ff627ed.json",
+          "root": "$TMP/root"
+        },
+        "name": "action-chain-resume-auto",
+        "output": {
+          "action": "resume",
+          "already": false,
+          "chain": {
+            "chain_digest": "7161f63b7728da64a658a4da94afa94d66992e5ae496b264625b97bf540ae0e9",
+            "created_at": "2026-12-19T03:00:00Z",
+            "cursor": 2,
+            "history": [
+              {
+                "action": "create",
+                "at": "2026-12-19T03:00:00Z",
+                "attempt": null,
+                "detail": null,
+                "from": null,
+                "seq": 1,
+                "step_id": null,
+                "step_seq": null,
+                "to": "paused"
+              },
+              {
+                "action": "step",
+                "at": "2026-12-19T03:01:00Z",
+                "attempt": 1,
+                "detail": null,
+                "from": "ready",
+                "seq": 2,
+                "step_id": "acs_10ffda2ea609d6f2",
+                "step_seq": 1,
+                "to": "done"
+              },
+              {
+                "action": "step",
+                "at": "2026-12-21T06:03:35Z",
+                "attempt": 1,
+                "detail": "resume",
+                "from": "ready",
+                "seq": 3,
+                "step_id": "acs_b60ca92a346e8719",
+                "step_seq": 2,
+                "to": "done"
+              }
+            ],
+            "id": "acl_6dc9733f4ff627ed",
+            "schema": "nf-action-chain/1",
+            "status": "paused",
+            "steps": [
+              {
+                "attempt": 1,
+                "history": [
+                  {
+                    "action": "step",
+                    "at": "2026-12-19T03:01:00Z",
+                    "attempt": 1,
+                    "detail": null,
+                    "from": "ready",
+                    "seq": 1,
+                    "to": "done"
+                  }
+                ],
+                "id": "acs_10ffda2ea609d6f2",
+                "input": {
+                  "locale": "zh-CN",
+                  "sources": [
+                    "docs/CLI.md",
+                    "app/schema/action_chain/"
+                  ],
+                  "topic": "V7-55 任务链"
+                },
+                "input_digest": "559148e4819ce93250e9bde2960caa97f62ee1a3f2846397c8f13c1ddbf4f18c",
+                "name": "查来源",
+                "output": {
+                  "result": {
+                    "locale": "zh-CN",
+                    "sources": [
+                      "docs/CLI.md",
+                      "app/schema/action_chain/"
+                    ],
+                    "topic": "V7-55 任务链"
+                  },
+                  "type": "query"
+                },
+                "output_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+                "seq": 1,
+                "status": "done",
+                "type": "query"
+              },
+              {
+                "attempt": 1,
+                "history": [
+                  {
+                    "action": "step",
+                    "at": "2026-12-21T06:03:35Z",
+                    "attempt": 1,
+                    "detail": "resume",
+                    "from": "ready",
+                    "seq": 1,
+                    "to": "done"
+                  }
+                ],
+                "id": "acs_b60ca92a346e8719",
+                "input": {
+                  "result": {
+                    "locale": "zh-CN",
+                    "sources": [
+                      "docs/CLI.md",
+                      "app/schema/action_chain/"
+                    ],
+                    "topic": "V7-55 任务链"
+                  },
+                  "type": "query"
+                },
+                "input_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+                "name": "拟稿",
+                "output": {
+                  "result": {
+                    "result": {
+                      "locale": "zh-CN",
+                      "sources": [
+                        "docs/CLI.md",
+                        "app/schema/action_chain/"
+                      ],
+                      "topic": "V7-55 任务链"
+                    },
+                    "type": "query"
+                  },
+                  "type": "draft"
+                },
+                "output_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+                "seq": 2,
+                "status": "done",
+                "type": "draft"
+              },
+              {
+                "attempt": 0,
+                "history": [],
+                "id": "acs_d64af161b4ed7369",
+                "input": {
+                  "result": {
+                    "result": {
+                      "locale": "zh-CN",
+                      "sources": [
+                        "docs/CLI.md",
+                        "app/schema/action_chain/"
+                      ],
+                      "topic": "V7-55 任务链"
+                    },
+                    "type": "query"
+                  },
+                  "type": "draft"
+                },
+                "input_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+                "name": "改稿",
+                "seq": 3,
+                "status": "ready",
+                "type": "edit"
+              },
+              {
+                "attempt": 0,
+                "history": [],
+                "id": "acs_2971503a5e06e272",
+                "name": "校验",
+                "seq": 4,
+                "status": "pending",
+                "type": "verify"
+              }
+            ],
+            "task_ref": "rel-prep-001",
+            "title": "发布准备",
+            "updated_at": "2026-12-21T06:03:35Z"
+          },
+          "chain_digest": "7161f63b7728da64a658a4da94afa94d66992e5ae496b264625b97bf540ae0e9",
+          "chain_id": "acl_6dc9733f4ff627ed",
+          "chain_path": "action-chains/acl_6dc9733f4ff627ed.json",
+          "human": "任务链 acl_6dc9733f4ff627ed · resume 已写入 · action-chains/acl_6dc9733f4ff627ed.json\n标题「发布准备」· 状态 paused · 进度 done=2/4 · cursor=2 · digest=7161f63b7728da64\n本次步骤：  #2 [done] acs_b60ca92a346e8719 (draft) 拟稿 · attempt=1 · 输入={\"result\":{\"locale\":\"zh-CN\",\"sources\":[\"docs/CLI.md\",\"app/schema/action_chain/\"],\"topic\":\"V7-55 任务链\"},\"type\":\"query\"} · in=ad051000b1acf182 · 输出={\"result\":{\"result\":{\"locale\":\"zh-CN\",\"sources\":[\"docs/CLI.md\",\"app/schema/action_chain/\"],\"topic\":\"V7-55 任务链\"},\"type\":\"query\"},\"type\":\"draft\"} · out=ca476f5fae48a370 · history=1 条\n下一步：[ready] #3 acs_d64af161b4ed7369 (edit) 改稿（暂停中，逐步执行）",
+          "next": {
+            "id": "acs_d64af161b4ed7369",
+            "name": "改稿",
+            "seq": 3,
+            "status": "ready",
+            "type": "edit"
+          },
+          "schema": "nf-action-chain-operation/1",
+          "step": {
+            "attempt": 1,
+            "history": [
+              {
+                "action": "step",
+                "at": "2026-12-21T06:03:35Z",
+                "attempt": 1,
+                "detail": "resume",
+                "from": "ready",
+                "seq": 1,
+                "to": "done"
+              }
+            ],
+            "id": "acs_b60ca92a346e8719",
+            "input": {
+              "result": {
+                "locale": "zh-CN",
+                "sources": [
+                  "docs/CLI.md",
+                  "app/schema/action_chain/"
+                ],
+                "topic": "V7-55 任务链"
+              },
+              "type": "query"
+            },
+            "input_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+            "name": "拟稿",
+            "output": {
+              "result": {
+                "result": {
+                  "locale": "zh-CN",
+                  "sources": [
+                    "docs/CLI.md",
+                    "app/schema/action_chain/"
+                  ],
+                  "topic": "V7-55 任务链"
+                },
+                "type": "query"
+              },
+              "type": "draft"
+            },
+            "output_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+            "seq": 2,
+            "status": "done",
+            "type": "draft"
+          },
+          "written": true
+        }
+      }
+    ],
+    "action-chain-step": [
+      {
+        "input": {
+          "chain": "action-chains/acl_6dc9733f4ff627ed.json",
+          "root": "$TMP/root"
+        },
+        "name": "action-chain-step-auto",
+        "output": {
+          "action": "step",
+          "already": false,
+          "chain": {
+            "chain_digest": "c1a9c6fcce6f4d69b55567a1c546e0b6fae17d8a20b413e22179534d13136c7a",
+            "created_at": "2026-12-19T03:00:00Z",
+            "cursor": 2,
+            "history": [
+              {
+                "action": "create",
+                "at": "2026-12-19T03:00:00Z",
+                "attempt": null,
+                "detail": null,
+                "from": null,
+                "seq": 1,
+                "step_id": null,
+                "step_seq": null,
+                "to": "paused"
+              },
+              {
+                "action": "step",
+                "at": "2026-12-19T03:01:00Z",
+                "attempt": 1,
+                "detail": null,
+                "from": "ready",
+                "seq": 2,
+                "step_id": "acs_10ffda2ea609d6f2",
+                "step_seq": 1,
+                "to": "done"
+              },
+              {
+                "action": "step",
+                "at": "2026-12-21T06:03:40Z",
+                "attempt": 1,
+                "detail": null,
+                "from": "ready",
+                "seq": 3,
+                "step_id": "acs_b60ca92a346e8719",
+                "step_seq": 2,
+                "to": "done"
+              }
+            ],
+            "id": "acl_6dc9733f4ff627ed",
+            "schema": "nf-action-chain/1",
+            "status": "paused",
+            "steps": [
+              {
+                "attempt": 1,
+                "history": [
+                  {
+                    "action": "step",
+                    "at": "2026-12-19T03:01:00Z",
+                    "attempt": 1,
+                    "detail": null,
+                    "from": "ready",
+                    "seq": 1,
+                    "to": "done"
+                  }
+                ],
+                "id": "acs_10ffda2ea609d6f2",
+                "input": {
+                  "locale": "zh-CN",
+                  "sources": [
+                    "docs/CLI.md",
+                    "app/schema/action_chain/"
+                  ],
+                  "topic": "V7-55 任务链"
+                },
+                "input_digest": "559148e4819ce93250e9bde2960caa97f62ee1a3f2846397c8f13c1ddbf4f18c",
+                "name": "查来源",
+                "output": {
+                  "result": {
+                    "locale": "zh-CN",
+                    "sources": [
+                      "docs/CLI.md",
+                      "app/schema/action_chain/"
+                    ],
+                    "topic": "V7-55 任务链"
+                  },
+                  "type": "query"
+                },
+                "output_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+                "seq": 1,
+                "status": "done",
+                "type": "query"
+              },
+              {
+                "attempt": 1,
+                "history": [
+                  {
+                    "action": "step",
+                    "at": "2026-12-21T06:03:40Z",
+                    "attempt": 1,
+                    "detail": null,
+                    "from": "ready",
+                    "seq": 1,
+                    "to": "done"
+                  }
+                ],
+                "id": "acs_b60ca92a346e8719",
+                "input": {
+                  "result": {
+                    "locale": "zh-CN",
+                    "sources": [
+                      "docs/CLI.md",
+                      "app/schema/action_chain/"
+                    ],
+                    "topic": "V7-55 任务链"
+                  },
+                  "type": "query"
+                },
+                "input_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+                "name": "拟稿",
+                "output": {
+                  "result": {
+                    "result": {
+                      "locale": "zh-CN",
+                      "sources": [
+                        "docs/CLI.md",
+                        "app/schema/action_chain/"
+                      ],
+                      "topic": "V7-55 任务链"
+                    },
+                    "type": "query"
+                  },
+                  "type": "draft"
+                },
+                "output_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+                "seq": 2,
+                "status": "done",
+                "type": "draft"
+              },
+              {
+                "attempt": 0,
+                "history": [],
+                "id": "acs_d64af161b4ed7369",
+                "input": {
+                  "result": {
+                    "result": {
+                      "locale": "zh-CN",
+                      "sources": [
+                        "docs/CLI.md",
+                        "app/schema/action_chain/"
+                      ],
+                      "topic": "V7-55 任务链"
+                    },
+                    "type": "query"
+                  },
+                  "type": "draft"
+                },
+                "input_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+                "name": "改稿",
+                "seq": 3,
+                "status": "ready",
+                "type": "edit"
+              },
+              {
+                "attempt": 0,
+                "history": [],
+                "id": "acs_2971503a5e06e272",
+                "name": "校验",
+                "seq": 4,
+                "status": "pending",
+                "type": "verify"
+              }
+            ],
+            "task_ref": "rel-prep-001",
+            "title": "发布准备",
+            "updated_at": "2026-12-21T06:03:40Z"
+          },
+          "chain_digest": "c1a9c6fcce6f4d69b55567a1c546e0b6fae17d8a20b413e22179534d13136c7a",
+          "chain_id": "acl_6dc9733f4ff627ed",
+          "chain_path": "action-chains/acl_6dc9733f4ff627ed.json",
+          "human": "任务链 acl_6dc9733f4ff627ed · step 已写入 · action-chains/acl_6dc9733f4ff627ed.json\n标题「发布准备」· 状态 paused · 进度 done=2/4 · cursor=2 · digest=c1a9c6fcce6f4d69\n本次步骤：  #2 [done] acs_b60ca92a346e8719 (draft) 拟稿 · attempt=1 · 输入={\"result\":{\"locale\":\"zh-CN\",\"sources\":[\"docs/CLI.md\",\"app/schema/action_chain/\"],\"topic\":\"V7-55 任务链\"},\"type\":\"query\"} · in=ad051000b1acf182 · 输出={\"result\":{\"result\":{\"locale\":\"zh-CN\",\"sources\":[\"docs/CLI.md\",\"app/schema/action_chain/\"],\"topic\":\"V7-55 任务链\"},\"type\":\"query\"},\"type\":\"draft\"} · out=ca476f5fae48a370 · history=1 条\n下一步：[ready] #3 acs_d64af161b4ed7369 (edit) 改稿（暂停中，逐步执行）",
+          "next": {
+            "id": "acs_d64af161b4ed7369",
+            "name": "改稿",
+            "seq": 3,
+            "status": "ready",
+            "type": "edit"
+          },
+          "schema": "nf-action-chain-operation/1",
+          "step": {
+            "attempt": 1,
+            "history": [
+              {
+                "action": "step",
+                "at": "2026-12-21T06:03:40Z",
+                "attempt": 1,
+                "detail": null,
+                "from": "ready",
+                "seq": 1,
+                "to": "done"
+              }
+            ],
+            "id": "acs_b60ca92a346e8719",
+            "input": {
+              "result": {
+                "locale": "zh-CN",
+                "sources": [
+                  "docs/CLI.md",
+                  "app/schema/action_chain/"
+                ],
+                "topic": "V7-55 任务链"
+              },
+              "type": "query"
+            },
+            "input_digest": "ad051000b1acf182529b49e9144785f762c16dd6f0a06430199f21fd9a337759",
+            "name": "拟稿",
+            "output": {
+              "result": {
+                "result": {
+                  "locale": "zh-CN",
+                  "sources": [
+                    "docs/CLI.md",
+                    "app/schema/action_chain/"
+                  ],
+                  "topic": "V7-55 任务链"
+                },
+                "type": "query"
+              },
+              "type": "draft"
+            },
+            "output_digest": "ca476f5fae48a370106809283f1c4d37da7f37d86e595d07868e91122b403fcd",
+            "seq": 2,
+            "status": "done",
+            "type": "draft"
+          },
+          "written": true
+        }
+      }
+    ],
     "action-preview": [
       {
         "input": {
@@ -1003,6 +1481,151 @@
         }
       }
     ],
+    "ai-task-board-derive": [
+      {
+        "input": {
+          "order": "orders/po_ai-board-0001.json",
+          "root": "$TMP/root"
+        },
+        "name": "ai-task-board-derive-auto",
+        "output": {
+          "already": false,
+          "board": {
+            "board_digest": "c7bfe180f05c5e1bc5e285f43a51764d7baf78535ada8d831cb8db3c4d573c50",
+            "created_at": "2026-12-21T06:03:43Z",
+            "history": [
+              {
+                "action": "derive",
+                "at": "2026-12-21T06:03:43Z",
+                "attempt": 0,
+                "detail": "order=po_ai-board-0001 slot=brief",
+                "from": null,
+                "seq": 1,
+                "task_id": "att_b64076c1d871f744",
+                "to": "ready"
+              },
+              {
+                "action": "derive",
+                "at": "2026-12-21T06:03:43Z",
+                "attempt": 0,
+                "detail": "order=po_ai-board-0001 slot=notes",
+                "from": null,
+                "seq": 2,
+                "task_id": "att_6179f521188de9a4",
+                "to": "ready"
+              },
+              {
+                "action": "derive",
+                "at": "2026-12-21T06:03:43Z",
+                "attempt": 0,
+                "detail": "order=po_ai-board-0001 slot=outline",
+                "from": null,
+                "seq": 3,
+                "task_id": "att_c7716b382e520b4b",
+                "to": "ready"
+              },
+              {
+                "action": "derive",
+                "at": "2026-12-21T06:03:43Z",
+                "attempt": 0,
+                "detail": "order=po_ai-board-0001 slot=draft",
+                "from": null,
+                "seq": 4,
+                "task_id": "att_a39f3a6ec1d5594e",
+                "to": "ready"
+              }
+            ],
+            "id": "atb_3b49646e49bc110f",
+            "order": {
+              "digest": "5e202c70209b0ba7473fa993ee3bdf7b5e0fdc38a89a2e087aea2185525e6982",
+              "id": "po_ai-board-0001",
+              "path": "orders/po_ai-board-0001.json"
+            },
+            "plan": null,
+            "schema": "nf-ai-task-board/1",
+            "summary": {
+              "blocked": 0,
+              "done": 0,
+              "failed": 0,
+              "ready": 4,
+              "running": 0,
+              "todo": 0
+            },
+            "tasks": [
+              {
+                "attempt": 0,
+                "blocked_by": [],
+                "depends_on": [],
+                "error": null,
+                "id": "att_b64076c1d871f744",
+                "instruction": "为生产单 po_ai-board-0001 的槽位「brief」产出候选并提交候选区。",
+                "max_attempts": 3,
+                "result": null,
+                "slot": {
+                  "path": "orders/po_ai-board-0001.json",
+                  "pointer": "/inputs/0",
+                  "slot_id": "brief"
+                },
+                "status": "ready"
+              },
+              {
+                "attempt": 0,
+                "blocked_by": [],
+                "depends_on": [],
+                "error": null,
+                "id": "att_6179f521188de9a4",
+                "instruction": "为生产单 po_ai-board-0001 的槽位「notes」产出候选并提交候选区。",
+                "max_attempts": 3,
+                "result": null,
+                "slot": {
+                  "path": "orders/po_ai-board-0001.json",
+                  "pointer": "/inputs/1",
+                  "slot_id": "notes"
+                },
+                "status": "ready"
+              },
+              {
+                "attempt": 0,
+                "blocked_by": [],
+                "depends_on": [],
+                "error": null,
+                "id": "att_c7716b382e520b4b",
+                "instruction": "为生产单 po_ai-board-0001 的槽位「outline」产出候选并提交候选区。",
+                "max_attempts": 3,
+                "result": null,
+                "slot": {
+                  "path": "orders/po_ai-board-0001.json",
+                  "pointer": "/inputs/2",
+                  "slot_id": "outline"
+                },
+                "status": "ready"
+              },
+              {
+                "attempt": 0,
+                "blocked_by": [],
+                "depends_on": [],
+                "error": null,
+                "id": "att_a39f3a6ec1d5594e",
+                "instruction": "为生产单 po_ai-board-0001 的槽位「draft」产出候选并提交候选区。",
+                "max_attempts": 3,
+                "result": null,
+                "slot": {
+                  "path": "orders/po_ai-board-0001.json",
+                  "pointer": "/inputs/3",
+                  "slot_id": "draft"
+                },
+                "status": "ready"
+              }
+            ]
+          },
+          "board_digest": "c7bfe180f05c5e1bc5e285f43a51764d7baf78535ada8d831cb8db3c4d573c50",
+          "board_id": "atb_3b49646e49bc110f",
+          "board_path": "ai-task-boards/atb_3b49646e49bc110f.json",
+          "schema": "nf-ai-task-board-derive/1",
+          "written": true
+        }
+      }
+    ],
     "assemble": [
       {
         "input": {
@@ -1468,6 +2091,491 @@
               "status": "done"
             }
           ]
+        }
+      }
+    ],
+    "assembly-report-attach": [
+      {
+        "input": {
+          "report": "assembly-reports/asr_951ffd40d1439c28.json",
+          "root": "$TMP/root"
+        },
+        "name": "assembly-report-attach-auto",
+        "output": {
+          "action": "attach",
+          "attached": true,
+          "changed": true,
+          "id": "asr_951ffd40d1439c28",
+          "prev_report_digest": "d1ce6a991f940d6343443e83782c5f67472bba99bec17ec0428cbfc1196b5dd2",
+          "report": {
+            "attach_policy": "include",
+            "attached": true,
+            "attachment_history": [
+              {
+                "action": "omit",
+                "at": "2026-12-19T12:45:00Z",
+                "attached": false,
+                "by": "human:alice",
+                "prev_report_digest": null,
+                "reason": "收件方未要求附随说明，仅交付正文与生产证明",
+                "seq": 1
+              },
+              {
+                "action": "attach",
+                "at": "2026-12-21T06:03:48Z",
+                "attached": true,
+                "by": "nf-assembly-report",
+                "prev_report_digest": "d1ce6a991f940d6343443e83782c5f67472bba99bec17ec0428cbfc1196b5dd2",
+                "seq": 2
+              }
+            ],
+            "audit_certification": false,
+            "by": "human:alice",
+            "counts": {
+              "gates_passed": 2,
+              "inputs": 2,
+              "known_gaps": 0,
+              "known_gaps_open": 0,
+              "steps": 2
+            },
+            "deliverable_id": "deliverable:star-bridge-release-notes-3.0",
+            "disclaimer": "本报告为可选装配说明，不是审计或认证结论。",
+            "gaps_note": "未登记已知缺口台账：本报告无法确认是否存在已知缺口，不能据此声称没有已知缺口。",
+            "gaps_state": "not_recorded",
+            "gates_passed": [
+              {
+                "at": "2026-12-19T12:20:00Z",
+                "by": "evidence-checker",
+                "bytes": 340,
+                "id": "evidence",
+                "path": "build-receipt/gates/evidence.json",
+                "report_digest": "fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c",
+                "rule": "evidence-sources-complete",
+                "status": "passed",
+                "summary": "两条要点均可回溯到 brief.md 与 source-notes.md"
+              },
+              {
+                "at": "2026-12-19T12:22:00Z",
+                "by": "style-checker",
+                "bytes": 305,
+                "id": "style",
+                "path": "build-receipt/gates/style.json",
+                "report_digest": "0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d",
+                "rule": "style-release-notes",
+                "status": "passed",
+                "summary": "标题层级与语气检查通过"
+              }
+            ],
+            "generated_at": "2026-12-19T12:45:00Z",
+            "human": "# 装配说明报告 · po_buildreceipt-demo\n\n> 本报告为可选装配说明，不是审计或认证结论。\n\n- 报告 id：asr_951ffd40d1439c28\n- 格式：nf-assembly-report/1\n- 生成时间：2026-12-19T12:45:00Z\n- 生成者：human:alice\n- 订单：po_buildreceipt-demo\n- 交付物：deliverable:star-bridge-release-notes-3.0\n- 性质：可选装配说明（optional=true）；audit_certification=false；不是审计或认证结论\n\n## 来源记录\n- 生产证明：brc_c1798144e642efb7 · receipt_digest=e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693\n  - 文件：build-receipt/receipts/brc_c1798144e642efb7.json · bytes 5413 · sha256 272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627\n- 已知缺口台账：未登记（not_recorded）\n\n## 输入（2）\n1. [brief] build-receipt/inputs/brief.md · bytes 177\n   - sha256: b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29\n2. [source] build-receipt/inputs/source-notes.md · bytes 237\n   - sha256: e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a\n\n## 做法锁（recipe lock）\n- 做法 id：rcp-star-bridge-release · version 1.0.0\n- 锁 digest：6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2\n- 锁文件：build-receipt/recipe.lock.json · bytes 628 · sha256 cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a\n\n## 步骤（2）\n1. S01 · outline · tool=nf outline render\n   - input_digest: 7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77\n   - output_digest: b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb\n   - params_digest: dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md\n   - outputs: build-receipt/artifacts/outline.md\n2. S02 · draft · tool=nf draft compose\n   - input_digest: 3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7\n   - output_digest: 192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334\n   - params_digest: c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md, build-receipt/artifacts/outline.md\n   - outputs: build-receipt/artifacts/final.md\n\n## 已通过的门（2）\n- 仅列出来自真实门报告且 status=passed 的门；未通过的门不会出现在此列表。\n- evidence · passed · rule=evidence-sources-complete · at=2026-12-19T12:20:00Z · by=evidence-checker\n  - summary：两条要点均可回溯到 brief.md 与 source-notes.md\n  - report_digest：fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c · 报告 build-receipt/gates/evidence.json · bytes 340\n- style · passed · rule=style-release-notes · at=2026-12-19T12:22:00Z · by=style-checker\n  - summary：标题层级与语气检查通过\n  - report_digest：0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d · 报告 build-receipt/gates/style.json · bytes 305\n\n## 已知缺口（0）\n- 未登记已知缺口台账：本报告无法确认是否存在已知缺口，不能据此声称没有已知缺口。\n\n## 附随状态\n- 已附加到交付（attached=true，attach_policy=include）。\n- 附随历史（2 条）：\n  1. omit · attached=false · at=2026-12-19T12:45:00Z · by=human:alice · reason=收件方未要求附随说明，仅交付正文与生产证明\n  2. attach · attached=true · at=2026-12-21T06:03:48Z · by=nf-assembly-report\n\n## 说明\n- 本报告由真实记录自动生成（V7-43 生产证明 / 真实门报告 / 缺口台账），正文不是手写内容。\n- 本报告是可选装配说明，不是审计或认证结论，不构成审计或认证声明。\n- 摘要为本地 canonical sha256 链（report_digest），无密码学签名或外部锚点。\n- 校验：nf assembly-report verify --report <报告> --root <根>",
+            "id": "asr_951ffd40d1439c28",
+            "inputs": [
+              {
+                "bytes": 177,
+                "path": "build-receipt/inputs/brief.md",
+                "role": "brief",
+                "sha256": "b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29"
+              },
+              {
+                "bytes": 237,
+                "path": "build-receipt/inputs/source-notes.md",
+                "role": "source",
+                "sha256": "e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a"
+              }
+            ],
+            "known_gaps": [],
+            "optional": true,
+            "order_id": "po_buildreceipt-demo",
+            "recipe_lock": {
+              "bytes": 628,
+              "digest": "6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2",
+              "id": "rcp-star-bridge-release",
+              "path": "build-receipt/recipe.lock.json",
+              "sha256": "cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a",
+              "version": "1.0.0"
+            },
+            "report_digest": "f6bfbf9161bbb0bde1c764701616c9474f798339c37f1c1a850160f2581d0cc8",
+            "schema": "nf-assembly-report/1",
+            "sources": {
+              "receipt": {
+                "bytes": 5413,
+                "id": "brc_c1798144e642efb7",
+                "path": "build-receipt/receipts/brc_c1798144e642efb7.json",
+                "receipt_digest": "e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693",
+                "sha256": "272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627"
+              }
+            },
+            "steps": [
+              {
+                "id": "S01",
+                "input_digest": "7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md"
+                ],
+                "name": "outline",
+                "output_digest": "b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb",
+                "outputs": [
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "params_digest": "dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed",
+                "seq": 1,
+                "tool": "nf outline render"
+              },
+              {
+                "id": "S02",
+                "input_digest": "3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md",
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "name": "draft",
+                "output_digest": "192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334",
+                "outputs": [
+                  "build-receipt/artifacts/final.md"
+                ],
+                "params_digest": "c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1",
+                "seq": 2,
+                "tool": "nf draft compose"
+              }
+            ]
+          },
+          "report_digest": "f6bfbf9161bbb0bde1c764701616c9474f798339c37f1c1a850160f2581d0cc8",
+          "report_path": "$TMP/root\\assembly-reports\\asr_951ffd40d1439c28.json",
+          "result_digest": "a331c847f8a8994c7843d03f5650a022d985c707947b6db5a17eeb6370e0da23",
+          "schema": "nf-assembly-report-attach-result/1"
+        }
+      }
+    ],
+    "assembly-report-generate": [
+      {
+        "input": {
+          "receipt": "brc_c1798144e642efb7",
+          "root": "$TMP/root"
+        },
+        "name": "assembly-report-generate-auto",
+        "output": {
+          "action": "generated",
+          "attached": false,
+          "changed": true,
+          "id": "asr_9f043ab470e5d7f8",
+          "omit_reason": "not_included_by_default",
+          "report": {
+            "attach_policy": "omit",
+            "attached": false,
+            "attachment_history": [
+              {
+                "action": "omit",
+                "at": "2026-12-21T06:03:55Z",
+                "attached": false,
+                "by": "nf-assembly-report",
+                "prev_report_digest": null,
+                "reason": "not_included_by_default",
+                "seq": 1
+              }
+            ],
+            "audit_certification": false,
+            "by": "nf-assembly-report",
+            "counts": {
+              "gates_passed": 2,
+              "inputs": 2,
+              "known_gaps": 0,
+              "known_gaps_open": 0,
+              "steps": 2
+            },
+            "disclaimer": "本报告为可选装配说明，不是审计或认证结论。",
+            "gaps_note": "未登记已知缺口台账：本报告无法确认是否存在已知缺口，不能据此声称没有已知缺口。",
+            "gaps_state": "not_recorded",
+            "gates_passed": [
+              {
+                "at": "2026-12-19T12:20:00Z",
+                "by": "evidence-checker",
+                "bytes": 340,
+                "id": "evidence",
+                "path": "build-receipt/gates/evidence.json",
+                "report_digest": "fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c",
+                "rule": "evidence-sources-complete",
+                "status": "passed",
+                "summary": "两条要点均可回溯到 brief.md 与 source-notes.md"
+              },
+              {
+                "at": "2026-12-19T12:22:00Z",
+                "by": "style-checker",
+                "bytes": 305,
+                "id": "style",
+                "path": "build-receipt/gates/style.json",
+                "report_digest": "0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d",
+                "rule": "style-release-notes",
+                "status": "passed",
+                "summary": "标题层级与语气检查通过"
+              }
+            ],
+            "generated_at": "2026-12-21T06:03:55Z",
+            "human": "# 装配说明报告 · po_buildreceipt-demo\n\n> 本报告为可选装配说明，不是审计或认证结论。\n\n- 报告 id：asr_9f043ab470e5d7f8\n- 格式：nf-assembly-report/1\n- 生成时间：2026-12-21T06:03:55Z\n- 生成者：nf-assembly-report\n- 订单：po_buildreceipt-demo\n- 性质：可选装配说明（optional=true）；audit_certification=false；不是审计或认证结论\n\n## 来源记录\n- 生产证明：brc_c1798144e642efb7 · receipt_digest=e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693\n  - 文件：build-receipt/receipts/brc_c1798144e642efb7.json · bytes 5413 · sha256 272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627\n- 已知缺口台账：未登记（not_recorded）\n\n## 输入（2）\n1. [brief] build-receipt/inputs/brief.md · bytes 177\n   - sha256: b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29\n2. [source] build-receipt/inputs/source-notes.md · bytes 237\n   - sha256: e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a\n\n## 做法锁（recipe lock）\n- 做法 id：rcp-star-bridge-release · version 1.0.0\n- 锁 digest：6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2\n- 锁文件：build-receipt/recipe.lock.json · bytes 628 · sha256 cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a\n\n## 步骤（2）\n1. S01 · outline · tool=nf outline render\n   - input_digest: 7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77\n   - output_digest: b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb\n   - params_digest: dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md\n   - outputs: build-receipt/artifacts/outline.md\n2. S02 · draft · tool=nf draft compose\n   - input_digest: 3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7\n   - output_digest: 192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334\n   - params_digest: c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md, build-receipt/artifacts/outline.md\n   - outputs: build-receipt/artifacts/final.md\n\n## 已通过的门（2）\n- 仅列出来自真实门报告且 status=passed 的门；未通过的门不会出现在此列表。\n- evidence · passed · rule=evidence-sources-complete · at=2026-12-19T12:20:00Z · by=evidence-checker\n  - summary：两条要点均可回溯到 brief.md 与 source-notes.md\n  - report_digest：fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c · 报告 build-receipt/gates/evidence.json · bytes 340\n- style · passed · rule=style-release-notes · at=2026-12-19T12:22:00Z · by=style-checker\n  - summary：标题层级与语气检查通过\n  - report_digest：0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d · 报告 build-receipt/gates/style.json · bytes 305\n\n## 已知缺口（0）\n- 未登记已知缺口台账：本报告无法确认是否存在已知缺口，不能据此声称没有已知缺口。\n\n## 附随状态\n- 未附加到交付（attached=false，attach_policy=omit，omit_reason=not_included_by_default）；关闭此可选说明不影响交付。\n- 附随历史（1 条）：\n  1. omit · attached=false · at=2026-12-21T06:03:55Z · by=nf-assembly-report · reason=not_included_by_default\n\n## 说明\n- 本报告由真实记录自动生成（V7-43 生产证明 / 真实门报告 / 缺口台账），正文不是手写内容。\n- 本报告是可选装配说明，不是审计或认证结论，不构成审计或认证声明。\n- 摘要为本地 canonical sha256 链（report_digest），无密码学签名或外部锚点。\n- 校验：nf assembly-report verify --report <报告> --root <根>",
+            "id": "asr_9f043ab470e5d7f8",
+            "inputs": [
+              {
+                "bytes": 177,
+                "path": "build-receipt/inputs/brief.md",
+                "role": "brief",
+                "sha256": "b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29"
+              },
+              {
+                "bytes": 237,
+                "path": "build-receipt/inputs/source-notes.md",
+                "role": "source",
+                "sha256": "e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a"
+              }
+            ],
+            "known_gaps": [],
+            "omit_reason": "not_included_by_default",
+            "optional": true,
+            "order_id": "po_buildreceipt-demo",
+            "recipe_lock": {
+              "bytes": 628,
+              "digest": "6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2",
+              "id": "rcp-star-bridge-release",
+              "path": "build-receipt/recipe.lock.json",
+              "sha256": "cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a",
+              "version": "1.0.0"
+            },
+            "report_digest": "88f0111000eda580ed134ab8cc0fdb055c90b64053935c1c5ca5e43b33227fe6",
+            "schema": "nf-assembly-report/1",
+            "sources": {
+              "receipt": {
+                "bytes": 5413,
+                "id": "brc_c1798144e642efb7",
+                "path": "build-receipt/receipts/brc_c1798144e642efb7.json",
+                "receipt_digest": "e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693",
+                "sha256": "272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627"
+              }
+            },
+            "steps": [
+              {
+                "id": "S01",
+                "input_digest": "7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md"
+                ],
+                "name": "outline",
+                "output_digest": "b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb",
+                "outputs": [
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "params_digest": "dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed",
+                "seq": 1,
+                "tool": "nf outline render"
+              },
+              {
+                "id": "S02",
+                "input_digest": "3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md",
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "name": "draft",
+                "output_digest": "192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334",
+                "outputs": [
+                  "build-receipt/artifacts/final.md"
+                ],
+                "params_digest": "c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1",
+                "seq": 2,
+                "tool": "nf draft compose"
+              }
+            ]
+          },
+          "report_digest": "88f0111000eda580ed134ab8cc0fdb055c90b64053935c1c5ca5e43b33227fe6",
+          "report_path": "$TMP/root\\assembly-reports\\asr_9f043ab470e5d7f8.json",
+          "result_digest": "40297e31743107bbb29e0247d238f9540fb03687f70bb6ed9de7b9b22d524ea5",
+          "schema": "nf-assembly-report-generate-result/1"
+        }
+      }
+    ],
+    "assembly-report-omit": [
+      {
+        "input": {
+          "report": "assembly-reports/asr_6ac87ad2ba9b81d6.json",
+          "root": "$TMP/root"
+        },
+        "name": "assembly-report-omit-auto",
+        "output": {
+          "action": "omit",
+          "attached": false,
+          "changed": true,
+          "id": "asr_6ac87ad2ba9b81d6",
+          "omit_reason": "omitted_by_request",
+          "prev_report_digest": "9536d5e274a9a2d892c6f16361e768ae841f670c60b29438b4b122f596d10505",
+          "report": {
+            "attach_policy": "omit",
+            "attached": false,
+            "attachment_history": [
+              {
+                "action": "include",
+                "at": "2026-12-19T12:40:00Z",
+                "attached": true,
+                "by": "human:alice",
+                "prev_report_digest": null,
+                "seq": 1
+              },
+              {
+                "action": "omit",
+                "at": "2026-12-21T06:03:59Z",
+                "attached": false,
+                "by": "nf-assembly-report",
+                "prev_report_digest": "9536d5e274a9a2d892c6f16361e768ae841f670c60b29438b4b122f596d10505",
+                "reason": "omitted_by_request",
+                "seq": 2
+              }
+            ],
+            "audit_certification": false,
+            "by": "human:alice",
+            "counts": {
+              "gates_passed": 2,
+              "inputs": 2,
+              "known_gaps": 3,
+              "known_gaps_open": 2,
+              "steps": 2
+            },
+            "deliverable_id": "deliverable:star-bridge-release-notes-3.0",
+            "disclaimer": "本报告为可选装配说明，不是审计或认证结论。",
+            "gaps_note": "已登记缺口台账：逐条列出全部 3 条已登记缺口（含 open / resolved 状态，不隐藏）。",
+            "gaps_state": "recorded",
+            "gates_passed": [
+              {
+                "at": "2026-12-19T12:20:00Z",
+                "by": "evidence-checker",
+                "bytes": 340,
+                "id": "evidence",
+                "path": "build-receipt/gates/evidence.json",
+                "report_digest": "fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c",
+                "rule": "evidence-sources-complete",
+                "status": "passed",
+                "summary": "两条要点均可回溯到 brief.md 与 source-notes.md"
+              },
+              {
+                "at": "2026-12-19T12:22:00Z",
+                "by": "style-checker",
+                "bytes": 305,
+                "id": "style",
+                "path": "build-receipt/gates/style.json",
+                "report_digest": "0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d",
+                "rule": "style-release-notes",
+                "status": "passed",
+                "summary": "标题层级与语气检查通过"
+              }
+            ],
+            "generated_at": "2026-12-19T12:40:00Z",
+            "human": "# 装配说明报告 · po_buildreceipt-demo\n\n> 本报告为可选装配说明，不是审计或认证结论。\n\n- 报告 id：asr_6ac87ad2ba9b81d6\n- 格式：nf-assembly-report/1\n- 生成时间：2026-12-19T12:40:00Z\n- 生成者：human:alice\n- 订单：po_buildreceipt-demo\n- 交付物：deliverable:star-bridge-release-notes-3.0\n- 性质：可选装配说明（optional=true）；audit_certification=false；不是审计或认证结论\n\n## 来源记录\n- 生产证明：brc_c1798144e642efb7 · receipt_digest=e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693\n  - 文件：build-receipt/receipts/brc_c1798144e642efb7.json · bytes 5413 · sha256 272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627\n- 已知缺口台账：gap_star-bridge-demo · ledger_digest=5c9345f2972bc6e52c11a6672fe2e4f8dd042261dc1e43a5b02b6a7a761bb738\n  - 文件：assembly-gaps/gaps.json · bytes 946 · sha256 2bd424ab45da95b4b149b3a8afbea9159c3e0eba56452ffa100e97974e74514c\n\n## 输入（2）\n1. [brief] build-receipt/inputs/brief.md · bytes 177\n   - sha256: b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29\n2. [source] build-receipt/inputs/source-notes.md · bytes 237\n   - sha256: e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a\n\n## 做法锁（recipe lock）\n- 做法 id：rcp-star-bridge-release · version 1.0.0\n- 锁 digest：6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2\n- 锁文件：build-receipt/recipe.lock.json · bytes 628 · sha256 cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a\n\n## 步骤（2）\n1. S01 · outline · tool=nf outline render\n   - input_digest: 7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77\n   - output_digest: b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb\n   - params_digest: dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md\n   - outputs: build-receipt/artifacts/outline.md\n2. S02 · draft · tool=nf draft compose\n   - input_digest: 3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7\n   - output_digest: 192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334\n   - params_digest: c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md, build-receipt/artifacts/outline.md\n   - outputs: build-receipt/artifacts/final.md\n\n## 已通过的门（2）\n- 仅列出来自真实门报告且 status=passed 的门；未通过的门不会出现在此列表。\n- evidence · passed · rule=evidence-sources-complete · at=2026-12-19T12:20:00Z · by=evidence-checker\n  - summary：两条要点均可回溯到 brief.md 与 source-notes.md\n  - report_digest：fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c · 报告 build-receipt/gates/evidence.json · bytes 340\n- style · passed · rule=style-release-notes · at=2026-12-19T12:22:00Z · by=style-checker\n  - summary：标题层级与语气检查通过\n  - report_digest：0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d · 报告 build-receipt/gates/style.json · bytes 305\n\n## 已知缺口（3）\n- 已登记缺口台账：逐条列出全部 3 条已登记缺口（含 open / resolved 状态，不隐藏）。\n- [open/unresolved] g_scope-partial：正文两条要点可回溯到输入，但发布渠道仅覆盖站内公告，站外渠道未核对。\n  - brief.md 未给出站外渠道清单；本次不做站外发布核对。\n- [open/warning] g_tone-heading：语气检查只覆盖正文，标题语气未纳入门规则。\n  - style gate 的 style-release-notes 规则当前只检查标题层级与正文语气。\n- [resolved/limitation] g_legacy-toc：最终稿未保留旧目录入口（已确认 3.0 不需要保留）。\n  - 与 brief.md 的发布范围一致。\n\n## 附随状态\n- 未附加到交付（attached=false，attach_policy=omit，omit_reason=omitted_by_request）；关闭此可选说明不影响交付。\n- 附随历史（2 条）：\n  1. include · attached=true · at=2026-12-19T12:40:00Z · by=human:alice\n  2. omit · attached=false · at=2026-12-21T06:03:59Z · by=nf-assembly-report · reason=omitted_by_request\n\n## 说明\n- 本报告由真实记录自动生成（V7-43 生产证明 / 真实门报告 / 缺口台账），正文不是手写内容。\n- 本报告是可选装配说明，不是审计或认证结论，不构成审计或认证声明。\n- 摘要为本地 canonical sha256 链（report_digest），无密码学签名或外部锚点。\n- 校验：nf assembly-report verify --report <报告> --root <根>",
+            "id": "asr_6ac87ad2ba9b81d6",
+            "inputs": [
+              {
+                "bytes": 177,
+                "path": "build-receipt/inputs/brief.md",
+                "role": "brief",
+                "sha256": "b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29"
+              },
+              {
+                "bytes": 237,
+                "path": "build-receipt/inputs/source-notes.md",
+                "role": "source",
+                "sha256": "e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a"
+              }
+            ],
+            "known_gaps": [
+              {
+                "detail": "brief.md 未给出站外渠道清单；本次不做站外发布核对。",
+                "id": "g_scope-partial",
+                "kind": "unresolved",
+                "status": "open",
+                "summary": "正文两条要点可回溯到输入，但发布渠道仅覆盖站内公告，站外渠道未核对。"
+              },
+              {
+                "detail": "style gate 的 style-release-notes 规则当前只检查标题层级与正文语气。",
+                "id": "g_tone-heading",
+                "kind": "warning",
+                "status": "open",
+                "summary": "语气检查只覆盖正文，标题语气未纳入门规则。"
+              },
+              {
+                "detail": "与 brief.md 的发布范围一致。",
+                "id": "g_legacy-toc",
+                "kind": "limitation",
+                "status": "resolved",
+                "summary": "最终稿未保留旧目录入口（已确认 3.0 不需要保留）。"
+              }
+            ],
+            "omit_reason": "omitted_by_request",
+            "optional": true,
+            "order_id": "po_buildreceipt-demo",
+            "recipe_lock": {
+              "bytes": 628,
+              "digest": "6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2",
+              "id": "rcp-star-bridge-release",
+              "path": "build-receipt/recipe.lock.json",
+              "sha256": "cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a",
+              "version": "1.0.0"
+            },
+            "report_digest": "a5f4ff0cf97eb59ffe5b73858835c70f73732dd741baedaeea8aa6a55f13b385",
+            "schema": "nf-assembly-report/1",
+            "sources": {
+              "gaps_ledger": {
+                "bytes": 946,
+                "id": "gap_star-bridge-demo",
+                "ledger_digest": "5c9345f2972bc6e52c11a6672fe2e4f8dd042261dc1e43a5b02b6a7a761bb738",
+                "path": "assembly-gaps/gaps.json",
+                "sha256": "2bd424ab45da95b4b149b3a8afbea9159c3e0eba56452ffa100e97974e74514c"
+              },
+              "receipt": {
+                "bytes": 5413,
+                "id": "brc_c1798144e642efb7",
+                "path": "build-receipt/receipts/brc_c1798144e642efb7.json",
+                "receipt_digest": "e4e787db3fd7bf617bf7f6ac511b63e41b1fc978b4cf0951664557e4db8cb693",
+                "sha256": "272a394781710ad29c50994845a2ce45e04c7fc19afb623da290533d49a95627"
+              }
+            },
+            "steps": [
+              {
+                "id": "S01",
+                "input_digest": "7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md"
+                ],
+                "name": "outline",
+                "output_digest": "b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb",
+                "outputs": [
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "params_digest": "dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed",
+                "seq": 1,
+                "tool": "nf outline render"
+              },
+              {
+                "id": "S02",
+                "input_digest": "3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md",
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "name": "draft",
+                "output_digest": "192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334",
+                "outputs": [
+                  "build-receipt/artifacts/final.md"
+                ],
+                "params_digest": "c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1",
+                "seq": 2,
+                "tool": "nf draft compose"
+              }
+            ]
+          },
+          "report_digest": "a5f4ff0cf97eb59ffe5b73858835c70f73732dd741baedaeea8aa6a55f13b385",
+          "report_path": "$TMP/root\\assembly-reports\\asr_6ac87ad2ba9b81d6.json",
+          "result_digest": "b6098a4b35359fd9a7b98929cb6917d4b5491d40b8d2d1f4093d8931931c41a8",
+          "schema": "nf-assembly-report-attach-result/1"
         }
       }
     ],
@@ -2598,6 +3706,129 @@
           "schema": "nf-build/1",
           "skipped": [],
           "verdict": "unverified"
+        }
+      }
+    ],
+    "build-receipt-generate": [
+      {
+        "input": {
+          "record": "build-receipt/records/brd_buildreceipt-demo.json",
+          "root": "$TMP/root"
+        },
+        "name": "build-receipt-generate-auto",
+        "output": {
+          "action": "generate",
+          "generate_digest": "547a51373e0e35dbfc55cf75f06f8c0f94cc27770b9505b92e9a795930c2961a",
+          "id": "brc_e9fbd03f80391f22",
+          "receipt": {
+            "by": "nf-build-receipt",
+            "created_at": "2026-12-21T06:04:04Z",
+            "gates": [
+              {
+                "bytes": 340,
+                "id": "evidence",
+                "path": "build-receipt/gates/evidence.json",
+                "report_digest": "fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c",
+                "status": "passed"
+              },
+              {
+                "bytes": 305,
+                "id": "style",
+                "path": "build-receipt/gates/style.json",
+                "report_digest": "0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d",
+                "status": "passed"
+              }
+            ],
+            "generator": {
+              "name": "nf-build-receipt",
+              "version": "1"
+            },
+            "human": "# 生产证明 · po_buildreceipt-demo\n\n- 证明 id：brc_e9fbd03f80391f22\n- 格式：nf-build-receipt/1\n- 生成时间：2026-12-21T06:04:04Z\n- 证明人：nf-build-receipt\n- 生成器：nf-build-receipt 1\n\n## 订单\n- 订单 id：po_buildreceipt-demo · revision 1\n- 订单文件：orders/po_buildreceipt-demo.json · bytes 2646\n- 订单 digest：4c11b0ebfd7a4881594be96c5241c463480581638f1fb87ac0c80cbc292fbed8\n\n## 输入（2）\n1. [brief] build-receipt/inputs/brief.md · bytes 177\n   - sha256: b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29\n2. [source] build-receipt/inputs/source-notes.md · bytes 237\n   - sha256: e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a\n\n## 做法锁（recipe lock）\n- 做法 id：rcp-star-bridge-release · version 1.0.0\n- 锁文件：build-receipt/recipe.lock.json · bytes 628 · sha256 cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a\n- 锁 digest：6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2\n\n## 步骤（2）\n1. S01 · outline · tool=nf outline render\n   - input_digest: 7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77\n   - output_digest: b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb\n   - params_digest: dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md\n   - outputs: build-receipt/artifacts/outline.md\n2. S02 · draft · tool=nf draft compose\n   - input_digest: 3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7\n   - output_digest: 192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334\n   - params_digest: c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1\n   - inputs: build-receipt/inputs/brief.md, build-receipt/inputs/source-notes.md, build-receipt/artifacts/outline.md\n   - outputs: build-receipt/artifacts/final.md\n\n## 输出（2）\n1. [outline] build-receipt/artifacts/outline.md · bytes 85\n   - sha256: 28b00a824473ddf25348aff13d207a78fa9cb662cbbfbbfefad5d1f9c5022b15\n2. [final] build-receipt/artifacts/final.md · bytes 261\n   - sha256: 5eea620a3ea1f127a5e7caa0ddbd11d509e2294f93bace099afc717a874217bd\n\n## 门（2）\n- evidence · status=passed · report_digest=fc2bea17a1b7fc79a39a0f04da17c4e9f1da0c2d3809b13b67892bf483b7b13c\n  - 报告：build-receipt/gates/evidence.json · bytes 340\n- style · status=passed · report_digest=0a320d5b44da888fd2e501f786247b9ab9fd6957033cc15674ea8c998876100d\n  - 报告：build-receipt/gates/style.json · bytes 305\n\n## 校验\n- 命令：nf build-receipt verify --receipt <证明文件> --root <构建根>\n- 说明：本地 canonical sha256 摘要链，独立只读重算；非密码学签名、无外部锚点。",
+            "id": "brc_e9fbd03f80391f22",
+            "inputs": [
+              {
+                "bytes": 177,
+                "path": "build-receipt/inputs/brief.md",
+                "role": "brief",
+                "sha256": "b5e3dac0210ace9e11b99b97040e901d439d62670d4dfe93e4d40472cdb2ef29"
+              },
+              {
+                "bytes": 237,
+                "path": "build-receipt/inputs/source-notes.md",
+                "role": "source",
+                "sha256": "e531c49698da7a4b271f4248ac067a95da4085f182e14bca9464e2191476ce7a"
+              }
+            ],
+            "order": {
+              "bytes": 2646,
+              "digest": "4c11b0ebfd7a4881594be96c5241c463480581638f1fb87ac0c80cbc292fbed8",
+              "id": "po_buildreceipt-demo",
+              "path": "orders/po_buildreceipt-demo.json",
+              "revision": 1
+            },
+            "outputs": [
+              {
+                "bytes": 85,
+                "path": "build-receipt/artifacts/outline.md",
+                "role": "outline",
+                "sha256": "28b00a824473ddf25348aff13d207a78fa9cb662cbbfbbfefad5d1f9c5022b15"
+              },
+              {
+                "bytes": 261,
+                "path": "build-receipt/artifacts/final.md",
+                "role": "final",
+                "sha256": "5eea620a3ea1f127a5e7caa0ddbd11d509e2294f93bace099afc717a874217bd"
+              }
+            ],
+            "receipt_digest": "20a4105dafe243a269d4e59a995c6a94077fedca33bddb9289fc396e278b2aab",
+            "recipe_lock": {
+              "bytes": 628,
+              "digest": "6c3a6d9a9bd5c656ec68fc9a8244e06d9b489e4ca82efd7d2feadf6f62741cb2",
+              "id": "rcp-star-bridge-release",
+              "path": "build-receipt/recipe.lock.json",
+              "sha256": "cffc68487c65eac33a69e48c45726944a11c165fe28afdab7b7a1b77ffaa1e5a",
+              "version": "1.0.0"
+            },
+            "schema": "nf-build-receipt/1",
+            "steps": [
+              {
+                "id": "S01",
+                "input_digest": "7c737e33a77fe209f8d828ac86de4bbb7eef35768f7a8d5edd053eafc2cccb77",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md"
+                ],
+                "name": "outline",
+                "output_digest": "b1b90a6d22077cd2844c0fdf25ee3582059d2a54f0a34d72415852f5247f6abb",
+                "outputs": [
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "params_digest": "dddb7cb08f1f7da576690ee945801404f6fbed4a23d09253a278c45e05f218ed",
+                "seq": 1,
+                "tool": "nf outline render"
+              },
+              {
+                "id": "S02",
+                "input_digest": "3c57e4de11b637aaf757aad933c7a4427543196aeb8535b2fd9a378fa7986eb7",
+                "inputs": [
+                  "build-receipt/inputs/brief.md",
+                  "build-receipt/inputs/source-notes.md",
+                  "build-receipt/artifacts/outline.md"
+                ],
+                "name": "draft",
+                "output_digest": "192e4388c28aac572dbe51fc8a9a80518fa8f0a5a336a25086a370201cec2334",
+                "outputs": [
+                  "build-receipt/artifacts/final.md"
+                ],
+                "params_digest": "c53b720201a26c420c4cb0cf88983e2d6debac95a27b5408bb5c20d7a9f9d2b1",
+                "seq": 2,
+                "tool": "nf draft compose"
+              }
+            ]
+          },
+          "receipt_digest": "20a4105dafe243a269d4e59a995c6a94077fedca33bddb9289fc396e278b2aab",
+          "receipt_path": "$TMP/root\\build-receipt\\receipts\\brc_e9fbd03f80391f22.json",
+          "schema": "nf-build-receipt-generate-result/1"
         }
       }
     ],
@@ -9842,6 +11073,108 @@
           "schema": "nf-constraint-pack/1",
           "title": "V6-49 golden 约束包",
           "version": "1.0.0"
+        }
+      }
+    ],
+    "content-branch-create": [
+      {
+        "input": {
+          "doc": "V7-25 内容示例",
+          "root": "$TMP/root"
+        },
+        "name": "content-branch-create-auto",
+        "output": {
+          "already": false,
+          "base_digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a",
+          "base_revision": 2,
+          "branch": {
+            "base_digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a",
+            "base_revision": 2,
+            "base_snapshot": {
+              "blocks": [
+                {
+                  "attrs": {
+                    "level": "3"
+                  },
+                  "id": "b1",
+                  "text": "发布说明",
+                  "type": "heading"
+                },
+                {
+                  "id": "b2",
+                  "text": "主线第二段",
+                  "type": "para"
+                },
+                {
+                  "id": "b3",
+                  "text": "主线第三段（已修订）",
+                  "type": "para"
+                },
+                {
+                  "id": "b5",
+                  "text": "主线新增引文",
+                  "type": "quote"
+                }
+              ],
+              "title": "V7-25 内容示例"
+            },
+            "branch_digest": "5185d01fd56876d9a8974561470e268f6173f71087489d26867bdbb3757e2ac2",
+            "created_at": "2026-12-21T06:04:08Z",
+            "created_by": "user",
+            "doc_id": "doc_05deb11d876a0d1d",
+            "history": [
+              {
+                "at": "2026-12-21T06:04:08Z",
+                "by": "user",
+                "changed": [
+                  "branch"
+                ],
+                "digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a",
+                "previous_digest": null,
+                "reason": null,
+                "revision": 1
+              }
+            ],
+            "id": "brc_def046941d90bd3a",
+            "merge_id": null,
+            "name": "main",
+            "revision": 1,
+            "schema": "nf-content-branch/1",
+            "status": "open",
+            "working": {
+              "blocks": [
+                {
+                  "attrs": {
+                    "level": "3"
+                  },
+                  "id": "b1",
+                  "text": "发布说明",
+                  "type": "heading"
+                },
+                {
+                  "id": "b2",
+                  "text": "主线第二段",
+                  "type": "para"
+                },
+                {
+                  "id": "b3",
+                  "text": "主线第三段（已修订）",
+                  "type": "para"
+                },
+                {
+                  "id": "b5",
+                  "text": "主线新增引文",
+                  "type": "quote"
+                }
+              ],
+              "title": "V7-25 内容示例"
+            },
+            "working_digest": "c8874c4daf8f16ae8edd0933cc09b932c091a5972912a4c7f1f343bac7b87c4a"
+          },
+          "branch_digest": "5185d01fd56876d9a8974561470e268f6173f71087489d26867bdbb3757e2ac2",
+          "path": "content-branches/brc_def046941d90bd3a.json",
+          "schema": "nf-content-branch-create/1",
+          "written": true
         }
       }
     ],
@@ -20555,6 +21888,77 @@
         }
       }
     ],
+    "memory-refresh": [
+      {
+        "input": {
+          "at": "2026-12-19T01:06:00Z",
+          "root": "$TMP/root"
+        },
+        "name": "memory-refresh-auto",
+        "output": {
+          "action": "refresh",
+          "already": false,
+          "changed": [
+            {
+              "entry_digest": "7f2201c18794cfde6f823dfc4c0ce0def159bffa48aab5322f67945bc208b419",
+              "entry_path": "project-memory/entries/pme_07d0bf0470c0fc2f.json",
+              "from": "accepted",
+              "id": "pme_07d0bf0470c0fc2f",
+              "to": "stale"
+            }
+          ],
+          "conflict_group": null,
+          "entries": [
+            {
+              "accepted_at": "2026-12-19T01:05:00Z",
+              "accepted_by": "human:alice",
+              "conflict_group": null,
+              "entry_digest": "7f2201c18794cfde6f823dfc4c0ce0def159bffa48aab5322f67945bc208b419",
+              "history": [
+                {
+                  "action": "add",
+                  "at": "2026-12-19T01:05:00Z",
+                  "by": "human:alice",
+                  "detail": null,
+                  "from": null,
+                  "seq": 1,
+                  "to": "accepted"
+                },
+                {
+                  "action": "expire",
+                  "at": "2026-12-19T01:06:00Z",
+                  "by": "system:refresh",
+                  "detail": "valid_until=2026-06-30T00:00:00Z",
+                  "from": "accepted",
+                  "seq": 2,
+                  "to": "stale"
+                }
+              ],
+              "id": "pme_07d0bf0470c0fc2f",
+              "key": "limit.trial",
+              "kind": "fact",
+              "schema": "nf-project-memory-entry/1",
+              "source": {
+                "digest": "dd182c0f0cd083ac111f04a5f0a369be62e90663d1d4185eaf0ddfe28b553eac",
+                "path": "project-memory-sources/policy.json",
+                "pointer": "/limits/trial",
+                "quote": "试用期导出上限为 30 次"
+              },
+              "statement": "试用期导出上限为 30 次",
+              "status": "stale",
+              "supersedes": [],
+              "valid_from": "2026-01-01T00:00:00Z",
+              "valid_until": "2026-06-30T00:00:00Z",
+              "value": "30"
+            }
+          ],
+          "entry_id": null,
+          "human": "memory refresh：1 条变更\n- pme_07d0bf0470c0fc2f accepted -> stale (7f2201c18794)\n- pme_07d0bf0470c0fc2f [fact] limit.trial = 30 (stale) source=project-memory-sources/policy.json#/limits/trial",
+          "schema": "nf-project-memory-operation/1",
+          "written": true
+        }
+      }
+    ],
     "migrate-apply": [
       {
         "input": {
@@ -30239,6 +31643,256 @@
           "suite_digest": "b44146a84dcbc218a5a1e1a296b353c959dbeb632033116b5077218ca74ab433",
           "suite_id": "rs_fixture_minimal",
           "version": "1.0.0"
+        }
+      }
+    ],
+    "release-note-draft": [
+      {
+        "input": {
+          "root": "$TMP/root",
+          "set": "change-set/sets/chs_110c1e1f1fd127aa.json"
+        },
+        "name": "release-note-draft-auto",
+        "output": {
+          "action": "drafted",
+          "changed": true,
+          "id": "rnd_b6c724a889f69ef4",
+          "note": {
+            "by": "nf-release-note",
+            "change_set": {
+              "digest": "fe1aeacb8a829487a3436d2929f5757afe50499dc6f1160940e6c0a639e44e87",
+              "id": "chs_110c1e1f1fd127aa"
+            },
+            "generated_at": "2026-12-21T06:04:16Z",
+            "history": [
+              {
+                "accepted_count": 4,
+                "action": "draft",
+                "at": "2026-12-21T06:04:16Z",
+                "by": "nf-release-note",
+                "reason": "自动起草：仅 accepted changes，按 category 分组"
+              }
+            ],
+            "id": "rnd_b6c724a889f69ef4",
+            "note_digest": "5d9e27a5559fde7cee3e051fa6fe5eca877c113ac529791e1b3ec0f67f7e1e6b",
+            "original": {
+              "sections": [
+                {
+                  "category": "feat",
+                  "heading": "Added",
+                  "id": "sec_feat",
+                  "items": [
+                    {
+                      "change_ids": [
+                        "chg_a5ee3c29684b1aa4"
+                      ],
+                      "edited": false,
+                      "evidence_refs": [
+                        {
+                          "change_id": "chg_a5ee3c29684b1aa4",
+                          "digest": "a6ddce5969206675f2fa65f91282e96dcc7c75474493d15f3fe4c75911c5c962",
+                          "impact": "新增搜索开关与语义索引配置；不改变既有写作流程",
+                          "kind": "added",
+                          "path": "/features/search",
+                          "summary": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}",
+                          "why": "用户可在长文档中按语义检索段落"
+                        }
+                      ],
+                      "id": "rni_784d44ba7bf7f6fc",
+                      "source_text": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}。用户可在长文档中按语义检索段落 影响：新增搜索开关与语义索引配置；不改变既有写作流程",
+                      "text": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}。用户可在长文档中按语义检索段落 影响：新增搜索开关与语义索引配置；不改变既有写作流程"
+                    },
+                    {
+                      "change_ids": [
+                        "chg_5097b92c82bc4a5b"
+                      ],
+                      "edited": false,
+                      "evidence_refs": [
+                        {
+                          "change_id": "chg_5097b92c82bc4a5b",
+                          "digest": "f9b99981307bdaa4a577a6ce2258dd4ca4b56515a2edf197a697e243d4d9015f",
+                          "impact": "超大文档内存占用上升；超过 200 仍会被拒绝",
+                          "kind": "changed",
+                          "path": "/limits/max_items",
+                          "summary": "修改 /limits/max_items：100 → 200",
+                          "why": "单文档条目上限提升到 200，支持更长的文档"
+                        }
+                      ],
+                      "id": "rni_8f71bb748908eb44",
+                      "source_text": "修改 /limits/max_items：100 → 200。单文档条目上限提升到 200，支持更长的文档 影响：超大文档内存占用上升；超过 200 仍会被拒绝",
+                      "text": "修改 /limits/max_items：100 → 200。单文档条目上限提升到 200，支持更长的文档 影响：超大文档内存占用上升；超过 200 仍会被拒绝"
+                    }
+                  ]
+                },
+                {
+                  "category": "fix",
+                  "heading": "Fixed",
+                  "id": "sec_fix",
+                  "items": [
+                    {
+                      "change_ids": [
+                        "chg_356b25b370f1745b"
+                      ],
+                      "edited": false,
+                      "evidence_refs": [
+                        {
+                          "change_id": "chg_356b25b370f1745b",
+                          "digest": "ee1ac97ebf147c7e110cc563958740c83db54cdf9e3a90afc86275210904f647",
+                          "impact": "导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式",
+                          "kind": "changed",
+                          "path": "/features/export/format",
+                          "summary": "修改 /features/export/format：\"md\" → \"docx\"",
+                          "why": "修复导出默认格式与帮助文档说明不一致的问题"
+                        }
+                      ],
+                      "id": "rni_38c52ba5a03e2a83",
+                      "source_text": "修改 /features/export/format：\"md\" → \"docx\"。修复导出默认格式与帮助文档说明不一致的问题 影响：导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式",
+                      "text": "修改 /features/export/format：\"md\" → \"docx\"。修复导出默认格式与帮助文档说明不一致的问题 影响：导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式"
+                    }
+                  ]
+                },
+                {
+                  "category": "docs",
+                  "heading": "Docs",
+                  "id": "sec_docs",
+                  "items": [
+                    {
+                      "change_ids": [
+                        "chg_1b97ce63b5e9d182"
+                      ],
+                      "edited": false,
+                      "evidence_refs": [
+                        {
+                          "change_id": "chg_1b97ce63b5e9d182",
+                          "digest": "4b0431c63d85201155c23bd0edf4a1575acda2092008c607592b98d1cf5d6598",
+                          "impact": "文档导航多一项，不影响既有页面与链接",
+                          "kind": "added",
+                          "path": "/docs/changelog",
+                          "summary": "新增 /docs/changelog：\"新版变更说明\"",
+                          "why": "新增变更说明入口，用户可直接查看版本文档差异"
+                        }
+                      ],
+                      "id": "rni_d5692142db95e7ea",
+                      "source_text": "新增 /docs/changelog：\"新版变更说明\"。新增变更说明入口，用户可直接查看版本文档差异 影响：文档导航多一项，不影响既有页面与链接",
+                      "text": "新增 /docs/changelog：\"新版变更说明\"。新增变更说明入口，用户可直接查看版本文档差异 影响：文档导航多一项，不影响既有页面与链接"
+                    }
+                  ]
+                }
+              ],
+              "title": "v1.1.0 → v1.2.0 发布说明"
+            },
+            "schema": "nf-release-note/1",
+            "sections": [
+              {
+                "category": "feat",
+                "heading": "Added",
+                "id": "sec_feat",
+                "items": [
+                  {
+                    "change_ids": [
+                      "chg_a5ee3c29684b1aa4"
+                    ],
+                    "edited": false,
+                    "evidence_refs": [
+                      {
+                        "change_id": "chg_a5ee3c29684b1aa4",
+                        "digest": "a6ddce5969206675f2fa65f91282e96dcc7c75474493d15f3fe4c75911c5c962",
+                        "impact": "新增搜索开关与语义索引配置；不改变既有写作流程",
+                        "kind": "added",
+                        "path": "/features/search",
+                        "summary": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}",
+                        "why": "用户可在长文档中按语义检索段落"
+                      }
+                    ],
+                    "id": "rni_784d44ba7bf7f6fc",
+                    "source_text": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}。用户可在长文档中按语义检索段落 影响：新增搜索开关与语义索引配置；不改变既有写作流程",
+                    "text": "新增 /features/search：{\"enabled\":true,\"mode\":\"semantic\"}。用户可在长文档中按语义检索段落 影响：新增搜索开关与语义索引配置；不改变既有写作流程"
+                  },
+                  {
+                    "change_ids": [
+                      "chg_5097b92c82bc4a5b"
+                    ],
+                    "edited": false,
+                    "evidence_refs": [
+                      {
+                        "change_id": "chg_5097b92c82bc4a5b",
+                        "digest": "f9b99981307bdaa4a577a6ce2258dd4ca4b56515a2edf197a697e243d4d9015f",
+                        "impact": "超大文档内存占用上升；超过 200 仍会被拒绝",
+                        "kind": "changed",
+                        "path": "/limits/max_items",
+                        "summary": "修改 /limits/max_items：100 → 200",
+                        "why": "单文档条目上限提升到 200，支持更长的文档"
+                      }
+                    ],
+                    "id": "rni_8f71bb748908eb44",
+                    "source_text": "修改 /limits/max_items：100 → 200。单文档条目上限提升到 200，支持更长的文档 影响：超大文档内存占用上升；超过 200 仍会被拒绝",
+                    "text": "修改 /limits/max_items：100 → 200。单文档条目上限提升到 200，支持更长的文档 影响：超大文档内存占用上升；超过 200 仍会被拒绝"
+                  }
+                ]
+              },
+              {
+                "category": "fix",
+                "heading": "Fixed",
+                "id": "sec_fix",
+                "items": [
+                  {
+                    "change_ids": [
+                      "chg_356b25b370f1745b"
+                    ],
+                    "edited": false,
+                    "evidence_refs": [
+                      {
+                        "change_id": "chg_356b25b370f1745b",
+                        "digest": "ee1ac97ebf147c7e110cc563958740c83db54cdf9e3a90afc86275210904f647",
+                        "impact": "导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式",
+                        "kind": "changed",
+                        "path": "/features/export/format",
+                        "summary": "修改 /features/export/format：\"md\" → \"docx\"",
+                        "why": "修复导出默认格式与帮助文档说明不一致的问题"
+                      }
+                    ],
+                    "id": "rni_38c52ba5a03e2a83",
+                    "source_text": "修改 /features/export/format：\"md\" → \"docx\"。修复导出默认格式与帮助文档说明不一致的问题 影响：导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式",
+                    "text": "修改 /features/export/format：\"md\" → \"docx\"。修复导出默认格式与帮助文档说明不一致的问题 影响：导出默认格式由 md 改为 docx；依赖 md 导出的脚本需显式指定格式"
+                  }
+                ]
+              },
+              {
+                "category": "docs",
+                "heading": "Docs",
+                "id": "sec_docs",
+                "items": [
+                  {
+                    "change_ids": [
+                      "chg_1b97ce63b5e9d182"
+                    ],
+                    "edited": false,
+                    "evidence_refs": [
+                      {
+                        "change_id": "chg_1b97ce63b5e9d182",
+                        "digest": "4b0431c63d85201155c23bd0edf4a1575acda2092008c607592b98d1cf5d6598",
+                        "impact": "文档导航多一项，不影响既有页面与链接",
+                        "kind": "added",
+                        "path": "/docs/changelog",
+                        "summary": "新增 /docs/changelog：\"新版变更说明\"",
+                        "why": "新增变更说明入口，用户可直接查看版本文档差异"
+                      }
+                    ],
+                    "id": "rni_d5692142db95e7ea",
+                    "source_text": "新增 /docs/changelog：\"新版变更说明\"。新增变更说明入口，用户可直接查看版本文档差异 影响：文档导航多一项，不影响既有页面与链接",
+                    "text": "新增 /docs/changelog：\"新版变更说明\"。新增变更说明入口，用户可直接查看版本文档差异 影响：文档导航多一项，不影响既有页面与链接"
+                  }
+                ]
+              }
+            ],
+            "status": "draft",
+            "title": "v1.1.0 → v1.2.0 发布说明"
+          },
+          "note_digest": "5d9e27a5559fde7cee3e051fa6fe5eca877c113ac529791e1b3ec0f67f7e1e6b",
+          "note_path": "release-note/notes/rnd_b6c724a889f69ef4.json",
+          "result_digest": "54c4d2664bd17d0aaef4f541cb8938364e0831e4583ce9b1548b2f9674054c90",
+          "schema": "nf-release-note-write-result/1",
+          "status": "draft"
         }
       }
     ],
@@ -40135,6 +41789,80 @@
         }
       }
     ],
+    "undo-tree-undo": [
+      {
+        "input": {
+          "root": "$TMP/root",
+          "tree": "undo-trees/utr_b73bf743d6b75a65.json"
+        },
+        "name": "undo-tree-undo-auto",
+        "output": {
+          "action": "undo",
+          "already": false,
+          "from_head": "un_91bbbd1b04a9de93",
+          "head": "un_d50f9001b41981da",
+          "head_seq": 2,
+          "head_state": {
+            "objects": {
+              "meta": {
+                "reviewer": "未审",
+                "tags": [
+                  "draft"
+                ]
+              }
+            },
+            "pages": {
+              "appendix": "附录：批量修订版。",
+              "body": "正文：批量修订版。\n第二行保持。",
+              "intro": "开场白：手工修订版。"
+            }
+          },
+          "history_count": 10,
+          "id": "utr_b73bf743d6b75a65",
+          "node": {
+            "actor": {
+              "id": "bob",
+              "kind": "human"
+            },
+            "at": "2026-12-19T06:02:00Z",
+            "changes": [
+              {
+                "after": "正文：批量修订版。\n第二行保持。",
+                "after_digest": "406f14c15533cb1a9fa110fb939b3b560504a373caaeff7a2dcf3bb3767e2e5c",
+                "before": "正文：原始版本。\n第二行保持。",
+                "before_digest": "38aae4a0fc816ed13cfae12d9e0b75caabd9708e6883b52d4d10eab03dffd4ee",
+                "path": "/pages/body"
+              },
+              {
+                "after": "附录：批量修订版。",
+                "after_digest": "3e9eb2be82d3e8081e8ad3434abdf49a273f425d176dc39306f893c966f3cdd7",
+                "before": "附录：原始版本。",
+                "before_digest": "3439edc8d6e8a7030af8542235ab8747f5d8ffc74e8509b0a43836564d762c7b",
+                "path": "/pages/appendix"
+              }
+            ],
+            "children": [
+              "un_ff308108be0cddaa",
+              "un_ad9f222bd39d3a76",
+              "un_91bbbd1b04a9de93"
+            ],
+            "id": "un_d50f9001b41981da",
+            "kind": "batch",
+            "label": "批量同步正文与附录",
+            "node_digest": "b86689214d626c66d43602a750b56dc6cb52a3626cdd1f95b1012c3263605b87",
+            "parent": "un_069af8cafa880419",
+            "seq": 2,
+            "state_digest": "73e27906ea79cf1e4261aef589dba6c7b74459d17a1293b2650c1daae2325f32"
+          },
+          "node_count": 7,
+          "schema": "nf-undo-tree-operation/1",
+          "title": "V7-67 全局撤销树样例",
+          "tree_digest": "689f3077e09f2d9289d8ef7daae3b52210603b0af4b65fa1cfb8faa8e38587c1",
+          "tree_path": "undo-trees/utr_b73bf743d6b75a65.json",
+          "written": true
+        }
+      }
+    ],
     "var-freeze": [
       {
         "input": {
@@ -40712,6 +42440,29 @@
           "result_digest": "6d216f6e5b04421c6f253a881e9ed41b880a48d788225fc038a0eb86f751e295",
           "schema": "nf-workspace-layout-operation/1",
           "state_digest": "30e32253892a3763e7b5b40cb1a23e73c3d068227fa59d24bb15c9586368e815",
+          "written": true
+        }
+      }
+    ],
+    "workspace-layout-switch": [
+      {
+        "input": {
+          "name": "writing",
+          "root": "$TMP/root"
+        },
+        "name": "workspace-layout-switch-auto",
+        "output": {
+          "action": "switched",
+          "active": "writing",
+          "already": false,
+          "history_count": 3,
+          "id": "wlt_d8173d52bc7b9bbc",
+          "layout_digest": "246e70ca26d79293e5196a6668e3a808d631d08782c31934864d804e8c0f57e2",
+          "name": "writing",
+          "previous_active": "focus",
+          "result_digest": "3a07652633dead0f8bece8770e7f3ba489dd60b5fa23376616d71a0431cf196b",
+          "schema": "nf-workspace-layout-operation/1",
+          "state_digest": "3217cfe94551bed7acda8b1dc122643931e4611fe2a6272f06d7fac5119b715e",
           "written": true
         }
       }

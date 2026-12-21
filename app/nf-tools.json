@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 832,
+  "count": 844,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -18,7 +18,9 @@
     "a11y-route-verify",
     "a11y-route-view",
     "action-chain-list",
+    "action-chain-resume",
     "action-chain-show",
+    "action-chain-step",
     "action-chain-verify",
     "adapter-matrix-list",
     "agent-policy-resolve",
@@ -28,11 +30,16 @@
     "ai-retry-show",
     "ai-retry-verify",
     "ai-run-verify",
+    "ai-task-board-derive",
     "ai-task-board-list",
+    "assembly-report-attach",
+    "assembly-report-generate",
     "assembly-report-list",
+    "assembly-report-omit",
     "assembly-report-show",
     "assembly-report-verify",
     "build-journal",
+    "build-receipt-generate",
     "build-receipt-list",
     "build-receipt-render",
     "build-receipt-show",
@@ -57,6 +64,7 @@
     "compose-render",
     "compose-validate",
     "conditional-route-list",
+    "content-branch-create",
     "content-branch-doc-show",
     "content-branch-list",
     "content-branch-merge-preview",
@@ -185,6 +193,7 @@
     "memory-conflict-check",
     "memory-context",
     "memory-list",
+    "memory-refresh",
     "memory-search",
     "memory-show",
     "memory-verify",
@@ -272,6 +281,7 @@
     "recipe-variant-list",
     "refactor-list",
     "refactor-verify",
+    "release-note-draft",
     "release-note-list",
     "release-note-show",
     "release-note-verify",
@@ -333,6 +343,7 @@
     "undo-tree-list",
     "undo-tree-show",
     "undo-tree-tree",
+    "undo-tree-undo",
     "undo-tree-verify",
     "verify-only-list",
     "verify-only-manifest-generate",
@@ -355,11 +366,12 @@
     "workspace-layout-reset-default",
     "workspace-layout-resolve",
     "workspace-layout-show",
+    "workspace-layout-switch",
     "workspace-layout-verify"
   ],
   "side_effects": {
     "none": 618,
-    "fs_write": 214,
+    "fs_write": 226,
     "unknown": 0
   },
   "ops": [
@@ -519,6 +531,23 @@
       ]
     },
     {
+      "name": "action-chain-resume",
+      "documented": false,
+      "request_fields": [
+        "chain",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "action-chain-show",
       "documented": false,
       "request_fields": [
@@ -529,6 +558,23 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "action-chain-step",
+      "documented": false,
+      "request_fields": [
+        "chain",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -1145,6 +1191,23 @@
       ]
     },
     {
+      "name": "ai-task-board-derive",
+      "documented": false,
+      "request_fields": [
+        "order",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "ai-task-board-list",
       "documented": false,
       "request_fields": [
@@ -1336,6 +1399,40 @@
       ]
     },
     {
+      "name": "assembly-report-attach",
+      "documented": false,
+      "request_fields": [
+        "report",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-report-generate",
+      "documented": false,
+      "request_fields": [
+        "receipt",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "assembly-report-list",
       "documented": false,
       "request_fields": [
@@ -1345,6 +1442,23 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "assembly-report-omit",
+      "documented": false,
+      "request_fields": [
+        "report",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -1632,6 +1746,23 @@
       "result": "`nf-build-graph/1`",
       "exit": "输出非法 → 1；不安全路径 → 3",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "build-receipt-generate",
+      "documented": false,
+      "request_fields": [
+        "record",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -3214,6 +3345,23 @@
       "result": "`nf-constraint-validate/1`（schema,ok,source inline",
       "exit": "stored,pack",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "content-branch-create",
+      "documented": false,
+      "request_fields": [
+        "doc",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -7988,6 +8136,23 @@
       ]
     },
     {
+      "name": "memory-refresh",
+      "documented": false,
+      "request_fields": [
+        "at",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "memory-search",
       "documented": false,
       "request_fields": [
@@ -12691,6 +12856,23 @@
       ]
     },
     {
+      "name": "release-note-draft",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "set"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "release-note-list",
       "documented": false,
       "request_fields": [
@@ -15132,6 +15314,23 @@
       ]
     },
     {
+      "name": "undo-tree-undo",
+      "documented": false,
+      "request_fields": [
+        "root",
+        "tree"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "undo-tree-verify",
       "documented": false,
       "request_fields": [
@@ -15802,6 +16001,23 @@
       ]
     },
     {
+      "name": "workspace-layout-switch",
+      "documented": false,
+      "request_fields": [
+        "name",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "workspace-layout-verify",
       "documented": false,
       "request_fields": [
@@ -15837,7 +16053,7 @@
       ]
     }
   ],
-  "registry_digest": "8e9bbae5634f06e386f679f4c4c5cbdbcb062f9f75091fc64cbf1d66fe218ebe",
-  "registry_version": "cap-reg-2026-12-21.24",
-  "digest": "c76dd57ddd7dc7b40d183f84f84c182be307244fe757203fd9b5d3dc37713781"
+  "registry_digest": "c288979269eb2e0410ae2f61ae173e23ed65b4c3c7db3e61146855b6ec64df25",
+  "registry_version": "cap-reg-2026-12-21.25",
+  "digest": "cf26cb59eb0fce9e9b7d3951a8ddccaa1e3f6417e2279426df01deb16cdf7703"
 }

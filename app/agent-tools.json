@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 868
+    "pro": 880
   },
   "daily": [
     {
@@ -551,6 +551,22 @@
       "title": "action-chain-list"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-chain-resume",
+      "ops": [
+        "action-chain-resume"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-chain-resume"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "action-chain-show",
@@ -565,6 +581,22 @@
         "export"
       ],
       "title": "action-chain-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "action-chain-step",
+      "ops": [
+        "action-chain-step"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "action-chain-step"
     },
     {
       "default": "allow",
@@ -1079,6 +1111,22 @@
       "title": "ai-run-verify"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "ai-task-board-derive",
+      "ops": [
+        "ai-task-board-derive"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "ai-task-board-derive"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "ai-task-board-list",
@@ -1266,6 +1314,38 @@
       "title": "assemble-run"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "assembly-report-attach",
+      "ops": [
+        "assembly-report-attach"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-report-attach"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "assembly-report-generate",
+      "ops": [
+        "assembly-report-generate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-report-generate"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "assembly-report-list",
@@ -1280,6 +1360,22 @@
         "export"
       ],
       "title": "assembly-report-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "assembly-report-omit",
+      "ops": [
+        "assembly-report-omit"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "assembly-report-omit"
     },
     {
       "default": "allow",
@@ -1520,6 +1616,22 @@
         "export"
       ],
       "title": "build-plan"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "build-receipt-generate",
+      "ops": [
+        "build-receipt-generate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "build-receipt-generate"
     },
     {
       "default": "allow",
@@ -2895,6 +3007,22 @@
         "export"
       ],
       "title": "constraint-pack-validate"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "content-branch-create",
+      "ops": [
+        "content-branch-create"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "content-branch-create"
     },
     {
       "default": "allow",
@@ -7189,6 +7317,22 @@
       "title": "memory-list"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "memory-refresh",
+      "ops": [
+        "memory-refresh"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "memory-refresh"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "memory-search",
@@ -11247,6 +11391,22 @@
       "title": "regression-suite-validate"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "release-note-draft",
+      "ops": [
+        "release-note-draft"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "release-note-draft"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "release-note-list",
@@ -13558,6 +13718,22 @@
       "title": "undo-tree-tree"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "undo-tree-undo",
+      "ops": [
+        "undo-tree-undo"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "undo-tree-undo"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "undo-tree-verify",
@@ -14160,6 +14336,22 @@
         "export"
       ],
       "title": "workspace-layout-show"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "workspace-layout-switch",
+      "ops": [
+        "workspace-layout-switch"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "workspace-layout-switch"
     },
     {
       "default": "allow",
