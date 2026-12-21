@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 866
+    "pro": 868
   },
   "daily": [
     {
@@ -11842,6 +11842,22 @@
       "title": "saved-view-sidebar"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "saved-view-unpin",
+      "ops": [
+        "saved-view-unpin"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "saved-view-unpin"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "saved-view-verify",
@@ -13744,6 +13760,22 @@
         "export"
       ],
       "title": "verify-only-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "verify-only-manifest-generate",
+      "ops": [
+        "verify-only-manifest-generate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "verify-only-manifest-generate"
     },
     {
       "default": "allow",

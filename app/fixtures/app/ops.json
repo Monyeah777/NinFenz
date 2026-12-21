@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "6111d4fbbe2cf30b0b3b05fb91808bb3ced5c7a6f6aa758ee7c930b3ccc0cd22",
+  "source_sha256": "343d5bf5d045a4cdaf6b826be9e9618152c1c3eeaa1ff0edb9661b18e3a97ee2",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1811,6 +1811,7 @@
     "saved-view-pin",
     "saved-view-show",
     "saved-view-sidebar",
+    "saved-view-unpin",
     "saved-view-verify",
     "schema-gen-verify",
     "schema-induce",
@@ -1914,6 +1915,7 @@
     "var-show",
     "var-usage",
     "verify-only-list",
+    "verify-only-manifest-generate",
     "verify-only-show",
     "verify-only-verify",
     "version-matrix-list",
@@ -2160,11 +2162,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 830,
+    "total_ops": 832,
     "app_facing": 67,
-    "engine_only": 763,
+    "engine_only": 765,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 344
+    "unknown_documented": 346
   }
 }

@@ -668,3 +668,10 @@ for _v7_name, _v7_arg in _V7_CLI_SEEDED_AUTO_OPS_B2:
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
                                    "properties": {"root": {"type": "string", "minLength": 1},
                                                   _v7_arg: {"type": "string", "minLength": 1}}}
+
+
+#: Phase2 写批次 B（2）：saved-view-unpin(root+target+confirm)、verify-only-manifest-generate(root+confirm)。
+EXTRA_REQUEST_SPECS["saved-view-unpin"] = {"required": ["root", "target", "confirm"],
+    "properties": {"root": {"type": "string", "minLength": 1}, "target": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}}
+EXTRA_REQUEST_SPECS["verify-only-manifest-generate"] = {"required": ["root", "confirm"],
+    "properties": {"root": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}}

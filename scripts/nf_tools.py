@@ -194,6 +194,11 @@ PY_OPS.update({
 
 PY_OPS.update(STAGE4_PY_OPS)
 
+PY_OPS.update({
+    "saved-view-unpin": "fs_write",
+    "verify-only-manifest-generate": "fs_write",
+})
+
 
 
 

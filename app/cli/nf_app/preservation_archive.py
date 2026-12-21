@@ -25,10 +25,14 @@ from typing import Any
 
 from .canonical import JsonParseError, canonical_bytes, digest, loads_strict, sha256_hex
 from .errors import AppError
+from .file_lock import FileLock, LockError, LockTimeout
+from .file_txn import FileTransaction, TxnError, recover_transactions
 from .integrity_integration import sidecar_signature_check
 from .paths import schema_dir
 
 NL = chr(10)
+TXN_DIR_NAME = ".nf-preservation-archive-txn"
+_txn_failpoint = None  # 仅测试/故障注入：callable(stage)，生产保持 None
 ARCHIVE_SCHEMA = "nf-preservation-archive/1"
 CREATE_SCHEMA = "nf-preservation-create-result/1"
 SHOW_SCHEMA = "nf-preservation-show/1"
@@ -447,43 +451,58 @@ def _norm_title(title: Any) -> str | None:
     return title
 
 
-def archive(items: list[dict], *, title: Any = None, by: Any = None, at: Any = None,
-            root: Path | str | None = None) -> dict:
-    """归档一组来源：新内容写全新 archive pack；已有同版本同字节幂等；不同字节冲突拒绝。"""
-    rt = _root(root)
-    created_at = _norm_at(at)
-    created_by = _actor(by, GENERATOR)
-    title_n = _norm_title(title)
-    if not isinstance(items, list) or not items:
-        _err("NF-PAR-001", "至少需要一个来源（--source PATH 配合 --kind/--name/--version）")
-    if len(items) > MAX_ITEMS:
-        _err("NF-PAR-001", f"一次最多归档 {MAX_ITEMS} 个来源")
-    incoming: list[dict] = []
-    seen: set[tuple] = set()
-    for i, raw_item in enumerate(items):
-        if not isinstance(raw_item, dict):
-            _err("NF-PAR-001", f"第 {i + 1} 个归档项不是对象")
-        kind = raw_item.get("kind")
-        name = raw_item.get("name")
-        version = raw_item.get("version")
-        if kind not in KINDS:
-            _err("NF-PAR-001", f"--kind 必须是 core|protocol|lock|other：{kind!r}")
-        if not isinstance(name, str) or not NAME_RE.fullmatch(name):
-            _err("NF-PAR-001", f"--name 非法（须匹配 [A-Za-z0-9][A-Za-z0-9_.+-]{{0,79}}）：{name!r}")
-        if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
-            _err("NF-PAR-001", f"--version 非法（须匹配 [A-Za-z0-9][A-Za-z0-9_.+-]{{0,39}}）：{version!r}")
-        key = (kind, name, version)
-        if key in seen:
-            _err("NF-PAR-001", f"同一次请求内 kind/name/version 重复：{kind}/{name}@{version}")
-        seen.add(key)
-        cap = raw_item.get("captured_at")
-        if cap is not None and not _is_at(cap):
-            _err("NF-PAR-001", f"captured_at 必须是带时区的 ISO8601 时间：{cap!r}")
-        rel, raw = _resolve_source_for_archive(rt, raw_item.get("source"))
-        incoming.append({
-            "kind": kind, "name": name, "version": version, "path": rel, "sha256": sha256_hex(raw),
-            "bytes": len(raw), "captured_at": cap if cap is not None else created_at, "raw": raw,
-        })
+# --------------------------------------------------------------------------- 跨进程锁 + 多文件事务（archive 写入）
+def _txn_journal_root(rt: Path) -> Path:
+    rp = Path(rt).resolve()
+    key = sha256_hex(rp.as_posix().encode("utf-8"))[:24]
+    if rp.parent == rp:
+        return rp / TXN_DIR_NAME / key
+    return rp.parent / TXN_DIR_NAME / key
+
+
+def _recover_archive_txn(jr: Path) -> list[dict]:
+    if not (jr / "journals").is_dir():
+        return []
+    try:
+        receipts = recover_transactions(jr, lock_timeout=30.0, lease=60.0)
+    except (TxnError, LockError) as exc:
+        _err("NF-PAR-003", f"档案事务恢复失败：{exc}")
+    try:
+        for jp in (jr / "journals").glob("*.json"):
+            jp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return receipts
+
+
+def _acquire_archive_write_lock(rt: Path) -> FileLock:
+    lock = FileLock(_txn_journal_root(rt) / "write.lock", timeout=30.0, lease=60.0)
+    try:
+        lock.acquire()
+    except (LockTimeout, LockError) as exc:
+        _err("NF-PAR-003", f"档案写入锁获取失败：{exc}")
+    return lock
+
+
+def _write_archive_txn(rt: Path, files: list[tuple[Path, bytes]]) -> None:
+    rp = Path(rt).resolve()
+    jr = _txn_journal_root(rt)
+    tx = FileTransaction(rp, journal_root=jr, lock_timeout=30.0, lease=60.0)
+    for path, data in files:
+        rel = Path(path).resolve().relative_to(rp).as_posix()
+        tx.stage(rel, data)
+    try:
+        receipt = tx.commit(failpoint=_txn_failpoint)
+    except (TxnError, LockError, LockTimeout) as exc:
+        _err("NF-PAR-003", f"档案多文件事务提交失败：{exc}")
+    try:
+        (jr / "journals" / (receipt["txid"] + ".json")).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def _archive_locked(rt: Path, incoming: list[dict], created_at: str, created_by: str,
+                    title_n: str | None) -> dict:
     scanned = _scan_archives(rt, check_extra=True)
     bad = [s for s in scanned if s["issues"]]
     if bad:
@@ -562,15 +581,20 @@ def archive(items: list[dict], *, title: Any = None, by: Any = None, at: Any = N
         if blob.exists() or blob.is_symlink():
             if not _is_regular_file(blob) or blob.read_bytes() != inc["raw"]:
                 _err("NF-PAR-004", "档案受控副本路径已存在且字节不同，拒绝覆盖：" + it["blob"], path=it["blob"])
-    archive_dir.mkdir(parents=True, exist_ok=True)
-    (rt / BLOB_DIR / pid).mkdir(parents=True, exist_ok=True)
+    pending_files: list[tuple[Path, bytes]] = []
     for it, inc in zip(items_doc, new_items):
         blob = rt / it["blob"]
-        if not blob.exists():
-            blob.write_bytes(inc["raw"])
+        if blob.exists() or blob.is_symlink():
+            if not _is_regular_file(blob) or blob.read_bytes() != inc["raw"]:
+                _err("NF-PAR-004", "档案受控副本路径已存在且字节不同，拒绝覆盖：" + it["blob"], path=it["blob"])
+        else:
+            pending_files.append((blob, inc["raw"]))
     changed = existing_raw is None
     if changed:
-        archive_path.write_bytes(payload)
+        pending_files.append((archive_path, payload))
+    if pending_files:
+        # blob 副本 + archive manifest 全体经 FileTransaction 提交（崩溃 roll-forward / 异常回滚）
+        _write_archive_txn(rt, pending_files)
     issues = _verify_archive_doc(rt, doc, raw=existing_raw if existing_raw is not None else payload,
                                  filename_id=pid, check_extra=True)
     if issues:
@@ -582,6 +606,50 @@ def archive(items: list[dict], *, title: Any = None, by: Any = None, at: Any = N
     }
     out["result_digest"] = _result_digest(out, "result_digest")
     return out
+
+def archive(items: list[dict], *, title: Any = None, by: Any = None, at: Any = None,
+            root: Path | str | None = None) -> dict:
+    """归档一组来源：新内容写全新 archive pack；已有同版本同字节幂等；不同字节冲突拒绝。"""
+    rt = _root(root)
+    created_at = _norm_at(at)
+    created_by = _actor(by, GENERATOR)
+    title_n = _norm_title(title)
+    if not isinstance(items, list) or not items:
+        _err("NF-PAR-001", "至少需要一个来源（--source PATH 配合 --kind/--name/--version）")
+    if len(items) > MAX_ITEMS:
+        _err("NF-PAR-001", f"一次最多归档 {MAX_ITEMS} 个来源")
+    incoming: list[dict] = []
+    seen: set[tuple] = set()
+    for i, raw_item in enumerate(items):
+        if not isinstance(raw_item, dict):
+            _err("NF-PAR-001", f"第 {i + 1} 个归档项不是对象")
+        kind = raw_item.get("kind")
+        name = raw_item.get("name")
+        version = raw_item.get("version")
+        if kind not in KINDS:
+            _err("NF-PAR-001", f"--kind 必须是 core|protocol|lock|other：{kind!r}")
+        if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+            _err("NF-PAR-001", f"--name 非法（须匹配 [A-Za-z0-9][A-Za-z0-9_.+-]{{0,79}}）：{name!r}")
+        if not isinstance(version, str) or not VERSION_RE.fullmatch(version):
+            _err("NF-PAR-001", f"--version 非法（须匹配 [A-Za-z0-9][A-Za-z0-9_.+-]{{0,39}}）：{version!r}")
+        key = (kind, name, version)
+        if key in seen:
+            _err("NF-PAR-001", f"同一次请求内 kind/name/version 重复：{kind}/{name}@{version}")
+        seen.add(key)
+        cap = raw_item.get("captured_at")
+        if cap is not None and not _is_at(cap):
+            _err("NF-PAR-001", f"captured_at 必须是带时区的 ISO8601 时间：{cap!r}")
+        rel, raw = _resolve_source_for_archive(rt, raw_item.get("source"))
+        incoming.append({
+            "kind": kind, "name": name, "version": version, "path": rel, "sha256": sha256_hex(raw),
+            "bytes": len(raw), "captured_at": cap if cap is not None else created_at, "raw": raw,
+        })
+    lock = _acquire_archive_write_lock(rt)
+    try:
+        _recover_archive_txn(_txn_journal_root(rt))
+        return _archive_locked(rt, incoming, created_at, created_by, title_n)
+    finally:
+        lock.release()
 
 # --------------------------------------------------------------------------- show / open
 def _archive_human(doc: Any, issues: list[dict]) -> str:

@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 830,
+  "count": 832,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -287,6 +287,7 @@
     "saved-view-pin",
     "saved-view-show",
     "saved-view-sidebar",
+    "saved-view-unpin",
     "saved-view-verify",
     "schema-gen-verify",
     "session-snapshot-list",
@@ -334,6 +335,7 @@
     "undo-tree-tree",
     "undo-tree-verify",
     "verify-only-list",
+    "verify-only-manifest-generate",
     "verify-only-show",
     "verify-only-verify",
     "version-matrix-list",
@@ -357,7 +359,7 @@
   ],
   "side_effects": {
     "none": 618,
-    "fs_write": 212,
+    "fs_write": 214,
     "unknown": 0
   },
   "ops": [
@@ -13204,6 +13206,24 @@
       ]
     },
     {
+      "name": "saved-view-unpin",
+      "documented": false,
+      "request_fields": [
+        "confirm",
+        "root",
+        "target"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "saved-view-verify",
       "documented": false,
       "request_fields": [
@@ -15226,6 +15246,23 @@
       ]
     },
     {
+      "name": "verify-only-manifest-generate",
+      "documented": false,
+      "request_fields": [
+        "confirm",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "verify-only-show",
       "documented": false,
       "request_fields": [
@@ -15675,7 +15712,7 @@
       ]
     }
   ],
-  "registry_digest": "f68fc151710eb188c4e8178ec9297514e5984fda2f49261cbf0a347e615e9af2",
-  "registry_version": "cap-reg-2026-12-21.22",
-  "digest": "b7b2a369ebc25c61a87a4d534c4ad91a6f6298ca657ed8373dcabe7f09eed7cd"
+  "registry_digest": "e04dc436f58d31e32dcd578d616598c0d0e11b9031e81643d74586789164d7e3",
+  "registry_version": "cap-reg-2026-12-21.23",
+  "digest": "43734d13e9a715d2446d55b1e645cbe9d912a758f7067137770121ccd98bfc92"
 }

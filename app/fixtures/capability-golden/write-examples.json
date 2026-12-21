@@ -31326,6 +31326,29 @@
         }
       }
     ],
+    "saved-view-unpin": [
+      {
+        "input": {
+          "confirm": true,
+          "root": "$TMP/root",
+          "target": "未签字需求"
+        },
+        "name": "saved-view-unpin-auto",
+        "output": {
+          "action": "unpin",
+          "already": false,
+          "changed": true,
+          "pinned": [
+            "vw_679272827f438fb0"
+          ],
+          "schema": "nf-view-pin-result/1",
+          "sidebar_digest": "c4c8f7ce27a1b829e9a89ea90d0da262716a4e4b0075b4bf4df3265f9aff423c",
+          "sidebar_path": "view-sidebar.json",
+          "view_id": "vw_0b58a8a525e101e5",
+          "view_name": "未签字需求"
+        }
+      }
+    ],
     "sdir-export": [
       {
         "input": {
@@ -40283,6 +40306,29 @@
           "schema": "nf-runtime-variables-operation/1",
           "snapshot_path": "runtime-variables/rv_a9b095167400b358.json",
           "variables_digest": "a9b095167400b3588f5e8dafbf42fc40b42609c7072082eab355875ecf0b94cc"
+        }
+      }
+    ],
+    "verify-only-manifest-generate": [
+      {
+        "input": {
+          "confirm": true,
+          "root": "$TMP/root"
+        },
+        "name": "verify-only-manifest-generate-auto",
+        "output": {
+          "exclude": [
+            "verify-only"
+          ],
+          "files": [],
+          "id": "vfy_01a883c72976f733",
+          "manifest_digest": "eef2c6fd762a89761f2c5a1313aa2d2221bc2ab8238c56b18ca3a5e81559ecd9",
+          "schema": "nf-verify-only-manifest/1",
+          "scope": ".",
+          "tool": {
+            "name": "nf-verify-only",
+            "version": "1"
+          }
         }
       }
     ],

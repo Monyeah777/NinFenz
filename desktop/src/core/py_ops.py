@@ -19,6 +19,7 @@ from core import v7_cli_readonly_auto as _v7_cli_auto
 from core import v7_cli_seeded_auto as _v7_cli_seeded
 from core import v7_cli_fixture_zero_auto as _v7_cli_zero
 from core import v7_cli_write_auto as _v7_cli_write
+from core import v7_cli_write_seeded_auto as _v7_cli_write_seeded
 
 _COMBO_PREFIX = "combo-workbench-"
 _DOMAIN_PREFIX = "domain-pack-"
@@ -47,7 +48,7 @@ def is_python_op(name: Any) -> bool:
     """是否属于 Python 面 op 命名空间（廉价前缀判定，执行时才导入模块）。"""
     return isinstance(name, str) and (
         name.startswith(_COMBO_PREFIX) or name.startswith(_DOMAIN_PREFIX)
-        or name in _v7_readonly.PY_OPS or name in _v7_write.PY_OPS or name in _v7_cli_auto.PY_OPS or name in _v7_cli_seeded.PY_OPS or name in _v7_cli_zero.PY_OPS or name in _v7_cli_write.PY_OPS)
+        or name in _v7_readonly.PY_OPS or name in _v7_write.PY_OPS or name in _v7_cli_auto.PY_OPS or name in _v7_cli_seeded.PY_OPS or name in _v7_cli_zero.PY_OPS or name in _v7_cli_write.PY_OPS or name in _v7_cli_write_seeded.PY_OPS)
 
 
 def side_effects() -> Dict[str, str]:
@@ -63,6 +64,7 @@ def side_effects() -> Dict[str, str]:
     out.update(_v7_cli_seeded.PY_OPS)
     out.update(_v7_cli_zero.PY_OPS)
     out.update(_v7_cli_write.PY_OPS)
+    out.update(_v7_cli_write_seeded.PY_OPS)
     return out
 
 
@@ -113,6 +115,8 @@ def run(name: str, req: Any = None) -> Dict[str, Any]:
             return _v7_cli_zero.run_op(name, req)
         if name in _v7_cli_write.PY_OPS:
             return _v7_cli_write.run_op(name, req)
+        if name in _v7_cli_write_seeded.PY_OPS:
+            return _v7_cli_write_seeded.run_op(name, req)
         return _v7_write.run_op(name, req)
     except PyOpError:
         raise

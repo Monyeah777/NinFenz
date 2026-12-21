@@ -112,56 +112,124 @@ def _pid_alive(pid: int) -> bool:
     return True
 
 
+def _safe_unlink(path: Path, *, attempts: int = 60, delay: float = 0.005) -> bool:
+    """Windows 删除挂起/共享冲突（PermissionError）时短重试；不存在视为成功。"""
+    for i in range(max(1, int(attempts))):
+        try:
+            path.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+        except OSError:
+            if i + 1 >= max(1, int(attempts)):
+                return False
+            time.sleep(delay)
+    return False
+
+
 class _Guard:
-    """锁元数据操作的短命 O_EXCL 互斥守卫。"""
+    """锁元数据操作的短命 O_EXCL 互斥守卫（带 owner token，释放只删自己的 guard）。
+
+    Windows 竞态修复：O_EXCL 创建遇到删除挂起/共享冲突可能抛 PermissionError（不是 FileExistsError）——
+    必须按「guard 忙」等待重试而不是冒泡；释放时只删 token 仍属于本进程的 guard，并对 unlink 的瞬态
+    PermissionError 做短重试，避免偶发 .guard 残留；同时不能误删已被 stale 回收后别人新建的 guard。
+    """
 
     def __init__(self, path: Path, timeout: float = 2.0) -> None:
         self.path = path
         self.timeout = max(0.05, float(timeout))
         self._owned = False
+        self.token = secrets.token_hex(8)
 
     def __enter__(self) -> "_Guard":
         deadline = time.monotonic() + self.timeout
         self.path.parent.mkdir(parents=True, exist_ok=True)
         while True:
+            created_fd = -1
             try:
                 flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
-                fd = os.open(str(self.path), flags, 0o600)
+                created_fd = os.open(str(self.path), flags, 0o600)
+            except FileExistsError:
+                pass
+            except PermissionError:
+                # Windows：目标处于删除挂起/共享冲突时 O_EXCL 会抛 PermissionError；按 busy 重试
+                pass
+            else:
                 try:
-                    data = json.dumps({"pid": os.getpid(), "at": _now()}).encode("utf-8")
+                    data = json.dumps({"pid": os.getpid(), "at": _now(), "token": self.token},
+                                      ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("utf-8")
                     view = memoryview(data)
                     while view:
-                        n = os.write(fd, view)
+                        n = os.write(created_fd, view)
                         if n <= 0:  # pragma: no cover
                             raise OSError("写入未推进")
                         view = view[n:]
-                    os.fsync(fd)
-                finally:
-                    os.close(fd)
+                    os.fsync(created_fd)
+                except BaseException:
+                    try:
+                        os.close(created_fd)
+                    except OSError:
+                        pass
+                    _safe_unlink(self.path, attempts=20, delay=0.002)
+                    raise
+                os.close(created_fd)
                 self._owned = True
                 return self
-            except FileExistsError:
+            # busy: 必要时回收陈旧 guard（先确认 mtime/token 未变化，尽量减少 stale 回收竞态）
+            try:
+                st = self.path.stat()
+            except FileNotFoundError:
+                continue  # 已被释放/删除，立即重试创建
+            except OSError:
+                st = None
+            if st is not None and (_now() - st.st_mtime > GUARD_STALE_SECONDS):
                 try:
-                    if _now() - self.path.stat().st_mtime > GUARD_STALE_SECONDS:
-                        self.path.unlink()
-                        continue
+                    raw = self.path.read_bytes()
+                    st2 = self.path.stat()
                 except FileNotFoundError:
                     continue
                 except OSError:
                     pass
-                if time.monotonic() >= deadline:
-                    raise LockTimeout(f"无法取得锁守卫（guard 超时）: {self.path}")
-                time.sleep(0.005)
+                else:
+                    if st2.st_mtime_ns == st.st_mtime_ns:
+                        try:
+                            old = json.loads(raw.decode("utf-8"))
+                            old_token = old.get("token") if isinstance(old, dict) else None
+                        except Exception:
+                            old_token = None
+                        # 再次 stat 确认仍是同一份陈旧 guard，再尝试回收（token 信息仅用于校验/记录）
+                        if old_token is None or (_now() - float(st2.st_mtime) > GUARD_STALE_SECONDS):
+                            _safe_unlink(self.path, attempts=3, delay=0.002)
+                            continue
+            if time.monotonic() >= deadline:
+                raise LockTimeout(f"无法取得锁守卫（guard 超时）: {self.path}")
+            time.sleep(0.005)
 
     def __exit__(self, exc_type, exc, tb) -> None:
-        if self._owned:
+        if not self._owned:
+            return
+        self._owned = False
+        # 只删 token 仍属于自己的 guard；PermissionError（另一进程 stat/删除挂起窗口）短重试到消失
+        for i in range(80):
             try:
-                self.path.unlink()
+                raw = self.path.read_bytes()
             except FileNotFoundError:
-                pass
+                return
             except OSError:
-                pass
-            self._owned = False
+                if i + 1 >= 80:
+                    return
+                time.sleep(0.005)
+                continue
+            try:
+                obj = json.loads(raw.decode("utf-8"))
+            except Exception:
+                return
+            if not isinstance(obj, dict) or obj.get("token") != self.token:
+                return  # 守卫已被 stale 回收并被新持有者重建：绝不误删
+            if _safe_unlink(self.path, attempts=1, delay=0.0):
+                return
+            if i + 1 < 80:
+                time.sleep(0.005)
 
 
 def _atomic_replace(path: Path, data: bytes, mode: int = 0o600) -> None:
@@ -271,7 +339,7 @@ class FileLock:
                     try:
                         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
                         fd = os.open(str(self.path), flags, 0o600)
-                    except FileExistsError:  # pragma: no cover - guard 下不应发生
+                    except (FileExistsError, PermissionError):  # pragma: no cover - guard 下不应发生；Windows 删除挂起窗口
                         busy_owner = {}
                     else:
                         try:
@@ -335,11 +403,8 @@ class FileLock:
             with self._guard():
                 exists, info = _read_lock_file(self.path)
                 if exists and _valid_lock_info(info) and info.get("lock_id") == self.lock_id:
-                    try:
-                        self.path.unlink()
+                    if _safe_unlink(self.path, attempts=40, delay=0.005):
                         removed = True
-                    except FileNotFoundError:
-                        removed = False
         finally:
             self._acquired = False
             self._info = None
@@ -376,7 +441,7 @@ class FileLock:
     def __exit__(self, exc_type, exc, tb) -> None:
         try:
             self.release()
-        except LockError:  # pragma: no cover - 释放失败不遮蔽 with 体内异常
+        except (LockError, LockTimeout, OSError):  # pragma: no cover - 释放失败不遮蔽 with 体内异常
             pass
 
     def __del__(self) -> None:  # pragma: no cover - 仅兜底，显式 with/release 为准
