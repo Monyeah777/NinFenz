@@ -131,7 +131,7 @@
     {
       "@id": "nf:file/llms.txt",
       "@type": "prov:Entity",
-      "nf:sha256": "4dc9f0742232de73b351d80aeb333b3997be9e9b60c4450f43af5e668687b505"
+      "nf:sha256": "c4ca495e83ac06ea1e879df4c69e7e20c500c1ba86a9719844b9e9ee9bff019f"
     },
     {
       "@id": "nf:file/postmortems/PO-9000-示例-复盘模板.md",
