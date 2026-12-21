@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "d9edfe3c4a78cd6d113a406ea9f1b1d7f6e74ec0f21bb8abdd99a50f956bae5d",
+  "source_sha256": "2124f9905469c268262b67b056f7b7cff448231909020924ca5d2c5503f38df6",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -1301,7 +1301,9 @@
     "combo-workbench-save",
     "combo-workbench-show",
     "combo-workbench-solve",
+    "compare-version-diff",
     "compare-version-list",
+    "compare-version-save",
     "compare-version-show",
     "compare-version-verify",
     "compare-version-versions",
@@ -1473,7 +1475,11 @@
     "human-gate-apply",
     "human-log-list",
     "human-log-show",
+    "i18n-build",
     "i18n-list",
+    "i18n-lookup",
+    "i18n-retranslate",
+    "i18n-status",
     "i18n-verify",
     "iade-annotate",
     "iade-annotations",
@@ -1627,6 +1633,7 @@
     "order-timeline-show",
     "order-timeline-verify",
     "outline-list",
+    "outline-move-preview",
     "outline-show",
     "outline-verify",
     "overlay-apply",
@@ -1908,6 +1915,7 @@
     "template-induce",
     "template-migrate",
     "term-change-list",
+    "term-change-preview",
     "term-change-verify",
     "trust-root-add",
     "trust-root-revoke",
@@ -2176,11 +2184,11 @@
     "var-show"
   ],
   "summary": {
-    "total_ops": 846,
+    "total_ops": 854,
     "app_facing": 67,
-    "engine_only": 779,
+    "engine_only": 787,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 360
+    "unknown_documented": 368
   }
 }

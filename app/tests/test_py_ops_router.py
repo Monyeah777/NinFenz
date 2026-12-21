@@ -35,6 +35,7 @@ def test_router_names_and_side_effects_are_single_source() -> None:
     from core import v7_cli_write_auto as v7wa
     from core import v7_cli_write_seeded_auto as v7ws
     from core import v7_cli_write_discovered_auto as v7wd
+    from core import v7_cli_multi_auto as v7ma
     expected = dict(cw.PY_OPS)
     expected.update(dpw.PY_OPS)
     expected.update(v7.PY_OPS)
@@ -45,9 +46,10 @@ def test_router_names_and_side_effects_are_single_source() -> None:
     expected.update(v7wa.PY_OPS)
     expected.update(v7ws.PY_OPS)
     expected.update(v7wd.PY_OPS)
+    expected.update(v7ma.PY_OPS)
     assert py_ops.side_effects() == expected
     assert set(py_ops.names()) == set(nf_tools.PY_OPS)
-    assert len(py_ops.names()) == 278
+    assert len(py_ops.names()) == 286
     assert all(py_ops.is_python_op(n) for n in py_ops.names())
     assert not py_ops.is_python_op("canonical") and not py_ops.is_python_op(None)
 

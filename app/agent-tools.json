@@ -1,7 +1,7 @@
 {
   "counts": {
     "daily": 30,
-    "pro": 882
+    "pro": 890
   },
   "daily": [
     {
@@ -2644,6 +2644,22 @@
     {
       "default": "allow",
       "effect": "read",
+      "name": "compare-version-diff",
+      "ops": [
+        "compare-version-diff"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compare-version-diff"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
       "name": "compare-version-list",
       "ops": [
         "compare-version-list"
@@ -2656,6 +2672,22 @@
         "export"
       ],
       "title": "compare-version-list"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "compare-version-save",
+      "ops": [
+        "compare-version-save"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "compare-version-save"
     },
     {
       "default": "allow",
@@ -5761,6 +5793,22 @@
       "title": "human-log-show"
     },
     {
+      "default": "ask",
+      "effect": "write",
+      "name": "i18n-build",
+      "ops": [
+        "i18n-build"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-build"
+    },
+    {
       "default": "allow",
       "effect": "read",
       "name": "i18n-list",
@@ -5775,6 +5823,54 @@
         "export"
       ],
       "title": "i18n-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "i18n-lookup",
+      "ops": [
+        "i18n-lookup"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-lookup"
+    },
+    {
+      "default": "ask",
+      "effect": "write",
+      "name": "i18n-retranslate",
+      "ops": [
+        "i18n-retranslate"
+      ],
+      "reversible": true,
+      "risk": "R2",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-retranslate"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "i18n-status",
+      "ops": [
+        "i18n-status"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "i18n-status"
     },
     {
       "default": "allow",
@@ -8387,6 +8483,22 @@
         "export"
       ],
       "title": "outline-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "outline-move-preview",
+      "ops": [
+        "outline-move-preview"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "outline-move-preview"
     },
     {
       "default": "allow",
@@ -13578,6 +13690,22 @@
         "export"
       ],
       "title": "term-change-list"
+    },
+    {
+      "default": "allow",
+      "effect": "read",
+      "name": "term-change-preview",
+      "ops": [
+        "term-change-preview"
+      ],
+      "reversible": true,
+      "risk": "R0",
+      "scopes": [
+        "project",
+        "pack",
+        "export"
+      ],
+      "title": "term-change-preview"
     },
     {
       "default": "allow",

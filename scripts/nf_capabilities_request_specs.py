@@ -710,3 +710,25 @@ for _v7_name, _v7_arg in (("ai-retry-start", "schema"), ("context-budget-plan", 
     EXTRA_REQUEST_SPECS[_v7_name] = {"required": ["root", _v7_arg],
                                    "properties": {"root": {"type": "string", "minLength": 1},
                                                   _v7_arg: {"type": "string", "minLength": 1}}}
+
+
+#: 阶段9 通用多 required 自动发现（5 读 + 3 写）。
+_V7_MULTI_AUTO_SPECS = {
+    "term-change-preview": (["old", "new"], {"old": "string", "new": "string"}, False),
+    "outline-move-preview": (["id", "index"], {"id": "string", "index": "integer"}, False),
+    "i18n-status": (["source", "locale"], {"source": "string", "locale": "string"}, False),
+    "i18n-lookup": (["locale", "text"], {"locale": "string", "text": "string"}, False),
+    "compare-version-diff": (["a", "b"], {"a": "string", "b": "string"}, False),
+    "i18n-build": (["source", "locale"], {"source": "string", "locale": "string"}, True),
+    "i18n-retranslate": (["source", "locale"], {"source": "string", "locale": "string"}, True),
+    "compare-version-save": (["a", "b"], {"a": "string", "b": "string"}, False),
+}
+for _v7_name, (_v7_args, _v7_types, _v7_conf) in _V7_MULTI_AUTO_SPECS.items():
+    _props = {"root": {"type": "string", "minLength": 1}}
+    for _v7_arg in _v7_args:
+        _props[_v7_arg] = {"type": _v7_types[_v7_arg], "minLength": 1} if _v7_types[_v7_arg] == "string" else {"type": "integer"}
+    _req = ["root"] + list(_v7_args)
+    if _v7_conf:
+        _props["confirm"] = {"type": "boolean"}
+        _req.append("confirm")
+    EXTRA_REQUEST_SPECS[_v7_name] = {"required": _req, "properties": _props}

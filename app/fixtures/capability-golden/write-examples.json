@@ -9483,6 +9483,179 @@
         }
       }
     ],
+    "compare-version-save": [
+      {
+        "input": {
+          "a": "xingqiao-1.0",
+          "b": "xingqiao-1.0",
+          "root": "$TMP/root"
+        },
+        "name": "compare-version-save-auto",
+        "output": {
+          "action": "saved",
+          "changed": true,
+          "id": "cmp_11209873190ce7b2",
+          "report": {
+            "a": {
+              "digest": "f4bcae4597ac1ad6370355b587a13dbad18b4631ca1ba7a39ba96d0f6600ba83",
+              "dimensions": [
+                "text",
+                "structure",
+                "references",
+                "manifest"
+              ],
+              "kind": "doc",
+              "name": "xingqiao-1.0",
+              "path": "compare-versions/xingqiao-1.0",
+              "schema": "nf-version-ref/1",
+              "sources": {
+                "manifest": {
+                  "bytes": 796,
+                  "path": "compare-versions/xingqiao-1.0/manifest.json",
+                  "sha256": "41e5902972f78c196a0c2282b8500ab82d1b602d64b42907f7f0af1427ec0aa7"
+                },
+                "references": {
+                  "bytes": 355,
+                  "path": "compare-versions/xingqiao-1.0/references.json",
+                  "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+                },
+                "structure": {
+                  "bytes": 367,
+                  "path": "compare-versions/xingqiao-1.0/structure.json",
+                  "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+                },
+                "text": {
+                  "bytes": 168,
+                  "path": "compare-versions/xingqiao-1.0/text.md",
+                  "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+                }
+              },
+              "version": "1.0.0"
+            },
+            "b": {
+              "digest": "f4bcae4597ac1ad6370355b587a13dbad18b4631ca1ba7a39ba96d0f6600ba83",
+              "dimensions": [
+                "text",
+                "structure",
+                "references",
+                "manifest"
+              ],
+              "kind": "doc",
+              "name": "xingqiao-1.0",
+              "path": "compare-versions/xingqiao-1.0",
+              "schema": "nf-version-ref/1",
+              "sources": {
+                "manifest": {
+                  "bytes": 796,
+                  "path": "compare-versions/xingqiao-1.0/manifest.json",
+                  "sha256": "41e5902972f78c196a0c2282b8500ab82d1b602d64b42907f7f0af1427ec0aa7"
+                },
+                "references": {
+                  "bytes": 355,
+                  "path": "compare-versions/xingqiao-1.0/references.json",
+                  "sha256": "410979cbff9a244d99359cfdf2281d59c13904a6417d293e8827e994e36c7d58"
+                },
+                "structure": {
+                  "bytes": 367,
+                  "path": "compare-versions/xingqiao-1.0/structure.json",
+                  "sha256": "deb595232b7008f22a78e62a176a9f93b48f37a32a3b6f93f6c5b0501db3d2e5"
+                },
+                "text": {
+                  "bytes": 168,
+                  "path": "compare-versions/xingqiao-1.0/text.md",
+                  "sha256": "bed2f04891729b5f95c01c3de76d418ccb7fa32b1a3610a238838d8a1ce86296"
+                }
+              },
+              "version": "1.0.0"
+            },
+            "by": "nf-compare-version",
+            "created_at": "2026-12-21T07:07:36Z",
+            "dimensions": {
+              "manifest": {
+                "available": true,
+                "changed": false,
+                "counts": {
+                  "added": 0,
+                  "changed": 0,
+                  "compared": 5,
+                  "equal": 5,
+                  "removed": 0,
+                  "total_changes": 0
+                },
+                "rows": []
+              },
+              "references": {
+                "available": true,
+                "changed": false,
+                "counts": {
+                  "added": 0,
+                  "changed": 0,
+                  "compared": 4,
+                  "equal": 4,
+                  "removed": 0,
+                  "total_changes": 0
+                },
+                "rows": []
+              },
+              "structure": {
+                "available": true,
+                "changed": false,
+                "counts": {
+                  "added": 0,
+                  "changed": 0,
+                  "compared": 9,
+                  "equal": 9,
+                  "removed": 0,
+                  "total_changes": 0
+                },
+                "rows": []
+              },
+              "text": {
+                "available": true,
+                "changed": false,
+                "counts": {
+                  "added": 0,
+                  "changed": 0,
+                  "compared": 7,
+                  "equal": 7,
+                  "removed": 0,
+                  "total_changes": 0
+                },
+                "rows": []
+              }
+            },
+            "id": "cmp_11209873190ce7b2",
+            "report_digest": "8a3c05d79da309259d4b2d727638adb7331585370f8564684b55e9ef8231669a",
+            "schema": "nf-compare-report/1",
+            "summary": {
+              "available_dimensions": [
+                "text",
+                "structure",
+                "references",
+                "manifest"
+              ],
+              "changed": false,
+              "changed_dimensions": [],
+              "changes_by_dimension": {
+                "manifest": 0,
+                "references": 0,
+                "structure": 0,
+                "text": 0
+              },
+              "total_changes": 0,
+              "unavailable_dimensions": []
+            },
+            "view": {
+              "only_changes": true
+            }
+          },
+          "report_digest": "8a3c05d79da309259d4b2d727638adb7331585370f8564684b55e9ef8231669a",
+          "report_path": "compare-reports/cmp_11209873190ce7b2.json",
+          "result_digest": "bc844a559325c2c4768bf58a117b1b86dd570262ba7803b33b5c12cc028d003d",
+          "schema": "nf-compare-write-result/1"
+        }
+      }
+    ],
     "compose-run": [
       {
         "input": {
@@ -17655,6 +17828,250 @@
               "kind": "deliverable"
             }
           ]
+        }
+      }
+    ],
+    "i18n-build": [
+      {
+        "input": {
+          "confirm": true,
+          "locale": "en",
+          "root": "$TMP/root",
+          "source": "isrc_intro"
+        },
+        "name": "i18n-build-auto",
+        "output": {
+          "action": "build",
+          "counts": {
+            "kept": 0,
+            "missing": 5,
+            "segments": 5,
+            "stale": 0,
+            "term_reused": 0,
+            "tm_reused": 0,
+            "translated": 0
+          },
+          "idempotent": false,
+          "locale": "en",
+          "path": "i18n-translations/isrc_intro.en.json",
+          "result_digest": "6ae095d860d79bb01f89d408f37052e60d5067b09fd66a75c477b25923988221",
+          "schema": "nf-i18n-build-result/1",
+          "source_id": "isrc_intro",
+          "translation": {
+            "id": "itr_intro_en",
+            "locale": "en",
+            "schema": "nf-i18n-translation/1",
+            "segments": [
+              {
+                "id": "s1",
+                "kind": "heading",
+                "order": 1,
+                "parent": null,
+                "provenance": null,
+                "source_ref": {
+                  "digest": "1db207d53bde279519e8c4383921d62fc772560281be77726bd734764cf056c6",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/0/text",
+                  "quote": "星桥 3.0 正式发布"
+                },
+                "source_segment_digest": "1db207d53bde279519e8c4383921d62fc772560281be77726bd734764cf056c6",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s2",
+                "kind": "para",
+                "order": 2,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "bd052126e77f1b7d5c953b832526fef8ed60e78be2650a6d556a4371d24fe8a2",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/1/text",
+                  "quote": "星桥让主数据平台更简单。"
+                },
+                "source_segment_digest": "bd052126e77f1b7d5c953b832526fef8ed60e78be2650a6d556a4371d24fe8a2",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s3",
+                "kind": "para",
+                "order": 3,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "7ae13617eed34d109e8e39bb6541c3f0f4409362848d81c77aaa73e08d7e0e7d",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/2/text",
+                  "quote": "发布可复用内容。"
+                },
+                "source_segment_digest": "7ae13617eed34d109e8e39bb6541c3f0f4409362848d81c77aaa73e08d7e0e7d",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s4",
+                "kind": "list",
+                "order": 4,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "d3197abe020c939e66b0f9054db98372115086edb8d71d35acecd52bbc407fb2",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/3/text",
+                  "quote": "支持多语言同源版本。"
+                },
+                "source_segment_digest": "d3197abe020c939e66b0f9054db98372115086edb8d71d35acecd52bbc407fb2",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s5",
+                "kind": "para",
+                "order": 5,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "3facc3669cdfaad2e88e624553cbfefbe45d09a4c8d096b14dd941d514b05d5b",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/4/text",
+                  "quote": "主数据"
+                },
+                "source_segment_digest": "3facc3669cdfaad2e88e624553cbfefbe45d09a4c8d096b14dd941d514b05d5b",
+                "state": "missing",
+                "target": null
+              }
+            ],
+            "source_digest": "016baa82867d6f34e7651ff73bf083450fd959177e7828036cf21082b6da1959",
+            "source_id": "isrc_intro",
+            "translation_digest": "0f9357092e9ccd3a3539c579bc69d6331930258b0e4f4c6c59d84dd1b0cc3baa"
+          },
+          "translation_digest": "0f9357092e9ccd3a3539c579bc69d6331930258b0e4f4c6c59d84dd1b0cc3baa",
+          "translation_id": "itr_intro_en",
+          "written": true
+        }
+      }
+    ],
+    "i18n-retranslate": [
+      {
+        "input": {
+          "confirm": true,
+          "locale": "en",
+          "root": "$TMP/root",
+          "source": "isrc_intro"
+        },
+        "name": "i18n-retranslate-auto",
+        "output": {
+          "action": "retranslate",
+          "counts": {
+            "kept": 0,
+            "missing": 5,
+            "segments": 5,
+            "stale": 0,
+            "term_reused": 0,
+            "tm_reused": 0,
+            "translated": 0
+          },
+          "idempotent": false,
+          "locale": "en",
+          "path": "i18n-translations/isrc_intro.en.json",
+          "result_digest": "8cb8b6591ab3044d9ad46a206fe2c0883f4da29499fd0acf98f29c85c9c8bf16",
+          "schema": "nf-i18n-build-result/1",
+          "source_id": "isrc_intro",
+          "translation": {
+            "id": "itr_intro_en",
+            "locale": "en",
+            "schema": "nf-i18n-translation/1",
+            "segments": [
+              {
+                "id": "s1",
+                "kind": "heading",
+                "order": 1,
+                "parent": null,
+                "provenance": null,
+                "source_ref": {
+                  "digest": "1db207d53bde279519e8c4383921d62fc772560281be77726bd734764cf056c6",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/0/text",
+                  "quote": "星桥 3.0 正式发布"
+                },
+                "source_segment_digest": "1db207d53bde279519e8c4383921d62fc772560281be77726bd734764cf056c6",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s2",
+                "kind": "para",
+                "order": 2,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "bd052126e77f1b7d5c953b832526fef8ed60e78be2650a6d556a4371d24fe8a2",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/1/text",
+                  "quote": "星桥让主数据平台更简单。"
+                },
+                "source_segment_digest": "bd052126e77f1b7d5c953b832526fef8ed60e78be2650a6d556a4371d24fe8a2",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s3",
+                "kind": "para",
+                "order": 3,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "7ae13617eed34d109e8e39bb6541c3f0f4409362848d81c77aaa73e08d7e0e7d",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/2/text",
+                  "quote": "发布可复用内容。"
+                },
+                "source_segment_digest": "7ae13617eed34d109e8e39bb6541c3f0f4409362848d81c77aaa73e08d7e0e7d",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s4",
+                "kind": "list",
+                "order": 4,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "d3197abe020c939e66b0f9054db98372115086edb8d71d35acecd52bbc407fb2",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/3/text",
+                  "quote": "支持多语言同源版本。"
+                },
+                "source_segment_digest": "d3197abe020c939e66b0f9054db98372115086edb8d71d35acecd52bbc407fb2",
+                "state": "missing",
+                "target": null
+              },
+              {
+                "id": "s5",
+                "kind": "para",
+                "order": 5,
+                "parent": "s1",
+                "provenance": null,
+                "source_ref": {
+                  "digest": "3facc3669cdfaad2e88e624553cbfefbe45d09a4c8d096b14dd941d514b05d5b",
+                  "path": "i18n-sources/isrc_intro.json",
+                  "pointer": "/segments/4/text",
+                  "quote": "主数据"
+                },
+                "source_segment_digest": "3facc3669cdfaad2e88e624553cbfefbe45d09a4c8d096b14dd941d514b05d5b",
+                "state": "missing",
+                "target": null
+              }
+            ],
+            "source_digest": "016baa82867d6f34e7651ff73bf083450fd959177e7828036cf21082b6da1959",
+            "source_id": "isrc_intro",
+            "translation_digest": "0f9357092e9ccd3a3539c579bc69d6331930258b0e4f4c6c59d84dd1b0cc3baa"
+          },
+          "translation_digest": "0f9357092e9ccd3a3539c579bc69d6331930258b0e4f4c6c59d84dd1b0cc3baa",
+          "translation_id": "itr_intro_en",
+          "written": true
         }
       }
     ],

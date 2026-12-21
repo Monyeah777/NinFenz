@@ -199,6 +199,17 @@ PY_OPS.update(STAGE5_WRITE_OPS)
 PY_OPS.update(STAGE7_WRITE_OPS)
 PY_OPS.update(STAGE8_WRITE_OPS)
 
+PY_OPS.update({
+    "term-change-preview": "none",
+    "outline-move-preview": "none",
+    "i18n-status": "none",
+    "i18n-lookup": "none",
+    "compare-version-diff": "none",
+    "i18n-build": "fs_write",
+    "i18n-retranslate": "fs_write",
+    "compare-version-save": "fs_write",
+})
+
 
 def classify(name: str) -> str:
     return _classify_impl(name, READ_OPS, WRITE_OPS)

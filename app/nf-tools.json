@@ -7,7 +7,7 @@
     "dispatch": "app/core/src/ops/mod.rs",
     "doc": "app/docs/CLI.md §3"
   },
-  "count": 846,
+  "count": 854,
   "documented_count": 486,
   "undocumented": [
     "a11y-route-init",
@@ -58,7 +58,9 @@
     "collab-edit-list",
     "collab-edit-show",
     "collab-edit-verify",
+    "compare-version-diff",
     "compare-version-list",
+    "compare-version-save",
     "compare-version-show",
     "compare-version-verify",
     "compare-version-versions",
@@ -157,7 +159,11 @@
     "handoff-list",
     "human-log-list",
     "human-log-show",
+    "i18n-build",
     "i18n-list",
+    "i18n-lookup",
+    "i18n-retranslate",
+    "i18n-status",
     "i18n-verify",
     "iade-claim-create",
     "iade-claim-list",
@@ -237,6 +243,7 @@
     "order-timeline-show",
     "order-timeline-verify",
     "outline-list",
+    "outline-move-preview",
     "outline-show",
     "outline-verify",
     "param-snippet-list",
@@ -340,6 +347,7 @@
     "task-thread-verify",
     "tbd-draft-show",
     "term-change-list",
+    "term-change-preview",
     "term-change-verify",
     "undo-tree-branches",
     "undo-tree-list",
@@ -372,8 +380,8 @@
     "workspace-layout-verify"
   ],
   "side_effects": {
-    "none": 618,
-    "fs_write": 228,
+    "none": 623,
+    "fs_write": 231,
     "unknown": 0
   },
   "ops": [
@@ -2957,6 +2965,24 @@
       ]
     },
     {
+      "name": "compare-version-diff",
+      "documented": false,
+      "request_fields": [
+        "a",
+        "b",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "compare-version-list",
       "documented": false,
       "request_fields": [
@@ -2966,6 +2992,24 @@
       "result": "",
       "exit": "",
       "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "compare-version-save",
+      "documented": false,
+      "request_fields": [
+        "a",
+        "b",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
       "ends": [
         "cli",
         "android",
@@ -6374,10 +6418,84 @@
       ]
     },
     {
+      "name": "i18n-build",
+      "documented": false,
+      "request_fields": [
+        "confirm",
+        "locale",
+        "root",
+        "source"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "i18n-list",
       "documented": false,
       "request_fields": [
         "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "i18n-lookup",
+      "documented": false,
+      "request_fields": [
+        "locale",
+        "root",
+        "text"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "i18n-retranslate",
+      "documented": false,
+      "request_fields": [
+        "confirm",
+        "locale",
+        "root",
+        "source"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "fs_write",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "i18n-status",
+      "documented": false,
+      "request_fields": [
+        "locale",
+        "root",
+        "source"
       ],
       "request": "",
       "result": "",
@@ -9385,6 +9503,24 @@
       "name": "outline-list",
       "documented": false,
       "request_fields": [
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
+      "name": "outline-move-preview",
+      "documented": false,
+      "request_fields": [
+        "id",
+        "index",
         "root"
       ],
       "request": "",
@@ -15187,6 +15323,24 @@
       ]
     },
     {
+      "name": "term-change-preview",
+      "documented": false,
+      "request_fields": [
+        "new",
+        "old",
+        "root"
+      ],
+      "request": "",
+      "result": "",
+      "exit": "",
+      "side_effect": "none",
+      "ends": [
+        "cli",
+        "android",
+        "desktop-jna"
+      ]
+    },
+    {
       "name": "term-change-verify",
       "documented": false,
       "request_fields": [
@@ -16089,7 +16243,7 @@
       ]
     }
   ],
-  "registry_digest": "9b1077e69bead1d13a9e1743d86d7678155f4768032fab9c4012c1818d8e1eee",
-  "registry_version": "cap-reg-2026-12-21.26",
-  "digest": "51c508e957c78551782791236487a88c9fba02764b468e806e1cfc5c5877b614"
+  "registry_digest": "a940d145832867eba320258f7b539973176c518af55dbe5e64732bfb92c92fe3",
+  "registry_version": "cap-reg-2026-12-21.27",
+  "digest": "acc12531556bbecd432422d4a73c6a13f03d3f8959ef03920f6d698be5d5eed6"
 }
