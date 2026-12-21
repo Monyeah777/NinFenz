@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.word_count",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "统计文本词数并写 output/summary.json"
+}

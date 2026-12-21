@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.float-result",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "返回浮点数（canonical JSON 禁止）"
+}

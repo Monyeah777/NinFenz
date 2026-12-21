@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.net-socket",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "尝试创建 socket（网络）"
+}

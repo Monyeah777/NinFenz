@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "506c2506e27984936e38a553bdd66755e9c030a10dd5d81fbb02c2692eb1a9ca"
+  "region_sha256": "2ce1209d98509d4c794a73c40901d0f89bbeaecaa141595902d5e18305fb379a"
  },
  "counts": {
   "examples": 51,
@@ -20,18 +20,18 @@
    "count": 51,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "39bff1f3114def5c9af98063f4b5deeb6ac4958d66a0a34deede12ca2ecc862b"
+   "sha256": "f252f21d16ad97932fa73c67e5e384d0fb18827f8a1ede02b15b1b81be5946c1"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "6eedf200a1318294587ca69c56190bdb66face5035ab54fc2c429bff03e3fcbe"
   },
   "registry": {
-   "digest": "e04dc436f58d31e32dcd578d616598c0d0e11b9031e81643d74586789164d7e3",
+   "digest": "8e9bbae5634f06e386f679f4c4c5cbdbcb062f9f75091fc64cbf1d66fe218ebe",
    "entries": 832,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
-   "version": "cap-reg-2026-12-21.23"
+   "version": "cap-reg-2026-12-21.24"
   },
   "schema": {
    "path": "app/schema/capability-index/nf-capability-index.schema.json",
@@ -2085,8 +2085,8 @@
    "write": 0
   }
  ],
- "index_digest": "55d5065b913320cbb79e70e2895850acfe0e524874642539021d673a9b134d94",
- "index_id": "ci_55d5065b913320cb",
+ "index_digest": "560c091e8f6b12df84053a648f70b98c61a74e9d22c177c409c2a17581c7ccd2",
+ "index_id": "ci_560c091e8f6b12df",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2094,7 +2094,7 @@
   "path": "llms.txt",
   "region_bytes": 3390,
   "region_lines": 13,
-  "region_sha256": "c7fd3738ec806884a59415df4f0a28f0314e129ee2ca921bbfd0adf61f3169c3"
+  "region_sha256": "fc0190fc9558e0f0716a85d2555a3b0579acf620f6c9bac51e576099e6e29979"
  },
  "ops": [
   {
@@ -2149,22 +2149,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "a11y-route-landmarks（）",
-   "digest": "2e69b930d8b0ba6e130551f74b0e65e773f2a479d4f38ed9c568ec27b57d708e",
+   "digest": "744110f84d5983ab2703cee8df0ae6d67f2a0d9a87e7fcc84160e719fad4be12",
    "domain": "a11y",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "order": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "route": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/1/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "048daf3cdaf356dcec796bcdab3c45e6e64731eb95fde60b32da2f9a3f2fb1f4"
    },
    "kind": "read",
    "llms": {
@@ -2190,22 +2196,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "a11y-route-shortcuts（）",
-   "digest": "068643714ac184b87165c40e2acd417eea7b5a2135d330b93db9e528cab8afb9",
+   "digest": "e31ae49b68988a4229c04081b2666fc47eac2cc3053e32f0b28489a2ad146a3f",
    "domain": "a11y",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "order": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "route": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/2/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "048daf3cdaf356dcec796bcdab3c45e6e64731eb95fde60b32da2f9a3f2fb1f4"
    },
    "kind": "read",
    "llms": {
@@ -2231,22 +2243,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "a11y-route-show（）",
-   "digest": "054d4697e63875c2da2336900b2b476ee3c969042d5133ae98a1e662ea9a56c2",
+   "digest": "14cdd3b5175bd5c89f5f3804b71e556683730d7ddfb070b8abf1d05c40835d28",
    "domain": "a11y",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "order": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "route": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/3/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "048daf3cdaf356dcec796bcdab3c45e6e64731eb95fde60b32da2f9a3f2fb1f4"
    },
    "kind": "read",
    "llms": {
@@ -2539,7 +2557,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "action-chain-verify（）",
-   "digest": "f18b5c9458227abe4a148b27a9e41143798e4bbe26052d6de9af104ae1b3a9ce",
+   "digest": "0ca88a61f9213b2b738a7105f6dea94723f07f232398ec90dd1bcb92845d6b4c",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2548,17 +2566,20 @@
      "chain": {
       "type": "string"
      },
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/10/input_schema",
     "required": [
      "root",
      "chain"
     ],
-    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
+    "sha256": "bc67d69ef2fd55401bb2fab9a7fcf60617ab56e066d7d392948a3e1d42a557fd"
    },
    "kind": "read",
    "llms": {
@@ -4132,12 +4153,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "ai-retry-verify（）",
-   "digest": "47c8e86023e0888f8a1e027ea15cab4be2780540c689a204b9d62b042aa5728f",
+   "digest": "c5584a263a5c623318acca7ad0a0da4c354067138d77f7a113ac1798bc133a29",
    "domain": "ai",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -4145,13 +4169,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/40/input_schema",
     "required": [
      "root",
      "run"
     ],
-    "sha256": "e25c7542e7ab3f6c3f74d7482f978682a11736ecea1fa8af5eddefcb75233cda"
+    "sha256": "bc1c11da23f718d761d4f131993ac8c27da4cb25726d5fc1d62fbd385171f264"
    },
    "kind": "read",
    "llms": {
@@ -6580,22 +6604,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "build-receipt-verify（）",
-   "digest": "25cff92d0811867dfd515fb96f6fb0959eaf110bf9b2d9e3de25f0a1dad781a7",
+   "digest": "9787fcd5ca9ba6a56ccb52da3e4afd1e2b30383fc3bb37b8f7b2839879f18ad4",
    "domain": "build",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "receipt": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/71/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "f29fdeb72c6ae7201b6d0ee9ae3c16c5aeb1c08d3ecb723263ec7a92ccd800c7"
    },
    "kind": "read",
    "llms": {
@@ -7335,7 +7362,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "c418ee829f93c576ff1ede67227b7b30e5af190b76a729bd245bcb341c2c8312",
+    "expected_digest": "0e9a5829384ed58d31fa2656f61b067551b65c602e56a16074eeb636625e32e0",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -7395,7 +7422,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "9658b28cf8ca70cbef4a8d9c777a5008417232cd032273d914e35688419f5d98",
+    "expected_digest": "5807ce47dbbe7d1b00670ad6eecacc280c96caeb8f11ea6a05b964618c71a4bb",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -7447,7 +7474,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "40f0b1bcf7a6ff1ba9ec529e22b7ba778eff7ae1ac6c6a34a8b07c7fd5df1c4e",
+    "expected_digest": "3a7fd2ae7c4f55dd028b39202910415c0bb23c1562fd2235a82fb7105b29868d",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -8606,26 +8633,56 @@
    "consent_required": false,
    "deprecated": false,
    "description": "change-set-search（）",
-   "digest": "a0719fb493b749b167a33dd92972d43a630b4de423c0059c65a3440a96ec111e",
+   "digest": "c295f67e6d6f919d7f8bfb3c4f8de31c38bc626ba80d53212d2dbfaacca94b72",
    "domain": "change",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "category": {
+      "enum": [
+       "feat",
+       "fix",
+       "docs",
+       "refactor",
+       "perf",
+       "test",
+       "chore",
+       "build",
+       "ci",
+       "style",
+       "revert"
+      ],
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "added",
+       "removed",
+       "changed"
+      ],
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
      "set": {
       "type": "string"
+     },
+     "term": {
+      "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/106/input_schema",
     "required": [
      "root",
      "set"
     ],
-    "sha256": "cb850ed2bc89575e0623d87f8c595fb09dd0c4df24b357f2ae4611d8d67b2e02"
+    "sha256": "cbf6d011ef1123c47731bb3e6c5092fa393840975a966bdf1ce73bf93f9ef3af"
    },
    "kind": "read",
    "llms": {
@@ -9037,7 +9094,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "collab-edit-show（）",
-   "digest": "5698cd9f55df461b46eab2d498b89e3b265ff519723a06568f796d15edf7558e",
+   "digest": "e594d636c3d82f23235211a37d24eb1f8450c9db88435317dd187ec302bf0ab8",
    "domain": "collab",
    "example": null,
    "example_status": "not_included",
@@ -9046,17 +9103,20 @@
      "collab": {
       "type": "string"
      },
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/115/input_schema",
     "required": [
      "root",
      "collab"
     ],
-    "sha256": "a3272fb0fce25b99d7cfd34dac9fd8d613b19e480f1dcc669699881db3ca0092"
+    "sha256": "aa61c0b76ecc79633734654b240ac1126c01cbd2ed314e9edd5bfa00b13c4d61"
    },
    "kind": "read",
    "llms": {
@@ -9082,22 +9142,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "collab-edit-verify（）",
-   "digest": "ccfdfda2f1f5dbfb8ccf25cfe10c8cf1d3736d8544a6ff8f14bb829d22c0e039",
+   "digest": "65a97d0ab01fd6a9285a719dc0ca3875a62821af364ae06c59358540f8df57a2",
    "domain": "collab",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/116/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -10980,12 +11043,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "content-branch-doc-show（）",
-   "digest": "9bf3bc36e8df249204decc5413a140f702b224dd081d7204c5305015a5794d90",
+   "digest": "6ca0927b10229303bc1fb16bac1cfbf7de9daf31cbed8a0d23decf212df23cf5",
    "domain": "content",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "revision": {
+      "type": "integer"
+     },
      "root": {
       "type": "string"
      },
@@ -10993,13 +11059,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/153/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "3c435c42d3b6c7869e86aada1625da63a91e87290e5e1b147881abb9e4a0bb35"
    },
    "kind": "read",
    "llms": {
@@ -11238,22 +11304,34 @@
    "consent_required": false,
    "deprecated": false,
    "description": "context-action-bar-verify（）",
-   "digest": "a7a030e9b5dccec73b03f7239cac5587dcb3bb608b5172a8852cd37ff65e83ed",
+   "digest": "56aaaccebcdc288c285fb23ce965b661ae30fd0551d0ebfb6100cc8c19263a32",
    "domain": "context",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "bar_file": {
+      "type": "string"
+     },
+     "bindings": {
+      "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "registry": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/159/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "168e86b09d1def424b108dc42dc277fc4ae3dae99e888a4386494627622c0f2a"
    },
    "kind": "read",
    "llms": {
@@ -11437,12 +11515,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "context-budget-verify（）",
-   "digest": "60319a9811b8b1328447fad102f8b9ef1c1e9c6f2b97c7fbfbf5ef3f1a825b3d",
+   "digest": "1fb79f32d5fc5534e2c292ca2b5728d95285ab9b78e7d21c752036832e6ed346",
    "domain": "context",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "plan": {
       "type": "string"
      },
@@ -11450,13 +11531,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/163/input_schema",
     "required": [
      "root",
      "plan"
     ],
-    "sha256": "a18bdfa22b0cd0c1989a28d00124a9ab69eafcd4a284a4bfcce190d1e700bcdd"
+    "sha256": "2b55ca96240ecb57990346d4e35f0d57efc9765301754e67d80eb6979b3dec97"
    },
    "kind": "read",
    "llms": {
@@ -11745,12 +11826,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "cost-limit-bill（）",
-   "digest": "4009df972b986fbf63ae0785f55dd24032e7143e8e5e4b1164856f0d97e23078",
+   "digest": "092904294d802f305c36f0d33bc7ae45d321ec14acab9256097745a62dc7c871",
    "domain": "cost",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "ledger": {
       "type": "string"
      },
@@ -11758,13 +11842,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/170/input_schema",
     "required": [
      "root",
      "ledger"
     ],
-    "sha256": "c128e15641bb6d53ce5077148860eb102a098a76d888d10975c51c2d6cc5c278"
+    "sha256": "19859ba2f80f60e98ae00ccd5037c6b06b2c725adea7382854c2b407b710120f"
    },
    "kind": "read",
    "llms": {
@@ -11987,22 +12071,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "data-source-verify（）",
-   "digest": "89f03e763efd0da5bde771fcffb4da833ca0024e17938e50422bf3e6c95dc4c8",
+   "digest": "f120f179e0c6677b83d3f53986440ab8f41a0af1ba5043bde221a207206a182b",
    "domain": "data",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "at": {
+      "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/175/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "8321348de1ea362c9f4104b85c026003b1721ad870ce76c4f1db16b5fbaf48d3"
    },
    "kind": "read",
    "llms": {
@@ -13335,22 +13425,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "delivery-receipt-verify（）",
-   "digest": "61054a72b9438614fd4e1ea4a6bce04a7cd287ec6858b84414e1d897ab6b6c02",
+   "digest": "35d3edb0c6df85cd03091815bde573c5315d2aa399858ecca613193dd97983ba",
    "domain": "delivery",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "base_dir": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/202/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "e661285ab748b420d484863eadd7a832daf852b31251810f07dc0e13e43af165"
    },
    "kind": "read",
    "llms": {
@@ -13503,7 +13596,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "delivery-spec-show（）",
-   "digest": "b142b90ea3f57462cac72ebac2b7d9b0c283be433af2be1f66ffec5f64afb232",
+   "digest": "8eba680d5c7e5a92e38273760d603937ab58285ff155ae6c446f7b0122e70199",
    "domain": "delivery",
    "example": null,
    "example_status": "not_included",
@@ -13514,15 +13607,18 @@
      },
      "spec": {
       "type": "string"
+     },
+     "version": {
+      "type": "integer"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/206/input_schema",
     "required": [
      "root",
      "spec"
     ],
-    "sha256": "a8078b567869e9afc946ca6f020605ec0ff14e3563ed3eebce079e0265701335"
+    "sha256": "7fd9b2368128d40dfaf9f3e4c6a0d15745d3f3e1a98683b71bff1d45d7c11e34"
    },
    "kind": "read",
    "llms": {
@@ -14914,7 +15010,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "domain-scaffold-verify（）",
-   "digest": "41f17431f0c1e21ffc075e5233d37a902383b1770b68e373d576f65c7073d626",
+   "digest": "d40d9f73038cb276e4906181d5179909d0358a006b89dcc9b2e0f4bb55a99b3f",
    "domain": "domain",
    "example": null,
    "example_status": "not_included",
@@ -14922,14 +15018,17 @@
     "properties": {
      "root": {
       "type": "string"
+     },
+     "templates": {
+      "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/228/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "d5127220499d34300f483b8456c45692bf5e1482cd2e827daa6cb52287ed1a73"
    },
    "kind": "read",
    "llms": {
@@ -15475,22 +15574,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "duplicate-verify（）",
-   "digest": "6aec0e8377a31f991cdb8b664fef215f5ecee73c811fbf8eed573c252a23c03c",
+   "digest": "3826af75456159c85322c3c0104f78e13956f173cd67cfe0d7fd7cfe2ee0872b",
    "domain": "duplicate",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "plan": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "scan": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/240/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "7f193bbbf3daae0c338b91de390c0e951e3e2bd1f6250d35af066591da774033"
    },
    "kind": "read",
    "llms": {
@@ -16394,12 +16499,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "evidence-snapshot-compare（）",
-   "digest": "c8853fd088830393bfe42e553342fda1bae38e9dd9015c304700ed4828e964e9",
+   "digest": "026c37ab7af1cf6b0f15d498953ec38c388efe95f89405135963723343084de1",
    "domain": "evidence",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "at": {
+      "type": "string"
+     },
+     "by": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -16407,13 +16518,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/257/input_schema",
     "required": [
      "root",
      "snapshot"
     ],
-    "sha256": "7aae8fc5ba8ac4546d727d25806eafd4edca1f1cece9d05a98f8cc7c2343aa49"
+    "sha256": "4c4ed2b4ebc500e37b1e8823c65c2894ceb28a66a3db40535a7cc88f97086c1b"
    },
    "kind": "read",
    "llms": {
@@ -17228,22 +17339,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "extension-source-verify（）",
-   "digest": "5715d919087df6d40e25d1852db1be9cb52f995f1263a6068ba549e6b780d981",
+   "digest": "a4fee13bdf9f65b74a8174a9e919a527bd3f5964634e0b6f7b1fe13c32fa9171",
    "domain": "extension",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/274/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -17448,22 +17562,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "fact-conflict-verify（）",
-   "digest": "0b574def821b4eac4fb3ac806a863deb8ff851998f90bbb5554bf2b81549881b",
+   "digest": "f7909cb3955030e43517cbd7b2d40fc3bbedcc68d4fdbf42c99e65641f1e4c49",
    "domain": "fact",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "report": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/279/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "75cb4d0c0c0898222e297e34f1d98bcb324ee2c67a20eebaad66993e03ba619d"
    },
    "kind": "read",
    "llms": {
@@ -19635,12 +19752,22 @@
    "consent_required": false,
    "deprecated": false,
    "description": "human-log-show（）",
-   "digest": "92c1aba5a0e6db96f02ddc5392c2ceb8b86d0edd16d2ca5f6dd80723be82f895",
+   "digest": "8874ced059a38ba10cdb366df62b13495edac60b4fdc6e699aa77c3d93b14519",
    "domain": "human",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expand": {
+      "default": false,
+      "type": "boolean"
+     },
+     "kind": {
+      "type": "array"
+     },
+     "limit": {
+      "type": "integer"
+     },
      "root": {
       "type": "string"
      },
@@ -19648,13 +19775,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/316/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "f89a8001351b530a9f66756243db4f909517b0938bad458bd02bc7b0606742ad"
    },
    "kind": "read",
    "llms": {
@@ -22232,22 +22359,34 @@
    "consent_required": false,
    "deprecated": false,
    "description": "inline-help-do（）",
-   "digest": "d8b72c9859986319dfe3b434db6cb30c29c2c0b333351e4bf209368d7315a779",
+   "digest": "3683e703f89e995e54d341945d8fda5f6cfcdacf69726c9a2833ebaa4f24b02e",
    "domain": "inline",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "bindings": {
+      "type": "string"
+     },
+     "error_code": {
+      "type": "string"
+     },
+     "object_opt": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "topic_opt": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/366/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "f7ffd5c2ff7e813e4a1fea57fac67fc3e0dfb2c4a38b5d6492b60caecd0567f8"
    },
    "kind": "read",
    "llms": {
@@ -22314,22 +22453,37 @@
    "consent_required": false,
    "deprecated": false,
    "description": "inline-help-hint（）",
-   "digest": "5e867d47c6ca1dcdc6f68fe5aa916052fcf37bccc42a256c13f901bc0be936f1",
+   "digest": "a22483e39eb8bb50168662d9ebcf8c757b13f1d52844c193a15a71dfa17c3238",
    "domain": "inline",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "bindings": {
+      "type": "string"
+     },
+     "error_code": {
+      "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "object_opt": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "topic_opt": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/368/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "dfa88df97ddfc52c3682ac01d092419b666adf66ad277a92d1ab49ac47312d30"
    },
    "kind": "read",
    "llms": {
@@ -22394,22 +22548,37 @@
    "consent_required": false,
    "deprecated": false,
    "description": "inline-help-show（）",
-   "digest": "ca960ba46465ff5202e44eb5b8399af645d28e4c20c49225ef50fdfc50ff0e4a",
+   "digest": "6cf91b75a4e7b7984dfaed69763b3f530933b4bba003c306b23159c30b549bcd",
    "domain": "inline",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "bindings": {
+      "type": "string"
+     },
+     "error_code": {
+      "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "object_opt": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "topic_opt": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/370/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "dfa88df97ddfc52c3682ac01d092419b666adf66ad277a92d1ab49ac47312d30"
    },
    "kind": "read",
    "llms": {
@@ -23153,7 +23322,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "length-variant-verify（）",
-   "digest": "0a27fa28822b296760727f9370f31204c07fa0e1402f475174766b4977b9290c",
+   "digest": "374cabf4c8be8b0b22b7353c02486ef61243688c3d459f04245c82b6bd254feb",
    "domain": "length",
    "example": null,
    "example_status": "not_included",
@@ -23161,14 +23330,17 @@
     "properties": {
      "root": {
       "type": "string"
+     },
+     "set_id": {
+      "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/383/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "138f6d3a7c80dc74fb917d68a67543b2e9dfdfd47527b60b183bea12fb412a4d"
    },
    "kind": "read",
    "llms": {
@@ -23292,7 +23464,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "live-lint-check（）",
-   "digest": "a28a5e19c3423ad02831bb9396a29cb3684492d6d14b7210cc7ac987958208f0",
+   "digest": "f9b2f9fbc696b2e8b0ec321fe30007a7c61eeefd4c92897a5c67fac24d3681e1",
    "domain": "live",
    "example": null,
    "example_status": "not_included",
@@ -23301,17 +23473,25 @@
      "doc": {
       "type": "string"
      },
+     "limit": {
+      "default": 3,
+      "type": "integer"
+     },
      "root": {
       "type": "string"
+     },
+     "show_all": {
+      "default": false,
+      "type": "boolean"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/386/input_schema",
     "required": [
      "root",
      "doc"
     ],
-    "sha256": "5aa29fcb16b5b8125876514c7428549472d3e0fb9864386ca48f6f891acdf839"
+    "sha256": "881dfab0e1e286175e65de96123583f85276b76b4be7e9790149d226b4441121"
    },
    "kind": "read",
    "llms": {
@@ -23337,12 +23517,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "live-lint-explain（）",
-   "digest": "5da9fb403476319dccdb3dfe5db4b059df9c39b9ff75da0bf0bdac57fd4dbf00",
+   "digest": "be3cd8e63d8f66633d19508e8120b94ab9f0593a0414c46f73c5534310395075",
    "domain": "live",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "result": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -23350,13 +23533,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/387/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "01db2d84c6a347f3526023bce48d79b582e6a70e7ebe1eb04ed5f63d10ee50be"
    },
    "kind": "read",
    "llms": {
@@ -24734,22 +24917,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "memory-context（）",
-   "digest": "b74ef92d6742da8a70db0a19a988ec632311dc3c9c3e5beda470fc30996ad7f4",
+   "digest": "b3f3667a1d3074e5d6270ad98e1428b051bbb6579eab0ef73984bd018fed3058",
    "domain": "memory",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "as_of": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/410/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "83a013d1903961a9873db75e5373a90e4662fc70eb9a90c3cdc3b3d84c5d797d"
    },
    "kind": "read",
    "llms": {
@@ -24816,26 +25002,35 @@
    "consent_required": false,
    "deprecated": false,
    "description": "memory-search（）",
-   "digest": "5b5eeef82bd8a3a74105215cf872a47c7692f4e1c03996cb22a20cee5b333336",
+   "digest": "3890f222234fa23f2c585790c6e3ded9ddc99faf4fdec6995a54670068d7f4c7",
    "domain": "memory",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "key": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string"
+     },
      "query": {
       "type": "string"
      },
      "root": {
       "type": "string"
+     },
+     "status": {
+      "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/412/input_schema",
     "required": [
      "root",
      "query"
     ],
-    "sha256": "4e9cd6aad74ebd76d62b2f5604b9f6405b171a16cabdd02141343b03708dcbe3"
+    "sha256": "5f484ce8d7092b5c4e3eb6ce6f83a1097f5cfa1dc688ca8dcfb38c95d398bc76"
    },
    "kind": "read",
    "llms": {
@@ -24906,22 +25101,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "memory-verify（）",
-   "digest": "2edc117f36088feed1eaaff0d5cf55a2c5202334b2a1c6437f2ed74b3cf809d7",
+   "digest": "832f4808822d281b88d88191a07b9b82023f7a5f2245e084f3d0d42dba3c794c",
    "domain": "memory",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/414/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -25172,22 +25370,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "multiform-check（）",
-   "digest": "a7bf3c6a665ae0dc00c99cf82f117a036d5a1f4a7a79414012ff373b7b745152",
+   "digest": "c41a40ac2693cbd49181051299866eaec02f6fc26ced8ea9f6a74ac55b4320f8",
    "domain": "multiform",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "map_id": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/418/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "356af4ca2edb241b2206459c5f9fdf469fa5bb3a4dd14b7f48746ecd243e6475"
    },
    "kind": "read",
    "llms": {
@@ -25336,12 +25537,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "multiform-links（）",
-   "digest": "c1be1ab3f300ff12c0c062bb08d091cab9bbc1caa5c0f8862392373062aa4f8e",
+   "digest": "540e3340b60c0d81b7ee55a611192256b82c2394c5f7694d7ee0b331eaa26644",
    "domain": "multiform",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "map_id": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -25349,13 +25553,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/422/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "0c245a685ab677f2deb59c26d0c9d66af8a86def2d830205f58e52833bcd0250"
    },
    "kind": "read",
    "llms": {
@@ -25463,7 +25667,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "multiform-trace（）",
-   "digest": "d4ab4d85302c975ffd793636743a034557248c4f4880cb424f39b4877c4a6ae8",
+   "digest": "f317c05a6fe5b7ab7ce0391d6b44b1fc85fea40a9d4903a1238e625adcc3ce1e",
    "domain": "multiform",
    "example": null,
    "example_status": "not_included",
@@ -25472,17 +25676,20 @@
      "item": {
       "type": "string"
      },
+     "map_id": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/425/input_schema",
     "required": [
      "root",
      "item"
     ],
-    "sha256": "7aa3933ae07947ae306b76b1d1b93acdbbe937947d5e390c50d197f8b5f95f3a"
+    "sha256": "1f7d7af37a5a316e09f9a4b2bd14046039dc5f4efcfa2adc473b3f449ecbb333"
    },
    "kind": "read",
    "llms": {
@@ -25508,22 +25715,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "multiform-verify（）",
-   "digest": "03903c76b45a510a9e00689533cc171ef0ae4bc31aac5476e521af9a95bdea76",
+   "digest": "78d9a04ccb8ba3deb7038f6496f453615a1ed94f4c5e3043a8ff910033af329e",
    "domain": "multiform",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "map_id": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/426/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "356af4ca2edb241b2206459c5f9fdf469fa5bb3a4dd14b7f48746ecd243e6475"
    },
    "kind": "read",
    "llms": {
@@ -28185,22 +28395,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "outline-verify（）",
-   "digest": "13a13ed3f3e3484d7e48c77f97ebac9f9a45ca815d963738d76e6f6135a53dfe",
+   "digest": "05a714e2de91f483ce64cc52635d9c13b1135d5cd6109aa4fc3dea2388d9a330",
    "domain": "outline",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "plan": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/478/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "f2fb2d634e23dcd3089a04873d11c9fbd04f037ae5e8bee280eb40388adb9e38"
    },
    "kind": "read",
    "llms": {
@@ -29493,12 +29706,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "param-snippet-show（）",
-   "digest": "6bccf26485a3c2afd226ddc22aa39cbe0445cb74d4208cf60162c7b2250707d2",
+   "digest": "1376661bfe3f86b4a39ed6acac712da6cbf00f0056b754b7dad3dea58f97a284",
    "domain": "param",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "revision": {
+      "type": "integer"
+     },
      "root": {
       "type": "string"
      },
@@ -29506,13 +29722,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/502/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "3c435c42d3b6c7869e86aada1625da63a91e87290e5e1b147881abb9e4a0bb35"
    },
    "kind": "read",
    "llms": {
@@ -29538,12 +29754,16 @@
    "consent_required": false,
    "deprecated": false,
    "description": "param-snippet-verify（）",
-   "digest": "40c8f34621f51fa79c0ca14d3c9379324e4b314799cec9f78ca18b0ec0acab96",
+   "digest": "c0b1ed37510a0d8aae35fb25a1c51079534546dc8121f20625f985782a867e7d",
    "domain": "param",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "current": {
+      "default": false,
+      "type": "boolean"
+     },
      "root": {
       "type": "string"
      },
@@ -29551,13 +29771,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/503/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "2c6a4b373b2da302731f2aad1f6db71c1c7336c20d4ce202e39d5801120e97ee"
    },
    "kind": "read",
    "llms": {
@@ -29669,22 +29889,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "permission-audit（）",
-   "digest": "16bf1f5e9511e047a392c95bb032802163814cf54eb27b48936929f6b0a34b7e",
+   "digest": "2d3fb0c79f6a4e4278803fe8f6350c1dd12b0b74d34cd65904a476e2b7ee54d3",
    "domain": "permission",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "request_id": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/506/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "085bbba5c1e61a36e3420a0b4251c92d278349d95f858ebc40b30251d718ee04"
    },
    "kind": "read",
    "llms": {
@@ -29751,12 +29974,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "permission-show（）",
-   "digest": "804500a48aead6aa7f0dd6e55815170fb0123f3117b681614f4baa057523bb34",
+   "digest": "15ca48e52e0d0c622bfc30b04e2d7d9d0d96e3a399981c864bca2427421ddd7a",
    "domain": "permission",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "at": {
+      "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
      "request": {
       "type": "string"
      },
@@ -29764,13 +29993,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/508/input_schema",
     "required": [
      "root",
      "request"
     ],
-    "sha256": "8b333cdefd16e873b3a906f2198ceb8da548376105ce64fe18120bf5f79539c3"
+    "sha256": "0780d66e5a7dcdcd81e92392b60db3b58d942cb3d9d6ede1efb56dbc4aabf4fd"
    },
    "kind": "read",
    "llms": {
@@ -29796,22 +30025,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "permission-verify（）",
-   "digest": "ce9de1421b9879d9254121f5a5976cf0041f3505f1c89724543d07a1d13a1a43",
+   "digest": "ab54580ec18265c44af62856ec10d47db0ad3452c3d0597e6d00a2bd715c28a1",
    "domain": "permission",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/509/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -30071,22 +30303,33 @@
    "consent_required": false,
    "deprecated": false,
    "description": "plugin-debug-verify（）",
-   "digest": "5ef8b68799f5f546c978b22904065690dd5dfbf1c84f5369600c4ce140b62e5d",
+   "digest": "a99fdc0e6a2dd669034f733af988d569086d9ddfba5ec511da0bfe2402251339",
    "domain": "plugin",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "all": {
+      "default": false,
+      "type": "boolean"
+     },
+     "replay": {
+      "type": "string"
+     },
+     "replays": {
+      "default": false,
+      "type": "boolean"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/515/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "a811f1cb42e5ea3660088447a204838e8f15c72da062bc2ac6d33b2d1e92c3dc"
    },
    "kind": "read",
    "llms": {
@@ -33336,12 +33579,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "provider-trial-compare（）",
-   "digest": "79b6595d2af7fc10a5d6bc49e3ccc539c6c3e67b565c23cdcda842b591c6c49a",
+   "digest": "b0077a6bf6428f0cb9e588f468e50623020a8bbe4a3096f86aaf9b2c9fb61852",
    "domain": "provider",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "record": {
       "type": "string"
      },
@@ -33349,13 +33595,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/569/input_schema",
     "required": [
      "root",
      "record"
     ],
-    "sha256": "46abf99bc48b3578d27571f61383d6e450dee4518e41000b0d8db430b9988024"
+    "sha256": "98fed1bd6f60a011301efea60f12fb2d9f68428e6c9e3751fd66d793ad410529"
    },
    "kind": "read",
    "llms": {
@@ -33467,12 +33713,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "provider-trial-verify（）",
-   "digest": "3e87bf53fb0b8ae9773ea562436b29d070d42fd9be147e37dd9a2df2291de8ee",
+   "digest": "091d13f0c1116d50a4a19d92b576781d869efee87892b9394ef8c470ec802de5",
    "domain": "provider",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "record": {
       "type": "string"
      },
@@ -33480,13 +33729,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/572/input_schema",
     "required": [
      "root",
      "record"
     ],
-    "sha256": "46abf99bc48b3578d27571f61383d6e450dee4518e41000b0d8db430b9988024"
+    "sha256": "98fed1bd6f60a011301efea60f12fb2d9f68428e6c9e3751fd66d793ad410529"
    },
    "kind": "read",
    "llms": {
@@ -36110,22 +36359,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "recipe-pack-verify（）",
-   "digest": "7df89ccce79db6c91761ac7c42fee08145a3a69630cc7365ccf4da51e86f7908",
+   "digest": "8c6d604b7ad7cfc41d5bb59b0312b232dd0c12d1502c44ee341e990c234249e1",
    "domain": "recipe",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/622/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -38714,12 +38966,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "repro-failure-show（）",
-   "digest": "5ce21575a52ba2a310a40f87e9c02dd902d71f5999db6185314a365235cf8f17",
+   "digest": "80c53eef1204b9ac4a8fd3d904e8e3e7a76002ac71c0d72f1e21f191c911fc38",
    "domain": "repro",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "actual": {
+      "type": "string"
+     },
+     "expected": {
+      "type": "string"
+     },
      "report": {
       "type": "string"
      },
@@ -38727,13 +38985,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/667/input_schema",
     "required": [
      "root",
      "report"
     ],
-    "sha256": "fc72a236a0fd9c1b27f125bc3437c9f97dcb9ba4e2156528e2f7d72845ba8c39"
+    "sha256": "6402c27b11f6ada6305acda54182720c9a203106ceb9e634fcc0e070abacfae0"
    },
    "kind": "read",
    "llms": {
@@ -38759,12 +39017,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "repro-failure-verify（）",
-   "digest": "93d7cf75259b75014f5ebf59697393e0578c4e92d11a62abd8b5cf3452ed5ed1",
+   "digest": "b5e8715250fae88486bcfcac8c6dbd9428cf4e0a5aaa30c6e42a7b2fb17f65ef",
    "domain": "repro",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "actual": {
+      "type": "string"
+     },
+     "expected": {
+      "type": "string"
+     },
      "report": {
       "type": "string"
      },
@@ -38772,13 +39036,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/668/input_schema",
     "required": [
      "root",
      "report"
     ],
-    "sha256": "fc72a236a0fd9c1b27f125bc3437c9f97dcb9ba4e2156528e2f7d72845ba8c39"
+    "sha256": "6402c27b11f6ada6305acda54182720c9a203106ceb9e634fcc0e070abacfae0"
    },
    "kind": "read",
    "llms": {
@@ -39068,22 +39332,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "review-pack-verify（）",
-   "digest": "1855ee1a2a70249a2524aa0e14f92418e8a789168ef9f8b43a77df2940f1e630",
+   "digest": "76a29511981f64e55330261e4ab0d29f348d0b2cb65454b9989ebe6a29164fd7",
    "domain": "review",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/675/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -39963,22 +40230,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "saved-view-verify（）",
-   "digest": "6b6b8ada57f3b79cb2cb21970c87e1d48366587a229c26fd40c62c46dc574b0a",
+   "digest": "89906fd6532c1c6b6ba950af4a9713dcd5d24e36096b90598d37f7afdcb836d9",
    "domain": "saved",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "result": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/693/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "986acfae18998e92ab2371985d15b456b6d4e1a763f1d3bf2d451d8d1ae5c839"
    },
    "kind": "read",
    "llms": {
@@ -43577,12 +43847,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "session-snapshot-show（）",
-   "digest": "2fe8b1371df9b9b466adb4348a145fd62257d17126d563de8b888aca36d3cd59",
+   "digest": "f626cf4a937fb070e1fb4484777870f17fd344b24974cdee3f4cd41a0830b243",
    "domain": "session",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "name": {
       "type": "string"
      },
@@ -43590,13 +43863,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/706/input_schema",
     "required": [
      "root",
      "name"
     ],
-    "sha256": "5c35b1b17c1b91998b51138ef4f305e15d8741ed63347d6e3da0730cef5b5fa4"
+    "sha256": "b114878ad466084bb326cd0a93a51f660df51a3a5b22dcfbb59de6593fcc4f47"
    },
    "kind": "read",
    "llms": {
@@ -43622,22 +43895,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "session-snapshot-verify（）",
-   "digest": "55605b3c4ebc7c48c985f35d964e48c7ead761940033d82583716127c28a0a87",
+   "digest": "35b8e39af05e02faf0cf805d83384004265c1cb2289dcccd9ee84214f2ba0981",
    "domain": "session",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/707/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -43835,12 +44111,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "shared-block-show（）",
-   "digest": "5bb841eced6f861af33966a797be866dd794f206c4c7f88c7cf3b3a02a8d5e38",
+   "digest": "57abbd0dd9c73a4b086fdeae36f035f792240bd0faae87dc0f3c6d3bd4cbf497",
    "domain": "shared",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "revision": {
+      "type": "integer"
+     },
      "root": {
       "type": "string"
      },
@@ -43848,13 +44127,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/712/input_schema",
     "required": [
      "root",
      "target"
     ],
-    "sha256": "6decbdb0ae6697e1025909023cdc55cb08201fbb262dc174956b7e7506c29e33"
+    "sha256": "3c435c42d3b6c7869e86aada1625da63a91e87290e5e1b147881abb9e4a0bb35"
    },
    "kind": "read",
    "llms": {
@@ -43880,22 +44159,26 @@
    "consent_required": false,
    "deprecated": false,
    "description": "shared-block-verify（）",
-   "digest": "1bf0fbb637074e1ab892a74ca81a20b6d4ebc6cba73e67110d03474fa802d318",
+   "digest": "b26b62fae31ea9a0b83b92546579b73c44f736fa5d5fe8fafdd7ab5e34c6213b",
    "domain": "shared",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "current": {
+      "default": false,
+      "type": "boolean"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/713/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "eae6c12af4c5d2046994b2135766af0dcdf124613cdf1b0787fc9b8bbe748385"
    },
    "kind": "read",
    "llms": {
@@ -43962,12 +44245,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "side-by-side-show（）",
-   "digest": "ed75847f2986c96757fe024c08d3dc11362b98b9d46f23273902aa505ba7ae53",
+   "digest": "ce1c767044152865befbc8c33cf5a072e99230ba82bdd4fd9950bb5b006c81ea",
    "domain": "side",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -43975,13 +44261,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/715/input_schema",
     "required": [
      "root",
      "view"
     ],
-    "sha256": "3a516501cfe50ffbc5ca898b60470a0d4ebd993fcdfb58d2d4f9ba0a7d3dad43"
+    "sha256": "43d8d1d2050c6edc61c63fc561ae16d38152fe2b52e764c6b2b366403ade6cf6"
    },
    "kind": "read",
    "llms": {
@@ -44007,22 +44293,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "side-by-side-verify（）",
-   "digest": "edde1e0a7c9ee0853ff84f0d2242ef788d24b1ead5f3c27189cbd9d98812345a",
+   "digest": "b3e8a68040bce1c3798f3631605193608db26b1e476d5c388465427b3cb24d06",
    "domain": "side",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/716/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -44048,12 +44337,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "side-by-side-view（）",
-   "digest": "e8379fcd7ebf253ae79e5770612f83e03892306310ffd193e756a8391ee7a2e4",
+   "digest": "4d197106da62868be6424d69f78ccc768b72aded10b7617502a404eaddad4517",
    "domain": "side",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "all": {
+      "default": false,
+      "type": "boolean"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -44061,13 +44363,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/717/input_schema",
     "required": [
      "root",
      "view"
     ],
-    "sha256": "3a516501cfe50ffbc5ca898b60470a0d4ebd993fcdfb58d2d4f9ba0a7d3dad43"
+    "sha256": "8265e3114de3712364cef642065441df25f6152598b3e09b590896c5ab38807a"
    },
    "kind": "read",
    "llms": {
@@ -44867,22 +45169,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "slot-template-verify（）",
-   "digest": "4a501c6c544eecb6d46581fa4a4fc500590c4c355eacb059254b9fff85d8c463",
+   "digest": "c300a66352f174cbc7ade343284314c0c8c13271a12b3d7679e1289bbfd400cb",
    "domain": "slot",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/730/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -45148,26 +45453,40 @@
    "consent_required": false,
    "deprecated": false,
    "description": "source-coloring-show（）",
-   "digest": "f273f445771b8bb18e81a1d6ad3ebea9586f3b9e90f0ff28d0912baedb115b96",
+   "digest": "efb1037dd0b5a9c3be22e790f527ed36205409dcaf90632611676f65522ec97a",
    "domain": "source",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "color": {
+      "enum": [
+       "on",
+       "off"
+      ],
+      "type": "string"
+     },
      "coloring": {
       "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "no_color": {
+      "default": false,
+      "type": "boolean"
      },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/735/input_schema",
     "required": [
      "root",
      "coloring"
     ],
-    "sha256": "3d027a18d32f22cea5fac61c40d5648039b083b40bf2470a8555513760913726"
+    "sha256": "6a29920eb3c1636fdb6fe864f578799b6f30c527393af859172ad5c87ca8c7d8"
    },
    "kind": "read",
    "llms": {
@@ -45193,22 +45512,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "source-coloring-verify（）",
-   "digest": "891a5f0c9e19f4679b69fa0de72ef745e064feeaca79ef7c8eb243bbd079ee4d",
+   "digest": "4d1bf61c8c1b86eea69f64848e95e5d51b4de8407f3594f4fb99bf895af9ad97",
    "domain": "source",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/736/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -45234,26 +45556,40 @@
    "consent_required": false,
    "deprecated": false,
    "description": "source-coloring-view（）",
-   "digest": "23cf32a7dffebb59b8193a1abe1dd633a5ff24663c104ddc1e5dbc7b1d1d6e96",
+   "digest": "96d4668b9e620115f6724d2e52905f67b7a0c4140df544480cd4ebe474c84692",
    "domain": "source",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "color": {
+      "enum": [
+       "on",
+       "off"
+      ],
+      "type": "string"
+     },
      "coloring": {
       "type": "string"
+     },
+     "expect_digest": {
+      "type": "string"
+     },
+     "no_color": {
+      "default": false,
+      "type": "boolean"
      },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/737/input_schema",
     "required": [
      "root",
      "coloring"
     ],
-    "sha256": "3d027a18d32f22cea5fac61c40d5648039b083b40bf2470a8555513760913726"
+    "sha256": "6a29920eb3c1636fdb6fe864f578799b6f30c527393af859172ad5c87ca8c7d8"
    },
    "kind": "read",
    "llms": {
@@ -46142,22 +46478,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "style-pack-verify（）",
-   "digest": "0179af7200d8acc97878db4cecae083a7f685b75b92736b5964d378ee3b39401",
+   "digest": "ece562dd215ad2d864bcb39085972c113c86222ddddd12f6320f92bd51ecf06d",
    "domain": "style",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/752/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -47465,12 +47804,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "task-thread-context（）",
-   "digest": "61bc39679992ae37bf7c8ddbfa0f6e3fcd92ce904e9f401dfa3d467da9664fc7",
+   "digest": "e4d3ddf03a53cd2291c633349b65f76ee281b17ed05b1c21413583f7ed1ff543",
    "domain": "task",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "array"
+     },
      "root": {
       "type": "string"
      },
@@ -47478,13 +47823,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/776/input_schema",
     "required": [
      "root",
      "thread"
     ],
-    "sha256": "76386df0f3cdf8945c7e680b56ca696898820aa70ab9c0edff465a0ad1fc9316"
+    "sha256": "c80e6bf973bd4a0e794fba64f28eafb93f83054aabc7a685409f35412d802745"
    },
    "kind": "read",
    "llms": {
@@ -47551,12 +47896,18 @@
    "consent_required": false,
    "deprecated": false,
    "description": "task-thread-show（）",
-   "digest": "2e48beb57892eb5c21794766bdd72a84dcc782bb5fe26e090de20dfdaa8b47f6",
+   "digest": "ab72c37d722d51851c462c6bf20b818b6e18fde2c94fe7eadfd5f20d5fbda5d3",
    "domain": "task",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "array"
+     },
      "root": {
       "type": "string"
      },
@@ -47564,13 +47915,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/778/input_schema",
     "required": [
      "root",
      "thread"
     ],
-    "sha256": "76386df0f3cdf8945c7e680b56ca696898820aa70ab9c0edff465a0ad1fc9316"
+    "sha256": "c80e6bf973bd4a0e794fba64f28eafb93f83054aabc7a685409f35412d802745"
    },
    "kind": "read",
    "llms": {
@@ -47596,22 +47947,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "task-thread-verify（）",
-   "digest": "6a7a8983e2df4f2148b8356ba06acedbbb4d65ada70f4f3eb45b5db67fa5a02a",
+   "digest": "693130ed24253dd9ea9ed5f0bc2e31039cbddb1b2d817520e7ccf817919392a0",
    "domain": "task",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/779/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -48064,22 +48418,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "term-change-verify（）",
-   "digest": "22f01f10117d3db0e68833748f4c898fd33da504f763626a5ecfc88f03f25de4",
+   "digest": "38dc2fd94fbe7b533ea9d9afcf1be2ae64d0d4650404c46011d5678c606b28b3",
    "domain": "term",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "plan": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/784/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "f2fb2d634e23dcd3089a04873d11c9fbd04f037ae5e8bee280eb40388adb9e38"
    },
    "kind": "read",
    "llms": {
@@ -48420,12 +48777,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "undo-tree-branches（）",
-   "digest": "3eb71d59795af74e1b72124077c4e8933c4deaf5662a0b1841e1353f8c97fb98",
+   "digest": "58ba425a8c298937baecbf050be79bd2a615a1bb4bd72772f716941997a16d85",
    "domain": "undo",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -48433,13 +48793,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/789/input_schema",
     "required": [
      "root",
      "tree"
     ],
-    "sha256": "2ed6eb7cbb8943a52670f6c904466a3bc59bcb69531fcd9f71fc4039dfcc52ab"
+    "sha256": "c3c71948a89cdd196d72c90b9f38f687165b55fdb18029185dd0ea96cd716aa0"
    },
    "kind": "read",
    "llms": {
@@ -48506,12 +48866,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "undo-tree-show（）",
-   "digest": "255d6a8d56ad70db7a33581b8aaaa7f3aac0b8c29ade725cd530bebb3ef6c4ea",
+   "digest": "bc3578468ed81f4be7136c6cfc74ae0135ed864dc1adafd4e7f693c88e279fb0",
    "domain": "undo",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -48519,13 +48882,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/791/input_schema",
     "required": [
      "root",
      "tree"
     ],
-    "sha256": "2ed6eb7cbb8943a52670f6c904466a3bc59bcb69531fcd9f71fc4039dfcc52ab"
+    "sha256": "c3c71948a89cdd196d72c90b9f38f687165b55fdb18029185dd0ea96cd716aa0"
    },
    "kind": "read",
    "llms": {
@@ -48551,12 +48914,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "undo-tree-tree（）",
-   "digest": "b1b288f52cb06fca93bf1bde83051d6424b3a6fb72b3ea52fd19ba1b36a85f2a",
+   "digest": "994b809d19c1bc83f843c47c77b6c8d665583385e9ae97fe8922f25b1e973261",
    "domain": "undo",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      },
@@ -48564,13 +48930,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/792/input_schema",
     "required": [
      "root",
      "tree"
     ],
-    "sha256": "2ed6eb7cbb8943a52670f6c904466a3bc59bcb69531fcd9f71fc4039dfcc52ab"
+    "sha256": "c3c71948a89cdd196d72c90b9f38f687165b55fdb18029185dd0ea96cd716aa0"
    },
    "kind": "read",
    "llms": {
@@ -48596,22 +48962,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "undo-tree-verify（）",
-   "digest": "c58812628f76a6a9d76128198563fe233d0ba6aee56c045d24b3f9d752d762ff",
+   "digest": "f222c814c1de60a24c0812af3c749ae3f07828aac0591037d1280c89aafbc7b3",
    "domain": "undo",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/793/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -49614,22 +49983,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "version-matrix-verify（）",
-   "digest": "d0e9a51489b44edc9475c09f8192396e25be49745c53a50e3ca38564a3ca4778",
+   "digest": "990df147c4ebc7be76b54bc9610df0d1f56a81fcb1a29fe4b57e9be748ffdc3e",
    "domain": "version",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "matrix": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/809/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "4fef40c1845dac0b844b06325f69c33979c16325b054a87eb005157ea266b347"
    },
    "kind": "read",
    "llms": {
@@ -49723,22 +50095,40 @@
    "consent_required": false,
    "deprecated": false,
    "description": "watch-events（）",
-   "digest": "d7eee7309591cefff6edf381f87c1314a57ad8ccef90d331cb8912b4059ea98a",
+   "digest": "6980bef264210090448c1a976c4e84a882bedb4677e541b9f02f2666866910f8",
    "domain": "watch",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "kind": {
+      "enum": [
+       "input_file",
+       "template",
+       "dataset",
+       "order_param"
+      ],
+      "type": "string"
+     },
+     "order": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     },
+     "watch": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 5,
     "ref": "app/capability-registry.json#/entries/811/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "31f7b3da2722bd88aca76efdf973f1fd51d40ceb6f634f758f625df48b71c037"
    },
    "kind": "read",
    "llms": {
@@ -49805,22 +50195,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "watch-pending（）",
-   "digest": "948cfe57ff0e02f9186e509737e8ed0cd90a7de675faeaf7fe0b83cae8153e7d",
+   "digest": "c3a9dd169122442b5a70e67b114f5f70fb9dd02e43d56333e463806ca973eaa9",
    "domain": "watch",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "order": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/813/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "8efb0334ca116a7274aaa3935b81e8fba8fe8df76df211bbd6fe7f6945b3cad0"
    },
    "kind": "read",
    "llms": {
@@ -49846,22 +50239,32 @@
    "consent_required": false,
    "deprecated": false,
    "description": "window-object-conflicts（）",
-   "digest": "56f0972a31c266bc9c8d7d7e850f4534a8c3f6efee859bb61896ac2878866b12",
+   "digest": "0bb92e401c1185929407cf956e7ea628176666cd4958a8606660554967e91f7d",
    "domain": "window",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
+     "object_opt": {
+      "type": "string"
+     },
      "root": {
+      "type": "string"
+     },
+     "status": {
+      "default": "all",
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/814/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "e9a2051707c1f7c9bb160d1e1a901792882fdcf90baa215b1728b46d6af1d07f"
    },
    "kind": "read",
    "llms": {
@@ -49928,22 +50331,25 @@
    "consent_required": false,
    "deprecated": false,
    "description": "window-object-verify（）",
-   "digest": "e4a144be8693c76885513e6e8c39b225c81fc6bcaaf96e2b3e0a258c8247591a",
+   "digest": "807c50b6a77907235dea0c04d44e8053fe6fb36fcd633d4457dc947b5d8fa882",
    "domain": "window",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/816/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "797f2688f470aaa469dbfcb80a30b71084b575e874a8c5bee4fac9a33562d421"
    },
    "kind": "read",
    "llms": {
@@ -50525,7 +50931,7 @@
    "consent_required": false,
    "deprecated": false,
    "description": "workspace-layout-resolve（）",
-   "digest": "1cc675b13163f1d4920c793c3e8f189687d2abf6c7f4ca2839a493a7f4aac6b4",
+   "digest": "3bcf11b81511055ea79fcb951896adfc71d28a9e9230cc5bb103d4e8b15245fb",
    "domain": "workspace",
    "example": null,
    "example_status": "not_included",
@@ -50533,14 +50939,18 @@
     "properties": {
      "root": {
       "type": "string"
+     },
+     "viewport": {
+      "default": "1440x900",
+      "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 2,
     "ref": "app/capability-registry.json#/entries/828/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "b101256f8ac5c6145458b9f430e4be6f22ed71b1461b4d6372d274a987715fbe"
    },
    "kind": "read",
    "llms": {
@@ -50566,12 +50976,15 @@
    "consent_required": false,
    "deprecated": false,
    "description": "workspace-layout-show（）",
-   "digest": "99e383e32274e94adf7eeb2ee4dfe3fe7ba6fa6c0a0ee4c2eeb022d8c82c46e3",
+   "digest": "478ca5bf5fe9963f2962d704b177d51c9ba5299ae46a641608220d984d7a08b5",
    "domain": "workspace",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
      "name": {
       "type": "string"
      },
@@ -50579,13 +50992,13 @@
       "type": "string"
      }
     },
-    "property_count": 2,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/829/input_schema",
     "required": [
      "root",
      "name"
     ],
-    "sha256": "5c35b1b17c1b91998b51138ef4f305e15d8741ed63347d6e3da0730cef5b5fa4"
+    "sha256": "b114878ad466084bb326cd0a93a51f660df51a3a5b22dcfbb59de6593fcc4f47"
    },
    "kind": "read",
    "llms": {
@@ -50611,22 +51024,28 @@
    "consent_required": false,
    "deprecated": false,
    "description": "workspace-layout-verify（）",
-   "digest": "033f4223b71c2e333b806be09ad7a9de3a1836b1e4be9f2cff067efa8f2ac6d9",
+   "digest": "4144dace64cf2cc7e6a60cb6c2b38a64424623bf5620ed94c2e2233c29ae1fce",
    "domain": "workspace",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "expect_digest": {
+      "type": "string"
+     },
+     "resolved": {
+      "type": "string"
+     },
      "root": {
       "type": "string"
      }
     },
-    "property_count": 1,
+    "property_count": 3,
     "ref": "app/capability-registry.json#/entries/830/input_schema",
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "7821d44cdc666905e4266c81f15e0438ae7a59c548f4f1dd72ffbe7095473ee5"
    },
    "kind": "read",
    "llms": {

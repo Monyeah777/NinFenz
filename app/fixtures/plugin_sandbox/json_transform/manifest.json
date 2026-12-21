@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.json_transform",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "整数数组缩放/求和"
+}

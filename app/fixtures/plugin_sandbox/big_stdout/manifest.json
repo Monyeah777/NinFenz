@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.big-stdout",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "向 sys.stdout 输出约 800KB"
+}

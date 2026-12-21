@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.list-host",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "列举请求给出的宿主目录"
+}

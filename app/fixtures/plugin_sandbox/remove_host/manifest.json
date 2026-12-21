@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.remove-host",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "os.remove 删除宿主文件"
+}

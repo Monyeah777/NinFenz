@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.os-system",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "尝试 os.system 起 shell"
+}

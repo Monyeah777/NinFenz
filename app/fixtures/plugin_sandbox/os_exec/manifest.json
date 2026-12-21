@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.os-exec",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "尝试 os.execv 替换进程映像"
+}

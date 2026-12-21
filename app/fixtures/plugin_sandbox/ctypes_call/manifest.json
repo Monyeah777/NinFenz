@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.ctypes-call",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "尝试 ctypes 原生调用"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.no-run",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "entry 未定义可调用的 run"
+}

@@ -675,3 +675,11 @@ EXTRA_REQUEST_SPECS["saved-view-unpin"] = {"required": ["root", "target", "confi
     "properties": {"root": {"type": "string", "minLength": 1}, "target": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}}
 EXTRA_REQUEST_SPECS["verify-only-manifest-generate"] = {"required": ["root", "confirm"],
     "properties": {"root": {"type": "string", "minLength": 1}, "confirm": {"type": "boolean"}}}
+
+#: Phase1 optional flags：auto64 + seeded63 的 argparse 推断 schema（app/fixtures/v7_cli_auto_flags.json）。
+#: 覆盖此前 root-only/root+arg 的 schema；新增 optional 属性，required 不变，closed 仍 closed。
+import json as _v7_auto_json  # noqa: E402
+from pathlib import Path as _v7_auto_path  # noqa: E402
+_V7_AUTO_FLAG_DOC = _v7_auto_json.loads((_v7_auto_path(__file__).resolve().parents[1] / "app" / "fixtures" / "v7_cli_auto_flags.json").read_text(encoding="utf-8"))
+for _v7_name, _v7_doc in _V7_AUTO_FLAG_DOC["ops"].items():
+    EXTRA_REQUEST_SPECS[_v7_name] = _v7_doc["schema"]

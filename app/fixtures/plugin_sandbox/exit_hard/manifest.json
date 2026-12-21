@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.exit-hard",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "os._exit 直接退出（父进程应判 crashed）"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.caught-violation",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "吞掉 socket 审计拒绝后仍返回成功（应 fail-closed 判 denied）"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.big-result",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "返回约 4KB 的字符串结果"
+}

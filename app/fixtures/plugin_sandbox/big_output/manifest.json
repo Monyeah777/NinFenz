@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.big-output",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "往 output/blob.bin 写 4096 字节（超小上限时应 output_limit）"
+}

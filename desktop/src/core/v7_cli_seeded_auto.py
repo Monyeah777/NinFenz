@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
+from core import v7_cli_auto_flags as _auto_flags
+
 _REPO = Path(__file__).resolve().parents[3]
 
 OPS: Dict[str, dict] = {
@@ -89,8 +91,8 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if req is None: req = {}
     if not isinstance(req, dict): raise ValueError("op 请求体必须是 JSON object")
     arg = spec["arg"]
-    extra = sorted(set(req) - {"root", arg})
-    if extra: raise ValueError("V7 自动种子只读 op %s 收到未知字段 %s" % (name, extra))
+    extra = sorted(set(req) - {"root", arg} - _auto_flags.option_keys(name))
+    if extra: raise ValueError("V7 自动种子只读 op %s 收到未知字段 %s（root/required/已登记 optional flags 之外）" % (name, extra))
     root = req.get("root")
     value = req.get(arg)
     if not isinstance(root, str) or not root: raise ValueError("V7 自动种子只读 op %s 需要非空 root" % name)
@@ -104,6 +106,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     kind = spec["kind"]
     if kind.startswith("@"): argv.append(value)
     else: argv += ["--" + kind, value]
+    _auto_flags.add_args(name, argv, req)
     out = io.StringIO(); err = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         try: rc = nf_cli.main(argv)

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.write-escape",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "经 output/../ 逃逸写 workspace 其他位置"
+}

@@ -1,0 +1,3748 @@
+{
+  "ops": {
+    "a11y-route-landmarks": {
+      "family": "a11y-route",
+      "options": [
+        {
+          "action": "store",
+          "dest": "route",
+          "flag": "--route"
+        },
+        {
+          "action": "store",
+          "dest": "order",
+          "flag": "--order"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "landmarks"
+    },
+    "a11y-route-shortcuts": {
+      "family": "a11y-route",
+      "options": [
+        {
+          "action": "store",
+          "dest": "route",
+          "flag": "--route"
+        },
+        {
+          "action": "store",
+          "dest": "order",
+          "flag": "--order"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "shortcuts"
+    },
+    "a11y-route-show": {
+      "family": "a11y-route",
+      "options": [
+        {
+          "action": "store",
+          "dest": "route",
+          "flag": "--route"
+        },
+        {
+          "action": "store",
+          "dest": "order",
+          "flag": "--order"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "action-chain-show": {
+      "family": "action-chain",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "chain"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "action-chain-verify": {
+      "family": "action-chain",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "chain": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "chain"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "ai-retry-show": {
+      "family": "ai-retry",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "run": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "run"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "ai-retry-verify": {
+      "family": "ai-retry",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "run": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "run"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "assembly-report-show": {
+      "family": "assembly-report",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "report"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "assembly-report-verify": {
+      "family": "assembly-report",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "build-receipt-render": {
+      "family": "build-receipt",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "verb": "render"
+    },
+    "build-receipt-show": {
+      "family": "build-receipt",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "receipt"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "build-receipt-verify": {
+      "family": "build-receipt",
+      "options": [
+        {
+          "action": "store",
+          "dest": "receipt",
+          "flag": "--receipt"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "card-writeback-show": {
+      "family": "card-writeback",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "change-set-search": {
+      "family": "change-set",
+      "options": [
+        {
+          "action": "store",
+          "dest": "term",
+          "flag": "--term"
+        },
+        {
+          "action": "store",
+          "dest": "path",
+          "flag": "--path"
+        },
+        {
+          "action": "store",
+          "dest": "category",
+          "flag": "--category"
+        },
+        {
+          "action": "store",
+          "dest": "kind",
+          "flag": "--kind"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "feat",
+              "fix",
+              "docs",
+              "refactor",
+              "perf",
+              "test",
+              "chore",
+              "build",
+              "ci",
+              "style",
+              "revert"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "added",
+              "removed",
+              "changed"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "set": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "set"
+        ],
+        "type": "object"
+      },
+      "verb": "search"
+    },
+    "change-set-show": {
+      "family": "change-set",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "set": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "set"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "change-set-verify": {
+      "family": "change-set",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "clarification-box-show": {
+      "family": "clarification-box",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "box": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "box"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "clarification-box-verify": {
+      "family": "clarification-box",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "box": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "box"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "collab-edit-show": {
+      "family": "collab-edit",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "collab": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "collab"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "collab-edit-verify": {
+      "family": "collab-edit",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "compare-version-show": {
+      "family": "compare-version",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "report"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "compare-version-verify": {
+      "family": "compare-version",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "content-branch-doc-show": {
+      "family": "content-branch",
+      "options": [
+        {
+          "action": "store",
+          "dest": "revision",
+          "flag": "--revision"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "doc-show"
+    },
+    "content-branch-merge-preview": {
+      "family": "content-branch",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "merge-preview"
+    },
+    "content-branch-show": {
+      "family": "content-branch",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "content-branch-verify": {
+      "family": "content-branch",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "context-action-bar-verify": {
+      "family": "context-action-bar",
+      "options": [
+        {
+          "action": "store",
+          "dest": "bindings",
+          "flag": "--bindings"
+        },
+        {
+          "action": "store",
+          "dest": "registry",
+          "flag": "--registry"
+        },
+        {
+          "action": "store",
+          "dest": "bar_file",
+          "flag": "--bar"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bar_file": {
+            "type": "string"
+          },
+          "bindings": {
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "registry": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "context-budget-show": {
+      "family": "context-budget",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "context-budget-verify": {
+      "family": "context-budget",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "plan": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "cost-limit-bill": {
+      "family": "cost-limit",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "ledger": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "ledger"
+        ],
+        "type": "object"
+      },
+      "verb": "bill"
+    },
+    "data-source-verify": {
+      "family": "data-source",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        },
+        {
+          "action": "store",
+          "dest": "at",
+          "flag": "--at"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "delivery-receipt-verify": {
+      "family": "delivery-receipt",
+      "options": [
+        {
+          "action": "store",
+          "dest": "base_dir",
+          "flag": "--dir"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "base_dir": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "delivery-spec-check": {
+      "family": "delivery-spec",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "check"
+    },
+    "delivery-spec-outputs": {
+      "family": "delivery-spec",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "outputs"
+    },
+    "delivery-spec-show": {
+      "family": "delivery-spec",
+      "options": [
+        {
+          "action": "store",
+          "dest": "version",
+          "flag": "--version"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "spec": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "root",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "delivery-spec-verify": {
+      "family": "delivery-spec",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "domain-scaffold-verify": {
+      "family": "domain-scaffold",
+      "options": [
+        {
+          "action": "store",
+          "dest": "templates",
+          "flag": "--templates"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "templates": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "duplicate-verify": {
+      "family": "duplicate",
+      "options": [
+        {
+          "action": "store",
+          "dest": "scan",
+          "flag": "--scan"
+        },
+        {
+          "action": "store",
+          "dest": "plan",
+          "flag": "--plan"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scan": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "evidence-snapshot-compare": {
+      "family": "evidence-snapshot",
+      "options": [
+        {
+          "action": "store",
+          "dest": "by",
+          "flag": "--by"
+        },
+        {
+          "action": "store",
+          "dest": "at",
+          "flag": "--at"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "snapshot": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "snapshot"
+        ],
+        "type": "object"
+      },
+      "verb": "compare"
+    },
+    "evidence-snapshot-show": {
+      "family": "evidence-snapshot",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "snapshot": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "snapshot"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "evidence-snapshot-verify": {
+      "family": "evidence-snapshot",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "extension-source-scan": {
+      "family": "extension-source",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "scan"
+    },
+    "extension-source-verify": {
+      "family": "extension-source",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "fact-conflict-history": {
+      "family": "fact-conflict",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "history"
+    },
+    "fact-conflict-show": {
+      "family": "fact-conflict",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "fact-conflict-verify": {
+      "family": "fact-conflict",
+      "options": [
+        {
+          "action": "store",
+          "dest": "report",
+          "flag": "--report"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "form-a11y-list": {
+      "family": "form-a11y",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "list"
+    },
+    "form-pack-verify": {
+      "family": "form-pack",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "human-log-show": {
+      "family": "human-log",
+      "options": [
+        {
+          "action": "append",
+          "dest": "kind",
+          "flag": "--kind"
+        },
+        {
+          "action": "store",
+          "dest": "limit",
+          "flag": "--limit"
+        },
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "expand",
+          "flag": "--expand"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expand": {
+            "default": false,
+            "type": "boolean"
+          },
+          "kind": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "i18n-verify": {
+      "family": "i18n",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "inline-help-do": {
+      "family": "inline-help",
+      "options": [
+        {
+          "action": "store",
+          "dest": "bindings",
+          "flag": "--bindings"
+        },
+        {
+          "action": "store",
+          "dest": "topic_opt",
+          "flag": "--topic"
+        },
+        {
+          "action": "store",
+          "dest": "object_opt",
+          "flag": "--object"
+        },
+        {
+          "action": "store",
+          "dest": "error_code",
+          "flag": "--error"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "object_opt": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "topic_opt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "do"
+    },
+    "inline-help-hint": {
+      "family": "inline-help",
+      "options": [
+        {
+          "action": "store",
+          "dest": "bindings",
+          "flag": "--bindings"
+        },
+        {
+          "action": "store",
+          "dest": "topic_opt",
+          "flag": "--topic"
+        },
+        {
+          "action": "store",
+          "dest": "object_opt",
+          "flag": "--object"
+        },
+        {
+          "action": "store",
+          "dest": "error_code",
+          "flag": "--error"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "object_opt": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "topic_opt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "hint"
+    },
+    "inline-help-show": {
+      "family": "inline-help",
+      "options": [
+        {
+          "action": "store",
+          "dest": "bindings",
+          "flag": "--bindings"
+        },
+        {
+          "action": "store",
+          "dest": "topic_opt",
+          "flag": "--topic"
+        },
+        {
+          "action": "store",
+          "dest": "object_opt",
+          "flag": "--object"
+        },
+        {
+          "action": "store",
+          "dest": "error_code",
+          "flag": "--error"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bindings": {
+            "type": "string"
+          },
+          "error_code": {
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "object_opt": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "topic_opt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "length-variant-verify": {
+      "family": "length-variant",
+      "options": [
+        {
+          "action": "store",
+          "dest": "set_id",
+          "flag": "--set"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "set_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "live-lint-check": {
+      "family": "live-lint",
+      "options": [
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "show_all",
+          "flag": "--all"
+        },
+        {
+          "action": "store",
+          "default": 3,
+          "dest": "limit",
+          "flag": "--limit"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "doc": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "default": 3,
+            "type": "integer"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "show_all": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "root",
+          "doc"
+        ],
+        "type": "object"
+      },
+      "verb": "check"
+    },
+    "live-lint-explain": {
+      "family": "live-lint",
+      "options": [
+        {
+          "action": "store",
+          "dest": "result",
+          "flag": "--result"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "explain"
+    },
+    "memory-conflict-check": {
+      "family": "memory",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "conflict-check"
+    },
+    "memory-context": {
+      "family": "memory",
+      "options": [
+        {
+          "action": "store",
+          "dest": "as_of",
+          "flag": "--as-of"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "context"
+    },
+    "memory-search": {
+      "family": "memory",
+      "options": [
+        {
+          "action": "store",
+          "dest": "kind",
+          "flag": "--kind"
+        },
+        {
+          "action": "store",
+          "dest": "status",
+          "flag": "--status"
+        },
+        {
+          "action": "store",
+          "dest": "key",
+          "flag": "--key"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "query": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "query"
+        ],
+        "type": "object"
+      },
+      "verb": "search"
+    },
+    "memory-show": {
+      "family": "memory",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "entry": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "entry"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "memory-verify": {
+      "family": "memory",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "multiform-check": {
+      "family": "multiform",
+      "options": [
+        {
+          "action": "store",
+          "dest": "map_id",
+          "flag": "--map"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "map_id": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "check"
+    },
+    "multiform-export-verify": {
+      "family": "multiform-export",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "multiform-links": {
+      "family": "multiform",
+      "options": [
+        {
+          "action": "store",
+          "dest": "map_id",
+          "flag": "--map"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "map_id": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "links"
+    },
+    "multiform-trace": {
+      "family": "multiform",
+      "options": [
+        {
+          "action": "store",
+          "dest": "map_id",
+          "flag": "--map"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "item": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "map_id": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "item"
+        ],
+        "type": "object"
+      },
+      "verb": "trace"
+    },
+    "multiform-verify": {
+      "family": "multiform",
+      "options": [
+        {
+          "action": "store",
+          "dest": "map_id",
+          "flag": "--map"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "map_id": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "order-branch-tree": {
+      "family": "order-branch",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "tree"
+    },
+    "outline-show": {
+      "family": "outline",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "outline-verify": {
+      "family": "outline",
+      "options": [
+        {
+          "action": "store",
+          "dest": "plan",
+          "flag": "--plan"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "param-snippet-references": {
+      "family": "param-snippet",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "references"
+    },
+    "param-snippet-show": {
+      "family": "param-snippet",
+      "options": [
+        {
+          "action": "store",
+          "dest": "revision",
+          "flag": "--revision"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "param-snippet-verify": {
+      "family": "param-snippet",
+      "options": [
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "current",
+          "flag": "--current"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "default": false,
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "permission-audit": {
+      "family": "permission",
+      "options": [
+        {
+          "action": "store",
+          "dest": "request_id",
+          "flag": "--request"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "audit"
+    },
+    "permission-show": {
+      "family": "permission",
+      "options": [
+        {
+          "action": "store",
+          "dest": "at",
+          "flag": "--at"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "request": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "request"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "permission-verify": {
+      "family": "permission",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "plugin-debug-verify": {
+      "family": "plugin-debug",
+      "options": [
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "all",
+          "flag": "--all"
+        },
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "replays",
+          "flag": "--replays"
+        },
+        {
+          "action": "store",
+          "dest": "replay",
+          "flag": "--replay"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "default": false,
+            "type": "boolean"
+          },
+          "replay": {
+            "type": "string"
+          },
+          "replays": {
+            "default": false,
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "preservation-archive-open": {
+      "family": "preservation-archive",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "archive"
+        ],
+        "type": "object"
+      },
+      "verb": "open"
+    },
+    "preservation-archive-show": {
+      "family": "preservation-archive",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "archive": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "archive"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "preservation-archive-verify": {
+      "family": "preservation-archive",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "provider-trial-compare": {
+      "family": "provider-trial",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "record": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "record"
+        ],
+        "type": "object"
+      },
+      "verb": "compare"
+    },
+    "provider-trial-show": {
+      "family": "provider-trial",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "record": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "record"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "provider-trial-verify": {
+      "family": "provider-trial",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "record": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "record"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "recipe-pack-verify": {
+      "family": "recipe-pack",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "refactor-verify": {
+      "family": "refactor",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "release-note-show": {
+      "family": "release-note",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "note"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "release-note-verify": {
+      "family": "release-note",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "repro-failure-show": {
+      "family": "repro-failure",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expected",
+          "flag": "--expected"
+        },
+        {
+          "action": "store",
+          "dest": "actual",
+          "flag": "--actual"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "report": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "report"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "repro-failure-verify": {
+      "family": "repro-failure",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expected",
+          "flag": "--expected"
+        },
+        {
+          "action": "store",
+          "dest": "actual",
+          "flag": "--actual"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "actual": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "report": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "report"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "review-pack-verify": {
+      "family": "review-pack",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "saved-view-show": {
+      "family": "saved-view",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "saved-view-sidebar": {
+      "family": "saved-view",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "sidebar"
+    },
+    "saved-view-verify": {
+      "family": "saved-view",
+      "options": [
+        {
+          "action": "store",
+          "dest": "result",
+          "flag": "--result"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "result": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "session-snapshot-show": {
+      "family": "session-snapshot",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "name"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "session-snapshot-verify": {
+      "family": "session-snapshot",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "shared-block-notification": {
+      "family": "shared-block",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "notification_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "notification_id"
+        ],
+        "type": "object"
+      },
+      "verb": "notification"
+    },
+    "shared-block-notifications": {
+      "family": "shared-block",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "notifications"
+    },
+    "shared-block-refs": {
+      "family": "shared-block",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "refs"
+    },
+    "shared-block-show": {
+      "family": "shared-block",
+      "options": [
+        {
+          "action": "store",
+          "dest": "revision",
+          "flag": "--revision"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "target": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "target"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "shared-block-verify": {
+      "family": "shared-block",
+      "options": [
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "current",
+          "flag": "--current"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "default": false,
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "side-by-side-show": {
+      "family": "side-by-side",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "view": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "view"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "side-by-side-verify": {
+      "family": "side-by-side",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "side-by-side-view": {
+      "family": "side-by-side",
+      "options": [
+        {
+          "action": "store",
+          "dest": "offset",
+          "flag": "--offset"
+        },
+        {
+          "action": "store",
+          "dest": "limit",
+          "flag": "--limit"
+        },
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "all",
+          "flag": "--all"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "all": {
+            "default": false,
+            "type": "boolean"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "view": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "view"
+        ],
+        "type": "object"
+      },
+      "verb": "view"
+    },
+    "slot-template-instances": {
+      "family": "slot-template",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "instances"
+    },
+    "slot-template-verify": {
+      "family": "slot-template",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "source-coloring-show": {
+      "family": "source-coloring",
+      "options": [
+        {
+          "action": "store",
+          "dest": "color",
+          "flag": "--color"
+        },
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "no_color",
+          "flag": "--no-color"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          "coloring": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "no_color": {
+            "default": false,
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "coloring"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "source-coloring-verify": {
+      "family": "source-coloring",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "source-coloring-view": {
+      "family": "source-coloring",
+      "options": [
+        {
+          "action": "store",
+          "dest": "color",
+          "flag": "--color"
+        },
+        {
+          "action": "store_true",
+          "default": false,
+          "dest": "no_color",
+          "flag": "--no-color"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "color": {
+            "enum": [
+              "on",
+              "off"
+            ],
+            "type": "string"
+          },
+          "coloring": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "expect_digest": {
+            "type": "string"
+          },
+          "no_color": {
+            "default": false,
+            "type": "boolean"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "coloring"
+        ],
+        "type": "object"
+      },
+      "verb": "view"
+    },
+    "style-pack-verify": {
+      "family": "style-pack",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "task-thread-context": {
+      "family": "task-thread",
+      "options": [
+        {
+          "action": "append",
+          "dest": "kind",
+          "flag": "--kind"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "kind": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "thread": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "thread"
+        ],
+        "type": "object"
+      },
+      "verb": "context"
+    },
+    "task-thread-show": {
+      "family": "task-thread",
+      "options": [
+        {
+          "action": "append",
+          "dest": "kind",
+          "flag": "--kind"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "kind": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "thread": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "thread"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "task-thread-verify": {
+      "family": "task-thread",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "term-change-verify": {
+      "family": "term-change",
+      "options": [
+        {
+          "action": "store",
+          "dest": "plan",
+          "flag": "--plan"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "plan": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "undo-tree-branches": {
+      "family": "undo-tree",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tree": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "tree"
+        ],
+        "type": "object"
+      },
+      "verb": "branches"
+    },
+    "undo-tree-show": {
+      "family": "undo-tree",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tree": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "tree"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "undo-tree-tree": {
+      "family": "undo-tree",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tree": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "tree"
+        ],
+        "type": "object"
+      },
+      "verb": "tree"
+    },
+    "undo-tree-verify": {
+      "family": "undo-tree",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "verify-only-show": {
+      "family": "verify-only",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "manifest"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "verify-only-verify": {
+      "family": "verify-only",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "manifest"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "version-matrix-verify": {
+      "family": "version-matrix",
+      "options": [
+        {
+          "action": "store",
+          "dest": "matrix",
+          "flag": "--matrix"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "matrix": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "watch-events": {
+      "family": "watch",
+      "options": [
+        {
+          "action": "store",
+          "dest": "watch",
+          "flag": "--watch"
+        },
+        {
+          "action": "store",
+          "dest": "order",
+          "flag": "--order"
+        },
+        {
+          "action": "store",
+          "dest": "source",
+          "flag": "--source"
+        },
+        {
+          "action": "store",
+          "dest": "kind",
+          "flag": "--kind"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "input_file",
+              "template",
+              "dataset",
+              "order_param"
+            ],
+            "type": "string"
+          },
+          "order": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "watch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "events"
+    },
+    "watch-pending": {
+      "family": "watch",
+      "options": [
+        {
+          "action": "store",
+          "dest": "order",
+          "flag": "--order"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "pending"
+    },
+    "window-object-conflicts": {
+      "family": "window-object",
+      "options": [
+        {
+          "action": "store",
+          "dest": "object_opt",
+          "flag": "--object"
+        },
+        {
+          "action": "store",
+          "default": "all",
+          "dest": "status",
+          "flag": "--status"
+        },
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "object_opt": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "default": "all",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "conflicts"
+    },
+    "window-object-verify": {
+      "family": "window-object",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    },
+    "workspace-layout-current": {
+      "family": "workspace-layout",
+      "options": [],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "current"
+    },
+    "workspace-layout-resolve": {
+      "family": "workspace-layout",
+      "options": [
+        {
+          "action": "store",
+          "default": "1440x900",
+          "dest": "viewport",
+          "flag": "--viewport"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "viewport": {
+            "default": "1440x900",
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "resolve"
+    },
+    "workspace-layout-show": {
+      "family": "workspace-layout",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root",
+          "name"
+        ],
+        "type": "object"
+      },
+      "verb": "show"
+    },
+    "workspace-layout-verify": {
+      "family": "workspace-layout",
+      "options": [
+        {
+          "action": "store",
+          "dest": "expect_digest",
+          "flag": "--expect-digest"
+        },
+        {
+          "action": "store",
+          "dest": "resolved",
+          "flag": "--resolved"
+        }
+      ],
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "expect_digest": {
+            "type": "string"
+          },
+          "resolved": {
+            "type": "string"
+          },
+          "root": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "root"
+        ],
+        "type": "object"
+      },
+      "verb": "verify"
+    }
+  },
+  "schema": "nf-v7-cli-auto-flags/1"
+}

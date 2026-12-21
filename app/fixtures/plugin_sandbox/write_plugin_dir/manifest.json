@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.write-plugin-dir",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "写只读插件副本目录（workspace 内、output 外）"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.syntax-error",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "插件源码语法错误（import 阶段失败）"
+}

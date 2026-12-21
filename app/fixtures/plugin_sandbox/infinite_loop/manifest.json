@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.infinite-loop",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "无限循环（应超时并杀进程树）"
+}

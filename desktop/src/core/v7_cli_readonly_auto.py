@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
+from core import v7_cli_auto_flags as _auto_flags
+
 _REPO = Path(__file__).resolve().parents[3]
 
 OPS: Dict[str, tuple] = {
@@ -100,8 +102,8 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
     if name not in OPS: raise ValueError("未知 V7 CLI 只读 op：%r" % (name,))
     if req is None: req = {}
     if not isinstance(req, dict): raise ValueError("op 请求体必须是 JSON object")
-    extra = sorted(set(req) - {"root"})
-    if extra: raise ValueError("V7 CLI 只读 op %s 当前仅开放 root（收到额外字段 %s）" % (name, extra))
+    extra = sorted(set(req) - {"root"} - _auto_flags.option_keys(name))
+    if extra: raise ValueError("V7 CLI 只读 op %s 收到未知字段 %s（root + 已登记 optional flags 之外）" % (name, extra))
     root = req.get("root")
     if not isinstance(root, str) or not root: raise ValueError("V7 CLI 只读 op %s 需要非空 root" % (name,))
     family, verb = OPS[name]
@@ -112,6 +114,7 @@ def run_op(name: str, req: Any = None) -> Dict[str, Any]:
         raise ValueError("缺少 nf_app 控制面（app/cli）；请确认 app/cli/nf_app 在场后重试") from exc
     out = io.StringIO(); err = io.StringIO()
     argv = ["--json", family, "--root", root, verb]
+    _auto_flags.add_args(name, argv, req)
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         try:
             rc = nf_cli.main(argv)

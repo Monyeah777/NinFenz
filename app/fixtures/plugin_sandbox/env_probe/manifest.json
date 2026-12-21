@@ -1,0 +1,7 @@
+{
+  "schema": "nf-plugin-sandbox-manifest/1",
+  "id": "example.env_probe",
+  "version": "1.0.0",
+  "entry": "plugin.py",
+  "description": "回报子进程 env/cwd/sys.path 探针"
+}
