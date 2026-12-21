@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:502e071b9ef8f4d93e05c6d9249226be69104c81f8626655bd808243cd1bb506
+  - llms.txt:abdb62f2e25ae0dfe2bbdaeedfb443364aea9fe84cb1547cdfeecac66c4d3735
 
 ---
+> 重审（2026-12-21）：第十三轮全量收口重审：波次5（+2真实写op registry832/write214/PY_OPS264、file_lock guard竞态修复、V7-51 archive写锁事务）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-21）：第十二轮全量收口重审：波次4（再+12 seeded只读op registry830/read618/PY_OPS262、V7-51/80/43可选Ed25519 .sig验签、build_receipt锁事务崩溃恢复）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-21）：第十一轮全量收口重审：波次3（再+5只读/4写op registry818、DOCX富块/PDF/EPUB richer、V7-52 checksum锁事务签名WORM、V7-24 shared_block锁事务崩溃恢复）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论

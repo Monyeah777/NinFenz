@@ -32,7 +32,7 @@ from nf_tools_build import (
     SIDE_EFFECTS as SIDE_EFFECTS, _expand_cell as _expand_cell, _rel as _rel,
     _request_fields as _request_fields, build_payload as _build_payload, classify as _classify_impl,
     parse_dispatch as parse_dispatch, parse_doc as parse_doc, parse_fields as parse_fields,
-    render as render, STAGE2_PY_OPS as STAGE2_PY_OPS, STAGE4_PY_OPS as STAGE4_PY_OPS,
+    render as render, STAGE2_PY_OPS as STAGE2_PY_OPS, STAGE4_PY_OPS as STAGE4_PY_OPS, STAGE5_WRITE_OPS as STAGE5_WRITE_OPS,
     )
 
 #: 纯计算 / 校验 / 只读渲染：无落盘、无网络、无子进程（条目按名排序，一行多列）。
@@ -194,10 +194,7 @@ PY_OPS.update({
 
 PY_OPS.update(STAGE4_PY_OPS)
 
-PY_OPS.update({
-    "saved-view-unpin": "fs_write",
-    "verify-only-manifest-generate": "fs_write",
-})
+PY_OPS.update(STAGE5_WRITE_OPS)
 
 
 

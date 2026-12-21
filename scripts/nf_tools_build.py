@@ -238,3 +238,9 @@ STAGE4_PY_OPS = {
     "task-thread-context": "none",
     "task-thread-show": "none",
 }
+
+#: 波次5 新增真实写 op 的副作用登记（从 nf_tools.py 迁出，控制模块行数棘轮）。
+STAGE5_WRITE_OPS = {
+    "saved-view-unpin": "fs_write",
+    "verify-only-manifest-generate": "fs_write",
+}
