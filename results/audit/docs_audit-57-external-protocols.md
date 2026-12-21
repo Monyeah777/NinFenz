@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:feb70ee36ccd857e853dce09dee147c03749fd322320934e8c40b6b01c4798c2
+  - llms.txt:40efd2de7b64e584b7ed3f7e8f0ad9457f48c927adaca6a2e9bd0a40c2efd99b
 
 ---
+> 重审（2026-12-21）：第十一轮全量收口重审：波次3（再+5只读/4写op registry818、DOCX富块/PDF/EPUB richer、V7-52 checksum锁事务签名WORM、V7-24 shared_block锁事务崩溃恢复）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-21）：第十轮全量收口重审：波次2（51 seeded只读op/registry809、provider-http/integrity/extension HTTP CLI、docs149/150）与 gate9 软导入/text_hygiene 修复后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-20）：第八轮全量收口重审：Phase2写能力pilot（saved-view-create/pin、cost-limit-raise、watch-add 4个真实V7写op，registry694/write208/PY_OPS126、protocol/capabilities与write-examples等视图重生成）后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
