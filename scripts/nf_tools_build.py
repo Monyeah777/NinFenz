@@ -244,3 +244,19 @@ STAGE5_WRITE_OPS = {
     "saved-view-unpin": "fs_write",
     "verify-only-manifest-generate": "fs_write",
 }
+
+#: 波次7 新增真实写 op 的副作用登记（从 nf_tools.py 迁出，控制模块行数棘轮）。
+STAGE7_WRITE_OPS = {
+    "action-chain-resume": "fs_write",
+    "action-chain-step": "fs_write",
+    "ai-task-board-derive": "fs_write",
+    "assembly-report-attach": "fs_write",
+    "assembly-report-generate": "fs_write",
+    "assembly-report-omit": "fs_write",
+    "build-receipt-generate": "fs_write",
+    "content-branch-create": "fs_write",
+    "memory-refresh": "fs_write",
+    "release-note-draft": "fs_write",
+    "undo-tree-undo": "fs_write",
+    "workspace-layout-switch": "fs_write",
+}
