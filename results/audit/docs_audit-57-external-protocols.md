@@ -24,9 +24,11 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:c4ca495e83ac06ea1e879df4c69e7e20c500c1ba86a9719844b9e9ee9bff019f
+  - llms.txt:4e5de50e25ebaeb20c2c23d4fd516abe076230ec0763e82d6bc7bb6e476f2871
 
 ---
+> 重审（2026-12-21）：第十七轮全量收口重审：波次9（通用多required首扫+8真实V7 op，registry854/read623/write231/PY_OPS286）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
+
 > 重审（2026-12-21）：第十六轮全量收口重审：波次8（补齐路径占位真实写op ai-retry-start/context-budget-plan，registry846/write228/PY_OPS278）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
 
 > 重审（2026-12-21）：第十五轮全量收口重审：波次7（自动写发现+12真实V7写op registry844/write226/PY_OPS276真实golden、DOCX嵌入TTF字体/批注线程/修订/书签）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论

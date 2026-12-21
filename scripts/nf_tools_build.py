@@ -266,3 +266,15 @@ STAGE8_WRITE_OPS = {
     "ai-retry-start": "fs_write",
     "context-budget-plan": "fs_write",
 }
+
+#: 波次9 新增 5 读/3 写 op 的副作用登记（从 nf_tools.py 迁出，控制模块行数棘轮）。
+STAGE9_PY_OPS = {
+    "term-change-preview": "none",
+    "outline-move-preview": "none",
+    "i18n-status": "none",
+    "i18n-lookup": "none",
+    "compare-version-diff": "none",
+    "i18n-build": "fs_write",
+    "i18n-retranslate": "fs_write",
+    "compare-version-save": "fs_write",
+}
