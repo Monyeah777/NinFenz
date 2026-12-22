@@ -318,6 +318,8 @@ public sealed partial class MappingPage : Page
     {
         var id = OrderIdBox.Text.Trim();
         if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null); }
+        if (!id.StartsWith("po_", StringComparison.Ordinal) || id.IndexOfAny(new[] { '/', '\\', '.' }) >= 0) // SR-08：禁止 .. 穿越
+        { SetStatus("生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）"); return ("", null); }
         var root = _svc.Mappings?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
         if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null); }

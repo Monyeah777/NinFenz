@@ -12,7 +12,21 @@ public sealed class AiProviderConfig
     public string Model { get; set; } = "";
     public string ApiKey { get; set; } = "";
     public bool NetworkEnabled { get; set; }
-    public bool IsConfigured => NetworkEnabled && BaseUrl.Length > 0 && Model.Length > 0;
+    public bool IsConfigured => NetworkEnabled && IsAllowedBaseUrl(BaseUrl) && Model.Length > 0;
+
+    /// <summary>SR-09：只允许 https；本机回环（localhost/127.0.0.1/::1）可 http。禁止 userinfo/query/fragment 带进 key。</summary>
+    public static bool IsAllowedBaseUrl(string? baseUrl, out Uri? uri)
+    {
+        uri = null;
+        if (string.IsNullOrWhiteSpace(baseUrl)) return false;
+        if (!Uri.TryCreate(baseUrl.Trim(), UriKind.Absolute, out var u)) return false;
+        if (u.Scheme != Uri.UriSchemeHttps && !(u.Scheme == Uri.UriSchemeHttp && u.IsLoopback)) return false;
+        if (!string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment)) return false;
+        uri = u;
+        return true;
+    }
+
+    public static bool IsAllowedBaseUrl(string? baseUrl) => IsAllowedBaseUrl(baseUrl, out _);
 }
 
 public interface IAiProvider
@@ -44,7 +58,9 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     {
         if (!_config.IsConfigured)
             return new AiResult(false, "", "AI 未配置或网络未启用。");
-        var url = _config.BaseUrl.TrimEnd('/') + "/chat/completions";
+        if (!AiProviderConfig.IsAllowedBaseUrl(_config.BaseUrl, out var baseUri))
+            return new AiResult(false, "", "AI BaseUrl 只允许 https（本机回环可 http），且不能含 userinfo/query/fragment。");
+        var url = baseUri!.ToString().TrimEnd('/') + "/chat/completions";
         var payload = new
         {
             model = _config.Model,

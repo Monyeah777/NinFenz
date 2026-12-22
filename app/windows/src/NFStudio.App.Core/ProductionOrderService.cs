@@ -539,6 +539,8 @@ public sealed class ProductionOrderService
     /// <summary>V6-09：按 schema 校验后写 order.parameters（只允许 draft；走 core order-edit）。</summary>
     public CoreResponse SetParams(string orderId, JsonObject values)
     {
+        if (!SafeOrderId(orderId)) // SetParams id guard（SR-08：禁止 .. 穿越）
+            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
         var path = Path.Combine(_root, orderId + ".json");
         if (!File.Exists(path))
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", "生产单不存在", "先 order list", 1));

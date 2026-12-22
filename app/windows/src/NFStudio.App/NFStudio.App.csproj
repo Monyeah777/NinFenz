@@ -7,7 +7,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <UseWinUI>true</UseWinUI>
     <WindowsPackageType>None</WindowsPackageType>
-    <AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+    <AppxGeneratePriEnabled>true</AppxGeneratePriEnabled>
+    <DefaultLanguage>zh-CN</DefaultLanguage>
     <AppxGeneratePrisForPortableLibrariesEnabled>false</AppxGeneratePrisForPortableLibrariesEnabled>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

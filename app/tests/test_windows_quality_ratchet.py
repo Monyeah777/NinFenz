@@ -98,3 +98,9 @@ def test_service_graph_is_navigation_injected_instance() -> None:
     all_texts = texts + [(PAGES / "PageInjection.g.cs").read_text(encoding="utf-8")]
     assert sum(x.count("_svc = e.Parameter as ServiceGraph ?? _svc;") for x in all_texts) >= 80
     assert (PAGES / "PageInjection.g.cs").is_file()
+
+def test_sr08_order_id_guards() -> None:
+    ordsvc = (SRC / "NFStudio.App.Core" / "ProductionOrderService.cs").read_text(encoding="utf-8")
+    assert "SetParams id guard" in ordsvc
+    mapping = (PAGES / "MappingPage.xaml.cs").read_text(encoding="utf-8")
+    assert "SR-08" in mapping and "id.IndexOfAny" in mapping

@@ -43,7 +43,7 @@ public sealed class PortableService
         var temp = TempDir(root, "nf-portable-in-");
         try
         {
-            ZipFile.ExtractToDirectory(zipPath, temp);
+            SafeZip.ExtractTo(zipPath, temp);
             var manifest = ReadManifest(temp);
             var conflicts = new List<string>();
             var baseMap = new Dictionary<string, string>(ReadBase(root), StringComparer.Ordinal);
@@ -71,7 +71,7 @@ public sealed class PortableService
         var temp = TempDir(root, "nf-portable-mg-");
         try
         {
-            ZipFile.ExtractToDirectory(zipPath, temp);
+            SafeZip.ExtractTo(zipPath, temp);
             var manifest = ReadManifest(temp);
             var conflicts = new List<string>();
             var baseMap = ReadBase(root);

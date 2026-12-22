@@ -93,6 +93,15 @@ public sealed class ComboWorkbenchService
             var stderr = se.GetAwaiter().GetResult().Trim();
             JsonNode? node = null;
             try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }
+            if (proc.ExitCode != 0) // SR-16: exit code gate，任意带 schema 的 stdout 不再直接当成功
+            {
+                var exitObj = node as JsonObject;
+                var exitErr = exitObj?["error"] as JsonObject;
+                var exitMsg = S(exitErr?["message"]);
+                if (exitMsg.Length == 0) exitMsg = "组合工作台 CLI 退出码 " + proc.ExitCode + "：" + (stdout.Length > 200 ? stdout[..200] : stdout);
+                return new CoreResponse(false, proc.ExitCode, null, new CoreError(
+                    S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), proc.ExitCode));
+            }
             if (node is JsonObject okObj && okObj["schema"] is not null)
                 return new CoreResponse(true, 0, okObj, null);
             if (node is JsonObject badObj && badObj["ok"] is not null && badObj["ok"]!.ToJsonString() == "false")

@@ -96,7 +96,7 @@ public sealed partial class WorkbenchPage
                 {
                     var path = Path.GetFullPath(step.Ref);
                     var root = Path.GetFullPath(HomePaths.DataHome());
-                    if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(path)) continue;
+                    if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path)) continue;
                     var before = File.ReadAllText(path);
                     AtomicFile.WriteAllText(path, step.Text);
                     var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(before, step.Text);
@@ -141,7 +141,7 @@ public sealed partial class WorkbenchPage
         {
             var path = Path.GetFullPath(node.Ref);
             var root = Path.GetFullPath(HomePaths.DataHome());
-            if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
+            if (!NFStudio.App.Core.DataRootPath.IsInside(root, path) || !File.Exists(path))
             {
                 AdeStatus.Text = node.Type + " 路径不在 NFStudio 数据目录或文件不存在";
                 return;

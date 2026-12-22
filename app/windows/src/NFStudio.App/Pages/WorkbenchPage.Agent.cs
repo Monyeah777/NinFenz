@@ -482,7 +482,7 @@ public sealed partial class WorkbenchPage
             {
                 var path = Path.GetFullPath(node.Ref);
                 var root = Path.GetFullPath(HomePaths.DataHome());
-                if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+                if (NFStudio.App.Core.DataRootPath.IsInside(root, path) && File.Exists(path))
                 {
                     BlockText.Text = File.ReadAllText(path);
                     BlockMetaText.Text = node.Type + ": " + path;

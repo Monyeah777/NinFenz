@@ -192,3 +192,8 @@
   - `v6nav-invoke:对象类型建模器`：`Invoke()` 改为 TryGetCurrentPattern + try/catch（不再因 GetCurrentPattern 返回 null 抛 NRE）→ v6nav-opened=44/44。
   - `address:copy-status`：异常是 COMException 0x800401D0 = CLIPBRD_E_CANT_OPEN（共享桌面剪贴板被占）；OnCopyAddress 加 3 次重试 + 更清楚的错误文案（类型+HResult）；UiSmoke 对该错误视为环境 SKIP，不计 FAIL。
 - 最终 UiSmoke: **ui-smoke: ok (26 nav, 26 pages)**（v6nav 44/44），日志 uismoke-robust5.log。MSBuild 通过。
+
+## 上线前专项（2026-12-22 晚，新 goal「上线前验证与收尾」）
+- ① 全量 `python -m pytest app/tests -q` 已在后台启动（job pwsh-a88c975e696b4f87，日志 `.nf-logs/win-audit-2026-12-21/pytest-full.log`）；目前 2%，已见 4 个 F（待全量结束拿清单）。
+- ② 安全：SR-07 ADE 路径边界 → 新增 `NFStudio.App.Core/DataRootPath.IsInside`（目录分隔符边界）并替换 3 处 StartsWith；SR-08 SetParams + MappingPage 加 id 校验（po_、无 /\\.）；SR-09 AiProvider 只允许 https 或 loopback http（拒 userinfo/query/fragment）`IsAllowedBaseUrl`；SR-16 ComboWorkbenchService.Run 加退出码门（非 0 即使带 schema 也报错）。App.Core.Tests 加 SR-07/SR-09 断言；quality_ratchet 加 SR-08 断言。
+- ④ i18n 真资源化：新增 `Strings/zh-CN/Resources.resw`、`Strings/en-US/Resources.resw`（ModeBox.Header、StatusHeader.Text）、MainWindow ModeBox 加 x:Uid；csproj `AppxGeneratePriEnabled=true` + `DefaultLanguage=zh-CN`；MSBuild 生成 NFStudio.App.pri；新 pytest `test_windows_i18n_resources.py`（3 项）通过；静态门 24 passed。

@@ -8,17 +8,7 @@ public sealed class BackupService
     public string Restore(string zipPath)
     {
         var dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(zipPath))!, "restore-" + DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss"));
-        Directory.CreateDirectory(dest);
-        using var zip = ZipFile.OpenRead(zipPath);
-        foreach (var entry in zip.Entries)
-        {
-            if (entry.FullName.EndsWith("/")) continue;
-            var target = Path.GetFullPath(Path.Combine(dest, entry.FullName));
-            if (!target.StartsWith(Path.GetFullPath(dest) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("备份含越界路径：" + entry.FullName);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            entry.ExtractToFile(target, true);
-        }
+        SafeZip.ExtractTo(zipPath, dest);
         return dest;
     }
 

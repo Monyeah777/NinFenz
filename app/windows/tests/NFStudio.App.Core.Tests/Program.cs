@@ -237,6 +237,38 @@ var adeClosure = AdeGraphView.ScopeClosure(adeChildren, "scope");
 Check(adeClosure.SetEquals(new[] { "scope", "a", "b", "c" }), "ade graph closure includes descendants");
 Check(AdeGraphView.ScopeClosure(new Dictionary<string, List<string>>(), "x").SetEquals(new[] { "x" }), "ade graph closure single node");
 
+// SR-09：AI BaseUrl 只允许 https 或本机回环 http
+Check(AiProviderConfig.IsAllowedBaseUrl("https://api.openai.com/v1"), "ai url https allowed");
+Check(!AiProviderConfig.IsAllowedBaseUrl("http://api.openai.com/v1"), "ai url http remote rejected");
+Check(AiProviderConfig.IsAllowedBaseUrl("http://127.0.0.1:11434/v1"), "ai url loopback http allowed");
+Check(!AiProviderConfig.IsAllowedBaseUrl("https://user:pw@api.example.com"), "ai url userinfo rejected");
+Check(!AiProviderConfig.IsAllowedBaseUrl("file:///c:/x"), "ai url file rejected");
+
+// SR-07：数据根路径包含性按目录边界，不被同前缀兄弟目录绕过
+var drRoot = Path.Combine(Path.GetTempPath(), "nfroot-arena");
+Check(DataRootPath.IsInside(drRoot, Path.Combine(drRoot, "sub", "a.txt")), "data root inside allowed");
+Check(!DataRootPath.IsInside(drRoot, drRoot + "-evil" + Path.DirectorySeparatorChar + "a.txt"), "data root sibling prefix rejected");
+Check(!DataRootPath.IsInside(drRoot, Path.Combine(drRoot, "..", "outside.txt")), "data root traversal rejected");
+
+// SR-03：SafeZip 有界解压 + 越界拒绝
+var szdir = Path.Combine(Path.GetTempPath(), "nf-safezip-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(szdir);
+try
+{
+    var szbytes = System.Text.Encoding.UTF8.GetBytes("hello-zip");
+    File.WriteAllBytes(Path.Combine(szdir, "a.txt"), szbytes);
+    var szzip = Path.Combine(szdir, "t.zip");
+    System.IO.Compression.ZipFile.CreateFromDirectory(szdir, szzip);
+    var szout = Path.Combine(szdir, "out");
+    SafeZip.ExtractTo(szzip, szout);
+    Check(File.ReadAllText(Path.Combine(szout, "a.txt")) == "hello-zip", "safe zip extract ok");
+    var threwEntries = false; try { SafeZip.ExtractTo(szzip, Path.Combine(szdir, "out2"), maxEntries: 0); } catch (InvalidOperationException) { threwEntries = true; }
+    Check(threwEntries, "safe zip entry cap");
+    var threwBytes = false; try { SafeZip.ExtractTo(szzip, Path.Combine(szdir, "out3"), maxBytes: 3); } catch (InvalidOperationException) { threwBytes = true; }
+    Check(threwBytes, "safe zip byte cap");
+}
+finally { try { Directory.Delete(szdir, true); } catch { } }
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
