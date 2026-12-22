@@ -22,17 +22,12 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ReadingSetPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public ReadingSetPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
     private static string Arr(JsonNode? n)
     {
@@ -41,23 +36,16 @@ public sealed partial class ReadingSetPage : Page
         catch { return "[]"; }
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ReadingSet?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ReadingSet?.Root ?? "(未就绪)") +
             " · build/show/verify/list/gate/cites 只读零写；save/attach 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
             " · gate 缺挂接读集 / 缺文件 / digest stale → allowed=false blocked + missing/fix（不放行，CLI exit 1）；cites 只可引用读集 items/optional item id";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -93,8 +81,8 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnBuild(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.Build(TaskIdBox.Text ?? "", NeedsBox.Text ?? "", IndexPathBox.Text ?? "");
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.Build(TaskIdBox.Text ?? "", NeedsBox.Text ?? "", IndexPathBox.Text ?? "");
         if (!r.Ok) { BuildSummaryText.Text = "生成读集失败（零写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         var id = S(c?["id"]);
@@ -127,8 +115,8 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.Show(SetIdInputBox.Text ?? "");
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.Show(SetIdInputBox.Text ?? "");
         if (!r.Ok) { VerifyText.Text = "读集不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         VerifyText.Text = "读集 " + S(c?["id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) + " · task_id=" + S(c?["task_id"]) +
@@ -142,8 +130,8 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.Verify(SetIdInputBox.Text ?? "");
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.Verify(SetIdInputBox.Text ?? "");
         if (!r.Ok) { VerifyText.Text = "复核失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         VerifyText.Text = "读集复核 ok=" + S(c?["ok"]) + " · id=" + S(c?["reading_set_id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) +
@@ -156,8 +144,8 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.List();
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.List();
         if (!r.Ok) { VerifyText.Text = "列表失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         SetList.Items.Clear();
@@ -175,13 +163,13 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnGate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var task = (TaskIdBox.Text ?? "").Trim();
         var set = (SetIdInputBox.Text ?? "").Trim();
-        var r = AppServices.ReadingSet.Gate(task, set);
+        var r = _svc.ReadingSet.Gate(task, set);
         if (!r.Ok) { GateStatusText.Text = "门禁执行失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
-        var allowed = S(c?["allowed"]) == "True" || S(c?["allowed"]) == "true";
+        var allowed = Truth(c?["allowed"]);
         GateStatusText.Text = "门禁 allowed=" + S(c?["allowed"]) + " · status=" + S(c?["status"]) + " · reason=" + S(c?["reason"]) +
             " · source=" + S(c?["source"]) + " · reading_set_id=" + S(c?["reading_set_id"]) + " · reading_set_digest=" + S(c?["reading_set_digest"]) +
             " · required=" + S(c?["counts"]?["required"]) + " ok=" + S(c?["counts"]?["required_ok"]) + " bad=" + S(c?["counts"]?["required_bad"]) +
@@ -203,10 +191,10 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnCites(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var raw = (CitesBox.Text ?? "").Trim();
         var isArr = raw.StartsWith("[");
-        var r = AppServices.ReadingSet.Cites(SetIdInputBox.Text ?? "", isArr ? "" : raw, isArr ? raw : "");
+        var r = _svc.ReadingSet.Cites(SetIdInputBox.Text ?? "", isArr ? "" : raw, isArr ? raw : "");
         if (!r.Ok) { CitesResultText.Text = "引用校验失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         CitesResultText.Text = "引用校验 ok=" + S(c?["ok"]) + " · cited=" + Arr(c?["cited"]) + " · unused=" + Arr(c?["unused"]) +
@@ -216,15 +204,15 @@ public sealed partial class ReadingSetPage : Page
             SetList.Items.Add("citation " + S(ci?["item_id"]) + ": " + S(ci?["status"]) + " path=" + S(ci?["path"]) + " kind=" + S(ci?["kind"]) + " required=" + S(ci?["required"]));
         foreach (var i in (c?["issues"]?.AsArray() ?? new JsonArray()))
             SetList.Items.Add("[ISSUE] " + S(i?["code"]) + " @ " + S(i?["path"]) + ": " + S(i?["message"]) + " · fix: " + S(i?["fix"]));
-        if (S(c?["ok"]) == "True" || S(c?["ok"]) == "true") ClearErrors(); else ShowError(r);
+        if (Truth(c?["ok"])) ClearErrors(); else ShowError(r);
     }
 
     // ---------------------------------------------------------------- save / attach
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.Save(SavePathBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.Save(SavePathBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { BuildSummaryText.Text = "保存失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         BuildSummaryText.Text = "已保存读集 " + S(c?["reading_set_id"]) + " → " + S(c?["path"]) + " · already=" + S(c?["already"]) + " · changed=" + S(c?["changed"]) +
@@ -236,8 +224,8 @@ public sealed partial class ReadingSetPage : Page
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.ReadingSet.Attach(TaskIdBox.Text ?? "", SetIdInputBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        if (_svc.ReadingSet is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.ReadingSet.Attach(TaskIdBox.Text ?? "", SetIdInputBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { GateStatusText.Text = "挂接失败（零写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         GateStatusText.Text = "已挂接读集 " + S(c?["reading_set_id"]) + " → 任务 " + S(c?["task_id"]) + " · attachment_path=" + S(c?["attachment_path"]) +

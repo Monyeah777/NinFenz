@@ -37,7 +37,7 @@ public sealed class MyActionsService
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
-        return _client.Call("my-action-save", req);
+        return _client.Call(CoreOps.op_my_action_save, req);
     }
 
     /// <summary>写 op（fs_write + capability edit + consent + confirm + reason）：以新完整规格更新并按版本保留历史 → nf-my-action-operation/1。</summary>
@@ -54,12 +54,12 @@ public sealed class MyActionsService
         if (!string.IsNullOrWhiteSpace(name)) req["name"] = name.Trim();
         if (!string.IsNullOrWhiteSpace(id)) req["id"] = id.Trim();
         if (expectedVersion.HasValue && expectedVersion.Value > 0) req["expected_version"] = expectedVersion.Value;
-        return _client.Call("my-action-update", req);
+        return _client.Call(CoreOps.op_my_action_update, req);
     }
 
     /// <summary>只读：扫 &lt;root&gt;/my-actions/actions/*.json 列出动作（坏/被改记录进 invalid 不静默跳过）→ nf-my-action-list/1。</summary>
     public CoreResponse List() =>
-        _client.Call("my-action-list", new JsonObject { ["root"] = _home });
+        _client.Call(CoreOps.op_my_action_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：按 name 或 id 展示动作（可指定历史 version），给 parameters 时预览有效参数/每步是否写 → nf-my-action-show/1。</summary>
     public CoreResponse Show(string? name, string? id, int? version, JsonObject? parameters)
@@ -69,7 +69,7 @@ public sealed class MyActionsService
         if (!string.IsNullOrWhiteSpace(id)) req["id"] = id.Trim();
         if (version.HasValue && version.Value > 0) req["version"] = version.Value;
         if (parameters is not null) req["params"] = parameters;
-        return _client.Call("my-action-show", req);
+        return _client.Call(CoreOps.op_my_action_show, req);
     }
 
     /// <summary>按序执行：只读步骤直接；写步骤只有显式列入 approveSteps 的 step id 才进入写门检查（grant + 显式 confirm/reason，不自动添加）。</summary>
@@ -90,6 +90,6 @@ public sealed class MyActionsService
             if (!string.IsNullOrWhiteSpace(s)) approve.Add(s.Trim());
         }
         if (approve.Count > 0) req["approve_steps"] = approve;
-        return _client.Call("my-action-run", req);
+        return _client.Call(CoreOps.op_my_action_run, req);
     }
 }

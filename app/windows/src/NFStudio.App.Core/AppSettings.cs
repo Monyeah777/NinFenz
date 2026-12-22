@@ -55,7 +55,7 @@ public static class AppSettings
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             var tmp = FilePath + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface },
+            AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface },
                 new JsonSerializerOptions { WriteIndented = true }));
             File.Move(tmp, FilePath, overwrite: true);
         }

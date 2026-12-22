@@ -10,7 +10,7 @@
         <Button x:Name="SampleButton" Content="Load sample" Click="OnSample" AutomationProperties.Name="Load sample document" />
         <Button x:Name="ImportButton" Content="Import" Click="OnImport" AutomationProperties.Name="Import document" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="Gray" />
+        <TextBlock Text="P0 先支持路径输入；文件选择器在 P1 接。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
     </Grid>
 </Page>

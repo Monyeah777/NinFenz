@@ -19,6 +19,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class FormTemplatePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
     private JsonArray _templates = new();
     private JsonArray _samples = new();
@@ -28,11 +29,6 @@ public sealed partial class FormTemplatePage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -43,8 +39,6 @@ public sealed partial class FormTemplatePage : Page
     private static bool B(JsonNode? n) =>
         n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查模板/样例输入与数据根");
 
     private void ClearErrors()
     {
@@ -54,22 +48,19 @@ public sealed partial class FormTemplatePage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.FormTemplates?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.FormTemplates?.Root ?? "(未就绪)") +
             " · 来源：builtin 模板/样例 + <root>/domain_packs/installed/<pack>/{templates,samples}/*.json（source/pack/path/digest 可追）";
         RefreshAll();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshAll()
     {
-        if (AppServices.FormTemplates is null)
+        if (_svc.FormTemplates is null)
         {
-            StatusText.Text = "形态模板服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "形态模板服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         _loading = true;
@@ -82,7 +73,7 @@ public sealed partial class FormTemplatePage : Page
         MissingText.Text = "";
         _templates = new JsonArray();
         _samples = new JsonArray();
-        var tres = AppServices.FormTemplates.TemplateList();
+        var tres = _svc.FormTemplates.TemplateList();
         if (tres.Result is not JsonObject treg)
         {
             ErrorText.Text = Err(tres);
@@ -107,7 +98,7 @@ public sealed partial class FormTemplatePage : Page
             if (iv is JsonObject io) TemplateList.Items.Add("INVALID " + S(io["path"]) + " · [" + S(io["code"]) + "] " + S(io["message"]) + " → 修复：" + S(io["fix"]));
         foreach (var m in (treg["forms_without_template"] as JsonArray) ?? new JsonArray())
             if (m is JsonObject mo) missingLines.Add("缺模板：形态 " + S(mo["form_id"]) + "@" + S(mo["form_version"]) + "（可放 <root>/domain_packs/installed/<pack>/templates/*.json）");
-        var sres = AppServices.FormTemplates.SampleList();
+        var sres = _svc.FormTemplates.SampleList();
         if (sres.Result is not JsonObject sreg)
         {
             ErrorText.Text = Err(sres);
@@ -195,11 +186,11 @@ public sealed partial class FormTemplatePage : Page
 
     private void ShowTemplateFor(int idx)
     {
-        if (AppServices.FormTemplates is null) return;
+        if (_svc.FormTemplates is null) return;
         var id = _templates[idx] is JsonObject so ? S(so["id"]) : "";
         if (id.Length == 0) return;
         ClearErrors();
-        var res = AppServices.FormTemplates.TemplateShow(id);
+        var res = _svc.FormTemplates.TemplateShow(id);
         if (res.Result is not JsonObject r || r["template"] is not JsonObject t)
         {
             ErrorText.Text = Err(res);
@@ -230,11 +221,11 @@ public sealed partial class FormTemplatePage : Page
 
     private void ShowSampleFor(int idx)
     {
-        if (AppServices.FormTemplates is null) return;
+        if (_svc.FormTemplates is null) return;
         var id = _samples[idx] is JsonObject so ? S(so["id"]) : "";
         if (id.Length == 0) return;
         ClearErrors();
-        var res = AppServices.FormTemplates.SampleShow(id);
+        var res = _svc.FormTemplates.SampleShow(id);
         if (res.Result is not JsonObject r || r["sample"] is not JsonObject s)
         {
             ErrorText.Text = Err(res);
@@ -275,12 +266,12 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnStartFromTemplate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedTemplateId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用模板（CONFLICT/INVALID/缺模板行不可起手）"; return; }
         ClearErrors();
         if (!RequireConfirm("以此形态开一单")) return;
-        var res = AppServices.FormTemplates.TemplateStart(id, true);
+        var res = _svc.FormTemplates.TemplateStart(id, true);
         if (res.Result is not JsonObject r)
         {
             ErrorText.Text = Err(res);
@@ -295,17 +286,17 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnOpenOrders(object sender, RoutedEventArgs e)
     {
-        Frame.Navigate(typeof(OrdersPage));
+        Frame.Navigate(typeof(OrdersPage), ServiceGraph.Current);
     }
 
     private void OnOpenSample(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedSampleId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
         ClearErrors();
         if (!RequireConfirm("打开样例（写入订单 store）")) return;
-        var res = AppServices.FormTemplates.SampleOpen(id, true);
+        var res = _svc.FormTemplates.SampleOpen(id, true);
         if (res.Result is not JsonObject r)
         {
             ErrorText.Text = Err(res);
@@ -319,12 +310,12 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnVerifySample(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedSampleId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
         ClearErrors();
         StatusText.Text = "正在验证样例（只读：真实 order-check + can-build + 临时 export 比对 expected）…";
-        var res = AppServices.FormTemplates.SampleVerify(id);
+        var res = _svc.FormTemplates.SampleVerify(id);
         if (res.Result is not JsonObject r)
         {
             ErrorText.Text = Err(res);
@@ -354,7 +345,7 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnExportSample(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
         var idx = SampleList.SelectedIndex;
         if (idx < 0 || idx >= _samples.Count) { StatusText.Text = "请先选择一个可用样例"; return; }
         var id = SelectedSampleId();
@@ -365,7 +356,7 @@ public sealed partial class FormTemplatePage : Page
         ClearErrors();
         if (!RequireConfirm("导出样例")) return;
         StatusText.Text = "正在导出样例 " + id + " → " + fmt + "（真实 export，校验文件/manifest/expected）…";
-        var res = AppServices.FormTemplates.SampleExport(id, fmt, true);
+        var res = _svc.FormTemplates.SampleExport(id, fmt, true);
         if (res.Result is not JsonObject r)
         {
             ErrorText.Text = Err(res);

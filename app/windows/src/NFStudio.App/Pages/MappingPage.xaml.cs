@@ -20,6 +20,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class MappingPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
 
     public MappingPage()
@@ -27,11 +28,6 @@ public sealed partial class MappingPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool Truth(JsonNode? n)
     {
@@ -44,8 +40,6 @@ public sealed partial class MappingPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static int? IntOf(string? s)
     {
@@ -78,12 +72,13 @@ public sealed partial class MappingPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Mappings?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Mappings?.Root ?? "(未就绪)") +
             " · 预设 <root>/input-mappings/<id>@<version>.json（历史）+ <id>.json（最新）；数据集 datasets/<id>.json 的 input_mapping；生产单 orders/<po_id>.json 的 input_mappings。只读本地、不联网。";
-        if (AppServices.Mappings is null)
+        if (_svc.Mappings is null)
         {
-            SetStatus("输入映射服务未就绪：" + (AppServices.Error ?? "请稍后重试"));
+            SetStatus("输入映射服务未就绪：" + (_svc.Error ?? "请稍后重试"));
             return;
         }
         MappingJsonBox.Text = "{\"schema\":\"nf-input-mapping/1\",\"id\":\"map_sales_zh\",\"name\":\"销售中文表头预设\",\"version\":1,\"contract_id\":\"sales_contract\",\"contract_version\":\"1.0.0\",\"format\":\"csv\",\"columns\":[{\"source\":\"订单编号\",\"target\":\"order_id\"},{\"source\":\"地区\",\"target\":\"region\"},{\"source\":\"金额(元)\",\"target\":\"amount\"}],\"extra_columns\":\"error\"}";
@@ -91,17 +86,13 @@ public sealed partial class MappingPage : Page
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshList()
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         _loading = true;
         MappingList.Items.Clear();
-        var res = AppServices.Mappings.List();
+        var res = _svc.Mappings.List();
         if (res.Result is JsonObject r && r["mappings"] is JsonArray ms)
         {
             foreach (var m in ms)
@@ -154,10 +145,10 @@ public sealed partial class MappingPage : Page
 
     private void LoadShow()
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         var id = SelectedMappingId();
         if (id.Length == 0) { SetStatus("请先选预设或填 mapping id"); return; }
-        var res = AppServices.Mappings.Show(id, IntOf(MappingVersionBox.Text));
+        var res = _svc.Mappings.Show(id, IntOf(MappingVersionBox.Text));
         if (res.Result is JsonObject r && Truth(r["found"]))
         {
             var doc = r["mapping"] as JsonObject;
@@ -219,10 +210,10 @@ public sealed partial class MappingPage : Page
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         var draft = ParseDraft(out var perr);
         if (draft is null) { ErrorText.Text = perr; return; }
-        var res = AppServices.Mappings.Validate(draft);
+        var res = _svc.Mappings.Validate(draft);
         if (res.Result is JsonObject r)
         {
             ShowIssues(IssueList, r["issues"]);
@@ -237,10 +228,10 @@ public sealed partial class MappingPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         var draft = ParseDraft(out var perr);
         if (draft is null) { ErrorText.Text = perr; return; }
-        var res = AppServices.Mappings.Save(draft, ConfirmCheck.IsChecked == true);
+        var res = _svc.Mappings.Save(draft, ConfirmCheck.IsChecked == true);
         if (res.Ok && res.Result is JsonObject r)
         {
             DigestText.Text = "saved=" + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · already=" + Truth(r["already"]) + " · mapping_digest=" + S(r["mapping_digest"]);
@@ -297,8 +288,8 @@ public sealed partial class MappingPage : Page
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
-        var res = AppServices.Mappings.Preview(DataTextBox.Text, Comp(FormatBox), SourceName(),
+        if (_svc.Mappings is null) return;
+        var res = _svc.Mappings.Preview(DataTextBox.Text, Comp(FormatBox), SourceName(),
             SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
             null, null, DefaultMappingIdBox.Text.Trim(), IntOf(DefaultMappingVersionBox.Text));
         RenderPreview(res);
@@ -306,8 +297,8 @@ public sealed partial class MappingPage : Page
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
-        var res = AppServices.Mappings.Apply(DataTextBox.Text, Comp(FormatBox), SourceName(), SlotBox.Text.Trim(),
+        if (_svc.Mappings is null) return;
+        var res = _svc.Mappings.Apply(DataTextBox.Text, Comp(FormatBox), SourceName(), SlotBox.Text.Trim(),
             SelectedMappingId(), IntOf(MappingVersionBox.Text), null, null,
             DefaultMappingIdBox.Text.Trim(), IntOf(DefaultMappingVersionBox.Text), ConfirmCheck.IsChecked == true);
         if (res.Ok)
@@ -327,7 +318,7 @@ public sealed partial class MappingPage : Page
     {
         var id = OrderIdBox.Text.Trim();
         if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null); }
-        var root = AppServices.Mappings?.Root ?? "";
+        var root = _svc.Mappings?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
         if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null); }
         try
@@ -343,15 +334,15 @@ public sealed partial class MappingPage : Page
 
     private void OnArchive(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         var (path, order) = ReadOrder();
         if (order is null) return;
-        var res = AppServices.Mappings.Archive(order, SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
+        var res = _svc.Mappings.Archive(order, SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
             DatasetIdBox.Text.Trim(), null, ConfirmCheck.IsChecked == true, null, null);
         if (res.Ok && res.Result is JsonObject r && r["order"] is JsonObject updated)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            File.WriteAllText(path, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            AtomicFile.WriteAllText(path, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             DigestText.Text = "archived " + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · already=" + Truth(r["already"]) + " · mapping_digest=" + S(r["mapping_digest"]);
             OrderText.Text = "archive: slot=" + S(r["slot"]) + " · mapping_digest=" + S(r["mapping_digest"]) + " · dataset_id=" + S(r["archive"]?["dataset_id"]) + " · source_header_digest=" + S(r["archive"]?["source_header_digest"]);
             SetStatus("已归档映射快照到生产单 input_mappings（仅 draft；旧单不变）");
@@ -365,10 +356,10 @@ public sealed partial class MappingPage : Page
 
     private void OnOrderView(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Mappings is null) return;
+        if (_svc.Mappings is null) return;
         var (_path, order) = ReadOrder();
         if (order is null) return;
-        var res = AppServices.Mappings.OrderView(order);
+        var res = _svc.Mappings.OrderView(order);
         if (res.Result is JsonObject r)
         {
             ShowIssues(IssueList, r["issues"]);
@@ -379,9 +370,9 @@ public sealed partial class MappingPage : Page
             };
             if (r["entries"] is JsonArray es)
             {
-                foreach (var e in es)
+                foreach (var entry in es)
                 {
-                    if (e is not JsonObject o) continue;
+                    if (entry is not JsonObject o) continue;
                     lines.Add("  slot=" + S(o["slot"]) + " · " + S(o["mapping_id"]) + "@" + S(o["mapping_version"]) + " · state=" + S(o["state"]) +
                         " · mapping_digest=" + S(o["mapping_digest"]) + " · digest_ok=" + Truth(o["digest_ok"]) + " · dataset_id=" + S(o["dataset_id"]));
                     if (o["mapping_columns"] is JsonArray cs)

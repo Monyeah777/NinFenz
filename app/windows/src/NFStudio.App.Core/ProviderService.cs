@@ -26,7 +26,6 @@ public sealed class ProviderService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? TryParse(string? json)
     {
@@ -35,11 +34,11 @@ public sealed class ProviderService
     }
 
     /// <summary>只读：扫 &lt;root&gt;/provider-cards/*.json 列全部能力卡（local+online 全列；坏/被改进 invalid 不静默跳过）。</summary>
-    public CoreResponse List() => Call("provider-card-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_provider_card_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：取一张 provider 能力卡（复核 schema/id/文件名/provider_digest；被改/改名→NF-RTE-014）。</summary>
     public CoreResponse Show(string providerId) =>
-        Call("provider-card-show", new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_provider_card_show, new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
 
     /// <summary>只读：校验内联能力卡 JSON 或已存 providerId → nf-provider-validate/1（ok/source/card/provider_digest/issues/validate_digest）。</summary>
     public CoreResponse Validate(string? cardJson = null, string? providerId = null)
@@ -49,7 +48,7 @@ public sealed class ProviderService
         if (parsed is not null) req["card"] = parsed;
         var id = (providerId ?? "").Trim();
         if (id.Length > 0) req["provider_id"] = id;
-        return Call("provider-card-validate", req);
+        return _client.CallOp(CoreOps.op_provider_card_validate, req);
     }
 
     /// <summary>写 op（fs_write + capability edit + consent）：归一化能力卡 + provider_digest 保存 &lt;root&gt;/provider-cards/&lt;id&gt;.json。</summary>
@@ -58,7 +57,7 @@ public sealed class ProviderService
         var parsed = TryParse(cardJson);
         var req = new JsonObject { ["root"] = _home };
         if (parsed is not null) req["card"] = parsed;
-        return Call("provider-card-save", req);
+        return _client.CallOp(CoreOps.op_provider_card_save, req);
     }
 
     /// <summary>只读：按 needs JSON 计算路由计划 → nf-route-plan/1（candidates 全列 local+online；缺项/score/why/chosen）。</summary>
@@ -67,7 +66,7 @@ public sealed class ProviderService
         var parsed = TryParse(needsJson);
         var req = new JsonObject { ["root"] = _home };
         if (parsed is not null) req["needs"] = parsed;
-        return Call("route-plan", req);
+        return _client.CallOp(CoreOps.op_route_plan, req);
     }
 
     /// <summary>只读：按 nf-routing-request/1 JSON 计算路由计划。</summary>
@@ -76,7 +75,7 @@ public sealed class ProviderService
         var parsed = TryParse(requestJson);
         var req = new JsonObject { ["root"] = _home };
         if (parsed is not null) req["request"] = parsed;
-        return Call("route-plan", req);
+        return _client.CallOp(CoreOps.op_route_plan, req);
     }
 
     /// <summary>写 op（capability edit + consent）：保存路线计划 &lt;root&gt;/route-plans/rp_&lt;plan_digest[:16]&gt;.json（同 id 同 digest 幂等）。</summary>
@@ -85,15 +84,15 @@ public sealed class ProviderService
         var parsed = TryParse(needsJson);
         var req = new JsonObject { ["root"] = _home };
         if (parsed is not null) req["needs"] = parsed;
-        return Call("route-save", req);
+        return _client.CallOp(CoreOps.op_route_save, req);
     }
 
     /// <summary>只读：取已存路线计划（复核 schema/id/plan_digest；缺→NF-RTE-004；被改/改名→NF-RTE-014）。</summary>
     public CoreResponse ShowPlan(string planId) =>
-        Call("route-show", new JsonObject { ["root"] = _home, ["plan_id"] = (planId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_route_show, new JsonObject { ["root"] = _home, ["plan_id"] = (planId ?? "").Trim() });
 
     /// <summary>只读：列出路线计划摘要（坏/被改进 invalid）。</summary>
-    public CoreResponse ListPlans() => Call("route-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ListPlans() => _client.CallOp(CoreOps.op_route_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：复核内联计划 JSON 或已存 planId → nf-route-verify/1（plan_digest、catalog stale、按 needs 重算）。</summary>
     public CoreResponse Verify(string? planId = null, string? planJson = null)
@@ -109,7 +108,7 @@ public sealed class ProviderService
             var id = (planId ?? "").Trim();
             if (id.Length > 0) req["plan_id"] = id;
         }
-        return Call("route-verify", req);
+        return _client.CallOp(CoreOps.op_route_verify, req);
     }
 
     /// <summary>
@@ -132,6 +131,6 @@ public sealed class ProviderService
         if (tid.Length > 0) req["task_id"] = tid;
         var rp = (recipePath ?? "").Trim();
         if (rp.Length > 0) req["recipe_path"] = rp;
-        return Call("provider-needs-attach", req);
+        return _client.CallOp(CoreOps.op_provider_needs_attach, req);
     }
 }

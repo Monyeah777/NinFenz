@@ -6,12 +6,13 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class EditorPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public EditorPage()
     {
         InitializeComponent();
-        if (!AppServices.Ensure()) return;
-        TitleBox.Text = AppServices.Workbench!.Title;
-        TextBox.Text = AppServices.Workbench.Text;
+        if (!_svc.Ensure()) return;
+        TitleBox.Text = _svc.Workbench!.Title;
+        TextBox.Text = _svc.Workbench.Text;
     }
 
     private NFStudio.App.Core.FindOptions CurrentOptions()
@@ -67,8 +68,8 @@ public sealed partial class EditorPage : Page
 
     private void OnBuild(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        var workbench = AppServices.Workbench!;
+        if (!_svc.Ensure()) return;
+        var workbench = _svc.Workbench!;
         workbench.Title = TitleBox.Text;
         workbench.SetText(TextBox.Text);
         var ok = workbench.Build();

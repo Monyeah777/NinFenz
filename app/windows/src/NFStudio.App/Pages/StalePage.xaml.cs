@@ -19,6 +19,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class StalePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;
     private JsonArray? _rows;
 
@@ -27,19 +28,12 @@ public sealed partial class StalePage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool Truth(JsonNode? n)
     {
         try { return n is JsonValue v && v.TryGetValue<bool>(out var b) && b; } catch { return false; }
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private void SetStatus(string s) => StatusText.Text = s;
     private void SetError(string s) => ErrorText.Text = s;
@@ -120,15 +114,11 @@ public sealed partial class StalePage : Page
             SetError("");
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = AppServices.Stale!.Check();
+        var res = _svc.Stale!.Check();
         if (res.Result is JsonObject r && S(r["schema"]) == "nf-data-stale/1")
         {
             FillReport(r);
@@ -140,7 +130,7 @@ public sealed partial class StalePage : Page
     private void OnPreflight(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = AppServices.Stale!.Preflight();
+        var res = _svc.Stale!.Preflight();
         if (res.Result is JsonObject pf && S(pf["schema"]) == "nf-data-stale-preflight/1")
         {
             if (pf["report"] is JsonObject rep) FillReport(rep);
@@ -163,7 +153,7 @@ public sealed partial class StalePage : Page
     private void OnShowReports(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = AppServices.Stale!.Show();
+        var res = _svc.Stale!.Show();
         if (res.Result is JsonObject r && r["reports"] is JsonArray reps)
         {
             StaleList.Items.Clear();
@@ -212,7 +202,7 @@ public sealed partial class StalePage : Page
             SetError("重算会写入节点与输出；请先勾选「我确认本次写入（需确认）」。缺省不写入。");
             return;
         }
-        var res = AppServices.Stale!.Recompute(confirm);
+        var res = _svc.Stale!.Recompute(confirm);
         if (res.Result is JsonObject op)
         {
             if (Truth(op["ok"]) && op["report"] is JsonObject rep)
@@ -246,7 +236,7 @@ public sealed partial class StalePage : Page
         var by = (ByBox.Text ?? "").Trim();
         if (!confirm) { SetError("ignore 是写入（记录 ack）：请先勾选确认（需确认）。"); return; }
         if (by.Length == 0) { SetError("ignore 必须填写记录人 by（谁）——不接受静默忽略。"); return; }
-        var res = AppServices.Stale!.Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
+        var res = _svc.Stale!.Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
         if (res.Result is JsonObject op && op["report"] is JsonObject rep)
         {
             FillReport(rep);

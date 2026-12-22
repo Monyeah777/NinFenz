@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="最小读集路由（V6-54 · nf-reading-set/1 · nf-reading-route-index/1）：按任务/槽位 needs 选最小必备文档与资产 → 可解释 why + digest → gate 缺项不放行 → 输出 citations 只引用读集项" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：最小读集路由页面返回" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：build/show/verify/list/gate/cites 只读零写；save 与 attach 是写 op 需 confirm 与 reason；缺读集或 stale 不允许放行" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：build/show/verify/list/gate/cites 只读零写；save 与 attach 是写 op 需 confirm 与 reason；缺读集或 stale 不允许放行" />
 
             <TextBlock Text="1) 生成最小读集（只读：reading-set-build；按任务 file refs/约束包 + reading-index.json 路由 when + needs；非全仓）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">

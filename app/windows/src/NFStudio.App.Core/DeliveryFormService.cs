@@ -22,22 +22,21 @@ public sealed class DeliveryFormService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读：合并注册表（builtin longform/cards/qa + 已装域包 forms；冲突/坏数据列出）。</summary>
-    public CoreResponse List() => Call("form-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_form_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：一个已注册形态（units/order/target_formats/checks/source/form_digest）。</summary>
     public CoreResponse Show(string id, string? version = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         if (!string.IsNullOrWhiteSpace(version)) req["version"] = version!.Trim();
-        return Call("form-show", req);
+        return _client.CallOp(CoreOps.op_form_show, req);
     }
 
     /// <summary>只读：校验 nf-delivery-form/1 草稿（schema + required/order 一致 + checks 白名单 + digest）。</summary>
     public CoreResponse Validate(JsonObject draft) =>
-        Call("form-validate", new JsonObject { ["form"] = draft.DeepClone() });
+        _client.CallOp(CoreOps.op_form_validate, new JsonObject { ["form"] = draft.DeepClone() });
 
     /// <summary>只读：按已注册形态校验交付单元 → nf-delivery-form-check/1（issues: code/path/unit_id/message/fix）。</summary>
     public CoreResponse Check(string id, JsonArray units, JsonArray? formats = null, string? version = null)
@@ -45,6 +44,6 @@ public sealed class DeliveryFormService
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim(), ["units"] = units.DeepClone() };
         if (formats is not null) req["formats"] = formats.DeepClone();
         if (!string.IsNullOrWhiteSpace(version)) req["version"] = version!.Trim();
-        return Call("form-check", req);
+        return _client.CallOp(CoreOps.op_form_check, req);
     }
 }

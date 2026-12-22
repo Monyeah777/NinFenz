@@ -15,77 +15,113 @@ public sealed class PortableService
     public string Export(string root, string zipPath)
     {
         var temp = TempDir(root, "nf-portable-");
-        Directory.CreateDirectory(temp);
-        var files = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+        try
         {
-            var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            if (relative.StartsWith("backups/", StringComparison.Ordinal)) continue;
-            var target = Path.Combine(temp, relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            File.Copy(file, target, true);
-            files[relative] = Sha(file);
+            var files = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
+            {
+                var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
+                if (IsExcludedFromPortable(relative)) continue;
+                var target = Path.Combine(temp, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Copy(file, target, true);
+                files[relative] = Sha(file);
+            }
+            AtomicFile.WriteAllText(Path.Combine(temp, Manifest), JsonSerializer.Serialize(new { schema = "nf-portable/1", files }));
+            if (File.Exists(zipPath)) File.Delete(zipPath);
+            ZipFile.CreateFromDirectory(temp, zipPath);
+            return zipPath;
         }
-        File.WriteAllText(Path.Combine(temp, Manifest), JsonSerializer.Serialize(new { schema = "nf-portable/1", files }));
-        if (File.Exists(zipPath)) File.Delete(zipPath);
-        ZipFile.CreateFromDirectory(temp, zipPath);
-        return zipPath;
+        finally
+        {
+            TryDelete(temp);
+        }
     }
 
     public PortableReport Import(string zipPath, string root, bool overwrite = false)
     {
         var temp = TempDir(root, "nf-portable-in-");
-        Directory.CreateDirectory(temp);
-        ZipFile.ExtractToDirectory(zipPath, temp);
-        var manifest = ReadManifest(temp);
-        var conflicts = new List<string>();
-        var baseMap = new Dictionary<string, string>(ReadBase(root), StringComparer.Ordinal);
-        foreach (var (relative, hash) in manifest)
+        try
         {
-            var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-            if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
-            if (!File.Exists(target)) { Copy(temp, relative, target); baseMap[relative] = hash; continue; }
-            if (Sha(target) == hash) { baseMap[relative] = hash; continue; }
-            conflicts.Add(relative);
-            if (overwrite) { Copy(temp, relative, target); baseMap[relative] = hash; }
+            ZipFile.ExtractToDirectory(zipPath, temp);
+            var manifest = ReadManifest(temp);
+            var conflicts = new List<string>();
+            var baseMap = new Dictionary<string, string>(ReadBase(root), StringComparer.Ordinal);
+            var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+            foreach (var (relative, hash) in manifest)
+            {
+                var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+                if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
+                if (!File.Exists(target)) { Copy(temp, relative, target); baseMap[relative] = hash; continue; }
+                if (Sha(target) == hash) { baseMap[relative] = hash; continue; }
+                conflicts.Add(relative);
+                if (overwrite) { BackupLocal(root, relative, stamp); Copy(temp, relative, target); baseMap[relative] = hash; }
+            }
+            WriteBase(root, baseMap);
+            return new PortableReport(true, overwrite ? "已导入/覆盖" : "已导入；冲突项跳过", conflicts);
         }
-        WriteBase(root, baseMap);
-        return new PortableReport(true, overwrite ? "已导入/覆盖" : "已导入；冲突项跳过", conflicts);
+        finally
+        {
+            TryDelete(temp);
+        }
     }
 
     public PortableReport Merge(string zipPath, string root)
     {
         var temp = TempDir(root, "nf-portable-mg-");
-        Directory.CreateDirectory(temp);
-        ZipFile.ExtractToDirectory(zipPath, temp);
-        var manifest = ReadManifest(temp);
-        var conflicts = new List<string>();
-        var baseMap = ReadBase(root);
-        var nextBase = new Dictionary<string, string>(baseMap, StringComparer.Ordinal);
-        foreach (var (relative, remoteHash) in manifest)
+        try
         {
-            var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
-            if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
-            if (!File.Exists(target)) { Copy(temp, relative, target); nextBase[relative] = remoteHash; continue; }
-            var localHash = Sha(target);
-            if (localHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
-            var baseHash = baseMap.TryGetValue(relative, out var h) ? h : "";
-            if (baseHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
-            if (baseHash == localHash || baseHash.Length == 0)
+            ZipFile.ExtractToDirectory(zipPath, temp);
+            var manifest = ReadManifest(temp);
+            var conflicts = new List<string>();
+            var baseMap = ReadBase(root);
+            var nextBase = new Dictionary<string, string>(baseMap, StringComparer.Ordinal);
+            var stamp = DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
+            foreach (var (relative, remoteHash) in manifest)
             {
+                var target = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+                if (!IsInside(root, target)) return new PortableReport(false, "拒绝越界路径", conflicts);
+                if (!File.Exists(target)) { Copy(temp, relative, target); nextBase[relative] = remoteHash; continue; }
+                var localHash = Sha(target);
+                if (localHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
+                var baseHash = baseMap.TryGetValue(relative, out var h) ? h : "";
+                if (baseHash == remoteHash) { nextBase[relative] = remoteHash; continue; }
+                if (baseHash == localHash)
+                {
+                    Copy(temp, relative, target);
+                    nextBase[relative] = remoteHash;
+                    continue;
+                }
+                // 本地已改，或 base 没有记录（无法判断谁改过）：先备份本地文件再覆盖，并计入冲突。
+                BackupLocal(root, relative, stamp);
                 Copy(temp, relative, target);
                 nextBase[relative] = remoteHash;
-                continue;
+                conflicts.Add(relative);
             }
-            var backup = Path.Combine(root, "backups", "portable", DateTime.UtcNow.ToString("yyyyMMddHHmmss"), relative);
-            Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
-            File.Copy(target, backup, true);
-            Copy(temp, relative, target);
-            nextBase[relative] = remoteHash;
-            conflicts.Add(relative);
+            WriteBase(root, nextBase);
+            return new PortableReport(true, "三向本地优先合并；冲突前已备份", conflicts);
         }
-        WriteBase(root, nextBase);
-        return new PortableReport(true, "三向本地优先合并；冲突前已备份", conflicts);
+        finally
+        {
+            TryDelete(temp);
+        }
+    }
+
+    private static bool IsExcludedFromPortable(string relative) =>
+        relative.StartsWith("backups/", StringComparison.OrdinalIgnoreCase)
+        || relative.StartsWith("iade/keys/", StringComparison.OrdinalIgnoreCase);
+
+    private static void BackupLocal(string root, string relative, string stamp)
+    {
+        var source = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+        var backup = Path.Combine(root, "backups", "portable", stamp, relative);
+        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
+        File.Copy(source, backup, true);
+    }
+
+    private static void TryDelete(string dir)
+    {
+        try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     private static string TempDir(string root, string prefix)
@@ -110,7 +146,7 @@ public sealed class PortableService
 
     private static void WriteBase(string root, Dictionary<string, string> map)
     {
-        File.WriteAllText(Path.Combine(root, Base), JsonSerializer.Serialize(map));
+        AtomicFile.WriteAllText(Path.Combine(root, Base), JsonSerializer.Serialize(map));
     }
 
     private static Dictionary<string, string> ReadManifest(string temp)

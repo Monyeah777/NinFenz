@@ -5,6 +5,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class IncrementalPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public IncrementalPage()
     {
         InitializeComponent();
@@ -12,8 +13,8 @@ public sealed partial class IncrementalPage : Page
 
     private void OnCompare(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ResultBox.Text = AppServices.Error; return; }
-        var response = AppServices.Incremental!.Compare(OldBox.Text.Trim(), NewBox.Text.Trim(), OutBox.Text.Trim());
+        if (!_svc.Ensure()) { ResultBox.Text = _svc.Error; return; }
+        var response = _svc.Incremental!.Compare(OldBox.Text.Trim(), NewBox.Text.Trim(), OutBox.Text.Trim());
         ResultBox.Text = response.Ok ? response.Result?.ToJsonString() ?? "ok" : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

@@ -34,7 +34,7 @@ public sealed class RecipeCardService
                 var n = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                 if (n is not null && S(n["id"]) == id) return n;
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         return null;
     }
@@ -50,7 +50,7 @@ public sealed class RecipeCardService
                 var n = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                 if (n is not null && S(n["id"]) == recipeId) return n;
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         return null;
     }
@@ -80,10 +80,10 @@ public sealed class RecipeCardService
                 if (ev?["example"] is JsonObject e) req["example"] = e.DeepClone();
                 if (ev?["example_results"] is JsonArray er) req["example_results"] = er.DeepClone();
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         req["now"] = DateTimeOffset.UtcNow.ToString("O");
-        return _client.Call("recipe-card", req);
+        return _client.Call(CoreOps.op_recipe_card, req);
     }
 
     /// <summary>「跑这个」正门：recipe → core order-new 建 draft（不 release / 不 run；缺输入留给 can-build）。</summary>
@@ -95,7 +95,7 @@ public sealed class RecipeCardService
                 "检查 <datahome>/recipes/*.json", 1));
         var refs = recipe["refs"] as JsonObject;
         var spec = FindDoc(Path.Combine(_home, "specs"), S(refs?["spec"]?["id"]));
-        var canon = _client.Call("canonical", new JsonObject { ["value"] = recipe.DeepClone() });
+        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = recipe.DeepClone() });
         var recipeDigest = canon.Ok ? S(canon.Result?["canonical"]) : "";
         // canonical 文本不是 digest；用 canonical 内容 sha256（与 Python/C# 侧 canonical digest 无关，recipe_ref 只要求稳定摘要）。
         if (canon.Ok) recipeDigest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(recipeDigest))).ToLowerInvariant();
@@ -133,19 +133,21 @@ public sealed class RecipeCardService
         {
             ["id"] = id, ["title"] = string.IsNullOrWhiteSpace(title) ? S(recipe["title"]) : title,
             ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["actor"] = "user", ["patch"] = patch,
+            // V6-29：order-new 必选已注册 delivery_form（recipe.form 是形态 id；缺省 longform）。
+            ["delivery_form"] = form,
         };
-        var made = _client.Call("order-new", req);
+        var made = _client.Call(CoreOps.op_order_new, req);
         if (!made.Ok) return made;
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
-        var canon2 = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        var canon2 = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         if (!canon2.Ok) return canon2;
         var text = S(canon2.Result?["canonical"]);
         if (text.Length == 0)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
         var path = Path.Combine(ordersDir, id + ".json");
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);

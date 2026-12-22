@@ -7,12 +7,12 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="数据槽位（V6-22；nf-dataset-contract/1 + nf-dataset/1 + nf-dataset-slot/1 + nf-dataset-binding/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据槽位工作台标题：数据集 列契约 绑定 换数据 重装配 清单 digest" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：数据集落盘目录与只读本地不联网" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：数据集落盘目录与只读本地不联网" />
             <TextBlock x:Name="HintText" Text="数据槽位 = 有契约的结构化输入：列按名/类型/required/约束/主键；CSV/JSON 严格按契约校验（错误定位到列/行/path/fix；不做隐式转换；公式只按文本不执行）；正文/表格/图表按列名/行键/范围绑定；同 schema 换数据→绑定仍有效→可重装配；dataset/schema/rows digest 进清单。写/导入/绑定/换数据/产物保存需勾选确认（缺省拒绝、零副作用）；不联网、不执行模板表达式/脚本。" TextWrapping="Wrap" AutomationProperties.Name="数据槽位功能说明：契约 校验 定位到列 绑定 换数据 重装配 digest 确认 不执行公式" />
-            <TextBlock x:Name="LinksText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-21 对象类型建模器 列类型词表；V6-19 谁在用；V6-16 运行锁；V6-10 复现包清单；V6-05 can-build；CLI/MCP 同 digest" />
+            <TextBlock x:Name="LinksText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-21 对象类型建模器 列类型词表；V6-19 谁在用；V6-16 运行锁；V6-10 复现包清单；V6-05 can-build；CLI/MCP 同 digest" />
             <CheckBox x:Name="ConfirmCheck" Content="我确认本次写入（导入/注册契约/保存槽位/保存绑定/换数据/保存产物；需确认）" AutomationProperties.Name="写入确认：需勾选；缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
             <TextBlock Text="1) 列契约（nf-dataset-contract/1：列 name/type/required/约束/enum/主键；列名唯一）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="ContractList" Height="120" SelectionMode="Single" SelectionChanged="OnContractSelected" KeyDown="OnContractKeyDown" AutomationProperties.Name="契约列表：id 版本 列数 contract_digest schema_digest 路径；回车加载" />

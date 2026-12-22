@@ -26,7 +26,6 @@ public sealed class LocalModelService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? TryParse(string? json)
     {
@@ -35,11 +34,11 @@ public sealed class LocalModelService
     }
 
     /// <summary>只读：扫 &lt;root&gt;/local-providers/*.json 列全部本地 provider 配置（坏/被改进 invalid）。</summary>
-    public CoreResponse List() => Call("local-provider-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_local_provider_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：取已存本地 provider 配置（复核 schema/id/config_digest/关联能力卡；缺→NF-LMP-004，被改→NF-LMP-011）。</summary>
     public CoreResponse Show(string providerId) =>
-        Call("local-provider-show", new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_local_provider_show, new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
 
     /// <summary>写 op（capability edit + consent + confirm + reason）：归一化 nf-local-provider/1 并保存 local-providers/&lt;id&gt;.json。</summary>
     public CoreResponse SaveConfig(string configJson, bool confirm, string reason)
@@ -47,12 +46,12 @@ public sealed class LocalModelService
         var req = new JsonObject { ["root"] = _home, ["confirm"] = confirm, ["reason"] = reason ?? "", ["by"] = "studio" };
         var parsed = TryParse(configJson);
         if (parsed is not null) req["config"] = parsed;
-        return Call("local-provider-save", req);
+        return _client.CallOp(CoreOps.op_local_provider_save, req);
     }
 
     /// <summary>只读零写：本地连通检查（command --version 或 localhost Ollama /api/tags）；失败返回 NF-LMP-020..025 带 reason/fix。</summary>
     public CoreResponse Check(string providerId) =>
-        Call("local-model-check", new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_local_model_check, new JsonObject { ["root"] = _home, ["provider_id"] = (providerId ?? "").Trim() });
 
     /// <summary>写 op（capability edit + consent + confirm + reason）：取 V6-45 任务 + V6-48 context manifest → 本地 provider → 校验 → 写 local-runs/&lt;run_id&gt;.json。</summary>
     public CoreResponse Run(string providerId, string taskId, string callId, bool confirm, string reason)
@@ -67,17 +66,17 @@ public sealed class LocalModelService
             ["reason"] = reason ?? "",
             ["by"] = "studio",
         };
-        return Call("local-model-run", req);
+        return _client.CallOp(CoreOps.op_local_model_run, req);
     }
 
     /// <summary>只读：按 run_id 取回 nf-local-run/1 并复核摘要/篡改（缺→NF-LMP-045，被改→NF-LMP-044）。</summary>
     public CoreResponse ShowRun(string runId) =>
-        Call("local-model-show", new JsonObject { ["root"] = _home, ["run_id"] = (runId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_local_model_show, new JsonObject { ["root"] = _home, ["run_id"] = (runId ?? "").Trim() });
 
     /// <summary>只读：扫 &lt;root&gt;/local-runs/*.json 列出运行记录摘要；坏/被改进 invalid。</summary>
-    public CoreResponse ListRuns() => Call("local-model-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ListRuns() => _client.CallOp(CoreOps.op_local_model_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：复核已存运行记录的 run_digest/run_id/output_digest/status/validation → nf-local-run-verify/1。</summary>
     public CoreResponse Verify(string runId) =>
-        Call("local-model-verify", new JsonObject { ["root"] = _home, ["run_id"] = (runId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_local_model_verify, new JsonObject { ["root"] = _home, ["run_id"] = (runId ?? "").Trim() });
 }

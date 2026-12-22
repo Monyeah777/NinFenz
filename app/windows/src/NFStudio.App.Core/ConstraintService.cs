@@ -24,7 +24,6 @@ public sealed class ConstraintService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? TryParse(string? json)
     {
@@ -33,7 +32,7 @@ public sealed class ConstraintService
     }
 
     /// <summary>只读：扫 &lt;root&gt;/constraint-packs/&lt;id&gt;/&lt;version&gt;.json 列包（坏/被改进 invalid 不静默跳过）。</summary>
-    public CoreResponse List() => Call("constraint-pack-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_constraint_pack_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：取包并展示规则清单（复核 schema/id+version/pack_digest；被改→NF-CPT-014）。</summary>
     public CoreResponse Show(string packId, string? version = null)
@@ -41,7 +40,7 @@ public sealed class ConstraintService
         var req = new JsonObject { ["root"] = _home, ["pack_id"] = (packId ?? "").Trim() };
         var v = (version ?? "").Trim();
         if (v.Length > 0) req["version"] = v;
-        return Call("constraint-pack-show", req);
+        return _client.CallOp(CoreOps.op_constraint_pack_show, req);
     }
 
     /// <summary>只读：校验内联包 JSON（或已存包 packId）→ nf-constraint-validate/1。</summary>
@@ -54,7 +53,7 @@ public sealed class ConstraintService
         if (id.Length > 0) req["pack_id"] = id;
         var v = (version ?? "").Trim();
         if (v.Length > 0) req["version"] = v;
-        return Call("constraint-pack-validate", req);
+        return _client.CallOp(CoreOps.op_constraint_pack_validate, req);
     }
 
     /// <summary>只读：按已存约束包判定纯文本（--text → core 按 {"text": text} 判）→ nf-constraint-report/1；违规带 offset/line/column/context。</summary>
@@ -76,7 +75,7 @@ public sealed class ConstraintService
             foreach (var d in dis) arr.Add(d);
             req["disabled_rules"] = arr;
         }
-        return Call("constraint-eval", req);
+        return _client.CallOp(CoreOps.op_constraint_eval, req);
     }
 
     /// <summary>只读：校验候选输出对象 JSON（--output）→ nf-constraint-report/1（支持 required_fields/显式 path）。</summary>
@@ -98,7 +97,7 @@ public sealed class ConstraintService
             foreach (var d in dis) arr.Add(d);
             req["disabled_rules"] = arr;
         }
-        return Call("constraint-eval", req);
+        return _client.CallOp(CoreOps.op_constraint_eval, req);
     }
 
     /// <summary>
@@ -127,6 +126,6 @@ public sealed class ConstraintService
             foreach (var d in dis) arr.Add(d);
             req["disabled_rules"] = arr;
         }
-        return Call("constraint-attach", req);
+        return _client.CallOp(CoreOps.op_constraint_attach, req);
     }
 }

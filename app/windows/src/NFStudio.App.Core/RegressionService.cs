@@ -22,21 +22,20 @@ public sealed class RegressionService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读：校验 nf-regression-suite/1 草稿（schema/input_digest/expected/suite_digest）。</summary>
     public CoreResponse Validate(JsonObject suite)
     {
-        return Call("regression-suite-validate", new JsonObject { ["suite"] = suite.DeepClone() });
+        return _client.CallOp(CoreOps.op_regression_suite_validate, new JsonObject { ["suite"] = suite.DeepClone() });
     }
 
     /// <summary>只读：列出 root/regression-suites/*.json（valid/issues/cases/pack/recipe/digest）。</summary>
-    public CoreResponse ListSuites() => Call("regression-suite-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ListSuites() => _client.CallOp(CoreOps.op_regression_suite_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：按 suite id 显示已保存 suite（复算校验不过 → NF-REG-003）。</summary>
     public CoreResponse ShowSuite(string suiteId)
     {
-        return Call("regression-suite-show", new JsonObject { ["root"] = _home, ["id"] = (suiteId ?? "").Trim() });
+        return _client.CallOp(CoreOps.op_regression_suite_show, new JsonObject { ["root"] = _home, ["id"] = (suiteId ?? "").Trim() });
     }
 
     /// <summary>写 op（confirm+reason）：保存 suite 到 root/regression-suites/&lt;suite_id&gt;.json（同内容幂等、不覆盖异内容）。</summary>
@@ -47,7 +46,7 @@ public sealed class RegressionService
             ["root"] = _home, ["suite"] = suite.DeepClone(), ["confirm"] = confirm,
             ["reason"] = (reason ?? "").Trim(), ["by"] = "studio",
         };
-        return Call("regression-suite-save", req);
+        return _client.CallOp(CoreOps.op_regression_suite_save, req);
     }
 
     /// <summary>只读执行：按 suite（id / JSON / 文件）真实调用既有 op → nf-regression-report/1；changed 只重跑受影响 case。</summary>
@@ -64,22 +63,22 @@ public sealed class RegressionService
             req["changed"] = arr;
         }
         // 注意：core regression-run 不写 root（无 save 参数）；保存报告另走 regression-report-save（由 Code-behind 在显式确认 + 原因后调用）。
-        return Call("regression-run", req);
+        return _client.CallOp(CoreOps.op_regression_run, req);
     }
 
     /// <summary>只读：列出 root/regression-reports/*.json（valid/verdict/passed/failed/skipped/digest）。</summary>
-    public CoreResponse ListReports() => Call("regression-report-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ListReports() => _client.CallOp(CoreOps.op_regression_report_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：显示并复核一份报告（被改/不自洽 → NF-REG-011）。</summary>
     public CoreResponse ShowReport(string reportId)
     {
-        return Call("regression-report-show", new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
+        return _client.CallOp(CoreOps.op_regression_report_show, new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
     }
 
     /// <summary>只读：复核报告完整性 + 当前 suite 是否仍同 digest（current/stale）。</summary>
     public CoreResponse VerifyReport(string reportId)
     {
-        return Call("regression-report-verify", new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
+        return _client.CallOp(CoreOps.op_regression_report_verify, new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
     }
 
     /// <summary>写 op（confirm+reason）：保存前复核完整性，存 root/regression-reports/&lt;rr_id&gt;.json（旧报告不覆盖）。</summary>
@@ -90,7 +89,7 @@ public sealed class RegressionService
             ["root"] = _home, ["report"] = report.DeepClone(), ["confirm"] = confirm,
             ["reason"] = (reason ?? "").Trim(), ["by"] = "studio",
         };
-        return Call("regression-report-save", req);
+        return _client.CallOp(CoreOps.op_regression_report_save, req);
     }
 
     /// <summary>只读交付门：无 suite / 0 case / 不可执行 / 版本不符 → deliverable=false + reason/fix。</summary>
@@ -102,6 +101,6 @@ public sealed class RegressionService
         if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId!.Trim();
         if (!string.IsNullOrWhiteSpace(recipeVersion)) req["recipe_version"] = recipeVersion!.Trim();
         if (!string.IsNullOrWhiteSpace(suiteId)) req["suite_id"] = suiteId!.Trim();
-        return Call("regression-deliverable", req);
+        return _client.CallOp(CoreOps.op_regression_deliverable, req);
     }
 }

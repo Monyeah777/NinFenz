@@ -1,3 +1,4 @@
+using NFStudio.App.Core;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.ApplicationModel.DataTransfer;
@@ -6,6 +7,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class SharePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _cards = new();
     public SharePage()
     {
@@ -14,15 +16,15 @@ public sealed partial class SharePage : Page
 
     private void OnSaveFile(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var markdown = AppServices.Workbench!.Markdown;
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+        var markdown = _svc.Workbench!.Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再保存。"; return; }
         try
         {
             var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, "share-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".md");
-            File.WriteAllText(path, markdown);
+            AtomicFile.WriteAllText(path, markdown);
             StatusText.Text = "已保存 " + path;
         }
         catch (Exception ex)
@@ -33,8 +35,8 @@ public sealed partial class SharePage : Page
 
     private void OnSaveCard(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var markdown = AppServices.Workbench!.Markdown;
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+        var markdown = _svc.Workbench!.Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再生成卡片。"; return; }
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Light";
         try
@@ -43,7 +45,7 @@ public sealed partial class SharePage : Page
             var dir = Path.Combine(NFStudio.App.Core.HomePaths.DataHome(), "share");
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, "card-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".svg");
-            File.WriteAllText(path, svg);
+            AtomicFile.WriteAllText(path, svg);
             _cards.Add(path);
             StatusText.Text = "已生成卡片 " + path;
         }
@@ -64,8 +66,8 @@ public sealed partial class SharePage : Page
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var markdown = AppServices.Workbench!.Markdown;
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+        var markdown = _svc.Workbench!.Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再复制。"; return; }
         var package = new DataPackage();
         package.SetText(markdown);

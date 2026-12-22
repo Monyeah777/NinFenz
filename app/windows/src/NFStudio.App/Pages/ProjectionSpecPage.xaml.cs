@@ -21,6 +21,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ProjectionSpecPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
     private readonly System.Collections.Generic.List<string> _ids = new();
 
@@ -29,11 +30,6 @@ public sealed partial class ProjectionSpecPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -41,8 +37,6 @@ public sealed partial class ProjectionSpecPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "按声明 issues 的 path/fix 修；见 nf projection-spec --help");
 
     private void ClearErrors()
     {
@@ -52,16 +46,13 @@ public sealed partial class ProjectionSpecPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ProjectionSpecs?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ProjectionSpecs?.Root ?? "(未就绪)") +
             " · 来源：builtin spec_core_three / spec_longform_compact + <root>/projection-specs/*.json（source/path/digest 可追）";
         RefreshAll();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void ShowIssues(JsonArray? issues)
     {
@@ -87,16 +78,16 @@ public sealed partial class ProjectionSpecPage : Page
 
     private void RefreshAll()
     {
-        if (AppServices.ProjectionSpecs is null)
+        if (_svc.ProjectionSpecs is null)
         {
-            StatusText.Text = "投影声明服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "投影声明服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         _loading = true;
         ClearErrors();
         SpecList.Items.Clear();
         _ids.Clear();
-        var res = AppServices.ProjectionSpecs.SpecList();
+        var res = _svc.ProjectionSpecs.SpecList();
         if (res.Result is not JsonObject list)
         {
             ErrorText.Text = Err(res);
@@ -136,9 +127,9 @@ public sealed partial class ProjectionSpecPage : Page
 
     private void LoadSpec(string id)
     {
-        if (AppServices.ProjectionSpecs is null || string.IsNullOrWhiteSpace(id)) return;
+        if (_svc.ProjectionSpecs is null || string.IsNullOrWhiteSpace(id)) return;
         ClearErrors();
-        var res = AppServices.ProjectionSpecs.SpecShow(id);
+        var res = _svc.ProjectionSpecs.SpecShow(id);
         if (res.Result is not JsonObject shown || shown["spec"] is not JsonObject spec)
         {
             ErrorText.Text = Err(res);
@@ -206,12 +197,12 @@ public sealed partial class ProjectionSpecPage : Page
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ProjectionSpecs is null) return;
+        if (_svc.ProjectionSpecs is null) return;
         ClearErrors();
         PlacementList.Items.Clear();
         var spec = ReadSpec();
         if (spec is null) return;
-        var res = AppServices.ProjectionSpecs.SpecValidate(spec);
+        var res = _svc.ProjectionSpecs.SpecValidate(spec);
         if (res.Result is not JsonObject v)
         {
             ErrorText.Text = Err(res);
@@ -228,14 +219,14 @@ public sealed partial class ProjectionSpecPage : Page
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ProjectionSpecs is null) return;
+        if (_svc.ProjectionSpecs is null) return;
         ClearErrors();
         PlacementList.Items.Clear();
         var spec = ReadSpec();
         if (spec is null) return;
         var sources = ReadSources();
         if (ErrorText.Text.Length > 0) return;
-        var res = AppServices.ProjectionSpecs.SpecPreview(spec, sources, SourceGraph());
+        var res = _svc.ProjectionSpecs.SpecPreview(spec, sources, SourceGraph());
         if (res.Result is not JsonObject p)
         {
             ErrorText.Text = Err(res);
@@ -254,7 +245,7 @@ public sealed partial class ProjectionSpecPage : Page
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (AppServices.ProjectionSpecs is null) return;
+        if (_svc.ProjectionSpecs is null) return;
         ClearErrors();
         if (ConfirmCheck.IsChecked != true)
         {
@@ -265,7 +256,7 @@ public sealed partial class ProjectionSpecPage : Page
         if (spec is null) return;
         var sources = ReadSources();
         if (ErrorText.Text.Length > 0) return;
-        var res = AppServices.ProjectionSpecs.SpecApply(spec, true, sources, SourceGraph());
+        var res = _svc.ProjectionSpecs.SpecApply(spec, true, sources, SourceGraph());
         if (res.Result is not JsonObject a)
         {
             ErrorText.Text = Err(res);

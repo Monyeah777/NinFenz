@@ -25,7 +25,7 @@ public sealed class ExportHistory
         var list = List().ToList();
         list.Insert(0, record);
         if (list.Count > 50) list.RemoveRange(50, list.Count - 50);
-        File.WriteAllText(_path, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public ExportRecord? Latest => List().FirstOrDefault();

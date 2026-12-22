@@ -22,7 +22,6 @@ public sealed class DiffService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>把 CLI 形状的 kind:ref 规范成 core 的 from/to 输入对象（无前缀按形状猜 kind）。</summary>
     public static JsonObject ParseInput(string spec)
@@ -50,17 +49,17 @@ public sealed class DiffService
     {
         var req = new JsonObject { ["root"] = _home, ["from"] = ParseInput(fromSpec), ["to"] = ParseInput(toSpec) };
         if (context.HasValue) req["context"] = context.Value;
-        return Call("diff-build", req);
+        return _client.CallOp(CoreOps.op_diff_build, req);
     }
 
     /// <summary>只读：显示并复核已保存 diff 报告（被改/不自洽 → NF-AD-005）。</summary>
-    public CoreResponse Show(string reportId) => Call("diff-show", new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
+    public CoreResponse Show(string reportId) => _client.CallOp(CoreOps.op_diff_show, new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
 
     /// <summary>只读：复核报告 + 当前 from/to 输入 digest → current/stale（旧报告不冒充当前）。</summary>
-    public CoreResponse Verify(string reportId) => Call("diff-verify", new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
+    public CoreResponse Verify(string reportId) => _client.CallOp(CoreOps.op_diff_verify, new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim() });
 
     /// <summary>只读：列出 root/assembly-diffs/*.json（valid/issues_count/summary/report_digest；坏文件不静默跳过）。</summary>
-    public CoreResponse List() => Call("diff-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_diff_list, new JsonObject { ["root"] = _home });
 
     /// <summary>写 op（confirm+reason）：保存前复核完整性后存 root/assembly-diffs/&lt;ad_id&gt;.json（同 id 异内容 NF-AD-009 不覆盖；不写交付指针）。</summary>
     public CoreResponse Save(JsonObject report, bool confirm, string reason)
@@ -70,7 +69,7 @@ public sealed class DiffService
             ["root"] = _home, ["report"] = report.DeepClone(), ["confirm"] = confirm,
             ["reason"] = (reason ?? "").Trim(), ["by"] = "studio",
         };
-        return Call("diff-save", req);
+        return _client.CallOp(CoreOps.op_diff_save, req);
     }
 
     /// <summary>写 op（side + confirm）：显式接受 from|to 一侧为交付版 → nf-diff-accept/1 记录 + current.json 指针（缺 side NF-AD-011，缺 confirm NF-AD-012，stale NF-AD-013）。</summary>
@@ -81,24 +80,24 @@ public sealed class DiffService
             ["root"] = _home, ["id"] = (reportId ?? "").Trim(), ["side"] = (side ?? "").Trim(),
             ["confirm"] = confirm, ["reason"] = (reason ?? "").Trim(), ["by"] = "studio",
         };
-        return Call("diff-accept", req);
+        return _client.CallOp(CoreOps.op_diff_accept, req);
     }
 
     /// <summary>只读：列出接受记录 + 当前交付版指针（valid/issues；坏记录/坏指针不静默跳过）。</summary>
-    public CoreResponse ListAcceptances() => Call("diff-acceptance-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ListAcceptances() => _client.CallOp(CoreOps.op_diff_acceptance_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：显示当前交付版接受记录（缺省/current）或按 ac_id 显示一条 nf-diff-accept/1。</summary>
     public CoreResponse ShowAcceptance(string? acceptanceId = null)
     {
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(acceptanceId)) req["id"] = acceptanceId!.Trim();
-        return Call("diff-acceptance-show", req);
+        return _client.CallOp(CoreOps.op_diff_acceptance_show, req);
     }
 
     /// <summary>只读：把某条 change 的 before/after source_refs 回钉到当前源（fresh/stale/missing；不伪造链接）。</summary>
     public CoreResponse Source(string reportId, string changeId)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (reportId ?? "").Trim(), ["change_id"] = (changeId ?? "").Trim() };
-        return Call("diff-source", req);
+        return _client.CallOp(CoreOps.op_diff_source, req);
     }
 }

@@ -8,7 +8,7 @@
                 <TextBlock Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
                 <Button Content="在统一工作台打开" Click="OnOpenWorkbench" />
             </StackPanel>
-            <TextBlock Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="导入文件…" Click="OnImport" AutomationProperties.Name="Import IADE file" />
                 <Button Content="导入文件夹…" Click="OnImportFolder" />
@@ -48,7 +48,7 @@
                     <TextBox x:Name="BlockText" Header="块正文" AcceptsReturn="True" Height="160" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Content="保存块" Click="OnSaveBlock" />
-                        <TextBlock x:Name="BlockMetaText" Foreground="Gray" VerticalAlignment="Center" />
+                        <TextBlock x:Name="BlockMetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBox x:Name="AnnotationBox" Header="标注/待核" PlaceholderText="证据、约束、待核" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -79,7 +79,7 @@
                         <Button Content="Verify receipt…" Click="OnVerify" />
                     </StackPanel>
                     <TextBlock x:Name="ReceiptStatusText" TextWrapping="Wrap" />
-                    <TextBlock Text="本机 Ed25519 签名；不是第三方身份。" Foreground="Gray" />
+                    <TextBlock Text="本机 Ed25519 签名；不是第三方身份。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
             </Expander>
         </StackPanel>

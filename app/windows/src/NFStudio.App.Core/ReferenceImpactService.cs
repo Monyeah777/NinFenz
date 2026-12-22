@@ -21,7 +21,6 @@ public sealed class ReferenceImpactService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonObject Target(string kind, string? id, string? version, string? digest, string? scope)
     {
@@ -35,7 +34,7 @@ public sealed class ReferenceImpactService
 
     /// <summary>只读「谁在用」：nf-reference-impact/1（同 report_digest）。</summary>
     public CoreResponse WhoUses(string kind, string? id, string? version = null, string? digest = null, string? scope = null)
-        => Call("reference-impact", new JsonObject { ["root"] = _home, ["target"] = Target(kind, id, version, digest, scope) });
+        => _client.CallOp(CoreOps.op_reference_impact, new JsonObject { ["root"] = _home, ["target"] = Target(kind, id, version, digest, scope) });
 
     /// <summary>显式保存 fresh 报告到 reference-reports/&lt;ref_id&gt;.json（confirm 必须 true）。</summary>
     public CoreResponse Save(string kind, string? id, string? version, string? digest, string? scope, bool confirm, string? outPath = null)
@@ -45,18 +44,18 @@ public sealed class ReferenceImpactService
             ["root"] = _home, ["target"] = Target(kind, id, version, digest, scope), ["confirm"] = confirm,
         };
         if (!string.IsNullOrWhiteSpace(outPath)) req["out_path"] = outPath!.Trim();
-        return Call("reference-impact-save", req);
+        return _client.CallOp(CoreOps.op_reference_impact_save, req);
     }
 
     /// <summary>复核已保存报告：digest 复算 + index_digest 比对（stale 返回 current 重算结果）。</summary>
     public CoreResponse Verify(string reportId)
-        => Call("reference-impact-verify", new JsonObject { ["root"] = _home, ["report_id"] = (reportId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_reference_impact_verify, new JsonObject { ["root"] = _home, ["report_id"] = (reportId ?? "").Trim() });
 
     /// <summary>直接复核报告对象（不要求已保存）。</summary>
     public CoreResponse VerifyReport(JsonObject report)
-        => Call("reference-impact-verify", new JsonObject { ["root"] = _home, ["report"] = report.DeepClone() });
+        => _client.CallOp(CoreOps.op_reference_impact_verify, new JsonObject { ["root"] = _home, ["report"] = report.DeepClone() });
 
     /// <summary>只读定位 locator：V6-07 地址#JSON Pointer 或 path:&lt;相对文件&gt;#/pointer。</summary>
     public CoreResponse Locate(string locator)
-        => Call("reference-impact-locate", new JsonObject { ["root"] = _home, ["locator"] = (locator ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_reference_impact_locate, new JsonObject { ["root"] = _home, ["locator"] = (locator ?? "").Trim() });
 }

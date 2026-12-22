@@ -5,6 +5,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class ValidationPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public ValidationPage()
     {
         InitializeComponent();
@@ -12,38 +13,42 @@ public sealed partial class ValidationPage : Page
 
     private void OnAnalyze(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        var report = new NFStudio.App.Core.TextValidationService().Analyze(AppServices.Workbench!.Markdown);
+        if (!_svc.Ensure()) return;
+        var report = new NFStudio.App.Core.TextValidationService().Analyze(_svc.Workbench!.Markdown);
         StatusText.Text = $"评分 {report.Score}\n{string.Join("；", report.Stats)}\n{string.Join("\n", report.Issues)}";
     }
 
     private void OnFix(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        AppServices.Workbench!.SetMarkdown(new NFStudio.App.Core.TextValidationService().Fix(AppServices.Workbench.Markdown));
+        if (!_svc.Ensure()) return;
+        _svc.Workbench!.SetMarkdown(new NFStudio.App.Core.TextValidationService().Fix(_svc.Workbench.Markdown));
         StatusText.Text = "已修复装配结果里的连续空格/多余空行；再次装配会按草稿重算。";
     }
 
     private async void OnAiReview(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        if (!AppServices.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不评审。"; return; }
-        using var provider = new NFStudio.App.Core.OpenAiCompatibleProvider(AppServices.AiConfig);
-        var result = await provider.CompleteAsync("你是编辑；只给问题清单，不执行工具。", "评审以下 Markdown：\n" + AppServices.Workbench!.Markdown);
-        StatusText.Text = result.Ok ? result.Text : result.Error;
+        try
+        {
+            if (!_svc.Ensure()) return;
+            if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不评审。"; return; }
+            using var provider = new NFStudio.App.Core.OpenAiCompatibleProvider(_svc.AiConfig);
+            var result = await provider.CompleteAsync("你是编辑；只给问题清单，不执行工具。", "评审以下 Markdown：\n" + _svc.Workbench!.Markdown);
+            StatusText.Text = result.Ok ? result.Text : result.Error;
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnAiReview"); }
     }
 
     private void OnStyle(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        var report = new NFStudio.App.Core.StyleFingerprintService().Analyze(AppServices.Workbench!.Markdown);
+        if (!_svc.Ensure()) return;
+        var report = new NFStudio.App.Core.StyleFingerprintService().Analyze(_svc.Workbench!.Markdown);
         StatusText.Text = report.Fingerprint + "\n" + string.Join("；", report.Stats) + (report.Terms.Count > 0 ? "\n术语变体：" + string.Join("、", report.Terms) : "");
     }
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var response = AppServices.Validator!.Validate(PathBox.Text.Trim());
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+        var response = _svc.Validator!.Validate(PathBox.Text.Trim());
         StatusText.Text = response.Ok
             ? "校验通过"
             : (response.Error?.Code + ": " + response.Error?.Message);

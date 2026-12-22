@@ -17,6 +17,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class QaPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private string _setId = "";
     private string _currentDigest = "";
     private string _previousDigest = "";
@@ -30,11 +31,6 @@ public sealed partial class QaPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -42,31 +38,26 @@ public sealed partial class QaPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查 qa set/rule 输入");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Qa?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Qa?.Root ?? "(未就绪)") +
             " · 来源：<root>/projections（V6-30 只读）+ <root>/point-units（V6-26 只读）；规则：<root>/qa-rules；问答集：<root>/qa-sets；旧版：<root>/qa-set-history";
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshList()
     {
-        if (AppServices.Qa is null)
+        if (_svc.Qa is null)
         {
-            StatusText.Text = "问答服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "问答服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         SetList.Items.Clear();
-        var res = AppServices.Qa.List();
+        var res = _svc.Qa.List();
         if (res.Result is not JsonObject list)
         {
             ErrorText.Text = Err(res);
@@ -112,8 +103,8 @@ public sealed partial class QaPage : Page
 
     private void OnRule(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Qa is null) return;
-        var res = AppServices.Qa.RuleShow("qa_one_per_point");
+        if (_svc.Qa is null) return;
+        var res = _svc.Qa.RuleShow("qa_one_per_point");
         if (res.Result is not JsonObject rr)
         {
             ErrorText.Text = Err(res);
@@ -134,10 +125,10 @@ public sealed partial class QaPage : Page
 
     private void LoadSet()
     {
-        if (AppServices.Qa is null) return;
+        if (_svc.Qa is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) { StatusText.Text = "请选择或输入 set id（qaset_...）"; return; }
-        var res = AppServices.Qa.Show(id);
+        var res = _svc.Qa.Show(id);
         if (res.Result is not JsonObject sh)
         {
             ErrorText.Text = Err(res);
@@ -216,7 +207,7 @@ public sealed partial class QaPage : Page
 
     private bool EnsureWritable()
     {
-        if (AppServices.Qa is null) return false;
+        if (_svc.Qa is null) return false;
         if (_setId.Length == 0) { StatusText.Text = "请先加载问答集"; return false; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
         return true;
@@ -226,7 +217,7 @@ public sealed partial class QaPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
-        var res = AppServices.Qa!.Confirm(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa!.Confirm(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已确认 " + _selectedItem + "（门槛：来源有效且非 outdated；无来源/坏来源不会 confirmed）");
     }
 
@@ -237,7 +228,7 @@ public sealed partial class QaPage : Page
         var q = QuestionBox.Text;
         var a = AnswerBox.Text;
         if (string.IsNullOrWhiteSpace(q) && string.IsNullOrWhiteSpace(a)) { StatusText.Text = "qa-edit 至少填 question 或 answer 之一（非空）"; return; }
-        var res = AppServices.Qa!.Edit(_setId, _selectedItem, string.IsNullOrWhiteSpace(q) ? null : q, string.IsNullOrWhiteSpace(a) ? null : a, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa!.Edit(_setId, _selectedItem, string.IsNullOrWhiteSpace(q) ? null : q, string.IsNullOrWhiteSpace(a) ? null : a, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已改写 " + _selectedItem + "（source_refs 保留；status→needs_review；追加 edits/history）");
     }
 
@@ -245,22 +236,22 @@ public sealed partial class QaPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
-        var res = AppServices.Qa!.Delete(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa!.Delete(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已删除 " + _selectedItem + "（deleted tombstone 不消失；来源/历史保留；其它 item 不动）");
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        var res = AppServices.Qa!.Reproject(_setId, true, _currentDigest);
+        var res = _svc.Qa!.Reproject(_setId, true, _currentDigest);
         HandleWrite(res, "已重投影（保留 edits；只更新 changed/added/removed；confirmed 遇源改版降 needs_review；旧 set 快照保留）");
     }
 
     private void OnSourceMap(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Qa is null) return;
+        if (_svc.Qa is null) return;
         if (_setId.Length == 0) { StatusText.Text = "请先加载问答集"; return; }
-        var res = AppServices.Qa.SourceMap(_setId);
+        var res = _svc.Qa.SourceMap(_setId);
         if (res.Result is not JsonObject m)
         {
             ErrorText.Text = Err(res);

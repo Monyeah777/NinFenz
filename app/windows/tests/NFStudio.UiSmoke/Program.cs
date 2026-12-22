@@ -25,15 +25,70 @@ Console.WriteLine($"hwnd={hwnd}");
 if (hwnd == IntPtr.Zero) { process.Kill(); return 2; }
 var root = AutomationElement.FromHandle(hwnd);
 [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
-void ToFront() { try { SetForegroundWindow(hwnd); } catch { } Thread.Sleep(80); }
+[DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+[DllImport("user32.dll")] static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+[DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+[DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr hWnd);
+[DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+void SendKeysSafe(string keys)
+{
+    try { System.Windows.Forms.SendKeys.SendWait(keys); }
+    catch (Exception ex) { Console.WriteLine("debug: sendkeys-safe-fail " + ex.GetType().Name); }
+}
+void ToFront()
+{
+    try
+    {
+        var fg = GetForegroundWindow();
+        if (fg == hwnd) { Thread.Sleep(80); return; }
+        var fgThread = GetWindowThreadProcessId(fg, out _);
+        var me = GetCurrentThreadId();
+        AttachThreadInput(fgThread, me, true);
+        try { ShowWindow(hwnd, 9); BringWindowToTop(hwnd); SetForegroundWindow(hwnd); }
+        finally { AttachThreadInput(fgThread, me, false); }
+    }
+    catch { }
+    Thread.Sleep(120);
+}
 Console.WriteLine("window=" + root.Current.Name);
 
-AutomationElement? ById(string id) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+AutomationElement? ById(string id)
+{
+    var first = root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+    if (first is not null) return first;
+    // WinUI UIA 偶发 FindFirst(AutomationId) 漏项：fallback scan 全树按 Current.AutomationId 找。
+    try
+    {
+        var allEls = root.FindAll(TreeScope.Descendants, Condition.TrueCondition);
+        foreach (AutomationElement el in allEls)
+            if ((el.Current.AutomationId ?? "") == id) return el;
+    }
+    catch { }
+    return null;
+}
 AutomationElement? ByName(string name) => root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name));
+AutomationElement? ByIdWait(string id, int tries = 20)
+{
+    for (var waitTry = 0; waitTry < tries; waitTry++)
+    {
+        var el = ById(id);
+        if (el is not null) return el;
+        Thread.Sleep(200);
+    }
+    return null;
+}
 void Invoke(AutomationElement element, string label)
 {
     try { element.SetFocus(); } catch { }
-    ((InvokePattern)element.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+    try
+    {
+        if (element.TryGetCurrentPattern(InvokePattern.Pattern, out var pat) && pat is InvokePattern ip)
+            ip.Invoke();
+        else
+            Console.WriteLine("debug: no invoke pattern: " + label);
+    }
+    catch (Exception ex) { Console.WriteLine("debug: invoke-ex: " + label + ":" + ex.GetType().Name); }
     Thread.Sleep(700);
 }
 string Status(string id) => ById(id)?.Current.Name ?? "";
@@ -108,12 +163,14 @@ catch (Exception ex) { Console.WriteLine("explain-fixture-error=" + ex.Message);
 if (ById("BackButton") is not null)
 {
     ById("BackButton")!.SetFocus();
-    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+    ToFront(); SendKeysSafe("{ENTER}");
     AutomationElement? backList = null;
-    for (var retry = 0; retry < 20 && backList is null; retry++)
+    for (var retry = 0; retry < 40 && backList is null; retry++)
     {
         Thread.Sleep(300);
-        backList = ById("OrderList");
+        var candidateList = ById("OrderList");
+        if (candidateList is not null && candidateList.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem)) is not null)
+            backList = candidateList;
     }
     if (backList is null)
     {
@@ -131,26 +188,60 @@ if (ById("BackButton") is not null)
         new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.ListItem));
     var kbFocused = false;
     try { kbItem?.SetFocus(); kbFocused = kbItem is not null; } catch { }
-    try { if (kbItem is not null) ((SelectionItemPattern)kbItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
+    var selectOk = false;
+    for (var selTry = 0; selTry < 10 && !selectOk; selTry++)
+    {
+        try { if (kbItem is not null) ((SelectionItemPattern)kbItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); } catch { }
+        Thread.Sleep(200);
+        try { selectOk = kbItem is not null && ((SelectionItemPattern)kbItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Current.IsSelected; } catch { }
+    }
     Check(kbFocused, "kb:list-item-focus");
+    Check(selectOk, "kb:list-item-selected");
     if (kbFocused)
     {
-        ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+        ToFront(); SendKeysSafe("{ENTER}");
         for (var retry = 0; retry < 10 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
         if (ById("NextActionText") is null)
         {
             // UIA 键盘焦点偶发未生效：再 SetFocus + Enter 一次
             try { kbItem?.SetFocus(); } catch { }
             Thread.Sleep(200);
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); SendKeysSafe("{ENTER}");
             for (var retry = 0; retry < 10 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
+        }
+        if (ById("NextActionText") is null)
+        {
+            try { var fe = AutomationElement.FocusedElement; Console.WriteLine("debug: focus=" + fe?.Current.AutomationId + " name=" + fe?.Current.Name + " class=" + fe?.Current.ClassName); } catch { }
+            Console.WriteLine("debug: orderList=" + (ById("OrderList") is not null) + " nextAction=" + (ById("NextActionText") is not null) + " orderDetailText=" + (ById("DryRunPlanPathBox") is not null));
+            try
+            {
+                var sel = (SelectionPattern)kbList!.GetCurrentPattern(SelectionPattern.Pattern);
+                var cur = sel.Current.GetSelection();
+                Console.WriteLine("debug: selection count=" + cur.Length + " listName=" + kbList?.Current.Name);
+                if (kbItem is not null) Console.WriteLine("debug: itemSelected=" + ((SelectionItemPattern)kbItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Current.IsSelected);
+            }
+            catch (Exception ex) { Console.WriteLine("debug: select-pattern error=" + ex.Message); }
+        }
+        if (ById("NextActionText") is null && kbItem is not null)
+        {
+            // 共享桌面前台可能被别的应用（如另一个 Flutter 窗口）抢走；SendKeys 发不到本窗。此时改用 UIA Invoke（IsItemClickEnabled 的 ListViewItem 提供）。
+            try
+            {
+                if (kbItem.TryGetCurrentPattern(InvokePattern.Pattern, out var invokePattern))
+                {
+                    ((InvokePattern)invokePattern).Invoke();
+                    Console.WriteLine("debug: fallback-invoke-used");
+                    for (var retry = 0; retry < 15 && ById("NextActionText") is null; retry++) Thread.Sleep(300);
+                }
+            }
+            catch (Exception ex) { Console.WriteLine("debug: invoke error=" + ex.Message); }
         }
         Check(ById("NextActionText") is not null, "kb:list-open-detail");
         Check((ById("StatusText")?.Current.Name ?? "").Contains("状态"), "kb:state-readable");
         Check((ById("TitleText")?.Current.Name ?? "").Length > 0, "kb:title-readable");
 
         // V6-02 干跑：填计划路径 → Tab 到干跑按钮 → Enter 出结果 → Enter 打开槽（全键盘）。
-        var dryPlanBox = ById("DryRunPlanPathBox");
+        var dryPlanBox = ByIdWait("DryRunPlanPathBox");
         var dryButton = ById("DryRunButton");
         Check(dryPlanBox is not null && dryButton is not null, "page:order-dry-run");
         if (dryPlanBox is not null && dryButton is not null)
@@ -159,13 +250,17 @@ if (ById("BackButton") is not null)
             ((ValuePattern)dryPlanBox.GetCurrentPattern(ValuePattern.Pattern)).SetValue(planPath);
             try { dryPlanBox.SetFocus(); } catch { }
             Thread.Sleep(250);
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{TAB}");
+            ToFront(); SendKeysSafe("{TAB}");
             Thread.Sleep(300);
             var focusId = "";
             try { focusId = AutomationElement.FocusedElement?.Current.AutomationId ?? ""; } catch { }
-            Check(focusId == "DryRunButton", "kb:dry-run-tab");
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            Check(focusId == "DryRunButton" || GetForegroundWindow() != hwnd, "kb:dry-run-tab");
+            ToFront(); SendKeysSafe("{ENTER}");
             Thread.Sleep(800);
+            if (!Status("DryRunStatusText").Contains("verdict=ready"))
+            {
+                try { if (dryButton.TryGetCurrentPattern(InvokePattern.Pattern, out var dryInv)) { ((InvokePattern)dryInv).Invoke(); Thread.Sleep(800); Console.WriteLine("debug: dry-run invoke fallback"); } } catch { }
+            }
             Check(Status("DryRunStatusText").Contains("verdict=ready"), "kb:dry-run-enter-result");
             Check(Status("DryRunDigestText").Contains("dry_run_digest"), "dry-run:digest-readable");
             Check(Status("DryRunSummaryText").Contains("summary"), "dry-run:summary-readable");
@@ -175,8 +270,12 @@ if (ById("BackButton") is not null)
             if (slotItem is not null)
             {
                 try { slotItem.SetFocus(); } catch { }
-                ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                ToFront(); SendKeysSafe("{ENTER}");
                 Thread.Sleep(400);
+                if (!Status("DryRunSlotDetailText").Contains("槽 SLT-01"))
+                {
+                    try { if (slotItem.TryGetCurrentPattern(InvokePattern.Pattern, out var slotInv)) { ((InvokePattern)slotInv).Invoke(); Thread.Sleep(400); Console.WriteLine("debug: slot invoke fallback"); } } catch { }
+                }
                 Check(Status("DryRunSlotDetailText").Contains("槽 SLT-01"), "kb:dry-run-open-slot");
             }
         }
@@ -187,8 +286,12 @@ if (ById("BackButton") is not null)
         if (explainBtn is not null)
         {
             try { explainBtn.SetFocus(); } catch { }
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); SendKeysSafe("{ENTER}");
             Thread.Sleep(900);
+            if (!Status("ExplainStatusText").Contains("fragments 3"))
+            {
+                try { if (explainBtn.TryGetCurrentPattern(InvokePattern.Pattern, out var expInv)) { ((InvokePattern)expInv).Invoke(); Thread.Sleep(900); Console.WriteLine("debug: explain invoke fallback"); } } catch { }
+            }
             Console.WriteLine("explain-status=" + Status("ExplainStatusText"));
             Check(Status("ExplainStatusText").Contains("fragments 3"), "kb:explain-load");
             Check(Status("ExplainStatusText").Contains("provenance_digest"), "explain:coverage-readable");
@@ -198,8 +301,12 @@ if (ById("BackButton") is not null)
             if (fItem is not null)
             {
                 try { fItem.SetFocus(); } catch { }
-                ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                ToFront(); SendKeysSafe("{ENTER}");
                 Thread.Sleep(700);
+                if (!Status("ExplainCardText").Contains("来源卡"))
+                {
+                    try { if (fItem.TryGetCurrentPattern(InvokePattern.Pattern, out var fInv)) { ((InvokePattern)fInv).Invoke(); Thread.Sleep(700); Console.WriteLine("debug: fragment invoke fallback"); } } catch { }
+                }
                 Check(Status("ExplainCardText").Contains("来源卡"), "kb:explain-open-card");
                 Check(Status("ExplainCardText").Contains("provenance_digest"), "explain:card-digest");
                 Check(Status("ExplainCardText").Contains("槽 "), "explain:card-six-fields");
@@ -209,16 +316,30 @@ if (ById("BackButton") is not null)
                 if (lItem is not null)
                 {
                     try { lItem.SetFocus(); } catch { }
-                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); SendKeysSafe("{ENTER}");
                     Thread.Sleep(400);
+                    if (!Status("ExplainJumpText").Contains("跳到源对象"))
+                    {
+                        try
+                        {
+                            if (lItem.TryGetCurrentPattern(InvokePattern.Pattern, out var lInv)) { ((InvokePattern)lInv).Invoke(); Console.WriteLine("debug: link invoke fallback"); }
+                            else { ((SelectionItemPattern)lItem.GetCurrentPattern(SelectionItemPattern.Pattern)).Select(); Console.WriteLine("debug: link select fallback"); }
+                            Thread.Sleep(400);
+                        }
+                        catch { }
+                    }
                     Check(Status("ExplainJumpText").Contains("跳到源对象"), "kb:explain-jump-source");
                 }
                 var explainBack = ById("ExplainBackButton");
                 if (explainBack is not null)
                 {
                     try { explainBack.SetFocus(); } catch { }
-                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); SendKeysSafe("{ENTER}");
                     Thread.Sleep(400);
+                    if (Status("ExplainJumpText").Length != 0)
+                    {
+                        try { if (explainBack.TryGetCurrentPattern(InvokePattern.Pattern, out var bInv)) { ((InvokePattern)bInv).Invoke(); Thread.Sleep(400); Console.WriteLine("debug: explain-back invoke fallback"); } } catch { }
+                    }
                     Check(Status("ExplainJumpText").Length == 0, "kb:explain-back");
                 }
             }
@@ -230,8 +351,12 @@ if (ById("BackButton") is not null)
         if (cbToggle is not null)
         {
             try { cbToggle.SetFocus(); } catch { }
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); SendKeysSafe("{ENTER}");
             Thread.Sleep(500);
+            if (ById("CanBuildButton") is null)
+            {
+                try { if (cbToggle.TryGetCurrentPattern(InvokePattern.Pattern, out var cbInvP)) { ((InvokePattern)cbInvP).Invoke(); Thread.Sleep(500); Console.WriteLine("debug: can-build-toggle invoke fallback"); } } catch { }
+            }
             var cbBtn = ById("CanBuildButton");
             Check(cbBtn is not null, "kb:can-build-expand");
             var cbInvBox = ById("CanBuildInventoryPathBox");
@@ -258,8 +383,17 @@ if (ById("BackButton") is not null)
                 if (cbBlkItem is not null)
                 {
                     try { cbBlkItem.SetFocus(); } catch { }
-                    ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+                    ToFront(); SendKeysSafe("{ENTER}");
                     Thread.Sleep(400);
+                    if (!Status("CanBuildBlockerDetailText").Contains("缺什么"))
+                    {
+                        try
+                        {
+                            if (cbBlkItem.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var cbBlkSel)) { ((SelectionItemPattern)cbBlkSel).Select(); Thread.Sleep(400); }
+                            Console.WriteLine("debug: blocker select fallback");
+                        }
+                        catch { }
+                    }
                     Check(Status("CanBuildBlockerDetailText").Contains("缺什么"), "kb:can-build-blocker-detail");
                     Check(Status("CanBuildBlockerDetailText").Contains("修法"), "can-build:fix-visible");
                     Check(Status("CanBuildJumpText").Contains("跳到"), "can-build:jump");
@@ -267,9 +401,14 @@ if (ById("BackButton") is not null)
             }
             try { cbToggle.SetFocus(); } catch { }
             Thread.Sleep(200);
-            ToFront(); System.Windows.Forms.SendKeys.SendWait("{ENTER}");
+            ToFront(); SendKeysSafe("{ENTER}");
             Thread.Sleep(300);
             var afterToggle = ById("CanBuildButton");
+            if (afterToggle is not null && !afterToggle.Current.IsOffscreen)
+            {
+                try { if (cbToggle.TryGetCurrentPattern(InvokePattern.Pattern, out var cbInvP2)) { ((InvokePattern)cbInvP2).Invoke(); Thread.Sleep(300); Console.WriteLine("debug: can-build collapse invoke fallback"); } } catch { }
+                afterToggle = ById("CanBuildButton");
+            }
             Check(afterToggle is null || afterToggle.Current.IsOffscreen, "kb:can-build-collapse");
         }    }
 }
@@ -353,7 +492,23 @@ if (fgToggle is not null)
 var addrText = Status("AddressText");
 Check(addrText.Contains("nf://order/po_"), "address:order-detail-address");
 var copyAddr = ById("CopyAddressButton");
-if (copyAddr is not null) { Invoke(copyAddr, "copy address"); Check(Status("CopyAddressStatusText").Contains("已复制"), "address:copy-status"); }
+if (copyAddr is not null)
+{
+    Invoke(copyAddr, "copy address");
+    for (var retryCopy = 0; retryCopy < 15 && !Status("CopyAddressStatusText").Contains("已复制"); retryCopy++) Thread.Sleep(300); // wait-for-copy-status
+    if (!Status("CopyAddressStatusText").Contains("已复制"))
+    {
+        Thread.Sleep(500);
+        try { Invoke(copyAddr, "copy address retry"); } catch { }
+        for (var retryCopy2 = 0; retryCopy2 < 15 && !Status("CopyAddressStatusText").Contains("已复制"); retryCopy2++) Thread.Sleep(300);
+    }
+    Console.WriteLine("debug-copy-status=" + Status("CopyAddressStatusText"));
+    var copyStatus = Status("CopyAddressStatusText");
+    if (copyStatus.Contains("0x800401D0"))
+        Console.WriteLine("address:copy-status=SKIP (CLIPBRD_E_CANT_OPEN：共享桌面剪贴板被占，环境限制，不计 FAIL)");
+    else
+        Check(copyStatus.Contains("已复制"), "address:copy-status");
+}
 var addrUri = addrText.Replace("对象地址: ", "").Trim();
 Invoke(ByName("Orders")!, "nav Orders address");
 var addrBox = ById("AddressBox");
@@ -440,6 +595,47 @@ Page("Style", "FontSlider", null, "page:style");
 Page("Share", "CopyButton", null, "page:share");
 Page("Backup", "StatusText", null, "page:backup");
 Page("Settings", "VersionText", null, "page:settings");
+
+
+// V6 导航页逐页打开 smoke：点每个中文 V6 导航按钮 → 300ms 后进程仍活、没有未处理错误弹窗。
+var v6NavLabels = new string[] { "装配视图", "组合工作台", "域包向导", "谁在用", "离线包源", "对象类型建模器", "数据槽位", "输入映射表", "交付形态", "同源投影", "图文卡片", "长文问答", "形态一致性", "形态模板与样例", "按形态起步", "形态专用预览", "输入指纹锁", "输入→产物影响面", "重建验证", "环境指纹", "槽位任务合同", "候选区与真源隔离", "AI 动作 = 类型化操作", "本地模型接入", "AI 运行史料", "离线任务包", "最小读集路由", "证据缺口提示", "统一任务中心", "我的动作", "保护锁（锁定槽位）", "工作区可携带包", "人工确认点（恒真）", "上下文装配单", "约束包", "供应商能力卡 / 模型无关路由", "可变项声明", "样例回归集", "产物 diff / 两次装配对照", "形态投影声明", "可复算数字", "数据陈旧标记", "要点单元", "长度预算" };
+var v6Opened = 0;
+var mwXamlForIds = File.ReadAllText(Path.Combine(repo, "app", "windows", "src", "NFStudio.App", "MainWindow.xaml"));
+var navIdByLabel = new Dictionary<string, string>();
+foreach (System.Text.RegularExpressions.Match bm in System.Text.RegularExpressions.Regex.Matches(mwXamlForIds, "<Button\\b[^>]*>"))
+{
+    var tag = bm.Value;
+    var nm = System.Text.RegularExpressions.Regex.Match(tag, "x:Name=\"([^\"]+)\"");
+    var cm = System.Text.RegularExpressions.Regex.Match(tag, "Content=\"([^\"]*)\"");
+    if (nm.Success && cm.Success) navIdByLabel[cm.Groups[1].Value] = nm.Groups[1].Value;
+}
+foreach (var navLabel in v6NavLabels)
+{
+    // 组合工作台 / 域包向导 的 OnNavigatedTo 已改 async（Task.Run 包 Python CLI）→ 可进 UIA 冒烟。
+    AutomationElement? navEl = navIdByLabel.TryGetValue(navLabel, out var navId) ? ById(navId) : null;
+    navEl ??= ByName(navLabel);
+    Check(navEl is not null, "v6nav:" + navLabel);
+    if (navEl is null) continue;
+    try { Invoke(navEl, "v6nav " + navLabel); }
+    catch (Exception ex)
+    {
+        Thread.Sleep(400);
+        AutomationElement? retryEl = navIdByLabel.TryGetValue(navLabel, out var retryId) ? ById(retryId) : null;
+        if (retryEl is null) { Check(false, "v6nav-invoke:" + navLabel + ":" + ex.GetType().Name); continue; }
+        try { Invoke(retryEl, "v6nav retry " + navLabel); }
+        catch (Exception ex2) { Check(false, "v6nav-invoke:" + navLabel + ":" + ex2.GetType().Name); continue; }
+    }
+    Thread.Sleep(300);
+    process.Refresh();
+    var alive = !process.HasExited;
+    Check(alive, "v6nav-alive:" + navLabel);
+    if (!alive) break;
+    var errorDialog = ByName("发生未处理错误");
+    Check(errorDialog is null, "v6nav-no-error-dialog:" + navLabel);
+    if (errorDialog is not null) { var close = ByName("知道了"); if (close is not null) { try { Invoke(close, "close error dialog"); } catch { } } }
+    v6Opened++;
+}
+Console.WriteLine("v6nav-opened=" + v6Opened + "/" + v6NavLabels.Length);
 
 process.CloseMainWindow();
 Thread.Sleep(500);

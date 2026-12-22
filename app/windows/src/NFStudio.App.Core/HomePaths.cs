@@ -71,7 +71,7 @@ public static class HomePaths
         if (!string.IsNullOrWhiteSpace(legacy) && Directory.Exists(legacy) && Path.GetFullPath(legacy) != Path.GetFullPath(root))
             doc["migrated_from"] = legacy;
         var tmp = layout + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
         File.Move(tmp, layout, true);
     }
 
@@ -97,7 +97,7 @@ public static class HomePaths
                 File.Copy(src, dst);
                 n++;
             }
-            File.WriteAllText(marker, DateTimeOffset.UtcNow.ToString("O") + "\n" + legacy + "\n" + n + "\n");
+            AtomicFile.WriteAllText(marker, DateTimeOffset.UtcNow.ToString("O") + "\n" + legacy + "\n" + n + "\n");
             EnsureLayout(root, legacy);
             File.AppendAllText(Path.Combine(root, "logs", "migration.ndjson"),
                 JsonSerializer.Serialize(new { at = DateTimeOffset.UtcNow.ToString("O"), from = legacy, files = n }) + "\n");
@@ -124,10 +124,10 @@ public static class HomePaths
                     if (doc.RootElement.TryGetProperty("pid", out var pe) && pe.TryGetInt32(out var pid) && pid != Environment.ProcessId)
                     {
                         try { using var p = System.Diagnostics.Process.GetProcessById(pid); if (!p.HasExited) return false; }
-                        catch { }
+                        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
                     }
                 }
-                catch { }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             }
             var lockDoc = new Dictionary<string, object?>
             {
@@ -135,7 +135,7 @@ public static class HomePaths
                 ["started_at"] = DateTimeOffset.UtcNow.ToString("O"), ["heartbeat"] = DateTimeOffset.UtcNow.ToString("O")
             };
             var tmp = path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(lockDoc));
+            AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(lockDoc));
             File.Move(tmp, path, true);
             return true;
         }
@@ -157,9 +157,9 @@ public static class HomePaths
                 ["started_at"] = doc.RootElement.TryGetProperty("started_at", out var st) ? st.GetString() : null,
                 ["heartbeat"] = DateTimeOffset.UtcNow.ToString("O")
             };
-            File.WriteAllText(path, JsonSerializer.Serialize(lockDoc));
+            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(lockDoc));
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     public static void ReleaseLock(string root)
@@ -172,7 +172,7 @@ public static class HomePaths
             if (doc.RootElement.TryGetProperty("pid", out var pe) && pe.TryGetInt32(out var pid) && pid == Environment.ProcessId)
                 File.Delete(path);
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     /// <summary>保留期：tmp >7d；crashes 最近 20；backups >30d；logs >30d。返回删除文件数。</summary>
@@ -186,9 +186,9 @@ public static class HomePaths
             {
                 if (!Directory.Exists(dir)) return;
                 foreach (var fi in new DirectoryInfo(dir).EnumerateFiles("*", SearchOption.AllDirectories))
-                    if (pred(fi)) { try { fi.Delete(); n++; } catch { } }
+                    if (pred(fi)) { try { fi.Delete(); n++; } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); } }
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         Clean(Path.Combine(root, "tmp"), fi => (now - fi.LastWriteTimeUtc).TotalDays > 7);
         Clean(Path.Combine(root, "backups"), fi => (now - fi.LastWriteTimeUtc).TotalDays > 30);
@@ -199,9 +199,9 @@ public static class HomePaths
             if (Directory.Exists(crashes))
                 foreach (var fi in new DirectoryInfo(crashes).EnumerateFiles("crash-*.json")
                     .OrderByDescending(f => f.LastWriteTimeUtc).Skip(20))
-                    { try { fi.Delete(); n++; } catch { } }
+                    { try { fi.Delete(); n++; } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); } }
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         return n;
     }
 }

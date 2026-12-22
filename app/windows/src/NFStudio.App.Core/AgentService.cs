@@ -24,24 +24,24 @@ public sealed class AgentService
         }
         if (plan is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "计划不是 JSON object", "检查计划", 2));
-        return _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
+        return _client.Call(CoreOps.op_agent_plan_check, new JsonObject { ["plan"] = plan.DeepClone() });
     }
 
     public CoreResponse CheckPlanObject(JsonObject plan) =>
-        _client.Call("agent-plan-check", new JsonObject { ["plan"] = plan.DeepClone() });
+        _client.Call(CoreOps.op_agent_plan_check, new JsonObject { ["plan"] = plan.DeepClone() });
 
     public CoreResponse ExecutePlanObject(JsonObject plan, JsonObject? grant = null, int maxSteps = 10)
     {
         var args = new JsonObject { ["plan"] = plan.DeepClone(), ["max_steps"] = maxSteps };
         if (grant is not null) args["grant"] = grant.DeepClone();
-        return _client.Call("agent-plan-execute", args);
+        return _client.Call(CoreOps.op_agent_plan_execute, args);
     }
 
     public CoreResponse ExecutePlan(string path, int maxSteps = 10)
     {
         var parsed = ReadPlan(path);
         if (parsed is null) return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "计划解析失败", "检查 JSON", 2));
-        return _client.Call("agent-plan-execute", new JsonObject
+        return _client.Call(CoreOps.op_agent_plan_execute, new JsonObject
         {
             ["plan"] = parsed.DeepClone(),
             ["max_steps"] = maxSteps

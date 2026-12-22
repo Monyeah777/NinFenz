@@ -21,6 +21,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ObjectModelerPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _fields = new();
     private int _selectedField = -1;
     private bool _loading;
@@ -35,11 +36,6 @@ public sealed partial class ObjectModelerPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool Truth(JsonNode? n)
     {
@@ -48,8 +44,6 @@ public sealed partial class ObjectModelerPage : Page
 
     private static string ShortDigest(string v) => v.Length > 16 ? v.Substring(0, 16) + "…" : v;
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static string Comp(ComboBox cb)
     {
@@ -68,29 +62,26 @@ public sealed partial class ObjectModelerPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ObjectTypes?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ObjectTypes?.Root ?? "(未就绪)") +
             " · 类型库 <root>/object-types/<id>/<version>.json；实例 <root>/object-instances/<id>.json；只读本地，不联网。";
         LinksText.Text = "互操作：ref 目标按 V6-07 nf:// 地址解析（object 指向本库实例）；V6-17 域包 types/*.json 与 V6-20 已装离线包类型自动进类型列表；" +
             "V6-19 nf refs who-uses --kind object_type|object_instance 可查谁用；CLI nf object-type / nf object 与 MCP 同 digest。";
         ExportOutBox.Text = "exports/obj_export.json";
-        if (AppServices.ObjectTypes is null)
+        if (_svc.ObjectTypes is null)
         {
-            StatusText.Text = "对象类型建模器服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "对象类型建模器服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         StatusText.Text = "就绪：先「刷新类型列表」→ 选类型；字段编辑器内改完点「更新选中字段」或「添加字段」→ 实时预览 → 勾选确认 → 注册；再到实例区自动表单填写/校验/保存/导出/搜索。";
         RefreshTypes();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private bool Ready()
     {
-        if (AppServices.ObjectTypes is null)
+        if (_svc.ObjectTypes is null)
         {
             ErrorText.Text = "对象类型建模器服务未就绪";
             return false;
@@ -104,7 +95,7 @@ public sealed partial class ObjectModelerPage : Page
     private void RefreshTypes()
     {
         if (!Ready()) return;
-        var svc = AppServices.ObjectTypes!;
+        var svc = _svc.ObjectTypes!;
         var res = svc.TypeList();
         TypeList.Items.Clear();
         if (res.Result is not JsonObject r)
@@ -182,8 +173,8 @@ public sealed partial class ObjectModelerPage : Page
 
     private void PreviewType(bool fillError = true)
     {
-        if (AppServices.ObjectTypes is null || TypeIdBox is null) return;
-        var res = AppServices.ObjectTypes.TypeValidate(BuildDraft());
+        if (_svc.ObjectTypes is null || TypeIdBox is null) return;
+        var res = _svc.ObjectTypes.TypeValidate(BuildDraft());
         if (res.Result is not JsonObject r)
         {
             ErrorText.Text = Err(res);
@@ -240,7 +231,7 @@ public sealed partial class ObjectModelerPage : Page
     private void LoadType(string id, string? version)
     {
         if (!Ready()) return;
-        var res = AppServices.ObjectTypes!.TypeShow(id, version);
+        var res = _svc.ObjectTypes!.TypeShow(id, version);
         if (res.Result is not JsonObject r || !Truth(r["found"]))
         {
             ErrorText.Text = res.Result is JsonObject rr ? "未找到类型 " + id : Err(res);
@@ -482,7 +473,7 @@ public sealed partial class ObjectModelerPage : Page
         if (!Ready()) return;
         var draft = BuildDraft();
         var confirm = ConfirmCheck.IsChecked == true;
-        var res = AppServices.ObjectTypes!.TypeRegister(draft, confirm);
+        var res = _svc.ObjectTypes!.TypeRegister(draft, confirm);
         if (res.Result is JsonObject r)
         {
             StatusText.Text = "已注册 " + S(r["id"]) + "@" + S(r["version"]) + "（already=" + S(r["already"]) + "）· type_digest=" +
@@ -520,10 +511,10 @@ public sealed partial class ObjectModelerPage : Page
                 if (v.TryGetValue<string>(out var s)) return s;
                 if (v.TryGetValue<bool>(out var b)) return b ? "true" : "false";
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return n.ToJsonString();
         }
-        return n.ToJsonString();
+        return n?.ToJsonString() ?? "";
     }
 
     private void BuildForm(JsonObject form, JsonObject? values)
@@ -615,7 +606,7 @@ public sealed partial class ObjectModelerPage : Page
                 if (v.TryGetValue<string>(out var s)) return s;
                 if (v.TryGetValue<bool>(out var b)) return b ? "true" : "false";
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return n.ToJsonString();
         }
         return n.ToJsonString();
@@ -694,7 +685,7 @@ public sealed partial class ObjectModelerPage : Page
         if (!Ready()) return;
         var typeId = TypeIdForInstance();
         if (typeId.Length == 0) { ErrorText.Text = "先选类型或在实例类型 id 里填类型 id"; return; }
-        var res = AppServices.ObjectTypes!.TypeShow(typeId);
+        var res = _svc.ObjectTypes!.TypeShow(typeId);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["form"] is not JsonObject form)
         {
             ErrorText.Text = res.Result is JsonObject ? "类型不存在：先用 object-type register 注册 " + typeId : Err(res);
@@ -717,7 +708,7 @@ public sealed partial class ObjectModelerPage : Page
         var typeId = TypeIdForInstance();
         if (typeId.Length == 0) { ErrorText.Text = "缺少实例类型 id"; return; }
         var id = (InstanceIdBox.Text ?? "").Trim();
-        var res = AppServices.ObjectTypes!.InstanceValidate(typeId, CollectForm(), DeferRefsCheck.IsChecked == true, id.Length > 0 ? id : null);
+        var res = _svc.ObjectTypes!.InstanceValidate(typeId, CollectForm(), DeferRefsCheck.IsChecked == true, id.Length > 0 ? id : null);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var issues = r["issues"] as JsonArray;
         ShowIssues(issues);
@@ -734,7 +725,7 @@ public sealed partial class ObjectModelerPage : Page
         if (typeId.Length == 0) { ErrorText.Text = "缺少实例类型 id"; return; }
         var id = (InstanceIdBox.Text ?? "").Trim();
         var upgrade = UpgradeCheck.IsChecked == true;
-        var res = AppServices.ObjectTypes!.InstanceSave(typeId, CollectForm(), id.Length > 0 ? id : null,
+        var res = _svc.ObjectTypes!.InstanceSave(typeId, CollectForm(), id.Length > 0 ? id : null,
             ConfirmCheck.IsChecked == true, upgrade ? _activeVersion : null, upgrade,
             null, DeferRefsCheck.IsChecked == true);
         if (res.Result is JsonObject r)
@@ -754,8 +745,8 @@ public sealed partial class ObjectModelerPage : Page
 
     private void RefreshInstances()
     {
-        if (AppServices.ObjectTypes is null) return;
-        var res = AppServices.ObjectTypes.InstanceList(null);
+        if (_svc.ObjectTypes is null) return;
+        var res = _svc.ObjectTypes.InstanceList(null);
         InstanceList.Items.Clear();
         if (res.Result is not JsonObject r) return;
         foreach (var i in r["instances"] as JsonArray ?? new JsonArray())
@@ -779,7 +770,7 @@ public sealed partial class ObjectModelerPage : Page
     private void LoadInstance(string id)
     {
         if (!Ready()) return;
-        var res = AppServices.ObjectTypes!.InstanceShow(id);
+        var res = _svc.ObjectTypes!.InstanceShow(id);
         if (res.Result is not JsonObject r || !Truth(r["found"]))
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到实例 " + id : Err(res);
@@ -791,7 +782,7 @@ public sealed partial class ObjectModelerPage : Page
         var ver = S(inst["type_version"]);
         InstanceIdBox.Text = S(inst["id"]);
         InstanceTypeBox.Text = ty;
-        var tshow = AppServices.ObjectTypes.TypeShow(ty, ver);
+        var tshow = _svc.ObjectTypes.TypeShow(ty, ver);
         if (tshow.Result is JsonObject ts && Truth(ts["found"]) && ts["form"] is JsonObject form)
         {
             BuildForm(form, inst["fields"] as JsonObject ?? new JsonObject());
@@ -810,7 +801,7 @@ public sealed partial class ObjectModelerPage : Page
     private void OnRevalidate(object sender, RoutedEventArgs e)
     {
         if (!Ready()) return;
-        var res = AppServices.ObjectTypes!.InstanceRevalidate(null);
+        var res = _svc.ObjectTypes!.InstanceRevalidate(null);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>();
         foreach (var x in r["results"] as JsonArray ?? new JsonArray())
@@ -834,7 +825,7 @@ public sealed partial class ObjectModelerPage : Page
         if (!Ready()) return;
         var id = (InstanceIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "先选中/打开一个实例再导出"; return; }
-        var res = AppServices.ObjectTypes!.InstanceExport(id, (ExportOutBox.Text ?? "").Trim(), ConfirmCheck.IsChecked == true);
+        var res = _svc.ObjectTypes!.InstanceExport(id, (ExportOutBox.Text ?? "").Trim(), ConfirmCheck.IsChecked == true);
         if (res.Result is JsonObject r)
         {
             ExportResultText.Text = "已导出 " + S(r["id"]) + " → " + S(r["out"]) + " · schema_valid=" + S(r["schema_valid"]) +
@@ -854,13 +845,13 @@ public sealed partial class ObjectModelerPage : Page
     {
         if (!Ready()) return;
         var rel = (ExportOutBox.Text ?? "").Trim();
-        var root = AppServices.ObjectTypes!.Root;
+        var root = _svc.ObjectTypes!.Root;
         var path = System.IO.Path.Combine(root, rel.Replace('/', System.IO.Path.DirectorySeparatorChar));
         try
         {
             var doc = JsonNode.Parse(System.IO.File.ReadAllText(path)) as JsonObject;
             if (doc is null) { ExportResultText.Text = "导出物不是 JSON object：" + rel; return; }
-            var res = AppServices.ObjectTypes.ExportVerify(doc, null, true);
+            var res = _svc.ObjectTypes.ExportVerify(doc, null, true);
             if (res.Result is JsonObject r)
             {
                 var issues = r["issues"] as JsonArray ?? new JsonArray();
@@ -882,7 +873,7 @@ public sealed partial class ObjectModelerPage : Page
         if (!Ready()) return;
         var id = (InstanceIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "先选中/打开一个实例再删除"; return; }
-        var res = AppServices.ObjectTypes!.InstanceDelete(id, ConfirmCheck.IsChecked == true);
+        var res = _svc.ObjectTypes!.InstanceDelete(id, ConfirmCheck.IsChecked == true);
         if (res.Result is JsonObject r)
         {
             StatusText.Text = "已删除实例 " + id + "（path=" + S(r["path"]) + "）；指向它的 ref 重验将报 NF-OBJ-028（不静默有效）。";
@@ -905,7 +896,7 @@ public sealed partial class ObjectModelerPage : Page
         if (q.Length == 0) { ErrorText.Text = "搜索词不能为空（按实例的 type / fields 字段名 / 字段值子串匹配）"; return; }
         var typeId = (InstanceTypeBox.Text ?? "").Trim();
         var field = (SearchFieldBox.Text ?? "").Trim();
-        var res = AppServices.ObjectTypes!.InstanceSearch(q, typeId.Length > 0 ? typeId : null, field.Length > 0 ? field : null, null);
+        var res = _svc.ObjectTypes!.InstanceSearch(q, typeId.Length > 0 ? typeId : null, field.Length > 0 ? field : null, null);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         SearchResultList.Items.Clear();
         foreach (var h in r["hits"] as JsonArray ?? new JsonArray())

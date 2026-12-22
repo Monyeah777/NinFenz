@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="形态专用预览（V6-37 · nf-form-preview/1）：长文=分块 blocks · 卡片=分页 pages · 问答=列表 list；与真实 export 可见文本 parity（aligned / mismatch）；来源锚点回源。只读，不写数据根" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态专用预览标题：长文分块 卡片分页 问答列表 与真实导出一致 来源锚点回源 只读" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：artifact 从 projections/card-decks/qa-sets 读取；来源回源读 point-units/computed-numbers/projections；预览不写盘" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：artifact 从 projections/card-decks/qa-sets 读取；来源回源读 point-units/computed-numbers/projections；预览不写盘" />
 
             <TextBlock Text="选 artifact（形态由 artifact 决定：projection_graph→长文 blocks · card_deck→卡片 pages 分页 · qa_set→问答 list）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -33,8 +33,8 @@
             </StackPanel>
 
             <TextBlock x:Name="DigestText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="摘要：preview id、preview_digest、preview_html_digest、view kind、item/page 数量；与 CLI 和 MCP 同 digest" />
-            <TextBlock x:Name="ParityText" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="DarkOrange" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出一致性 parity：aligned 文字值、format、preview_text_digest、expected_text_digest、export_digest，mismatch 时给出 first_diff 文字（不只颜色）" />
-            <TextBlock x:Name="HtmlSummaryText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="preview_html 摘要：静态 HTML 无 script，所有文本转义，lang 标题 主内容与来源锚点区域；卡片有分页导航，问答有列表与状态文字" />
+            <TextBlock x:Name="ParityText" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出一致性 parity：aligned 文字值、format、preview_text_digest、expected_text_digest、export_digest，mismatch 时给出 first_diff 文字（不只颜色）" />
+            <TextBlock x:Name="HtmlSummaryText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="preview_html 摘要：静态 HTML 无 script，所有文本转义，lang 标题 主内容与来源锚点区域；卡片有分页导航，问答有列表与状态文字" />
 
             <StackPanel x:Name="LongformPanel" Visibility="Collapsed" Spacing="6">
                 <TextBlock Text="长文预览（blocks：标题 / 导语 / 小节标题 / 段落 / 来源，按形态 unit 顺序；不是卡片或问答）" FontWeight="Bold" TextWrapping="Wrap" />
@@ -66,8 +66,8 @@
             <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：valid、stale、digest 是否一致、parity aligned、issues fix；被改或过期不能通过" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已加载 长文 卡片 问答 已对齐 未对齐 过期 缺失等" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PRV 等错误码 message path fix；只读操作不崩溃" />
-            <TextBlock Text="说明：长文/卡片/问答各自形态化展示，不用长文页冒充卡片或问答；parity 来自真实 V6-10 export（与 V6-34 sample-export 同路径），aligned=true 才算对齐；本机 WinUI 构建/UI smoke/读屏实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PRV 等错误码 message path fix；只读操作不崩溃" />
+            <TextBlock Text="说明：长文/卡片/问答各自形态化展示，不用长文页冒充卡片或问答；parity 来自真实 V6-10 export（与 V6-34 sample-export 同路径），aligned=true 才算对齐；本机 WinUI 构建/UI smoke/读屏实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

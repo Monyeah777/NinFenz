@@ -78,7 +78,7 @@ public sealed class BatchJobService
             items = results.Select(r => new { path = r.Path, ok = r.Ok, message = r.Message, sha256 = File.Exists(r.Path) ? Sha(r.Path) : "" }),
             events
         };
-        File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
         return new BatchJobResult(results, events, manifestPath);
     }
 

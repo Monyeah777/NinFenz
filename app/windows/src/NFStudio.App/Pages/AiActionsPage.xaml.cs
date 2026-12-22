@@ -22,33 +22,22 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class AiActionsPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public AiActionsPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.AiActions?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.AiActions?.Root ?? "(未就绪)") +
             " · kinds/show/journal/sessions/replay/verify 只读不写；preview 只写 journal preview 事件（不改 target；query/validate 只读零写）；apply/undo/redo/session-undo 写 journal+target（需勾选确认）；reject 只写 journal 不改目标";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -152,13 +141,13 @@ public sealed partial class AiActionsPage : Page
 
     private void OnKinds(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Kinds();
+        var res = _svc.AiActions.Kinds();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "已注册 AI 动作 kind " + S(r["count"]) + " 个 · kinds_digest=" + S(r["kinds_digest"]) + "（只读；白名单之外一律 NF-ACT-002 拒）" };
         if (r["kinds"] is JsonArray ka) foreach (var k in ka) if (k is JsonObject ko)
-            lines.Add("  " + S(ko["kind"]) + (S(ko["mutating"]) == "true" ? " [mutating]" : " [只读]") + " · required=" + (ko["required_args"]?.ToJsonString() ?? "[]") + " · optional=" + (ko["optional_args"]?.ToJsonString() ?? "[]") + "\n    " + S(ko["description"]));
+            lines.Add("  " + S(ko["kind"]) + (Truth(ko["mutating"]) ? " [mutating]" : " [只读]") + " · required=" + (ko["required_args"]?.ToJsonString() ?? "[]") + " · optional=" + (ko["optional_args"]?.ToJsonString() ?? "[]") + "\n    " + S(ko["description"]));
         lines.Add("没有 append-text / 直接写文本 op：写文本只能走 slot-edit / block-rewrite / suggestion-insert 的 preview→apply。");
         JournalText.Text = string.Join("\n", lines);
         VerdictText.Text = "白名单已加载（5 个注册 kind）";
@@ -166,23 +155,23 @@ public sealed partial class AiActionsPage : Page
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Preview(Kind(), TargetBox.Text, ArgsBox.Text, ActorBox.Text, ModelBox.Text, ProviderBox.Text, SessionBox.Text, GoalBox.Text);
+        var res = _svc.AiActions.Preview(Kind(), TargetBox.Text, ArgsBox.Text, ActorBox.Text, ModelBox.Text, ProviderBox.Text, SessionBox.Text, GoalBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "preview 被拒绝（零写 target）"; return; }
         RenderAction(r);
         if (r["session_id"] is not null && S(r["session_id"]).Length > 0 && SessionBox.Text.Trim().Length == 0) SessionBox.Text = S(r["session_id"]);
         if (r["action_id"] is not null && ActionIdBox.Text.Trim().Length == 0) ActionIdBox.Text = S(r["action_id"]);
-        var ro = S(r["read_only"]) == "true";
+        var ro = Truth(r["read_only"]);
         VerdictText.Text = ro ? "只读 kind：不写 journal、不建目录、不写 target（root 零变化）" : "preview 已写入 journal 的 preview 事件（target 尚未改动）；核对 before/after/diff 后勾选确认再点「应用 preview」";
         ShowIssues(null);
     }
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Show(ActionIdBox.Text, SessionBox.Text, IntOrNull(SeqBox.Text));
+        var res = _svc.AiActions.Show(ActionIdBox.Text, SessionBox.Text, IntOrNull(SeqBox.Text));
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderAction(r);
         VerdictText.Text = "动作投影 status=" + S(r["status"]) + "（journal 是唯一真源；被改 journal 会拒绝）";
@@ -190,9 +179,9 @@ public sealed partial class AiActionsPage : Page
 
     private void OnSessions(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Sessions();
+        var res = _svc.AiActions.Sessions();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "动作会话 " + S(r["count"]) + " 个 · invalid " + ((r["invalid"] as JsonArray)?.Count ?? 0) + " · sessions_digest=" + S(r["sessions_digest"]) };
         if (r["sessions"] is JsonArray sa) foreach (var s in sa) if (s is JsonObject so)
@@ -205,9 +194,9 @@ public sealed partial class AiActionsPage : Page
 
     private void OnJournal(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Journal(SessionBox.Text);
+        var res = _svc.AiActions.Journal(SessionBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "journal session_id=" + S(r["session_id"]) + " · entries=" + ((r["entries"] as JsonArray)?.Count ?? 0) + " · head_digest=" + S(r["head_digest"]) + " · journal_digest=" + S(r["journal_digest"]) };
         if (r["entries"] is JsonArray ea) foreach (var en in ea) if (en is JsonObject eo)
@@ -218,9 +207,9 @@ public sealed partial class AiActionsPage : Page
 
     private void OnReplay(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Replay(SessionBox.Text, IntOrNull(SeqBox.Text));
+        var res = _svc.AiActions.Replay(SessionBox.Text, IntOrNull(SeqBox.Text));
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "replay session=" + S(r["session_id"]) + " · to_seq=" + S(r["to_seq"]) + "/" + S(r["total_seq"]) + " · ok=" + S(r["ok"]) + " · replay_digest=" + S(r["replay_digest"]) };
         if (r["steps"] is JsonArray sts) foreach (var st in sts) if (st is JsonObject so)
@@ -234,9 +223,9 @@ public sealed partial class AiActionsPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.AiActions.Verify(SessionBox.Text);
+        var res = _svc.AiActions.Verify(SessionBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ReplayText.Text = "verify ok=" + S(r["ok"]) + " · checked_sessions=" + S(r["checked_sessions"]) + " · checked_entries=" + S(r["checked_entries"]) + " · verify_digest=" + S(r["verify_digest"]);
         var n = ShowIssues(r["issues"]);
@@ -245,10 +234,10 @@ public sealed partial class AiActionsPage : Page
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] apply 被拒绝：缺少显式确认（请勾选确认框）；修复：核对 preview 的 before/after/diff 后勾选确认；零写"; return; }
-        var res = AppServices.AiActions.Apply(ActionIdBox.Text, true);
+        var res = _svc.AiActions.Apply(ActionIdBox.Text, true);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "apply 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已应用：target 已写，journal 已追加 apply 事件；result_digest=" + S(r["result_digest"]) + " · already=" + S(r["already"]);
@@ -256,10 +245,10 @@ public sealed partial class AiActionsPage : Page
 
     private void OnUndo(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] undo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
-        var res = AppServices.AiActions.Undo(ActionIdBox.Text, SessionBox.Text, true);
+        var res = _svc.AiActions.Undo(ActionIdBox.Text, SessionBox.Text, true);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "undo 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已撤销：target 恢复 preview.before_digest，journal 追加 undo 事件；status=" + S(r["status"]) + " · already=" + S(r["already"]);
@@ -267,10 +256,10 @@ public sealed partial class AiActionsPage : Page
 
     private void OnRedo(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] redo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
-        var res = AppServices.AiActions.Redo(ActionIdBox.Text, SessionBox.Text, true);
+        var res = _svc.AiActions.Redo(ActionIdBox.Text, SessionBox.Text, true);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "redo 被拒绝（target 未改动）"; return; }
         RenderAction(r);
         VerdictText.Text = "已重做：target 回到 preview.after_digest，journal 追加 redo 事件；redo_count=" + S(r["redo_count"]) + " · already=" + S(r["already"]);
@@ -278,10 +267,10 @@ public sealed partial class AiActionsPage : Page
 
     private void OnReject(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-ACT-031] reject 被拒绝：原因不能为空；修复：填写非空原因；零写"; return; }
-        var res = AppServices.AiActions.Reject(ActionIdBox.Text, ReasonBox.Text);
+        var res = _svc.AiActions.Reject(ActionIdBox.Text, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderAction(r);
         VerdictText.Text = "preview 已拒绝（不改 target，只追加 reject 事件）；status=" + S(r["status"]) + " · reason=" + S(r["rejection_reason"]);
@@ -289,11 +278,11 @@ public sealed partial class AiActionsPage : Page
 
     private void OnSessionUndo(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.AiActions is null) { ErrorText.Text = "动作服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-ACT-030] session-undo 被拒绝：缺少显式确认（请勾选确认框）；零写"; return; }
         var toSeq = IntOrNull(ToSeqBox.Text) ?? 0;
-        var res = AppServices.AiActions.SessionUndo(SessionBox.Text, toSeq, true);
+        var res = _svc.AiActions.SessionUndo(SessionBox.Text, toSeq, true);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "session-undo 被拒绝（零写）"; return; }
         var lines = new List<string>
         {

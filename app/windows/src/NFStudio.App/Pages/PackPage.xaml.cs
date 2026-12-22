@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class PackPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly PackStore _store = new();
 
     public PackPage()
@@ -19,22 +20,26 @@ public sealed partial class PackPage : Page
 
     private async void OnInstall(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var picker = new Windows.Storage.Pickers.FolderPicker();
-        picker.FileTypeFilter.Add("*");
-        WindowInterop.InitializePicker(picker, this);
-        var folder = await picker.PickSingleFolderAsync();
-        if (folder is null) return;
         try
         {
-            var response = AppServices.PackInstaller!.Install(folder.Path, _store.Root);
-            StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
-            Refresh();
+            if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+            var picker = new Windows.Storage.Pickers.FolderPicker();
+            picker.FileTypeFilter.Add("*");
+            WindowInterop.InitializePicker(picker, this);
+            var folder = await picker.PickSingleFolderAsync();
+            if (folder is null) return;
+            try
+            {
+                var response = _svc.PackInstaller!.Install(folder.Path, _store.Root);
+                StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
+                Refresh();
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = "安装失败：" + ex.Message;
+            }
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = "安装失败：" + ex.Message;
-        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnInstall"); }
     }
 
     private void Refresh()

@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class CommandPalettePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly StudioWorkspace _workspace = new();
     private CapabilityCatalog? _catalog;
     private IReadOnlyList<StudioCapability> _shownCapabilities = Array.Empty<StudioCapability>();
@@ -95,12 +96,12 @@ public sealed partial class CommandPalettePage : Page
 
     private void OnValidatePlan(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
         try
         {
             var plan = System.Text.Json.Nodes.JsonNode.Parse(PlanBox.Text) as System.Text.Json.Nodes.JsonObject;
-            var response = plan is null ? null : AppServices.Agent!.CheckPlanObject(plan);
+            var response = plan is null ? null : _svc.Agent!.CheckPlanObject(plan);
             StatusText.Text = response?.Ok == true ? "计划通过校验" : (response?.Error?.Code + ": " + response?.Error?.Message);
         }
         catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
@@ -110,8 +111,8 @@ public sealed partial class CommandPalettePage : Page
     private void LoadMyActions()
     {
         MyActionsList.Items.Clear();
-        if (!AppServices.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + AppServices.Error; return; }
-        var r = AppServices.MyActions!.List();
+        if (!_svc.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + _svc.Error; return; }
+        var r = _svc.MyActions!.List();
         if (!r.Ok) { MyActionsMetaText.Text = "我的动作不可用：" + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
         var res = r.Result;
         var shown = 0;
@@ -132,9 +133,9 @@ public sealed partial class CommandPalettePage : Page
 
     private void OnMyActionsRefresh(object sender, RoutedEventArgs e) => LoadMyActions();
 
-    private void OnMyActionsOpen(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(MyActionsPage));
+    private void OnMyActionsOpen(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(MyActionsPage), ServiceGraph.Current);
 
-    private void OnMyActionOpen(object sender, ItemClickEventArgs e) => Frame.Navigate(typeof(MyActionsPage));
+    private void OnMyActionOpen(object sender, ItemClickEventArgs e) => Frame.Navigate(typeof(MyActionsPage), ServiceGraph.Current);
 
     private void Show(IReadOnlyList<StudioRoute> routes)
     {

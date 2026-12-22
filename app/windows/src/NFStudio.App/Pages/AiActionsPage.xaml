@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="AI 动作 = 类型化操作（V6-47 · nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：AI/agent 只能调已注册的 kind（slot-edit 改槽 / block-rewrite 改选中块 / suggestion-insert 插建议 / query 查 / validate 验）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ 显式确认 apply（校验 before_digest/契约）→ 可 undo/redo；整会话可回退到初始/指定 seq；每次动作都进只追加 journal，可 replay 重建状态 digest 与执行一致。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 动作类型化操作标题：V6-47：已注册 kind 白名单 slot-edit block-rewrite suggestion-insert query validate；无直接追加文本后门；预览 不写目标；应用 需确认；可撤销 重做；整会话撤销；journal 只追加 可回放 篡改拒绝" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：kinds show journal sessions replay verify 只读不写；preview 只写 journal preview 事件不改 target；query validate 只读零写；apply undo redo session-undo 写 journal 与 target；reject 只写 journal" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：kinds show journal sessions replay verify 只读不写；preview 只写 journal preview 事件不改 target；query validate 只读零写；apply undo redo session-undo 写 journal 与 target；reject 只写 journal" />
 
             <TextBlock Text="1) 已注册动作类型（白名单）与 preview（mutating 只写 journal preview，不写 target）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -60,7 +60,7 @@
             </StackPanel>
             <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="结果行：显示 preview 已写入 journal 目标未改动；已应用；已撤销；已重做；已拒绝；整会话撤销 已恢复到 初始或指定 序号；错误 提示 与 错误码" />
             <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="26" AutomationProperties.Name="问题清单：逐条显示 NF-ACT 错误码 路径 消息 与 修复 建议；validate query 与 replay verify 的 issues 都列在这里" />
-            <TextBlock x:Name="ErrorText" Foreground="DarkRed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 如 NF-ACT-002 未注册 kind；NF-ACT-030 缺确认；NF-ACT-020 过期；NF-ACT-040 journal 被改；NF-ACT-041 断链；附 修复 指引" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心错误码 如 NF-ACT-002 未注册 kind；NF-ACT-030 缺确认；NF-ACT-020 过期；NF-ACT-040 journal 被改；NF-ACT-041 断链；附 修复 指引" />
         </StackPanel>
     </ScrollViewer>
 </Page>

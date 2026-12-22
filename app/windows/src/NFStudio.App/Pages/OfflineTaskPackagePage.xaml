@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="CCOS 离线任务包（V6-53 · nf-offline-task-package/1 · nf-task-profile/1 · nf-task-result/1 · nf-task-confirmation/1）：导出 zip → 另一机/外部跑 → 导回校验 → 人显式确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：CCOS 离线任务包页面返回" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import-result confirm 是写 op 需 confirm 与 reason；inspect verify list run-result result-show result-verify result-list 只读零写；人的确认独立显式且永久保留" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import-result confirm 是写 op 需 confirm 与 reason；inspect verify list run-result result-show result-verify result-list 只读零写；人的确认独立显式且永久保留" />
 
             <TextBlock Text="1) 导出离线任务包（写：task-package-export；需 confirm+reason；任务/画像/上下文/输入/payload+manifest sha256）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">

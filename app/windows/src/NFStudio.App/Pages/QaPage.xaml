@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="长文→问答（V6-32；nf-qa-rule/1 · nf-qa-set/1 · nf-qa-source-map/1：V6-30 来源图 point_unit sources → 候选 Q/A，每条 A 带 source_refs(路径/版本/摘要/引文)；问答↔来源互跳；无来源/坏来源不给已确认；可改可删留痕；改源 reproject）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到问答标题：规则化候选问答 每条答案必带来源块 问答与来源互跳 无来源不给已确认 可改可删保留 history 改源后重投影" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；问答规则在 qa-rules 问答集在 qa-sets 旧版在 qa-set-history" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；问答规则在 qa-rules 问答集在 qa-sets 旧版在 qa-set-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="SetIdBox" Header="set id（qaset_...）" Width="300" AutomationProperties.Name="问答集 set id 输入：qaset_ 开头 16 位小写字母数字" />
                 <Button x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷问答集列表：qa-list 只读 显示 state fresh outdated invalid ready item_count 状态计数 pending changed added removed unchanged" />
@@ -38,8 +38,8 @@
             <TextBlock Text="双向来源地图（qa-source-map：source→items 列表/计数/路径；零项明确；坏 source 标 invalid；missing 列已删来源；item→source 看详情里的 source_refs.path/locator）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="MapList" Height="190" SelectionMode="Single" AutomationProperties.Name="来源地图列表：source id 到 items 计数 状态 valid outdated invalid zero missing 每个 item 的 qa_id 状态 有效状态 路径；文字标记不只颜色" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 fresh outdated invalid ready 已确认 需复核 已删除 已重投影 写入被拒绝 零写入，不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-QA 错误码 message path fix 或 issues 的 code path message fix" />
-            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；无来源或坏来源的 A 永不显示已确认。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-QA 错误码 message path fix 或 issues 的 code path message fix" />
+            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；无来源或坏来源的 A 永不显示已确认。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="人工确认点（恒真）（V6-56 · nf-human-confirmation/1）：AI-origin 内容进正文/交付/标已审前必须有具名人类对匹配 subject digest 的确认；接受人是身份不是点击量；批量逐项显式列全 digest，缺项不许默默通过；无确认→blocked（export/deliver/mark-reviewed 不可，accepted=true 不能绕过）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：人工确认点页面返回" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op 需 confirm 与 reason；机器身份 空 reason 无 digest 拒；确认只增不改不删" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op 需 confirm 与 reason；机器身份 空 reason 无 digest 拒；确认只增不改不删" />
 
             <TextBlock Text="1) 单条确认（写 op：human-confirm；具名人类 principal + subject digest + 明确 reason；机器/模型身份拒 NF-HC-002）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -48,7 +48,7 @@
                 <Button x:Name="ListButton" Content="list 列表" Click="OnList" AccessKey="L" TabIndex="21" AutomationProperties.Name="列出确认与批次；坏记录进 invalid 不静默跳过" />
             </StackPanel>
             <ListBox x:Name="ConfirmationsList" Height="150" TabIndex="22" AutomationProperties.Name="人工确认列表：显示 confirmation_id subject digest 确认人姓名 id 角色 状态 已确认 或 待确认 或 tampered 被改；批次列表；invalid 不跳过" />
-            <TextBlock x:Name="ErrorText" Foreground="DarkRed" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误显示：NF-HC 错误码 消息 修复 path" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误显示：NF-HC 错误码 消息 修复 path" />
             <TextBlock x:Name="FailureReasonText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="失败原因与修复：缺项 missing digest；机器身份；空 reason；无 digest；阻断 blocked 不能导出交付或标已审" />
         </StackPanel>
     </ScrollViewer>

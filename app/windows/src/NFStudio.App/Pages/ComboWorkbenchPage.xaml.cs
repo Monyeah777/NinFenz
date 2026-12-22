@@ -16,6 +16,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ComboWorkbenchPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _catalog;
     private JsonObject? _doc;
     private string _id = "";
@@ -38,44 +39,39 @@ public sealed partial class ComboWorkbenchPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? node)
-    {
-        if (node is null) return "";
-        try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
-    }
 
     private static int I(JsonNode? node)
     {
         try { return node is null ? 0 : node.GetValue<int>(); } catch { return 0; }
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · fix: " + (r.Error?.Fix ?? "");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ComboWorkbenches?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ComboWorkbenches?.Root ?? "(未就绪)") +
             " · 工作台存 combos/workbenches/<cwb_id>.json（旧 revision 存 revisions/）；物化写 community/；建单写 orders/。";
-        LoadCatalog();
+        _ = LoadCatalogAsync();
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
-    private void LoadCatalog()
+    private async Task LoadCatalogAsync()
     {
-        var svc = AppServices.ComboWorkbenches;
-        if (svc is null) { StatusText.Text = "组合工作台服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = svc.Catalog();
-        if (!res.Ok) { StatusText.Text = "候选目录载入失败：" + Err(res); return; }
-        _catalog = res.Result as JsonObject;
-        RebuildLists(SearchBox.Text ?? "");
-        StatusText.Text = "候选已载入：包 " + I(_catalog?["counts"]?["packs"]) + " · 模块 " + I(_catalog?["counts"]?["modules"]) +
-            " · 资产 " + I(_catalog?["counts"]?["assets"]) + "（本地过滤，不逐键重扫求解）";
+        var svc = _svc.ComboWorkbenches;
+        if (svc is null) { StatusText.Text = "组合工作台服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        try
+        {
+            // Python CLI 是同步 WaitForExit 的：放到后台线程，别冻住 UI 线程。
+            var res = await Task.Run(() => svc.Catalog());
+            if (!res.Ok) { StatusText.Text = "候选目录载入失败：" + Err(res); return; }
+            _catalog = res.Result as JsonObject;
+            RebuildLists(SearchBox.Text ?? "");
+            StatusText.Text = "候选已载入：包 " + I(_catalog?["counts"]?["packs"]) + " · 模块 " + I(_catalog?["counts"]?["modules"]) +
+                " · 资产 " + I(_catalog?["counts"]?["assets"]) + "（本地过滤，不逐键重扫求解）";
+        }
+        catch (Exception ex) { App.ReportUiException(ex, "ComboWorkbenchPage.LoadCatalog"); }
     }
 
     private static bool Match(string hay, string q) => q.Length == 0 || hay.Contains(q, StringComparison.OrdinalIgnoreCase);
@@ -146,7 +142,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnSolve(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) { StatusText.Text = "服务未就绪"; return; }
         var res = svc.Solve(_selPacks, _selModules, _selAssets);
         if (!res.Ok) { StatusText.Text = "求解失败：" + Err(res); return; }
@@ -165,7 +161,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnNew(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) { StatusText.Text = "服务未就绪"; return; }
         var name = (NameBox.Text ?? "").Trim();
         if (name.Length == 0) { StatusText.Text = "新建工作台需要名称（name 只是标签）"; return; }
@@ -178,7 +174,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) { StatusText.Text = "服务未就绪"; return; }
         if (_id.Length == 0) { OnNew(sender, e); return; }
         var rev = I(_doc?["revision"]);
@@ -193,7 +189,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void RefreshList()
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.List();
         if (!res.Ok) { StatusText.Text = "列表失败：" + Err(res); return; }
@@ -208,7 +204,7 @@ public sealed partial class ComboWorkbenchPage : Page
                     var id = S(w["id"]);
                     _wbIds.Add(id);
                     WorkbenchList.Items.Add(id + " · " + S(w["name"]) + " · r" + I(w["revision"]) + " · " + S(w["state"]) +
-                        " · legal=" + (S(w["legal"]) == "true" ? "true" : "false") + " · " + S(w["selection_digest"]).PadRight(8)[..8]);
+                        " · legal=" + (Truth(w["legal"]) ? "true" : "false") + " · " + S(w["selection_digest"]).PadRight(8)[..8]);
                 }
             if (res.Result?["invalid"] is JsonArray bad && bad.Count > 0)
                 StatusText.Text = "坏文件 " + bad.Count + " 个（未静默跳过；见 list --json 的 invalid[]）";
@@ -221,7 +217,7 @@ public sealed partial class ComboWorkbenchPage : Page
         if (_suppress) return;
         var idx = WorkbenchList.SelectedIndex;
         if (idx < 0 || idx >= _wbIds.Count) return;
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.Show(_wbIds[idx]);
         if (!res.Ok) { StatusText.Text = "重开失败：" + Err(res); return; }
@@ -231,7 +227,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnShowRevision(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { StatusText.Text = "先重开一个工作台再查旧 revision"; return; }
         if (!int.TryParse((RevisionBox.Text ?? "").Trim(), out var rev) || rev < 1) { StatusText.Text = "旧 revision 号需为正整数"; return; }
         var res = svc.Show(_id, rev);
@@ -257,7 +253,7 @@ public sealed partial class ComboWorkbenchPage : Page
             " · engine_cert=" + S(d["result"]?["engine_certificate_digest"]);
         var fr = d["freshness"] as JsonObject;
         FreshnessText.Text = fr is null ? "freshness：只读试算（未保存）" :
-            "freshness：fresh=" + S(fr["fresh"]) + (S(fr["fresh"]) == "true" ? "" : (" · reason=" + S(fr["reason"]) +
+            "freshness：fresh=" + S(fr["fresh"]) + (Truth(fr["fresh"]) ? "" : (" · reason=" + S(fr["reason"]) +
             " · 旧 combo_digest=" + S(fr["stored_combo_digest"]) + " · 当前=" + S(fr["current_combo_digest"])));
         RenderResult(d["result"] as JsonObject);
         RenderSide(d);
@@ -321,7 +317,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { MaterializeStatusText.Text = "先保存/重开一个工作台"; return; }
         var res = svc.PreviewMaterialize(_id, PackageNameBox.Text ?? "");
         if (!res.Ok) { MaterializeStatusText.Text = "物化预览被拒：" + Err(res); FilesList.Items.Clear(); return; }
@@ -335,7 +331,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnMaterialize(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { MaterializeStatusText.Text = "先保存/重开一个工作台"; return; }
         if (ConfirmWriteCheck.IsChecked != true) { MaterializeStatusText.Text = "物化写盘前请先勾选确认（不勾选只做 dry-run 预览）"; return; }
         var res = svc.Materialize(_id, I(_doc?["revision"]), PackageNameBox.Text ?? "", S(_compat?["id"]));
@@ -351,7 +347,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCreateOrder(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { OrderStatusText.Text = "先保存/重开一个合法且当前的工作台"; return; }
         if (ConfirmOrderCheck.IsChecked != true) { OrderStatusText.Text = "建单前请先勾选确认（只建 draft，不 release / 不 run）"; return; }
         var res = svc.CreateOrder(_id, I(_doc?["revision"]), OrderIdBox.Text ?? "", TitleBox.Text ?? "", PatchPathBox.Text ?? "", S(_compat?["id"]));
@@ -372,7 +368,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnOpenOrder(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _lastOrderId.Length == 0) { OrderStatusText.Text = "还没有从本页建出的生产单可打开"; return; }
         var path = System.IO.Path.Combine(svc.Root, "orders", _lastOrderId + ".json");
         Frame.Navigate(typeof(OrderDetailPage), path);
@@ -425,8 +421,8 @@ public sealed partial class ComboWorkbenchPage : Page
         CompatIdText.Text = "report_digest=" + S(rep["report_digest"]) + " · 绑定 workbench " + S(rep["workbench_ref"]?["workbench_id"]) +
             "@r" + I(rep["workbench_ref"]?["workbench_revision"]) + " · combo_digest=" + S(rep["workbench_ref"]?["combo_digest"]) +
             (S(rep["stale_reason"]).Length > 0 ? " · stale_reason=" + S(rep["stale_reason"]) : "");
-        bool can = fresh == "true" && state == "ok" && S(s?["can_materialize"]) == "true";
-        SetGateButtons(can, can && S(s?["can_create_order"]) == "true");
+        bool can = fresh == "true" && state == "ok" && Truth(s?["can_materialize"]);
+        SetGateButtons(can, can && Truth(s?["can_create_order"]));
         RenderCompatFindings();
         var cov = rep["delivery_coverage"] as JsonArray;
         CompatCoverageList.Items.Clear();
@@ -483,7 +479,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCompatRegen(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { CompatStatusText.Text = "先保存/重开一个工作台再生成相容性报告"; return; }
         var res = svc.Compat(_id);
         if (!res.Ok) { CompatStatusText.Text = "生成失败：" + Err(res); ResetCompat(); return; }
@@ -493,7 +489,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCompatSave(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { CompatStatusText.Text = "先保存/重开一个工作台再保存报告"; return; }
         var res = svc.CompatSave(_id);
         if (!res.Ok) { CompatStatusText.Text = "保存报告失败：" + Err(res); return; }
@@ -503,7 +499,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCompatList(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var res = svc.CompatList();
         if (!res.Ok) { CompatStatusText.Text = "列出旧报告失败：" + Err(res); return; }
@@ -526,7 +522,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCompatOpen(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null) return;
         var rid = (CompatReportIdBox.Text ?? "").Trim();
         if (rid.Length == 0) { CompatStatusText.Text = "给一个旧报告 id（ccp_...）或从旧报告列表选"; return; }
@@ -539,7 +535,7 @@ public sealed partial class ComboWorkbenchPage : Page
 
     private void OnCompatAck(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.ComboWorkbenches;
+        var svc = _svc.ComboWorkbenches;
         if (svc is null || _compat is null) { CompatStatusText.Text = "先重新生成/打开相容性报告"; return; }
         var f = SelectedCompatFinding();
         if (f is null) { CompatStatusText.Text = "先在 findings 列表选中一条 soft finding"; return; }

@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class LibraryPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly ProjectStore _store = new();
 
     public LibraryPage()

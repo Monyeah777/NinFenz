@@ -17,6 +17,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class CardPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private string _deckId = "";
     private string _currentDigest = "";
     private string _previousDigest = "";
@@ -34,11 +35,6 @@ public sealed partial class CardPage : Page
         EmphasisBox.SelectedIndex = 0;
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -46,31 +42,26 @@ public sealed partial class CardPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查 card deck/rule 输入");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Cards?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Cards?.Root ?? "(未就绪)") +
             " · 来源：<root>/projections（V6-30 只读）+ <root>/point-units（V6-26 只读）；规则：<root>/card-rules；卡片组：<root>/card-decks；旧版：<root>/card-deck-history";
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshList()
     {
-        if (AppServices.Cards is null)
+        if (_svc.Cards is null)
         {
-            StatusText.Text = "卡片服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "卡片服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         DeckList.Items.Clear();
-        var res = AppServices.Cards.List();
+        var res = _svc.Cards.List();
         if (res.Result is not JsonObject list)
         {
             ErrorText.Text = Err(res);
@@ -114,8 +105,8 @@ public sealed partial class CardPage : Page
 
     private void OnRule(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Cards is null) return;
-        var res = AppServices.Cards.RuleShow("one_point_cards");
+        if (_svc.Cards is null) return;
+        var res = _svc.Cards.RuleShow("one_point_cards");
         if (res.Result is not JsonObject rr)
         {
             ErrorText.Text = Err(res);
@@ -129,10 +120,10 @@ public sealed partial class CardPage : Page
 
     private void LoadDeck()
     {
-        if (AppServices.Cards is null) return;
+        if (_svc.Cards is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) { StatusText.Text = "请选择或输入 deck id（deck_...）"; return; }
-        var res = AppServices.Cards.Show(id);
+        var res = _svc.Cards.Show(id);
         if (res.Result is not JsonObject sh)
         {
             ErrorText.Text = Err(res);
@@ -230,7 +221,7 @@ public sealed partial class CardPage : Page
 
     private bool EnsureWritable()
     {
-        if (AppServices.Cards is null) return false;
+        if (_svc.Cards is null) return false;
         if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return false; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
         return true;
@@ -242,7 +233,7 @@ public sealed partial class CardPage : Page
         if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
         var t = BuildTweak();
         if (t.Count == 0) { StatusText.Text = "tweak 至少填 title/body/prefix/suffix/emphasis 之一；清除用 reset"; return; }
-        var res = AppServices.Cards!.Tweak(_deckId, _selectedCard, t, true, _currentDigest);
+        var res = _svc.Cards!.Tweak(_deckId, _selectedCard, t, true, _currentDigest);
         HandleWrite(res, "已逐张微调 " + _selectedCard + "（source_refs/source_digest/rule 保留；其他卡不动）");
     }
 
@@ -250,26 +241,26 @@ public sealed partial class CardPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
-        var res = AppServices.Cards!.Reset(_deckId, _selectedCard, true, _currentDigest);
+        var res = _svc.Cards!.Reset(_deckId, _selectedCard, true, _currentDigest);
         HandleWrite(res, "已还原 " + _selectedCard + " 到 canonical 文本（来源链不变；其他卡不动）");
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Cards is null) return;
+        if (_svc.Cards is null) return;
         if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "重投影需要先勾选「确认写入」（零副作用）"; return; }
-        var res = AppServices.Cards.Reproject(_deckId, true, _currentDigest);
+        var res = _svc.Cards.Reproject(_deckId, true, _currentDigest);
         HandleWrite(res, "已重投影（保留 tweak；只更新 changed/added/removed；fresh 卡字节不变；旧 deck 快照保留）");
     }
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Cards is null) return;
+        if (_svc.Cards is null) return;
         if (_deckId.Length == 0) { StatusText.Text = "请先加载卡片组"; return; }
         if (_previousDigest.Length > 0 && _previousDigest != _currentDigest)
         {
-            var res = AppServices.Cards.Diff(_deckId, _previousDigest, _deckId, null);
+            var res = _svc.Cards.Diff(_deckId, _previousDigest, _deckId, null);
             if (res.Result is JsonObject d)
             {
                 RenderDiff(d);

@@ -22,27 +22,26 @@ public sealed class InputLockService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读：按 order.inputs 每槽位实际内容复算输入指纹锁（缺 digest/不符/缺文件直接失败，不自动填）。</summary>
     public CoreResponse Build(string orderId, JsonObject? texts = null)
     {
         var req = new JsonObject { ["root"] = _home, ["order_id"] = (orderId ?? "").Trim() };
         if (texts is not null) req["texts"] = texts.DeepClone();
-        return Call("input-lock-build", req);
+        return _client.CallOp(CoreOps.op_input_lock_build, req);
     }
 
     /// <summary>只读：取已保存 head / 最新 run 的输入锁（或直接给锁对象）。</summary>
     public CoreResponse Show(string orderId)
     {
         var req = new JsonObject { ["root"] = _home, ["order_id"] = (orderId ?? "").Trim() };
-        return Call("input-lock-show", req);
+        return _client.CallOp(CoreOps.op_input_lock_show, req);
     }
 
     public CoreResponse ShowLock(JsonObject lockDoc)
     {
         var req = new JsonObject { ["lock"] = lockDoc.DeepClone() };
-        return Call("input-lock-show", req);
+        return _client.CallOp(CoreOps.op_input_lock_show, req);
     }
 
     /// <summary>只读：复核锁（复算 digest/id/规范化；给 root 逐条现场重算实际内容；内联 text 需 texts）。</summary>
@@ -50,14 +49,14 @@ public sealed class InputLockService
     {
         var req = new JsonObject { ["lock"] = lockDoc.DeepClone(), ["root"] = _home };
         if (texts is not null) req["texts"] = texts.DeepClone();
-        return Call("input-lock-verify", req);
+        return _client.CallOp(CoreOps.op_input_lock_verify, req);
     }
 
     /// <summary>只读：两次运行/两个保存点的锁按 slot 主键 diff（added/removed/changed/equal；old/new 完整 entry）。</summary>
     public CoreResponse Diff(JsonObject fromLock, JsonObject toLock)
     {
         var req = new JsonObject { ["from_lock"] = fromLock.DeepClone(), ["to_lock"] = toLock.DeepClone() };
-        return Call("input-lock-diff", req);
+        return _client.CallOp(CoreOps.op_input_lock_diff, req);
     }
 
     /// <summary>写 op（需 confirm+reason）：保存输入锁到 root/input-locks/&lt;order&gt;/&lt;lock_digest&gt;.json + head。</summary>
@@ -72,6 +71,6 @@ public sealed class InputLockService
             ["by"] = "studio",
         };
         if (texts is not null) req["texts"] = texts.DeepClone();
-        return Call("input-lock-save", req);
+        return _client.CallOp(CoreOps.op_input_lock_save, req);
     }
 }

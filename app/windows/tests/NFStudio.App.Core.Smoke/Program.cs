@@ -104,17 +104,29 @@ projectNode["history"] = history;
 File.WriteAllText(projectFile, projectNode.ToJsonString());
 
 var library = Environment.GetEnvironmentVariable("NF_CORE_DLL");
-if (!string.IsNullOrWhiteSpace(library) && File.Exists(library))
+var coreRan = !string.IsNullOrWhiteSpace(library) && File.Exists(library);
+if (coreRan)
 {
     using var client = CoreNative.Load(library);
     var service = new ProductionService(client);
     var orderHome = Path.Combine(Directory.GetCurrentDirectory(), ".nf-logs", "scratch", "orders-smoke-" + Guid.NewGuid().ToString("N"));
     var orderService = new ProductionOrderService(client, orderHome);
-    var orderMade = orderService.CreateDraft("Smoke 生产单");
+    var orderMade = orderService.CreateDraft("Smoke 生产单", "longform");
     var orderPath = orderMade.Result?["path"]?.GetValue<string>() ?? "";
-    if (!orderMade.Ok || orderPath.Length == 0 || !File.Exists(orderPath)) return 240;
+    if (!orderMade.Ok || orderPath.Length == 0 || !File.Exists(orderPath)) { Console.WriteLine("order CreateDraft failed: ok=" + orderMade.Ok + " exit=" + orderMade.Exit + " code=" + orderMade.Error?.Code + " msg=" + orderMade.Error?.Message + " path=" + orderPath); return 240; }
     var orderList = orderService.List();
     if (orderList.Items.Count != 1 || orderList.Items[0].State != "draft" || orderList.Items[0].NextAction != "bind_inputs") return 241;
+    // V6-41 环境指纹：Capture 走真实 core，返回环境指纹（V6 服务的最基本冒烟）。
+    var envService = new EnvironmentService(client, Path.Combine(orderHome, "env-smoke"));
+    var envCap = envService.Capture("zh-CN", "Asia/Shanghai");
+    if (!envCap.Ok) { Console.WriteLine("env capture failed: " + envCap.Error?.Code + " " + envCap.Error?.Message); return 244; }
+    if (envCap.Result?["schema"]?.GetValue<string>() != "nf-environment-fingerprint/1") { Console.WriteLine("env capture unexpected schema: " + envCap.Result?["schema"]); return 245; }
+    // V6 只读服务冒烟（空 root 也应返回 ok）
+    if (!new ProviderService(client, Path.Combine(orderHome, "env-smoke")).List().Ok) return 246;
+    if (!new LocalModelService(client, Path.Combine(orderHome, "env-smoke")).List().Ok) return 247;
+    if (!new ProtectionLockService(client, Path.Combine(orderHome, "env-smoke")).List().Ok) return 248;
+    if (!new CandidatesService(client, Path.Combine(orderHome, "env-smoke")).List().Ok) return 249;
+
     var orderRead = orderService.Read(orderPath);
     if (!orderRead.Ok || orderRead.Result?["order"] is null) return 242;
     File.WriteAllText(Path.Combine(orderHome, "orders", "po_broken.json"), "{oops");
@@ -274,7 +286,8 @@ var agent = new AgentService(client).ExecutePlan(Path.Combine(Directory.GetCurre
     Console.WriteLine("studio-p0-smoke: import→assemble→export ok");
 }
 
-Console.WriteLine("studio-core-smoke: ok");
+if (coreRan) Console.WriteLine("studio-core-smoke: ok");
+else Console.WriteLine("studio-core-smoke: SKIPPED — NF_CORE_DLL 未设置/不存在，核心集成未执行（不是通过）");
 return 0;
 
 

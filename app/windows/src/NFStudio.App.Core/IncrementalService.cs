@@ -30,6 +30,6 @@ public sealed class IncrementalService
             ["new_graph"] = newGraph?.DeepClone()
         };
         if (!string.IsNullOrWhiteSpace(outDir)) payload["out_dir"] = outDir;
-        return _client.Call("build-incremental", payload);
+        return _client.Call(CoreOps.op_build_incremental, payload);
     }
 }

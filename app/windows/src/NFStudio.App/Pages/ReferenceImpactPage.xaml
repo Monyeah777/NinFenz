@@ -7,8 +7,8 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="引用影响面 · 谁在用（V6-19；nf-reference-impact/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与扫描范围" />
-            <TextBlock Text="目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与扫描范围" />
+            <TextBlock Text="目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <ComboBox x:Name="TargetKindBox" Header="target kind" Width="170" SelectedIndex="0" AutomationProperties.Name="目标类型：module asset template constraint recipe spec graph 等">
                     <ComboBoxItem Content="module" />
@@ -34,9 +34,9 @@
                 <Button x:Name="LookupButton" Content="谁在用（只读）" Click="OnLookup" AutomationProperties.Name="查询谁在用（只读扫描全部已知引用来源）" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="查询状态文字" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
             <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="影响面数量摘要：受影响对象 位置 按类型计数 unresolved" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="report_digest 与 index_digest（可复算）" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="report_digest 与 index_digest（可复算）" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="KindFilterBox" Header="按类型筛选（留空=全部）" Width="200" TextChanged="OnFilterTextChanged" AutomationProperties.Name="按受影响对象类型筛选" />
                 <CheckBox x:Name="TransitiveOnlyCheck" Content="只看转导(transitive)" Click="OnFilterChanged" AutomationProperties.Name="只看经由其它受影响对象转导的引用" />
@@ -67,11 +67,11 @@
             </StackPanel>
             <TextBlock x:Name="SaveResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="保存结果：report_id 路径 摘要" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ReportIdBox" Header="已保存 report_id（ref_<16hex>）" Width="300" AutomationProperties.Name="要复核的已保存报告 id" />
+                <TextBox x:Name="ReportIdBox" Header="已保存 report_id（ref_&lt;16hex&gt;）" Width="300" AutomationProperties.Name="要复核的已保存报告 id" />
                 <Button x:Name="VerifyButton" Content="复核报告（digest / stale）" Click="OnVerify" AutomationProperties.Name="复核已保存报告的摘要并检测过期 stale" />
             </StackPanel>
             <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：verdict digest_match stale 当前重算数量 修复指引" />
-            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="交叉入口：V6-07 地址 V6-18 迁移 V6-16 锁 V6-14 工作台" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="交叉入口：V6-07 地址 V6-18 迁移 V6-16 锁 V6-14 工作台" />
         </StackPanel>
     </ScrollViewer>
 </Page>

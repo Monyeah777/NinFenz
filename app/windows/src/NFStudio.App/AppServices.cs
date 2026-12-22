@@ -6,75 +6,77 @@ namespace NFStudio.App;
 
 public static class AppServices
 {
+    /// <summary>只读服务快照（Q-04）：等价于 ServiceGraph.Current；保留为兼容入口。</summary>
+    public static ServiceGraph Current => ServiceGraph.Current;
+
     private static readonly object Gate = new();
     private static int _faultFailOnceUsed;
 
-    public static ProductionWorkbench? Workbench { get; private set; }
-    public static ProductionService? Production { get; private set; }
-    public static ProjectEditor? ProjectEditor { get; private set; }
-    public static PackInstaller? PackInstaller { get; private set; }
-    public static IadeReceiptService? Iade { get; private set; }
-    public static IadeWorkspaceService? IadeWorkspace { get; private set; }
-    public static CcosService? Ccos { get; private set; }
-    public static AgentService? Agent { get; private set; }
-    public static IncrementalService? Incremental { get; private set; }
-    public static MigrationService? Migration { get; private set; }
-    public static DeliveryService? Delivery { get; private set; }
-    public static ProjectValidator? Validator { get; private set; }
-    public static ProductionOrderService? Orders { get; private set; }
-    public static RecipeCardService? RecipeCards { get; private set; }
-    public static RecipeUpgradeService? RecipeUpgrades { get; private set; }
-    public static ReflowService? Reflows { get; private set; }
-    public static InductionService? Inductions { get; private set; }
-    public static RecordingService? Recordings { get; private set; }
-    public static ComboWorkbenchService? ComboWorkbenches { get; private set; }
-    public static DomainPackWizardService? DomainPackWizards { get; private set; }
-    public static ReferenceImpactService? ReferenceImpacts { get; private set; }
-    public static PackageSourceService? PackageSources { get; private set; }
-    public static ObjectTypeService? ObjectTypes { get; private set; }
-    public static DatasetService? Datasets { get; private set; }
-    public static NumberService? Numbers { get; private set; }
-    public static MappingService? Mappings { get; private set; }
-    public static DeliveryFormService? DeliveryForms { get; private set; }
-    public static ProjectionService? Projections { get; private set; }
-    public static CardService? Cards { get; private set; }
-    public static QaService? Qa { get; private set; }
-    public static ConsistencyService? Consistency { get; private set; }
-    public static FormTemplateService? FormTemplates { get; private set; }
-    public static StartService? Starts { get; private set; }
-    public static FormPreviewService? FormPreviews { get; private set; }
-    public static InputLockService? InputLocks { get; private set; }
-    public static RebuildService? Rebuild { get; private set; }
-    public static ImpactService? Impact { get; private set; }
-    public static EnvironmentService? Environment { get; private set; }
-    public static VariablesService? Variables { get; private set; }
-    public static SlotTasksService? SlotTasks { get; private set; }
-    public static CandidatesService? Candidates { get; private set; }
-    public static AiActionsService? AiActions { get; private set; }
-    public static ContextService? Contexts { get; private set; }
-    public static ConstraintService? Constraints { get; private set; }
-    public static ProviderService? Providers { get; private set; }
-    public static LocalModelService? LocalModels { get; private set; }
-    public static AiLedgerService? AiLedger { get; private set; }
-    public static OfflineTaskPackageService? OfflineTaskPackage { get; private set; }
-    public static ReadingSetService? ReadingSet { get; private set; }
-    public static EvidenceGapService? EvidenceGap { get; private set; }
-    public static TaskCenterService? TaskCenter { get; private set; }
-    public static MyActionsService? MyActions { get; private set; }
-    public static ProtectionLockService? ProtectionLocks { get; private set; }
-    public static WorkspaceBundleService? WorkspaceBundles { get; private set; }
-    public static AssemblyViewService? AssemblyViews { get; private set; }
-    public static HumanConfirmationService? HumanConfirm { get; private set; }
-    public static RegressionService? Regression { get; private set; }
-    public static DiffService? Diff { get; private set; }
-    public static ProjectionSpecService? ProjectionSpecs { get; private set; }
-    public static DataStaleService? Stale { get; private set; }
-    public static PointService? Points { get; private set; }
-    public static LengthService? Length { get; private set; }
+    public static ProductionWorkbench? Workbench { get => ServiceGraph.Current.Workbench; private set => ServiceGraph.Current.Workbench = value; }
+    public static ProductionService? Production { get => ServiceGraph.Current.Production; private set => ServiceGraph.Current.Production = value; }
+    public static ProjectEditor? ProjectEditor { get => ServiceGraph.Current.ProjectEditor; private set => ServiceGraph.Current.ProjectEditor = value; }
+    public static PackInstaller? PackInstaller { get => ServiceGraph.Current.PackInstaller; private set => ServiceGraph.Current.PackInstaller = value; }
+    public static IadeWorkspaceService? IadeWorkspace { get => ServiceGraph.Current.IadeWorkspace; private set => ServiceGraph.Current.IadeWorkspace = value; }
+    public static CcosService? Ccos { get => ServiceGraph.Current.Ccos; private set => ServiceGraph.Current.Ccos = value; }
+    public static AgentService? Agent { get => ServiceGraph.Current.Agent; private set => ServiceGraph.Current.Agent = value; }
+    public static IncrementalService? Incremental { get => ServiceGraph.Current.Incremental; private set => ServiceGraph.Current.Incremental = value; }
+    public static MigrationService? Migration { get => ServiceGraph.Current.Migration; private set => ServiceGraph.Current.Migration = value; }
+    public static DeliveryService? Delivery { get => ServiceGraph.Current.Delivery; private set => ServiceGraph.Current.Delivery = value; }
+    public static ProjectValidator? Validator { get => ServiceGraph.Current.Validator; private set => ServiceGraph.Current.Validator = value; }
+    public static ProductionOrderService? Orders { get => ServiceGraph.Current.Orders; private set => ServiceGraph.Current.Orders = value; }
+    public static RecipeCardService? RecipeCards { get => ServiceGraph.Current.RecipeCards; private set => ServiceGraph.Current.RecipeCards = value; }
+    public static RecipeUpgradeService? RecipeUpgrades { get => ServiceGraph.Current.RecipeUpgrades; private set => ServiceGraph.Current.RecipeUpgrades = value; }
+    public static ReflowService? Reflows { get => ServiceGraph.Current.Reflows; private set => ServiceGraph.Current.Reflows = value; }
+    public static InductionService? Inductions { get => ServiceGraph.Current.Inductions; private set => ServiceGraph.Current.Inductions = value; }
+    public static RecordingService? Recordings { get => ServiceGraph.Current.Recordings; private set => ServiceGraph.Current.Recordings = value; }
+    public static ComboWorkbenchService? ComboWorkbenches { get => ServiceGraph.Current.ComboWorkbenches; private set => ServiceGraph.Current.ComboWorkbenches = value; }
+    public static DomainPackWizardService? DomainPackWizards { get => ServiceGraph.Current.DomainPackWizards; private set => ServiceGraph.Current.DomainPackWizards = value; }
+    public static ReferenceImpactService? ReferenceImpacts { get => ServiceGraph.Current.ReferenceImpacts; private set => ServiceGraph.Current.ReferenceImpacts = value; }
+    public static PackageSourceService? PackageSources { get => ServiceGraph.Current.PackageSources; private set => ServiceGraph.Current.PackageSources = value; }
+    public static ObjectTypeService? ObjectTypes { get => ServiceGraph.Current.ObjectTypes; private set => ServiceGraph.Current.ObjectTypes = value; }
+    public static DatasetService? Datasets { get => ServiceGraph.Current.Datasets; private set => ServiceGraph.Current.Datasets = value; }
+    public static NumberService? Numbers { get => ServiceGraph.Current.Numbers; private set => ServiceGraph.Current.Numbers = value; }
+    public static MappingService? Mappings { get => ServiceGraph.Current.Mappings; private set => ServiceGraph.Current.Mappings = value; }
+    public static DeliveryFormService? DeliveryForms { get => ServiceGraph.Current.DeliveryForms; private set => ServiceGraph.Current.DeliveryForms = value; }
+    public static ProjectionService? Projections { get => ServiceGraph.Current.Projections; private set => ServiceGraph.Current.Projections = value; }
+    public static CardService? Cards { get => ServiceGraph.Current.Cards; private set => ServiceGraph.Current.Cards = value; }
+    public static QaService? Qa { get => ServiceGraph.Current.Qa; private set => ServiceGraph.Current.Qa = value; }
+    public static ConsistencyService? Consistency { get => ServiceGraph.Current.Consistency; private set => ServiceGraph.Current.Consistency = value; }
+    public static FormTemplateService? FormTemplates { get => ServiceGraph.Current.FormTemplates; private set => ServiceGraph.Current.FormTemplates = value; }
+    public static StartService? Starts { get => ServiceGraph.Current.Starts; private set => ServiceGraph.Current.Starts = value; }
+    public static FormPreviewService? FormPreviews { get => ServiceGraph.Current.FormPreviews; private set => ServiceGraph.Current.FormPreviews = value; }
+    public static InputLockService? InputLocks { get => ServiceGraph.Current.InputLocks; private set => ServiceGraph.Current.InputLocks = value; }
+    public static RebuildService? Rebuild { get => ServiceGraph.Current.Rebuild; private set => ServiceGraph.Current.Rebuild = value; }
+    public static ImpactService? Impact { get => ServiceGraph.Current.Impact; private set => ServiceGraph.Current.Impact = value; }
+    public static EnvironmentService? Environments { get => ServiceGraph.Current.Environments; private set => ServiceGraph.Current.Environments = value; }
+    public static VariablesService? Variables { get => ServiceGraph.Current.Variables; private set => ServiceGraph.Current.Variables = value; }
+    public static SlotTasksService? SlotTasks { get => ServiceGraph.Current.SlotTasks; private set => ServiceGraph.Current.SlotTasks = value; }
+    public static CandidatesService? Candidates { get => ServiceGraph.Current.Candidates; private set => ServiceGraph.Current.Candidates = value; }
+    public static AiActionsService? AiActions { get => ServiceGraph.Current.AiActions; private set => ServiceGraph.Current.AiActions = value; }
+    public static ContextService? Contexts { get => ServiceGraph.Current.Contexts; private set => ServiceGraph.Current.Contexts = value; }
+    public static ConstraintService? Constraints { get => ServiceGraph.Current.Constraints; private set => ServiceGraph.Current.Constraints = value; }
+    public static ProviderService? Providers { get => ServiceGraph.Current.Providers; private set => ServiceGraph.Current.Providers = value; }
+    public static LocalModelService? LocalModels { get => ServiceGraph.Current.LocalModels; private set => ServiceGraph.Current.LocalModels = value; }
+    public static AiLedgerService? AiLedger { get => ServiceGraph.Current.AiLedger; private set => ServiceGraph.Current.AiLedger = value; }
+    public static OfflineTaskPackageService? OfflineTaskPackage { get => ServiceGraph.Current.OfflineTaskPackage; private set => ServiceGraph.Current.OfflineTaskPackage = value; }
+    public static ReadingSetService? ReadingSet { get => ServiceGraph.Current.ReadingSet; private set => ServiceGraph.Current.ReadingSet = value; }
+    public static EvidenceGapService? EvidenceGap { get => ServiceGraph.Current.EvidenceGap; private set => ServiceGraph.Current.EvidenceGap = value; }
+    public static TaskCenterService? TaskCenter { get => ServiceGraph.Current.TaskCenter; private set => ServiceGraph.Current.TaskCenter = value; }
+    public static MyActionsService? MyActions { get => ServiceGraph.Current.MyActions; private set => ServiceGraph.Current.MyActions = value; }
+    public static ProtectionLockService? ProtectionLocks { get => ServiceGraph.Current.ProtectionLocks; private set => ServiceGraph.Current.ProtectionLocks = value; }
+    public static WorkspaceBundleService? WorkspaceBundles { get => ServiceGraph.Current.WorkspaceBundles; private set => ServiceGraph.Current.WorkspaceBundles = value; }
+    public static AssemblyViewService? AssemblyViews { get => ServiceGraph.Current.AssemblyViews; private set => ServiceGraph.Current.AssemblyViews = value; }
+    public static HumanConfirmationService? HumanConfirm { get => ServiceGraph.Current.HumanConfirm; private set => ServiceGraph.Current.HumanConfirm = value; }
+    public static RegressionService? Regression { get => ServiceGraph.Current.Regression; private set => ServiceGraph.Current.Regression = value; }
+    public static DiffService? Diff { get => ServiceGraph.Current.Diff; private set => ServiceGraph.Current.Diff = value; }
+    public static ProjectionSpecService? ProjectionSpecs { get => ServiceGraph.Current.ProjectionSpecs; private set => ServiceGraph.Current.ProjectionSpecs = value; }
+    public static DataStaleService? Stale { get => ServiceGraph.Current.Stale; private set => ServiceGraph.Current.Stale = value; }
+    public static PointService? Points { get => ServiceGraph.Current.Points; private set => ServiceGraph.Current.Points = value; }
+    public static LengthService? Length { get => ServiceGraph.Current.Length; private set => ServiceGraph.Current.Length = value; }
     public static AiProviderConfig AiConfig { get; } = new();
-    public static string? Error { get; private set; }
+    public static string? Error { get => ServiceGraph.Current.Error; private set => ServiceGraph.Current.Error = value; }
     /// <summary>哪一步失败：missing / abi_mismatch / exception / null on success。</summary>
-    public static string? ErrorStage { get; private set; }
+    public static string? ErrorStage { get => ServiceGraph.Current.ErrorStage; private set => ServiceGraph.Current.ErrorStage = value; }
 
     /// <summary>线程安全 gate：首次初始化只发生一次；并发调用排队等同一初始化完成；失败释放锁可重试。</summary>
     public static bool Ensure()
@@ -140,7 +142,6 @@ public static class AppServices
             var editor = new ProjectEditor(client);
             var installer = new PackInstaller(client);
             var home = HomePaths.DataHome();
-            var iade = new IadeReceiptService(home);
             var iadeWorkspace = new IadeWorkspaceService(client, home);
             var ccos = new CcosService(client);
             var agent = new AgentService(client);
@@ -198,7 +199,7 @@ public static class AppServices
             var length = new LengthService(client, home);
             // 一次性发布（读者要么看到全部为 null，要么看到完整服务图）。
             Production = production; Workbench = workbench; ProjectEditor = editor; PackInstaller = installer;
-            Iade = iade; IadeWorkspace = iadeWorkspace; Ccos = ccos; Agent = agent;
+            IadeWorkspace = iadeWorkspace; Ccos = ccos; Agent = agent;
             Incremental = incremental; Migration = migration; Delivery = delivery; Validator = validator;
             Orders = orders;
             RecipeCards = recipeCards;
@@ -225,7 +226,7 @@ public static class AppServices
         InputLocks = inputLocks;
         Rebuild = rebuild;
         Impact = impact;
-        Environment = environment;
+        Environments = environment;
         Variables = variables;
         SlotTasks = slotTasks;
         Candidates = candidates;
@@ -257,7 +258,7 @@ public static class AppServices
         }
         catch (Exception ex)
         {
-            try { client?.Dispose(); } catch { }
+            try { client?.Dispose(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             Error = "加载核心失败：" + ex.Message;
             ErrorStage = "exception:" + ex.GetType().Name;
             StartupDiag.Mark("core_ensure_failed", new() { ["stage"] = "exception", ["error"] = ex.GetType().Name, ["ms"] = total.ElapsedMilliseconds });

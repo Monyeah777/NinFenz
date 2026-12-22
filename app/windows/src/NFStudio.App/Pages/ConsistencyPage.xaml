@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="形态间一致性检查（V6-33；nf-consistency-policy/1 · nf-consistency-report/1：声明共享 number/name/conclusion 单元，从 V6-30 来源图 longform、V6-31 卡片 cards、V6-32 问答 qa 逐 form/path 收集 found 并对 canonical expected；mismatch/missing/unknown 不混 passed；修复只走既有重投影/复位；报告可存可验可追）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态间一致性检查标题：声明共享数字 名称 结论单元 从长文 卡片 问答三形态逐位置比较 canonical 不一致精确定位 缺失与未知不判通过 修复用既有重投影 报告可保存可验" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与输入说明：consistency-policies 策略 consistency-reports 报告；V6-30 projections V6-31 card-decks V6-32 qa-sets 只读" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与输入说明：consistency-policies 策略 consistency-reports 报告；V6-30 projections V6-31 card-decks V6-32 qa-sets 只读" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="PolicyIdBox" Header="policy id（shared_core）" Width="240" AutomationProperties.Name="一致性策略 policy id 输入" />
                 <TextBox x:Name="DeckIdBox" Header="deck id（可选，cards）" Width="240" AutomationProperties.Name="可选 card deck id 输入：缺省用 policy artifacts 或自动发现唯一 deck" />
@@ -37,8 +37,8 @@
             <TextBlock Text="报告历史（consistency-reports/*.json，按 report_digest 内容寻址，旧报告不被覆盖；选中可复核或查看）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="ReportList" Height="140" SelectionMode="Single" SelectionChanged="OnReportSelected" KeyDown="OnReportKeyDown" AutomationProperties.Name="报告历史列表：report id valid passed mismatch missing unknown policy report_digest created_at；回车查看报告" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 check 完成 mismatch missing unknown 不通过 报告已保存 已重投影 已复位 零写入 不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CONS 错误码 message path fix 或 report issues 的 code path message fix" />
-            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。check 只读；保存需勾选确认；修复只调既有 V6-30/31/32 op 且需确认；不静默改用户内容；不从 UI 直接改正文。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CONS 错误码 message path fix 或 report issues 的 code path message fix" />
+            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。check 只读；保存需勾选确认；修复只调既有 V6-30/31/32 op 且需确认；不静默改用户内容；不从 UI 直接改正文。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

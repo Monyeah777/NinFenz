@@ -21,28 +21,27 @@ public sealed class ProjectionService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读：列出 root/projections/*.json 及 fresh/affected 摘要。</summary>
-    public CoreResponse List() => Call("projection-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_projection_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：看投影图/三形态 placements（fresh/affected/invalid/source_error/来源链/history）；digest 读旧快照。</summary>
     public CoreResponse Show(string id, string? digest = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest!.Trim();
-        return Call("projection-show", req);
+        return _client.CallOp(CoreOps.op_projection_show, req);
     }
 
     /// <summary>只读：旧 projection 快照列表。</summary>
-    public CoreResponse History(string id) => Call("projection-history", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+    public CoreResponse History(string id) => _client.CallOp(CoreOps.op_projection_history, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：改 source 后的影响面 → nf-projection-impact/1（逐 form/unit/path old→new digest）。</summary>
-    public CoreResponse Impact(string id) => Call("projection-impact", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+    public CoreResponse Impact(string id) => _client.CallOp(CoreOps.op_projection_impact, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：校验 projection graph（schema/source/已注册 form-unit/唯一性/digest 复算）。</summary>
     public CoreResponse Validate(JsonObject graph) =>
-        Call("projection-validate", new JsonObject { ["root"] = _home, ["graph"] = graph.DeepClone() });
+        _client.CallOp(CoreOps.op_projection_validate, new JsonObject { ["root"] = _home, ["graph"] = graph.DeepClone() });
 
     /// <summary>写 op（confirm 必需）：由草稿建图并投影三形态；source 本体不复制。</summary>
     public CoreResponse Create(JsonObject graph, bool confirm = false, string? at = null, string? by = null)
@@ -50,7 +49,7 @@ public sealed class ProjectionService
         var req = new JsonObject { ["root"] = _home, ["graph"] = graph.DeepClone(), ["confirm"] = confirm };
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
-        return Call("projection-create", req);
+        return _client.CallOp(CoreOps.op_projection_create, req);
     }
 
     /// <summary>写 op（confirm 必需）：只重投影 affected（fresh 字节不变；旧图快照保留；坏 source 失败零写入）。</summary>
@@ -60,7 +59,7 @@ public sealed class ProjectionService
         if (!string.IsNullOrWhiteSpace(expectProjectionDigest)) req["expect_projection_digest"] = expectProjectionDigest;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
-        return Call("projection-reproject", req);
+        return _client.CallOp(CoreOps.op_projection_reproject, req);
     }
 
     /// <summary>写 op（confirm 必需）：per-placement 本地展示微调（prefix/suffix/label/emphasis），保留来源链。</summary>
@@ -70,7 +69,7 @@ public sealed class ProjectionService
         if (!string.IsNullOrWhiteSpace(expectProjectionDigest)) req["expect_projection_digest"] = expectProjectionDigest;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
-        return Call("projection-tweak", req);
+        return _client.CallOp(CoreOps.op_projection_tweak, req);
     }
 
     /// <summary>写 op（confirm 必需）：reset 该 placement 的 tweak，按所钉 source_digest 的 canonical 文本还原，来源链不变。</summary>
@@ -80,6 +79,6 @@ public sealed class ProjectionService
         if (!string.IsNullOrWhiteSpace(expectProjectionDigest)) req["expect_projection_digest"] = expectProjectionDigest;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
-        return Call("projection-reset", req);
+        return _client.CallOp(CoreOps.op_projection_reset, req);
     }
 }

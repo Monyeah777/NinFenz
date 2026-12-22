@@ -11,7 +11,7 @@
                 <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：统一任务中心返回" />
                 <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏统一任务中心帮助：操作键与只读/写说明" />
             </StackPanel>
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/logs/verify 只读；submit/run/cancel/retry 是写操作需 confirm 与 reason" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：show/list/logs/verify 只读；submit/run/cancel/retry 是写操作需 confirm 与 reason" />
             <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：提交后点“列表”选中任务再“运行”；取消需勾选 confirm 并填原因，queued/running 立即 cancelled，succeeded/failed 拒绝且不改结果；失败任务点“重试”生成新 attempt（retry_of=父 id，旧记录保留）；产物条目显示 root 相对 path、sha256、bytes，选中后点“打开产物”可跳转；刷新列表/查看/校验均读同一持久化任务。WinUI 构建/UI smoke/读屏器未实机跑。" />
 
             <TextBlock Text="1) 提交任务（写 op：task-center-submit，submitted_via=studio；kind=import|assemble|export|ccos|ai；input 与 content 二选一）" FontWeight="Bold" TextWrapping="Wrap" />

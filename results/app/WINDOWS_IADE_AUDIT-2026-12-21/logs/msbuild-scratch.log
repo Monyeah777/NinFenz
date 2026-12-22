@@ -1,0 +1,23 @@
+
+  正在确定要还原的项目…
+  已还原 D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.CoreClient\NFStudio.CoreClient.csproj (用时 369 毫秒)。
+  已还原 D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App.Core\NFStudio.App.Core.csproj (用时 2.31 秒)。
+  已还原 D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj (用时 2.43 秒)。
+  NFStudio.CoreClient -> D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.CoreClient\bin\x64\Release\net8.0\NFStudio.CoreClient.dll
+  NFStudio.App.Core -> D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App.Core\bin\x64\Release\net8.0\NFStudio.App.Core.dll
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(761,47): error CS1001: 应输入标识符 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\SlotTasksPage.xaml.cs(309,32): error CS1010: 常量中有换行符 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(761,47): error CS1003: 语法错误，应输入“,” [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(763,20): error CS1525: 表达式项“lock”无效 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(763,20): error CS1002: 应输入 ; [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(763,24): error CS1003: 语法错误，应输入“(” [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\SlotTasksPage.xaml.cs(309,48): error CS1002: 应输入 ; [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(763,24): error CS1525: 表达式项“?”无效 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\SlotTasksPage.xaml.cs(310,1): error CS1010: 常量中有换行符 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(763,50): error CS1026: 应输入 ) [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\SlotTasksPage.xaml.cs(310,22): error CS1002: 应输入 ; [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(768,20): error CS1525: 表达式项“lock”无效 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(768,20): error CS1002: 应输入 ; [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(768,24): error CS1003: 语法错误，应输入“(” [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(768,24): error CS1525: 表达式项“?”无效 [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\Pages\OrderDetailPage.xaml.cs(768,55): error CS1026: 应输入 ) [D:\NinFenz\.nf-logs\win-audit-2026-12-21\buildtest\app\windows\src\NFStudio.App\NFStudio.App.csproj]

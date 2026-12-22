@@ -1,0 +1,7 @@
+
+  NFStudio.CoreClient -> D:\NinFenz\app\windows\src\NFStudio.CoreClient\bin\x64\Release\net8.0\NFStudio.CoreClient.dll
+  NFStudio.App.Core -> D:\NinFenz\app\windows\src\NFStudio.App.Core\bin\x64\Release\net8.0\NFStudio.App.Core.dll
+D:\NinFenz\app\windows\src\NFStudio.App\Pages\DeliveryFormPage.xaml : Xaml Xml Parsing Error error WMC9997: “<”(十六进制值 0x3C)是无效的特性字符。 第 10 行，位置 117。 [D:\NinFenz\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\app\windows\src\NFStudio.App\Pages\DomainPackWizardPage.xaml : Xaml Xml Parsing Error error WMC9997: “<”(十六进制值 0x3C)是无效的特性字符。 第 19 行，位置 79。 [D:\NinFenz\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\app\windows\src\NFStudio.App\Pages\ReferenceImpactPage.xaml : Xaml Xml Parsing Error error WMC9997: “<”(十六进制值 0x3C)是无效的特性字符。 第 70 行，位置 73。 [D:\NinFenz\app\windows\src\NFStudio.App\NFStudio.App.csproj]
+D:\NinFenz\app\windows\src\NFStudio.App\Pages\WorkspaceBundlePage.xaml : Xaml Xml Parsing Error error WMC9997: “<”(十六进制值 0x3C)是无效的特性字符。 第 52 行，位置 187。 [D:\NinFenz\app\windows\src\NFStudio.App\NFStudio.App.csproj]

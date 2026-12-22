@@ -22,6 +22,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class DatasetPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
 
     public DatasetPage()
@@ -29,11 +30,6 @@ public sealed partial class DatasetPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool Truth(JsonNode? n)
     {
@@ -46,8 +42,6 @@ public sealed partial class DatasetPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static string Comp(ComboBox cb)
     {
@@ -100,8 +94,9 @@ public sealed partial class DatasetPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Datasets?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Datasets?.Root ?? "(未就绪)") +
             " · 契约 <root>/dataset-contracts/<id>/<version>.json；数据集 <root>/datasets/<id>.json；槽位 <root>/dataset-slots/<slot>.json；绑定 <root>/dataset-bindings/<id>.json；产物 <root>/dataset-outputs/<output_digest>.json。只读本地、不联网。";
         LinksText.Text = "互操作：列类型词表与 V6-21 对象类型同族（string/integer/number/boolean/enum，+date）；V6-19 nf refs who-uses 可查数据集/槽位被谁用；" +
             "V6-16 运行锁 / V6-10 复现包 / V6-05 can-build 的清单应携带 dataset_digest + schema_digest + rows_digest（无则 n/a）；CLI nf dataset … 与 MCP 同 digest。";
@@ -117,9 +112,9 @@ public sealed partial class DatasetPage : Page
         BindingTemplateBox.Text = "{region} {month}: {amount}";
         BindingXBox.Text = "region";
         BindingYBox.Text = "amount";
-        if (AppServices.Datasets is null)
+        if (_svc.Datasets is null)
         {
-            SetStatus("数据槽位服务未就绪：" + (AppServices.Error ?? "请稍后重试"));
+            SetStatus("数据槽位服务未就绪：" + (_svc.Error ?? "请稍后重试"));
             return;
         }
         SetStatus("就绪：先「验证契约/保存契约」→ 贴入 CSV/JSON「校验数据/导入」→ 选数据集「保存槽位」→ 填绑定「校验并预览/保存绑定」→ 选新数据集「换数据预览/应用」→「重装配」「保存产物」「生成清单」。");
@@ -129,19 +124,15 @@ public sealed partial class DatasetPage : Page
         RefreshBindings();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     // ------------------------------------------------------------ contracts
 
     private void RefreshContracts()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         _loading = true;
         ContractList.Items.Clear();
-        var res = AppServices.Datasets.ContractList();
+        var res = _svc.Datasets.ContractList();
         if (res.Result is JsonObject r && r["contracts"] is JsonArray cs)
         {
             foreach (var c in cs)
@@ -173,13 +164,13 @@ public sealed partial class DatasetPage : Page
 
     private void LoadSelectedContract()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var token = SelectedId(ContractList);
         if (token.Length == 0) return;
         var bits = token.Split('@');
         var id = bits[0];
         var ver = bits.Length > 1 ? bits[1] : null;
-        var res = AppServices.Datasets.ContractShow(id, ver);
+        var res = _svc.Datasets.ContractShow(id, ver);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["contract"] is not JsonObject c)
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到契约 " + id : Err(res);
@@ -289,11 +280,11 @@ public sealed partial class DatasetPage : Page
 
     private void OnValidateContract(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         try
         {
             var draft = BuildContractDraft();
-            var res = AppServices.Datasets.ContractValidate(draft);
+            var res = _svc.Datasets.ContractValidate(draft);
             if (res.Result is JsonObject r)
             {
                 ContractDigestText.Text = "valid=" + (Truth(r["valid"]) ? "true" : "false") + " · contract_digest=" + S(r["contract_digest"]) +
@@ -315,13 +306,13 @@ public sealed partial class DatasetPage : Page
 
     private void OnSaveContract(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         try
         {
             var confirm = ConfirmCheck.IsChecked == true;
             if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存契约；缺省零写入。"; return; }
             var draft = BuildContractDraft();
-            var res = AppServices.Datasets.ContractRegister(draft, confirm);
+            var res = _svc.Datasets.ContractRegister(draft, confirm);
             if (res.Result is JsonObject r)
             {
                 ContractDigestText.Text = "contract_digest=" + S(r["contract_digest"]) + " · schema_digest=" + S(r["schema_digest"]) +
@@ -377,7 +368,7 @@ public sealed partial class DatasetPage : Page
 
     private void OnValidateData(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         try
         {
             var (text, name) = ReadDataSource();
@@ -387,11 +378,11 @@ public sealed partial class DatasetPage : Page
             CoreResponse res;
             try
             {
-                res = AppServices.Datasets.ValidateDataWithContract(BuildContractDraft(), text, fmt, name, slot);
+                res = _svc.Datasets.ValidateDataWithContract(BuildContractDraft(), text, fmt, name, slot);
             }
             catch (FormatException)
             {
-                res = AppServices.Datasets.ValidateData(ContractIdBox.Text.Trim(), text, fmt, name, slot, ContractVersionBox.Text.Trim());
+                res = _svc.Datasets.ValidateData(ContractIdBox.Text.Trim(), text, fmt, name, slot, ContractVersionBox.Text.Trim());
             }
             if (res.Result is JsonObject r)
             {
@@ -414,7 +405,7 @@ public sealed partial class DatasetPage : Page
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
         if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才导入落盘；缺省零写入。"; return; }
         try
@@ -422,7 +413,7 @@ public sealed partial class DatasetPage : Page
             var (text, name) = ReadDataSource();
             var fmt = Comp(DataFormatBox);
             if (fmt.Length == 0) fmt = "csv";
-            var res = AppServices.Datasets.Import(ContractIdBox.Text.Trim(), text, fmt, name, DataSlotBox.Text.Trim(), confirm);
+            var res = _svc.Datasets.Import(ContractIdBox.Text.Trim(), text, fmt, name, DataSlotBox.Text.Trim(), confirm);
             if (res.Result is JsonObject r && res.Ok)
             {
                 DatasetDigestText.Text = "dataset_id=" + S(r["id"]) + " · dataset_digest=" + S(r["dataset_digest"]) + " · rows_digest=" + S(r["rows_digest"]) +
@@ -447,10 +438,10 @@ public sealed partial class DatasetPage : Page
 
     private void RefreshDatasets()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         _loading = true;
         DatasetList.Items.Clear();
-        var res = AppServices.Datasets.DatasetList();
+        var res = _svc.Datasets.DatasetList();
         if (res.Result is JsonObject r && r["datasets"] is JsonArray ds)
         {
             foreach (var d in ds)
@@ -483,10 +474,10 @@ public sealed partial class DatasetPage : Page
 
     private void LoadSelectedDataset()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var id = SelectedId(DatasetList);
         if (id.Length == 0) return;
-        var res = AppServices.Datasets.DatasetShow(id);
+        var res = _svc.Datasets.DatasetShow(id);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["dataset"] is not JsonObject ds)
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到数据集 " + id : Err(res);
@@ -502,10 +493,10 @@ public sealed partial class DatasetPage : Page
 
     private void OnVerifyDataset(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var id = SelectedId(DatasetList);
         if (id.Length == 0) { ErrorText.Text = "先在数据集列表选中一个数据集（或点「刷新数据集列表」）。"; return; }
-        var res = AppServices.Datasets.DatasetVerify(id);
+        var res = _svc.Datasets.DatasetVerify(id);
         if (res.Result is JsonObject r)
         {
             DatasetDigestText.Text = "verify " + S(r["id"]) + " · ok=" + (Truth(r["ok"]) ? "true" : "false") + " · verdict=" + S(r["verdict"]) +
@@ -524,10 +515,10 @@ public sealed partial class DatasetPage : Page
 
     private void RefreshSlots()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         _loading = true;
         SlotList.Items.Clear();
-        var res = AppServices.Datasets.SlotList();
+        var res = _svc.Datasets.SlotList();
         if (res.Result is JsonObject r && r["slots"] is JsonArray ss)
         {
             foreach (var s in ss)
@@ -559,10 +550,10 @@ public sealed partial class DatasetPage : Page
 
     private void LoadSelectedSlot()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var slot = SelectedId(SlotList);
         if (slot.Length == 0) return;
-        var res = AppServices.Datasets.SlotShow(slot);
+        var res = _svc.Datasets.SlotShow(slot);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["slot_doc"] is not JsonObject s)
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到槽位 " + slot : Err(res);
@@ -588,13 +579,13 @@ public sealed partial class DatasetPage : Page
 
     private void OnSlotSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
         if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存槽位；缺省零写入。"; return; }
         var slot = string.IsNullOrWhiteSpace(DataSlotBox.Text) ? FirstToken(SlotList.SelectedItem?.ToString()) : DataSlotBox.Text.Trim();
         if (slot.Length == 0) { ErrorText.Text = "先在「槽位 id」填入槽位名（如 sales）。"; return; }
         var dsId = string.IsNullOrWhiteSpace(SlotDatasetBox.Text) ? null : SlotDatasetBox.Text.Trim();
-        var res = AppServices.Datasets.SlotSave(slot, ContractIdBox.Text.Trim(), dsId, confirm,
+        var res = _svc.Datasets.SlotSave(slot, ContractIdBox.Text.Trim(), dsId, confirm,
             string.IsNullOrWhiteSpace(ContractVersionBox.Text) ? null : ContractVersionBox.Text.Trim(),
             string.IsNullOrWhiteSpace(SlotTitleBox.Text) ? null : SlotTitleBox.Text.Trim());
         if (res.Result is JsonObject r && res.Ok)
@@ -613,10 +604,10 @@ public sealed partial class DatasetPage : Page
 
     private void RefreshBindings()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         _loading = true;
         BindingList.Items.Clear();
-        var res = AppServices.Datasets.BindingList();
+        var res = _svc.Datasets.BindingList();
         if (res.Result is JsonObject r && r["bindings"] is JsonArray bs)
         {
             foreach (var b in bs)
@@ -670,10 +661,10 @@ public sealed partial class DatasetPage : Page
 
     private void LoadSelectedBinding()
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var id = SelectedId(BindingList);
         if (id.Length == 0) return;
-        var res = AppServices.Datasets.BindingShow(id);
+        var res = _svc.Datasets.BindingShow(id);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["binding"] is not JsonObject b)
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到绑定 " + id : Err(res);
@@ -824,11 +815,11 @@ public sealed partial class DatasetPage : Page
 
     private void OnValidateBinding(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         try
         {
             var draft = BuildBindingDraft();
-            var res = AppServices.Datasets.BindingValidate(draft);
+            var res = _svc.Datasets.BindingValidate(draft);
             if (res.Result is JsonObject r)
             {
                 BindingDigestText.Text = "valid=" + (Truth(r["valid"]) ? "true" : "false") + " · binding_digest=" + S(r["binding_digest"]) + " · rows=" + S(r["row_count"]);
@@ -850,13 +841,13 @@ public sealed partial class DatasetPage : Page
 
     private void OnSaveBinding(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
         if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存绑定；缺省零写入。"; return; }
         try
         {
             var draft = BuildBindingDraft();
-            var res = AppServices.Datasets.BindingSave(draft, confirm);
+            var res = _svc.Datasets.BindingSave(draft, confirm);
             if (res.Result is JsonObject r && res.Ok)
             {
                 BindingDigestText.Text = "binding_digest=" + S(r["binding_digest"]) + " · already=" + (Truth(r["already"]) ? "true" : "false") + " · path=" + S(r["path"]);
@@ -881,11 +872,11 @@ public sealed partial class DatasetPage : Page
 
     private void OnSwapPreview(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var slot = CurrentSlot();
         var ds = SwapDatasetBox.Text.Trim();
         if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = "换数据预览需要槽位（选中槽位或在「槽位 id」填）与新数据集 id。"; return; }
-        var res = AppServices.Datasets.SwapPreview(slot, ds);
+        var res = _svc.Datasets.SwapPreview(slot, ds);
         if (res.Result is JsonObject r)
         {
             var oldO = r["old"] as JsonObject;
@@ -915,13 +906,13 @@ public sealed partial class DatasetPage : Page
 
     private void OnSwapApply(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
         if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才应用换数据；缺省零写入。"; return; }
         var slot = CurrentSlot();
         var ds = SwapDatasetBox.Text.Trim();
         if (slot.Length == 0 || ds.Length == 0) { ErrorText.Text = "应用换数据需要槽位与新数据集 id。"; return; }
-        var res = AppServices.Datasets.SwapApply(slot, ds, confirm);
+        var res = _svc.Datasets.SwapApply(slot, ds, confirm);
         if (res.Result is JsonObject r && res.Ok)
         {
             SwapResultText.Text = "applied · slot=" + S(r["slot"]) + " · dataset_digest=" + S(r["dataset_digest"]) + " · rows_digest=" + S(r["rows_digest"]) +
@@ -943,11 +934,11 @@ public sealed partial class DatasetPage : Page
 
     private void OnReassemble(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var slot = CurrentSlot();
         if (slot.Length == 0) { ErrorText.Text = "先在槽位列表选中一个槽位，或在「槽位 id」填值。"; return; }
         var compare = string.IsNullOrWhiteSpace(CompareOldBox.Text) ? null : CompareOldBox.Text.Trim();
-        var res = AppServices.Datasets.Reassemble(slot, null, null, compare);
+        var res = _svc.Datasets.Reassemble(slot, null, null, compare);
         if (res.Result is JsonObject r)
         {
             var ds = r["dataset"] as JsonObject;
@@ -982,13 +973,13 @@ public sealed partial class DatasetPage : Page
 
     private void OnSaveOutput(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
+        if (_svc.Datasets is null) return;
         var confirm = ConfirmCheck.IsChecked == true;
         if (!confirm) { ErrorText.Text = "需勾选确认（需确认）后才保存产物；缺省零写入。"; return; }
         var slot = CurrentSlot();
         if (slot.Length == 0) { ErrorText.Text = "先选槽位/填入槽位 id。"; return; }
         var outRel = string.IsNullOrWhiteSpace(OutputOutBox.Text) ? null : OutputOutBox.Text.Trim();
-        var res = AppServices.Datasets.OutputSave(slot, null, null, outRel, confirm);
+        var res = _svc.Datasets.OutputSave(slot, null, null, outRel, confirm);
         if (res.Result is JsonObject r && res.Ok)
         {
             OutputDigestText.Text = "output_digest=" + S(r["output_digest"]) + " · dataset_digest=" + S(r["dataset_digest"]) + " · rows_digest=" + S(r["rows_digest"]) + " · schema_digest=" + S(r["schema_digest"]);
@@ -1004,8 +995,8 @@ public sealed partial class DatasetPage : Page
 
     private void OnManifest(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Datasets is null) return;
-        var res = AppServices.Datasets.Manifest();
+        if (_svc.Datasets is null) return;
+        var res = _svc.Datasets.Manifest();
         if (res.Result is JsonObject r)
         {
             var sb = new StringBuilder();

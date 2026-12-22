@@ -1,39 +1,43 @@
 # NF Studio / IADE · Windows 端全息架构（专项）
 
 > **范围**：`app/windows/**`（WinUI 3 原生壳 + 应用服务 + CoreClient）与它经 `nf_app_core.dll` 调用的 `app/core/**` 面；含 IADE 主工作台、IADE 资料页与 NF Studio 全部页面。
-> **取证口径**：本件由静态阅读（源码 + 证据文件 + 产物目录）写成，取证时刻 2026-12-13。凡「实测通过」都指仓库 `results/app/` 里有可复跑命令与输出；凡只读了代码就一律标「静态」。不把「有代码」写成「已可用」。
-> **读法**：§0 一页结论 → §2 分层 → §4 导航 → §5 页面全表 → §6/§7 两页 IADE 的逐功能细节 → §8/§9 服务层与核心契约 → §10 落盘 → §12 台账校准 → §15 缺口。
+> **取证口径**：本件由静态阅读（源码 + 证据文件 + 产物目录）写成，取证时刻 2026-12-13。凡「实测通过」都指仓库 `results/app/` 里有可复跑命令与输出；凡只读了代码就一律标「静态」。不把「有代码」写成「已可用」。 **2026-12-21 重核**：af341b914..e8472a6ea 期间 Windows 有 43 个提交（V6-01–V6-62，162 文件，+28,793 行）；页面 33→82，C# 8,123→34,920 行（修补后 34,689 / 202 .cs）。§0 指标已重算；V6 新增功能见 §18；§4.5/§5.9 指到新导航/新页。
+> **读法**：§0 一页结论 → §2 分层 → §4 导航 → §5 页面全表 → §6/§7 两页 IADE 的逐功能细节 → §8/§9 服务层与核心契约 → §10 落盘 → §12 台账校准 → §15 缺口。 V6 增量先读 §18。
+
+> **2026-12-21 审计后修补（同日）**：审计报告 `results/app/WINDOWS_IADE_AUDIT-2026-12-21.md`。修补后：MSBuild Release x64 已 0 error / 0 warning；新增 XAML 合法性/页面可达性 CI 门与 App.Core.Tests 入 CI；页面 82、导航按钮 77 / Navigate 目标 76、.cs 202（34,689 行）、App.Core 112、调用 op 431、.rs 173。旧 §2/§4.1/§9.2/§16 的数字为其取证时点，遇冲突以本节与 §0 为准。
 
 ---
 
 ## 0. 一页结论
 
-**Windows 端不是「一个 IADE 页面」，而是三层半的一台机器**：WinUI 3 壳（33 个页面 + 28 个导航入口 + 3 条浮出车道）→ 应用服务层（`NFStudio.App.Core`，纯编排）→ P/Invoke 客户端（`NFStudio.CoreClient`）→ Rust 共享核心 `nf-app-core`（cdylib，JSON over C ABI，164 个 op 名）。壳层不承载业务语义；唯一例外是回执签名（见 §11）。
+**Windows 端不是「一个 IADE 页面」，而是三层半的一台机器**：WinUI 3 壳（**82 个页面 + 77 个导航按钮 / 76 个 Navigate 目标 + 3 条浮出车道**）→ 应用服务层（NFStudio.App.Core，含 V6 新增 51 个 service）→ P/Invoke 客户端（NFStudio.CoreClient）→ Rust 共享核心 nf-app-core（cdylib，JSON over C ABI，app/nf-tools.json 登记 **855 个 op 名**）。壳层大部分是编排；局部有 HTTP/子进程（AiProvider / LocalModelService / V6 的 Process.Start 调用点），核心语义仍以 nf_app_core_call 为准；回执签名见 §11。
 
-**规模实数**（静态清点）：
+**规模实数（2026-12-21 重算；括号内为 12-13 快照）**：
 
 | 项 | 数 | 依据 |
 |---|---|---|
-| 原生壳页面 | 33（27 直达 + 2 间接 + 4 不可达） | `app/windows/src/NFStudio.App/Pages/*.xaml`；导航 `MainWindow.xaml.cs:25-85` |
-| C# 源码行数 | 8,123（93 个 `.cs`，不含 bin/obj） | `ReadAllLines` 逐文件求和 |
-| C# 调用的核心 op | 51 个（去重；共 57 处调用） | grep `Call("` 于 `app/windows/src` |
-| 核心 op 名 | 164 个（含 `workbench-graph` 别名） | `app/core/src/ops/mod.rs:187-356` |
-| Rust 核心模块 | 90 个 `.rs`；`iade.rs` 单文件 95 KB | `app/core/src/**` |
-| 测试工程 | 8 个（xUnit 1 + 冒烟 7） | `app/windows/tests/*` |
-| 分发形态 | 框架依赖绿色目录 **82 文件 / 77.1 MB**（2026-12-14，含 `ocr/`） | `app/windows/dist/win-x64`（已重发）与 `.nf-logs/publish-current` |
+| 原生壳页面 | **82**（原 33；V6 新增 49） | app/windows/src/NFStudio.App/Pages/*.xaml |
+| 主窗口导航按钮 | **77 个按钮 / 76 个 Navigate 目标**（原 28） | MainWindow.xaml、MainWindow.xaml.cs |
+| C# 源码行数 | **34,689 行 / 202 个 .cs**（12-13 快照 8,123 / 93；不含 bin/obj） | app/windows/src |
+| NFStudio.App.Core 顶层 .cs | **112**（V6 新增 51 个 service 类 + AtomicFile） | app/windows/src/NFStudio.App.Core |
+| C# 调用的核心 op（去重） | **431**（原 51） | app/windows/src 中 Call("...") 扫描 |
+| 核心 op 名 | **855**（原 164） | app/nf-tools.json count=855 |
+| Rust 核心模块 | **173 个 .rs**（原 90） | app/core/src |
+| 测试工程 | 8 个（未变） | app/windows/tests |
+| 分发形态 | **待重发**：dist/win-x64 仍是 2026-12-14 快照，未含 V6 增量 | §14.3 |
 
 **必须先记住的十条事实**（后文章节都在展开）：
 
-1. **IADE 在 Windows 上是两页**：`WorkbenchPage`（三车道统一工作台，2,211 行 code-behind，承担资料/证据/ADE/装配/交付/Agent）与 `IadePage`（资料与证据子集，16 个顶栏按钮）。两页共享同一份 `iade/` 数据面，但功能并不对称（搜索页大小、递归导入、删除、修复、备份、同步、资产、CCOS）。
+1. **IADE 在 Windows 上是两页**：`WorkbenchPage`（三车道统一工作台，2,764 行 code-behind，承担资料/证据/ADE/装配/交付/Agent）与 `IadePage`（资料与证据子集，16 个顶栏按钮）。两页共享同一份 `iade/` 数据面，但功能并不对称（搜索页大小、递归导入、删除、修复、备份、同步、资产、CCOS）。
 2. **「同一草稿」是进程内单例的后果**，不是持久化：`AppServices.Workbench` 是静态单例（`AppServices.cs:8`）。2026-12-13 起 `WorkbenchPage` 设为 `NavigationCacheMode=Required`（跨导航保状态），并把选中文档/回滚栈/检查点目录落 `workbench-session.json`（跨进程恢复）；搜索游标、浮窗仍只在实例内。
-3. **核心在窗口创建时就加载**，失败不阻断启动：`MainWindow` 构造函数里 `ApplyMode` → `AppServices.Ensure()`（`MainWindow.xaml.cs:18,69`），失败只把错误写进模式说明（`:69-70`）。
+3. **启动链已在 12-14 改成「首帧后异步加载」**：App 构造解析 HomePaths / 单实例 / 锁 → OnLaunched 走 ActivationRouter → MainWindow 轻构造 → RootGrid.Loaded 记 first_frame → BeginStartupAsync 在 Task.Run 里 AppServices.Ensure（15s 超时 + 重试 + Recovery；StartupDiag NDJSON 记账）→ 并行 ApplyChrome / Navigate ImportPage。细节见 §3.1。
 4. **`import` 与文件选择器互相矛盾**：`ImportPage` 的 picker 给了 `.pdf/.docx`（`ImportPage.xaml.cs:38-39`），但 `import` op 把 html/docx/pdf/epub 列为不支持（`app/core/src/ops/import_ops/sniff.rs:12`、`extract.rs:124-126`）；同类文件在 IADE 页走 `iade-import-file` 却能进（`IadePage.xaml.cs:40-46`）。同一个文件，两页结论相反。（2026-12-13 已修：picker 只留 `import` 支持的格式，拖放/手输也先拦并提示去 IADE 页。）
 5. **导出产物文件名在 C# 里被复制错**：核心写 `result.md/json/zip/docx`（`app/core/src/ops/export.rs:185,198,234,269`），`ExportVerifier` 找 `export-<fmt>.<fmt>`（`NFStudio.App.Core/ExportHistory.cs:43`），所以「Verify all」永远报缺失；「Export all」还把四条历史硬编码成 `ok`（`ExportPage.xaml.cs:62-63`）。（2026-12-13 已修：校验改找 `result.<fmt>`；`Export all` 逐格式记真实 `ok/failed`；导出前自动建目录。）
 6. **导出目录必须已存在**：核心 `ensure_out_dir` 只做 metadata 检查、不创建（`app/core/src/fsutil/pack_io.rs:133-141`），`ExportPage` 既不建目录也无目录选择器（`ExportPage.xaml.cs:71`）。`WorkbenchPage` 与批处理会先建（`WorkbenchPage.xaml.cs:2234`、`BatchJobService.cs:37`），所以只有 Export 页会踩。
 7. **回执有两套实现**：核心 `iade-receipt-create/verify`（页面真正在用）与 C# 自带 `IadeSigningService`/`IadeReceiptService`（BouncyCastle Ed25519，页面从不调用，只有冒烟测试用）。两套共用同一个 `iade/keys` 目录，id 规则不同（`Guid` vs `sha256(...)[..32]`）。（2026-12-13：核心 `iade-receipt-verify` 改为只读，缺密钥时不再生成。）
 8. **台账三套口径，互不一致**：`FeatureRegistry.g.cs` 是目标态（38 模块 × Windows 全 `full`，取自 `platforms.json` 的 `target`）；`PLATFORM_MATRIX.md` 是现状（Win 16/38 full，分 191.5）；`APP_FEATURES.md` 是格子状态（114 格：done 15 / code 92 / author 7）。拿第一套当现状，会以为 Windows 已全做完。
 9. **原生发布面已跑通的是「框架依赖绿色目录」**：`publish.ps1` 用 VS MSBuild `-t:Publish` 出目录，补拷 `nf_app_core.dll` 与 `*.xbf`（`app/windows/publish.ps1:55-77`），并把 OCR helper 打进 `ocr/`；当前 82 文件 / 77.1 MB；自包含形态会 0xC000027B（同文件 17-25）；MSIX 只在 CI 由 `package_winui_msix.py` 打未签名包、盘上无留存；`dist/` 不入仓且是 12-12 旧快照（缺 `WorkbenchPage.xbf`）。仓库里已有的 `NFStudio-0.4.0.msi` 来自 Compose reference（`app/desktop`），不是这条原生链。
-10. **Windows 的 op 漂移面**：`app/scripts/app_ops.py` 只产出移动端可达面（`app_ops.py:29-34`）；2026-12-13 补了 `app/tests/test_windows_ops_registered.py` 扫 C# 的 `Call("op")`，并把别名收进 `nf-tools.json`（167 op）。治理不再留空窗。
+10. **op 面在 V6 后扩大**：nf-tools.json 现 855 个 op（12-13 快照是 167）；app/windows/src 的 C# 唯一 Call("op") 431 个。app/tests/test_windows_ops_registered.py 仍扫 C# 调用面；V6 新增 op 的调用点见 §18。
 
 **能力现状分级**（本件全部结论归入四档，后文逐条标注）：
 
@@ -64,7 +68,7 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 ┌────────────────── 进程 NFStudio.App.exe（单进程，多窗口） ──────────────────┐
 │  NFStudio.App（WinUI 3 / net8.0-windows10.0.19041）                          │
 │    MainWindow（180px 侧栏 + Frame）                                          │
-│      └─ 33 个 Page：Import/Library/Editor/…/Workbench/Iade/…                 │
+│      └─ 82 个 Page：Import/Library/Editor/…/Workbench/Iade/…                 │
 │           └─ code-behind：控件、选择器、状态栏、ContentDialog                │
 │  NFStudio.App.Core（net8.0，无 UI 依赖；BouncyCastle 2.4.0）                  │
 │    ProductionService / ProductionWorkbench / IadeWorkspaceService / …        │
@@ -81,7 +85,7 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 └──────────────────────────────┬──────────────────────────────────────────────┘
                                │ 文件读写（home / out_dir / run_dir 由端壳给）
 ┌──────────────────────────────▼──────────────────────────────────────────────┐
-│ 数据面：%USERPROFILE%/NFStudio（可 NFSTUDIO_HOME 覆盖）                      │
+│ 数据面：<HomePaths 根>（HomePaths.Resolve：--data-root > NFSTUDIO_HOME > 可移植 > LocalAppData → appdir；见 §3.1/§3.2）                      │
 │   iade/ projects/ packs/ recipes/ jobs.json workbench-layout*.json          │
 │   agent-policy.json agent-runs/ ade/{tasks,patches}/ runs/ exports/ …       │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -91,7 +95,7 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 
 **DLL 为何能单文件拷走**：核心把 `app/schema/*.json`、limits、error_codes 全部 `include_str!` 编进二进制（`app/core/src/error.rs:18`、`limits.rs:42`、`graph.rs:23`），运行时不依赖仓库目录。`nf_app_core.dll`（9.7 MB）只靠 `NF_CORE_DLL` 或程序目录定位（`AppServices.cs:26-27`）。
 
-**没有第二条语义通道**：C# 里没有 HTTP、没有子进程、没有内嵌规则表。唯一越界的是回执签名（§11）与一批本地纯函数（§8）。
+**语义通道边界（V6 修正）**：常规编排仍通过 CoreClient → nf_app_core_call（唯一核心语义通道）→ Rust core；例外是回执签名（§11）、本地纯函数（§8）、以及 V6 的本地/在线模型 provider（AiProvider、LocalModelService）与组合/域包向导里的 Process.Start 调用。没有内嵌规则表。
 
 ---
 
@@ -111,7 +115,7 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
    - `Task.WhenAny(ensureTask, Task.Delay(15000))` 超时 → `core_timeout` → Degraded 横幅 + 「重试」ActionButton；`ContinueWith` 到达成功 → `core_ready_late` → 写 ABI/关横幅/CompleteBoot/ready。
    - 成功 → `core_ready{ms}` → 清 error banner → 写 ModeText ABI；Recovery 时 `warmup_skipped`，否则 `warmup_begin → IadeWorkspace.Stats() → warmup_done`；`StartupNotice` 迁移提示 InfoBar；`ready` → `CompleteBoot` → `FlushPendingActivation`。
    - 失败 → `core_failed{ms}` → `ShowCoreFailure`：Error InfoBar + 重试按钮（同 `_startupStarted=false → BeginStartupAsync` 路径）；壳可交互。异常 → `WriteCrash(startup_async)` + `startup_async_failed`。故障注入：`NFSTUDIO_FAULT_FAIL_ONCE=1`、`NFSTUDIO_FAULT_RETRY_ON_FAIL=1`、`NFSTUDIO_FAULT_SLOW_CORE_MS=16500`。
-6. **AppServices.Ensure（线程安全 gate + 事务式）**：`lock(Gate)` double-check（并发只初始化一次，失败释放可重试）→ `NF_CORE_DLL` 或 `BaseDirectory/nf_app_core.dll`（trim/去引号；缺失 → ErrorStage=missing）→ `core_ensure_begin` → `CoreClient.Load` → `core_load_end{ms}` → `AbiVersion()` → `core_abi_checked{abi}` → 不匹配：`client.Dispose()` + ErrorStage=abi_mismatch + fail-closed → 所有 12 个服务在局部变量构造，**全部成功后一次性发布**（不留半套）；异常：dispose client + ErrorStage=exception → `core_services_ready{ms}`。
+6. **AppServices.Ensure（线程安全 gate + 事务式）**：`lock(Gate)` double-check（并发只初始化一次，失败释放可重试）→ `NF_CORE_DLL` 或 `BaseDirectory/nf_app_core.dll`（trim/去引号；缺失 → ErrorStage=missing）→ `core_ensure_begin` → `CoreClient.Load` → `core_load_end{ms}` → `AbiVersion()` → `core_abi_checked{abi}` → 不匹配：`client.Dispose()` + ErrorStage=abi_mismatch + fail-closed → 所有 62 个服务对象在局部变量构造，**全部成功后一次性发布**（不留半套）；异常：dispose client + ErrorStage=exception → `core_services_ready{ms}`。
 7. **CoreClient.Load**：路径空→ArgumentException；`Path.GetFullPath` + File.Exists → FileNotFoundException；`NativeLibrary.TryLoad` → BadImageFormatException；`TryGetExport` 逐导出（缺→EntryPointNotFoundException），任一步失败先 `NativeLibrary.Free` 再抛；`LibraryPath` 记全路径；`_disposed` Interlocked 幂等 Dispose + 终结器；AbiVersion/Call 先 ThrowIfDisposed。
 
 **实测基线（NDJSON 里程碑，2026-12-14，冷=新数据根/热=复用数据根）**：cold T1 p50/p95 181/189ms、T2 230/232ms、T4 350/351ms（3 次里取）；warm 多次 ok（如 201/203、245/246、370/372）。SLO：T1≤250、T2 p50≤400/p95≤800、T4≤2s 均达成；T2 前 UI 线程单次阻塞≤50ms 未测（需 ETW；WPR 在本机 0xc5585011 权限不足）。
@@ -141,7 +145,7 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 
 ### 4.1 窗口结构
 
-两列 Grid：左列固定 180px `StackPanel`（品牌字、模式 ComboBox、模式说明、`New Window`、28 个导航 Button、版本号），右列 `Frame`（`MainWindow.xaml:10-52`）。没有 `NavigationView`、没有分组标题、没有滚动容器；720p 高度下底部按钮与版本号会被裁掉。`Frame` 无缓存设置，页面每次导航重建。
+两列 Grid：左列固定 180px `StackPanel`（品牌字、模式 ComboBox、模式说明、`New Window`、77 个导航 Button、版本号），右列 `Frame`（`MainWindow.xaml:21-106`）。没有 `NavigationView`、没有分组标题；2026-12-21 修补：侧栏已有 ScrollViewer。`Frame` 无缓存设置，页面每次导航重建。
 
 ### 4.2 三种模式（纯可见性裁剪，不阻断路由）
 
@@ -169,7 +173,16 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 
 ---
 
-## 5. 页面逐页全功能（33 页）
+### 4.5 V6 后主导航（2026-12-21）
+
+- MainWindow.xaml 现有 **77 个导航按钮**，MainWindow.xaml.cs 有 **76 个 ContentFrame.Navigate(typeof(...)) 目标**（原 28/27；2026-12-21 补 AssemblyViewNav）。XAML 的按钮按 x:Name/Click 可达，无 "不可达四页" 旧问题（Security/Portable/Migration/Delivery 已有按钮）。
+- MainWindow.xaml.cs 的 ApplyMode 仍只裁剪原 advanced（10）与 expertOnly（11），**V6 新增的导航不参与 Quick/Studio/Expert 隐藏**；默认 Expert 模式下这些新按钮均可见。
+- 导航新增的组（详见 §18）：生产单/装配视图、做法资产化与组合、同源多形投影、输入指纹与重建、受控 AI、任务中心/保护锁。
+- 页面每次导航仍重建（仅 WorkbenchPage 设 NavigationCacheMode=Required），V6 新页未系统性加缓存；按需读页面状态。
+
+---
+
+## 5. 页面逐页全功能（12-13 基线 33 页；V6 新增 49 页见 §5.9/§18）
 
 约定：每页一段「入口 / 主要控件 / 真正落到的服务与 op / 落盘 / 失败与缺口」。`WorkbenchPage`、`IadePage` 见 §6、§7。所有缺口给锚点，便于复核。
 
@@ -255,6 +268,10 @@ IADE = NF Studio 内的 **IDE + ADE 统一工作台**：编辑、证据、装配
 4. **页面默认不缓存，唯独工作台例外**：`WorkbenchPage` 已设 `NavigationCacheMode=Required` 且把回滚栈/检查点/选中文档落 `workbench-session.json`；`IadePage` 与其它页仍每次新建，选中项切页即失。
 
 ---
+
+### 5.9 V6 新增页面（49 页；全表与分组见 §18）
+
+> §5.1–§5.8 是 12-13 基线 33 页的逐页状态，不是当前页面的全部。V6 新增 **49 个页面**（33→82）在 §18.3 逐页列出：生产单 Orders/OrderDetail、装配视图、组合工作台、域包向导、引用影响、离线包源、对象建模、数据槽位、输入映射、可复算数字、要点、长度预算、陈旧标记、变量声明、样例→做法（Induction）、录制（Recording）、产出回槽（Reflow）、交付形态、同源投影、图文卡片、长文问答、形态一致性、形态模板、形态起步、形态预览、形态投影声明、输入指纹锁、重建验证、影响面、环境指纹、回归集、diff、槽位任务、候选区、AI 动作、上下文、约束包、供应商、本地模型、AI 史料、离线任务包、读集路由、证据缺口、人工确认、统一任务中心、可携带包、我的动作、保护锁。
 
 ## 6. IADE 主工作台 `WorkbenchPage`（全量）
 
@@ -563,7 +580,7 @@ canonical：UTF-8 无 BOM、键序固定、禁浮点；跨边界传 canonical �
 
 一处会让端壳误判：`exit=N≠0,1` 且 `result` 非空时，信封是 `ok:false, error:null`（`ops/mod.rs:362-368`），C# 只能显示「核心返回失败（exit=N）」（`ProductionWorkbench.cs:103-104`）。
 
-### 9.2 op 面（164 名，按域）
+### 9.2 op 面（12-13 快照 164 名，按域；现 855 名）
 
 | 域 | op（去重计数） | Windows 是否调用 |
 |---|---|---|
@@ -580,7 +597,7 @@ canonical：UTF-8 无 BOM、键序固定、禁浮点；跨边界传 canonical �
 | Pack/更新/同步/便携 | `pack-diff/-merge/-update/-resolve/-lock-verify`、`overlay-apply`、`sync-status/-export/-merge/-apply`、`portable-export/-import/-exit`（14） | 无 |
 | 其它 | `template-induce/-migrate`、`schema-induce`（3） | 无 |
 
-Windows 实际调用的 51 个（去重，`grep Call`）：`agent-plan-check`、`agent-plan-execute`、`agent-report-v2`、`assemble-resume`、`assemble-rollback`、`assemble-run`、`build-incremental`、`canonical`、`ccos-build-task`、`ccos-import-result`、`draft-create`、`export`、`import`、`migrate-apply`、`migrate-plan`、`pack-verify`、`project-validate`、`quick-assemble`、`validate`、`workbench-assemble-v2`，以及 31 个 `iade-*`（annotate/asset-create/asset-verify/backup/catalog-export/catalog-verify/ccos-import-result/ccos-task/claim-create/claim-list/claim-update/delete-annotation/delete-document/export-annotations/import-file/import-folder/import-text/list/open/receipt-create/receipt-verify/repair/restore/review-annotation/search/stats/sync-export/sync-import/update-annotation/update-block/workbench-graph）。
+Windows 实际调用的 431 个（去重，`\bCall("`；12-13 快照为 51 个。以下旧清单仅留作对照）：`agent-plan-check`、`agent-plan-execute`、`agent-report-v2`、`assemble-resume`、`assemble-rollback`、`assemble-run`、`build-incremental`、`canonical`、`ccos-build-task`、`ccos-import-result`、`draft-create`、`export`、`import`、`migrate-apply`、`migrate-plan`、`pack-verify`、`project-validate`、`quick-assemble`、`validate`、`workbench-assemble-v2`，以及 31 个 `iade-*`（annotate/asset-create/asset-verify/backup/catalog-export/catalog-verify/ccos-import-result/ccos-task/claim-create/claim-list/claim-update/delete-annotation/delete-document/export-annotations/import-file/import-folder/import-text/list/open/receipt-create/receipt-verify/repair/restore/review-annotation/search/stats/sync-export/sync-import/update-annotation/update-block/workbench-graph）。
 
 登记口径：`python scripts/nf_tools.py --check` 报告一致（op **167** / digest `4a77cbf60ae8…`，2026-12-13 实跑）。登记器的 `parse_dispatch` 原先只认 `"a" =>` 单名 arm，`"iade-workbench-graph" | "workbench-graph" =>` 这种别名对整条被跳过；**2026-12-13 已扩成按 arm 收全部名字**，并把两者显式归入 `READ_OPS`（`side_effect=none`，unknown=0）。该文件被 `include_str!` 作为 `graph/2` 的 operation 白名单（`ops/graph.rs:17-33`），所以此前用别名写 plan/2 会判 `NF-ASM-007`；现在别名在册。
 
@@ -752,7 +769,7 @@ Windows 实际调用的 51 个（去重，`grep Call`）：`agent-plan-check`、
 | `NFStudio.App.Core.Tests` | 控制台 | 布局 clamp/roundtrip、Agent 策略 | 同上 | 纯托管；不进 CI；`AssemblyName` 与 Smoke 同名，会互相覆盖 bin |
 | `NFStudio.App.Core.Smoke` | 控制台 | 布局、策略、C# 回执验签（含跨 home 验签失败） | 同上 | 纯托管；CI 跑但**不设 `NF_CORE_DLL`**，core 段整段跳过（`.github/workflows/app-native.yml:50-51`） |
 | `NFStudio.AiSmoke` | 控制台 | 离线 provider / 路由 | 同上 | 不联网 |
-| `NFStudio.UiSmoke` | UIA 驱动 | **真判据**：26 个导航项 + 26 个页面标记 + shell/导入/装配，失败即 exit 3（52 项检查） | 需真实桌面 + 已构建 exe | 2026-12-13 重写：路径按仓库根解析、`NF_UI_EXE/NF_UI_CONFIG/NF_CORE_DLL` 可覆盖；本机 Release 52 项全 ok |
+| `NFStudio.UiSmoke` | UIA 驱动 | 27 个导航项 + 页面标记 + shell/导入/装配，失败即 exit 3（83 个 Check 调用位点） | 需真实桌面 + 已构建 exe | 2026-12-13 重写：路径按仓库根解析、`NF_UI_EXE/NF_UI_CONFIG/NF_CORE_DLL` 可覆盖；本机 Release 52 项全 ok |
 | `NFStudio.WorkbenchSmoke` | UIA 驱动（**新 Workbench**） | 五种模式：`minimal`、`core`（W1–W5）、`code`、`agent`、`p2` | 需真实桌面 + Debug exe + core dll | 断言见 §13.2；不进 CI；p2 的修复判据过弱（重建 0 也 PASS，`NFStudio.WorkbenchSmoke/Program.cs:165`） |
 | `NFStudio.IadeSmoke` | UIA 驱动（**旧 IadePage**，Release/x64） | 文件/文件夹选择器、修复、搜索下一页 | 需真实桌面 | 2026-12-13 09:39 四项全 FAIL（`.nf-logs/iade-smoke/run.log:56,60,62,106`）；README 自认未跑通（`:5`） |
 
@@ -916,12 +933,12 @@ python app/scripts/release_gate.py --manifest app/windows/dist/RELEASE-ARTIFACTS
 | 文件 | 职责 |
 |---|---|
 | `app/windows/src/NFStudio.App/App.xaml.cs` | 进程入口、全局异常日志、多窗口 |
-| `…/MainWindow.xaml(.cs)` | 两列壳、28 个导航、模式裁剪、Ctrl+K |
-| `…/AppServices.cs` | 核心 dll 定位与 12 个服务装配 |
+| `…/MainWindow.xaml(.cs)` | 两列壳、77 个导航按钮、模式裁剪、Ctrl+K |
+| `…/AppServices.cs` | 核心 dll 定位与 62 个服务对象装配 |
 | `…/BuildInfo.cs` | 从嵌入资源读版本 |
 | `…/Pages/WorkbenchPage.xaml(.cs)` | IADE 主工作台（§6） |
 | `…/Pages/IadePage.xaml(.cs)` | IADE 资料页（§7） |
-| `…/Pages/*.xaml(.cs)` | 其余 31 页（§5） |
+| `…/Pages/*.xaml(.cs)` | 其余 49 页（§18.3） |
 | `…/NFStudio.App.Core/ProductionService.cs` | 生产链 op 封装 |
 | `…/NFStudio.App.Core/ProductionWorkbench.cs` | 窗口级状态机 |
 | `…/NFStudio.App.Core/IadeWorkspaceService.cs` | 31 个 iade op 的编排 |
@@ -931,7 +948,7 @@ python app/scripts/release_gate.py --manifest app/windows/dist/RELEASE-ARTIFACTS
 | `…/NFStudio.App.Core/HomePaths.cs` | 数据根解析 |
 | `…/NFStudio.CoreClient/CoreClient.cs` | P/Invoke + 信封 |
 | `app/core/src/ffi.rs` | C ABI 三导出 |
-| `app/core/src/ops/mod.rs` | op 分派（164 名） |
+| `app/core/src/ops/mod.rs` | op 分派（855 名） |
 | `app/core/src/iade.rs` | IADE 数据面全部语义（95 KB） |
 | `app/core/src/docx.rs`、`build_plan_render.rs` | DOCX / EPUB 渲染 |
 | `app/core/src/fsutil/path_guard.rs` | 路径包含性判据 |
@@ -1085,11 +1102,90 @@ NFStudio.UiSmoke（Release）                  → ui-smoke: ok（26 nav, 26 pag
 
 > 本节的「已修」以 §17.1 的输出为准；没有输出的一律不算修完。
 
+## 18. V6 功能增量（2026-12-15–18）：33 → 82 页
 
+**取证**：git log --stat af341b914..e8472a6ea -- app/windows = **43 commits / 162 files / +28,793 行**（删除 9 行）。本节是功能增量总览：以 commit subject（V6-01–V6-62）+ 当前源码文件/页面 XAML 标题为据，**不是逐项 UIA 实测**；可运行判据仍以 tests 与 §13/§17 为准，V6 新增的功能单点实测哪些尚未复核，本文不写成「已通过」。
 
+### 18.1 规模与结构变化（2026-12-21 重算）
 
+| 项 | 12-13 快照 | 当前 |
+|---|---|---|
+| 页面 | 33 | **82（+49）** |
+| 主窗口按钮 / Navigate 目标 | 28 / 27 | **77 / 76** |
+| C# 行 / .cs | 8,123 / 93 | **34,920 / 199**（修补后 34,689 / 202） |
+| App.Core 顶层 .cs | — | **111**（新增 51 个 service 类） |
+| C# 唯一调用 op | 51 | **431** |
+| nf-tools op | 164/167（文档两口径） | **855** |
+| Rust .rs | 90 | **173** |
 
+### 18.2 V6 功能分组（commit subject 逐条归纳）
 
+| 组 | V6 编号 | 功能（commit 原词） | 主要新页面/服务 |
+|---|---|---|---|
+| A 生产单与解释 | V6-01–07、V6-62 | 跨域生产单、装配干跑、装配解释、可满足性预检、从目标倒推生产单、对象地址（稳定链接）、装配视图 | OrdersPage、OrderDetailPage、AssemblyViewPage；ProductionOrderService、AssemblyViewService |
+| B 做法资产化与组合 | V6-08–27 | 做法卡、参数表、一键复现包、做法资产化、内容对象与质量预检、数字/对象/数据集/导出接 quantity、参数化域包向导、离线包源、引用影响面、对象建模、数据槽位、输入映射、可复算数字、要点单元、长度预算、陈旧标记、变量声明、样例→做法、录制、产出回槽 | ComboWorkbenchPage、DomainPackWizardPage、PackageSourcePage、ReferenceImpactPage、ObjectModelerPage、DatasetPage、MappingPage、NumberPage、PointPage、LengthPage、StalePage、VariablesPage、InductionPage、RecordingPage、ReflowPage |
+| C 同源多形投影 | V6-29–37 | 交付形态注册表、同源多形投影、长文→图文卡片、长文→问答、形态间一致性、形态模板与样例、按形态起步、形态专用预览、形态投影声明 | DeliveryFormPage、ProjectionPage、CardPage、QaPage、ConsistencyPage、FormTemplatePage、StartPage、FormPreviewPage、ProjectionSpecPage |
+| D 输入到产物的确定性 | V6-38–44 | 输入指纹锁、重建验证、输入→产物影响面、环境指纹、样例回归集、产物 diff、可变项声明 | InputLockPage、RebuildPage、ImpactPage、EnvironmentPage、RegressionPage、DiffPage、VariablesPage |
+| E 受控 AI / CCOS | V6-45–56 | 槽位任务合同、候选区与真源隔离、AI 类型化动作（5 类白名单）、上下文装配单、约束包、供应商能力卡/模型无关路由、本地模型接入、AI 运行史料、CCOS 离线任务包、最小读集路由、证据缺口提示、人工确认点（恒真） | SlotTasksPage、CandidatesPage、AiActionsPage、ContextPage、ConstraintPage、ProviderPage、LocalModelPage、AiLedgerPage、OfflineTaskPackagePage、ReadingSetPage、EvidenceGapPage、HumanConfirmPage |
+| F 任务中心/打包/动作/锁 | V6-58–62 | 统一任务中心（持久化/进度/取消/重试/日志/产物/重启恢复）、工作区可携带包、我的动作、保护锁（路径/字段/块/槽锁定）、装配视图（五段链聚合） | TaskCenterPage、WorkspaceBundlePage、MyActionsPage、ProtectionLockPage、AssemblyViewPage |
 
+> 注：V6-57 在这批 Windows 提交里没有独立可见的 commit subject（日志跨度可能由其他域提交），未臆造。V6-01–62 的编号以 commit 为准。
 
+### 18.3 V6 新增 49 页（逐个；页面标题来自 XAML）
+- **AiActionsPage** — AI 类型化动作（5 类白名单 / preview / apply / undo / redo / journal 回放）
+- **AiLedgerPage** — AI 运行史料（对象为中心 provenance / 追源 / JSON+CSV）
+- **AssemblyViewPage** — 装配视图（生产单五段链：输入槽 → 做法 → 运行 → 产物 → 交付）
+- **CandidatesPage** — 候选区与真源隔离（candidate batch / diff / accept-reject）
+- **CardPage** — 长文→图文卡片（规则切片 / 每卡来源）
+- **ComboWorkbenchPage** — 组合工作台（跨域自由组合）
+- **ConsistencyPage** — 形态间一致性检查
+- **ConstraintPage** — 约束包
+- **ContextPage** — 上下文装配单
+- **DatasetPage** — 数据槽位
+- **DeliveryFormPage** — 交付形态注册表
+- **DiffPage** — 产物 diff / 两次装配对照
+- **DomainPackWizardPage** — 域包制作向导
+- **EnvironmentPage** — 环境指纹
+- **EvidenceGapPage** — 证据缺口提示
+- **FormPreviewPage** — 形态专用预览
+- **FormTemplatePage** — 形态模板与样例
+- **HumanConfirmPage** — 人工确认点（恒真）
+- **ImpactPage** — 输入→产物影响面
+- **InductionPage** — 样例→做法反推向导（V6-12）
+- **InputLockPage** — 输入指纹锁
+- **LengthPage** — 长度预算
+- **LocalModelPage** — 本地模型接入
+- **MappingPage** — 数据输入映射表（V6-28）
+- **MyActionsPage** — 我的动作
+- **NumberPage** — 可复算数字（V6-23）
+- **ObjectModelerPage** — 对象类型建模器
+- **OfflineTaskPackagePage** — CCOS 离线任务包
+- **OrderDetailPage** — 生产单详情
+- **OrdersPage** — 生产单
+- **PackageSourcePage** — 离线包源（V6-20）
+- **PointPage** — 要点单元
+- **ProjectionPage** — 同源多形投影
+- **ProjectionSpecPage** — 形态投影声明
+- **ProtectionLockPage** — 保护锁（锁定槽位）
+- **ProviderPage** — 供应商能力卡 / 模型无关路由
+- **QaPage** — 长文问答
+- **ReadingSetPage** — 最小读集路由
+- **RebuildPage** — 一键重建验证（隔离重建）
+- **RecordingPage** — 录制为做法（V6-13）
+- **ReferenceImpactPage** — 引用影响面 · 谁在用（V6-19）
+- **ReflowPage** — 产出→做法回槽向导（V6-11）
+- **RegressionPage** — 样例回归集
+- **SlotTasksPage** — 槽位任务合同
+- **StalePage** — 数据陈旧标记
+- **StartPage** — 按形态起步（三步）
+- **TaskCenterPage** — 统一任务中心
+- **VariablesPage** — 可变项声明
+- **WorkspaceBundlePage** — 工作区可携带包
 
+### 18.4 V6 新增的 App.Core 服务（51 个 .cs）
+AiActionsService、AiLedgerService、AssemblyViewService、CandidatesService、CapabilityCatalog、CardService、ComboWorkbenchService、ConsistencyService、ConstraintService、ContextService、DataStaleService、DatasetService、DeliveryFormService、DiffService、DomainPackWizardService、EnvironmentService、EvidenceGapService、FormPreviewService、FormTemplateService、HumanConfirmationService、ImpactService、InductionService、InputLockService、LengthService、LocalModelService、MappingService、MyActionsService、NumberService、ObjectTypeService、OfflineTaskPackageService、PackageSourceService、PointService、ProductionOrderService、ProjectionService、ProjectionSpecService、ProtectionLockService、ProviderService、QaService、ReadingSetService、RebuildService、RecipeCardService、RecipeUpgradeService、RecordingService、ReferenceImpactService、ReflowService、RegressionService、SlotTasksService、StartService、TaskCenterService、VariablesService、WorkspaceBundleService。
+
+### 18.5 本次更新没有做的事（不伪造）
+- 没有逐页 UIA 跑 V6 的 49 页；本节的「有页面 / 有 service」不等于「已实测通过」。需重跑 NFStudio.UiSmoke / 新 page smoke 才可升级为 A 档。
+- §4.1 的导航结构、§5.1–5.8 的 33 页细节、§6/§7、§9.2 的 op 分域表是 12-13 的基线，未在本次逐段重写；V6 增量以 §18 与 §0 的重算数为准。
+- dist/win-x64 未重发；V6 后的发布包尚需按 §14.2 重做并复验。

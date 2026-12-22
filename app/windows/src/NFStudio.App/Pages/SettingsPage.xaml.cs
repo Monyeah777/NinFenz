@@ -5,14 +5,15 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class SettingsPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public SettingsPage()
     {
         InitializeComponent();
         VersionText.Text = "Version: " + BuildInfo.Display;
         ThemeBox.SelectedIndex = NFStudio.App.Core.StyleSettings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
-        AiBaseBox.Text = AppServices.AiConfig.BaseUrl;
-        AiModelBox.Text = AppServices.AiConfig.Model;
-        AiNetworkToggle.IsOn = AppServices.AiConfig.NetworkEnabled;
+        AiBaseBox.Text = _svc.AiConfig.BaseUrl;
+        AiModelBox.Text = _svc.AiConfig.Model;
+        AiNetworkToggle.IsOn = _svc.AiConfig.NetworkEnabled;
         AiStatus.Text = "默认离线；API Key 不落盘。";
         AuditSurfaceToggle.IsOn = NFStudio.App.Core.AppSettings.ShowAuditSurface;
         RefreshCore();
@@ -25,11 +26,11 @@ public sealed partial class SettingsPage : Page
 
     private void OnApplyAi(object sender, RoutedEventArgs e)
     {
-        AppServices.AiConfig.BaseUrl = AiBaseBox.Text.Trim();
-        AppServices.AiConfig.Model = AiModelBox.Text.Trim();
-        AppServices.AiConfig.ApiKey = AiKeyBox.Password;
-        AppServices.AiConfig.NetworkEnabled = AiNetworkToggle.IsOn;
-        AiStatus.Text = AppServices.AiConfig.IsConfigured
+        _svc.AiConfig.BaseUrl = AiBaseBox.Text.Trim();
+        _svc.AiConfig.Model = AiModelBox.Text.Trim();
+        _svc.AiConfig.ApiKey = AiKeyBox.Password;
+        _svc.AiConfig.NetworkEnabled = AiNetworkToggle.IsOn;
+        AiStatus.Text = _svc.AiConfig.IsConfigured
             ? "已启用联网；请求只在点击 Generate 时发出。"
             : "未启用联网；保持离线。";
     }
@@ -55,12 +56,12 @@ public sealed partial class SettingsPage : Page
 
     private void RefreshCore()
     {
-        if (!AppServices.Ensure())
+        if (!_svc.Ensure())
         {
-            CoreText.Text = "Core: " + (AppServices.Error ?? "unavailable");
+            CoreText.Text = "Core: " + (_svc.Error ?? "unavailable");
             return;
         }
         var path = Environment.GetEnvironmentVariable("NF_CORE_DLL") ?? "(app dir) nf_app_core.dll";
-        CoreText.Text = "Core: " + path + "\nABI: " + AppServices.Workbench!.AbiVersion;
+        CoreText.Text = "Core: " + path + "\nABI: " + _svc.Workbench!.AbiVersion;
     }
 }

@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="环境指纹（V6-41 · nf-environment-fingerprint/1）：运行/重建时采集 OS family/version、arch、core/runtime、locale、timezone、fonts[] 可读清单、overrides、captured_at → environment_digest；字段级 diff；可调 locale/timezone 重跑并归类 environment_difference 与 content_difference；不 dump 完整环境变量/密钥" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="环境指纹标题：采集 操作系统 家族 版本 架构 核心版本 语言 地区 时区 字体 清单 覆盖 捕获时间 环境摘要；字段级 差异；可调 语言 时区 重跑 并 归类 环境差异 与 内容差异；不导出 环境变量 密钥" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：只读 capture diff show list rebuild；只有保存快照 才写 数据根 environment-snapshots" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：只读 capture diff show list rebuild；只有保存快照 才写 数据根 environment-snapshots" />
 
             <TextBlock Text="1) 采集当前环境（只读；可选 locale/timezone 覆盖 → overrides 并进 digest）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -25,7 +25,7 @@
             <ListView x:Name="FontsList" Height="180" SelectionMode="Single" TabIndex="6" AutomationProperties.Name="字体清单：逐行显示 字体文件名 与 来源 标签；清单 按名称 排序 去重 有上限" />
 
             <TextBlock Text="2) 环境差异（[EQUAL] [DIFF] 文字标记，不只颜色；字体变更 [ADDED] [REMOVED] [CHANGED]）" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="环境差异详情：逐字段 显示 旧值 新值 状态 相等 或 差异；语言 时区 字体 变更 明确；字体 新增 删除 变更 列出名称；摘要 统计 与 diff_digest" />
+            <TextBlock x:Name="DiffText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="环境差异详情：逐字段 显示 旧值 新值 状态 相等 或 差异；语言 时区 字体 变更 明确；字体 新增 删除 变更 列出名称；摘要 统计 与 diff_digest" />
 
             <TextBlock Text="3) 显式覆盖 locale/timezone 重跑（基于 V6-39 隔离重建；只读；输出新环境指纹/差异并归类）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -46,8 +46,8 @@
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已采集 已对比 已列出 已重跑 已保存 未跑" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-ENV 错误码 message path fix；缺确认 空原因 被改 不存在 环境对齐失败 等直接显示 不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 environment_digest / 字段级 diff / classification；只读面不写数据根（重跑只在系统临时目录重建并清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-ENV 错误码 message path fix；缺确认 空原因 被改 不存在 环境对齐失败 等直接显示 不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 environment_digest / 字段级 diff / classification；只读面不写数据根（重跑只在系统临时目录重建并清理）；保存需勾选确认 + 非空原因；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

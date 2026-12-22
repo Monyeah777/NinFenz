@@ -94,7 +94,8 @@ EXTRA_REQUEST_SPECS = {
     "iade-workbench-graph": {
         "required": ["home"],
         "properties": {"home": {"type": "string"}, "created_at": {"type": "string"},
-                       "include_evidence": {"type": "boolean"}},
+                       "include_evidence": {"type": "boolean"}, "granularity": {"type": "string"},
+                       "modules": {"type": "array"}, "artifacts": {"type": "array"}},
     },
     "macro-plan": {"required": ["macro"], "properties": {"macro": {"type": "object"}}},
     "macro-validate": {"required": ["macro"], "properties": {"macro": {"type": "object"}}},
@@ -114,6 +115,7 @@ EXTRA_REQUEST_SPECS = {
     "workbench-assemble-v2": {
         "required": ["draft"],
         "properties": {"draft": {"type": "object"},
+                       "claims": {"type": "array"},
                        "module": {"type": "object",
                                   "properties": {"id": {"type": "string"},
                                                  "version": {"type": "string"}}},

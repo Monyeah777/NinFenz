@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="输入指纹锁（V6-38 · nf-input-fingerprint-lock/1）：按 order 槽位的内容寻址输入清单；缺 digest / 内容不符 / 文件缺失直接失败（绝不自动填）；两次运行按 slot diff（added / removed / changed / equal）；verify 复算 lock_digest 并在给 root 时重算实际内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁标题：按槽位内容寻址的输入清单，缺 digest 直接失败 不自动填 两次运行按槽位差异 补齐和校验" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：输入文件从 root 相对路径读取；锁只读构建；保存写入 root/input-locks；不联网 不执行脚本" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：输入文件从 root 相对路径读取；锁只读构建；保存写入 root/input-locks；不联网 不执行脚本" />
 
             <TextBlock Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -42,8 +42,8 @@
             <ListView x:Name="DiffList" Height="220" SelectionMode="None" TabIndex="12" AutomationProperties.Name="输入差异列表：每行以 [ADDED] [REMOVED] [CHANGED] [EQUAL] 文字标记开头，显示 slot、old_digest、new_digest、old_bytes、new_bytes、changed_fields" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已构建 已显示 已复核 通过 失败 已保存 未保存 缺 digest 内容不符 等" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-FPR 错误码 message path fix；缺 digest、内容不符、文件缺失、坏路径、url 未抓取等错误直接显示，不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-FPR 错误码 message path fix；缺 digest、内容不符、文件缺失、坏路径、url 未抓取等错误直接显示，不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

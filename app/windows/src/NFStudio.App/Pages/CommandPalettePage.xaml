@@ -5,7 +5,7 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Commands" Style="{StaticResource TitleTextBlockStyle}" />
         <AutoSuggestBox x:Name="QueryBox" PlaceholderText="搜索路由 / 命令" QuerySubmitted="OnQuery" />
-        <TextBlock x:Name="RecentText" Foreground="Gray" />
+        <TextBlock x:Name="RecentText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBox x:Name="PlanRoutesBox" Header="组合命令（逗号分隔 route）" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="Compose plan" Click="OnCompose" />
@@ -14,11 +14,11 @@
         <TextBox x:Name="PlanBox" Header="计划" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
         <ListView x:Name="CommandList" Height="420" IsItemClickEnabled="True" ItemClick="OnOpen" />
         <TextBlock x:Name="StatusText" />
-        <TextBlock Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="Gray" />
+        <TextBlock Text="命令面板只做路由导航；未接的功能不伪造。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBlock Text="能力目录（registry）" Style="{StaticResource SubtitleTextBlockStyle}" />
         <AutoSuggestBox x:Name="CapabilityQueryBox" PlaceholderText="搜索能力名 / 标题 / 风险 / capability / 面（键盘输入即筛）"
                         TextChanged="OnCapabilityQueryChanged" AutomationProperties.Name="搜索能力目录" />
-        <TextBlock x:Name="CapabilityMetaText" Foreground="Gray" TextWrapping="Wrap" />
+        <TextBlock x:Name="CapabilityMetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         <ListView x:Name="CapabilityList" Height="300" SelectionMode="Single"
                   SelectionChanged="OnCapabilitySelectionChanged" AutomationProperties.Name="能力目录" />
         <TextBox x:Name="CapabilityDetailBox" Header="能力详情（标题 / 风险 / 参数 / 面 / 弃用）"
@@ -28,7 +28,7 @@
             <Button x:Name="MyActionsRefreshButton" Content="刷新我的动作" Click="OnMyActionsRefresh" AccessKey="M" AutomationProperties.Name="刷新我的动作列表：my-action-list 显示已保存的命名参数化组合；只读不执行" />
             <Button x:Name="MyActionsOpenButton" Content="打开我的动作页" Click="OnMyActionsOpen" AutomationProperties.Name="打开我的动作页面：保存 展示步骤与有效参数 改版 运行我的动作" />
         </StackPanel>
-        <TextBlock x:Name="MyActionsMetaText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="我的动作入口说明：点条目进入我的动作页查看步骤与运行；写步骤必须在页面逐个显式选中批准，不自动补 consent 或 confirm" />
+        <TextBlock x:Name="MyActionsMetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="我的动作入口说明：点条目进入我的动作页查看步骤与运行；写步骤必须在页面逐个显式选中批准，不自动补 consent 或 confirm" />
         <ListView x:Name="MyActionsList" Height="130" IsItemClickEnabled="True" ItemClick="OnMyActionOpen" SelectionMode="Single" AutomationProperties.Name="我的动作列表：每项显示 name version 步数 写步骤数 摘要；点击跳到我的动作页查看步骤并运行" />
     </StackPanel>
 </Page>

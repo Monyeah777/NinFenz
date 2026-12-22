@@ -28,20 +28,20 @@ public sealed class ProtectionLockService
         if (!string.IsNullOrWhiteSpace(status)) req["status"] = status.Trim();
         if (!string.IsNullOrWhiteSpace(kind)) req["kind"] = kind.Trim();
         if (!string.IsNullOrWhiteSpace(path)) req["path"] = path.Trim();
-        return _client.Call("protection-lock-list", req);
+        return _client.Call(CoreOps.op_protection_lock_list, req);
     }
 
     /// <summary>只读：按 id 展示锁记录与当下复核（stale/current_digest）；被改/坏记录 → NF-PL-005 → nf-protection-lock-show/1。</summary>
     public CoreResponse Show(string id) =>
-        _client.Call("protection-lock-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        _client.Call(CoreOps.op_protection_lock_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：按 target 复算当前受保护区域摘要 → nf-protection-lock-digest/1。</summary>
     public CoreResponse Digest(JsonObject target) =>
-        _client.Call("protection-lock-digest", new JsonObject { ["root"] = _home, ["target"] = target });
+        _client.Call(CoreOps.op_protection_lock_digest, new JsonObject { ["root"] = _home, ["target"] = target });
 
     /// <summary>只读公共 guard：before/after 字节比对全部 active 锁 → 命中 → NF-PL-030/020/021 blocked + lock id/reason/path/fix → nf-protection-guard/1。</summary>
     public CoreResponse CheckChange(JsonArray changes) =>
-        _client.Call("protection-lock-check-change", new JsonObject { ["root"] = _home, ["changes"] = changes });
+        _client.Call(CoreOps.op_protection_lock_check_change, new JsonObject { ["root"] = _home, ["changes"] = changes });
 
     /// <summary>写 op（fs_write + edit + consent + confirm + non-empty reason + named human by）：创建 active 保护锁 → nf-protection-lock-operation/1。</summary>
     public CoreResponse Create(JsonObject target, string? digest, string by, string? byName, string role, string reason, bool confirm, string? at = null)
@@ -54,11 +54,18 @@ public sealed class ProtectionLockService
             ["confirm"] = confirm,
             ["by"] = (by ?? "").Trim(),
         };
+        if (string.IsNullOrWhiteSpace(digest))
+        {
+            // 页面允许把 digest 留空：由核心 protection-lock-digest 复算当前摘要后再创建。
+            var dg = Digest(target);
+            if (!dg.Ok) return dg;
+            digest = dg.Result?["digest"]?.GetValue<string>();
+        }
         if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest.Trim();
         if (!string.IsNullOrWhiteSpace(byName)) req["by_name"] = byName.Trim();
         if (!string.IsNullOrWhiteSpace(role)) req["role"] = role.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
-        return _client.Call("protection-lock-create", req);
+        return _client.Call(CoreOps.op_protection_lock_create, req);
     }
 
     /// <summary>写 op：具名人类 + 原因释放保护锁（保留记录与 previous_lock_digests 链）→ nf-protection-lock-operation/1。</summary>
@@ -75,6 +82,6 @@ public sealed class ProtectionLockService
         if (!string.IsNullOrWhiteSpace(byName)) req["by_name"] = byName.Trim();
         if (!string.IsNullOrWhiteSpace(role)) req["role"] = role.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
-        return _client.Call("protection-lock-release", req);
+        return _client.Call(CoreOps.op_protection_lock_release, req);
     }
 }

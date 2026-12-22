@@ -30,7 +30,7 @@ public sealed class ProjectEditor
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目解析失败：" + ex.Message, "检查 JSON", 2));
         }
 
-        var canonical = _client.Call("canonical", new JsonObject { ["value"] = raw.DeepClone() });
+        var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = raw.DeepClone() });
         if (!canonical.Ok) return canonical;
         var digest = canonical.Result?["digest"]?.GetValue<string>();
         if (string.IsNullOrEmpty(digest))
@@ -57,19 +57,19 @@ public sealed class ProjectEditor
         });
         updated["history"] = nextHistory;
 
-        var validated = _client.Call("project-validate", new JsonObject { ["project"] = updated.DeepClone() });
+        var validated = _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = updated.DeepClone() });
         if (!validated.Ok) return validated;
 
         var temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, ".nf-project-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
-            File.WriteAllText(temp, updated.ToJsonString() + Environment.NewLine);
+            AtomicFile.WriteAllText(temp, updated.ToJsonString() + Environment.NewLine);
             File.Move(temp, path, true);
             return new CoreResponse(true, 0, new JsonObject { ["path"] = Path.GetFullPath(path), ["project"] = updated.DeepClone() }, null);
         }
         catch (Exception ex)
         {
-            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写项目失败：" + ex.Message, "检查目录权限/路径", 2));
         }
     }

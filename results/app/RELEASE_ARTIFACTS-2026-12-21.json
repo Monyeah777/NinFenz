@@ -1,0 +1,13 @@
+{
+  "schema": "nf-release-artifacts/1",
+  "files": [
+    {
+      "kind": "dir",
+      "name": "win-x64",
+      "path": "app/windows/dist/win-x64",
+      "size": 112436424,
+      "sha256": "01cf2b619efb43c0c2f0b384a80b02aa07b1bea037ef37c83aceacc5fc5879d5",
+      "signed": null
+    }
+  ]
+}

@@ -13,8 +13,8 @@
             <Button Content="Move down" Click="OnDown" />
             <Button Content="Merge next" Click="OnMerge" />
         </StackPanel>
-        <TextBlock x:Name="StatusText" Foreground="Gray" />
-        <TextBlock x:Name="StatsText" Foreground="Gray" />
+        <TextBlock x:Name="StatusText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Name="StatsText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <TextBox x:Name="MaterialBox" Header="素材" AcceptsReturn="True" Height="80" />
         <ComboBox x:Name="TemplateBox" Header="章节模板" SelectedIndex="0">
             <ComboBoxItem Content="plain" />
@@ -28,6 +28,6 @@
             <Button Content="Solve plan" Click="OnSolve" />
             <Button Content="Analyze" Click="OnAnalyze" />
         </StackPanel>
-        <TextBlock x:Name="AnalysisText" TextWrapping="Wrap" Foreground="Gray" />
+        <TextBlock x:Name="AnalysisText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

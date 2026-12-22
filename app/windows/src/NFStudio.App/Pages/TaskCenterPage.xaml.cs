@@ -23,6 +23,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class TaskCenterPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _taskIds = new();
 
     public TaskCenterPage()
@@ -30,30 +31,17 @@ public sealed partial class TaskCenterPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.TaskCenter?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.TaskCenter?.Root ?? "(未就绪)") +
             " · show/list/logs/verify 只读零写；submit/run/cancel/retry 写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
             " · 所有面同一 <root>/task-center/ 存储，同一 id/task_digest；进度每步落盘；取消立即生效；失败给 error+fix；retry 新 attempt 保留旧记录；产物 root 相对 path+sha256";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -165,7 +153,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnSubmit(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var r = svc.Submit(SelectedKind(), TitleBox.Text ?? "", InputBox.Text ?? "", ContentBox.Text ?? "", PaceMs(), IdempotencyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
@@ -182,7 +170,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnList(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var r = svc.List("", FilterStatusBox.Text ?? "", "");
         if (!r.Ok) { ShowError(r); return; }
@@ -221,7 +209,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnRun(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Run(id, ResumeCheck.IsChecked == true, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
@@ -234,7 +222,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnCancel(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Cancel(id, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
@@ -246,7 +234,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnRetry(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Retry(id, RetryKeyBox.Text ?? "", ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
@@ -260,7 +248,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnShow(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Show(id);
@@ -271,7 +259,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnLogs(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Logs(id, LogLimit(), LevelBox.Text ?? "");
@@ -294,7 +282,7 @@ public sealed partial class TaskCenterPage : Page
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.TaskCenter;
+        var svc = _svc.TaskCenter;
         if (svc is null) { ErrorText.Text = "TaskCenterService 未就绪"; return; }
         var id = TaskIdOrEmpty(); if (id.Length == 0) return;
         var r = svc.Verify(id);
@@ -321,17 +309,16 @@ public sealed partial class TaskCenterPage : Page
             }
         }
         StepsText.Text = string.Join("\n", lines);
-        StatusText.Text = "复核结果：" + (S(res?["ok"]) == "true" || S(res?["ok"]) == "True" ? "通过（摘要/产物/事件链一致）" : "未通过（失败/被改，看下方 issues）");
+        StatusText.Text = "复核结果：" + (Truth(res?["ok"]) ? "通过（摘要/产物/事件链一致）" : "未通过（失败/被改，看下方 issues）");
         AutomationProperties.SetName(StatusText, "复核结果：" + StatusText.Text);
     }
 
     private void OnArtifactSelected(object sender, SelectionChangedEventArgs e)
     {
         var i = ArtifactsList.SelectedIndex;
-        var root = AppServices.TaskCenter?.Root ?? "";
+        var root = _svc.TaskCenter?.Root ?? "";
         var art = ArtifactsList.Items.Count > i && i >= 0 ? ArtifactsList.Items[i] as string ?? "" : "";
         // 显示完整路径最直观：从当前条目里取 root 相对 path 并拼接；打开由 OnOpenArtifact 完成。
-        var marker = "[";
         var pathStart = art.IndexOf("] ") + 2;
         var pathEnd = art.IndexOf(" · sha256=");
         var rel = pathStart >= 2 && pathEnd > pathStart ? art.Substring(pathStart, pathEnd - pathStart) : "";
@@ -341,29 +328,33 @@ public sealed partial class TaskCenterPage : Page
 
     private async void OnOpenArtifact(object sender, RoutedEventArgs e)
     {
-        var i = ArtifactsList.SelectedIndex;
-        if (i < 0)
-        {
-            ErrorText.Text = "[NF-TC-001] 未选中产物 · 修复：先运行或在 show 详情后从产物列表选中一项";
-            return;
-        }
-        var root = AppServices.TaskCenter?.Root ?? "";
-        var path = ArtifactPathText.Text ?? "";
-        var full = path.Split(" · ")[0];
-        if (full.Length == 0 || !System.IO.File.Exists(full))
-        {
-            ErrorText.Text = "[NF-TC-032] 产物文件不存在（" + full + "）· 修复：不要移动/删除 task-center/artifacts/**；用 verify 复核，必要时 retry 生成新 attempt";
-            return;
-        }
         try
         {
-            var uri = new Uri("file:///" + full.Replace('\\', '/'));
-            await Launcher.LaunchUriAsync(uri);
-            StatusText.Text = "已请求打开产物：" + full + "（root=" + root + "）";
+            var i = ArtifactsList.SelectedIndex;
+            if (i < 0)
+            {
+                ErrorText.Text = "[NF-TC-001] 未选中产物 · 修复：先运行或在 show 详情后从产物列表选中一项";
+                return;
+            }
+            var root = _svc.TaskCenter?.Root ?? "";
+            var path = ArtifactPathText.Text ?? "";
+            var full = path.Split(" · ")[0];
+            if (full.Length == 0 || !System.IO.File.Exists(full))
+            {
+                ErrorText.Text = "[NF-TC-032] 产物文件不存在（" + full + "）· 修复：不要移动/删除 task-center/artifacts/**；用 verify 复核，必要时 retry 生成新 attempt";
+                return;
+            }
+            try
+            {
+                var uri = new Uri("file:///" + full.Replace('\\', '/'));
+                await Launcher.LaunchUriAsync(uri);
+                StatusText.Text = "已请求打开产物：" + full + "（root=" + root + "）";
+            }
+            catch (Exception ex)
+            {
+                ErrorText.Text = "打开产物失败：" + ex.Message + " · 路径=" + full;
+            }
         }
-        catch (Exception ex)
-        {
-            ErrorText.Text = "打开产物失败：" + ex.Message + " · 路径=" + full;
-        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnOpenArtifact"); }
     }
 }

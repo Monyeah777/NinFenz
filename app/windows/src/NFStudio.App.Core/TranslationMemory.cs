@@ -27,7 +27,7 @@ public sealed class TranslationMemory
         _entries.RemoveAll(e => e.Language == language && e.Source == source);
         _entries.Insert(0, new TranslationEntry(source, target, language, DateTime.UtcNow.ToString("O")));
         if (_entries.Count > 500) _entries.RemoveRange(500, _entries.Count - 500);
-        File.WriteAllText(_path, JsonSerializer.Serialize(_entries, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_entries, new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public int Count => _entries.Count;

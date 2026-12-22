@@ -9,6 +9,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class OrderDetailPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private string _path = "";
     private string _orderIdForReflow = "";
 
@@ -38,6 +39,7 @@ public sealed partial class OrderDetailPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         _path = e.Parameter as string ?? "";
         Load();
@@ -55,20 +57,28 @@ public sealed partial class OrderDetailPage : Page
     {
         var text = (AddressText.Text ?? "").Replace("对象地址: ", "").Trim();
         if (text.Length == 0) { CopyAddressStatusText.Text = "没有地址可复制"; return; }
-        try
+        Exception? lastCopyError = null;
+        for (var copyAttempt = 0; copyAttempt < 3; copyAttempt++)
         {
-            var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            pkg.SetText(text);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
-            CopyAddressStatusText.Text = "已复制: " + text;
+            try
+            {
+                var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
+                pkg.SetText(text);
+                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
+                CopyAddressStatusText.Text = "已复制: " + text;
+                return;
+            }
+            catch (Exception ex)
+            {
+                lastCopyError = ex;
+                Thread.Sleep(120);
+            }
         }
-        catch (Exception ex) { CopyAddressStatusText.Text = "复制失败: " + ex.Message; }
+        var copyMsg = lastCopyError?.Message;
+        if (string.IsNullOrWhiteSpace(copyMsg)) copyMsg = lastCopyError?.GetType().Name + " 0x" + (lastCopyError?.HResult ?? 0).ToString("X8");
+        CopyAddressStatusText.Text = "复制失败: " + copyMsg;
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void ClearLists()
     {
@@ -83,10 +93,10 @@ public sealed partial class OrderDetailPage : Page
     private void Load()
     {
         ClearLists();
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null)
         {
-            StatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         if (string.IsNullOrWhiteSpace(_path))
@@ -187,7 +197,7 @@ public sealed partial class OrderDetailPage : Page
 
     private void RunDryRun()
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { DryRunStatusText.Text = "干跑不可用：核心尚未就绪"; return; }
         if (string.IsNullOrWhiteSpace(_path)) { DryRunStatusText.Text = "干跑不可用：没有生产单路径"; return; }
         var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
@@ -313,7 +323,7 @@ public sealed partial class OrderDetailPage : Page
 
     private void RunCanBuild()
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { CanBuildVerdictText.Text = "预检不可用：核心尚未就绪"; return; }
         if (string.IsNullOrWhiteSpace(_path)) { CanBuildVerdictText.Text = "预检不可用：没有生产单路径"; return; }
         var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
@@ -453,7 +463,7 @@ public sealed partial class OrderDetailPage : Page
 
     private void LoadExplain()
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { ExplainStatusText.Text = "解释不可用：核心尚未就绪"; return; }
         if (string.IsNullOrWhiteSpace(_path)) { ExplainStatusText.Text = "解释不可用：没有生产单路径"; return; }
         var res = svc.Explain(_path);
@@ -493,7 +503,7 @@ public sealed partial class OrderDetailPage : Page
     private void ShowExplainCardForIndex(int i)
     {
         if (i < 0 || i >= _explainFragmentIds.Count) return;
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) return;
         var res = svc.Explain(_path, _explainFragmentIds[i]);
         if (!res.Ok)
@@ -564,7 +574,7 @@ public sealed partial class OrderDetailPage : Page
         ParamFormPanel.Children.Clear();
         ParamStatusText.Text = "";
         _paramOrderId = Str(doc["id"]);
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) return;
         var res = svc.ParamsView(doc);
         if (!res.Ok) { ParamStatusText.Text = "参数表不可用：" + (res.Error?.Message ?? ""); ParamSaveButton.IsEnabled = false; return; }
@@ -629,7 +639,7 @@ public sealed partial class OrderDetailPage : Page
 
     private void OnParamSave(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { ParamStatusText.Text = "核心尚未就绪"; return; }
         var vals = new JsonObject();
         foreach (var kv in _paramControls)
@@ -640,7 +650,7 @@ public sealed partial class OrderDetailPage : Page
             {
                 var raw = tb.Text ?? "";
                 JsonNode? parsed = null;
-                try { parsed = JsonNode.Parse(raw); } catch { }
+                try { parsed = JsonNode.Parse(raw); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
                 vals[kv.Key] = parsed is JsonValue ? parsed : JsonValue.Create(raw);
             }
         }
@@ -687,8 +697,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnReproExport(object sender, RoutedEventArgs e)
     {
         ClearRepro();
-        var svc = AppServices.Orders;
-        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var svc = _svc.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var outDir = (ReproOutDirBox.Text ?? "").Trim();
         var res = svc.ExportReproBundle(_reproOrderId, outDir);
         if (!res.Ok) { ReproStatusText.Text = "导出失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
@@ -704,8 +714,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnReproVerify(object sender, RoutedEventArgs e)
     {
         ClearRepro();
-        var svc = AppServices.Orders;
-        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var svc = _svc.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var dir = (ReproBundlePathBox.Text ?? "").Trim();
         var res = svc.VerifyReproBundle(dir);
         if (!res.Ok) { ReproStatusText.Text = "校验失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
@@ -725,8 +735,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnReproRebuild(object sender, RoutedEventArgs e)
     {
         ClearRepro();
-        var svc = AppServices.Orders;
-        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var svc = _svc.Orders;
+        if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var dir = (ReproBundlePathBox.Text ?? "").Trim();
         var outRoot = (ReproOutDirBox.Text ?? "").Trim();
         var confirm = ReproConfirmGatesCheck.IsChecked == true;
@@ -758,14 +768,14 @@ public sealed partial class OrderDetailPage : Page
         LockIssuesList.Items.Clear();
     }
 
-    private void FillLockPackages(JsonObject? lock)
+    private void FillLockPackages(JsonObject? lockData)
     {
-        var pkgs = lock?["packages"] as JsonArray;
+        var pkgs = lockData?["packages"] as JsonArray;
         if (pkgs is not null)
             foreach (var p in pkgs.OfType<JsonObject>())
                 LockPackagesList.Items.Add(Str(p["kind"]) + ":" + Str(p["id"]) + "@" + Str(p["version"]) + " · digest=" + Str(p["digest"]));
         if (pkgs is null || pkgs.Count == 0) LockPackagesList.Items.Add("（锁内没有 packages）");
-        var caps = lock?["capabilities"] as JsonObject;
+        var caps = lockData?["capabilities"] as JsonObject;
         if (caps is not null)
             LockPackagesList.Items.Add("capabilities · registry_digest=" + Str(caps["registry_digest"]) + " · used=" + ((caps["used"] as JsonArray)?.Count ?? 0));
     }
@@ -802,8 +812,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnLockShow(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = AppServices.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var svc = _svc.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
         var res = svc.LockShow(_reproOrderId);
         if (!res.Ok) { LockStatusText.Text = "读取运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
         var r = res.Result as JsonObject;
@@ -817,8 +827,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnLockUpgrades(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = AppServices.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var svc = _svc.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
         var res = svc.LockUpgrades(_reproOrderId);
         if (!res.Ok) { LockStatusText.Text = "读取升级提示失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
         var r = res.Result as JsonObject;
@@ -830,8 +840,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnLockVerify(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = AppServices.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var svc = _svc.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
         var res = svc.LockVerify(_reproOrderId);
         if (!res.Ok) { LockStatusText.Text = "校验运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
         var r = res.Result as JsonObject;
@@ -845,8 +855,8 @@ public sealed partial class OrderDetailPage : Page
     private void OnLockChangeLatest(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = AppServices.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (AppServices.Error ?? "请先载入订单"); return; }
+        var svc = _svc.Orders;
+        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
         var reason = (LockReasonBox.Text ?? "").Trim();
         var confirm = LockConfirmCheck.IsChecked == true;
         var res = svc.LockChangeLatest(_reproOrderId, reason, "ui", confirm);

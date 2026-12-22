@@ -5,10 +5,13 @@ using System.Text.Json.Nodes;
 
 namespace NFStudio.CoreClient;
 
-public sealed record CoreError(string Code, string Message, string Fix, int Exit);
+public sealed record CoreError(string Code, string Message, string Fix, int Exit, string? Path = null);
 
 public sealed record CoreResponse(bool Ok, int Exit, JsonNode? Result, CoreError? Error)
 {
+    /// <summary>结构化结果（JSON object）。页面读写 Result 的键入别名，不改变信封。</summary>
+    public JsonObject? StructuredContent => Result as JsonObject;
+
     public static CoreResponse Parse(string json)
     {
         var root = JsonNode.Parse(json) as JsonObject
@@ -22,7 +25,8 @@ public sealed record CoreResponse(bool Ok, int Exit, JsonNode? Result, CoreError
                 error["code"]?.GetValue<string>() ?? "NF-E-005",
                 error["message"]?.GetValue<string>() ?? "unknown",
                 error["fix"]?.GetValue<string>() ?? "",
-                error["exit"]?.GetValue<int>() ?? exit);
+                error["exit"]?.GetValue<int>() ?? exit,
+                error["path"] is JsonValue pathValue && pathValue.TryGetValue<string>(out var pathText) ? pathText : null);
         return new CoreResponse(ok, exit, root["result"]?.DeepClone(), parsedError);
     }
 }

@@ -9,6 +9,6 @@
         <TextBox x:Name="OutBox" Header="输出路径" />
         <Button Content="Merge" Click="OnMerge" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="冲突写标准标记；不自动裁决。" Foreground="Gray" />
+        <TextBlock Text="冲突写标准标记；不自动裁决。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

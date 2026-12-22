@@ -48,7 +48,13 @@ jobs:
       - name: AI provider mock smoke
         run: dotnet run --project app/windows/tests/NFStudio.AiSmoke/NFStudio.AiSmoke.csproj -c Release --nologo
       - name: dotnet route/core smoke
+        env:
+          NF_CORE_DLL: ${{ github.workspace }}/app/core/target/release/nf_app_core.dll
         run: dotnet run --project app/windows/tests/NFStudio.App.Core.Smoke/NFStudio.App.Core.Smoke.csproj -c Release --nologo
+      - name: dotnet App.Core tests
+        run: dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo
+      - name: windows XAML well-formed + page reachability
+        run: python -m pytest app/tests/test_windows_xaml_wellformed.py app/tests/test_windows_quality_ratchet.py app/tests/test_windows_v6_pages.py -q
       - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce  # v2
       - name: msbuild WinUI shell
         run: msbuild app/windows/src/NFStudio.App/NFStudio.App.csproj -p:Configuration=Release -p:Platform=x64 -restore -nologo -v:minimal

@@ -55,6 +55,6 @@ public sealed class StyleProfileService
     public void Save(StyleProfile profile, string root)
     {
         Directory.CreateDirectory(root);
-        File.WriteAllText(Path.Combine(root, "style-profile.json"), JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(Path.Combine(root, "style-profile.json"), JsonSerializer.Serialize(profile, new JsonSerializerOptions { WriteIndented = true }));
     }
 }

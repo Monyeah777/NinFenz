@@ -21,36 +21,24 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class RegressionPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _currentReport;
-    private JsonObject? _currentSuite;
 
     public RegressionPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Regression?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Regression?.Root ?? "(未就绪)") +
             " · regression run 只读不写数据根（输入文件须在 base_dir 内；临时导出在系统临时目录并清理）；只有保存 suite/报告才写 regression-suites/ 与 regression-reports/";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -159,12 +147,12 @@ public sealed partial class RegressionPage : Page
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var target = (SuiteBox.Text ?? "").Trim();
         if (target.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要 suite_id（rs_...）或 suite.json 路径；先 nf regression suite list 查看"; StatusText.Text = "未运行：缺 suite"; return; }
         var res = target.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-            ? AppServices.Regression.Run(null, null, target, (ChangedBox.Text ?? "").Trim(), false, false, "")
-            : AppServices.Regression.Run(target, null, null, (ChangedBox.Text ?? "").Trim(), false, false, "");
+            ? _svc.Regression.Run(null, null, target, (ChangedBox.Text ?? "").Trim(), false, false, "")
+            : _svc.Regression.Run(target, null, null, (ChangedBox.Text ?? "").Trim(), false, false, "");
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "运行失败（见错误码与修复）"; return; }
         ErrorText.Text = "";
         ClearDisplay();
@@ -176,8 +164,8 @@ public sealed partial class RegressionPage : Page
 
     private void OnListSuites(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Regression.ListSuites();
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Regression.ListSuites();
         if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "suite 清单：共 " + S(doc["count"]) + " 个 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
         if (doc["suites"] is JsonArray suites)
@@ -205,8 +193,8 @@ public sealed partial class RegressionPage : Page
 
     private void OnDeliverable(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Regression.Deliverable((PackIdBox.Text ?? "").Trim(), (PackVersionBox.Text ?? "").Trim(),
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Regression.Deliverable((PackIdBox.Text ?? "").Trim(), (PackVersionBox.Text ?? "").Trim(),
             (RecipeIdBox.Text ?? "").Trim(), "", "");
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "交付门检查失败（见错误码与修复）"; return; }
         var lines = new List<string>
@@ -249,11 +237,11 @@ public sealed partial class RegressionPage : Page
 
     private void OnSaveSuite(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (!CheckSaveGate("NF-REG-005", "NF-REG-006")) return;
         var target = (SuiteBox.Text ?? "").Trim();
         if (target.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要 suite_id 或 suite.json 路径才能保存 suite"; return; }
-        JsonObject? suite = _currentSuite;
+        JsonObject? suite = null;
         if (target.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
         {
             try { suite = JsonNode.Parse(File.ReadAllText(target)) as JsonObject; }
@@ -261,12 +249,12 @@ public sealed partial class RegressionPage : Page
         }
         else
         {
-            var shown = AppServices.Regression.ShowSuite(target);
+            var shown = _svc.Regression.ShowSuite(target);
             if (shown.Result is JsonObject so) suite = so;
             else { ErrorText.Text = Err(shown); StatusText.Text = "保存 suite 失败：先显示/校验 suite"; return; }
         }
         if (suite is null) { ErrorText.Text = "[NF-REG-002] 没有可保存的 suite 对象"; return; }
-        var res = AppServices.Regression.SaveSuite(suite, true, (SaveReasonBox.Text ?? "").Trim());
+        var res = _svc.Regression.SaveSuite(suite, true, (SaveReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存 suite 失败：校验不过 / 同 id 异内容 NF-REG-007 / 写盘失败"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存 suite：" + S(o["path"]) + "（suite_id=" + S(o["suite_id"]) + " already=" + S(o["already"]) + " suite_digest=" + S(o["suite_digest"]) + "）";
@@ -274,10 +262,10 @@ public sealed partial class RegressionPage : Page
 
     private void OnSaveReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (_currentReport is null) { ErrorText.Text = "[NF-REG-001] 没有可保存的回归报告：先运行一次"; return; }
         if (!CheckSaveGate("NF-REG-008", "NF-REG-009")) return;
-        var res = AppServices.Regression.SaveReport(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
+        var res = _svc.Regression.SaveReport(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存报告失败：被改/不自洽 NF-REG-011 零写 / 旧报告不覆盖"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存报告：" + S(o["path"]) + "（report_id=" + S(o["report_id"]) + " already=" + S(o["already"]) + " verdict=" + S(o["verdict"]) + "）";
@@ -285,10 +273,10 @@ public sealed partial class RegressionPage : Page
 
     private void OnShowReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要报告 id（rr_...）；先运行并保存或 nf regression report list"; return; }
-        var res = AppServices.Regression.ShowReport(id);
+        var res = _svc.Regression.ShowReport(id);
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "显示报告失败：不存在/被改/不自洽"; return; }
         ErrorText.Text = "";
         ShowReport(rep);
@@ -297,10 +285,10 @@ public sealed partial class RegressionPage : Page
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-REG-001] 需要报告 id（rr_...）才能复核"; return; }
-        var res = AppServices.Regression.VerifyReport(id);
+        var res = _svc.Regression.VerifyReport(id);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "复核失败：报告不存在/坏 JSON"; return; }
         var lines = new List<string>
         {
@@ -316,7 +304,7 @@ public sealed partial class RegressionPage : Page
                 lines.Add("[ISSUE] " + S(it["path"]) + " · " + S(it["code"]) + " · " + S(it["message"]));
             }
         }
-        if (S(o["valid"]) == "True" && S(o["stale"]) == "True") lines.Add("报告完整性通过但 suite 已变更/缺失 → stale=true：旧报告是当时证据，不得冒充当前 suite 结果");
+        if (Truth(o["valid"]) && Truth(o["stale"])) lines.Add("报告完整性通过但 suite 已变更/缺失 → stale=true：旧报告是当时证据，不得冒充当前 suite 结果");
         FailureText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
         StatusText.Text = "已复核回归报告：valid=" + S(o["valid"]) + " current=" + S(o["current"]) + " stale=" + S(o["stale"]);
@@ -324,8 +312,8 @@ public sealed partial class RegressionPage : Page
 
     private void OnListReports(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Regression.ListReports();
+        if (_svc.Regression is null) { ErrorText.Text = "样例回归服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Regression.ListReports();
         if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "报告清单：共 " + S(doc["count"]) + " 份 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
         if (doc["reports"] is JsonArray reports)

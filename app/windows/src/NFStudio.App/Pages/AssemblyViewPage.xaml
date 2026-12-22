@@ -16,7 +16,7 @@
                 <Button x:Name="ShowButton" Content="加载装配链（只读）" Click="OnShow" AccessKey="L" TabIndex="2" AutomationProperties.Name="加载装配链：调用 assembly-view-show 只读 op"/>
                 <Button x:Name="RefreshButton" Content="按当前 digest 刷新" Click="OnShow" AccessKey="R" TabIndex="3" AutomationProperties.Name="刷新装配视图：外部变更后获得新 view_digest"/>
             </StackPanel>
-            <TextBlock x:Name="RootText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="数据根与读写说明：show/select/actions 只读；submit-task 写 V6-58 task-center；execute 走 V6-56 human gate"/>
+            <TextBlock x:Name="RootText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="数据根与读写说明：show/select/actions 只读；submit-task 写 V6-58 task-center；execute 走 V6-56 human gate"/>
             <TextBlock x:Name="ViewDigestText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前 view_digest 与节点计数：选中详情必须来自同一快照"/>
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与 stale 提示：NF-AV-010 请重新 show/select"/>
         </StackPanel>
@@ -35,7 +35,7 @@
                     <ListBox x:Name="ArtifactList" SelectionChanged="OnNodeSelected" TabIndex="7" AutomationProperties.Name="产物节点列表"/>
                     <TextBlock Text="交付 delivery" FontWeight="Bold" AutomationProperties.Name="交付段落"/>
                     <ListBox x:Name="DeliveryList" SelectionChanged="OnNodeSelected" TabIndex="8" AutomationProperties.Name="交付节点列表"/>
-                    <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="缺段与原因：not_available 不伪造"/>
+                    <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="缺段与原因：not_available 不伪造"/>
                 </StackPanel>
             </ScrollViewer>
         </StackPanel>
@@ -81,6 +81,6 @@
             <TextBlock x:Name="ActionResultText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="写动作结果：task_id/链接路径 或 gate_record，错误码原因修复"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="键盘：Tab 遍历、Enter 加载/对比、Escape 返回；读屏：每个控件 AutomationProperties.Name；UI smoke/WinUI 构建未跑（静态面）" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="可访问性与验证状态说明"/>
+        <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="键盘：Tab 遍历、Enter 加载/对比、Escape 返回；读屏：每个控件 AutomationProperties.Name；UI smoke/WinUI 构建未跑（静态面）" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="可访问性与验证状态说明"/>
     </Grid>
 </Page>

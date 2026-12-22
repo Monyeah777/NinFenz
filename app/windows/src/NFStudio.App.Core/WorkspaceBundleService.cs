@@ -39,7 +39,7 @@ public sealed class WorkspaceBundleService
         if (!string.IsNullOrWhiteSpace(outPath)) req["out"] = outPath.Trim();
         if (!string.IsNullOrWhiteSpace(projectId)) req["project_id"] = projectId.Trim();
         if (!string.IsNullOrWhiteSpace(projectName)) req["project_name"] = projectName.Trim();
-        return _client.Call("workspace-bundle-export", req);
+        return _client.Call(CoreOps.op_workspace_bundle_export, req);
     }
 
     /// <summary>写 op（fs_write + edit + consent + confirm + reason）：校验 zip 后恢复到目标 root；冲突拒收零写；missing 非空仍 incomplete。</summary>
@@ -53,26 +53,26 @@ public sealed class WorkspaceBundleService
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
-        return _client.Call("workspace-bundle-import", req);
+        return _client.Call(CoreOps.op_workspace_bundle_import, req);
     }
 
     /// <summary>只读：复核外部 zip → nf-workspace-bundle-verify/1（逐文件 sha256/bytes、manifest_digest/bundle_id、安全 zip）。</summary>
     public CoreResponse VerifyZip(string zipPath) =>
-        _client.Call("workspace-bundle-verify", new JsonObject { ["zip"] = (zipPath ?? "").Trim() });
+        _client.Call(CoreOps.op_workspace_bundle_verify, new JsonObject { ["zip"] = (zipPath ?? "").Trim() });
 
     /// <summary>只读：复核已导入 root 的包与恢复后的文件 → nf-workspace-bundle-verify/1（被改/缺文件给 issues）。</summary>
     public CoreResponse VerifyImported(string bundleId) =>
-        _client.Call("workspace-bundle-verify", new JsonObject { ["root"] = _home, ["bundle_id"] = (bundleId ?? "").Trim() });
+        _client.Call(CoreOps.op_workspace_bundle_verify, new JsonObject { ["root"] = _home, ["bundle_id"] = (bundleId ?? "").Trim() });
 
     /// <summary>只读：查看外部 zip manifest 全量 → nf-workspace-bundle-show/1。</summary>
     public CoreResponse ShowZip(string zipPath) =>
-        _client.Call("workspace-bundle-show", new JsonObject { ["zip"] = (zipPath ?? "").Trim() });
+        _client.Call(CoreOps.op_workspace_bundle_show, new JsonObject { ["zip"] = (zipPath ?? "").Trim() });
 
     /// <summary>只读：查看已导入 root 包 manifest 全量 + import_status → nf-workspace-bundle-show/1。</summary>
     public CoreResponse ShowImported(string bundleId) =>
-        _client.Call("workspace-bundle-show", new JsonObject { ["root"] = _home, ["bundle_id"] = (bundleId ?? "").Trim() });
+        _client.Call(CoreOps.op_workspace_bundle_show, new JsonObject { ["root"] = _home, ["bundle_id"] = (bundleId ?? "").Trim() });
 
     /// <summary>只读：扫 <root>/workspace-bundles/*.zip → nf-workspace-bundle-list/1（坏包/坏回执进 invalid 不静默跳过）。</summary>
     public CoreResponse List() =>
-        _client.Call("workspace-bundle-list", new JsonObject { ["root"] = _home });
+        _client.Call(CoreOps.op_workspace_bundle_list, new JsonObject { ["root"] = _home });
 }

@@ -11,7 +11,7 @@
                 <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：我的动作返回" />
                 <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏我的动作帮助：保存/展示/改版/运行与显式批准写步骤" />
             </StackPanel>
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show 只读零写；save/update 是写操作需勾选确认并填原因；run 只读步骤直接执行，写步骤需在步骤列表里逐个选中才显式批准" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show 只读零写；save/update 是写操作需勾选确认并填原因；run 只读步骤直接执行，写步骤需在步骤列表里逐个选中才显式批准" />
             <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。" />
 
             <TextBlock Text="1) 我的动作列表（只读：my-action-list；按 name 排序，坏/被改记录进 invalid 不静默跳过；选中回填 name）" FontWeight="Bold" TextWrapping="Wrap" />
@@ -45,7 +45,7 @@
 
             <TextBlock Text="4) 运行（写步骤只有你在下方步骤列表里显式选中的才会列入 approve_steps；不会自动批准，也不会自动补 consent/confirm/reason）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListBox x:Name="StepsList" Height="150" SelectionMode="Multiple" TabIndex="14" AutomationProperties.Name="步骤列表：先查看步骤后填充；仅其中的写步骤可多选作为本次显式 approve_steps；选中的只读步骤不进入 approve_steps" />
-            <TextBlock x:Name="ApproveNoteText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="显式批准说明：当前勾选批准用于本次运行的步骤 id 会列在这里；每次运行都需重新显式选择" />
+            <TextBlock x:Name="ApproveNoteText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="显式批准说明：当前勾选批准用于本次运行的步骤 id 会列在这里；每次运行都需重新显式选择" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Name="RunButton" Content="运行我的动作（逐步骤结果）" Click="OnRun" AccessKey="R" TabIndex="15" AutomationProperties.Name="运行我的动作：my-action-run 按序走同一 core op 层；只读步骤直接；写步骤需显式选中的 approve_steps、会话 grant 与该步有效参数显式 confirm/reason，缺则在该步 blocked 并停" />
                 <Button x:Name="ClearApprovalButton" Content="清空本次批准选择" Click="OnClearApproval" AccessKey="C" TabIndex="16" AutomationProperties.Name="清空本次显式批准的步骤选择：不会改变已保存动作" />

@@ -22,7 +22,6 @@ public sealed class SlotTasksService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? ParseJson(string? json)
     {
@@ -40,7 +39,7 @@ public sealed class SlotTasksService
     }
 
     /// <summary>只读：当前 root 的真实可声明槽位（模板单元 units.&lt;unit_id&gt; + 真实 placement）。</summary>
-    public CoreResponse Slots() => Call("slot-task-slots", new JsonObject { ["root"] = _home });
+    public CoreResponse Slots() => _client.CallOp(CoreOps.op_slot_task_slots, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：校验 nf-slot-task/1 草稿（slot 解析/refs digest/output_schema 封闭子集/constraints/acceptance/task_digest）。</summary>
     public CoreResponse Validate(string taskJson)
@@ -48,7 +47,7 @@ public sealed class SlotTasksService
         var req = new JsonObject { ["root"] = _home };
         var t = ParseJson(taskJson);
         if (t is not null) req["task"] = t;
-        return Call("slot-task-validate", req);
+        return _client.CallOp(CoreOps.op_slot_task_validate, req);
     }
 
     /// <summary>写 op（需 confirm+reason）：保存任务到 root/slot-tasks/&lt;task_id&gt;.json（同合同幂等；不可变）。</summary>
@@ -63,16 +62,16 @@ public sealed class SlotTasksService
         };
         var t = ParseJson(taskJson);
         if (t is not null) req["task"] = t;
-        return Call("slot-task-create", req);
+        return _client.CallOp(CoreOps.op_slot_task_create, req);
     }
 
     /// <summary>只读：按 task_id 显示已存任务并复核（被改/槽位失效/refs 陈旧→错误码）。</summary>
     public CoreResponse Show(string id)
-        => Call("slot-task-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_slot_task_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：列 slot-tasks/*.json 并汇总 accepted/submissions；坏/被改文件进 invalid。</summary>
     public CoreResponse List()
-        => Call("slot-task-list", new JsonObject { ["root"] = _home });
+        => _client.CallOp(CoreOps.op_slot_task_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读判定：按已存任务的 output_schema+constraints+acceptance 校验输出（accepted/rejected + issues path/fix；不写 root）。</summary>
     public CoreResponse Submit(string taskId, string outputJson, string? provider = null, string? modelName = null, string? modelId = null)
@@ -82,7 +81,7 @@ public sealed class SlotTasksService
         if (o is not null) req["output"] = o;
         var m = Model(provider, modelName, modelId);
         if (m is not null) req["model"] = m;
-        return Call("slot-task-submit", req);
+        return _client.CallOp(CoreOps.op_slot_task_submit, req);
     }
 
     /// <summary>写入稿：只有全部验收通过才写 submission+acceptance；无效→零写返回 rejected（exit 1）；缺 confirm/空 reason→NF-STASK-032/033。</summary>
@@ -100,14 +99,14 @@ public sealed class SlotTasksService
         if (o is not null) req["output"] = o;
         var m = Model(provider, modelName, modelId);
         if (m is not null) req["model"] = m;
-        return Call("slot-task-accept", req);
+        return _client.CallOp(CoreOps.op_slot_task_accept, req);
     }
 
     /// <summary>只读复核：整条链（task+submissions+acceptances 重算 digest/status/验收）。</summary>
     public CoreResponse Verify(string taskId)
-        => Call("slot-task-verify", new JsonObject { ["root"] = _home, ["task_id"] = (taskId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_slot_task_verify, new JsonObject { ["root"] = _home, ["task_id"] = (taskId ?? "").Trim() });
 
     /// <summary>只读追溯：task → slot → submission → acceptance。</summary>
     public CoreResponse Chain(string taskId)
-        => Call("slot-task-chain", new JsonObject { ["root"] = _home, ["task_id"] = (taskId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_slot_task_chain, new JsonObject { ["root"] = _home, ["task_id"] = (taskId ?? "").Trim() });
 }

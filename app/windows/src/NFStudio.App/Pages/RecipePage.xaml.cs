@@ -3,11 +3,13 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
+using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
 
 public sealed partial class RecipePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly RecipeStore _store = new();
     private List<RecipeSummary> _items = new();
 
@@ -42,7 +44,7 @@ public sealed partial class RecipePage : Page
             RecipeStartButton.IsEnabled = false;
             return;
         }
-        var svc = AppServices.RecipeCards;
+        var svc = _svc.RecipeCards;
         if (svc is null) { RecipeCardStatusText.Text = "核心尚未就绪，做法卡不可用"; RecipeStartButton.IsEnabled = false; return; }
         var res = svc.CardForRecipe(_items[idx].Id);
         if (!res.Ok)
@@ -97,9 +99,9 @@ public sealed partial class RecipePage : Page
         if (status == "ready") RecipeStartStatusText.Text = "做法卡可跑：点「跑这个」走 order-new 建 draft（不 release / 不 run）";
     }
 
-    private void OnInduce(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(InductionPage));
+    private void OnInduce(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(InductionPage), ServiceGraph.Current);
 
-    private void OnRecord(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(RecordingPage));
+    private void OnRecord(object sender, RoutedEventArgs e) => Frame.Navigate(typeof(RecordingPage), ServiceGraph.Current);
 
     private void OnWhoUses(object sender, RoutedEventArgs e)
     {
@@ -112,7 +114,7 @@ public sealed partial class RecipePage : Page
     {
         var idx = RecipeList.SelectedIndex;
         if (idx < 0 || idx >= _items.Count) { RecipeStartStatusText.Text = "先选一个 recipe"; return; }
-        var svc = AppServices.RecipeCards;
+        var svc = _svc.RecipeCards;
         if (svc is null) { RecipeStartStatusText.Text = "核心尚未就绪"; return; }
         var res = svc.StartDraft(_items[idx].Id);
         if (!res.Ok)
@@ -141,8 +143,8 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeRefresh(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
-        if (svc is null) { UpgradeStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? ""); return; }
+        var svc = _svc.RecipeUpgrades;
+        if (svc is null) { UpgradeStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? ""); return; }
         var res = svc.Upgrades(null);
         if (!res.Ok) { UpgradeStatusText.Text = "扫描升级候选失败：" + ErrText(res); return; }
         var r = res.Result as JsonObject ?? new JsonObject();
@@ -199,7 +201,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeDiff(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeStatusText.Text = "核心尚未就绪"; return; }
         if (UpgradeList.SelectedIndex < 0) { UpgradeStatusText.Text = "先点「扫描升级候选」并选一个候选"; return; }
         var res = svc.Diff(_upgradeRecipeId, _upgradeFromDigest, _upgradeToDigest);
@@ -227,7 +229,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradePreview(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradePreviewStatusText.Text = "核心尚未就绪"; return; }
         var orderId = (UpgradeOrderIdBox.Text ?? "").Trim();
         if (orderId.Length == 0) { UpgradePreviewStatusText.Text = "先从受影响旧单列表选一张单（或填 order id）"; return; }
@@ -277,7 +279,7 @@ public sealed partial class RecipePage : Page
 
     private JsonObject? TargetRecipe()
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null || _upgradeToDigest.Length == 0) return null;
         return svc.RecipeByDigest(_upgradeRecipeId, _upgradeToDigest);
     }
@@ -285,7 +287,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeApply(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeResultText.Text = "核心尚未就绪"; return; }
         if (!GateUpgradeWrite(out var expected)) return;
         var recipe = TargetRecipe();
@@ -307,7 +309,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeStay(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeResultText.Text = "核心尚未就绪"; return; }
         if (!GateUpgradeWrite(out var expected)) return;
         var recipe = TargetRecipe();
@@ -324,7 +326,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeList(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeVerifyText.Text = "核心尚未就绪"; return; }
         var res = svc.List(null);
         if (!res.Ok) { UpgradeVerifyText.Text = "读取迁移记录失败：" + ErrText(res); return; }
@@ -366,7 +368,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeVerify(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeVerifyText.Text = "核心尚未就绪"; return; }
         if (_selectedMigrationId.Length == 0) { UpgradeVerifyText.Text = "先在迁移记录列表选一条记录"; return; }
         var res = svc.Verify(_selectedMigrationId);
@@ -386,7 +388,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeRollbackPreview(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradePreviewStatusText.Text = "核心尚未就绪"; return; }
         if (_selectedMigrationId.Length == 0) { UpgradePreviewStatusText.Text = "先在迁移记录列表选一条 applied 的迁移记录"; return; }
         var res = svc.RollbackPreview(_selectedMigrationId, UpgradePlanPathBox.Text, UpgradeInventoryPathBox.Text);
@@ -412,7 +414,7 @@ public sealed partial class RecipePage : Page
 
     private void OnUpgradeRollback(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.RecipeUpgrades;
+        var svc = _svc.RecipeUpgrades;
         if (svc is null) { UpgradeResultText.Text = "核心尚未就绪"; return; }
         if (_selectedMigrationId.Length == 0) { UpgradeResultText.Text = "先在迁移记录列表选一条 applied 的迁移记录"; return; }
         if (UpgradeConfirmCheck.IsChecked != true) { UpgradeResultText.Text = "拒绝回滚：先勾选「我确认…」（回滚必须显式确认+原因）"; return; }

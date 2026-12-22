@@ -23,15 +23,14 @@ public sealed class StartService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private JsonObject RootReq() => new JsonObject { ["root"] = _home };
 
     /// <summary>只读：首问=交付形态，全部来自 V6-29 registry（含域包自定义 forms）；每项 source/template_count/sample_count。</summary>
-    public CoreResponse Options() => Call("start-options", RootReq());
+    public CoreResponse Options() => _client.CallOp(CoreOps.op_start_options, RootReq());
 
     /// <summary>只读：按当前 state 恢复；返回 state/state_digest/choices/order_id/can_build/next[]。</summary>
-    public CoreResponse StartShow(string stateId) => Call("start-show", new JsonObject
+    public CoreResponse StartShow(string stateId) => _client.CallOp(CoreOps.op_start_show, new JsonObject
     {
         ["root"] = _home, ["id"] = (stateId ?? "").Trim(),
     });
@@ -43,7 +42,7 @@ public sealed class StartService
     public CoreResponse StartNew(bool confirm)
     {
         var req = RootReq(); req["confirm"] = confirm;
-        return Call("start-new", req);
+        return _client.CallOp(CoreOps.op_start_new, req);
     }
 
     /// <summary>写 op（需 confirm=true）：只接受已注册形态；选后返回该形态 templates/samples/blank/missing（step 2/3, step_count=2）。</summary>
@@ -54,7 +53,7 @@ public sealed class StartService
         req["form_id"] = (formId ?? "").Trim();
         req["confirm"] = confirm;
         if (!string.IsNullOrWhiteSpace(formVersion)) req["form_version"] = formVersion!.Trim();
-        return Call("start-choose", req);
+        return _client.CallOp(CoreOps.op_start_choose, req);
     }
 
     /// <summary>写 op（需 confirm=true）：未创建前回 step1 重选形态（原选择 replaced 记入 history）；已创建拒绝。</summary>
@@ -63,7 +62,7 @@ public sealed class StartService
         var req = RootReq();
         req["id"] = (stateId ?? "").Trim();
         req["confirm"] = confirm;
-        return Call("start-back", req);
+        return _client.CallOp(CoreOps.op_start_back, req);
     }
 
     /// <summary>
@@ -80,6 +79,6 @@ public sealed class StartService
         if (!string.IsNullOrWhiteSpace(sampleId)) req["sample_id"] = sampleId!.Trim();
         if (!string.IsNullOrWhiteSpace(templateId)) req["template_id"] = templateId!.Trim();
         if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
-        return Call("start-start", req);
+        return _client.CallOp(CoreOps.op_start_start, req);
     }
 }

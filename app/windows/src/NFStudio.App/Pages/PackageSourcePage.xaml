@@ -7,8 +7,8 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="离线包源（V6-20；nf-package-source/1 / nf-package-install/1）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="离线包源页面标题：本地文件夹 zip 已装区 看包 验签 安装 升级 卸载" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与离线说明：全程只读本地源，不访问网络" />
-            <TextBlock x:Name="OfflineText" Text="完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="离线说明：不联网 源只读 安装库独立" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与离线说明：全程只读本地源，不访问网络" />
+            <TextBlock x:Name="OfflineText" Text="完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="离线说明：不联网 源只读 安装库独立" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="SourceBox" Header="本地源路径（folder 或 zip；或填 installed 用当前已装区作源）" Width="520" AutomationProperties.Name="本地包源路径：本地文件夹或 zip 路径，或 installed 表示当前已装区" />
                 <TextBox x:Name="TrustBox" Header="信任根 nf-trust-root/1 JSON 路径（验签必需）" Width="420" AutomationProperties.Name="信任根 JSON 文件路径：用于验签；缺省时签名显示 unknown 不冒充 verified" />
@@ -38,7 +38,7 @@
                 <Button x:Name="UninstallButton" Content="卸载（需确认）" Click="OnUninstall" AutomationProperties.Name="卸载该包或版本（需勾选确认；只删自己的记录和文件，不回滚别的包）" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态文字：源 已装 操作进度" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
             <TextBlock Text="选中包详情（来源 / 签名者 / 指纹 / 版本 / 文件 sha256 / 安装记录）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock x:Name="DetailText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.Name="包详情文字：来源 版本 摘要 文件列表 安装记录" />
             <TextBlock x:Name="SignatureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="签名状态文字：verified unknown invalid revoked 签名者 指纹 信任根摘要" />
@@ -47,7 +47,7 @@
             <TextBlock x:Name="OperationResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="写操作结果：动作 版本 记录 摘要 旧单旧锁不变提示" />
             <TextBlock x:Name="DependentsText" TextWrapping="Wrap" AutomationProperties.Name="依赖者提示：谁依赖该包（卸载前提示）" />
             <ListView x:Name="AuditList" Height="150" SelectionMode="None" AutomationProperties.Name="审计事件列表：动作 包 版本 摘要 时间 操作者 签名状态" />
-            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="互操作说明：V6-14 工作台可消费 packages/local_repo；V6-16 旧锁不变需显式换锁；V6-17 已装域包只读列出；V6-19 谁在用可查引用" />
+            <TextBlock x:Name="LinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="互操作说明：V6-14 工作台可消费 packages/local_repo；V6-16 旧锁不变需显式换锁；V6-17 已装域包只读列出；V6-19 谁在用可查引用" />
         </StackPanel>
     </ScrollViewer>
 </Page>

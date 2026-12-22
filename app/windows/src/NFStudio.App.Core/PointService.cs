@@ -23,7 +23,6 @@ public sealed class PointService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读：要点库列表（可选 query 搜索 / label 过滤；含 state 与 usage 计数）。</summary>
     public CoreResponse List(string? query = null, string? label = null)
@@ -31,7 +30,7 @@ public sealed class PointService
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(query)) req["query"] = query.Trim();
         if (!string.IsNullOrWhiteSpace(label)) req["label"] = label.Trim();
-        return Call("point-list", req);
+        return _client.CallOp(CoreOps.op_point_list, req);
     }
 
     /// <summary>只读：要点详情（来源/证据状态/版本/digest/usage 摘要；可选旧版本）。</summary>
@@ -39,17 +38,17 @@ public sealed class PointService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = id };
         if (version is int v) req["version"] = v;
-        return Call("point-show", req);
+        return _client.CallOp(CoreOps.op_point_show, req);
     }
 
     /// <summary>只读：谁在用（by_form/used_by/count/locator/stale，nf-point-usage/1）。</summary>
-    public CoreResponse Usage(string id) => Call("point-usage", new JsonObject { ["root"] = _home, ["id"] = id });
+    public CoreResponse Usage(string id) => _client.CallOp(CoreOps.op_point_usage, new JsonObject { ["root"] = _home, ["id"] = id });
 
     /// <summary>只读：该点全部三形态 view（从 point 重算 rendered_text；旧 view 标 stale）。</summary>
-    public CoreResponse Views(string pointId) => Call("point-view-show", new JsonObject { ["root"] = _home, ["point_id"] = pointId });
+    public CoreResponse Views(string pointId) => _client.CallOp(CoreOps.op_point_view_show, new JsonObject { ["root"] = _home, ["point_id"] = pointId });
 
     /// <summary>只读：单条 view 状态（含 rendered_text / render_digest / stale）。</summary>
-    public CoreResponse ViewShow(string viewId) => Call("point-view-show", new JsonObject { ["root"] = _home, ["id"] = viewId });
+    public CoreResponse ViewShow(string viewId) => _client.CallOp(CoreOps.op_point_view_show, new JsonObject { ["root"] = _home, ["id"] = viewId });
 
     /// <summary>写 op（confirm 必需）：创建要点（真实 claim/input 来源校验；无来源拒）。</summary>
     public CoreResponse Create(string title, string statement, JsonObject source, string? labelsCsv = null, bool confirm = false, string? note = null, string? by = null, string? at = null)
@@ -64,7 +63,7 @@ public sealed class PointService
         if (note is not null) req["note"] = note;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("point-create", req);
+        return _client.CallOp(CoreOps.op_point_create, req);
     }
 
     /// <summary>写 op（confirm + ifMatchDigest 必需）：改 statement/title/labels/source → version++；旧版本保留；旧 view stale。</summary>
@@ -78,7 +77,7 @@ public sealed class PointService
         if (note is not null) req["note"] = note;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("point-edit", req);
+        return _client.CallOp(CoreOps.op_point_edit, req);
     }
 
     /// <summary>写 op（confirm 必需）：绑定 longform/card/qa view 到 point（只存引用/模板/bind，不存正文）。</summary>
@@ -92,7 +91,7 @@ public sealed class PointService
         if (question is not null) req["question"] = question;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("point-view-create", req);
+        return _client.CallOp(CoreOps.op_point_view_create, req);
     }
 
     /// <summary>写 op（confirm 必需）：从当前 point 重渲染（pointId = 同步该点全部/所选 form 的 view；viewId = 单条）。</summary>
@@ -104,6 +103,6 @@ public sealed class PointService
         if (!string.IsNullOrWhiteSpace(viewId)) req["view_id"] = viewId;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("point-render", req);
+        return _client.CallOp(CoreOps.op_point_render, req);
     }
 }

@@ -7,18 +7,18 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="产出→做法回槽向导（V6-11）" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock Text="① 选源：已完成 run 的真实块化交付物（order/run/provenance/result.md）" FontWeight="Bold" />
             <TextBox x:Name="OrderIdBox" PlaceholderText="生产单 id（po_...）" AutomationProperties.Name="回槽源生产单 id" />
             <TextBox x:Name="RunBox" PlaceholderText="run：latest | run_id | run_dir（缺省 latest）" AutomationProperties.Name="回槽源运行选择" />
             <TextBox x:Name="SdirBox" PlaceholderText="可选：nf-sdir/1 文件路径（留空 → 把 result.md 正文真实块化）" AutomationProperties.Name="可选 nf-sdir 块文档路径" />
             <Button x:Name="StartButton" Content="载入交付物（start）" Click="OnStart" AutomationProperties.Name="载入已完成交付物并生成回槽草案" />
             <TextBlock x:Name="SourceStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Name="ReflowDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="ReflowDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
 
             <TextBlock Text="② 源块（选一块 → 选角色 → 填定义；每块恰好一次决定）" FontWeight="Bold" />
             <ListView x:Name="BlocksList" Height="180" SelectionMode="Single" SelectionChanged="OnBlockSelected" AutomationProperties.Name="回槽源块列表" />
-            <TextBlock x:Name="BlockDetailText" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="BlockDetailText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Name="SourceAddressText" TextWrapping="Wrap" />
             <TextBox x:Name="RangeStartBox" PlaceholderText="可选范围起点（UTF-16，留空=整块）" AutomationProperties.Name="范围选区起点 UTF-16" />
             <TextBox x:Name="RangeEndBox" PlaceholderText="可选范围终点（UTF-16，不含）" AutomationProperties.Name="范围选区终点 UTF-16" />
@@ -63,7 +63,7 @@
             <Button x:Name="ApplyButton" Content="入库为新做法（apply）" Click="OnApply" AutomationProperties.Name="保存为新做法并入库" />
             <TextBlock x:Name="ApplyStatusText" TextWrapping="Wrap" />
             <ListView x:Name="AppliedList" Height="140" SelectionMode="None" AutomationProperties.Name="新做法入库结果列表" />
-            <TextBlock Text="只用键盘：Tab 到源块/角色/定义/按钮，Enter/空格触发；状态与错误均有文字（不只颜色）。" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock Text="只用键盘：Tab 到源块/角色/定义/按钮，Enter/空格触发；状态与错误均有文字（不只颜色）。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </Page>

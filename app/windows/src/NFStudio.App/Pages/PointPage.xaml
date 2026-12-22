@@ -7,11 +7,11 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="要点单元（V6-26；nf-point-unit/1 · nf-point-view/1 · nf-point-usage/1：一个要点一份真相，三形态引用同一点）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="要点单元工作台标题：一个稳定 id 的单一表述 长文段 卡片 问答只引用同一点，改一处三形态同步，来源可追，被谁引用可看" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：point-units 只增不改的版本快照、point-views 只存引用模板与位置、claim-ledgers 与 claim-evidence 是证据层" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：point-units 只增不改的版本快照、point-views 只存引用模板与位置、claim-ledgers 与 claim-evidence 是证据层" />
             <TextBlock x:Name="HintText" Text="要点 = 一个稳定 id 的单一 statement + 来源（claim/input）。长文段、卡片一句、问答摘要都只写 point_id/version/digest 引用，不复制正文；改 statement 一次 → version/digest 变 → 旧 view 标 stale → 重渲染三形态同步。claim 是证据层：ledger/证据/status 失效时要点标 invalid 并给 code/fix；要点不替代证据。" TextWrapping="Wrap" AutomationProperties.Name="要点单元说明：一处定义多处引用 改一次三形态同步 来源 claim input 证据层 旧 view stale 被谁引用可数可跳" />
             <CheckBox x:Name="ConfirmCheck" Content="我确认本次写入（新建/编辑/绑定 view/重渲染；需确认）" AutomationProperties.Name="写入确认：新建 编辑 绑定 重渲染均需勾选，缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色，读屏可读" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
             <TextBlock Text="1) 要点库（只读列表/搜索；新建要点）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：要点库列表 搜索 新建要点" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -55,8 +55,8 @@
             <TextBlock Text="qa（问答摘要）" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.Name="qa 问答摘要标签" />
             <TextBlock x:Name="QaQuestionText" TextWrapping="Wrap" AutomationProperties.Name="qa 问题：引用同一点的答案" />
             <TextBlock x:Name="QaText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="qa 答案渲染：由同一 point statement 重算" />
-            <TextBlock x:Name="PreviewDigestText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="三形态摘要：view id point_version point_digest render_digest" />
-            <TextBlock x:Name="HistoryText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="旧版本与旧渲染仍可追：历史版本与 view 历史" />
+            <TextBlock x:Name="PreviewDigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="三形态摘要：view id point_version point_digest render_digest" />
+            <TextBlock x:Name="HistoryText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="旧版本与旧渲染仍可追：历史版本与 view 历史" />
         </StackPanel>
     </ScrollViewer>
 </Page>

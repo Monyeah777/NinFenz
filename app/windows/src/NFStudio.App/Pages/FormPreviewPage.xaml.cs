@@ -24,6 +24,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class FormPreviewPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _preview;
     private bool _fromRoot;
     private string _kind = "projection_graph";
@@ -34,17 +35,10 @@ public sealed partial class FormPreviewPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool B(JsonNode? n) =>
         n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根");
 
     private void Clear()
     {
@@ -55,17 +49,14 @@ public sealed partial class FormPreviewPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.FormPreviews?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.FormPreviews?.Root ?? "(未就绪)") +
             " · artifact 从 projections/card-decks/qa-sets 读；来源回源读 point-units/computed-numbers；全部只读不写盘（parity 导出只在系统临时目录，结束清理）";
         if (KindBox.SelectedIndex < 0) KindBox.SelectedIndex = 0;
         if (FormatBox.SelectedIndex < 0) FormatBox.SelectedIndex = 0;
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private string SelectedKind()
     {
@@ -101,19 +92,19 @@ public sealed partial class FormPreviewPage : Page
 
     private void OnLoad(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         Clear();
         var id = (ArtifactIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "需要 artifact id（projections/card-decks/qa-sets 下真实 id）"; StatusText.Text = "未加载：缺 artifact id"; return; }
         _kind = SelectedKind();
         _artifactId = id;
         _fromRoot = true;
-        Handle(AppServices.FormPreviews.ShowArtifact(_kind, id, SelectedFormat(), SelectedCapacity(), null));
+        Handle(_svc.FormPreviews.ShowArtifact(_kind, id, SelectedFormat(), SelectedCapacity(), null));
     }
 
     private void OnLoadFile(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         Clear();
         var path = (FilePathBox.Text ?? "").Trim();
         if (path.Length == 0) { ErrorText.Text = "需要内联 artifact JSON 文件路径"; StatusText.Text = "未加载：缺文件路径"; return; }
@@ -124,7 +115,7 @@ public sealed partial class FormPreviewPage : Page
             _fromRoot = false;
             _artifactId = "";
             // 形态由 artifact.schema 推断（projection_graph→长文 blocks、card_deck→卡片 pages、qa_set→问答 list）；C# 不另造正文/视图。
-            Handle(AppServices.FormPreviews.BuildArtifact(art, SelectedFormat(), SelectedCapacity(), null));
+            Handle(_svc.FormPreviews.BuildArtifact(art, SelectedFormat(), SelectedCapacity(), null));
         }
         catch (Exception ex)
         {
@@ -292,12 +283,12 @@ public sealed partial class FormPreviewPage : Page
 
     private void OnResolveSource(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪"; return; }
+        if (_svc.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪"; return; }
         if (_preview is null) { ErrorText.Text = "[NF-PRV-001] 先加载预览，再按来源锚点回源"; return; }
         Clear();
         var anchor = (SourceAnchorBox.Text ?? "").Trim();
         if (anchor.Length == 0) { ErrorText.Text = "[NF-PRV-024] 需要 anchor（src_NNNN）"; return; }
-        var res = AppServices.FormPreviews.Source(_preview, null, anchor);
+        var res = _svc.FormPreviews.Source(_preview, null, anchor);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var sb = new System.Text.StringBuilder();
         sb.Append("回源解析 preview=").Append(S(o["preview_id"])).Append(" · anchor=").Append(S(o["anchor"])).Append(" · resolved=").Append(B(o["resolved"]) ? "true" : "false");
@@ -326,12 +317,12 @@ public sealed partial class FormPreviewPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪"; return; }
+        if (_svc.FormPreviews is null) { ErrorText.Text = "形态专用预览服务未就绪"; return; }
         if (_preview is null) { ErrorText.Text = "[NF-PRV-001] 先加载预览，再复核"; return; }
         Clear();
         var res = _fromRoot && _artifactId.Length > 0
-            ? AppServices.FormPreviews.Verify(_preview, _kind, _artifactId)
-            : AppServices.FormPreviews.Verify(_preview);
+            ? _svc.FormPreviews.Verify(_preview, _kind, _artifactId)
+            : _svc.FormPreviews.Verify(_preview);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var ep = o["export_parity"] as JsonObject ?? new JsonObject();
         var sb = new System.Text.StringBuilder();

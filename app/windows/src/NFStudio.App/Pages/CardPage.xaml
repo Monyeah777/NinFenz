@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="长文→图文卡片（V6-31；nf-card-rule/1 · nf-card-deck/1：V6-30 来源图 point sources → 封面 + 一卡一点 body + 末尾来源脚注；每卡 source_refs/rationale；逐张 tweak 保源；改源后 reproject + diff）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到图文卡片标题：规则化封面 一卡一点 来源脚注 每张卡为什么在这可解释 逐张微调保留来源链 改长文后重投影并看差异" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；卡片规则在 card-rules 卡片组在 card-decks 旧版在 card-deck-history" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；卡片规则在 card-rules 卡片组在 card-decks 旧版在 card-deck-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="DeckIdBox" Header="deck id（deck_...）" Width="300" AutomationProperties.Name="卡片组 deck id 输入：deck_ 开头 16 位小写字母数字" />
                 <Button x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新卡片组列表：card-list 只读 显示 fresh 或 outdated 摘要 pending changed added removed unchanged" />
@@ -41,8 +41,8 @@
             <TextBlock Text="重投影差异（card-diff：changed 给 before/after 文本与 render_digest + source path；added/removed 各带完整 card；unchanged 列 card id；diff_digest 可复算）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="DiffList" Height="190" SelectionMode="Single" AutomationProperties.Name="差异列表：added 前缀加号 removed 前缀减号 changed 前缀波浪号并显示 before 到 after 与来源路径 unchanged 计数与 diff_digest；文字标记不只颜色" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 fresh outdated invalid 已重投影 已微调 已还原 写入被拒绝 零写入，不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CDR 错误码 message path fix 或 issues 的 code path message fix" />
-            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；不是长文按字数硬切。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CDR 错误码 message path fix 或 issues 的 code path message fix" />
+            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；不是长文按字数硬切。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

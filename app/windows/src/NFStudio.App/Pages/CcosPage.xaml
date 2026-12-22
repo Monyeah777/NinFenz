@@ -19,6 +19,6 @@
             <Button Content="Reject result" Click="OnReject" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="Gray" />
+        <TextBlock Text="生成/校验 ccos-task/result；不执行 agent、不联网。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

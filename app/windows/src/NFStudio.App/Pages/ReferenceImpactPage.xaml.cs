@@ -17,6 +17,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ReferenceImpactPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;
     private readonly List<JsonObject> _affected = new();
     private readonly List<JsonObject> _locs = new();
@@ -26,31 +27,25 @@ public sealed partial class ReferenceImpactPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static int I(JsonNode? n)
     {
         try { return n?.GetValue<int>() ?? 0; } catch { return 0; }
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static string ShortDigest(string v) => v.Length > 16 ? v.Substring(0, 16) + "…" : v;
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ReferenceImpacts?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ReferenceImpacts?.Root ?? "(未就绪)") +
             " · scope=data_root（live 扫描，不写缓存；旧 reuse-impact 内容块图保留，不混入本计数）";
         LinksText.Text = "交叉入口：V6-07 地址 nf://order/<id>@<rev> 可开 OrderDetailPage；V6-18 migration、V6-16 lock、V6-14 workbench selection、V6-17 domain_pack 生成物、V6-03 provenance 的引用字段都计入。未扫 kind 见 coverage；unresolved 不是无影响。";
-        if (AppServices.ReferenceImpacts is null)
+        if (_svc.ReferenceImpacts is null)
         {
-            StatusText.Text = "引用影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "引用影响面服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         if (e.Parameter is string p && p.Length > 0)
@@ -79,15 +74,11 @@ public sealed partial class ReferenceImpactPage : Page
 
     private string Kind() => (TargetKindBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "module";
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnLookup(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = AppServices.ReferenceImpacts;
+        var svc = _svc.ReferenceImpacts;
         if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         var res = svc.WhoUses(Kind(), TargetIdBox.Text, VersionBox.Text, DigestBox.Text, ScopeBox.Text);
         if (res.Result is not JsonObject rep)
@@ -221,13 +212,13 @@ public sealed partial class ReferenceImpactPage : Page
     private void OnJump(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = AppServices.ReferenceImpacts;
+        var svc = _svc.ReferenceImpacts;
         if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         var locator = (LocatorBox.Text ?? "").Trim();
         if (locator.Length == 0) { JumpDetailText.Text = "先选一个引用位置（LocationsList）再跳转。"; return; }
         var res = svc.Locate(locator);
         if (res.Result is not JsonObject lr) { ErrorText.Text = Err(res); JumpDetailText.Text = "定位失败：" + Err(res); return; }
-        if (S(lr["ok"]) == "True" || S(lr["ok"]) == "true")
+        if (Truth(lr["ok"]))
         {
             JumpDetailText.Text = "已定位 " + S(lr["source_kind"]) + ":" + S(lr["source_id"]) + " · " + S(lr["file"]) +
                 " · pointer=" + S(lr["json_pointer"]) + " · value_digest=" + S(lr["value_digest"]) +
@@ -277,7 +268,7 @@ public sealed partial class ReferenceImpactPage : Page
     private void OnSave(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = AppServices.ReferenceImpacts;
+        var svc = _svc.ReferenceImpacts;
         if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         if (SaveConfirmCheck.IsChecked != true)
         {
@@ -298,7 +289,7 @@ public sealed partial class ReferenceImpactPage : Page
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ErrorText.Text = "";
-        var svc = AppServices.ReferenceImpacts;
+        var svc = _svc.ReferenceImpacts;
         if (svc is null) { ErrorText.Text = "引用影响面服务未就绪"; return; }
         var rid = (ReportIdBox.Text ?? "").Trim();
         if (rid.Length == 0) { VerifyResultText.Text = "先填已保存的 report_id（ref_<16hex>，保存后自动填入）。"; return; }
@@ -320,7 +311,7 @@ public sealed partial class ReferenceImpactPage : Page
         {
             var curSm = cur["summary"] as JsonObject;
             VerifyResultText.Text += "\n当前重算：affected_objects=" + S(curSm?["affected_objects"]) + " · report_digest=" + S(cur["report_digest"]);
-            if (S(v["stale"]) == "True" || S(v["stale"]) == "true")
+            if (Truth(v["stale"]))
             {
                 ApplyReport(cur);
                 StatusText.Text = "旧报告 stale：已用当前重算结果刷新列表（旧报告仍保留在盘，不再当作当前结论）。";

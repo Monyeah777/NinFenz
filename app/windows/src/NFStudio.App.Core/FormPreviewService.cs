@@ -22,7 +22,6 @@ public sealed class FormPreviewService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static string NormFormat(string? format) => string.IsNullOrWhiteSpace(format) ? "md" : format!.Trim();
 
@@ -32,7 +31,7 @@ public sealed class FormPreviewService
         var req = new JsonObject { ["root"] = _home, ["artifact"] = artifact.DeepClone(), ["format"] = NormFormat(format) };
         if (pageCapacity.HasValue) req["page_capacity"] = pageCapacity.Value;
         if (!string.IsNullOrWhiteSpace(formId)) req["form_id"] = formId!.Trim();
-        return Call("preview-build", req);
+        return _client.CallOp(CoreOps.op_preview_build, req);
     }
 
     /// <summary>只读：按数据根里真实 artifact（--graph/--deck/--qaset，可 digest 历史快照）生成同一预览。</summary>
@@ -42,7 +41,7 @@ public sealed class FormPreviewService
         if (!string.IsNullOrWhiteSpace(digest)) art["digest"] = digest!.Trim();
         var req = new JsonObject { ["root"] = _home, ["artifact"] = art, ["format"] = NormFormat(format) };
         if (pageCapacity.HasValue) req["page_capacity"] = pageCapacity.Value;
-        return Call("preview-show", req);
+        return _client.CallOp(CoreOps.op_preview_show, req);
     }
 
     /// <summary>只读：longform 专用预览（projection_graph → blocks）；不是长文页套卡片。</summary>
@@ -63,7 +62,7 @@ public sealed class FormPreviewService
         var req = new JsonObject { ["preview"] = preview.DeepClone(), ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(kind) && !string.IsNullOrWhiteSpace(id))
             req["artifact"] = new JsonObject { ["kind"] = kind!.Trim(), ["id"] = id!.Trim() };
-        return Call("preview-verify", req);
+        return _client.CallOp(CoreOps.op_preview_verify, req);
     }
 
     /// <summary>只读：按 item_id 或 anchor 回源（root 下真实读 point/computed/graph 文件并复算 digest → fresh/stale/missing）。</summary>
@@ -72,6 +71,6 @@ public sealed class FormPreviewService
         var req = new JsonObject { ["preview"] = preview.DeepClone(), ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(itemId)) req["item_id"] = itemId!.Trim();
         if (!string.IsNullOrWhiteSpace(anchor)) req["anchor"] = anchor!.Trim();
-        return Call("preview-source", req);
+        return _client.CallOp(CoreOps.op_preview_source, req);
     }
 }

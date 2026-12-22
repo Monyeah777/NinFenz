@@ -22,7 +22,6 @@ public sealed class VariablesService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? ParseVariables(string? variablesJson)
     {
@@ -40,23 +39,23 @@ public sealed class VariablesService
         var vars = ParseVariables(variablesJson);
         if (vars is not null) { req.Remove("root"); req["variables"] = vars; }
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("var-resolve", req);
+        return _client.CallOp(CoreOps.op_var_resolve, req);
     }
 
     /// <summary>只读：显示清单（rv id / active；复算 variables_digest/id 自洽；逐变量值+used_by 使用位置）。</summary>
     public CoreResponse Show(string id)
-        => Call("var-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_var_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：列 runtime-variables 快照 + active 摘要 + runs 的 lock.json.runtime_variables 摘要。</summary>
     public CoreResponse List()
-        => Call("var-list", new JsonObject { ["root"] = _home });
+        => _client.CallOp(CoreOps.op_var_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：used_by 哪里用了「今天」；给 runDir 时核验 artifact 是否存在（resolved=true/false）。</summary>
     public CoreResponse Usage(string id, string? runDir = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "active").Trim() };
         if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir!.Trim();
-        return Call("var-usage", req);
+        return _client.CallOp(CoreOps.op_var_usage, req);
     }
 
     /// <summary>只读：扫 run 主内容产物对照 used_by（NF-VAR-020 未记录用法 / 021 artifact 缺失 / 022 声明未出现）。</summary>
@@ -64,12 +63,12 @@ public sealed class VariablesService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "active").Trim() };
         if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir!.Trim();
-        return Call("var-audit", req);
+        return _client.CallOp(CoreOps.op_var_audit, req);
     }
 
     /// <summary>只读：两份清单按 name 对齐的变量级 diff。</summary>
     public CoreResponse Diff(JsonObject oldManifest, JsonObject newManifest)
-        => Call("var-diff", new JsonObject { ["old"] = oldManifest.DeepClone(), ["new"] = newManifest.DeepClone() });
+        => _client.CallOp(CoreOps.op_var_diff, new JsonObject { ["old"] = oldManifest.DeepClone(), ["new"] = newManifest.DeepClone() });
 
     /// <summary>写 op（需 confirm+reason）：冻结当前值为 active（同配置幂等；写 runtime-variables/{declaration,<rv_id>,active}.json）。</summary>
     public CoreResponse Freeze(string? variablesJson, string? at, bool confirm, string reason)
@@ -84,7 +83,7 @@ public sealed class VariablesService
         var vars = ParseVariables(variablesJson);
         if (vars is not null) req["variables"] = vars;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("var-freeze", req);
+        return _client.CallOp(CoreOps.op_var_freeze, req);
     }
 
     /// <summary>写 op（需 confirm+reason）：显式刷新（date/time 按 at；random draw+1；值变→新 id/digest，同值 changed=false）。</summary>
@@ -100,6 +99,6 @@ public sealed class VariablesService
         var vars = ParseVariables(variablesJson);
         if (vars is not null) req["variables"] = vars;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("var-refresh", req);
+        return _client.CallOp(CoreOps.op_var_refresh, req);
     }
 }

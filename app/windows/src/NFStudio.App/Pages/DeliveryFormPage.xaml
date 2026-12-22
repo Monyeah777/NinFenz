@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="交付形态注册表（V6-29；nf-delivery-form/1：内置 longform/cards/qa + 已装域包 forms/*.json 纯数据新形态）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="交付形态注册表标题：形态列表来自注册表 内置三形态 域包只写数据新增第四形态 生产单必选一个形态 预检拦截" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与注册表来源：<root>/domain_packs/installed/<pack>/forms/*.json；builtin 为内置数据；source/version/form_digest 可追" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与注册表来源：&lt;root&gt;/domain_packs/installed/&lt;pack&gt;/forms/*.json；builtin 为内置数据；source/version/form_digest 可追" />
             <TextBlock Text="形态注册表列表（只读；来自 form-list 注册表，不是硬编码 enum）：source / version / form_digest / units / target_formats" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="FormList" Height="160" SelectionMode="Single" SelectionChanged="OnFormSelected" KeyDown="OnFormKeyDown" AutomationProperties.Name="交付形态注册表列表：id 标题 版本 来源 builtin 或 domain-pack form_digest 目标格式；回车加载详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -31,10 +31,10 @@
                 <Button x:Name="CheckButton" Content="_校验交付（只读，可重复）" Click="OnCheck" AccessKey="K" AutomationProperties.Name="校验交付单元与所选形态：必备单元 顺序 目标格式，显示 issues unit 级错误与修复指引" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（通过 不通过 未选形态），不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-DF 错误码 message path fix 或 issues code path unit fix" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-DF 错误码 message path fix 或 issues code path unit fix" />
             <ListView x:Name="IssueList" Height="150" SelectionMode="None" AutomationProperties.Name="交付校验 issues 列表：code path unit_id message fix；空列表表示通过" />
             <TextBlock x:Name="CheckDigestText" TextWrapping="Wrap" AutomationProperties.Name="校验摘要：check_digest form_digest passed checked" />
-            <TextBlock Text="说明：UI 静态面/读屏名称与键盘访问键已配；本机 WinUI 未实跑时在方案 §10 如实登记（UI smoke/WinUI 未跑）。写/装形态走已有域包安装 consent 闸，本页只读。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock Text="说明：UI 静态面/读屏名称与键盘访问键已配；本机 WinUI 未实跑时在方案 §10 如实登记（UI smoke/WinUI 未跑）。写/装形态走已有域包安装 consent 闸，本页只读。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

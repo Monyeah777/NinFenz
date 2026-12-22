@@ -31,7 +31,7 @@ public sealed class InductionService
         new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
     private string CanonicalText(JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         return r.Ok ? S(r.Result?["canonical"]) : "";
     }
     private string DigestOf(JsonNode node)
@@ -47,16 +47,16 @@ public sealed class InductionService
     private string DraftPath(string inductionId) => Path.Combine(_home, "inductions", inductionId + ".json");
     private CoreResponse WriteCanonical(string path, JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
         if (text.Length == 0) return Fail("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
     }
     private CoreResponse ShowDraft(string inductionId) =>
-        _client.Call("induction-show", new JsonObject { ["root"] = _home, ["induction_id"] = inductionId });
+        _client.Call(CoreOps.op_induction_show, new JsonObject { ["root"] = _home, ["induction_id"] = inductionId });
 
     /// <summary>读取样张文件：原字节 sha256 作 source_digest，UTF-8 解码作文本；.json→sdir，其余按 Markdown/auto。</summary>
     private CoreResponse SampleFromFile(string path, out JsonObject? sample)
@@ -101,7 +101,7 @@ public sealed class InductionService
         if (count == 0) return Fail("NF-IND-001", "至少给一份样张文件", "在文本框里每行写一个 .md 或 nf-sdir/1 .json 路径");
         var req = new JsonObject { ["samples"] = arr.DeepClone() };
         if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
-        var made = _client.Call("induction-start", req);
+        var made = _client.Call(CoreOps.op_induction_start, req);
         if (!made.Ok) return made;
         var id = S(made.Result?["id"]);
         if (id.Length == 0) return Fail("NF-IND-012", "induction-start 未返回 id", "检查核心版本");
@@ -119,7 +119,7 @@ public sealed class InductionService
         if (!d.Ok) return d;
         var req = new JsonObject { ["draft"] = d.Result!.DeepClone(), ["cid"] = cid, ["action"] = action };
         if (proposal is not null) req["proposal"] = proposal.DeepClone();
-        var made = _client.Call("induction-decide", req);
+        var made = _client.Call(CoreOps.op_induction_decide, req);
         if (!made.Ok) return made;
         var w = WriteCanonical(DraftPath(inductionId), made.Result!);
         return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
@@ -161,7 +161,7 @@ public sealed class InductionService
                 return Fail("NF-IND-011", "库里没有已保存模板：" + tp, "先 apply，再用 --from-library 复核；或直接 check 用候选重算");
             req["template_text"] = File.ReadAllText(tp, new UTF8Encoding(false));
         }
-        var env = _client.Call("induction-check", req);
+        var env = _client.Call(CoreOps.op_induction_check, req);
         if (!env.Ok) return env;
         var result = env.Result!.AsObject();
         if (result["draft"] is JsonObject upd)
@@ -181,6 +181,6 @@ public sealed class InductionService
         var cur = CurrentSamples(draft);
         if (cur is not null) req["current_samples"] = cur.DeepClone();
         if (!string.IsNullOrEmpty(expectDigest)) req["expect_digest"] = expectDigest;
-        return _client.Call("induction-apply", req);
+        return _client.Call(CoreOps.op_induction_apply, req);
     }
 }

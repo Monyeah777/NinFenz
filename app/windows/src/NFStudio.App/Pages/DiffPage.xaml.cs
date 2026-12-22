@@ -20,6 +20,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class DiffPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _currentReport;
     private readonly List<JsonObject> _changes = new();
 
@@ -28,28 +29,16 @@ public sealed partial class DiffPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Diff?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Diff?.Root ?? "(未就绪)") +
             " · diff build/show/verify/list/source 只读不写数据根、不改交付指针；只有显式保存才写 assembly-diffs/；只有显式选侧 + 确认的 accept 才写 delivery-acceptances/ 记录与 current.json 指针";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -94,7 +83,7 @@ public sealed partial class DiffPage : Page
         return string.Join(" | ", parts);
     }
 
-    private static string Tag(string state) =>
+    private static string StateTag(string state) =>
         state == "changed" ? "[CHANGED]" : state == "added" ? "[ADDED]" : state == "removed" ? "[REMOVED]" : "[?]";
 
     private void ShowChange(JsonObject c)
@@ -162,7 +151,7 @@ public sealed partial class DiffPage : Page
             foreach (var node in arr)
             {
                 if (node is not JsonObject c) continue;
-                var tag = Tag(S(c["state"]));
+                var tag = StateTag(S(c["state"]));
                 var ld = c["line_diff"] as JsonObject;
                 var stt = ld?["stats"] as JsonObject;
                 ChangesList.Items.Add(tag + " " + S(c["kind"]) + " " + S(c["path"]) + " · id=" + S(c["id"]) +
@@ -185,7 +174,7 @@ public sealed partial class DiffPage : Page
 
     private void OnBuild(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var fromSpec = (FromBox.Text ?? "").Trim();
         var toSpec = (ToBox.Text ?? "").Trim();
         if (fromSpec.Length == 0 || toSpec.Length == 0)
@@ -194,7 +183,7 @@ public sealed partial class DiffPage : Page
             StatusText.Text = "未比较：缺 from/to";
             return;
         }
-        var res = AppServices.Diff.Build(fromSpec, toSpec);
+        var res = _svc.Diff.Build(fromSpec, toSpec);
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "比较失败（见错误码与修复；形态不一致 NF-AD-016，输入不安全 NF-AD-002，摘要不符 NF-AD-003）"; return; }
         ClearDisplay();
         ShowReport(rep);
@@ -206,8 +195,8 @@ public sealed partial class DiffPage : Page
 
     private void OnListReports(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Diff.List();
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Diff.List();
         if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "diff 报告清单：共 " + S(doc["count"]) + " 份 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
         if (doc["reports"] is JsonArray rows)
@@ -241,10 +230,10 @@ public sealed partial class DiffPage : Page
 
     private void OnShowReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
-        var res = AppServices.Diff.Show(id);
+        var res = _svc.Diff.Show(id);
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告被改（NF-AD-005）或不存在（NF-AD-006）"; return; }
         ClearDisplay();
         ReportIdBox.Text = S(rep["id"]);
@@ -255,10 +244,10 @@ public sealed partial class DiffPage : Page
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
-        var res = AppServices.Diff.Verify(id);
+        var res = _svc.Diff.Verify(id);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -289,13 +278,13 @@ public sealed partial class DiffPage : Page
 
     private void OnSource(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
         var cid = (ChangeIdBox.Text ?? "").Trim();
         if (cid.Length == 0 && _currentReport?["changes"] is JsonArray arr && arr.Count > 0 && arr[0] is JsonObject c0) cid = S(c0["id"]);
         if (cid.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要 change id（chg_...）或先选中一条 change"; return; }
-        var res = AppServices.Diff.Source(id, cid);
+        var res = _svc.Diff.Source(id, cid);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var sm = o["summary"] as JsonObject;
         var lines = new List<string>
@@ -346,10 +335,10 @@ public sealed partial class DiffPage : Page
 
     private void OnSaveReport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (_currentReport is null) { ErrorText.Text = "[NF-AD-001] 没有可保存的 diff 报告：先比较一次"; return; }
         if (!CheckDiffSaveGate()) return;
-        var res = AppServices.Diff.Save(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
+        var res = _svc.Diff.Save(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告被改 NF-AD-005 / 同 id 异内容 NF-AD-009 / 写盘失败；未改交付指针"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存 diff 报告：" + S(o["path"]) + "（report_id=" + S(o["report_id"]) + " already=" + S(o["already"]) + " report_digest=" + S(o["report_digest"]) + "；保存未改交付指针）";
@@ -357,7 +346,7 @@ public sealed partial class DiffPage : Page
 
     private void OnAccept(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要已保存报告 id（ad_...）：接受只针对已保存报告"; return; }
         var side = (AcceptSideBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "";
@@ -373,7 +362,7 @@ public sealed partial class DiffPage : Page
             StatusText.Text = "未接受：缺确认";
             return;
         }
-        var res = AppServices.Diff.Accept(id, side, true, (AcceptReasonBox.Text ?? "").Trim());
+        var res = _svc.Diff.Accept(id, side, true, (AcceptReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject rec) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：stale NF-AD-013 / 被改 NF-AD-005 / 冲突 NF-AD-014（见错误码与修复）"; return; }
         AcceptanceText.Text = "已显式接受：side=" + S(rec["side"]) + " · acceptance=" + S(rec["id"]) + " · report=" + S(rec["report_id"]) + "@" + S(rec["report_digest"]) +
             " · chosen=" + S((rec["chosen"] as JsonObject)?["kind"]) + ":" + S((rec["chosen"] as JsonObject)?["ref"]) +
@@ -385,8 +374,8 @@ public sealed partial class DiffPage : Page
 
     private void OnListAcceptances(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Diff.ListAcceptances();
+        if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Diff.ListAcceptances();
         if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "接受记录：共 " + S(doc["count"]) + " 条 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
         if (doc["current"] is JsonObject cur && cur["pointer"] is JsonObject p)

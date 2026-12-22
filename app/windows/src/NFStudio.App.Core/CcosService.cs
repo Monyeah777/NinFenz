@@ -26,7 +26,7 @@ public sealed class CcosService
         }
         if (task is null || result is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "任务/结果不是 JSON object", "检查 JSON", 2));
-        return _client.Call("ccos-import-result", new JsonObject
+        return _client.Call(CoreOps.op_ccos_import_result, new JsonObject
         {
             ["task"] = task.DeepClone(),
             ["result"] = result.DeepClone()
@@ -57,14 +57,14 @@ public sealed class CcosService
             ["reviewer"] = reviewer,
             ["note"] = note
         };
-        var validated = _client.Call("ccos-import-result", new JsonObject
+        var validated = _client.Call(CoreOps.op_ccos_import_result, new JsonObject
         {
             ["task"] = task.DeepClone(),
             ["result"] = result.DeepClone()
         });
         if (!validated.Ok) return validated;
         var temp = resultPath + ".tmp-" + Guid.NewGuid().ToString("N");
-        File.WriteAllText(temp, result.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(temp, result.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         File.Move(temp, resultPath, true);
         return validated;
     }
@@ -82,7 +82,7 @@ public sealed class CcosService
         }
         if (project is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目不是 JSON object", "检查项目", 2));
-        var response = _client.Call("ccos-build-task", new JsonObject
+        var response = _client.Call(CoreOps.op_ccos_build_task, new JsonObject
         {
             ["project"] = project.DeepClone(),
             ["task_id"] = taskId,
@@ -93,7 +93,7 @@ public sealed class CcosService
         var dir = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, "ccos", "tasks");
         Directory.CreateDirectory(dir);
         var task = response.Result!;
-        File.WriteAllText(Path.Combine(dir, taskId + ".json"), task.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(Path.Combine(dir, taskId + ".json"), task.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         return response;
     }
 }

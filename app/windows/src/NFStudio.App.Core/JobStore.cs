@@ -44,7 +44,7 @@ public sealed class JobStore
 
     public void Save(IEnumerable<JobRecord> jobs)
     {
-        lock (_lock) File.WriteAllText(_path, JsonSerializer.Serialize(jobs.ToList(), new JsonSerializerOptions { WriteIndented = true }));
+        lock (_lock) AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs.ToList(), new JsonSerializerOptions { WriteIndented = true }));
     }
 
     public JobRecord Upsert(JobRecord job)
@@ -54,7 +54,7 @@ public sealed class JobStore
             var jobs = List().ToList();
             var index = jobs.FindIndex(j => j.Id == job.Id);
             if (index >= 0) jobs[index] = job; else jobs.Insert(0, job);
-            File.WriteAllText(_path, JsonSerializer.Serialize(jobs, new JsonSerializerOptions { WriteIndented = true }));
+            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs, new JsonSerializerOptions { WriteIndented = true }));
             return job;
         }
     }

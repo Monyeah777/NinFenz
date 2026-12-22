@@ -7,6 +7,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class ProjectDetailPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public ProjectDetailPage()
     {
         InitializeComponent();
@@ -21,6 +22,7 @@ public sealed partial class ProjectDetailPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         var path = e.Parameter as string ?? "";
         _path = path;

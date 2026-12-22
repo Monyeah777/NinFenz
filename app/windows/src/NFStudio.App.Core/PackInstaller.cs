@@ -35,7 +35,7 @@ public sealed class PackInstaller
         if (Directory.Exists(target))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "Pack 已存在：" + target, "先卸载/换根目录", 2));
 
-        var verified = _client.Call("pack-verify", new JsonObject { ["root"] = Path.GetFullPath(source) });
+        var verified = _client.Call(CoreOps.op_pack_verify, new JsonObject { ["root"] = Path.GetFullPath(source) });
         if (!verified.Ok) return verified;
 
         Directory.CreateDirectory(root);
@@ -48,7 +48,7 @@ public sealed class PackInstaller
         }
         catch (Exception ex)
         {
-            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { }
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "复制 Pack 失败：" + ex.Message, "检查权限/空间", 2));
         }
     }

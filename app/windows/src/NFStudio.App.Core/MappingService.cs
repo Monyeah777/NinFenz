@@ -22,7 +22,6 @@ public sealed class MappingService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static void Opt(JsonObject req, string key, string? value)
     {
@@ -39,7 +38,7 @@ public sealed class MappingService
     {
         var req = new JsonObject { ["root"] = _home };
         Opt(req, "contract_id", contractId);
-        return Call("mapping-list", req);
+        return _client.CallOp(CoreOps.op_mapping_list, req);
     }
 
     /// <summary>只读：预设详情（source→target 表/类型/required/版本历史/digest）。</summary>
@@ -47,7 +46,7 @@ public sealed class MappingService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         OptInt(req, "version", version);
-        return Call("mapping-show", req);
+        return _client.CallOp(CoreOps.op_mapping_show, req);
     }
 
     /// <summary>只读：校验映射草稿（target 属于契约/required 全映射/唯一/digest）。</summary>
@@ -56,7 +55,7 @@ public sealed class MappingService
         var req = new JsonObject { ["root"] = _home, ["mapping"] = draft.DeepClone() };
         Opt(req, "contract_id", contractId);
         Opt(req, "contract_version", contractVersion);
-        return Call("mapping-validate", req);
+        return _client.CallOp(CoreOps.op_mapping_validate, req);
     }
 
     /// <summary>写 op：保存预设（confirm=true；version 不可变；旧版本保留）。</summary>
@@ -64,7 +63,7 @@ public sealed class MappingService
     {
         var req = new JsonObject { ["root"] = _home, ["mapping"] = draft.DeepClone(), ["confirm"] = confirm };
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("mapping-save", req);
+        return _client.CallOp(CoreOps.op_mapping_save, req);
     }
 
     /// <summary>只读：选预设预览 CSV/JSON（V6-22 校验/digest；错列带 source/target/path/fix/suggestion）。</summary>
@@ -88,7 +87,7 @@ public sealed class MappingService
             if (defaultMappingVersion.HasValue) dm["version"] = defaultMappingVersion.Value;
             req["default_mapping"] = dm;
         }
-        return Call("mapping-preview", req);
+        return _client.CallOp(CoreOps.op_mapping_preview, req);
     }
 
     /// <summary>写 op：按预设应用并导入数据集（confirm=true；映射快照归档到 dataset.input_mapping）。</summary>
@@ -114,7 +113,7 @@ public sealed class MappingService
             req["default_mapping"] = dm;
         }
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("mapping-apply", req);
+        return _client.CallOp(CoreOps.op_mapping_apply, req);
     }
 
     /// <summary>写 op：把映射快照归档到生产单 input_mappings（confirm=true；仅 draft；旧单不变）。</summary>
@@ -131,10 +130,10 @@ public sealed class MappingService
         Opt(req, "dataset_id", datasetId);
         Opt(req, "source_header_digest", sourceHeaderDigest);
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("mapping-archive", req);
+        return _client.CallOp(CoreOps.op_mapping_archive, req);
     }
 
     /// <summary>只读：查看/复核生产单归档的映射快照/digest（旧单 legacy_without_mapping=true）。</summary>
     public CoreResponse OrderView(JsonObject order) =>
-        Call("mapping-order-view", new JsonObject { ["root"] = _home, ["order"] = order.DeepClone() });
+        _client.CallOp(CoreOps.op_mapping_order_view, new JsonObject { ["root"] = _home, ["order"] = order.DeepClone() });
 }

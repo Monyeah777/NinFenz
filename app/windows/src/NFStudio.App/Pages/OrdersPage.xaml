@@ -9,14 +9,15 @@
         </Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Spacing="8">
             <TextBlock Text="生产单" Style="{StaticResource TitleTextBlockStyle}" />
-            <TextBlock Text="一次生产的稳定封套：输入 × 做法锁 × 交付形态 × 输出目标。" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock Text="一次生产的稳定封套：输入 × 做法锁 × 交付形态 × 输出目标。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="NewTitleBox" Width="320" PlaceholderText="生产单标题（例如 产品 X 标准说明书）" AutomationProperties.Name="新生产单标题" />
+                <ComboBox x:Name="DeliveryFormBox" Header="交付形态（必选）" Width="160" AutomationProperties.Name="新生产单交付形态，必选，来自交付形态注册表" />
                 <Button x:Name="NewOrderButton" Content="新建生产单" Click="OnNewOrder" AutomationProperties.Name="新建生产单" />
                 <Button x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-            <TextBlock x:Name="InvalidText" Foreground="OrangeRed" TextWrapping="Wrap" />
+            <TextBlock x:Name="InvalidText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="AddressBox" Width="420" PlaceholderText="粘贴 nf:// 对象地址（如 nf://order/po_...）" AutomationProperties.Name="对象地址输入" />
                 <Button x:Name="AddressOpenButton" Content="按地址打开" Click="OnAddressOpen" AutomationProperties.Name="按地址打开对象" />
@@ -30,7 +31,7 @@
                 <TextBox x:Name="FromGoalCandidatesPathBox" PlaceholderText="候选路径 JSON 数组文件（可选）" AutomationProperties.Name="候选路径文件" />
                 <Button x:Name="FromGoalAnalyzeButton" Content="分析目标" Click="OnFromGoalAnalyze" AutomationProperties.Name="分析目标并生成提案" />
                 <TextBlock x:Name="FromGoalStatusText" TextWrapping="Wrap" />
-                <TextBlock x:Name="FromGoalDigestText" Foreground="Gray" TextWrapping="Wrap" />
+                <TextBlock x:Name="FromGoalDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock x:Name="FromGoalSummaryText" TextWrapping="Wrap" />
                 <TextBlock Text="需求（逐条：状态 / origin / statement；选中看 evidence，可改陈述 / 确认 / 拒绝）" FontWeight="Bold" TextWrapping="Wrap" />
                 <ListView x:Name="FromGoalRequirementsList" Height="110" SelectionMode="Single" SelectionChanged="OnFromGoalReqSelected" AutomationProperties.Name="倒推需求列表" />
@@ -48,7 +49,7 @@
                 <TextBlock Text="候选路径（fit / 为什么 / 缺件）" FontWeight="Bold" />
                 <ListView x:Name="FromGoalPathsList" Height="80" SelectionMode="Single" AutomationProperties.Name="候选路径列表" />
                 <Button x:Name="FromGoalSelectPathButton" Content="选中此路径" Click="OnFromGoalSelectPath" AutomationProperties.Name="选中候选路径" />
-                <TextBlock x:Name="FromGoalBuildHintText" TextWrapping="Wrap" Foreground="DarkOrange" />
+                <TextBlock x:Name="FromGoalBuildHintText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                 <Button x:Name="FromGoalBuildButton" Content="确认建单（draft）" Click="OnFromGoalBuild" AutomationProperties.Name="确认建单（仅 draft）" />
                 <TextBlock x:Name="FromGoalResultText" TextWrapping="Wrap" />
             </StackPanel>

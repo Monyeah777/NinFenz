@@ -21,6 +21,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class StartPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonArray _options = new();
     private JsonArray _templates = new();
     private JsonArray _samples = new();
@@ -33,11 +34,6 @@ public sealed partial class StartPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool B(JsonNode? n) =>
         n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
@@ -48,8 +44,6 @@ public sealed partial class StartPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根");
 
     private void ClearError()
     {
@@ -59,20 +53,17 @@ public sealed partial class StartPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Starts?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Starts?.Root ?? "(未就绪)") +
             " · state 存 <root>/start-states/<id>.json；订单写 <root>/orders/；形态/模板/样例来自同一核心注册表（含已装域包）";
         RefreshOptions();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnOpenOrders(object sender, RoutedEventArgs e)
     {
-        Frame.Navigate(typeof(OrdersPage));
+        Frame.Navigate(typeof(OrdersPage), ServiceGraph.Current);
     }
 
     private void SetStep(int step)
@@ -91,9 +82,9 @@ public sealed partial class StartPage : Page
 
     private void RefreshOptions()
     {
-        if (AppServices.Starts is null)
+        if (_svc.Starts is null)
         {
-            StatusText.Text = "按形态起步服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "按形态起步服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         ClearError();
@@ -104,7 +95,7 @@ public sealed partial class StartPage : Page
         ResultText.Text = "";
         MissingText.Text = "";
         ChoiceText.Text = "";
-        var res = AppServices.Starts.Options();
+        var res = _svc.Starts.Options();
         if (res.Result is not JsonObject o || o["options"] is not JsonArray opts)
         {
             ErrorText.Text = Err(res);
@@ -163,7 +154,7 @@ public sealed partial class StartPage : Page
 
     private void OnChoose(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = FormList.SelectedIndex;
         if (i < 0 || i >= _options.Count || _options[i] is not JsonObject f)
@@ -173,7 +164,7 @@ public sealed partial class StartPage : Page
         }
         ClearError();
         var fid = S(f["form_id"]);
-        var nr = AppServices.Starts.StartNew(true);
+        var nr = _svc.Starts.StartNew(true);
         if (nr.Result is not JsonObject nres || nres["state"] is not JsonObject nst)
         {
             ErrorText.Text = Err(nr);
@@ -182,7 +173,7 @@ public sealed partial class StartPage : Page
         }
         _stateId = S(nst["id"]);
         StateIdBox.Text = _stateId;
-        var cr = AppServices.Starts.StartChoose(_stateId, fid, true);
+        var cr = _svc.Starts.StartChoose(_stateId, fid, true);
         if (cr.Result is not JsonObject cres)
         {
             ErrorText.Text = Err(cr);
@@ -297,7 +288,7 @@ public sealed partial class StartPage : Page
 
     private void OnTemplateStart(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = TemplateList.SelectedIndex;
         if (i < 0 || i >= _templates.Count || _templates[i] is not JsonObject t)
@@ -306,7 +297,7 @@ public sealed partial class StartPage : Page
             return;
         }
         ClearError();
-        var res = AppServices.Starts.StartStart(_stateId, "template", true, templateId: S(t["id"]));
+        var res = _svc.Starts.StartStart(_stateId, "template", true, templateId: S(t["id"]));
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
@@ -318,7 +309,7 @@ public sealed partial class StartPage : Page
 
     private void OnSampleStart(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var i = SampleList.SelectedIndex;
         if (i < 0 || i >= _samples.Count || _samples[i] is not JsonObject s)
@@ -327,7 +318,7 @@ public sealed partial class StartPage : Page
             return;
         }
         ClearError();
-        var res = AppServices.Starts.StartStart(_stateId, "sample", true, sampleId: S(s["id"]));
+        var res = _svc.Starts.StartStart(_stateId, "sample", true, sampleId: S(s["id"]));
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
@@ -339,7 +330,7 @@ public sealed partial class StartPage : Page
 
     private void OnBlankStart(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         var title = (BlankTitleBox.Text ?? "").Trim();
         if (title.Length == 0)
@@ -348,7 +339,7 @@ public sealed partial class StartPage : Page
             return;
         }
         ClearError();
-        var res = AppServices.Starts.StartStart(_stateId, "blank", true, title: title);
+        var res = _svc.Starts.StartStart(_stateId, "blank", true, title: title);
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
@@ -360,10 +351,10 @@ public sealed partial class StartPage : Page
 
     private void OnRechoose(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         if (!RequireConfirm()) return;
         ClearError();
-        var res = AppServices.Starts.StartBack(_stateId, true);
+        var res = _svc.Starts.StartBack(_stateId, true);
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);
@@ -376,7 +367,7 @@ public sealed partial class StartPage : Page
 
     private void OnResume(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Starts is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.Starts is null) { StatusText.Text = "服务未就绪"; return; }
         var sid = (StateIdBox.Text ?? "").Trim();
         if (sid.Length == 0)
         {
@@ -384,7 +375,7 @@ public sealed partial class StartPage : Page
             return;
         }
         ClearError();
-        var res = AppServices.Starts.StartShow(sid);
+        var res = _svc.Starts.StartShow(sid);
         if (res.Result is not JsonObject o)
         {
             ErrorText.Text = Err(res);

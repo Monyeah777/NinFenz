@@ -22,6 +22,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class NumberPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
 
     public NumberPage()
@@ -29,11 +30,6 @@ public sealed partial class NumberPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static bool Truth(JsonNode? n)
     {
@@ -46,8 +42,6 @@ public sealed partial class NumberPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static string Comp(ComboBox cb)
     {
@@ -207,14 +201,15 @@ public sealed partial class NumberPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Numbers?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Numbers?.Root ?? "(未就绪)") +
             " · 节点 <root>/computed-numbers/<num_id>.json；回溯快照 <root>/computed-number-traces/<num_id>-<computed_digest>.json（不可变保留）；数据集/契约/槽位在 V6-22 数据槽位页。只读本地、不联网。";
         LinksText.Text = "互操作：数据源/列/where/时间列来自 V6-22 数据集契约与槽位；换数据 nf dataset swap apply 后本页节点自动重算（旧值和旧 trace 保留，可 number-trace --value-digest 旧值查）；" +
             "V6-16 运行锁/V6-10 复现包可引用 value_digest/computed_digest；CLI nf number … 与 MCP 工具 number-* 同 digest；错误 NF-CALC-001..016 带 path/fix。";
-        if (AppServices.Numbers is null)
+        if (_svc.Numbers is null)
         {
-            SetStatus("可复算数字服务未就绪：" + (AppServices.Error ?? "请稍后重试"));
+            SetStatus("可复算数字服务未就绪：" + (_svc.Error ?? "请稍后重试"));
             return;
         }
         OpBox.SelectedIndex = 0;
@@ -228,24 +223,20 @@ public sealed partial class NumberPage : Page
         PrecisionDecimalsBox.Text = "1";
         PrecisionScaleBox.SelectedIndex = 1;
         MarkdownTemplateBox.Text = "华东占比：{{num:}}";
-        OutDirBox.Text = AppServices.Numbers.Root + Path.DirectorySeparatorChar + "number-render";
+        OutDirBox.Text = _svc.Numbers.Root + Path.DirectorySeparatorChar + "number-render";
         SetStatus("就绪：填指标名/槽位/op/列/where → 校验公式（只读）→ 预览求值（只读）→ 勾选确认后保存 → 选中列表节点看回溯 → 用 {{num:<id>}} 模板渲染 md/html/docx。");
         RefreshNumbers();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     // ------------------------------------------------------------ saved nodes
 
     private void RefreshNumbers()
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         _loading = true;
         NumberList.Items.Clear();
-        var res = AppServices.Numbers.List(SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null);
+        var res = _svc.Numbers.List(SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null);
         if (res.Result is JsonObject r && r["nodes"] is JsonArray nodes)
         {
             foreach (var n in nodes)
@@ -280,10 +271,10 @@ public sealed partial class NumberPage : Page
 
     private void LoadSelectedNumber()
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var id = SelectedId(NumberList);
         if (id.Length == 0) return;
-        var res = AppServices.Numbers.Show(id);
+        var res = _svc.Numbers.Show(id);
         if (res.Result is not JsonObject r || !Truth(r["found"]) || r["node"] is not JsonObject node)
         {
             ErrorText.Text = res.Result is JsonObject ? "未找到可复算数字 " + id : Err(res);
@@ -319,10 +310,10 @@ public sealed partial class NumberPage : Page
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var f = BuildFormulaOrShowError();
         if (f is null) return;
-        var res = AppServices.Numbers.Validate(f, SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null,
+        var res = _svc.Numbers.Validate(f, SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null,
             DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null, NameBox.Text.Trim());
         if (res.Error is not null)
         {
@@ -340,10 +331,10 @@ public sealed partial class NumberPage : Page
 
     private void OnEval(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var f = BuildFormulaOrShowError();
         if (f is null) return;
-        var res = AppServices.Numbers.Eval(f, SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null,
+        var res = _svc.Numbers.Eval(f, SlotBox.Text.Trim().Length > 0 ? SlotBox.Text.Trim() : null,
             DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null, NameBox.Text.Trim());
         if (res.Error is not null)
         {
@@ -364,14 +355,14 @@ public sealed partial class NumberPage : Page
 
     private void OnTrace(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var id = SelectedId(NumberList);
         if (id.Length == 0)
         {
             ErrorText.Text = "先在列表选择一个可复算数字节点，再查看回溯 trace。";
             return;
         }
-        var res = AppServices.Numbers.Trace(id);
+        var res = _svc.Numbers.Trace(id);
         if (res.Error is not null)
         {
             ErrorText.Text = Err(res);
@@ -416,21 +407,21 @@ public sealed partial class NumberPage : Page
 
     private void OnRecompute(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var id = SelectedId(NumberList);
         if (id.Length == 0)
         {
             ErrorText.Text = "先在列表选择一个可复算数字节点，再重算预览。";
             return;
         }
-        var shown = AppServices.Numbers.Show(id);
+        var shown = _svc.Numbers.Show(id);
         if (shown.Result is not JsonObject sr || sr["node"] is not JsonObject node)
         {
             ErrorText.Text = Err(shown);
             return;
         }
         // 只读预览：用槽位当前（或 DatasetIdBox 指定）数据集重算，不落盘；dataset-swap apply 已自动更新节点时 stale=false。
-        var res = AppServices.Numbers.Eval(node, S(node["slot"]), DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null, S(node["name"]));
+        var res = _svc.Numbers.Eval(node, S(node["slot"]), DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null, S(node["name"]));
         if (res.Error is not null)
         {
             ErrorText.Text = Err(res);
@@ -452,7 +443,7 @@ public sealed partial class NumberPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var f = BuildFormulaOrShowError();
         if (f is null) return;
         var name = NameBox.Text.Trim();
@@ -462,7 +453,7 @@ public sealed partial class NumberPage : Page
             ErrorText.Text = "NF-CALC-001 · 保存需要指标名 name 与槽位 slot · 修复指引：填写必填项";
             return;
         }
-        var res = AppServices.Numbers.Save(f, name, slot, ConfirmCheck.IsChecked == true,
+        var res = _svc.Numbers.Save(f, name, slot, ConfirmCheck.IsChecked == true,
             DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null);
         if (res.Error is not null)
         {
@@ -487,7 +478,7 @@ public sealed partial class NumberPage : Page
 
     private void OnRender(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Numbers is null) return;
+        if (_svc.Numbers is null) return;
         var md = MarkdownTemplateBox.Text ?? "";
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0)
@@ -495,7 +486,7 @@ public sealed partial class NumberPage : Page
             ErrorText.Text = "NF-CALC-014 · 渲染需要输出目录 out_dir · 修复指引：填写 OutDirBox";
             return;
         }
-        var res = AppServices.Numbers.Render(md, outDir, ConfirmCheck.IsChecked == true, null,
+        var res = _svc.Numbers.Render(md, outDir, ConfirmCheck.IsChecked == true, null,
             "NF 可复算数字", DatasetIdBox.Text.Trim().Length > 0 ? DatasetIdBox.Text.Trim() : null);
         if (res.Error is not null)
         {
@@ -537,11 +528,12 @@ public sealed partial class NumberPage : Page
 
     private void OnQuantityPreview(object sender, RoutedEventArgs e)
     {
+        if (_svc.Numbers is null) { ErrorText.Text = "数字服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (!int.TryParse(QuantityDecimalsBox.Text.Trim(), out var decimals)) decimals = -1;
         var locale = Cb(QuantityLocaleBox);
         var rounding = Cb(QuantityRoundingBox);
         var scale = Cb(QuantityScaleBox);
-        var res = AppServices.Numbers.QuantityValidate(QuantityValueBox.Text.Trim(), QuantityUnitBox.Text.Trim(), decimals, rounding, scale, locale);
+        var res = _svc.Numbers.QuantityValidate(QuantityValueBox.Text.Trim(), QuantityUnitBox.Text.Trim(), decimals, rounding, scale, locale);
         if (res.Error is not null)
         {
             ErrorText.Text = Err(res);
@@ -565,9 +557,10 @@ public sealed partial class NumberPage : Page
 
     private void OnQuantityParse(object sender, RoutedEventArgs e)
     {
+        if (_svc.Numbers is null) { ErrorText.Text = "数字服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var display = QuantityDisplayBox.Text;
         if (string.IsNullOrWhiteSpace(display)) display = _quantityPreviewDisplay;
-        var res = AppServices.Numbers.QuantityParse(display, Cb(QuantityLocaleBox), Cb(QuantityRoundingBox), Cb(QuantityScaleBox));
+        var res = _svc.Numbers.QuantityParse(display, Cb(QuantityLocaleBox), Cb(QuantityRoundingBox), Cb(QuantityScaleBox));
         if (res.Error is not null)
         {
             ErrorText.Text = Err(res);

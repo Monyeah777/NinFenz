@@ -12,6 +12,6 @@
             <Button Content="Reject" Click="OnReject" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="写回前走 core 校验；本机项目文件。" Foreground="Gray" />
+        <TextBlock Text="写回前走 core 校验；本机项目文件。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

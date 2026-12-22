@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class BackupPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public BackupPage()
     {
         InitializeComponent();
@@ -13,20 +14,24 @@ public sealed partial class BackupPage : Page
 
     private async void OnRestore(object sender, RoutedEventArgs e)
     {
-        var picker = new Windows.Storage.Pickers.FileOpenPicker();
-        picker.FileTypeFilter.Add(".zip");
-        WindowInterop.InitializePicker(picker, this);
-        var file = await picker.PickSingleFileAsync();
-        if (file is null) return;
         try
         {
-            var dest = new BackupService().Restore(file.Path);
-            StatusText.Text = "已恢复到：" + dest;
+            var picker = new Windows.Storage.Pickers.FileOpenPicker();
+            picker.FileTypeFilter.Add(".zip");
+            WindowInterop.InitializePicker(picker, this);
+            var file = await picker.PickSingleFileAsync();
+            if (file is null) return;
+            try
+            {
+                var dest = new BackupService().Restore(file.Path);
+                StatusText.Text = "已恢复到：" + dest;
+            }
+            catch (Exception ex)
+            {
+                StatusText.Text = "恢复失败：" + ex.Message;
+            }
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = "恢复失败：" + ex.Message;
-        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRestore"); }
     }
 
     private void OnCreate(object sender, RoutedEventArgs e)

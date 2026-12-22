@@ -24,7 +24,6 @@ public sealed class ContextService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? TryParse(string? json)
     {
@@ -51,15 +50,15 @@ public sealed class ContextService
         if (refs is not null) req["refs"] = refs;
         else if (!string.IsNullOrWhiteSpace(refsJson)) req["refs"] = refsJson!.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("context-assemble", req);
+        return _client.CallOp(CoreOps.op_context_assemble, req);
     }
 
     /// <summary>只读：按 call_id 取回「AI 当时看到什么」（items/decisions/skipped/context_text/context_digest）。</summary>
     public CoreResponse Show(string callId)
-        => Call("context-show", new JsonObject { ["root"] = _home, ["call_id"] = (callId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_context_show, new JsonObject { ["root"] = _home, ["call_id"] = (callId ?? "").Trim() });
 
     /// <summary>只读：扫 &lt;root&gt;/context-manifests/*.json 列摘要；坏/被改进 invalid，不静默跳过。</summary>
-    public CoreResponse List() => Call("context-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_context_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：复核全部或指定 call_id（schema/digest/id/tokens_used/budget/items-decisions 一致）。</summary>
     public CoreResponse Verify(string? callId = null)
@@ -67,6 +66,6 @@ public sealed class ContextService
         var req = new JsonObject { ["root"] = _home };
         var cid = (callId ?? "").Trim();
         if (cid.Length > 0) req["call_id"] = cid;
-        return Call("context-verify", req);
+        return _client.CallOp(CoreOps.op_context_verify, req);
     }
 }

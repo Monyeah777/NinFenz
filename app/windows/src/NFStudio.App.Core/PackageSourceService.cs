@@ -25,7 +25,6 @@ public sealed class PackageSourceService
         _repo = repo;
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static void Opt(JsonObject req, string key, string? value)
     {
@@ -40,7 +39,7 @@ public sealed class PackageSourceService
         if (string.Equals((source ?? "").Trim(), "installed", StringComparison.OrdinalIgnoreCase)
             || (source ?? "").StartsWith("installed:", StringComparison.OrdinalIgnoreCase))
             req["root"] = _home;
-        return Call("package-source-list", req);
+        return _client.CallOp(CoreOps.op_package_source_list, req);
     }
 
     /// <summary>只读源内包详情：manifest/files/digest/signature/状态/来源。</summary>
@@ -52,7 +51,7 @@ public sealed class PackageSourceService
         if (string.Equals((source ?? "").Trim(), "installed", StringComparison.OrdinalIgnoreCase)
             || (source ?? "").StartsWith("installed:", StringComparison.OrdinalIgnoreCase))
             req["root"] = _home;
-        return Call("package-source-show", req);
+        return _client.CallOp(CoreOps.op_package_source_show, req);
     }
 
     /// <summary>只读已装列表（V6-20 安装库 + V6-17 已装域包）；给 source 时列出 available upgrades（不自动安装）。</summary>
@@ -61,7 +60,7 @@ public sealed class PackageSourceService
         var req = new JsonObject { ["root"] = _home };
         Opt(req, "source", source);
         Opt(req, "trust_path", trustRoot);
-        return Call("package-installed-list", req);
+        return _client.CallOp(CoreOps.op_package_installed_list, req);
     }
 
     /// <summary>只读已装详情（record= nf-package-install/1）。</summary>
@@ -70,7 +69,7 @@ public sealed class PackageSourceService
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         Opt(req, "version", version);
         Opt(req, "trust_path", trustRoot);
-        return Call("package-installed-show", req);
+        return _client.CallOp(CoreOps.op_package_installed_show, req);
     }
 
     /// <summary>验签 + 完整性复核：给 source → 候选；否则已装。缺信任根 → verdict=unverified（不冒充 verified）。</summary>
@@ -88,11 +87,11 @@ public sealed class PackageSourceService
         {
             req["root"] = _home;
         }
-        return Call("package-verify", req);
+        return _client.CallOp(CoreOps.op_package_verify, req);
     }
 
     /// <summary>只读审计列表：install/upgrade/uninstall 事件（event_digest 可复算）。</summary>
-    public CoreResponse Audit() => Call("package-audit-list", new JsonObject { ["root"] = _home });
+    public CoreResponse Audit() => _client.CallOp(CoreOps.op_package_audit_list, new JsonObject { ["root"] = _home });
 
     private JsonObject WriteReq(bool confirm)
     {
@@ -109,7 +108,7 @@ public sealed class PackageSourceService
         req["id"] = (id ?? "").Trim();
         Opt(req, "version", version);
         Opt(req, "trust_path", trustRoot);
-        return Call("package-install", req);
+        return _client.CallOp(CoreOps.op_package_install, req);
     }
 
     /// <summary>显式升级到本地源里的更高版本（写 op：confirm 必须 true；旧版本/旧单/旧锁不变）。</summary>
@@ -120,7 +119,7 @@ public sealed class PackageSourceService
         req["source"] = (source ?? "").Trim();
         Opt(req, "version", version);
         Opt(req, "trust_path", trustRoot);
-        return Call("package-upgrade", req);
+        return _client.CallOp(CoreOps.op_package_upgrade, req);
     }
 
     /// <summary>只卸载该包/版本的安装记录与它自己的文件（写 op：confirm 必须 true；不回滚别的内容）。</summary>
@@ -130,6 +129,6 @@ public sealed class PackageSourceService
         req["id"] = (id ?? "").Trim();
         Opt(req, "version", version);
         if (ackDependents) req["ack_dependents"] = true;
-        return Call("package-uninstall", req);
+        return _client.CallOp(CoreOps.op_package_uninstall, req);
     }
 }

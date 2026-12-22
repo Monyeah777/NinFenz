@@ -56,7 +56,7 @@ public static class StartupDiag
                 ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["phase"] = phase,
                 ["type"] = ex.GetType().FullName, ["message"] = ex.Message, ["stack"] = ex.ToString()
             };
-            File.WriteAllText(path, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
+            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
             foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(20)) { try { File.Delete(old); } catch { } }
             return path;
         }
@@ -82,7 +82,7 @@ public static class StartupDiag
             var recovery = recent.Count >= 2;
             marks = marks.Where(m => DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromDays(1)).ToList();
             marks.Add(new BootMark { boot = BootId, at = now.ToString("O"), completed = false });
-            File.WriteAllText(path, JsonSerializer.Serialize(marks));
+            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
             return recovery;
         }
         catch { return false; }
@@ -97,7 +97,7 @@ public static class StartupDiag
             if (!File.Exists(path)) return;
             var marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new();
             foreach (var m in marks) if (m.boot == BootId) m.completed = true;
-            File.WriteAllText(path, JsonSerializer.Serialize(marks));
+            AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
         }
         catch { }
     }

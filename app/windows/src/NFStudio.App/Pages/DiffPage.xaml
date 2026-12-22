@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="产物 diff / 两次装配对照（V6-43 · nf-assembly-diff/1）：取同一生产单两次 run 或两套做法/两个产物，按 section/块/card/qa id 对齐；changed 给 before/after 文本 + 行级 Myers +/- hunks + source_refs；added/removed 明确；identical 只在 0 changes 且内容 digest 相同；接受某次结果为交付版须显式选侧 from 或 to + 确认" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="产物 diff 两次装配对照标题：按 section 块 card qa 对齐；changed 给 before after 文本 和 行级 Myers 加 减 hunks 与 source_refs；added removed 明确；identical 只在 零 changes 且 内容 digest 相同；接受某次结果 为交付版 须显式 选侧 from 或 to 加 确认" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：diff build show verify list source 只读 不写数据根 不改交付指针；只有显式 save 才写 assembly-diffs；只有显式 accept 选侧并确认 才写 delivery-acceptances 记录 与 current 指针" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：diff build show verify list source 只读 不写数据根 不改交付指针；只有显式 save 才写 assembly-diffs；只有显式 accept 选侧并确认 才写 delivery-acceptances 记录 与 current 指针" />
 
             <TextBlock Text="1) 比较两次装配（只读；--from/--to 形如 run:runs/&lt;order&gt;/&lt;run&gt; · output:out/a.md · assembly:card-decks/x.json）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -71,8 +71,8 @@
             <TextBlock x:Name="AcceptanceText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="接受结果：acceptance id ac_ 开头 report_id report_digest side chosen accepted_by at reason accept_digest 与 current 当前交付版指针 valid；说明 比较和保存 从未修改该指针" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已比较 已显示 已复核 已保存 已接受 已列出 未跑" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-AD 错误码 message path fix；缺确认 空原因 缺 side stale 被改 输入不安全 形态不一致 等直接显示 不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 report_digest / summary / 逐条差异 / 回源状态；build/show/verify/list/source 只读不写数据根、不改交付指针；保存需勾选确认 + 非空原因；接受需显式选侧 + 确认。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-AD 错误码 message path fix；缺确认 空原因 缺 side stale 被改 输入不安全 形态不一致 等直接显示 不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 report_digest / summary / 逐条差异 / 回源状态；build/show/verify/list/source 只读不写数据根、不改交付指针；保存需勾选确认 + 非空原因；接受需显式选侧 + 确认。本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

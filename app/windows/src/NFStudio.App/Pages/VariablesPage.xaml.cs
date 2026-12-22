@@ -20,6 +20,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class VariablesPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _current;   // 最近一次显示的 nf-runtime-variables/1 清单
 
     public VariablesPage()
@@ -27,16 +28,7 @@ public sealed partial class VariablesPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     private static string UsedByText(JsonNode? node)
     {
@@ -52,15 +44,12 @@ public sealed partial class VariablesPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Variables?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Variables?.Root ?? "(未就绪)") +
             " · resolve/show/list/usage/audit/diff 只读不写数据根；只有 freeze/refresh 写 root/runtime-variables/{active,declaration,<rv_id>}.json";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -134,8 +123,8 @@ public sealed partial class VariablesPage : Page
 
     private void OnResolve(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Variables.Resolve(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim());
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Variables.Resolve(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim());
         if (res.Result is not JsonObject m) { ErrorText.Text = Err(res); StatusText.Text = "解析失败（见错误码与修复）"; return; }
         ClearDisplay();
         ShowManifest(m);
@@ -145,10 +134,10 @@ public sealed partial class VariablesPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (IdBox.Text ?? "").Trim();
         if (id.Length == 0) id = "active";
-        var res = AppServices.Variables.Show(id);
+        var res = _svc.Variables.Show(id);
         if (res.Result is not JsonObject m) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：清单不存在/被改/不自洽"; return; }
         ClearDisplay();
         ShowManifest(m);
@@ -158,8 +147,8 @@ public sealed partial class VariablesPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Variables.List();
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Variables.List();
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -200,10 +189,10 @@ public sealed partial class VariablesPage : Page
 
     private void OnUsage(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (IdBox.Text ?? "").Trim();
         if (id.Length == 0) id = "active";
-        var res = AppServices.Variables.Usage(id, (RunDirBox.Text ?? "").Trim());
+        var res = _svc.Variables.Usage(id, (RunDirBox.Text ?? "").Trim());
         if (res.Result is not JsonObject u) { ErrorText.Text = Err(res); StatusText.Text = "usage 失败（见错误码与修复）"; return; }
         var lines = new List<string>
         {
@@ -214,7 +203,7 @@ public sealed partial class VariablesPage : Page
             foreach (var node in locs)
             {
                 if (node is not JsonObject l) continue;
-                var state = l["resolved"] is null ? "[UNVERIFIED] 未核验" : (S(l["resolved"]) == "true" ? "[RESOLVED] 已定位" : "[UNRESOLVED] 未找到");
+                var state = l["resolved"] is null ? "[UNVERIFIED] 未核验" : (Truth(l["resolved"]) ? "[RESOLVED] 已定位" : "[UNRESOLVED] 未找到");
                 var where = "";
                 foreach (var k in new[] { "slot", "path", "artifact", "anchor" })
                     if (S(l[k]).Length > 0) where += (where.Length > 0 ? " · " : "") + k + "=" + S(l[k]);
@@ -232,10 +221,10 @@ public sealed partial class VariablesPage : Page
 
     private void OnAudit(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (IdBox.Text ?? "").Trim();
         if (id.Length == 0) id = "active";
-        var res = AppServices.Variables.Audit(id, (RunDirBox.Text ?? "").Trim());
+        var res = _svc.Variables.Audit(id, (RunDirBox.Text ?? "").Trim());
         if (res.Result is not JsonObject a) { ErrorText.Text = Err(res); StatusText.Text = "审计失败（见错误码与修复）"; return; }
         var lines = new List<string>
         {
@@ -249,7 +238,7 @@ public sealed partial class VariablesPage : Page
             foreach (var node in ms)
             {
                 if (node is not JsonObject m) continue;
-                lines.Add((S(m["declared"]) == "true" ? "[已声明] " : "[未声明] ") + S(m["variable"]) + " 在 " + S(m["artifact"]) + " 出现 " + S(m["occurrences"]) + " 次");
+                lines.Add((Truth(m["declared"]) ? "[已声明] " : "[未声明] ") + S(m["variable"]) + " 在 " + S(m["artifact"]) + " 出现 " + S(m["occurrences"]) + " 次");
             }
         }
         if (a["issues"] is JsonArray issues)
@@ -295,9 +284,9 @@ public sealed partial class VariablesPage : Page
 
     private void OnFreeze(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (!CheckWriteGate()) return;
-        var res = AppServices.Variables.Freeze(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim(), true, (ReasonBox.Text ?? "").Trim());
+        var res = _svc.Variables.Freeze(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim(), true, (ReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); StatusText.Text = "冻结失败：见错误码与修复（旧快照不覆盖/被改拒绝）"; return; }
         ErrorText.Text = "";
         ShowReceipt(r);
@@ -305,9 +294,9 @@ public sealed partial class VariablesPage : Page
 
     private void OnRefresh(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Variables is null) { ErrorText.Text = "运行时变量服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (!CheckWriteGate()) return;
-        var res = AppServices.Variables.Refresh(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim(), true, (ReasonBox.Text ?? "").Trim());
+        var res = _svc.Variables.Refresh(VarsBox.Text ?? "", (AtBox.Text ?? "").Trim(), true, (ReasonBox.Text ?? "").Trim());
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); StatusText.Text = "刷新失败：见错误码与修复"; return; }
         ErrorText.Text = "";
         ShowReceipt(r);

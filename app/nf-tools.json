@@ -7155,9 +7155,12 @@
       "name": "iade-workbench-graph",
       "documented": false,
       "request_fields": [
+        "artifacts",
         "created_at",
+        "granularity",
         "home",
-        "include_evidence"
+        "include_evidence",
+        "modules"
       ],
       "request": "",
       "result": "",
@@ -15998,6 +16001,7 @@
       "name": "workbench-assemble-v2",
       "documented": false,
       "request_fields": [
+        "claims",
         "draft",
         "inputs",
         "module"
@@ -16263,7 +16267,7 @@
       ]
     }
   ],
-  "registry_digest": "e5ca0c680a96c66442f6efe2f3db7d34e451f7ab1ef878b1e208627469b71c9c",
+  "registry_digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
   "registry_version": "cap-reg-2026-12-21.28",
-  "digest": "bb41883597dcebe38a9bae45e3d4ac53d02c31f23d6536184283d07fe35a592b"
+  "digest": "b7c81f8a6faad8336f53cb83a4843852745c6a432e0fa577c830579412bdbdd3"
 }

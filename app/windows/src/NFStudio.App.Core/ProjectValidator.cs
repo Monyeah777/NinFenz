@@ -24,6 +24,6 @@ public sealed class ProjectValidator
         }
         if (project is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "项目不是 JSON object", "检查项目", 2));
-        return _client.Call("project-validate", new JsonObject { ["project"] = project.DeepClone() });
+        return _client.Call(CoreOps.op_project_validate, new JsonObject { ["project"] = project.DeepClone() });
     }
 }

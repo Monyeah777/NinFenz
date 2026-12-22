@@ -25,7 +25,6 @@ public sealed class AiLedgerService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static void AddFilters(JsonObject req, string? objectRef, string? kind, string? id, string? path,
         string? pathPrefix, string? digest, string? taskId, string? candidateId, string? actionId)
@@ -54,7 +53,7 @@ public sealed class AiLedgerService
     {
         var req = new JsonObject { ["root"] = _home };
         AddFilters(req, objectRef, kind, id, path, pathPrefix, digest, taskId, candidateId, actionId);
-        return Call("ai-ledger-history", req);
+        return _client.CallOp(CoreOps.op_ai_ledger_history, req);
     }
 
     /// <summary>只读：--record aip_…|record_digest 或过滤条件 → nf-ai-trace/1；一跳回查 task/context manifest/provider 卡/candidate/action/acceptance。</summary>
@@ -64,11 +63,11 @@ public sealed class AiLedgerService
         var req = new JsonObject { ["root"] = _home };
         AddFilters(req, objectRef, kind, id, path, pathPrefix, digest, taskId, candidateId, actionId);
         if (!string.IsNullOrWhiteSpace(recordId)) req["record_id"] = recordId!.Trim();
-        return Call("ai-ledger-trace", req);
+        return _client.CallOp(CoreOps.op_ai_ledger_trace, req);
     }
 
     /// <summary>只读：复核账本摘要链 → nf-ai-ledger-verify/1（被改 ok=false + issues，绝不静默通过）。</summary>
-    public CoreResponse Verify() => Call("ai-ledger-verify", new JsonObject { ["root"] = _home });
+    public CoreResponse Verify() => _client.CallOp(CoreOps.op_ai_ledger_verify, new JsonObject { ["root"] = _home });
 
     /// <summary>写 op（capability edit + consent + confirm + reason）：从真实 candidate/action/local-run 构建并 append 史料；同来源同内容幂等 already。</summary>
     public CoreResponse Append(string sourceKind, string sourceId, bool confirm, string reason)
@@ -82,7 +81,7 @@ public sealed class AiLedgerService
             ["reason"] = reason ?? "",
             ["by"] = "studio",
         };
-        return Call("ai-ledger-append", req);
+        return _client.CallOp(CoreOps.op_ai_ledger_append, req);
     }
 
     /// <summary>写 op（capability edit + consent + confirm + reason）：按过滤导出 JSON/CSV 实际文件 + FILE.manifest.json；不改原对象。</summary>
@@ -99,6 +98,6 @@ public sealed class AiLedgerService
             ["by"] = "studio",
         };
         AddFilters(req, objectRef, kind, id, path, pathPrefix, digest, taskId, candidateId, actionId);
-        return Call("ai-ledger-export", req);
+        return _client.CallOp(CoreOps.op_ai_ledger_export, req);
     }
 }

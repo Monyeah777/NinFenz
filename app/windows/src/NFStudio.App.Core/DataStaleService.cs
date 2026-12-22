@@ -23,7 +23,6 @@ public sealed class DataStaleService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private JsonObject BaseReq(string[]? outputs)
     {
@@ -38,17 +37,17 @@ public sealed class DataStaleService
     }
 
     /// <summary>只读：数据陈旧检查 → nf-data-stale/1（state/summary/items/stale_items/unknown_items/preflight/report_digest）。</summary>
-    public CoreResponse Check(string[]? outputs = null) => Call("stale-check", BaseReq(outputs));
+    public CoreResponse Check(string[]? outputs = null) => _client.CallOp(CoreOps.op_stale_check, BaseReq(outputs));
 
     /// <summary>只读：交付前预检 → nf-data-stale-preflight/1（can_deliver 仅在全 fresh 且无 unknown 时为 true）。</summary>
-    public CoreResponse Preflight(string[]? outputs = null) => Call("stale-preflight", BaseReq(outputs));
+    public CoreResponse Preflight(string[]? outputs = null) => _client.CallOp(CoreOps.op_stale_preflight, BaseReq(outputs));
 
     /// <summary>只读：列已保存报告；给 id 取回并复算 report_digest（被改 → NF-STALE-005）。</summary>
     public CoreResponse Show(string? id = null)
     {
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(id)) req["id"] = id!.Trim();
-        return Call("stale-show", req);
+        return _client.CallOp(CoreOps.op_stale_show, req);
     }
 
     /// <summary>写 op：只重算 stale 受影响项（confirm 必须 true；fresh 节点不变；旧值/旧 trace/旧 report 保留；失败整次回滚）。</summary>
@@ -59,7 +58,7 @@ public sealed class DataStaleService
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
         if (!string.IsNullOrWhiteSpace(expectReportDigest)) req["expect_report_digest"] = expectReportDigest!.Trim();
-        return Call("stale-recompute", req);
+        return _client.CallOp(CoreOps.op_stale_recompute, req);
     }
 
     /// <summary>写 op：记录显式 ignore ack（confirm 必须 true 且 by 必填；报告仍 stale、can_deliver 仍 false）。</summary>
@@ -70,6 +69,6 @@ public sealed class DataStaleService
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (note is not null) req["note"] = note;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        return Call("stale-ignore", req);
+        return _client.CallOp(CoreOps.op_stale_ignore, req);
     }
 }

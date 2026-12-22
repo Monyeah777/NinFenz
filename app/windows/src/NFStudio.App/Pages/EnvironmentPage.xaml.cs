@@ -20,6 +20,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class EnvironmentPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _current;   // 最近一次完整指纹（capture/show 产出，可保存）
     private JsonObject? _previous;  // 上一次采集（用于 diff）
 
@@ -28,30 +29,18 @@ public sealed partial class EnvironmentPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     private static string TagDiff(string state) => state == "diff" ? "[DIFF]" : "[EQUAL]";
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Environment?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Environments?.Root ?? "(未就绪)") +
             " · capture/diff/show/list/rebuild 只读不写数据根（rebuild 只在系统临时目录隔离重建并清理）；只有保存快照才写 root/environment-snapshots/";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -109,8 +98,8 @@ public sealed partial class EnvironmentPage : Page
 
     private void OnCapture(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null) { ErrorText.Text = "环境指纹服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Environment.Capture((LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim());
+        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Environments.Capture((LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim());
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "采集失败（见错误码与修复）"; return; }
         if (_current is not null) _previous = _current;
         ErrorText.Text = "";
@@ -120,9 +109,9 @@ public sealed partial class EnvironmentPage : Page
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null || _current is null || _previous is null)
+        if (_svc.Environments is null || _current is null || _previous is null)
         { ErrorText.Text = "[NF-ENV-001] 需要先采集两次（可用不同 locale/timezone 覆盖）再对比"; StatusText.Text = "未对比：缺两次采集"; return; }
-        var res = AppServices.Environment.Diff(_previous, _current);
+        var res = _svc.Environments.Diff(_previous, _current);
         if (res.Result is not JsonObject d) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -156,13 +145,13 @@ public sealed partial class EnvironmentPage : Page
         }
         DiffText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = (S(d["equal"]) == "True" || S(d["equal"]) == "true") ? "已对比：环境相同（equal=true）" : "已对比：环境有差异（见 [DIFF] 与字体变更）";
+        StatusText.Text = (Truth(d["equal"])) ? "已对比：环境相同（equal=true）" : "已对比：环境有差异（见 [DIFF] 与字体变更）";
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null) { ErrorText.Text = "环境指纹服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
-        var res = AppServices.Environment.List();
+        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
+        var res = _svc.Environments.List();
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -203,10 +192,10 @@ public sealed partial class EnvironmentPage : Page
 
     private void OnRebuild(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null) { ErrorText.Text = "环境指纹服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var oid = (OrderIdBox.Text ?? "").Trim();
         if (oid.Length == 0) { ErrorText.Text = "[NF-ENV-001] 需要生产单 id（po_...）；先在订单页建单并 release + run"; StatusText.Text = "未重跑：缺订单 id"; return; }
-        var res = AppServices.Environment.Rebuild(oid, (LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim(), AlignBaselineCheck.IsChecked == true);
+        var res = _svc.Environments.Rebuild(oid, (LocaleBox.Text ?? "").Trim(), (TimezoneBox.Text ?? "").Trim(), AlignBaselineCheck.IsChecked == true);
         if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "重跑失败（见错误码与修复）"; return; }
         var env = rep["environment"] as JsonObject;
         var cls = S(rep["classification"]);
@@ -262,10 +251,10 @@ public sealed partial class EnvironmentPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null) { ErrorText.Text = "环境指纹服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = (EnvIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-ENV-001] 需要 env_id（env_...）；修复：先 nf environment list 或 capture --save"; return; }
-        var res = AppServices.Environment.Show(id);
+        var res = _svc.Environments.Show(id);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：快照不存在/被改/不自洽"; return; }
         ClearDisplay();
         ShowFingerprint(o);
@@ -275,13 +264,13 @@ public sealed partial class EnvironmentPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Environment is null) { ErrorText.Text = "环境指纹服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Environments is null) { ErrorText.Text = "环境指纹服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (_current is null) { ErrorText.Text = "[NF-ENV-001] 没有可保存的环境指纹：先采集"; return; }
         var confirm = SaveConfirmCheck.IsChecked == true;
         var reason = (SaveReasonBox.Text ?? "").Trim();
         if (!confirm) { ErrorText.Text = "[NF-ENV-005] 保存环境指纹被拒绝：缺少显式确认（勾选确认框）；修复：看指纹后勾选确认并填原因再保存"; StatusText.Text = "未保存：缺确认"; return; }
         if (reason.Length == 0) { ErrorText.Text = "[NF-ENV-006] 保存环境指纹被拒绝：原因不能为空；修复：填写非空保存原因"; StatusText.Text = "未保存：空原因"; return; }
-        var res = AppServices.Environment.Save(_current, confirm, reason);
+        var res = _svc.Environments.Save(_current, confirm, reason);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：旧快照不覆盖 / 指纹被改 / 写盘失败"; return; }
         ErrorText.Text = "";
         StatusText.Text = "已保存：" + S(o["path"]) + "（already=" + S(o["already"]) + "，environment_digest=" + S(o["environment_digest"]) + "）";

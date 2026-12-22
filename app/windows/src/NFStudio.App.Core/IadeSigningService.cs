@@ -67,18 +67,32 @@ public sealed class IadeSigningService
     {
         if (_private is not null && _public is not null) return;
         Directory.CreateDirectory(_keyDir);
-        if (File.Exists(_privateFile) && File.Exists(_publicFile))
+        var privateExists = File.Exists(_privateFile);
+        var publicExists = File.Exists(_publicFile);
+        if (privateExists || publicExists)
         {
+            if (!privateExists || !publicExists)
+                throw new InvalidOperationException(
+                    "IADE 密钥对不完整（缺私钥或公钥）；拒绝重新生成覆盖现有钥匙。请从备份恢复，或确认放弃旧回执后手工移走钥匙再初始化。");
             try
             {
                 _private = PrivateKeyFactory.CreateKey(File.ReadAllBytes(_privateFile)) as Ed25519PrivateKeyParameters;
                 _public = PublicKeyFactory.CreateKey(File.ReadAllBytes(_publicFile)) as Ed25519PublicKeyParameters;
-                if (_private is not null && _public is not null) { HardenPrivateKey(); return; }
             }
-            catch
+            catch (Exception ex)
             {
-                // 坏钥匙不静默覆盖；交给调用方报错。
+                _private = null;
+                _public = null;
+                throw new InvalidOperationException("IADE 密钥无法读取或已损坏；拒绝重新生成覆盖现有钥匙：" + ex.Message, ex);
             }
+            if (_private is null || _public is null)
+            {
+                _private = null;
+                _public = null;
+                throw new InvalidOperationException("IADE 密钥格式不符；拒绝重新生成覆盖现有钥匙。");
+            }
+            HardenPrivateKey();
+            return;
         }
         var random = new SecureRandom();
         var generator = new Ed25519KeyPairGenerator();

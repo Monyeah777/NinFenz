@@ -40,7 +40,7 @@ public sealed class IadeReceiptService
         Directory.CreateDirectory(_dir);
         var id = payload["id"]!.GetValue<string>();
         var path = Path.Combine(_dir, id + ".json");
-        File.WriteAllText(path, receipt.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        AtomicFile.WriteAllText(path, receipt.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         return new CoreResponse(true, 0, receipt, null);
     }
 

@@ -21,33 +21,22 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ContextPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public ContextPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Contexts?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Contexts?.Root ?? "(未就绪)") +
             " · context-show/list/verify 只读不写；context-assemble 是唯一写 op（fs_write + capability edit + consent），保存 <root>/context-manifests/<call_id>.json；同 call_id 同 context_digest 幂等，不同内容 NF-CTX-005 冲突零写";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -112,7 +101,7 @@ public sealed partial class ContextPage : Page
             foreach (var node in items)
             {
                 if (node is not JsonObject it) continue;
-                var state = S(it["truncated"]) == "true" ? "truncated" : (S(it["included"]) == "true" ? "included" : "dropped");
+                var state = Truth(it["truncated"]) ? "truncated" : (Truth(it["included"]) ? "included" : "dropped");
                 ItemsList.Items.Add("#" + S(it["order"]) + " [" + S(it["kind"]) + "] " + S(it["ref"]) + " · " + state +
                     " · tokens=" + S(it["tokens"]) + "/" + S(it["full_tokens"]) + " · reason=" + S(it["reason"]) + " · source=" + S(it["source"]) +
                     " · path=" + S(it["path"]) + " · digest=" + S(it["digest"]) + " · text_digest=" + S(it["text_digest"]));
@@ -145,7 +134,7 @@ public sealed partial class ContextPage : Page
 
     private void OnAssemble(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (!long.TryParse((BudgetBox.Text ?? "").Trim(), out var budget) || budget < 0)
         {
@@ -153,7 +142,7 @@ public sealed partial class ContextPage : Page
             VerdictText.Text = "装配被拒绝（缺/坏预算，零写）";
             return;
         }
-        var res = AppServices.Contexts.Assemble(CallIdBox.Text, TaskIdBox.Text, TaskJsonBox.Text, budget, RefsJsonBox.Text, AtBox.Text, ByBox.Text);
+        var res = _svc.Contexts.Assemble(CallIdBox.Text, TaskIdBox.Text, TaskJsonBox.Text, budget, RefsJsonBox.Text, AtBox.Text, ByBox.Text);
         if (res.Error is not null || res.Result is not JsonObject m) { ErrorText.Text = Err(res); VerdictText.Text = "装配被拒绝（零写）"; return; }
         RenderManifest(m);
         VerdictText.Text = "已保存上下文清单：context-assemble call_id=" + S(m["call_id"]) + " → context-manifests/" + S(m["call_id"]) + ".json · tokens_used=" + S(m["tokens_used"]) + "/" + S(m["token_budget"]) + " · context_digest=" + S(m["context_digest"]);
@@ -162,9 +151,9 @@ public sealed partial class ContextPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Contexts.Show(LookupCallIdBox.Text);
+        var res = _svc.Contexts.Show(LookupCallIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject m) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（该 call_id 无清单或被改）"; return; }
         RenderManifest(m);
         VerdictText.Text = "AI 当时看到什么（call_id=" + S(m["call_id"]) + "）：items / decisions / skipped / context_text 均来自保存的清单快照；被改清单会以 NF-CTX-040/041/042 拒绝";
@@ -173,9 +162,9 @@ public sealed partial class ContextPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Contexts.List();
+        var res = _svc.Contexts.List();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ItemsList.Items.Clear();
         if (r["manifests"] is JsonArray ma)
@@ -212,7 +201,7 @@ public sealed partial class ContextPage : Page
             foreach (var node in ma)
             {
                 if (node is not JsonObject m) continue;
-                lines.Add("  " + (S(m["ok"]) == "true" ? "OK" : "BAD") + " " + S(m["path"]) + " · call_id=" + S(m["call_id"]) + " · context_digest=" + S(m["context_digest"]));
+                lines.Add("  " + (Truth(m["ok"]) ? "OK" : "BAD") + " " + S(m["path"]) + " · call_id=" + S(m["call_id"]) + " · context_digest=" + S(m["context_digest"]));
             }
         }
         DigestText.Text = string.Join("\n", lines);
@@ -222,18 +211,18 @@ public sealed partial class ContextPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Contexts.Verify(LookupCallIdBox.Text);
+        var res = _svc.Contexts.Verify(LookupCallIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderVerify(r);
     }
 
     private void OnVerifyAll(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Contexts is null) { ErrorText.Text = "上下文服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Contexts.Verify(null);
+        var res = _svc.Contexts.Verify(null);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderVerify(r);
     }

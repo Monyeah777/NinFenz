@@ -22,6 +22,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class AiLedgerPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _records = new();
 
     public AiLedgerPage()
@@ -29,28 +30,16 @@ public sealed partial class AiLedgerPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.AiLedger?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.AiLedger?.Root ?? "(未就绪)") +
             " · ai-ledger-history/trace/verify 只读不写；ai-ledger-append / ai-ledger-export 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）；账本被改 fail-closed；导出不改原对象";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -128,12 +117,12 @@ public sealed partial class AiLedgerPage : Page
 
     private void OnAppend(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.AiLedger.Append(SourceKindBox.Text ?? "", SourceIdBox.Text ?? "", AppendConfirmCheck.IsChecked == true, AppendReasonBox.Text ?? "");
+        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.AiLedger.Append(SourceKindBox.Text ?? "", SourceIdBox.Text ?? "", AppendConfirmCheck.IsChecked == true, AppendReasonBox.Text ?? "");
         if (!r.Ok) { AppendResultText.Text = "追加史料失败（fail-closed 零写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
-        AppendResultText.Text = (S(c?["added"]) == "true" || S(c?["already"]) == "true"
-                ? (S(c?["already"]) == "true" ? "同来源同内容已有史料（幂等 already=true）" : "已追加史料记录")
+        AppendResultText.Text = (Truth(c?["added"]) || Truth(c?["already"])
+                ? (Truth(c?["already"]) ? "同来源同内容已有史料（幂等 already=true）" : "已追加史料记录")
                 : "史料回执") +
             "：record_id=" + S(c?["record_id"]) + " · seq=" + S(c?["seq"]) + " · count=" + S(c?["count"]) +
             " · ledger_digest=" + S(c?["ledger_digest"]) + " · head_digest=" + S(c?["head_digest"]) +
@@ -146,8 +135,8 @@ public sealed partial class AiLedgerPage : Page
 
     private void OnHistory(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.AiLedger.History(ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "",
+        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.AiLedger.History(ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "",
             PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
         if (!r.Ok) { HistoryText.Text = "查询史料失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -188,8 +177,8 @@ public sealed partial class AiLedgerPage : Page
 
     private void OnTrace(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.AiLedger.Trace(RecordIdBox.Text ?? "", ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "",
+        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.AiLedger.Trace(RecordIdBox.Text ?? "", ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "",
             PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "", TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
         if (!r.Ok) { TraceText.Text = "追源失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -232,8 +221,8 @@ public sealed partial class AiLedgerPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.AiLedger.Verify();
+        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.AiLedger.Verify();
         if (!r.Ok) { VerifyText.Text = "账本复核失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         var lines = new List<string>
@@ -260,8 +249,8 @@ public sealed partial class AiLedgerPage : Page
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.AiLedger.Export(FormatBox.Text ?? "", OutPathBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "",
+        if (_svc.AiLedger is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.AiLedger.Export(FormatBox.Text ?? "", OutPathBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "",
             ObjectBox.Text ?? "", KindBox.Text ?? "", IdBox.Text ?? "", PathBox.Text ?? "", PathPrefixBox.Text ?? "", DigestBox.Text ?? "",
             TaskIdBox.Text ?? "", CandidateIdBox.Text ?? "", ActionIdBox.Text ?? "");
         if (!r.Ok) { ExportText.Text = "导出史料失败（零写）：" + Err(r); ShowError(r); return; }

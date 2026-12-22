@@ -23,6 +23,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class MyActionsPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _stepIds = new();
     private readonly List<bool> _stepWrite = new();
 
@@ -31,30 +32,17 @@ public sealed partial class MyActionsPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.MyActions?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.MyActions?.Root ?? "(未就绪)") +
             " · list/show 只读零写；save/update 写 op（fs_write + capability edit + consent + confirm + 非空 reason）" +
             " · run 每步经同一 core op 分派层：只读步骤直接；写步骤必须显式选中该步骤作为 approve_steps + 会话 grant 允许该 op 能力桶 + 该步有效参数显式 confirm=true/reason；缺任一该步 blocked 并停";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -133,8 +121,8 @@ public sealed partial class MyActionsPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error; return; }
-        var r = AppServices.MyActions!.List();
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
+        var r = _svc.MyActions!.List();
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -165,12 +153,12 @@ public sealed partial class MyActionsPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var version = ParseVersion();
         if (VersionBox.Text.Trim().Length > 0 && version is null) return;
         var parameters = ParseParams();
         if (parameters is null) return;
-        var r = AppServices.MyActions!.Show(TargetName(), TargetId(), version, parameters);
+        var r = _svc.MyActions!.Show(TargetName(), TargetId(), version, parameters);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderShow(r.Result);
@@ -263,10 +251,10 @@ public sealed partial class MyActionsPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var spec = ParseSpec();
         if (spec is null) return;
-        var r = AppServices.MyActions!.Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        var r = _svc.MyActions!.Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
@@ -274,7 +262,7 @@ public sealed partial class MyActionsPage : Page
 
     private void OnUpdate(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var spec = ParseSpec();
         if (spec is null) return;
         int? expected = null;
@@ -284,7 +272,7 @@ public sealed partial class MyActionsPage : Page
             if (int.TryParse(rawEv, out var ev) && ev >= 1) expected = ev;
             else { ErrorText.Text = "[NF-MA-001] expected_version 必须是 ≥1 的整数"; return; }
         }
-        var r = AppServices.MyActions!.Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        var r = _svc.MyActions!.Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
@@ -315,13 +303,13 @@ public sealed partial class MyActionsPage : Page
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var version = ParseVersion();
         if (VersionBox.Text.Trim().Length > 0 && version is null) return;
         var parameters = ParseParams();
         if (parameters is null) return;
         var approve = ApprovedSteps();
-        var r = AppServices.MyActions!.Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
+        var r = _svc.MyActions!.Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderRun(r.Result);

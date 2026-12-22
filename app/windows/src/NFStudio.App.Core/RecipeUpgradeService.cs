@@ -35,7 +35,7 @@ public sealed class RecipeUpgradeService
 
     private string? CanonicalDigest(JsonObject doc)
     {
-        var canon = _client.Call("canonical", new JsonObject { ["value"] = doc.DeepClone() });
+        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = doc.DeepClone() });
         if (!canon.Ok) return null;
         var text = S(canon.Result?["canonical"]);
         if (text.Length == 0) return null;
@@ -55,7 +55,7 @@ public sealed class RecipeUpgradeService
                 if (n is null || S(n["id"]) != recipeId) continue;
                 if (CanonicalDigest(n) == digest) return n;
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         return null;
     }
@@ -107,7 +107,6 @@ public sealed class RecipeUpgradeService
         }
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     /// <summary>只读 version diff（nf-recipe-diff/1）：按 digest 精确取两版 recipe 后调 recipe-diff。</summary>
     public CoreResponse Diff(string recipeId, string fromDigest, string toDigest)
@@ -116,7 +115,7 @@ public sealed class RecipeUpgradeService
         var to = RecipeByDigest(recipeId, toDigest);
         if (from is null || to is null)
             return Err("NF-MIG-007", "找不到用于对比的 recipe 快照（id=" + recipeId + "）", "确认 <root>/recipes/ 同时有旧/新 digest 的精确快照");
-        return Call("recipe-diff", new JsonObject { ["from"] = from.DeepClone(), ["to"] = to.DeepClone() });
+        return _client.CallOp(CoreOps.op_recipe_diff, new JsonObject { ["from"] = from.DeepClone(), ["to"] = to.DeepClone() });
     }
 
     /// <summary>只读升级候选 + 受影响旧单（nf-recipe-upgrades/1；旧单不自动升级）。</summary>
@@ -124,7 +123,7 @@ public sealed class RecipeUpgradeService
     {
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId!.Trim();
-        return Call("recipe-upgrades", req);
+        return _client.CallOp(CoreOps.op_recipe_upgrades, req);
     }
 
     /// <summary>只读迁移预览（nf-recipe-migration/1 state=preview；不写盘）。</summary>
@@ -140,7 +139,7 @@ public sealed class RecipeUpgradeService
         if (!AddParameters(req, parametersJson, out var e1)) return e1!;
         if (!AddOptionalDoc(req, "plan", planPath, out var e2)) return e2!;
         if (!AddOptionalDoc(req, "inventory", inventoryPath, out var e3)) return e3!;
-        return Call("recipe-migration-preview", req);
+        return _client.CallOp(CoreOps.op_recipe_migration_preview, req);
     }
 
     /// <summary>只读回滚预览：对已 applied 的迁移记录，给出反向 diff + 恢复后的参数校验 + migration_digest。</summary>
@@ -149,7 +148,7 @@ public sealed class RecipeUpgradeService
         var req = new JsonObject { ["root"] = _home, ["migration_id"] = migrationId ?? "", ["at"] = DateTimeOffset.UtcNow.ToString("O") };
         if (!AddOptionalDoc(req, "plan", planPath, out var e2)) return e2!;
         if (!AddOptionalDoc(req, "inventory", inventoryPath, out var e3)) return e3!;
-        return Call("recipe-migration-preview", req);
+        return _client.CallOp(CoreOps.op_recipe_migration_preview, req);
     }
 
     private CoreResponse MigrationWrite(string op, string orderId, JsonObject newRecipe, string? expectedDigest,
@@ -166,7 +165,7 @@ public sealed class RecipeUpgradeService
         if (!AddParameters(req, parametersJson, out var e1)) return e1!;
         if (!AddOptionalDoc(req, "plan", planPath, out var e2)) return e2!;
         if (!AddOptionalDoc(req, "inventory", inventoryPath, out var e3)) return e3!;
-        return Call(op, req);
+        return _client.CallOp(op, req);
     }
 
     /// <summary>显式迁移（confirm+reason+expected_preview_digest）：产新 revision + applied 记录；旧 rev/旧 recipe 保留。</summary>
@@ -196,7 +195,7 @@ public sealed class RecipeUpgradeService
         if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_preview_digest"] = expectedDigest!.Trim();
         if (!AddOptionalDoc(req, "plan", planPath, out var e2)) return e2!;
         if (!AddOptionalDoc(req, "inventory", inventoryPath, out var e3)) return e3!;
-        return Call("recipe-migration-rollback", req);
+        return _client.CallOp(CoreOps.op_recipe_migration_rollback, req);
     }
 
     /// <summary>只读迁移/继续/回滚记录列表。</summary>
@@ -204,13 +203,13 @@ public sealed class RecipeUpgradeService
     {
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(orderId)) req["order_id"] = orderId!.Trim();
-        return Call("recipe-migration-list", req);
+        return _client.CallOp(CoreOps.op_recipe_migration_list, req);
     }
 
     public CoreResponse Show(string migrationId) =>
-        Call("recipe-migration-show", new JsonObject { ["root"] = _home, ["migration_id"] = migrationId ?? "" });
+        _client.CallOp(CoreOps.op_recipe_migration_show, new JsonObject { ["root"] = _home, ["migration_id"] = migrationId ?? "" });
 
     /// <summary>只读复核迁移记录：digest 复算、diff 重算、旧/新 revision、回滚链与旧基线一致。</summary>
     public CoreResponse Verify(string migrationId) =>
-        Call("recipe-migration-verify", new JsonObject { ["root"] = _home, ["migration_id"] = migrationId ?? "" });
+        _client.CallOp(CoreOps.op_recipe_migration_verify, new JsonObject { ["root"] = _home, ["migration_id"] = migrationId ?? "" });
 }

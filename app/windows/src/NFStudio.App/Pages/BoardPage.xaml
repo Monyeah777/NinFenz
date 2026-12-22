@@ -17,6 +17,6 @@
         <ListView x:Name="JobList" Height="180" SelectionChanged="OnJobSelected" />
         <TextBlock x:Name="EventsText" TextWrapping="Wrap" Height="100" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="本机 job 台账；不联网。" Foreground="Gray" />
+        <TextBlock Text="本机 job 台账；不联网。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

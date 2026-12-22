@@ -25,7 +25,6 @@ public sealed class ReadingSetService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? ParseFile(string path)
     {
@@ -39,17 +38,17 @@ public sealed class ReadingSetService
         var req = new JsonObject { ["root"] = _home, ["task_id"] = (taskId ?? "").Trim(), ["by"] = "studio" };
         if (!string.IsNullOrWhiteSpace(needsJson)) req["needs"] = JsonNode.Parse(needsJson);
         if (!string.IsNullOrWhiteSpace(indexPath)) req["index_path"] = indexPath.Trim();
-        return Call("reading-set-build", req);
+        return _client.CallOp(CoreOps.op_reading_set_build, req);
     }
 
     /// <summary>只读零写：按已存读集 id 取回并复核 nf-reading-set/1。</summary>
-    public CoreResponse Show(string readingSetId) => Call("reading-set-show", new JsonObject { ["root"] = _home, ["reading_set_id"] = (readingSetId ?? "").Trim() });
+    public CoreResponse Show(string readingSetId) => _client.CallOp(CoreOps.op_reading_set_show, new JsonObject { ["root"] = _home, ["reading_set_id"] = (readingSetId ?? "").Trim() });
 
     /// <summary>只读零写：复核已存读集（schema/digest/id/重复/required/path/token）→ nf-reading-set-verify/1。</summary>
-    public CoreResponse Verify(string readingSetId) => Call("reading-set-verify", new JsonObject { ["root"] = _home, ["reading_set_id"] = (readingSetId ?? "").Trim() });
+    public CoreResponse Verify(string readingSetId) => _client.CallOp(CoreOps.op_reading_set_verify, new JsonObject { ["root"] = _home, ["reading_set_id"] = (readingSetId ?? "").Trim() });
 
     /// <summary>只读零写：扫 reading-sets/*.json 列摘要（坏/被改进 invalid 不静默跳过）。</summary>
-    public CoreResponse List() => Call("reading-set-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_reading_set_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读门禁：按任务挂接（taskId 非空）或已存读集（setId）判定 allowed；blocked 带 missing/fix。</summary>
     public CoreResponse Gate(string taskId, string readingSetId)
@@ -57,7 +56,7 @@ public sealed class ReadingSetService
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId.Trim();
         else req["reading_set_id"] = (readingSetId ?? "").Trim();
-        return Call("reading-set-gate", req);
+        return _client.CallOp(CoreOps.op_reading_set_gate, req);
     }
 
     /// <summary>只读：校验输出 citations 只可来自读集 item id，报告 cited/unused；unknown/not_included 给 issue。</summary>
@@ -73,7 +72,7 @@ public sealed class ReadingSetService
         {
             req["citations"] = JsonNode.Parse(citationsJson);
         }
-        return Call("reading-set-cites", req);
+        return _client.CallOp(CoreOps.op_reading_set_cites, req);
     }
 
     /// <summary>写 op（capability edit + consent + confirm=true + 非空 reason）：复核后存 reading-sets/&lt;id&gt;.json（不可变；同摘要幂等）。</summary>
@@ -88,7 +87,7 @@ public sealed class ReadingSetService
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
-        return Call("reading-set-save", req);
+        return _client.CallOp(CoreOps.op_reading_set_save, req);
     }
 
     /// <summary>写 op（capability edit + consent + confirm=true + 非空 reason）：复核任务/读集 task_digest 一致后写任务→读集挂接指针。</summary>
@@ -103,6 +102,6 @@ public sealed class ReadingSetService
             ["reason"] = reason ?? "",
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
-        return Call("reading-set-attach", req);
+        return _client.CallOp(CoreOps.op_reading_set_attach, req);
     }
 }

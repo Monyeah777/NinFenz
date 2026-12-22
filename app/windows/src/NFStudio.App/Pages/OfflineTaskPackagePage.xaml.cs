@@ -23,35 +23,23 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class OfflineTaskPackagePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public OfflineTaskPackagePage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.OfflineTaskPackage?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.OfflineTaskPackage?.Root ?? "(未就绪)") +
             " · inspect/verify/list/run-result/result-* 只读零写；export/import-result/confirm 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
             " · import 后 status=pending_confirmation（不是 confirmed）；confirm 必须由人显式给 by（机器/模型/自动身份被拒 NF-OTP-052）；确认永久保留（改签 NF-OTP-047）";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -87,8 +75,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.Export(TaskIdBox.Text ?? "", CallIdBox.Text ?? "", ExportOutBox.Text ?? "",
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.Export(TaskIdBox.Text ?? "", CallIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
         if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -107,8 +95,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnInspect(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.Inspect(ZipPathBox.Text ?? "");
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.Inspect(ZipPathBox.Text ?? "");
         if (!r.Ok) { VerifyResultText.Text = "检查失败（坏 zip/路径穿越/重名/超限 拒）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         var sum = c?["summary"] as JsonObject;
@@ -128,11 +116,11 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.Verify(ZipPathBox.Text ?? "");
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.Verify(ZipPathBox.Text ?? "");
         if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
-        var ok = S(c?["ok"]) == "true";
+        var ok = Truth(c?["ok"]);
         var text = "复核 ok=" + S(c?["ok"]) + " · package_digest=" + S(c?["package_digest"]) + " recomputed=" + S(c?["recomputed_package_digest"]) +
             " · task_digest=" + S(c?["task_digest"]) + " recomputed=" + S(c?["recomputed_task_digest"]) +
             " · context_digest=" + S(c?["context_digest"]) + " recomputed=" + S(c?["recomputed_context_digest"]) +
@@ -150,8 +138,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.List();
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.List();
         if (!r.Ok) { VerifyResultText.Text = "列出离线任务包失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         VerifyResultText.Text = "已存离线任务包 " + S(c?["count"]) + " 个 · invalid=" + ((c?["invalid"] as JsonArray)?.Count ?? 0) +
@@ -172,8 +160,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnRunResult(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.RunResult(ZipPathBox.Text ?? "", RunIdBox.Text ?? "");
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.RunResult(ZipPathBox.Text ?? "", RunIdBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "run-result 失败（机器结果不产/不写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         ImportResultText.Text = "机器结果（未写盘、未确认）：id=" + S(c?["id"]) + " · status=" + S(c?["status"]) + " · human_confirm=" + S(c?["human_confirm"]) +
@@ -188,12 +176,12 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnImportResult(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.ImportResult(ZipPathBox.Text ?? "", ResultPathBox.Text ?? "",
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.ImportResult(ZipPathBox.Text ?? "", ResultPathBox.Text ?? "",
             ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "导回被拒（零写；错包/错摘要/无效输出/机器自确认均拒收）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
-        var confirmed = S(c?["human_confirmed"]) == "true";
+        var confirmed = Truth(c?["human_confirmed"]);
         ImportResultText.Text = "已导回离线任务结果：" + S(c?["result_id"]) + " · accepted=" + S(c?["accepted"]) + " · already=" + S(c?["already"]) +
             " · status=" + S(c?["status"]) + " · human_confirmed=" + S(c?["human_confirmed"]) +
             " · result_digest=" + S(c?["result_digest"]) + " · output_digest=" + S(c?["output_digest"]) +
@@ -211,8 +199,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnConfirm(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.Confirm(ResultIdBox.Text ?? "", ConfirmByBox.Text ?? "", ReasonBox.Text ?? "",
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.Confirm(ResultIdBox.Text ?? "", ConfirmByBox.Text ?? "", ReasonBox.Text ?? "",
             ConfirmCheck.IsChecked == true);
         if (!r.Ok) { HumanConfirmText.Text = "人工确认被拒（零写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -229,8 +217,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnResultShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.ResultShow(ResultIdBox.Text ?? "");
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.ResultShow(ResultIdBox.Text ?? "");
         if (!r.Ok) { ResultVerifyText.Text = "读取结果失败（缺/被改/确认不一致）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         ResultVerifyText.Text = "结果 " + S(c?["id"]) + " · status=" + S(c?["status"]) + " · human_confirm=" + (c?["human_confirm"]?.ToJsonString() ?? "null") +
@@ -242,11 +230,11 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnResultVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.ResultVerify(ResultIdBox.Text ?? "");
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.ResultVerify(ResultIdBox.Text ?? "");
         if (!r.Ok) { ResultVerifyText.Text = "结果复核调用失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
-        var ok = S(c?["ok"]) == "true";
+        var ok = Truth(c?["ok"]);
         var text = "结果复核 ok=" + S(c?["ok"]) + " · status=" + S(c?["status"]) + " · human_confirmed=" + S(c?["human_confirmed"]) +
             " · result_digest=" + S(c?["result_digest"]) + " recomputed=" + S(c?["recomputed_result_digest"]) +
             " · output_digest=" + S(c?["output_digest"]) + " recomputed=" + S(c?["recomputed_output_digest"]) +
@@ -263,8 +251,8 @@ public sealed partial class OfflineTaskPackagePage : Page
 
     private void OnResultList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.OfflineTaskPackage.ResultList();
+        if (_svc.OfflineTaskPackage is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.OfflineTaskPackage.ResultList();
         if (!r.Ok) { ResultVerifyText.Text = "列出结果失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         ResultVerifyText.Text = "已导入任务结果 " + S(c?["count"]) + " 条 · invalid=" + ((c?["invalid"] as JsonArray)?.Count ?? 0) +

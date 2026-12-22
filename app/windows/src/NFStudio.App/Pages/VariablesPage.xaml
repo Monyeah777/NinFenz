@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="可变项声明 / 确定性开关（V6-44 · nf-runtime-variables/1）：显式声明 date/time/random/machine/env 变量 → 当前值 canonical（日期 YYYY-MM-DD、时间 RFC3339 含时区 offset）+ frozen/source/seed/draw + used_by 使用位置；freeze 冻结当前值（同配置幂等），refresh 显式刷新（random draw+1、date/time 按 at；不自动随机）；值/digest 进 run-lock / run.json / 重建判定（old/new 同→stable，不同→variable_drift）；用户能看见哪里用了「今天」" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可变项声明标题：V6-44：显式声明 日期 时间 随机 机器 环境变量 当前值 时区 冻结 来源 种子 使用位置 used_by；冻结 当前值；显式刷新；重建 变量相同 稳定 不同 变量漂移；能看见 哪里用了 今天" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根：resolve show list usage audit diff 只读不写 数据根；只有 freeze 与 refresh 写 runtime-variables 目录" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：resolve show list usage audit diff 只读不写 数据根；只有 freeze 与 refresh 写 runtime-variables 目录" />
 
             <TextBlock Text="1) 变量声明 JSON（[{name,kind:date|time|random|machine|env,timezone?,seed?,env?,used_by:[{slot,path,artifact,anchor}]}]）；缺省读 root/runtime-variables/declaration.json" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBox x:Name="VarsBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="变量声明 JSON（可留空 → 用 root/runtime-variables/declaration.json 或已 freeze 的声明）" TabIndex="1" AutomationProperties.Name="变量声明输入框：变量名 种类 日期 时间 随机 机器 环境 时区 种子 使用位置 used_by；random 必须有 seed；未知 kind 会被拒绝 错误码 NF-VAR-004" />
@@ -33,7 +33,7 @@
                 <Button x:Name="AuditButton" Content="审计实际用法（只读）" Click="OnAudit" AccessKey="A" TabIndex="12" AutomationProperties.Name="审计变量实际用法：调用 var-audit 扫描 结果文件 主内容产物 对照 used_by；出现但未声明 NF-VAR-020 未记录用法；声明 artifact 缺失 NF-VAR-021；声明了但未出现 NF-VAR-022；未给运行目录 未检查 不是通过" />
             </StackPanel>
             <TextBlock x:Name="UsageText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="变量使用位置结果：每个变量 用于 哪些 slot path artifact anchor；已定位 未找到 未核验 文字标记；已定位时给 artifact 路径" />
-            <TextBlock x:Name="AuditText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="变量使用审计结果：通过 警告 未检查；出现次数 已声明 未声明；NF-VAR-020 未记录用法 021 artifact 缺失 022 声明未出现；不写数据根" />
+            <TextBlock x:Name="AuditText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="变量使用审计结果：通过 警告 未检查；出现次数 已声明 未声明；NF-VAR-020 未记录用法 021 artifact 缺失 022 声明未出现；不写数据根" />
 
             <TextBlock Text="3) 写操确认（冻结/刷新需勾选确认 + 非空原因；fs_write + capability edit + consent；同 id 异内容/损坏 不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -42,8 +42,8 @@
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已解析 已显示 已列出 已冻结 已刷新 已审计 未跑" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-VAR 错误码 message path fix；未知种类 缺种子 未冻结 缺确认 空原因 被改 不存在 等直接显示 不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 variables_digest / 使用位置 / 审计 / 冻结刷新回执；只读面不写数据根；写面需勾选确认 + 非空原因；重建 old/new 变量相同→stable，不同→variable_drift；v1 不自动把变量值插值进正文（used_by 声明 + audit 实际出现核对）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-VAR 错误码 message path fix；未知种类 缺种子 未冻结 缺确认 空原因 被改 不存在 等直接显示 不崩溃" />
+            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 variables_digest / 使用位置 / 审计 / 冻结刷新回执；只读面不写数据根；写面需勾选确认 + 非空原因；重建 old/new 变量相同→stable，不同→variable_drift；v1 不自动把变量值插值进正文（used_by 声明 + audit 实际出现核对）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

@@ -8,6 +8,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class OrdersPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private List<ProductionOrderSummary> _rows = new();
     private readonly List<string> _goalReqIds = new();
     private readonly List<string> _goalReqDetails = new();
@@ -17,6 +18,7 @@ public sealed partial class OrdersPage : Page
     public OrdersPage()
     {
         InitializeComponent();
+        LoadDeliveryForms();
         Refresh();
     }
 
@@ -43,15 +45,29 @@ public sealed partial class OrdersPage : Page
             Frame.Navigate(typeof(OrderDetailPage), _rows[idx].Path);
     }
 
+    private void LoadDeliveryForms()
+    {
+        DeliveryFormBox.Items.Clear();
+        var dsvc = _svc.DeliveryForms;
+        if (dsvc is null) return;
+        var fres = dsvc.List();
+        if (fres.Result is JsonObject reg && reg["forms"] is JsonArray forms)
+            foreach (var f in forms)
+                if (f is JsonObject fo) DeliveryFormBox.Items.Add(S(fo["id"]));
+        if (DeliveryFormBox.Items.Count > 0) DeliveryFormBox.SelectedIndex = 0;
+    }
+
     private void OnNewOrder(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null)
         {
-            StatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
-        var res = svc.CreateDraft(NewTitleBox.Text ?? "");
+        var formId = DeliveryFormBox.SelectedItem?.ToString() ?? "";
+        if (formId.Length == 0) { StatusText.Text = "新建生产单必须选择交付形态（delivery_form）；先在「交付形态」页查看已注册形态，再在此选择。"; return; }
+        var res = svc.CreateDraft(NewTitleBox.Text ?? "", formId);
         if (!res.Ok)
         {
             StatusText.Text = "新建失败：" + (res.Error?.Message ?? "未知错误");
@@ -68,10 +84,10 @@ public sealed partial class OrdersPage : Page
         _rows = new List<ProductionOrderSummary>();
         OrderList.Items.Clear();
         InvalidText.Text = "";
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null)
         {
-            StatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         var list = svc.List();
@@ -103,7 +119,7 @@ public sealed partial class OrdersPage : Page
 
     private void OnFromGoalAnalyze(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { FromGoalStatusText.Text = "倒推不可用：核心尚未就绪"; return; }
         var res = svc.GoalProposal((FromGoalSamplePathBox.Text ?? "").Trim(),
                                    (FromGoalSpecPathBox.Text ?? "").Trim(),
@@ -229,7 +245,7 @@ public sealed partial class OrdersPage : Page
     private void ApplyGoalEdits(JsonArray edits, string label)
     {
         var p = _goalProposal;
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (p is null || svc is null) return;
         var res = svc.GoalProposalEdit(p, edits);
         if (!res.Ok)
@@ -291,7 +307,7 @@ public sealed partial class OrdersPage : Page
     private void OnFromGoalBuild(object sender, RoutedEventArgs e)
     {
         var p = _goalProposal;
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (p is null || svc is null) return;
         var res = svc.GoalProposalCreate(p);
         if (!res.Ok)
@@ -308,7 +324,7 @@ public sealed partial class OrdersPage : Page
     // ---- V6-07 对象地址：粘贴 nf:// 地址 → 解析 → 打开对应对象 ----
     private void OnAddressOpen(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Orders;
+        var svc = _svc.Orders;
         if (svc is null) { AddressOpenStatusText.Text = "地址解析不可用：核心尚未就绪"; return; }
         var raw = (AddressBox.Text ?? "").Trim();
         if (raw.Length == 0) { AddressOpenStatusText.Text = "先在地址框里粘贴 nf:// 地址"; return; }

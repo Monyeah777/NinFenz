@@ -28,26 +28,26 @@ public sealed class IadeWorkspaceService
     {
         var args = new JsonObject { ["path"] = path };
         if (!string.IsNullOrWhiteSpace(name)) args["name"] = name;
-        return Call("iade-import-file", args);
+        return Call(CoreOps.op_iade_import_file, args);
     }
 
     public CoreResponse ImportFolder(string dir, bool recursive = false)
-        => Call("iade-import-folder", new JsonObject { ["dir"] = dir, ["recursive"] = recursive });
+        => Call(CoreOps.op_iade_import_folder, new JsonObject { ["dir"] = dir, ["recursive"] = recursive });
 
     public CoreResponse ImportText(string name, string text)
-        => Call("iade-import-text", new JsonObject { ["name"] = name, ["text"] = text });
+        => Call(CoreOps.op_iade_import_text, new JsonObject { ["name"] = name, ["text"] = text });
 
-    public CoreResponse Repair() => Call("iade-repair", new JsonObject());
+    public CoreResponse Repair() => Call(CoreOps.op_iade_repair, new JsonObject());
 
-    public CoreResponse Stats() => Call("iade-stats", new JsonObject());
+    public CoreResponse Stats() => Call(CoreOps.op_iade_stats, new JsonObject());
 
-    public CoreResponse List() => Call("iade-list", new JsonObject());
+    public CoreResponse List() => Call(CoreOps.op_iade_list, new JsonObject());
 
     public CoreResponse Open(string documentId)
-        => Call("iade-open", new JsonObject { ["document_id"] = documentId });
+        => Call(CoreOps.op_iade_open, new JsonObject { ["document_id"] = documentId });
 
     public CoreResponse Annotate(string documentId, string blockId, string text, string kind = "evidence")
-        => Call("iade-annotate", new JsonObject
+        => Call(CoreOps.op_iade_annotate, new JsonObject
         {
             ["document_id"] = documentId,
             ["block_id"] = blockId,
@@ -56,7 +56,7 @@ public sealed class IadeWorkspaceService
         });
 
     public CoreResponse UpdateBlock(string documentId, string blockId, string text)
-        => Call("iade-update-block", new JsonObject
+        => Call(CoreOps.op_iade_update_block, new JsonObject
         {
             ["document_id"] = documentId,
             ["block_id"] = blockId,
@@ -64,16 +64,16 @@ public sealed class IadeWorkspaceService
         });
 
     public CoreResponse Backup(string outPath)
-        => Call("iade-backup", new JsonObject { ["out_path"] = outPath });
+        => Call(CoreOps.op_iade_backup, new JsonObject { ["out_path"] = outPath });
 
     public CoreResponse ImportCcosResult(string path)
-        => Call("iade-ccos-import-result", new JsonObject { ["path"] = path });
+        => Call(CoreOps.op_iade_ccos_import_result, new JsonObject { ["path"] = path });
 
     public CoreResponse VerifyCatalog(string catalogPath)
-        => Call("iade-catalog-verify", new JsonObject { ["catalog_path"] = catalogPath });
+        => Call(CoreOps.op_iade_catalog_verify, new JsonObject { ["catalog_path"] = catalogPath });
 
     public CoreResponse ExportCatalog(string outPath)
-        => Call("iade-catalog-export", new JsonObject { ["out_path"] = outPath });
+        => Call(CoreOps.op_iade_catalog_export, new JsonObject { ["out_path"] = outPath });
 
     public CoreResponse CreateCcosTask(string documentId, string outDir, IEnumerable<string>? blockIds = null)
     {
@@ -88,7 +88,7 @@ public sealed class IadeWorkspaceService
                 args["block_ids"] = arr;
             }
         }
-        return Call("iade-ccos-task", args);
+        return Call(CoreOps.op_iade_ccos_task, args);
     }
 
     public CoreResponse CreateAsset(string documentId, string outDir, IEnumerable<string>? blockIds = null)
@@ -104,21 +104,21 @@ public sealed class IadeWorkspaceService
                 args["block_ids"] = arr;
             }
         }
-        return Call("iade-asset-create", args);
+        return Call(CoreOps.op_iade_asset_create, args);
     }
 
     public CoreResponse VerifyAsset(string manifestPath)
-        => Call("iade-asset-verify", new JsonObject { ["manifest_path"] = manifestPath });
+        => Call(CoreOps.op_iade_asset_verify, new JsonObject { ["manifest_path"] = manifestPath });
 
     public CoreResponse ExportAnnotations(string outPath, string? documentId = null)
     {
         var args = new JsonObject { ["out_path"] = outPath };
         if (!string.IsNullOrWhiteSpace(documentId)) args["document_id"] = documentId;
-        return Call("iade-export-annotations", args);
+        return Call(CoreOps.op_iade_export_annotations, args);
     }
 
     public CoreResponse CreateReceipt(string subjectDigest, string operation, string actor)
-        => Call("iade-receipt-create", new JsonObject
+        => Call(CoreOps.op_iade_receipt_create, new JsonObject
         {
             ["subject_digest"] = subjectDigest,
             ["operation"] = operation,
@@ -126,34 +126,34 @@ public sealed class IadeWorkspaceService
         });
 
     public CoreResponse VerifyReceipt(JsonObject receipt)
-        => Call("iade-receipt-verify", new JsonObject { ["receipt"] = receipt.DeepClone() });
+        => Call(CoreOps.op_iade_receipt_verify, new JsonObject { ["receipt"] = receipt.DeepClone() });
 
     public CoreResponse ExportSync(string outPath)
-        => Call("iade-sync-export", new JsonObject { ["out_path"] = outPath });
+        => Call(CoreOps.op_iade_sync_export, new JsonObject { ["out_path"] = outPath });
 
     public CoreResponse ImportSync(string path, string conflict = "skip")
-        => Call("iade-sync-import", new JsonObject { ["path"] = path, ["conflict"] = conflict });
+        => Call(CoreOps.op_iade_sync_import, new JsonObject { ["path"] = path, ["conflict"] = conflict });
 
     public CoreResponse Restore(string archive)
-        => Call("iade-restore", new JsonObject { ["archive"] = archive, ["confirm"] = true });
+        => Call(CoreOps.op_iade_restore, new JsonObject { ["archive"] = archive, ["confirm"] = true });
 
     public CoreResponse ReviewAnnotation(string id, string decision)
-        => Call("iade-review-annotation", new JsonObject { ["id"] = id, ["decision"] = decision });
+        => Call(CoreOps.op_iade_review_annotation, new JsonObject { ["id"] = id, ["decision"] = decision });
 
     public CoreResponse Annotations(string documentId)
-        => Call("iade-annotations", new JsonObject { ["document_id"] = documentId });
+        => Call(CoreOps.op_iade_annotations, new JsonObject { ["document_id"] = documentId });
 
     public CoreResponse UpdateAnnotation(string id, string text, string kind = "evidence")
-        => Call("iade-update-annotation", new JsonObject { ["id"] = id, ["text"] = text, ["kind"] = kind });
+        => Call(CoreOps.op_iade_update_annotation, new JsonObject { ["id"] = id, ["text"] = text, ["kind"] = kind });
 
     public CoreResponse DeleteDocument(string documentId)
-        => Call("iade-delete-document", new JsonObject { ["document_id"] = documentId });
+        => Call(CoreOps.op_iade_delete_document, new JsonObject { ["document_id"] = documentId });
 
     public CoreResponse RenameDocument(string documentId, string name)
-        => Call("iade-rename-document", new JsonObject { ["document_id"] = documentId, ["name"] = name });
+        => Call(CoreOps.op_iade_rename_document, new JsonObject { ["document_id"] = documentId, ["name"] = name });
 
     public CoreResponse DeleteAnnotation(string id)
-        => Call("iade-delete-annotation", new JsonObject { ["id"] = id });
+        => Call(CoreOps.op_iade_delete_annotation, new JsonObject { ["id"] = id });
 
     public CoreResponse ClaimCreate(string documentId, string blockId, string text, IEnumerable<string>? evidenceRefs = null)
     {
@@ -164,14 +164,14 @@ public sealed class IadeWorkspaceService
             foreach (var r in evidenceRefs) arr.Add(r);
             args["evidence_refs"] = arr;
         }
-        return Call("iade-claim-create", args);
+        return Call(CoreOps.op_iade_claim_create, args);
     }
 
     public CoreResponse ClaimList(string? documentId = null)
     {
         var args = new JsonObject();
         if (!string.IsNullOrWhiteSpace(documentId)) args["document_id"] = documentId;
-        return Call("iade-claim-list", args);
+        return Call(CoreOps.op_iade_claim_list, args);
     }
 
     public CoreResponse ClaimUpdate(string id, string? status = null, string? text = null)
@@ -179,7 +179,7 @@ public sealed class IadeWorkspaceService
         var args = new JsonObject { ["id"] = id };
         if (!string.IsNullOrWhiteSpace(status)) args["status"] = status;
         if (!string.IsNullOrWhiteSpace(text)) args["text"] = text;
-        return Call("iade-claim-update", args);
+        return Call(CoreOps.op_iade_claim_update, args);
     }
 
     public CoreResponse WorkbenchGraph(IEnumerable<JsonObject>? modules = null, bool includeEvidence = false, IEnumerable<JsonObject>? artifacts = null, string granularity = "all")
@@ -197,9 +197,9 @@ public sealed class IadeWorkspaceService
             foreach (var artifact in artifacts) arr.Add(artifact.DeepClone());
             args["artifacts"] = arr;
         }
-        return Call("iade-workbench-graph", args);
+        return Call(CoreOps.op_iade_workbench_graph, args);
     }
 
     public CoreResponse Search(string query, int limit = 200, int offset = 0, string field = "all", string sort = "default")
-        => Call("iade-search", new JsonObject { ["query"] = query, ["limit"] = limit, ["offset"] = offset, ["field"] = field, ["sort"] = sort });
+        => Call(CoreOps.op_iade_search, new JsonObject { ["query"] = query, ["limit"] = limit, ["offset"] = offset, ["field"] = field, ["sort"] = sort });
 }

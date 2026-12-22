@@ -22,35 +22,23 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class HumanConfirmPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public HumanConfirmPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.HumanConfirm?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.HumanConfirm?.Root ?? "(未就绪)") +
             " · show/list/verify/gate 只读零写；confirm/batch/gate-apply 是写 op（fs_write + capability edit + consent），还需 confirm=true + 非空 reason" +
             " · 具名人类 principal{id,kind:human,name,role?}；机器/模型身份、空 reason、无 digest 拒；批量必须逐项列全 subject digest（缺项整批拒绝）；确认只增不改不删";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -86,7 +74,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnConfirm(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var sub = SingleSubject();
         if (sub is null) { FailureReasonText.Text = "失败原因与修复：subject kind/id 必填；无 digest 拒 NF-HC-004"; return; }
@@ -107,7 +95,7 @@ public sealed partial class HumanConfirmPage : Page
     {
         ClearErrors();
         BatchStatusList.Items.Clear();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         JsonArray? subjects = null;
         try { subjects = JsonNode.Parse(BatchSubjectsBox.Text) as JsonArray; } catch { subjects = null; }
@@ -148,7 +136,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnGate(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "export" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
@@ -182,7 +170,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnGateApply(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var action = string.IsNullOrWhiteSpace(GateActionBox.Text) ? "deliver" : GateActionBox.Text.Trim();
         var sub = SingleSubject();
@@ -201,7 +189,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnShow(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.Show(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
@@ -218,7 +206,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnVerify(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.Verify(ConfirmationIdBox.Text);
         if (!r.Ok) { ShowError(r); return; }
@@ -236,7 +224,7 @@ public sealed partial class HumanConfirmPage : Page
     private void OnList(object sender, RoutedEventArgs e)
     {
         ClearErrors();
-        var svc = AppServices.HumanConfirm;
+        var svc = _svc.HumanConfirm;
         if (svc is null) { ErrorText.Text = "服务未就绪"; return; }
         var r = svc.List();
         if (!r.Ok) { ShowError(r); return; }
@@ -256,7 +244,7 @@ public sealed partial class HumanConfirmPage : Page
                 " <" + S(b?["principal"]?["id"]) + "> · items=" + (b?["subject_digests"]?.AsArray().Count ?? 0) + " · at=" + S(b?["at"]));
         foreach (var i in (c?["invalid"]?.AsArray() ?? new JsonArray()))
             ConfirmationsList.Items.Add("[被改 tampered / INVALID] " + S(i?["path"]) + " " + S(i?["code"]) + ": " + S(i?["message"]));
-        if (S(c?["ok"]) != "true")
+        if (!Truth(c?["ok"]))
             FailureReasonText.Text = "存在被改/损坏的确认记录（invalid）：tamper fail；请恢复原记录，不要手改 human-confirmations/";
         AutomationProperties.SetName(ConfirmationsList, "人工确认列表：" + ConfirmationsList.Items.Count + " 条（含已确认 confirmed / 批次 / tampered invalid）");
     }

@@ -16,6 +16,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class DomainPackWizardPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _doc;
     private string _id = "";
     private readonly List<string> _ids = new();
@@ -26,64 +27,59 @@ public sealed partial class DomainPackWizardPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? node)
-    {
-        if (node is null) return "";
-        try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
-    }
 
     private static int I(JsonNode? node)
     {
         try { return node?.GetValue<int>() ?? 0; } catch { return 0; }
     }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.DomainPackWizards?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.DomainPackWizards?.Root ?? "(未就绪)") +
             " · 草案存 domain_packs/drafts/<dpd_id>.json；本地库 domain_packs/installed/<pack_id>/；" +
             "本地仓库视图 domain_packs/local_repo（--repo 该路径可被 V6-14 工作台选中）；community/* 源包只读。";
-        if (AppServices.DomainPackWizards is null)
-            StatusText.Text = "域包向导服务未就绪：" + (AppServices.Error ?? "请稍后重试");
-        LoadDrafts();
+        if (_svc.DomainPackWizards is null)
+            StatusText.Text = "域包向导服务未就绪：" + (_svc.Error ?? "请稍后重试");
+        _ = LoadDraftsAsync();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void ClearError() => ErrorText.Text = "";
 
-    private void LoadDrafts()
+    private async Task LoadDraftsAsync()
     {
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) return;
-        var r = svc.List();
-        if (r.Result is not JsonObject doc)
+        try
         {
-            ErrorText.Text = Err(r);
-            return;
+            // Python CLI 是同步 WaitForExit 的：放到后台线程，别冻住 UI 线程。
+            var r = await Task.Run(() => svc.List());
+            if (r.Result is not JsonObject doc)
+            {
+                ErrorText.Text = Err(r);
+                return;
+            }
+            DraftsList.Items.Clear();
+            _ids.Clear();
+            foreach (var row in (doc["drafts"] as JsonArray) ?? new JsonArray())
+            {
+                if (row is not JsonObject o) continue;
+                _ids.Add(S(o["id"]));
+                DraftsList.Items.Add(S(o["id"]) + " · state=" + S(o["state"]) + " · " + S(o["pack_id"]) +
+                    " · digest=" + S(o["draft_digest"])[..Math.Min(12, S(o["draft_digest"]).Length)] +
+                    " · installed=" + S(o["installed"]));
+            }
         }
-        DraftsList.Items.Clear();
-        _ids.Clear();
-        foreach (var row in (doc["drafts"] as JsonArray) ?? new JsonArray())
-        {
-            if (row is not JsonObject o) continue;
-            _ids.Add(S(o["id"]));
-            DraftsList.Items.Add(S(o["id"]) + " · state=" + S(o["state"]) + " · " + S(o["pack_id"]) +
-                " · digest=" + S(o["draft_digest"])[..Math.Min(12, S(o["draft_digest"]).Length)] +
-                " · installed=" + S(o["installed"]));
-        }
+        catch (Exception ex) { App.ReportUiException(ex, "DomainPackWizardPage.LoadDrafts"); }
     }
 
     private void OnRefreshList(object sender, RoutedEventArgs e)
     {
         ClearError();
-        LoadDrafts();
+        _ = LoadDraftsAsync();
         StatusText.Text = "草案列表已刷新：" + _ids.Count + " 个（坏文件数与详情见 JSON/model，UI 仅列有效草案）。";
     }
 
@@ -91,7 +87,7 @@ public sealed partial class DomainPackWizardPage : Page
     {
         var i = DraftsList.SelectedIndex;
         if (i < 0 || i >= _ids.Count) return;
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) return;
         ClearError();
         var r = svc.Show(_ids[i]);
@@ -142,8 +138,8 @@ public sealed partial class DomainPackWizardPage : Page
             var checks = (val["checks"] as JsonArray) ?? new JsonArray();
             var parts = new List<string>();
             foreach (var c in checks)
-                if (c is JsonObject co) parts.Add(S(co["name"]) + "=" + (S(co["ok"]) == "True" || S(co["ok"]) == "true" ? "ok" : "FAIL"));
-            CheckSummaryText.Text = "校验：" + (S(val["ok"]) == "True" || S(val["ok"]) == "true" ? "通过" : "未通过") +
+                if (c is JsonObject co) parts.Add(S(co["name"]) + "=" + (Truth(co["ok"]) ? "ok" : "FAIL"));
+            CheckSummaryText.Text = "校验：" + (Truth(val["ok"]) ? "通过" : "未通过") +
                 " · issues=" + I(val["issues"] is JsonArray ia ? ia.Count : null) + " · " + string.Join(" · ", parts);
             foreach (var it in (val["issues"] as JsonArray) ?? new JsonArray())
             {
@@ -178,14 +174,14 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         if (!ReadInt(ModuleCountBox, "模块数", out var mc) || !ReadInt(PipelineCountBox, "管线数", out var pc) ||
             !ReadInt(AssetCountBox, "资产数", out var ac) || !ReadInt(SampleCountBox, "样例数", out var sc)) return;
         var r = svc.Check(DomainBox.Text.Trim(), CategoryBox.Text.Trim(), PackIdBox.Text.Trim(), ModulePrefixBox.Text.Trim(),
             VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(), DescriptionBox.Text.Trim(), mc, pc, ac, sc);
         if (r.Result is not JsonObject doc) { ErrorText.Text = Err(r); StatusText.Text = "查重请求失败：" + Err(r); return; }
-        var ok = S(doc["ok"]) == "True" || S(doc["ok"]) == "true";
+        var ok = Truth(doc["ok"]);
         if (ok)
         {
             var a = doc["allocation"] as JsonObject;
@@ -212,7 +208,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnTemplates(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         var r = svc.Templates();
         if (r.Result is JsonObject doc)
@@ -224,7 +220,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnNew(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         if (!ReadInt(ModuleCountBox, "模块数", out var mc) || !ReadInt(PipelineCountBox, "管线数", out var pc) ||
             !ReadInt(AssetCountBox, "资产数", out var ac) || !ReadInt(SampleCountBox, "样例数", out var sc)) return;
@@ -232,20 +228,20 @@ public sealed partial class DomainPackWizardPage : Page
         var r = svc.New(DomainBox.Text.Trim(), CategoryBox.Text.Trim(), PackIdBox.Text.Trim(), TitleBox.Text.Trim(),
             ModulePrefixBox.Text.Trim(), VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(),
             DescriptionBox.Text.Trim(), mc, pc, ac, sc);
-        if (r.Result is JsonObject doc) { ApplyDoc(doc, "已生成完整草案（6 类文件）；下一步点「实跑校验」"); LoadDrafts(); }
+        if (r.Result is JsonObject doc) { ApplyDoc(doc, "已生成完整草案（6 类文件）；下一步点「实跑校验」"); _ = LoadDraftsAsync(); }
         else { ErrorText.Text = Err(r); StatusText.Text = "生成被拒：" + Err(r); }
     }
 
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         if (SourcePackBox.Text.Trim().Length == 0) { StatusText.Text = "请先填源包名（community/<包名>）。"; return; }
         StatusText.Text = "正在从现有包复制：重写旧 id/前缀/管线/资产键 → 残留扫描 → copied_from provenance（源包只读）…";
         var r = svc.Copy(SourcePackBox.Text, CopyPackIdBox.Text.Trim(), CopyCategoryBox.Text.Trim(), CopyTitleBox.Text.Trim(),
             VersionBox.Text.Trim(), LicenseBox.Text.Trim(), LanguageBox.Text.Trim(), DescriptionBox.Text.Trim());
-        if (r.Result is JsonObject doc) { ApplyDoc(doc, "已复制为新 id 草案（源包只读未改；残留旧 id=0，见校验）"); LoadDrafts(); }
+        if (r.Result is JsonObject doc) { ApplyDoc(doc, "已复制为新 id 草案（源包只读未改；残留旧 id=0，见校验）"); _ = LoadDraftsAsync(); }
         else { ErrorText.Text = Err(r); StatusText.Text = "复制失败（不近似复制）：" + Err(r); }
     }
 
@@ -261,7 +257,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnEditFile(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null || _id.Length == 0) { StatusText.Text = "没有已打开的草案。"; return; }
         if (FilePathBox.Text.Trim().Length == 0) { StatusText.Text = "请先在文件清单选中或填写要改的 path。"; return; }
         var r = svc.EditFile(_id, FilePathBox.Text, FileContentBox.Text ?? "");
@@ -272,7 +268,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnEditTitle(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null || _id.Length == 0 || _doc is null) { StatusText.Text = "没有已打开的草案。"; return; }
         var title = EditTitleBox.Text.Trim();
         if (title.Length == 0) { StatusText.Text = "标题不能为空。"; return; }
@@ -285,7 +281,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnValidate(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null || _id.Length == 0) { StatusText.Text = "请先生成或重开一个草案。"; return; }
         StatusText.Text = "正在实跑既有校验器（schema_lint / pipelinerun / conformance_scan / protocol_wizard / combo_workbench）…";
         var r = svc.Validate(_id);
@@ -293,7 +289,7 @@ public sealed partial class DomainPackWizardPage : Page
         {
             ApplyDoc(doc, "校验完成");
             var v = doc["validation"] as JsonObject;
-            var ok = v is not null && (S(v["ok"]) == "True" || S(v["ok"]) == "true");
+            var ok = v is not null && (Truth(v["ok"]));
             StatusText.Text = ok ? "校验通过（validated）：ok=true，可勾选确认后安装。" : "校验未通过（invalid）：ok=false，issues 已列出 path 与修复指引；修正后须重新校验。";
         }
         else { ErrorText.Text = Err(r); StatusText.Text = "校验调用失败：" + Err(r); }
@@ -302,7 +298,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnInstall(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null || _id.Length == 0) { StatusText.Text = "请先生成或重开一个草案。"; return; }
         if (InstallConfirmCheck.IsChecked != true)
         {
@@ -317,7 +313,7 @@ public sealed partial class DomainPackWizardPage : Page
             var ins = doc["install"] as JsonObject;
             StatusText.Text = "已安装：" + S(ins?["path"]) + " · tree_digest=" + S(ins?["tree_digest"]) +
                 " · 本地仓库视图：" + S(ins?["local_repo"]) + "（V6-14 工作台 --repo 该路径可选本包；V6-15 报告/V6-16 锁见 §13）";
-            LoadDrafts();
+            _ = LoadDraftsAsync();
         }
         else { ErrorText.Text = Err(r); StatusText.Text = "安装失败（不覆盖/已回滚）：" + Err(r); }
     }
@@ -325,7 +321,7 @@ public sealed partial class DomainPackWizardPage : Page
     private void OnRepo(object sender, RoutedEventArgs e)
     {
         ClearError();
-        var svc = AppServices.DomainPackWizards;
+        var svc = _svc.DomainPackWizards;
         if (svc is null) { StatusText.Text = "域包向导服务未就绪"; return; }
         var r = svc.Repo();
         if (r.Result is JsonObject doc)

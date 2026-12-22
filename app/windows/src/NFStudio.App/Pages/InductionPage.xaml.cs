@@ -9,6 +9,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class InductionPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _draft;
     private readonly List<JsonObject> _cands = new();
     private string _indId = "";
@@ -21,30 +22,20 @@ public sealed partial class InductionPage : Page
         KindBox.SelectedIndex = 0;
     }
 
-    private static string S(JsonNode? node)
-    {
-        if (node is null) return "";
-        try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · fix: " + (r.Error?.Fix ?? "");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Inductions?.Root ?? "(未就绪)") + " · 草案在 inductions/；apply 只写新 recipe/spec/template/graph（新 id），不覆盖旧对象";
+        RootText.Text = "数据根：" + (_svc.Inductions?.Root ?? "(未就绪)") + " · 草案在 inductions/；apply 只写新 recipe/spec/template/graph（新 id），不覆盖旧对象";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnStart(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Inductions;
-        if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var svc = _svc.Inductions;
+        if (svc is null) { DraftStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var paths = (SamplesBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (paths.Length == 0) { DraftStatusText.Text = "start 需要至少一份样张文件（每行一个 .md 或 nf-sdir/1 .json）"; return; }
         var res = svc.Start(paths, (TitleBox.Text ?? "").Trim());
@@ -115,7 +106,7 @@ public sealed partial class InductionPage : Page
             var ki = KindBox.Items.IndexOf(S(p["kind"]));
             if (ki >= 0) KindBox.SelectedIndex = ki;
         }
-        RequiredCheck.IsChecked = p["required"] is not null && S(p["required"]) == "true";
+        RequiredCheck.IsChecked = p["required"] is not null && Truth(p["required"]);
         ExamplesBox.Text = p["examples"] is JsonArray ex ? ex.ToJsonString() : "";
         LabelBox.Text = S(p["label"]);
         LevelBox.Text = S(p["level"]);
@@ -127,7 +118,7 @@ public sealed partial class InductionPage : Page
 
     private void Decide(string action)
     {
-        var svc = AppServices.Inductions;
+        var svc = _svc.Inductions;
         if (svc is null || _indId.Length == 0) { DecideStatusText.Text = "先载入样张生成候选"; return; }
         var c = SelectedCandidate();
         if (c is null) { DecideStatusText.Text = "先选一条候选"; return; }
@@ -140,7 +131,7 @@ public sealed partial class InductionPage : Page
 
     private void OnEdit(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Inductions;
+        var svc = _svc.Inductions;
         if (svc is null || _indId.Length == 0) { DecideStatusText.Text = "先载入样张生成候选"; return; }
         var c = SelectedCandidate();
         if (c is null) { DecideStatusText.Text = "先选一条候选"; return; }
@@ -181,7 +172,7 @@ public sealed partial class InductionPage : Page
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Inductions;
+        var svc = _svc.Inductions;
         if (svc is null || _indId.Length == 0) { CheckStatusText.Text = "先载入样张生成候选"; return; }
         var res = svc.Check(_indId, FromLibraryCheck.IsChecked == true);
         if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); return; }
@@ -208,7 +199,7 @@ public sealed partial class InductionPage : Page
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Inductions;
+        var svc = _svc.Inductions;
         if (svc is null || _indId.Length == 0) { ApplyStatusText.Text = "先载入样张生成候选"; return; }
         if (ConfirmApplyCheck.IsChecked != true) { ApplyStatusText.Text = "请先勾选「我确认…」——未确认不写库（NF-IND-009）"; return; }
         var res = svc.Apply(_indId, _lastDigest.Length > 0 ? _lastDigest : null, confirm: true);

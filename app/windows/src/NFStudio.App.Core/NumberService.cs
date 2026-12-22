@@ -24,7 +24,6 @@ public sealed class NumberService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static void PutDoc(JsonObject req, JsonObject doc)
     {
@@ -47,7 +46,7 @@ public sealed class NumberService
         PutDoc(req, formulaOrNode);
         Opt(req, "slot", slot); Opt(req, "dataset_id", datasetId); Opt(req, "name", name);
         if (!string.IsNullOrWhiteSpace(_home)) req["root"] = _home;
-        return Call("number-validate", req);
+        return _client.CallOp(CoreOps.op_number_validate, req);
     }
 
     /// <summary>只读：求值并可预览 result/display/recomputable/digests（不落盘）。</summary>
@@ -56,19 +55,19 @@ public sealed class NumberService
         var req = new JsonObject { ["root"] = _home };
         PutDoc(req, formulaOrNode);
         Opt(req, "slot", slot); Opt(req, "dataset_id", datasetId); Opt(req, "name", name); Opt(req, "description", description);
-        return Call("number-eval", req);
+        return _client.CallOp(CoreOps.op_number_eval, req);
     }
 
     /// <summary>只读：看已保存节点（含 stale 标记与 history）。</summary>
     public CoreResponse Show(string id) =>
-        Call("number-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        _client.CallOp(CoreOps.op_number_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：列已保存可复算数字（可过滤 slot）。</summary>
     public CoreResponse List(string? slot = null)
     {
         var req = new JsonObject { ["root"] = _home };
         Opt(req, "slot", slot);
-        return Call("number-list", req);
+        return _client.CallOp(CoreOps.op_number_list, req);
     }
 
     /// <summary>只读：回溯证据（可指定旧 value_digest / computed_digest 快照）。</summary>
@@ -76,7 +75,7 @@ public sealed class NumberService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         Opt(req, "value_digest", valueDigest); Opt(req, "computed_digest", computedDigest);
-        return Call("number-trace", req);
+        return _client.CallOp(CoreOps.op_number_trace, req);
     }
 
     /// <summary>写 op：保存可复算数字（confirm 必须 true；幂等 already；旧 trace 快照保留）。</summary>
@@ -87,7 +86,7 @@ public sealed class NumberService
         PutDoc(req, formulaOrNode);
         Opt(req, "name", name); Opt(req, "slot", slot); Opt(req, "dataset_id", datasetId);
         Opt(req, "description", description); Opt(req, "at", at); Opt(req, "by", by);
-        return Call("number-save", req);
+        return _client.CallOp(CoreOps.op_number_save, req);
     }
 
     /// <summary>写 op：同一 computed-number AST 渲染 md/html/docx（confirm 必须 true；同节点同显示串；manifest 记 value_digest/display）。</summary>
@@ -102,7 +101,7 @@ public sealed class NumberService
             req["formats"] = new JsonArray(formats.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
         Opt(req, "title", title); Opt(req, "dataset_id", datasetId);
         if (manifest) req["manifest"] = true;
-        return Call("number-render", req);
+        return _client.CallOp(CoreOps.op_number_render, req);
     }
     // ------------------------------------------------------------ V6-27 量纲与 locale 预览（只读）
 
@@ -121,12 +120,12 @@ public sealed class NumberService
             },
             ["locale"] = locale ?? "",
         };
-        return Call("quantity-validate", req);
+        return _client.CallOp(CoreOps.op_quantity_validate, req);
     }
 
     /// <summary>V6-27 只读：locale display → 同 value/unit/precision 的 round-trip（非 canonical 由 core 报 NF-QTY-010）。</summary>
     public CoreResponse QuantityParse(string display, string locale, string rounding, string scale) =>
-        Call("quantity-parse", new JsonObject
+        _client.CallOp(CoreOps.op_quantity_parse, new JsonObject
         {
             ["display"] = display ?? "",
             ["locale"] = locale ?? "",
@@ -135,13 +134,13 @@ public sealed class NumberService
         });
 
     /// <summary>V6-27 只读：声明的 locale 格式表（en-US/de-DE/zh-CN/fr-FR/ja-JP；未知 locale 不静默 fallback）。</summary>
-    public CoreResponse QuantityLocales() => Call("quantity-locales", new JsonObject());
+    public CoreResponse QuantityLocales() => _client.CallOp(CoreOps.op_quantity_locales, new JsonObject());
 
     /// <summary>V6-27 只读：UCUM 子集单位/量纲/别名表（不做单位换算）。</summary>
     public CoreResponse QuantityUnits(string? dimension = null)
     {
         var req = new JsonObject();
         Opt(req, "dimension", dimension);
-        return Call("quantity-units", req);
+        return _client.CallOp(CoreOps.op_quantity_units, req);
     }
 }

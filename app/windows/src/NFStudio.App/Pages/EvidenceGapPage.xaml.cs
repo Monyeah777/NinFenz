@@ -23,6 +23,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class EvidenceGapPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _lastReport;
 
     public EvidenceGapPage()
@@ -30,12 +31,6 @@ public sealed partial class EvidenceGapPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
     private static string Arr(JsonNode? n)
     {
@@ -44,23 +39,16 @@ public sealed partial class EvidenceGapPage : Page
         catch { return "[]"; }
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.EvidenceGap?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.EvidenceGap?.Root ?? "(未就绪)") +
             " · audit/show/list 只读零写；link 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
             " · 无引用=needs_evidence 待证（不当事实）；接受门有 gaps→needs_evidence、target 不变、不入已确认；全部 supported 才可 accept/confirmed；link 只可绑定真实 verified claim + claim-evidence";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -131,14 +119,14 @@ public sealed partial class EvidenceGapPage : Page
 
     private void OnAudit(object sender, RoutedEventArgs e)
     {
-        if (AppServices.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
         CoreResponse r;
         var cid = (CandidateIdBox.Text ?? "").Trim();
         var sid = (SubmissionIdBox.Text ?? "").Trim();
         var txt = TextInputBox.Text ?? "";
-        if (cid.Length > 0) r = AppServices.EvidenceGap.AuditCandidate(cid);
-        else if (sid.Length > 0) r = AppServices.EvidenceGap.AuditSubmission(sid);
-        else r = AppServices.EvidenceGap.AuditText(txt);
+        if (cid.Length > 0) r = _svc.EvidenceGap.AuditCandidate(cid);
+        else if (sid.Length > 0) r = _svc.EvidenceGap.AuditSubmission(sid);
+        else r = _svc.EvidenceGap.AuditText(txt);
         if (!r.Ok) { AuditSummaryText.Text = "审计失败（零写）：" + Err(r); ShowError(r); return; }
         RenderReport(r.StructuredContent);
         ClearErrors();
@@ -166,8 +154,8 @@ public sealed partial class EvidenceGapPage : Page
 
     private void OnLink(object sender, RoutedEventArgs e)
     {
-        if (AppServices.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.EvidenceGap.LinkCandidate(CandidateIdBox.Text ?? "", GapIdBox.Text ?? "", ClaimIdBox.Text ?? "", LedgerIdBox.Text ?? "",
+        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.EvidenceGap.LinkCandidate(CandidateIdBox.Text ?? "", GapIdBox.Text ?? "", ClaimIdBox.Text ?? "", LedgerIdBox.Text ?? "",
             ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { LinkResultText.Text = "补源被拒绝（零写）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -185,8 +173,8 @@ public sealed partial class EvidenceGapPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.EvidenceGap.Show(ReportIdBox.Text ?? "");
+        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.EvidenceGap.Show(ReportIdBox.Text ?? "");
         if (!r.Ok) { ReportDetailText.Text = "报告不可用（被改/缺/改名）：" + Err(r); ShowError(r); return; }
         RenderReport(r.StructuredContent);
         ReportDetailText.Text = "已存报告复核通过：" + S(r.StructuredContent?["id"]) + " · report_digest=" + S(r.StructuredContent?["report_digest"]) + " · status=" + S(r.StructuredContent?["status"]);
@@ -195,8 +183,8 @@ public sealed partial class EvidenceGapPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.EvidenceGap.List(CandidateIdBox.Text ?? "");
+        if (_svc.EvidenceGap is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.EvidenceGap.List(CandidateIdBox.Text ?? "");
         if (!r.Ok) { ReportDetailText.Text = "列清单失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         ReportsList.Items.Clear();

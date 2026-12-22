@@ -27,7 +27,7 @@ public sealed class ReflowService
     private static string Sha256Hex(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     private string CanonicalText(JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         return r.Ok ? S(r.Result?["canonical"]) : "";
     }
     private string DigestOf(JsonNode node)
@@ -51,16 +51,16 @@ public sealed class ReflowService
         new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
     private CoreResponse WriteCanonical(string path, JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
         if (text.Length == 0) return Err("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
     }
     private CoreResponse ShowDraft(string reflowId) =>
-        _client.Call("reflow-show", new JsonObject { ["root"] = _home, ["reflow_id"] = reflowId });
+        _client.Call(CoreOps.op_reflow_show, new JsonObject { ["root"] = _home, ["reflow_id"] = reflowId });
     private CoreResponse SaveDocument(string docId, JsonObject document)
     {
         var path = Path.Combine(_home, "documents", docId + ".json");
@@ -134,7 +134,7 @@ public sealed class ReflowService
         }
         else
         {
-            var sdirRes = _client.Call("sdir-import", new JsonObject
+            var sdirRes = _client.Call(CoreOps.op_sdir_import, new JsonObject
             {
                 ["markdown"] = text,
                 ["created_at"] = S(order["updated_at"]).Length > 0 ? S(order["updated_at"]) : S(order["created_at"]),
@@ -155,7 +155,7 @@ public sealed class ReflowService
         };
         var pack = FindPackRef(order);
         if (pack is not null) req["pack_ref"] = pack;
-        var made = _client.Call("reflow-start", req);
+        var made = _client.Call(CoreOps.op_reflow_start, req);
         if (!made.Ok) return made;
         var id = S(made.Result?["id"]);
         if (id.Length == 0) return Err("NF-RFL-012", "reflow-start 未返回 id", "检查核心版本");
@@ -172,7 +172,7 @@ public sealed class ReflowService
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
         var req = new JsonObject { ["blocks"] = d.Result?["source"]?["blocks"]?.DeepClone(), ["selector"] = selector.DeepClone() };
-        return _client.Call("reflow-select", req);
+        return _client.Call(CoreOps.op_reflow_select, req);
     }
 
     public CoreResponse Decide(string reflowId, JsonObject decision, bool append = false)
@@ -180,7 +180,7 @@ public sealed class ReflowService
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
         var req = new JsonObject { ["reflow"] = d.Result!.DeepClone(), ["decision"] = decision.DeepClone(), ["mode"] = append ? "append" : "replace" };
-        var made = _client.Call("reflow-decide", req);
+        var made = _client.Call(CoreOps.op_reflow_decide, req);
         if (!made.Ok) return made;
         var w = WriteCanonical(ReflowPath(reflowId), made.Result!);
         return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
@@ -190,7 +190,7 @@ public sealed class ReflowService
     {
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
-        var made = _client.Call("reflow-decide", new JsonObject { ["reflow"] = d.Result!.DeepClone(), ["remove_block"] = blockId });
+        var made = _client.Call(CoreOps.op_reflow_decide, new JsonObject { ["reflow"] = d.Result!.DeepClone(), ["remove_block"] = blockId });
         if (!made.Ok) return made;
         var w = WriteCanonical(ReflowPath(reflowId), made.Result!);
         return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
@@ -249,7 +249,7 @@ public sealed class ReflowService
             if (!File.Exists(tp)) return Err("NF-RFL-011", "库里没有已保存模板：" + tp, "先 apply，再用库模板复核");
             req["template_text"] = File.ReadAllText(tp, new UTF8Encoding(false));
         }
-        var env = _client.Call("reflow-check", req);
+        var env = _client.Call(CoreOps.op_reflow_check, req);
         if (!env.Ok) return env;
         var result = env.Result!.AsObject();
         var upd = result["reflow"];
@@ -269,6 +269,6 @@ public sealed class ReflowService
         var req = new JsonObject { ["root"] = _home, ["reflow"] = draft.DeepClone(), ["confirm"] = confirm };
         foreach (var kv in ContextOf(draft)) req[kv.Key] = kv.Value?.DeepClone();
         if (!string.IsNullOrEmpty(expectDigest)) req["expect_digest"] = expectDigest;
-        return _client.Call("reflow-apply", req);
+        return _client.Call(CoreOps.op_reflow_apply, req);
     }
 }

@@ -10,6 +10,6 @@
         <TextBox x:Name="RootBox" Header="数据目录" Text="{x:Bind DefaultRoot}" />
         <Button Content="Create package" Click="OnCreate" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock x:Name="HistoryText" Foreground="Gray" TextWrapping="Wrap" />
+        <TextBlock x:Name="HistoryText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
     </StackPanel>
 </Page>

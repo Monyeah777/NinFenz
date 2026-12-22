@@ -25,7 +25,7 @@ public sealed class ProductionService
                 ["name"] = Path.GetFileName(path)
             }
         };
-        return _client.Call("import", payload);
+        return _client.Call(CoreOps.op_import, payload);
     }
 
     public CoreResponse Build(string title, string text)
@@ -34,7 +34,7 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
         }
-        var draft = _client.Call("draft-create", new JsonObject
+        var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
         {
             ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
             ["text"] = text
@@ -44,13 +44,13 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "draft-create 未返回对象", "检查核心 ABI", 4));
         }
-        return _client.Call("quick-assemble", new JsonObject { ["draft"] = draftObject.DeepClone() });
+        return _client.Call(CoreOps.op_quick_assemble, new JsonObject { ["draft"] = draftObject.DeepClone() });
     }
 
     public CoreResponse RunAssemble(JsonObject plan, string runDir, string mode = "all")
     {
         Directory.CreateDirectory(runDir);
-        return _client.Call("assemble-run", new JsonObject
+        return _client.Call(CoreOps.op_assemble_run, new JsonObject
         {
             ["plan"] = plan.DeepClone(),
             ["run_dir"] = Path.GetFullPath(runDir),
@@ -59,20 +59,20 @@ public sealed class ProductionService
     }
 
     public CoreResponse ResumeAssemble(string runDir, bool confirmGate = true)
-        => _client.Call("assemble-resume", new JsonObject
+        => _client.Call(CoreOps.op_assemble_resume, new JsonObject
         {
             ["run_dir"] = Path.GetFullPath(runDir),
             ["confirm_gate"] = confirmGate
         });
 
     public CoreResponse RollbackAssemble(string runDir)
-        => _client.Call("assemble-rollback", new JsonObject
+        => _client.Call(CoreOps.op_assemble_rollback, new JsonObject
         {
             ["run_dir"] = Path.GetFullPath(runDir)
         });
 
     public CoreResponse Validate(string markdown, JsonObject spec, JsonObject plan, string level = "L0")
-        => _client.Call("validate", new JsonObject
+        => _client.Call(CoreOps.op_validate, new JsonObject
         {
             ["markdown"] = markdown,
             ["spec"] = spec.DeepClone(),
@@ -86,7 +86,7 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
         }
-        var draft = _client.Call("draft-create", new JsonObject
+        var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
         {
             ["title"] = string.IsNullOrWhiteSpace(title) ? "未命名" : title,
             ["text"] = text
@@ -103,14 +103,14 @@ public sealed class ProductionService
             var rows = claims.Select(c => (JsonNode)c.DeepClone()).ToArray();
             if (rows.Length > 0) args["claims"] = new JsonArray(rows);
         }
-        return _client.Call("workbench-assemble-v2", args);
+        return _client.Call(CoreOps.op_workbench_assemble_v2, args);
     }
 
     public CoreResponse AgentReport(string title, string text, JsonObject policy, JsonObject? module = null, string? outDir = null)
     {
         if (string.IsNullOrWhiteSpace(text))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "正文为空", "先导入或输入正文", 2));
-        var draft = _client.Call("draft-create", new JsonObject
+        var draft = _client.Call(CoreOps.op_draft_create, new JsonObject
         {
             ["title"] = string.IsNullOrWhiteSpace(title) ? "Agent report" : title,
             ["text"] = text
@@ -128,7 +128,7 @@ public sealed class ProductionService
             Directory.CreateDirectory(outDir);
             args["out_dir"] = Path.GetFullPath(outDir);
         }
-        return _client.Call("agent-report-v2", args);
+        return _client.Call(CoreOps.op_agent_report_v2, args);
     }
 
     public CoreResponse Export(string title, string markdown, string outDir, string format = "md")
@@ -137,7 +137,7 @@ public sealed class ProductionService
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", $"不支持的导出格式: {format}", "用 md/docx/zip/json/html/epub/pdf", 2));
         }
-        return _client.Call("export", new JsonObject
+        return _client.Call(CoreOps.op_export, new JsonObject
         {
             ["format"] = format,
             ["out_dir"] = Path.GetFullPath(outDir),

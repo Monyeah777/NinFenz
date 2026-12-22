@@ -7,6 +7,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class PerformancePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public PerformancePage()
     {
         InitializeComponent();
@@ -14,13 +15,13 @@ public sealed partial class PerformancePage : Page
 
     private void OnMeasure(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var dir = Path.Combine(Path.GetTempPath(), "nf-perf-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, "input.md");
-        File.WriteAllText(file, "# Perf\n\n" + string.Join(" ", Enumerable.Repeat("正文", 200)));
+        AtomicFile.WriteAllText(file, "# Perf\n\n" + string.Join(" ", Enumerable.Repeat("正文", 200)));
         var watch = Stopwatch.StartNew();
-        var workbench = new ProductionWorkbench(new ProductionService(AppServices.Workbench!.Client));
+        var workbench = new ProductionWorkbench(new ProductionService(_svc.Workbench!.Client));
         var imported = workbench.Import(file);
         var built = imported && workbench.Build();
         var exported = built && workbench.Export(Path.Combine(dir, "out"), "md");

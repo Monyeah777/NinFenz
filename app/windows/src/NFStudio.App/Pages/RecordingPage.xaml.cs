@@ -12,6 +12,7 @@ namespace NFStudio.App.Pages;
 /// <summary>V6-13 录制为做法：显式开始/停止/取消，录制中可见「● 录制中 · N 步」；步骤审阅编辑/删除/恢复；check → recompile → Replay → 确认 Save。</summary>
 public sealed partial class RecordingPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private static readonly string[] Actions = { "slot.set", "slot.edit", "param.set", "assemble", "export" };
     private JsonObject? _draft;
     private string _recId = "";
@@ -26,14 +27,7 @@ public sealed partial class RecordingPage : Page
         UpdateActionFields();
     }
 
-    private static string S(JsonNode? node)
-    {
-        if (node is null) return "";
-        try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
-    }
     private static string Raw(JsonNode? node) => node is null ? "" : node.ToJsonString();
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · fix: " + (r.Error?.Fix ?? "");
 
     private static JsonNode? ParseOrString(string raw)
     {
@@ -50,19 +44,16 @@ public sealed partial class RecordingPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Recordings?.Root ?? "(未就绪)") + " · 草案在 recordings/；save 只写新 recipe/spec/graph（新 id），不改旧对象";
-        var svc = AppServices.Recordings;
+        RootText.Text = "数据根：" + (_svc.Recordings?.Root ?? "(未就绪)") + " · 草案在 recordings/；save 只写新 recipe/spec/graph（新 id），不改旧对象";
+        var svc = _svc.Recordings;
         if (svc is null) return;
         if ((SlotsBox.Text ?? "").Trim().Length == 0 && TitleBox.Text is not null) TitleBox.Text = "";
         var active = svc.Active();
         if (active.Ok) SetDraft(active.Result as JsonObject);
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -128,7 +119,7 @@ public sealed partial class RecordingPage : Page
             ReplayList.Items.Clear();
             if (rep["steps"] is JsonArray rsteps)
                 foreach (var n in rsteps) if (n is JsonObject row)
-                    ReplayList.Items.Add("#" + S(row["seq"]) + " [" + S(row["action"]) + "] " + (S(row["match"]) == "true" ? "match" : S(row["status"])) +
+                    ReplayList.Items.Add("#" + S(row["seq"]) + " [" + S(row["action"]) + "] " + (Truth(row["match"]) ? "match" : S(row["status"])) +
                         " · expected_after=" + S(row["expected_after"]) + " · actual_after=" + S(row["actual_after"]));
             IssuesText.Text = rep["failure"] is JsonObject f
                 ? ("回放失败 seq=" + S(f["seq"]) + " · code=" + S(f["code"]) + " · expected=" + S(f["expected"]) + " · actual=" + S(f["actual"]) +
@@ -181,8 +172,8 @@ public sealed partial class RecordingPage : Page
 
     private void OnStart(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
-        if (svc is null) { StartStatusText.Text = "核心尚未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        var svc = _svc.Recordings;
+        if (svc is null) { StartStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var slots = new Dictionary<string, string>();
         foreach (var line in (SlotsBox.Text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
@@ -197,7 +188,7 @@ public sealed partial class RecordingPage : Page
 
     private void OnStop(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { StartStatusText.Text = "先开始录制"; return; }
         var res = svc.Stop(_recId);
         if (!res.Ok) { StartStatusText.Text = "stop 失败：" + Err(res); return; }
@@ -207,7 +198,7 @@ public sealed partial class RecordingPage : Page
 
     private void OnCancel(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { StartStatusText.Text = "先开始录制"; return; }
         var res = svc.Cancel(_recId);
         if (!res.Ok) { StartStatusText.Text = "cancel 失败：" + Err(res); return; }
@@ -217,7 +208,7 @@ public sealed partial class RecordingPage : Page
 
     private void OnStep(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { StepStatusText.Text = "先开始录制（start）"; return; }
         var action = ActionBox.SelectedItem as string ?? "slot.set";
         JsonObject input;
@@ -239,7 +230,7 @@ public sealed partial class RecordingPage : Page
 
     private void OnEdit(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = "先开始录制并停止"; return; }
         if (!TrySeq(out var seq)) { ReviewStatusText.Text = "先在步骤列表选一步"; return; }
         var st = SelectedStep();
@@ -259,7 +250,7 @@ public sealed partial class RecordingPage : Page
 
     private void DecideSimple(string action)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { ReviewStatusText.Text = "先开始录制并停止"; return; }
         if (!TrySeq(out var seq)) { ReviewStatusText.Text = "先在步骤列表选一步"; return; }
         var res = svc.Decide(_recId, seq, action);
@@ -270,7 +261,7 @@ public sealed partial class RecordingPage : Page
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { CheckStatusText.Text = "先开始录制"; return; }
         var res = svc.Check(_recId);
         if (!res.Ok) { CheckStatusText.Text = "check 调用失败：" + Err(res); return; }
@@ -286,12 +277,12 @@ public sealed partial class RecordingPage : Page
         if (rep?["dependencies"] is JsonArray deps)
             foreach (var n in deps) if (n is JsonObject dp)
                 lines.Add("依赖: 第 " + S(dp["seq"]) + " 步需要 " + S(dp["what"]) + "（缺失来源 seq=" + S(dp["needs_seq"]) + "）");
-        IssuesText.Text = lines.Count == 0 ? (S(rep?["ok"]) == "true" ? "完整性校验通过" : "") : string.Join("\n", lines);
+        IssuesText.Text = lines.Count == 0 ? (Truth(rep?["ok"]) ? "完整性校验通过" : "") : string.Join("\n", lines);
     }
 
     private void OnRecompile(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { CheckStatusText.Text = "先开始录制"; return; }
         var res = svc.Recompile(_recId);
         if (!res.Ok) { CheckStatusText.Text = "recompile 失败：" + Err(res); return; }
@@ -301,9 +292,10 @@ public sealed partial class RecordingPage : Page
 
     private void OnReplay(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { ReplayStatusText.Text = "先开始录制"; return; }
-        var res = svc.Replay(_recId);
+        if (ConfirmSaveCheck.IsChecked != true) { ReplayStatusText.Text = "先勾选确认再回放：回放会从干净基准写回 recording 草稿（recordings/<id>.json）；未确认不写盘。"; return; }
+        var res = svc.Replay(_recId, true);
         if (!res.Ok) { ReplayStatusText.Text = "replay 调用失败：" + Err(res); return; }
         var result = res.Result as JsonObject;
         var report = result?["report"] as JsonObject;
@@ -315,18 +307,18 @@ public sealed partial class RecordingPage : Page
         ReplayList.Items.Clear();
         if (report["steps"] is JsonArray rows)
             foreach (var n in rows) if (n is JsonObject row)
-                ReplayList.Items.Add("#" + S(row["seq"]) + " [" + S(row["action"]) + "] " + (S(row["match"]) == "true" ? "match" : S(row["status"])) +
+                ReplayList.Items.Add("#" + S(row["seq"]) + " [" + S(row["action"]) + "] " + (Truth(row["match"]) ? "match" : S(row["status"])) +
                     " · expected_after=" + S(row["expected_after"]) + " · actual_after=" + S(row["actual_after"]));
         if (report["failure"] is JsonObject f)
             IssuesText.Text = "回放失败 seq=" + S(f["seq"]) + " · code=" + S(f["code"]) + " · expected=" + S(f["expected"]) +
                 " · actual=" + S(f["actual"]) + "\nmessage: " + S(f["message"]) + "\nfix: " + S(f["fix"]);
         else
-            IssuesText.Text = S(report["ok"]) == "true" ? "回放通过（每一步 match 且最终 digest 一致）：可确认保存为新做法。" : "";
+            IssuesText.Text = Truth(report["ok"]) ? "回放通过（每一步 match 且最终 digest 一致）：可确认保存为新做法。" : "";
     }
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        var svc = AppServices.Recordings;
+        var svc = _svc.Recordings;
         if (svc is null || _recId.Length == 0) { SaveStatusText.Text = "先开始录制"; return; }
         if (ConfirmSaveCheck.IsChecked != true) { SaveStatusText.Text = "先勾选「我确认保存为新的 nf-recipe」再保存（未确认不写任何文件）"; return; }
         var res = svc.Save(_recId, true);

@@ -24,6 +24,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class LocalModelPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _providers = new();
     private readonly List<JsonObject> _runs = new();
 
@@ -32,16 +33,7 @@ public sealed partial class LocalModelPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     private static string Arr(JsonNode? n)
     {
@@ -51,15 +43,12 @@ public sealed partial class LocalModelPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.LocalModels?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.LocalModels?.Root ?? "(未就绪)") +
             " · local-provider-list/show、local-model-check/show/list/verify 只读不写；local-provider-save / local-model-run 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）；失败 fail-closed 零写、未写 acceptance、不入稿；不联网外部、不存密钥、不回退云服务";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -116,10 +105,10 @@ public sealed partial class LocalModelPage : Page
 
     private void OnConfig(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var confirm = ConfirmCheck.IsChecked == true;
         var reason = ConfirmReasonBox.Text ?? "";
-        var r = AppServices.LocalModels.SaveConfig(RawConfigBox.Text ?? "", confirm, reason);
+        var r = _svc.LocalModels.SaveConfig(RawConfigBox.Text ?? "", confirm, reason);
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         ConfigResultText.Text = c is null ? "" : "已保存本地 provider 配置：id=" + S(c["id"]) + " · mode=" + S(c["mode"]) + " · model=" + S(c["model"]) +
@@ -131,8 +120,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.List();
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.List();
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         ProviderListText.Text = "本地 provider 配置数=" + S(c?["count"]) + " · invalid=" + (c?["invalid"] as JsonArray)?.Count + " · list_digest=" + S(c?["list_digest"]);
@@ -157,8 +146,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.Show(ProviderIdBox.Text ?? "");
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.Show(ProviderIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         ConfigResultText.Text = "本地 provider 配置：id=" + S(c?["id"]) + " · name=" + S(c?["name"]) + " · mode=" + S(c?["mode"]) +
@@ -178,8 +167,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.Check(ProviderIdBox.Text ?? "");
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.Check(ProviderIdBox.Text ?? "");
         if (!r.Ok)
         {
             CheckResultText.Text = "连通检查失败（fail-closed）：" + Err(r);
@@ -201,10 +190,10 @@ public sealed partial class LocalModelPage : Page
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var confirm = ConfirmCheck.IsChecked == true;
         var reason = string.IsNullOrWhiteSpace(ReasonBox.Text) ? (ConfirmReasonBox.Text ?? "") : (ReasonBox.Text ?? "");
-        var r = AppServices.LocalModels.Run(ProviderIdBox.Text ?? "", TaskIdBox.Text ?? "", CallIdBox.Text ?? "", confirm, reason);
+        var r = _svc.LocalModels.Run(ProviderIdBox.Text ?? "", TaskIdBox.Text ?? "", CallIdBox.Text ?? "", confirm, reason);
         if (!r.Ok)
         {
             RunResultText.Text = "本地运行失败（fail-closed 零写、未写 acceptance、不入稿）：" + Err(r);
@@ -229,8 +218,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnListRuns(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.ListRuns();
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.ListRuns();
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         RunListText.Text = "本地运行记录数=" + S(c?["count"]) + " · invalid=" + (c?["invalid"] as JsonArray)?.Count + " · list_digest=" + S(c?["list_digest"]);
@@ -261,8 +250,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnRunShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.ShowRun(RunIdBox.Text ?? "");
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.ShowRun(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         RunResultText.Text = "运行记录：run_id=" + S(c?["run_id"]) + " · status=" + S(c?["status"]) + " · provider_id=" + S(c?["provider_id"]) +
@@ -277,8 +266,8 @@ public sealed partial class LocalModelPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.LocalModels.Verify(RunIdBox.Text ?? "");
+        if (_svc.LocalModels is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.LocalModels.Verify(RunIdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         var c = r.StructuredContent;
         var lines = new List<string> {

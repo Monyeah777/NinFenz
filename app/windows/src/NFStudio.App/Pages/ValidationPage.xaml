@@ -13,6 +13,6 @@
             <Button Content="AI review" Click="OnAiReview" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="只读 project-validate；不写回。" Foreground="Gray" />
+        <TextBlock Text="只读 project-validate；不写回。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

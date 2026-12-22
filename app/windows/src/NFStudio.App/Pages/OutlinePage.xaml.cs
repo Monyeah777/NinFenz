@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class OutlinePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly OutlineService _service = new();
 
     public OutlinePage()
@@ -16,7 +17,7 @@ public sealed partial class OutlinePage : Page
 
     private void Refresh()
     {
-        var markdown = AppServices.Ensure() ? AppServices.Workbench!.Markdown : "";
+        var markdown = _svc.Ensure() ? _svc.Workbench!.Markdown : "";
         var headings = _service.Headings(markdown);
         OutlineList.Items.Clear();
         foreach (var heading in headings) OutlineList.Items.Add(heading);
@@ -27,8 +28,8 @@ public sealed partial class OutlinePage : Page
 
     private void Apply(Func<string, string> action)
     {
-        if (!AppServices.Ensure()) return;
-        var workbench = AppServices.Workbench!;
+        if (!_svc.Ensure()) return;
+        var workbench = _svc.Workbench!;
         workbench.SetMarkdown(action(workbench.Markdown));
         Refresh();
         StatusText.Text = "大纲已更新；再次装配会按草稿重算。";
@@ -42,18 +43,18 @@ public sealed partial class OutlinePage : Page
 
     private void OnSolve(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
+        if (!_svc.Ensure()) return;
         var sections = int.TryParse(TargetSectionsBox.Text, out var s) ? s : 6;
         var words = int.TryParse(TargetWordsBox.Text, out var w) ? w : 6000;
-        var plan = new OutlineSolver().Solve(AppServices.Workbench!.Markdown, sections, words);
+        var plan = new OutlineSolver().Solve(_svc.Workbench!.Markdown, sections, words);
         AnalysisText.Text = plan.Rationale + "\n预算：" + string.Join(" / ", plan.Budgets);
     }
 
     private void OnAnalyze(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        var rhythm = new OutlineSolver().Rhythm(AppServices.Workbench!.Markdown);
-        var edges = new OutlineSolver().Graph(AppServices.Workbench!.Markdown);
+        if (!_svc.Ensure()) return;
+        var rhythm = new OutlineSolver().Rhythm(_svc.Workbench!.Markdown);
+        var edges = new OutlineSolver().Graph(_svc.Workbench!.Markdown);
         AnalysisText.Text = $"节奏评分 {rhythm.Score} · {string.Join("；", rhythm.Reasons)}\n论证边 {edges.Count}（顺序）";
     }
 

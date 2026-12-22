@@ -5,6 +5,6 @@
     <StackPanel Spacing="12" Padding="24">
         <TextBlock Text="Blocks" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="SummaryText" />
-        <TextBlock Text="只读分类；不伪造富块编辑。" Foreground="Gray" />
+        <TextBlock Text="只读分类；不伪造富块编辑。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

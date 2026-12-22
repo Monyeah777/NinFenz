@@ -30,17 +30,17 @@ public sealed class RecordingService
         new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
     private string CanonicalText(JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         return r.Ok ? S(r.Result?["canonical"]) : "";
     }
     private CoreResponse WriteCanonical(string path, JsonNode node)
     {
-        var r = _client.Call("canonical", new JsonObject { ["value"] = node.DeepClone() });
+        var r = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = node.DeepClone() });
         if (!r.Ok) return r;
         var text = S(r.Result?["canonical"]);
         if (text.Length == 0) return Fail("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return new CoreResponse(true, 0, node.DeepClone(), null);
     }
     private static JsonObject? ReadObj(string path)
@@ -52,7 +52,7 @@ public sealed class RecordingService
     private string ActivePath => Path.Combine(_home, "recordings", "active.json");
 
     private CoreResponse ShowCore(string recordingId) =>
-        _client.Call("recording-show", new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
+        _client.Call(CoreOps.op_recording_show, new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
 
     public CoreResponse Show(string recordingId) => ShowCore(recordingId);
 
@@ -102,7 +102,7 @@ public sealed class RecordingService
             foreach (var kv in parameters) po[kv.Key] = kv.Value;
             req["parameters"] = po;
         }
-        return _client.Call("recording-start", req);
+        return _client.Call(CoreOps.op_recording_start, req);
     }
 
     public CoreResponse Step(string recordingId, string action, JsonObject input, string? label = null)
@@ -112,18 +112,18 @@ public sealed class RecordingService
             ["root"] = _home, ["recording_id"] = recordingId, ["action"] = action, ["input"] = input.DeepClone(),
         };
         if (!string.IsNullOrWhiteSpace(label)) req["label"] = label!.Trim();
-        return _client.Call("recording-step", req);
+        return _client.Call(CoreOps.op_recording_step, req);
     }
 
     public CoreResponse Stop(string recordingId) =>
-        _client.Call("recording-stop", new JsonObject
+        _client.Call(CoreOps.op_recording_stop, new JsonObject
         {
             ["root"] = _home, ["recording_id"] = recordingId,
             ["at"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
         });
 
     public CoreResponse Cancel(string recordingId) =>
-        _client.Call("recording-cancel", new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
+        _client.Call(CoreOps.op_recording_cancel, new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
 
     public CoreResponse Decide(string recordingId, int seq, string action, string? label = null,
         JsonNode? value = null, string? format = null)
@@ -135,23 +135,28 @@ public sealed class RecordingService
         if (!string.IsNullOrWhiteSpace(label)) req["label"] = label!.Trim();
         if (value is not null) req["value"] = value.DeepClone();
         if (!string.IsNullOrWhiteSpace(format)) req["format"] = format!.Trim();
-        return _client.Call("recording-decide", req);
+        return _client.Call(CoreOps.op_recording_decide, req);
     }
 
     public CoreResponse Recompile(string recordingId) =>
-        _client.Call("recording-recompile", new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
+        _client.Call(CoreOps.op_recording_recompile, new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
 
     public CoreResponse Check(string recordingId) =>
-        _client.Call("recording-check", new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
+        _client.Call(CoreOps.op_recording_check, new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
 
     /// <summary>只读 core recording-replay（从 base_snapshot 干净副本）；把 updated draft 写回 <home>/recordings/&lt;id&gt;.json。</summary>
-    public CoreResponse Replay(string recordingId)
+    public CoreResponse Replay(string recordingId, bool confirm = false)
     {
-        var env = _client.Call("recording-replay", new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
+        var env = _client.Call(CoreOps.op_recording_replay, new JsonObject { ["root"] = _home, ["recording_id"] = recordingId });
         if (!env.Ok) return env;
         var result = env.Result as JsonObject;
         if (result?["draft"] is JsonObject updated)
         {
+            // core recording-replay 声明只读（side_effect=none）；C# 侧写回草稿是额外写，必须显式确认。
+            if (!confirm)
+                return new CoreResponse(false, 3, result?.DeepClone(), new CoreError("NF-E-003",
+                    "recording-replay 将把回放结果写回 recordings/<id>.json；需要显式确认（confirm=true）",
+                    "在录制页勾选确认后再回放；未确认不写盘", 3));
             var w = WriteCanonical(DraftPath(recordingId), updated);
             if (!w.Ok) return w;
         }
@@ -163,6 +168,6 @@ public sealed class RecordingService
     {
         var req = new JsonObject { ["root"] = _home, ["recording_id"] = recordingId, ["confirm"] = confirm };
         if (!string.IsNullOrWhiteSpace(expectDigest)) req["expect_digest"] = expectDigest!.Trim();
-        return _client.Call("recording-save", req);
+        return _client.Call(CoreOps.op_recording_save, req);
     }
 }

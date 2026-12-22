@@ -165,6 +165,78 @@ catch (Exception ex)
     failures.Add("capability catalog smoke crashed: " + ex.Message);
 }
 
+// 2026-12-21 审计修补回归：Portable 不导出私钥、Merge base 缺失先备份、签名钥匙 fail-closed
+try
+{
+    var secBase = Path.Combine(AppContext.BaseDirectory, "sec-" + Guid.NewGuid().ToString("N"));
+    var secRoot = Path.Combine(secBase, "home");
+    Directory.CreateDirectory(Path.Combine(secRoot, "iade", "keys"));
+    File.WriteAllText(Path.Combine(secRoot, "iade", "keys", "ed25519-private.pk8"), "PRIVATE");
+    File.WriteAllText(Path.Combine(secRoot, "keep.txt"), "keep");
+    var secZip = Path.Combine(secBase, "export.zip");
+    new PortableService().Export(secRoot, secZip);
+    using (var z = System.IO.Compression.ZipFile.OpenRead(secZip))
+        Check(z.Entries.All(e => !e.FullName.Contains("iade/keys")), "portable export excludes iade keys");
+    Check(Directory.GetDirectories(secBase, "nf-portable-*").Length == 0, "portable export temp cleaned");
+    var remoteRoot = Path.Combine(secBase, "remote");
+    Directory.CreateDirectory(remoteRoot);
+    File.WriteAllText(Path.Combine(remoteRoot, "keep.txt"), "remote-different");
+    var remoteZip = Path.Combine(secBase, "remote.zip");
+    new PortableService().Export(remoteRoot, remoteZip);
+    var mr = new PortableService().Merge(remoteZip, secRoot);
+    Check(mr.Conflicts.Contains("keep.txt"), "portable merge missing-base counts conflict");
+    Check(Directory.GetFiles(Path.Combine(secRoot, "backups", "portable"), "*", SearchOption.AllDirectories).Length > 0, "portable merge backs up before overwrite");
+    var signHome = Path.Combine(secBase, "sign");
+    var signer1 = new IadeSigningService(signHome);
+    _ = signer1.PublicKeyBase64();
+    var privPath = Path.Combine(signHome, "iade", "keys", "ed25519-private.pk8");
+    var prvBefore = File.ReadAllBytes(privPath);
+    File.Delete(Path.Combine(signHome, "iade", "keys", "ed25519-public.x509"));
+    var refused = false;
+    try { _ = new IadeSigningService(signHome).Fingerprint(); }
+    catch (InvalidOperationException) { refused = true; }
+    Check(refused, "signing missing public key fails closed");
+    Check(File.ReadAllBytes(privPath).SequenceEqual(prvBefore), "signing missing public key keeps private key bytes");
+    try { Directory.Delete(secBase, true); } catch { }
+}
+catch (Exception ex) { failures.Add("security regressions crashed: " + ex.Message); }
+
+// 2026-12-21 Q-02 第二阶段：Agent 计划纯构造抽到 AgentPlanFactory（可单测）
+var agentPlan = AgentPlanFactory.BuiltinPlan("g", "suggest", "d1", "T", "# body", "ap_test");
+Check(agentPlan["schema"]?.GetValue<string>() == "nf-agent-plan/1", "agent plan factory schema");
+Check(agentPlan["steps"] is System.Text.Json.Nodes.JsonArray aps && aps.Count == 1 && aps[0]?["tool"]?.GetValue<string>() == "fulltext-search", "agent plan factory builtin step");
+var agentAuto = AgentPlanFactory.AutoPlanSteps("请做质量检查", "d1", "T", "# body");
+Check(agentAuto.Count == 2 && agentAuto[1]?["tool"]?.GetValue<string>() == "quality-lite", "agent plan factory auto quality");
+Check(AgentPlanFactory.AutoPlanSteps("hello", "d1", "T", "# body").Count == 1, "agent plan factory auto single");
+
+// 2026-12-21 Q-02 第二阶段：WorkbenchPlanText（StepLine / ProvenanceFor）
+var wptLine = WorkbenchPlanText.StepLine(new System.Text.Json.Nodes.JsonObject { ["id"] = "S01", ["stage"] = "N01", ["executor"] = "module", ["module"] = "mod-a" });
+Check(wptLine == "S01 · N01 · module · mod-a", "workbench plan text step line");
+Check(WorkbenchPlanText.StepLine(new System.Text.Json.Nodes.JsonObject { ["id"] = "S02" }) == "S02 ·  · ", "workbench plan text no module");
+var wptInputs = new System.Text.Json.Nodes.JsonObject { ["SLT-01"] = "x", ["SLT-02"] = "y" };
+var wptProv = new Dictionary<string, string> { ["SLT-01"] = "asset-1" };
+var wptResult = WorkbenchPlanText.ProvenanceFor(wptInputs, wptProv);
+Check(wptResult.Provenance.Count == 1 && wptResult.Provenance["SLT-01"]?.GetValue<string>() == "asset-1", "workbench plan text provenance");
+Check(wptResult.Labels.Count == 1 && wptResult.Labels[0] == "SLT-01 ← asset-1", "workbench plan text provenance label");
+
+// 2026-12-22 i18n 基建：Localization 默认中文 + en-US 查表 + 回退
+Localization.SetLanguage("zh-CN");
+Check(Localization.T("nav.workbench", "工作台") == "工作台", "localization zh baseline");
+Check(Localization.Nav("工作台") == "工作台", "localization nav zh");
+Localization.SetLanguage("en-US");
+Check(Localization.Nav("工作台") == "Workbench", "localization nav en");
+Localization.SetLanguage("zh-CN");
+Localization.SetLanguage("en-US");
+Check(Localization.T("nav.workbench", "工作台") == "Workbench", "localization en lookup");
+Check(Localization.T("no.such.key", "回退中文") == "回退中文", "localization fallback");
+Localization.SetLanguage("zh-CN");
+
+// 2026-12-22 Q-02: AdeGraphView.ScopeClosure（ADE 粒度过滤的闭包）
+var adeChildren = new Dictionary<string, List<string>> { ["scope"] = new() { "a", "b" }, ["a"] = new() { "c" } };
+var adeClosure = AdeGraphView.ScopeClosure(adeChildren, "scope");
+Check(adeClosure.SetEquals(new[] { "scope", "a", "b", "c" }), "ade graph closure includes descendants");
+Check(AdeGraphView.ScopeClosure(new Dictionary<string, List<string>>(), "x").SetEquals(new[] { "x" }), "ade graph closure single node");
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

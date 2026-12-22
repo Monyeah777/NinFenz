@@ -8,10 +8,10 @@
             <Button x:Name="BackButton" Content="← 返回列表" Click="OnBack" AutomationProperties.Name="返回生产单列表" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock x:Name="MetaText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="MetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="NextActionText" TextWrapping="Wrap" />
-            <TextBlock x:Name="LastErrorText" TextWrapping="Wrap" Foreground="DarkOrange" />
-            <TextBlock x:Name="DigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="LastErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+            <TextBlock x:Name="DigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBlock x:Name="AddressText" TextWrapping="Wrap" />
                 <Button x:Name="CopyAddressButton" Content="复制地址" Click="OnCopyAddress" AutomationProperties.Name="复制对象地址" />
@@ -26,7 +26,7 @@
             <TextBox x:Name="DryRunPlanPathBox" PlaceholderText="nf-assembly-plan/2 JSON 路径" AutomationProperties.Name="装配计划 JSON 路径" KeyDown="OnDryRunPlanKeyDown" />
             <Button x:Name="DryRunButton" Content="干跑" Click="OnDryRun" AutomationProperties.Name="干跑（只读预演）" />
             <TextBlock x:Name="DryRunStatusText" TextWrapping="Wrap" />
-            <TextBlock x:Name="DryRunDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="DryRunDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="DryRunSummaryText" TextWrapping="Wrap" />
             <TextBlock Text="槽（槽 / 状态 / 来源 / 候选 / 阻断）" FontWeight="Bold" />
             <ListView x:Name="DryRunSlotsList" Height="140" SelectionMode="Single" IsItemClickEnabled="True" SelectionChanged="OnDryRunSlotSelected" ItemClick="OnDryRunSlotClick" KeyDown="OnDryRunSlotsKeyDown" AutomationProperties.Name="干跑槽位列表" />
@@ -41,7 +41,7 @@
                 <TextBox x:Name="CanBuildInventoryPathBox" PlaceholderText="nf-can-build-inventory/1 快照 JSON 路径（留空 → 数据根 inventory.json，或 verdict=unknown）" AutomationProperties.Name="预检 inventory 快照路径" />
                 <Button x:Name="CanBuildButton" Content="可满足性预检" Click="OnCanBuild" AutomationProperties.Name="可满足性预检（只读）" />
                 <TextBlock x:Name="CanBuildVerdictText" TextWrapping="Wrap" />
-                <TextBlock x:Name="CanBuildDigestText" Foreground="Gray" TextWrapping="Wrap" />
+                <TextBlock x:Name="CanBuildDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                 <TextBlock x:Name="CanBuildSummaryText" TextWrapping="Wrap" />
                 <TextBlock Text="条件（requirement / 状态 / 证据）" FontWeight="Bold" />
                 <ListView x:Name="CanBuildRequirementsList" Height="120" AutomationProperties.Name="预检条件列表" />
@@ -80,7 +80,7 @@
             <CheckBox x:Name="ReproConfirmGatesCheck" Content="重建时显式确认计划中的 gate 步（不勾选则不跳过 gate）" AutomationProperties.Name="重建时显式确认 gate 步" />
             <Button x:Name="ReproVerifyButton" Content="校验复现包" Click="OnReproVerify" AutomationProperties.Name="校验复现包（只读）" />
             <Button x:Name="ReproRebuildButton" Content="导入后重建（→ 全新 root）" Click="OnReproRebuild" AutomationProperties.Name="导入后重建复现包（写入全新 root）" />
-            <TextBlock x:Name="ReproDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="ReproDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="ReproStatusText" TextWrapping="Wrap" />
             <TextBlock Text="复现包输出比对（matched / differs / missing / extra）" FontWeight="Bold" />
             <ListView x:Name="ReproOutputsList" Height="120" SelectionMode="None" AutomationProperties.Name="复现包输出比对列表" />
@@ -92,7 +92,7 @@
             <Button x:Name="LockShowButton" Content="查看运行锁与可用升级（只读）" Click="OnLockShow" AutomationProperties.Name="查看运行锁、lock_digest 与可用升级（只读）" />
             <Button x:Name="LockUpgradesButton" Content="检查可用升级（仅提示）" Click="OnLockUpgrades" AutomationProperties.Name="检查可用升级：仅提示，不改旧锁，新单才用新版本" />
             <Button x:Name="LockVerifyButton" Content="校验运行锁" Click="OnLockVerify" AutomationProperties.Name="校验运行锁（缺件/同版本异内容/篡改 fail-closed）" />
-            <TextBlock x:Name="LockDigestText" Foreground="Gray" TextWrapping="Wrap" />
+            <TextBlock x:Name="LockDigestText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="LockStatusText" TextWrapping="Wrap" />
             <ListView x:Name="LockPackagesList" Height="120" SelectionMode="None" AutomationProperties.Name="运行锁依赖列表：kind、id、version、digest" />
             <ListView x:Name="LockUpgradesList" Height="100" SelectionMode="None" AutomationProperties.Name="可用升级列表（仅提示；major 文字标不相容）" />

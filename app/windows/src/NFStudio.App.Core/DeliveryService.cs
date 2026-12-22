@@ -53,7 +53,7 @@ public sealed class DeliveryService
                 files = files.Select(f => new { path = f.Path, sha256 = f.Hash }).ToArray()
             };
             var manifestPath = Path.Combine(packageDir, "manifest.json");
-            File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
+            AtomicFile.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
             var zip = Path.Combine(root, "deliveries", "NF-" + stamp + ".zip");
             ZipFile.CreateFromDirectory(packageDir, zip);
             var message = files.Count + " 个文件" + (missing.Count == 0 ? "" : "；失败格式：" + string.Join(", ", missing));
@@ -61,7 +61,7 @@ public sealed class DeliveryService
         }
         finally
         {
-            try { Directory.Delete(temp, true); } catch { }
+            try { Directory.Delete(temp, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
     }
 

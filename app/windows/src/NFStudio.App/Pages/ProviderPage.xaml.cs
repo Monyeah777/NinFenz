@@ -22,6 +22,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ProviderPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _providers = new();
     private readonly List<JsonObject> _candidates = new();
     private readonly List<JsonObject> _plans = new();
@@ -31,16 +32,7 @@ public sealed partial class ProviderPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     private static string Arr(JsonNode? n)
     {
@@ -50,15 +42,12 @@ public sealed partial class ProviderPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Providers?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Providers?.Root ?? "(未就绪)") +
             " · provider-card-list/show/validate、route-plan/show/list/verify 只读不写；provider-card-save / route-save / provider-needs-attach 是写 op（fs_write + capability edit + consent；attach-needs 还要 confirm+reason）；不联网、不调用真实 provider；换 provider 不改 task/recipe 做法或摘要";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -125,9 +114,9 @@ public sealed partial class ProviderPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Providers.List();
+        var res = _svc.Providers.List();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ProviderList.Items.Clear();
         _providers.Clear();
@@ -171,19 +160,19 @@ public sealed partial class ProviderPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
-        var res = AppServices.Providers.Show(ProviderIdBox.Text);
+        var res = _svc.Providers.Show(ProviderIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject c) { ErrorText.Text = Err(res); CardSummaryText.Text = "查看失败（能力卡不存在或被改）"; return; }
         RenderCard(c);
     }
 
     private void OnValidate(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         var json = CardJsonBox.Text.Trim();
-        var res = json.Length > 0 ? AppServices.Providers.Validate(json, null) : AppServices.Providers.Validate(null, ProviderIdBox.Text);
+        var res = json.Length > 0 ? _svc.Providers.Validate(json, null) : _svc.Providers.Validate(null, ProviderIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -204,10 +193,10 @@ public sealed partial class ProviderPage : Page
 
     private void OnSaveCard(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (CardJsonBox.Text.Trim().Length == 0) { ErrorText.Text = "请先在能力卡 JSON 输入框填写 nf-provider-capability/1 能力卡"; return; }
-        var res = AppServices.Providers.SaveCard(CardJsonBox.Text);
+        var res = _svc.Providers.SaveCard(CardJsonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject c) { ErrorText.Text = Err(res); return; }
         RenderCard(c);
         ProviderSummaryText.Text = "能力卡已保存：<root>/provider-cards/" + S(c["id"]) + ".json · provider_digest=" + S(c["provider_digest"]) +
@@ -273,7 +262,7 @@ public sealed partial class ProviderPage : Page
 
     private void OnPlan(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (NeedsBox.Text.Trim().Length == 0 && RequestBox.Text.Trim().Length == 0)
         {
@@ -281,8 +270,8 @@ public sealed partial class ProviderPage : Page
             return;
         }
         var res = NeedsBox.Text.Trim().Length > 0
-            ? AppServices.Providers.Plan(NeedsBox.Text)
-            : AppServices.Providers.PlanFromRequest(RequestBox.Text);
+            ? _svc.Providers.Plan(NeedsBox.Text)
+            : _svc.Providers.PlanFromRequest(RequestBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderPlan(r);
         if (PlanIdBox.Text.Trim().Length == 0) PlanIdBox.Text = S(r["id"]);
@@ -290,10 +279,10 @@ public sealed partial class ProviderPage : Page
 
     private void OnSavePlan(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (NeedsBox.Text.Trim().Length == 0) { ErrorText.Text = "保存路线计划需要 needs JSON（NeedsBox）"; return; }
-        var res = AppServices.Providers.SavePlan(NeedsBox.Text);
+        var res = _svc.Providers.SavePlan(NeedsBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderPlan(r);
         AttachSummaryText.Text = "路线计划已保存：<root>/route-plans/" + S(r["id"]) + ".json（同 id 同 digest 幂等；被改拒覆盖）";
@@ -302,19 +291,19 @@ public sealed partial class ProviderPage : Page
 
     private void OnShowPlan(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         if (PlanIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请填 plan_id（rp_…）或先计算/列出计划"; return; }
-        var res = AppServices.Providers.ShowPlan(PlanIdBox.Text);
+        var res = _svc.Providers.ShowPlan(PlanIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         RenderPlan(r);
     }
 
     private void OnListPlans(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
-        var res = AppServices.Providers.ListPlans();
+        var res = _svc.Providers.ListPlans();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         PlanList.Items.Clear();
         _plans.Clear();
@@ -383,10 +372,10 @@ public sealed partial class ProviderPage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         var json = PlanJsonBox.Text.Trim();
-        var res = json.Length > 0 ? AppServices.Providers.Verify(null, json) : AppServices.Providers.Verify(PlanIdBox.Text, null);
+        var res = json.Length > 0 ? _svc.Providers.Verify(null, json) : _svc.Providers.Verify(PlanIdBox.Text, null);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
@@ -407,7 +396,7 @@ public sealed partial class ProviderPage : Page
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Providers is null) { ErrorText.Text = "能力卡服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         AttachSummaryText.Text = "";
         var tid = TaskIdBox.Text.Trim();
@@ -415,7 +404,7 @@ public sealed partial class ProviderPage : Page
         if (tid.Length == 0 && rp.Length == 0) { ErrorText.Text = "挂接 needs 需要 task_id（st_…）或 recipe_path（root 内相对路径）"; return; }
         if (NeedsBox.Text.Trim().Length == 0) { ErrorText.Text = "挂接 needs 需要 needs JSON（NeedsBox 只含能力/上下文/隐私/离线/成本）"; return; }
         var target = tid.Length > 0 ? "task" : "recipe";
-        var res = AppServices.Providers.AttachNeeds(target, tid.Length > 0 ? tid : null, tid.Length > 0 ? null : rp,
+        var res = _svc.Providers.AttachNeeds(target, tid.Length > 0 ? tid : null, tid.Length > 0 ? null : rp,
             NeedsBox.Text, ConfirmCheck.IsChecked == true, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         AttachSummaryText.Text = "provider_needs 已挂接：target=" + S(r["target_kind"]) + " " + S(r["previous_target_id"]) + " -> " + S(r["target_id"]) +

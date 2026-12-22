@@ -7,6 +7,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class ReviewPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private string _path = "";
 
     public ReviewPage()
@@ -16,6 +17,7 @@ public sealed partial class ReviewPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
         _path = e.Parameter as string ?? "";
         var project = new ProjectStore().Read(_path);
@@ -27,12 +29,12 @@ public sealed partial class ReviewPage : Page
 
     private void Save(bool approve)
     {
-        if (!AppServices.Ensure())
+        if (!_svc.Ensure())
         {
-            StatusText.Text = AppServices.Error;
+            StatusText.Text = _svc.Error;
             return;
         }
-        var response = AppServices.ProjectEditor!.Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
+        var response = _svc.ProjectEditor!.Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
         StatusText.Text = response.Ok ? (approve ? "已通过并写回" : "已驳回并写回") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

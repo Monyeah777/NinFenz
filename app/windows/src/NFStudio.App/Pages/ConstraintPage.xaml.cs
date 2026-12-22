@@ -21,6 +21,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ConstraintPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _packs = new();
     private readonly List<JsonObject> _rules = new();
 
@@ -29,16 +30,7 @@ public sealed partial class ConstraintPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     private static List<string> Csv(string? raw) =>
         (raw ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -46,15 +38,12 @@ public sealed partial class ConstraintPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Constraints?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Constraints?.Root ?? "(未就绪)") +
             " · constraint-pack-list/show/validate/eval 只读不写；constraint-attach 是写 op（fs_write + capability edit + consent），把 pinned {id,version,digest,disabled_rules?} 挂到 task 生成新 task 版本（旧任务文件不变）";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -128,7 +117,7 @@ public sealed partial class ConstraintPage : Page
             {
                 if (node is not JsonObject r) continue;
                 _rules.Add(r);
-                var en = S(r["enabled"]) == "true" ? "enabled" : "DISABLED(pack)";
+                var en = Truth(r["enabled"]) ? "enabled" : "DISABLED(pack)";
                 RuleList.Items.Add("rule " + S(r["id"]) + " · [" + S(r["level"]) + "/" + S(r["kind"]) + "] · " + en +
                     " · message=" + S(r["message"]) + " · fix=" + S(r["fix"]) +
                     " · params=" + (r["params"]?.ToJsonString() ?? "{}"));
@@ -142,7 +131,7 @@ public sealed partial class ConstraintPage : Page
     private void RenderReport(JsonObject r)
     {
         var c = r["counts"] as JsonObject;
-        VerdictText.Text = (S(r["passed"]) == "true" ? "PASS 通过" : "FAIL 不通过") +
+        VerdictText.Text = (Truth(r["passed"]) ? "PASS 通过" : "FAIL 不通过") +
             " · violations=" + S(c?["violations"]) + " · errors=" + S(c?["errors"]) + " · warnings=" + S(c?["warnings"]) +
             " · rules_checked=" + S(c?["rules_checked"]) + " · rules_disabled=" + S(c?["rules_disabled"]) +
             " · truncated=" + S(r["truncated"]) + " · report_digest=" + S(r["report_digest"]);
@@ -188,9 +177,9 @@ public sealed partial class ConstraintPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Constraints.List();
+        var res = _svc.Constraints.List();
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         PackList.Items.Clear();
         _packs.Clear();
@@ -229,9 +218,9 @@ public sealed partial class ConstraintPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Constraints.Show(PackIdBox.Text, VersionBox.Text);
+        var res = _svc.Constraints.Show(PackIdBox.Text, VersionBox.Text);
         if (res.Error is not null || res.Result is not JsonObject p) { ErrorText.Text = Err(res); VerdictText.Text = "查看失败（包不存在或被改）"; return; }
         RenderPack(p);
         VerdictText.Text = "已载入约束包 " + S(p["id"]) + "@" + S(p["version"]) + " · pack_digest=" + S(p["pack_digest"]) + " · 规则级 enabled 假=包内关闭；挂接处可再 disabled_rules";
@@ -239,7 +228,7 @@ public sealed partial class ConstraintPage : Page
 
     private void RunEval(Func<CoreResponse> call)
     {
-        if (AppServices.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (PackIdBox.Text.Trim().Length == 0) { ErrorText.Text = "请先填包 id（cp_…）或刷新包列表选一行"; return; }
         var res = call();
@@ -248,14 +237,14 @@ public sealed partial class ConstraintPage : Page
     }
 
     private void OnEvalText(object sender, RoutedEventArgs e) =>
-        RunEval(() => AppServices.Constraints!.Eval(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
+        RunEval(() => _svc.Constraints!.Eval(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
 
     private void OnEvalOutput(object sender, RoutedEventArgs e) =>
-        RunEval(() => AppServices.Constraints!.EvalOutput(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
+        RunEval(() => _svc.Constraints!.EvalOutput(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Constraints is null) { ErrorText.Text = "约束包服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ErrorText.Text = "";
         AttachSummaryText.Text = "";
         if (PackIdBox.Text.Trim().Length == 0 || TaskIdBox.Text.Trim().Length == 0)
@@ -263,7 +252,7 @@ public sealed partial class ConstraintPage : Page
             ErrorText.Text = "需要包 id（先刷新包列表或查看规则）与 task_id（st_…）";
             return;
         }
-        var res = AppServices.Constraints.Attach(PackIdBox.Text, VersionBox.Text, TaskIdBox.Text, DisabledRulesBox.Text,
+        var res = _svc.Constraints.Attach(PackIdBox.Text, VersionBox.Text, TaskIdBox.Text, DisabledRulesBox.Text,
             ConfirmCheck.IsChecked == true, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); VerdictText.Text = "挂接被拒绝（零写）"; return; }
         var att = r["attachment"] as JsonObject;

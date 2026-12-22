@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="同源多形投影（V6-30；nf-projection-graph/1：来源图 → longform/cards/qa placements；改 source 只重投影 affected；每 placement 可本地微调并保留来源链）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="同源多形投影标题：同一来源图投影到长文 卡片 问答三形态 改一个事实列出三形态受影响位置 重投影只动 affected 本地微调保留来源链" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源本体：point-units computed-numbers 只读引用 不复制正文；投影存于 root/projections" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源本体：point-units computed-numbers 只读引用 不复制正文；投影存于 root/projections" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="IdBox" Header="projection graph id（proj_...）" Width="300" AutomationProperties.Name="投影图 id 输入：proj_ 开头小写字母数字" />
                 <Button x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新投影图列表：projection-list 只读，显示 fresh 或 affected 摘要" />
@@ -39,8 +39,8 @@
             <TextBlock Text="影响面（projection-impact：每条 affected 给 placement_id / form / unit_id / path / source_id / tweaked / old→new source digest / old→new render digest；summary=列表；点条目加载对应 placement）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="ImpactList" Height="180" SelectionMode="Single" SelectionChanged="OnImpactSelected" KeyDown="OnImpactKeyDown" AutomationProperties.Name="影响面列表：affected positions 三条形态 form unit path 新旧 digest；selected 时高亮对应 placement；summary 计数与列表一致" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（fresh affected invalid source_error 已重投影 已微调 已还原），不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PRJ 错误码 message path fix，或 issues 的 code path message fix" />
-            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 point/computed-number 本体。" TextWrapping="Wrap" Foreground="Gray" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PRJ 错误码 message path fix，或 issues 的 code path message fix" />
+            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 point/computed-number 本体。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

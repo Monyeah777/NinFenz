@@ -13,6 +13,6 @@
             <Button Content="Merge" Click="OnMerge" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="本地优先；冲突覆盖前备份到 backups/portable。" Foreground="Gray" />
+        <TextBlock Text="本地优先；冲突覆盖前备份到 backups/portable。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

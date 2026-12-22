@@ -11,7 +11,7 @@
                 <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：保护锁返回" />
                 <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏保护锁帮助：锁定 创建 列表 原因 释放 留痕 阻塞提示 修复" />
             </StackPanel>
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show/digest/check-change 只读零写；create/release 是写操作需勾选确认并填非空原因与具名人类；被锁内容不可静默覆盖" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show/digest/check-change 只读零写；create/release 是写操作需勾选确认并填非空原因与具名人类；被锁内容不可静默覆盖" />
             <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填充目标 kind/path/pointer/行区间/selector 与原因、具名人类 by 再点创建；写操作需勾选 confirm 并填非空原因（缺→NF-PL-009/007/008 零写）；释放必须具名人类+原因并保留记录与 previous_lock_digests 链；check-change 只读，命中 active 锁→NF-PL-030（stale→NF-PL-020；不可复算→NF-PL-021），显示锁 id/原因/路径/fix。WinUI 构建/UI smoke/读屏器未实机跑。" />
 
             <TextBlock Text="1) 保护锁列表（只读 protection-lock-list；含 active 与 released 释放历史；坏/被改记录进 invalid 不静默跳过）" FontWeight="Bold" TextWrapping="Wrap" />

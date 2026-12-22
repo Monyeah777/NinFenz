@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class ExportPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public ExportPage()
     {
         InitializeComponent();
@@ -14,8 +15,8 @@ public sealed partial class ExportPage : Page
 
     private void OnPreview(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        PreviewBox.Text = AppServices.Workbench!.Markdown;
+        if (!_svc.Ensure()) return;
+        PreviewBox.Text = _svc.Workbench!.Markdown;
         SectionList.Items.Clear();
         foreach (var line in PreviewBox.Text.Split('\n').Where(l => l.TrimStart().StartsWith("#"))) SectionList.Items.Add(line.Trim());
         StatusText.Text = SectionList.Items.Count + " 个章节";
@@ -23,8 +24,8 @@ public sealed partial class ExportPage : Page
 
     private void OnRetry(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
-        StatusText.Text = AppServices.Workbench!.Build() ? AppServices.Workbench.Message : AppServices.Workbench.Error;
+        if (!_svc.Ensure()) return;
+        StatusText.Text = _svc.Workbench!.Build() ? _svc.Workbench.Message : _svc.Workbench.Error;
     }
 
     private ExportHistory History => new(NFStudio.App.Core.HomePaths.DataHome());
@@ -53,7 +54,7 @@ public sealed partial class ExportPage : Page
 
     private void OnExportAll(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
+        if (!_svc.Ensure()) return;
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
         try { Directory.CreateDirectory(outDir); }
@@ -62,8 +63,8 @@ public sealed partial class ExportPage : Page
         var lines = new List<string>();
         foreach (var format in new[] { "md", "docx", "zip", "json", "html", "epub", "pdf" })
         {
-            var success = AppServices.Workbench!.Export(outDir, format);
-            var message = success ? (AppServices.Workbench.Message ?? "ok") : (AppServices.Workbench.Error ?? "导出失败");
+            var success = _svc.Workbench!.Export(outDir, format);
+            var message = success ? (_svc.Workbench.Message ?? "ok") : (_svc.Workbench.Error ?? "导出失败");
             if (success) ok++; else lines.Add(format + ": " + message);
             History.Record(new ExportRecord(outDir, format, success ? "ok" : "failed", message, DateTime.Now.ToString("O")));
         }
@@ -73,14 +74,14 @@ public sealed partial class ExportPage : Page
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) return;
+        if (!_svc.Ensure()) return;
         var format = (FormatBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "md";
         var outDir = OutDirBox.Text.Trim();
         if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
         try { Directory.CreateDirectory(outDir); }
         catch (Exception ex) { StatusText.Text = "输出目录不可用：" + ex.Message; return; }
-        var ok = AppServices.Workbench!.Export(outDir, format);
-        var detail = ok ? (AppServices.Workbench.Message ?? "ok") : (AppServices.Workbench.Error ?? "导出失败");
+        var ok = _svc.Workbench!.Export(outDir, format);
+        var detail = ok ? (_svc.Workbench.Message ?? "ok") : (_svc.Workbench.Error ?? "导出失败");
         StatusText.Text = detail;
         History.Record(new ExportRecord(outDir, format, ok ? "ok" : "failed", detail, DateTime.Now.ToString("O")));
         RefreshHistory();

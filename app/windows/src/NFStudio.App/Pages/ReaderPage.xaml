@@ -23,7 +23,7 @@
             <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" />
             <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" />
         </StackPanel>
-        <TextBlock x:Name="PrintNote" Foreground="Gray" Visibility="Collapsed" />
+        <TextBlock x:Name="PrintNote" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
         <ScrollViewer x:Name="ReaderScroll" Height="520">
             <TextBlock x:Name="BodyText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontSize="16" />
         </ScrollViewer>

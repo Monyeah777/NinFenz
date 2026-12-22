@@ -47,7 +47,8 @@ if (-not $msbuild) {
 }
 if (-not $msbuild) { throw "MSBuild.exe not found (need Visual Studio MSBuild, not dotnet build)" }
 
-if (Test-Path $OutDir) { Remove-Item $OutDir -Recurse -Force }
+$finalOutDir = $OutDir
+$OutDir = Join-Path (Split-Path $OutDir) ("win-x64.staging-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 
 $selfContainedArg = "false"
@@ -74,6 +75,13 @@ $binPages = Join-Path $binDir "Pages"
 if (Test-Path $binPages) {
     New-Item -ItemType Directory -Path (Join-Path $OutDir "Pages") -Force | Out-Null
     Get-ChildItem $binPages -Filter *.xbf -File | Copy-Item -Destination (Join-Path $OutDir "Pages") -Force
+
+# Validate xbf coverage after copying bin Pages/*.xbf, before swapping into the final directory.
+$srcPages = (Get-ChildItem (Join-Path $repo "app/windows/src/NFStudio.App/Pages") -Filter *.xaml -File).Count
+$xbfPages = 0
+$xbfPagesDir = Join-Path $OutDir "Pages"
+if (Test-Path $xbfPagesDir) { $xbfPages = (Get-ChildItem $xbfPagesDir -Filter *.xbf -File).Count }
+if ($xbfPages -ne $srcPages) { throw ("xbf coverage mismatch: {0}/{1} (Pages/*.xbf vs Pages/*.xaml); final dir not replaced" -f $xbfPages, $srcPages) }
 }
 
 # Optional local OCR adapter (Windows.Media.Ocr); skipped if dotnet or the project is missing.
@@ -90,6 +98,10 @@ if (Test-Path $ocrProj) {
     }
 }
 
+# Build + copy all succeeded: now (and only now) replace the previous final directory.
+if (Test-Path $finalOutDir) { Remove-Item $finalOutDir -Recurse -Force }
+Move-Item -Path $OutDir -Destination $finalOutDir
+$OutDir = $finalOutDir
 $files = Get-ChildItem $OutDir -Recurse -File
 $size = ($files | Measure-Object -Property Length -Sum).Sum
 Write-Host ("output: {0}" -f $OutDir)

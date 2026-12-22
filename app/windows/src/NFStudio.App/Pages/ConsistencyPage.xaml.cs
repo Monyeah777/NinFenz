@@ -18,6 +18,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ConsistencyPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<JsonObject> _units = new();
     private readonly List<JsonObject> _mismatches = new();
     private JsonObject? _lastReport;
@@ -29,11 +30,6 @@ public sealed partial class ConsistencyPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -41,22 +37,17 @@ public sealed partial class ConsistencyPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查 policy/artifact 输入") + "（message 内含 path）";
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Consistency?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Consistency?.Root ?? "(未就绪)") +
             " · 策略：<root>/consistency-policies；报告：<root>/consistency-reports；只读输入：<root>/projections(V6-30 longform) + <root>/card-decks(V6-31 cards) + <root>/qa-sets(V6-32 qa) + point-units/computed-numbers(当前 source canonical)";
         RefreshPolicies();
         RefreshReports();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnRefresh(object sender, RoutedEventArgs e)
     {
@@ -66,13 +57,13 @@ public sealed partial class ConsistencyPage : Page
 
     private void RefreshPolicies()
     {
-        if (AppServices.Consistency is null)
+        if (_svc.Consistency is null)
         {
-            StatusText.Text = "一致性服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "一致性服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         PolicyList.Items.Clear();
-        var res = AppServices.Consistency.PolicyList();
+        var res = _svc.Consistency.PolicyList();
         if (res.Result is not JsonObject list)
         {
             ErrorText.Text = Err(res);
@@ -113,10 +104,10 @@ public sealed partial class ConsistencyPage : Page
 
     private void OnPolicyShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Consistency is null) return;
+        if (_svc.Consistency is null) return;
         var id = SelectedPolicyId();
         if (id.Length == 0) { StatusText.Text = "请选择或输入 policy id"; return; }
-        var res = AppServices.Consistency.PolicyShow(id);
+        var res = _svc.Consistency.PolicyShow(id);
         if (res.Result is not JsonObject sp)
         {
             ErrorText.Text = Err(res);
@@ -143,14 +134,14 @@ public sealed partial class ConsistencyPage : Page
             lines.Add("! [" + S(io["code"]) + "] " + S(io["path"]) + " " + S(io["message"]) + " → 修复：" + S(io["fix"]));
         }
         PolicyText.Text = string.Join("\n", lines);
-        ErrorText.Text = S(sp["valid"]) == "True" ? "" : string.Join("\n", lines.Where(l => l.StartsWith("! ")));
+        ErrorText.Text = Truth(sp["valid"]) ? "" : string.Join("\n", lines.Where(l => l.StartsWith("! ")));
     }
 
     private void RefreshReports()
     {
-        if (AppServices.Consistency is null) return;
+        if (_svc.Consistency is null) return;
         ReportList.Items.Clear();
-        var res = AppServices.Consistency.ReportList();
+        var res = _svc.Consistency.ReportList();
         if (res.Result is not JsonObject rl)
         {
             ErrorText.Text = Err(res);
@@ -170,10 +161,10 @@ public sealed partial class ConsistencyPage : Page
 
     private void OnRun(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Consistency is null) return;
+        if (_svc.Consistency is null) return;
         var id = SelectedPolicyId();
         if (id.Length == 0) { StatusText.Text = "请选择或输入 policy id"; return; }
-        var res = AppServices.Consistency.Check(id, DeckIdBox.Text, QaSetIdBox.Text);
+        var res = _svc.Consistency.Check(id, DeckIdBox.Text, QaSetIdBox.Text);
         if (res.Result is not JsonObject report)
         {
             ErrorText.Text = Err(res);
@@ -230,7 +221,7 @@ public sealed partial class ConsistencyPage : Page
             errs.Add("WARN [" + S(wo["code"]) + "] " + S(wo["path"]) + " " + S(wo["message"]));
         }
         ErrorText.Text = string.Join("\n", errs);
-        StatusText.Text = S(sm?["passed"]) == "True"
+        StatusText.Text = Truth(sm?["passed"])
             ? "一致性检查通过：所有声明单元三形态一致（passed=true）；仍不自动改任何内容"
             : "一致性检查未通过：mismatch=" + S(sm?["mismatch"]) + " missing=" + S(sm?["missing"]) + " unknown=" + S(sm?["unknown"]) +
               "（都不是 passed；选中 unit 看三形态 found/expected，选中 mismatch 看修复建议；修复需勾选确认）";
@@ -293,7 +284,7 @@ public sealed partial class ConsistencyPage : Page
 
     private bool EnsureWritable()
     {
-        if (AppServices.Consistency is null) return false;
+        if (_svc.Consistency is null) return false;
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
         return true;
     }
@@ -302,7 +293,7 @@ public sealed partial class ConsistencyPage : Page
     {
         if (!EnsureWritable()) return;
         if (_lastReport is null) { StatusText.Text = "请先运行只读 check 得到报告再保存"; return; }
-        var res = AppServices.Consistency!.ReportSave(_lastReport, true);
+        var res = _svc.Consistency!.ReportSave(_lastReport, true);
         if (res.Result is not JsonObject saved)
         {
             ErrorText.Text = Err(res);
@@ -310,7 +301,7 @@ public sealed partial class ConsistencyPage : Page
             return;
         }
         ErrorText.Text = "";
-        StatusText.Text = "报告已保存：" + S(saved["report_id"]) + " · " + (S(saved["already"]) == "True" ? "already（幂等，未覆盖旧报告）" : "saved") +
+        StatusText.Text = "报告已保存：" + S(saved["report_id"]) + " · " + (Truth(saved["already"]) ? "already（幂等，未覆盖旧报告）" : "saved") +
             " · path=" + S(saved["path"]) + " · report_digest=" + Short(S(saved["report_digest"]));
         RefreshReports();
     }
@@ -335,10 +326,10 @@ public sealed partial class ConsistencyPage : Page
 
     private void OnShowSaved(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Consistency is null) return;
+        if (_svc.Consistency is null) return;
         var id = SelectedReportId();
         if (id.Length == 0) { StatusText.Text = "请先在报告历史里选一份（或先保存报告）"; return; }
-        var res = AppServices.Consistency.ReportShow(id);
+        var res = _svc.Consistency.ReportShow(id);
         if (res.Result is not JsonObject sh || sh["report"] is not JsonObject report)
         {
             ErrorText.Text = Err(res);
@@ -347,16 +338,16 @@ public sealed partial class ConsistencyPage : Page
         }
         ErrorText.Text = "";
         RenderReport(report, "已存报告 " + id + " · valid=" + S(sh["valid"]) + " · current=" + S(sh["current"]) + " · stale=" + S(sh["stale"]));
-        if (S(sh["stale"]) == "True")
+        if (Truth(sh["stale"]))
             ErrorText.Text = string.Join("\n", ((sh["stale_reasons"] as JsonArray) ?? new JsonArray()).Select(x => "[STALE] " + S(x?["message"]) + " → " + S(x?["fix"])));
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Consistency is null) return;
+        if (_svc.Consistency is null) return;
         var id = SelectedReportId();
         if (id.Length == 0) { StatusText.Text = "请先在报告历史里选一份（或看当前报告 id 后输入）"; return; }
-        var res = AppServices.Consistency.ReportVerify(id);
+        var res = _svc.Consistency.ReportVerify(id);
         if (res.Result is not JsonObject v)
         {
             ErrorText.Text = Err(res);
@@ -366,8 +357,8 @@ public sealed partial class ConsistencyPage : Page
         ErrorText.Text = string.Join("\n", ((v["issues"] as JsonArray) ?? new JsonArray()).Select(x => "[" + S(x?["code"]) + "] " + S(x?["path"]) + " " + S(x?["message"]) + " → " + S(x?["fix"])));
         StatusText.Text = "报告复核：" + id + " · valid=" + S(v["valid"]) + " · report_digest=" + Short(S(v["report_digest"])) +
             " · recomputed=" + Short(S(v["recomputed_digest"])) + " · current=" + S(v["current"]) + " · stale=" + S(v["stale"]) +
-            (S(v["valid"]) == "True" ? " · 摘要与被改检测有效" : " · 报告被改/不合法（旧报告仍可追但不可信）") +
-            (S(v["stale"]) == "True" ? " · 旧报告不冒充当前，请重跑 check 生成新报告" : "");
+            (Truth(v["valid"]) ? " · 摘要与被改检测有效" : " · 报告被改/不合法（旧报告仍可追但不可信）") +
+            (Truth(v["stale"]) ? " · 旧报告不冒充当前，请重跑 check 生成新报告" : "");
     }
 
     private void OnRepair(object sender, RoutedEventArgs e)
@@ -382,16 +373,16 @@ public sealed partial class ConsistencyPage : Page
         var occ = S(rep["occurrence_id"]);
         var payload = rep["payload"] as JsonObject;
         CoreResponse res;
-        if (action == "card-reset") res = AppServices.Cards!.Reset(artifact, occ, true);
-        else if (action == "card-reproject") res = AppServices.Cards!.Reproject(artifact, true);
-        else if (action == "projection-reset") res = AppServices.Projections!.Reset(artifact, occ, true);
-        else if (action == "projection-reproject") res = AppServices.Projections!.Reproject(artifact, true);
+        if (action == "card-reset") res = _svc.Cards!.Reset(artifact, occ, true);
+        else if (action == "card-reproject") res = _svc.Cards!.Reproject(artifact, true);
+        else if (action == "projection-reset") res = _svc.Projections!.Reset(artifact, occ, true);
+        else if (action == "projection-reproject") res = _svc.Projections!.Reproject(artifact, true);
         else if (action == "qa-edit")
         {
             var answer = payload is null ? "" : S(payload["answer"]);
-            res = AppServices.Qa!.Edit(artifact, occ, null, answer.Length > 0 ? answer : null, true);
+            res = _svc.Qa!.Edit(artifact, occ, null, answer.Length > 0 ? answer : null, true);
         }
-        else if (action == "qa-reproject") res = AppServices.Qa!.Reproject(artifact, true);
+        else if (action == "qa-reproject") res = _svc.Qa!.Reproject(artifact, true);
         else { StatusText.Text = "未知修复 action：" + action + "（只允许既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）"; return; }
         if (res.Result is not JsonObject op)
         {
@@ -401,7 +392,7 @@ public sealed partial class ConsistencyPage : Page
         }
         ErrorText.Text = "";
         StatusText.Text = "已按既有 op 应用修复 " + action + "（artifact=" + artifact + " occurrence=" + occ + "；--confirm 由勾选确认给出；" +
-            (S(op["already"]) == "True" ? "already 幂等" : "已写入") + "）→ 自动重跑只读 check 复核";
+            (Truth(op["already"]) ? "already 幂等" : "已写入") + "）→ 自动重跑只读 check 复核";
         RefreshReports();
         OnRun(sender, e);
     }

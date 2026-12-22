@@ -5,6 +5,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class MigrationPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public MigrationPage()
     {
         InitializeComponent();
@@ -12,8 +13,8 @@ public sealed partial class MigrationPage : Page
 
     private void OnPlan(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
-        var response = AppServices.Migration!.Plan(From(), To());
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
+        var response = _svc.Migration!.Plan(From(), To());
         if (!response.Ok) { StatusText.Text = response.Error?.Code + ": " + response.Error?.Message; return; }
         PlanBox.Text = response.Result?.ToJsonString() ?? "";
         StatusText.Text = "计划已生成";
@@ -21,9 +22,9 @@ public sealed partial class MigrationPage : Page
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { StatusText.Text = AppServices.Error; return; }
+        if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
-        var response = AppServices.Migration!.Apply(PlanBox.Text, DocBox.Text.Trim(), ConfirmBox.IsChecked == true);
+        var response = _svc.Migration!.Apply(PlanBox.Text, DocBox.Text.Trim(), ConfirmBox.IsChecked == true);
         PlanBox.Text = response.Ok ? response.Result?.ToJsonString() ?? "" : response.Error?.Message ?? "";
         StatusText.Text = response.Ok ? "迁移完成" : "迁移失败";
     }

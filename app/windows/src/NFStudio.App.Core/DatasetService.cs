@@ -25,7 +25,6 @@ public sealed class DatasetService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static void Opt(JsonObject req, string key, string? value)
     {
@@ -33,26 +32,26 @@ public sealed class DatasetService
     }
 
     /// <summary>只读：列已注册契约（坏文件进 invalid）。</summary>
-    public CoreResponse ContractList() => Call("dataset-contract-list", new JsonObject { ["root"] = _home });
+    public CoreResponse ContractList() => _client.CallOp(CoreOps.op_dataset_contract_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：契约详情（列/约束/主键/版本/digest）。</summary>
     public CoreResponse ContractShow(string id, string? version = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         Opt(req, "version", version);
-        return Call("dataset-contract-show", req);
+        return _client.CallOp(CoreOps.op_dataset_contract_show, req);
     }
 
     /// <summary>只读：校验契约草稿（列名唯一/类型/约束/主键 + contract_digest/schema_digest）。</summary>
     public CoreResponse ContractValidate(JsonObject draft) =>
-        Call("dataset-contract-validate", new JsonObject { ["contract"] = draft.DeepClone() });
+        _client.CallOp(CoreOps.op_dataset_contract_validate, new JsonObject { ["contract"] = draft.DeepClone() });
 
     /// <summary>写 op：注册契约（confirm 必须 true；新版本必须更高；同 version 同 digest 幂等）。</summary>
     public CoreResponse ContractRegister(JsonObject draft, bool confirm, string? at = null, string? by = null)
     {
         var req = new JsonObject { ["root"] = _home, ["contract"] = draft.DeepClone(), ["confirm"] = confirm };
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("dataset-contract-register", req);
+        return _client.CallOp(CoreOps.op_dataset_contract_register, req);
     }
 
     /// <summary>只读：按已注册契约校验 CSV/JSON 文本（错误定位到列/行/字段；不落盘）。</summary>
@@ -65,7 +64,7 @@ public sealed class DatasetService
             ["source_name"] = string.IsNullOrWhiteSpace(sourceName) ? "dataset." + format : sourceName.Trim(),
         };
         Opt(req, "slot", slot); Opt(req, "contract_version", contractVersion);
-        return Call("dataset-validate", req);
+        return _client.CallOp(CoreOps.op_dataset_validate, req);
     }
 
     /// <summary>只读：按 inline 契约草稿校验 CSV/JSON 文本（用于保存契约前预览）。</summary>
@@ -78,7 +77,7 @@ public sealed class DatasetService
             ["source_name"] = string.IsNullOrWhiteSpace(sourceName) ? "dataset." + format : sourceName.Trim(),
         };
         Opt(req, "slot", slot);
-        return Call("dataset-validate", req);
+        return _client.CallOp(CoreOps.op_dataset_validate, req);
     }
 
     /// <summary>写 op：导入 CSV/JSON 为 nf-dataset/1（confirm 必须 true；不合 schema 拒且定位到列/行）。</summary>
@@ -92,19 +91,19 @@ public sealed class DatasetService
             ["slot"] = (slot ?? "").Trim(), ["confirm"] = confirm,
         };
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("dataset-import", req);
+        return _client.CallOp(CoreOps.op_dataset_import, req);
     }
 
     /// <summary>只读：数据集记录 + 行 + verify（digest 复算）。</summary>
     public CoreResponse DatasetShow(string id) =>
-        Call("dataset-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        _client.CallOp(CoreOps.op_dataset_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：列数据集与摘要状态（可过滤 slot/contract_id）。</summary>
     public CoreResponse DatasetList(string? slot = null, string? contractId = null)
     {
         var req = new JsonObject { ["root"] = _home };
         Opt(req, "slot", slot); Opt(req, "contract_id", contractId);
-        return Call("dataset-list", req);
+        return _client.CallOp(CoreOps.op_dataset_list, req);
     }
 
     /// <summary>只读：复算 rows/dataset/contract/schema/id 摘要 + 可选源字节 → pass/failed/stale。</summary>
@@ -112,15 +111,15 @@ public sealed class DatasetService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
         if (text is not null) req["text"] = text;
-        return Call("dataset-verify", req);
+        return _client.CallOp(CoreOps.op_dataset_verify, req);
     }
 
     /// <summary>只读：列槽位（contract/dataset/bindings/stale）。</summary>
-    public CoreResponse SlotList() => Call("dataset-slot-list", new JsonObject { ["root"] = _home });
+    public CoreResponse SlotList() => _client.CallOp(CoreOps.op_dataset_slot_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：槽位详情 + 绑定摘要。</summary>
     public CoreResponse SlotShow(string slot) =>
-        Call("dataset-slot-show", new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim() });
+        _client.CallOp(CoreOps.op_dataset_slot_show, new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim() });
 
     /// <summary>写 op：声明/更新槽位（confirm 必须 true；槽位不能静默改契约或换数据）。</summary>
     public CoreResponse SlotSave(string slot, string contractId, string? datasetId, bool confirm,
@@ -132,7 +131,7 @@ public sealed class DatasetService
             ["confirm"] = confirm,
         };
         Opt(req, "dataset_id", datasetId); Opt(req, "contract_version", contractVersion); Opt(req, "title", title);
-        return Call("dataset-slot-save", req);
+        return _client.CallOp(CoreOps.op_dataset_slot_save, req);
     }
 
     /// <summary>只读：校验草稿绑定并按数据集解析（列名/行键/范围/角色类型/模板占位符）。</summary>
@@ -140,7 +139,7 @@ public sealed class DatasetService
     {
         var req = new JsonObject { ["root"] = _home, ["binding"] = binding.DeepClone() };
         Opt(req, "dataset_id", datasetId);
-        return Call("dataset-binding-validate", req);
+        return _client.CallOp(CoreOps.op_dataset_binding_validate, req);
     }
 
     /// <summary>写 op：保存绑定（confirm 必须 true；对当前/指定数据集解析失败拒）。</summary>
@@ -148,7 +147,7 @@ public sealed class DatasetService
     {
         var req = new JsonObject { ["root"] = _home, ["binding"] = binding.DeepClone(), ["confirm"] = confirm };
         Opt(req, "at", at); Opt(req, "by", by);
-        return Call("dataset-binding-save", req);
+        return _client.CallOp(CoreOps.op_dataset_binding_save, req);
     }
 
     /// <summary>只读：列绑定（可过滤 slot）。</summary>
@@ -156,16 +155,16 @@ public sealed class DatasetService
     {
         var req = new JsonObject { ["root"] = _home };
         Opt(req, "slot", slot);
-        return Call("dataset-binding-list", req);
+        return _client.CallOp(CoreOps.op_dataset_binding_list, req);
     }
 
     /// <summary>只读：绑定详情（含 sample_rendering）。</summary>
     public CoreResponse BindingShow(string id) =>
-        Call("dataset-binding-show", new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
+        _client.CallOp(CoreOps.op_dataset_binding_show, new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() });
 
     /// <summary>只读：换数据预览（同 schema + 新数据上绑定全部解析通过才 can_swap）。</summary>
     public CoreResponse SwapPreview(string slot, string datasetId) =>
-        Call("dataset-swap-preview", new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim(), ["dataset_id"] = (datasetId ?? "").Trim() });
+        _client.CallOp(CoreOps.op_dataset_swap_preview, new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim(), ["dataset_id"] = (datasetId ?? "").Trim() });
 
     /// <summary>写 op：应用换数据（confirm 必须 true；异 schema/绑定失败拒；旧 dataset/产物保留）。</summary>
     public CoreResponse SwapApply(string slot, string datasetId, bool confirm)
@@ -174,7 +173,7 @@ public sealed class DatasetService
         {
             ["root"] = _home, ["slot"] = (slot ?? "").Trim(), ["dataset_id"] = (datasetId ?? "").Trim(), ["confirm"] = confirm,
         };
-        return Call("dataset-swap", req);
+        return _client.CallOp(CoreOps.op_dataset_swap, req);
     }
 
     /// <summary>只读：按槽位绑定从数据集重装配正文/表格/图表 + output_digest（可 compare 旧 dataset）。</summary>
@@ -183,7 +182,7 @@ public sealed class DatasetService
         var req = new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim() };
         Opt(req, "dataset_id", datasetId); Opt(req, "compare_to_dataset_id", compareToDatasetId);
         if (bindingIds is { Length: > 0 }) req["binding_ids"] = new JsonArray(bindingIds.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
-        return Call("dataset-reassemble", req);
+        return _client.CallOp(CoreOps.op_dataset_reassemble, req);
     }
 
     /// <summary>写 op：保存重装配产物记录（confirm 必须 true；按 output_digest 命名，旧产物不覆盖）。</summary>
@@ -192,17 +191,17 @@ public sealed class DatasetService
         var req = new JsonObject { ["root"] = _home, ["slot"] = (slot ?? "").Trim(), ["confirm"] = confirm };
         Opt(req, "dataset_id", datasetId); Opt(req, "out", outRel);
         if (bindingIds is { Length: > 0 }) req["binding_ids"] = new JsonArray(bindingIds.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
-        return Call("dataset-output-save", req);
+        return _client.CallOp(CoreOps.op_dataset_output_save, req);
     }
 
     /// <summary>只读：看已保存产物（output_digest → dataset/binding/output 链）。</summary>
     public CoreResponse OutputShow(string outputDigest) =>
-        Call("dataset-output-show", new JsonObject { ["root"] = _home, ["output_digest"] = (outputDigest ?? "").Trim() });
+        _client.CallOp(CoreOps.op_dataset_output_show, new JsonObject { ["root"] = _home, ["output_digest"] = (outputDigest ?? "").Trim() });
 
     /// <summary>只读：数据槽位清单（contracts/datasets/slots/bindings/outputs 全 digest + manifest_digest）。</summary>
-    public CoreResponse Manifest() => Call("dataset-manifest", new JsonObject { ["root"] = _home });
+    public CoreResponse Manifest() => _client.CallOp(CoreOps.op_dataset_manifest, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：order inputs 视图（kind=dataset 解析到 dataset/schema/rows digest；非 dataset 明确 n/a）。</summary>
     public CoreResponse OrderView(JsonObject order) =>
-        Call("dataset-order-view", new JsonObject { ["root"] = _home, ["order"] = order.DeepClone() });
+        _client.CallOp(CoreOps.op_dataset_order_view, new JsonObject { ["root"] = _home, ["order"] = order.DeepClone() });
 }

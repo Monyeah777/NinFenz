@@ -17,6 +17,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class PackageSourcePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private static readonly string[] SourceOps = { "package-source-list", "package-source-show" };
 
     public PackageSourcePage()
@@ -24,16 +25,9 @@ public sealed partial class PackageSourcePage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string ShortDigest(string v) => v.Length > 16 ? v.Substring(0, 16) + "…" : v;
 
-    private static string Err(CoreResponse r) =>
-        (r.Error?.Code ?? "") + " · " + (r.Error?.Message ?? "") + " · 修复指引：" + (r.Error?.Fix ?? "");
 
     private static string Sig(JsonObject? sig)
     {
@@ -44,29 +38,26 @@ public sealed partial class PackageSourcePage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.PackageSources?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.PackageSources?.Root ?? "(未就绪)") +
             " · 以下全部只读本地源（folder/zip/installed）；不访问网络、不调用 URL。";
         LinksText.Text = "互操作：安装 kind=domain-pack 后派生视图 packages/local_repo 可被 nf combine workbench catalog --repo 消费；" +
             "V6-16 旧锁不变，换锁需显式 nf lock change；V6-17 已装域包只读列出（签名 unknown，不冒充 verified）；" +
             "V6-19 nf refs who-uses 可查引用/谁用。";
         AvailableText.Text = "可用升级只提示不自动安装：点「列已装」前先填本地源路径；升级需选中行 + 勾选确认 + 点「升级」。";
-        if (AppServices.PackageSources is null)
+        if (_svc.PackageSources is null)
         {
-            StatusText.Text = "离线包源服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "离线包源服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         StatusText.Text = "离线包源就绪：先填本地源路径（或填 installed）→ 列源 / 列已装。只读操作不写盘；安装/升级/卸载必须勾选确认。";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private bool Ready()
     {
-        if (AppServices.PackageSources is null)
+        if (_svc.PackageSources is null)
         {
             ErrorText.Text = "离线包源服务未就绪";
             return false;
@@ -133,7 +124,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnListSource(object sender, RoutedEventArgs e)
     {
         if (!Ready()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var res = svc.SourceList(SourceArg(), TrustBox.Text);
         SourceList.Items.Clear();
         if (res.Result is not JsonObject view)
@@ -163,7 +154,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnListInstalled(object sender, RoutedEventArgs e)
     {
         if (!Ready()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var src = (SourceBox.Text ?? "").Trim();
         var res = svc.Installed(src.Length > 0 ? src : null, TrustBox.Text);
         InstalledList.Items.Clear();
@@ -219,7 +210,7 @@ public sealed partial class PackageSourcePage : Page
         if (!Ready()) return;
         var id = (IdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "请先选一行或填包 id"; return; }
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var src = (SourceBox.Text ?? "").Trim();
         CoreResponse res;
         if (src.Length > 0 && SourceList.SelectedItem is string)
@@ -232,7 +223,9 @@ public sealed partial class PackageSourcePage : Page
             StatusText.Text = "看详情失败：" + Err(res);
             return;
         }
-        if (!(d["found"] as JsonValue)?.TryGetValue<bool>(out var found) == true || !found)
+        var found = false;
+        if (d["found"] is JsonValue foundValue && foundValue.TryGetValue<bool>(out var foundBool)) found = foundBool;
+        if (!found)
         {
             DetailText.Text = "未找到包（" + S(d["context"]) + "）。用「列源」或「列已装」查看可用 id/version。";
             SignatureText.Text = "signature=unknown（未找到）";
@@ -276,7 +269,7 @@ public sealed partial class PackageSourcePage : Page
         if (!Ready()) return;
         var id = (IdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "请先选一行或填包 id"; return; }
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var src = (SourceBox.Text ?? "").Trim();
         var res = svc.Verify(id, VersionBox.Text, src.Length > 0 && SourceList.SelectedItem is string ? src : null, TrustBox.Text);
         if (res.Result is not JsonObject v)
@@ -352,7 +345,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnInstall(object sender, RoutedEventArgs e)
     {
         if (!Ready() || !ConfirmOk()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var res = svc.Install(SourceArg(), (IdBox.Text ?? "").Trim(), VersionBox.Text, TrustBox.Text, true);
         ApplyOperation(res);
     }
@@ -360,7 +353,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnUpgrade(object sender, RoutedEventArgs e)
     {
         if (!Ready() || !ConfirmOk()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var res = svc.Upgrade((IdBox.Text ?? "").Trim(), SourceArg(), VersionBox.Text, TrustBox.Text, true);
         ApplyOperation(res);
     }
@@ -368,7 +361,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnUninstall(object sender, RoutedEventArgs e)
     {
         if (!Ready() || !ConfirmOk()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var res = svc.Uninstall((IdBox.Text ?? "").Trim(), VersionBox.Text, true, AckDependentsCheck.IsChecked == true);
         ApplyOperation(res);
     }
@@ -376,7 +369,7 @@ public sealed partial class PackageSourcePage : Page
     private void OnAudit(object sender, RoutedEventArgs e)
     {
         if (!Ready()) return;
-        var svc = AppServices.PackageSources!;
+        var svc = _svc.PackageSources!;
         var res = svc.Audit();
         AuditList.Items.Clear();
         if (res.Result is not JsonObject a)

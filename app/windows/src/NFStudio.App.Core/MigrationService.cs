@@ -11,7 +11,7 @@ public sealed class MigrationService
     public MigrationService(CoreNative client) => _client = client;
 
     public CoreResponse Plan(string from, string to) =>
-        _client.Call("migrate-plan", new JsonObject { ["from_schema"] = from, ["to_schema"] = to });
+        _client.Call(CoreOps.op_migrate_plan, new JsonObject { ["from_schema"] = from, ["to_schema"] = to });
 
     public CoreResponse Apply(string planJson, string docPath, bool confirm)
     {
@@ -26,7 +26,7 @@ public sealed class MigrationService
         {
             return new CoreResponse(false, 2, null, new CoreError("NF-E-002", "JSON 解析失败：" + ex.Message, "检查输入", 2));
         }
-        return _client.Call("migrate-apply", new JsonObject
+        return _client.Call(CoreOps.op_migrate_apply, new JsonObject
         {
             ["plan"] = plan?.DeepClone(),
             ["doc"] = doc?.DeepClone(),

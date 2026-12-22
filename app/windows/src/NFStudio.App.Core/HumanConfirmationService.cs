@@ -26,7 +26,6 @@ public sealed class HumanConfirmationService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonObject Subject(string kind, string id, string digest, string? path = null, bool? aiOrigin = null)
     {
@@ -66,7 +65,7 @@ public sealed class HumanConfirmationService
             ["confirm"] = confirm,
         };
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
-        return Call("human-confirm", req);
+        return _client.CallOp(CoreOps.op_human_confirm, req);
     }
 
     /// <summary>写 op：批量显式确认（subjects + 逐项 subject_digests 全列）→ 每项一条确认 + 批次记录；缺项/一键全选由核心拒。</summary>
@@ -83,11 +82,11 @@ public sealed class HumanConfirmationService
             ["confirm"] = confirm,
         };
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
-        return Call("human-confirm-batch", req);
+        return _client.CallOp(CoreOps.op_human_confirm_batch, req);
     }
 
     /// <summary>只读恒真门：human-gate（action=export|deliver|mark-reviewed）→ decision allow/blocked + missing + confirmations。</summary>
-    public CoreResponse Gate(string action, JsonArray subjects) => Call("human-gate", new JsonObject
+    public CoreResponse Gate(string action, JsonArray subjects) => _client.CallOp(CoreOps.op_human_gate, new JsonObject
     {
         ["root"] = _home,
         ["action"] = (action ?? "").Trim(),
@@ -107,18 +106,18 @@ public sealed class HumanConfirmationService
             ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
-        return Call("human-gate-apply", req);
+        return _client.CallOp(CoreOps.op_human_gate_apply, req);
     }
 
     /// <summary>只读：取回并复核单条确认（被改→NF-HC-040；缺→NF-HC-005）。</summary>
-    public CoreResponse Show(string confirmationId) => Call("human-confirm-show", new JsonObject
+    public CoreResponse Show(string confirmationId) => _client.CallOp(CoreOps.op_human_confirm_show, new JsonObject
     {
         ["root"] = _home,
         ["confirmation_id"] = (confirmationId ?? "").Trim(),
     });
 
     /// <summary>只读：单条确认复核报告 nf-human-confirm-verify/1（ok=false + issues，不静默通过）。</summary>
-    public CoreResponse Verify(string confirmationId) => Call("human-confirm-verify", new JsonObject
+    public CoreResponse Verify(string confirmationId) => _client.CallOp(CoreOps.op_human_confirm_verify, new JsonObject
     {
         ["root"] = _home,
         ["confirmation_id"] = (confirmationId ?? "").Trim(),
@@ -130,6 +129,6 @@ public sealed class HumanConfirmationService
         var req = new JsonObject { ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(subjectId)) req["subject_id"] = subjectId.Trim();
         if (!string.IsNullOrWhiteSpace(principalId)) req["principal_id"] = principalId.Trim();
-        return Call("human-confirm-list", req);
+        return _client.CallOp(CoreOps.op_human_confirm_list, req);
     }
 }

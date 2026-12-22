@@ -23,36 +23,24 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class WorkspaceBundlePage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public WorkspaceBundlePage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.WorkspaceBundles?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.WorkspaceBundles?.Root ?? "(未就绪)") +
             " · show/verify/list 只读零写；export/import 是写 op（fs_write + capability edit + consent；还需 confirm=true + 非空 reason）" +
             " · 只带锚定生产单的依赖闭包（生产单/做法/输入/run/锁/绑定历史报告），不带无关项目数据" +
             " · missing 非空 → status=incomplete、ready_for_continue=false，不声称可续跑；完整包导入 ready 后可用既有 rebuild verify / impact analyze 继续。";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -110,8 +98,8 @@ public sealed partial class WorkspaceBundlePage : Page
 
     private void OnExport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.WorkspaceBundles.Export(OrderIdBox.Text ?? "", ExportOutBox.Text ?? "",
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.WorkspaceBundles.Export(OrderIdBox.Text ?? "", ExportOutBox.Text ?? "",
             ProjectIdBox.Text ?? "", ProjectNameBox.Text ?? "", ExportConfirmCheck.IsChecked == true, ExportReasonBox.Text ?? "");
         if (!r.Ok) { ExportResultText.Text = "导出失败（零写或拒绝覆盖）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
@@ -124,7 +112,7 @@ public sealed partial class WorkspaceBundlePage : Page
             " · included_roles=" + (c?["included_roles"]?.ToJsonString() ?? "") +
             " · at=" + S(c?["at"]) + " · by=" + S(c?["by"]);
         FillMissing(c?["missing"] as JsonArray);
-        ContinueText.Text = S(c?["complete"]) == "True"
+        ContinueText.Text = Truth(c?["complete"])
             ? "完整包：可携带此 zip 到另一 root 导入；导入 ready 后可用既有 nf rebuild verify / nf impact analyze 继续。"
             : "包不完整（missing=" + S(c?["missing_count"]) + "）：导入后 status=incomplete、ready_for_continue=false——不可声称可续跑；按缺件列表补件后重新导出。";
         ClearErrors();
@@ -135,11 +123,11 @@ public sealed partial class WorkspaceBundlePage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var zip = (ZipPathBox.Text ?? "").Trim();
         var bid = (BundleIdBox.Text ?? "").Trim();
         if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
-        var r = zip.Length > 0 ? AppServices.WorkspaceBundles.ShowZip(zip) : AppServices.WorkspaceBundles.ShowImported(bid);
+        var r = zip.Length > 0 ? _svc.WorkspaceBundles.ShowZip(zip) : _svc.WorkspaceBundles.ShowImported(bid);
         if (!r.Ok) { VerifyResultText.Text = "查看失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         var man = c?["manifest"];
@@ -165,11 +153,11 @@ public sealed partial class WorkspaceBundlePage : Page
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
         var zip = (ZipPathBox.Text ?? "").Trim();
         var bid = (BundleIdBox.Text ?? "").Trim();
         if (zip.Length == 0 && bid.Length == 0) { ErrorText.Text = "需要 zip 路径或已存 bundle_id（wsb_…）"; return; }
-        var r = zip.Length > 0 ? AppServices.WorkspaceBundles.VerifyZip(zip) : AppServices.WorkspaceBundles.VerifyImported(bid);
+        var r = zip.Length > 0 ? _svc.WorkspaceBundles.VerifyZip(zip) : _svc.WorkspaceBundles.VerifyImported(bid);
         if (!r.Ok) { VerifyResultText.Text = "复核调用失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         var text = "复核 ok=" + S(c?["ok"]) + " · source=" + S(c?["source"]) + " · bundle_id=" + S(c?["bundle_id"]) +
@@ -183,15 +171,15 @@ public sealed partial class WorkspaceBundlePage : Page
         }
         VerifyResultText.Text = text;
         FillMissing(c?["missing"] as JsonArray);
-        if (S(c?["ok"]) != "True") { ErrorText.Text = "复核 ok=false：包/恢复文件被改或缺件，见 issues（NF-WSB-014/019）"; }
+        if (!Truth(c?["ok"])) { ErrorText.Text = "复核 ok=false：包/恢复文件被改或缺件，见 issues（NF-WSB-014/019）"; }
         else ClearErrors();
         AutomationProperties.SetName(VerifyResultText, "复核结果：" + text);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.WorkspaceBundles.List();
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.WorkspaceBundles.List();
         if (!r.Ok) { VerifyResultText.Text = "列表失败：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         BundleList.Items.Clear();
@@ -214,8 +202,8 @@ public sealed partial class WorkspaceBundlePage : Page
 
     private void OnImport(object sender, RoutedEventArgs e)
     {
-        if (AppServices.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
-        var r = AppServices.WorkspaceBundles.Import(ImportZipBox.Text ?? "", ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
+        if (_svc.WorkspaceBundles is null) { ErrorText.Text = "核心服务未就绪"; return; }
+        var r = _svc.WorkspaceBundles.Import(ImportZipBox.Text ?? "", ImportConfirmCheck.IsChecked == true, ImportReasonBox.Text ?? "");
         if (!r.Ok) { ImportResultText.Text = "导入失败（拒收零写或冲突）：" + Err(r); ShowError(r); return; }
         var c = r.StructuredContent;
         ImportResultText.Text = "已导入 " + S(c?["bundle_id"]) + " · accepted=" + S(c?["accepted"]) + " · already=" + S(c?["already"]) +

@@ -29,7 +29,7 @@ public partial class App : Application
     private static void BootDebug(string text)
     {
         if (Environment.GetEnvironmentVariable("NFSTUDIO_BOOT_DEBUG") != "1") return;
-        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "nfstudio-boot-debug.log"), DateTimeOffset.Now.ToString("O") + " " + text + "\n"); } catch { }
+        try { File.AppendAllText(Path.Combine(Path.GetTempPath(), "nfstudio-boot-debug.log"), DateTimeOffset.Now.ToString("O") + " " + text + "\n"); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     public App()
@@ -51,8 +51,8 @@ public partial class App : Application
                 Environment.Exit(2);
                 return;
             }
-            try { HomePaths.RunMaintenance(resolved.Root); } catch { }
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { HomePaths.ReleaseLock(resolved.Root); } catch { } };
+            try { HomePaths.RunMaintenance(resolved.Root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { HomePaths.ReleaseLock(resolved.Root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); } };
             _lockTimer = new System.Threading.Timer(_ => HomePaths.HeartbeatLock(resolved.Root), null, 30000, 30000);
         }
         catch (Exception ex)
@@ -82,7 +82,7 @@ public partial class App : Application
                 var dir = HomePaths.DataHome();
                 File.AppendAllText(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + args.Exception + Environment.NewLine);
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (_handlingUnhandled) return;
             args.Handled = true;
             _ = ShowUnhandledAsync(args.Exception);
@@ -156,7 +156,7 @@ public partial class App : Application
             else if (a.Kind == ExtendedActivationKind.Launch)
                 payload.AddRange(Environment.GetCommandLineArgs().Skip(1).Where(x => !x.StartsWith("--")));
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         return new ActivationRequest(kind, payload.ToArray(), Guid.NewGuid().ToString("N"), DateTimeOffset.UtcNow.ToString("O"));
     }
 
@@ -168,7 +168,7 @@ public partial class App : Application
             StartupDiag.Mark("activation_queued", new() { ["kind"] = req.Kind });
             return;
         }
-        try { _primaryWindow.Activate(); } catch { }
+        try { _primaryWindow.Activate(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         DeliverActivation(req);
     }
 
@@ -214,8 +214,22 @@ public partial class App : Application
             };
             await dialog.ShowAsync();
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         finally { _handlingUnhandled = false; }
+    }
+
+    /// <summary>async void 事件处理器的局部兜底：落 crash 日志并复用全局可见错误对话框。</summary>
+    public static void ReportUiException(Exception exception, string phase)
+    {
+        StartupDiag.WriteCrash(exception, phase);
+        try
+        {
+            var dir = HomePaths.DataHome();
+            File.AppendAllText(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + exception + Environment.NewLine);
+        }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        if (_handlingUnhandled) return;
+        _ = ShowUnhandledAsync(exception);
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
@@ -254,7 +268,7 @@ public partial class App : Application
     {
         if (_primaryWindow is not null)
         {
-            try { _primaryWindow.Activate(); } catch { }
+            try { _primaryWindow.Activate(); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             StartupDiag.Mark("window_activated", new() { ["ms"] = launchedAt.ElapsedMilliseconds, ["existing"] = true });
             DeliverActivation(req);
             return;
@@ -277,11 +291,11 @@ public partial class App : Application
     private void RegisterWindow(Window window, string role)
     {
         Windows.Add(window);
-        try { _windowRegistry[window.AppWindow.Id.Value] = window; } catch { }
+        try { _windowRegistry[window.AppWindow.Id.Value] = window; } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         window.Closed += (_, _) =>
         {
             Windows.Remove(window);
-            try { _windowRegistry.Remove(window.AppWindow.Id.Value); } catch { }
+            try { _windowRegistry.Remove(window.AppWindow.Id.Value); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (ReferenceEquals(window, _primaryWindow)) _primaryWindow = null;
             if (ReferenceEquals(window, MainWindow)) MainWindow = Windows.LastOrDefault();
         };
@@ -319,7 +333,7 @@ public partial class App : Application
             w.Activate();
             Windows.Add(w);
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     private static string PlacementPath => Path.Combine(HomePaths.DataHome(), "state", "window.json");
@@ -373,7 +387,7 @@ public partial class App : Application
                 timer.Start();
             };
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     private static void SavePlacement(Window window)
@@ -387,10 +401,10 @@ public partial class App : Application
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var json = JsonSerializer.Serialize(new Dictionary<string, object?>
             { ["schema"] = "nfstudio-window/1", ["x"] = pos.X, ["y"] = pos.Y, ["w"] = size.Width, ["h"] = size.Height, ["maximized"] = max });
-            File.WriteAllText(path + ".tmp", json);
+            AtomicFile.WriteAllText(path + ".tmp", json);
             File.Move(path + ".tmp", path, true);
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }
 
     public static void ApplyTheme(ElementTheme theme)

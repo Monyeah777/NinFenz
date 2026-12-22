@@ -17,6 +17,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class DeliveryFormPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private bool _loading;
     private JsonArray _forms = new();
 
@@ -25,11 +26,6 @@ public sealed partial class DeliveryFormPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -37,27 +33,22 @@ public sealed partial class DeliveryFormPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查 form/delivery 输入");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.DeliveryForms?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.DeliveryForms?.Root ?? "(未就绪)") +
             " · 来源：builtin 内置数据 + <root>/domain_packs/installed/<pack>/forms/*.json（source/pack/path/form_digest 可追）";
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshList()
     {
-        if (AppServices.DeliveryForms is null)
+        if (_svc.DeliveryForms is null)
         {
-            StatusText.Text = "交付形态服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "交付形态服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         _loading = true;
@@ -67,7 +58,7 @@ public sealed partial class DeliveryFormPage : Page
         FormDetailText.Text = "";
         CheckDigestText.Text = "";
         ErrorText.Text = "";
-        var res = AppServices.DeliveryForms.List();
+        var res = _svc.DeliveryForms.List();
         if (res.Result is not JsonObject reg)
         {
             ErrorText.Text = Err(res);
@@ -126,7 +117,7 @@ public sealed partial class DeliveryFormPage : Page
     private void ShowSelected(string id)
     {
         if (id.Length == 0) return;
-        var res = AppServices.DeliveryForms is null ? null : AppServices.DeliveryForms.Show(id);
+        var res = _svc.DeliveryForms is null ? null : _svc.DeliveryForms.Show(id);
         if (res is null || res.Result is not JsonObject r || r["form"] is not JsonObject o)
         {
             ErrorText.Text = res is null ? "服务未就绪" : Err(res);
@@ -187,7 +178,7 @@ public sealed partial class DeliveryFormPage : Page
         ErrorText.Text = "";
         IssueList.Items.Clear();
         CheckDigestText.Text = "";
-        if (AppServices.DeliveryForms is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.DeliveryForms is null) { StatusText.Text = "服务未就绪"; return; }
         var id = (OrderFormBox.SelectedItem?.ToString() ?? "").Trim();
         if (id.Length == 0)
         {
@@ -199,7 +190,7 @@ public sealed partial class DeliveryFormPage : Page
         var version = VersionBox.Text.Trim();
         var units = SplitCsv(UnitsBox.Text);
         var formats = FormatsBox.Text.Trim().Length == 0 ? null : SplitCsv(FormatsBox.Text);
-        var res = AppServices.DeliveryForms.Check(id, units, formats, version.Length == 0 ? null : version);
+        var res = _svc.DeliveryForms.Check(id, units, formats, version.Length == 0 ? null : version);
         if (res.Result is not JsonObject rep)
         {
             ErrorText.Text = Err(res);

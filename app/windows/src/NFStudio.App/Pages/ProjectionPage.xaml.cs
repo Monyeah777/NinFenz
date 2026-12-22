@@ -19,6 +19,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ProjectionPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private string _graphId = "";
     private string _currentDigest = "";
     private readonly List<string> _placementIds = new();
@@ -33,11 +34,6 @@ public sealed partial class ProjectionPage : Page
         EmphasisBox.SelectedIndex = 0;
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(string? v)
     {
@@ -45,31 +41,26 @@ public sealed partial class ProjectionPage : Page
         return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") + " · 修复：" + (r.Error?.Fix ?? "检查 projection graph 输入");
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Projections?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Projections?.Root ?? "(未就绪)") +
             " · 来源本体：<root>/point-units、<root>/computed-numbers（只读引用不复制）；投影：<root>/projections、<root>/projection-history";
         RefreshList();
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void RefreshList()
     {
-        if (AppServices.Projections is null)
+        if (_svc.Projections is null)
         {
-            StatusText.Text = "投影服务未就绪：" + (AppServices.Error ?? "请稍后重试");
+            StatusText.Text = "投影服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
         }
         ProjectionList.Items.Clear();
-        var res = AppServices.Projections.List();
+        var res = _svc.Projections.List();
         if (res.Result is not JsonObject list)
         {
             ErrorText.Text = Err(res);
@@ -114,10 +105,10 @@ public sealed partial class ProjectionPage : Page
 
     private void LoadProjection()
     {
-        if (AppServices.Projections is null) return;
+        if (_svc.Projections is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) { StatusText.Text = "请选择或输入 projection graph id"; return; }
-        var res = AppServices.Projections.Show(id);
+        var res = _svc.Projections.Show(id);
         if (res.Result is not JsonObject sh)
         {
             ErrorText.Text = Err(res);
@@ -161,10 +152,10 @@ public sealed partial class ProjectionPage : Page
 
     private void LoadImpact()
     {
-        if (AppServices.Projections is null) return;
+        if (_svc.Projections is null) return;
         var id = IdFromSelection();
         if (id.Length == 0) return;
-        var res = AppServices.Projections.Impact(id);
+        var res = _svc.Projections.Impact(id);
         ImpactList.Items.Clear();
         if (res.Result is not JsonObject imp)
         {
@@ -214,8 +205,8 @@ public sealed partial class ProjectionPage : Page
         var i = PlacementList.SelectedIndex;
         if (i < 0 || i >= _placementIds.Count) return;
         _selectedPlacement = _placementIds[i];
-        if (AppServices.Projections is null || _graphId.Length == 0) return;
-        var res = AppServices.Projections.Show(_graphId);
+        if (_svc.Projections is null || _graphId.Length == 0) return;
+        var res = _svc.Projections.Show(_graphId);
         if (res.Result is not JsonObject sh) return;
         foreach (var p in (sh["placements"] as JsonArray) ?? new JsonArray())
         {
@@ -246,7 +237,7 @@ public sealed partial class ProjectionPage : Page
 
     private bool EnsureWritable()
     {
-        if (AppServices.Projections is null) return false;
+        if (_svc.Projections is null) return false;
         if (_graphId.Length == 0) { StatusText.Text = "请先加载投影"; return false; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "写操作需先勾选「确认写入」（零副作用）"; return false; }
         if (_selectedPlacement.Length == 0) { StatusText.Text = "请先在 placements 列表选一个 placement"; return false; }
@@ -258,23 +249,23 @@ public sealed partial class ProjectionPage : Page
         if (!EnsureWritable()) return;
         var t = BuildTweak();
         if (t.Count == 0) { StatusText.Text = "tweak 至少填 prefix/suffix/label/emphasis 之一"; return; }
-        var res = AppServices.Projections!.Tweak(_graphId, _selectedPlacement, t, true, _currentDigest);
+        var res = _svc.Projections!.Tweak(_graphId, _selectedPlacement, t, true, _currentDigest);
         HandleWrite(res, "已本地微调 " + _selectedPlacement + "（来源链保留）");
     }
 
     private void OnReset(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        var res = AppServices.Projections!.Reset(_graphId, _selectedPlacement, true, _currentDigest);
+        var res = _svc.Projections!.Reset(_graphId, _selectedPlacement, true, _currentDigest);
         HandleWrite(res, "已还原 " + _selectedPlacement + " 到 canonical source（来源链不变）");
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Projections is null) return;
+        if (_svc.Projections is null) return;
         if (_graphId.Length == 0) { StatusText.Text = "请先加载投影"; return; }
         if (ConfirmBox.IsChecked != true) { StatusText.Text = "重投影需要先勾选「确认写入」（零副作用）"; return; }
-        var res = AppServices.Projections.Reproject(_graphId, true, _currentDigest);
+        var res = _svc.Projections.Reproject(_graphId, true, _currentDigest);
         HandleWrite(res, "已重投影 affected placements（fresh 字节不变；旧 projection 快照保留）");
     }
 

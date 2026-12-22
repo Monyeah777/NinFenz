@@ -22,19 +22,18 @@ public sealed class LengthService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private JsonObject SpecReq(JsonObject spec) => new() { ["spec"] = spec.DeepClone() };
 
     /// <summary>只读：从 nf-md-spec/1 取预算并规范化 → nf-length-budget/1（无预算=空约束，check 将给 state=na）。</summary>
-    public CoreResponse BuildBudget(JsonObject spec) => Call("length-budget-build", SpecReq(spec));
+    public CoreResponse BuildBudget(JsonObject spec) => _client.CallOp(CoreOps.op_length_budget_build, SpecReq(spec));
 
     /// <summary>只读：对真实槽位内容计数 → nf-length-check/1（used/min/max/remaining/over_by/under_by/status/path/fix）。</summary>
     public CoreResponse Check(JsonObject spec, JsonObject contents)
     {
         var req = SpecReq(spec);
         req["contents"] = contents.DeepClone();
-        return Call("length-check", req);
+        return _client.CallOp(CoreOps.op_length_check, req);
     }
 
     /// <summary>只读：旧检查报告对照当前预算+内容 → fresh / stale / invalid（不变内容）。</summary>
@@ -43,7 +42,7 @@ public sealed class LengthService
         var req = SpecReq(spec);
         req["report"] = report.DeepClone();
         req["contents"] = contents.DeepClone();
-        return Call("length-verify", req);
+        return _client.CallOp(CoreOps.op_length_verify, req);
     }
 
     /// <summary>写 op：保存规范化预算到 &lt;root&gt;/length/budgets/&lt;lb_id&gt;.json（confirm 必须 true）。</summary>
@@ -54,7 +53,7 @@ public sealed class LengthService
         req["confirm"] = confirm;
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
-        return Call("length-budget-save", req);
+        return _client.CallOp(CoreOps.op_length_budget_save, req);
     }
 
     /// <summary>写 op：按槽位改 root 内 spec 的 slot.budget（保持正文/其他槽位字段；同步 template.json 哈希；confirm 必须 true）。</summary>
@@ -70,6 +69,6 @@ public sealed class LengthService
         };
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
-        return Call("length-spec-budget-set", req);
+        return _client.CallOp(CoreOps.op_length_spec_budget_set, req);
     }
 }

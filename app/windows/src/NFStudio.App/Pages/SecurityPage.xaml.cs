@@ -6,6 +6,7 @@ namespace NFStudio.App.Pages;
 
 public sealed partial class SecurityPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly SecurityService _service = new();
 
     public SecurityPage()

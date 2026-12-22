@@ -7,12 +7,12 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="可复算数字（V6-23；nf-computed-number/1：受限公式 AST → 精确求值 → recomputable 节点）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可复算数字工作台标题：受限公式 AST 求值 recomputable 标记 回溯 三格式一致" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点与 computed-number-traces 快照" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点与 computed-number-traces 快照" />
             <TextBlock x:Name="HintText" Text="可复算数字 = 受限公式 AST（op 白名单 sum/count/avg/min/max/ratio/percent/round/growth/yoy）＋列/where/期间/精度；无字符串 eval/脚本。空集/全 null/除 0/缺列/非数值列/缺上期 → 明确错误，不造假 0。成功节点带 recomputable=true + formula_digest/value_digest/computed_digest + dataset_digest；数据换版（nf dataset swap apply）后节点自动重算，旧值/旧 trace 保留；三格式 md/html/docx 从同一 AST 取同一显示串。" TextWrapping="Wrap" AutomationProperties.Name="可复算数字功能说明：受限公式 精确十进制 不造假 0 数据变自动重算 旧 trace 保留 三格式同串" />
-            <TextBlock x:Name="LinksText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-22 数据槽位 数据集/契约/换数据/重装配；V6-16 运行锁；V6-10 复现包；V6-19 谁在用；CLI nf number 与 MCP 同 digest" />
+            <TextBlock x:Name="LinksText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-22 数据槽位 数据集/契约/换数据/重装配；V6-16 运行锁；V6-10 复现包；V6-19 谁在用；CLI nf number 与 MCP 同 digest" />
             <CheckBox x:Name="ConfirmCheck" Content="我确认本次写入（保存计算数字/渲染导出；需确认）" AutomationProperties.Name="写入确认：需勾选；缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
-            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="DarkRed" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
+            <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
             <TextBlock Text="1) 已保存的可复算数字（nr number list；recomputable / value / display / digests / stale）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="NumberList" Height="130" SelectionMode="Single" SelectionChanged="OnNumberSelected" KeyDown="OnNumberKeyDown" AutomationProperties.Name="可复算数字列表：id 名称 槽位 display value stale value_digest computed_digest；回车加载节点" />
@@ -107,7 +107,7 @@
             <TextBlock x:Name="RenderResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="渲染结果：三格式文件 sha256 与每个数字的 display value value_digest formula_digest computed_digest" />
 
             <TextBlock Text="4) 量纲与 locale 预览（V6-27；nf-quantity/1：canonical decimal + UCUM 单位 + precision/rounding → 同源 display；只读，不写盘）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="量纲与 locale 预览区：数值字段带单位 精度 舍入 locale 显示 与 round-trip 校验" />
-            <TextBlock Text="本地化只改 display：同一 canonical value/value_digest 在 en-US/de-DE/zh-CN/fr-FR/ja-JP 间切换只变千分位/小数/百分号与 display_digest；非法单位/精度/locale 走 NF-QTY-* 错误（文字 + path + fix），不静默 fallback。数字节点可选 formula.quantity={unit,locale} 复用同一规则（V6-23）。" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="量纲与 locale 说明：locale 只改显示不改 canonical 值 未知单位拒绝" />
+            <TextBlock Text="本地化只改 display：同一 canonical value/value_digest 在 en-US/de-DE/zh-CN/fr-FR/ja-JP 间切换只变千分位/小数/百分号与 display_digest；非法单位/精度/locale 走 NF-QTY-* 错误（文字 + path + fix），不静默 fallback。数字节点可选 formula.quantity={unit,locale} 复用同一规则（V6-23）。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="量纲与 locale 说明：locale 只改显示不改 canonical 值 未知单位拒绝" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="QuantityValueBox" Header="数值 value（canonical decimal 字符串，如 12345.678）" Width="300" Text="12345.678" AutomationProperties.Name="quantity 数值：canonical 十进制字符串 不接受 NaN Inf 或浮点类型" />
                 <TextBox x:Name="QuantityUnitBox" Header="单位 unit（UCUM 子集，如 kg、m/s、%）" Width="200" Text="kg" AutomationProperties.Name="quantity 单位：UCUM 子集 canonical 码或别名 未知单位报错不换算" />

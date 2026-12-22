@@ -21,33 +21,22 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class CandidatesPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     public CandidatesPage()
     {
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Candidates?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Candidates?.Root ?? "(未就绪)") +
             " · list/show/diff/verify 只读不写；submit 只写 candidates/batches（target 原字节不变）；accept 写 candidates/acceptances 并把 output.text 应用到 target；reject/revise/discard 只改候选区";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -153,9 +142,9 @@ public sealed partial class CandidatesPage : Page
 
     private void OnSubmit(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Candidates.Submit(TargetBox.Text, OutputsBox.Text, ActorBox.Text, ModelProviderBox.Text, ModelNameBox.Text, ContextDigestBox.Text, TaskIdBox.Text);
+        var res = _svc.Candidates.Submit(TargetBox.Text, OutputsBox.Text, ActorBox.Text, ModelProviderBox.Text, ModelNameBox.Text, ContextDigestBox.Text, TaskIdBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var items = (r["batch"] as JsonObject)?["items"] as JsonArray;
         ErrorText.Text = "";
@@ -163,7 +152,8 @@ public sealed partial class CandidatesPage : Page
         if (r["batch"] is JsonObject batch)
         {
             ShowProvenance(batch);
-            if (batch["items"] is JsonArray its)
+            var its = batch["items"] as JsonArray;
+            if (its is not null)
             {
                 var lines = new List<string>();
                 foreach (var it in its) if (it is JsonObject io)
@@ -181,9 +171,9 @@ public sealed partial class CandidatesPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Candidates.List();
+        var res = _svc.Candidates.List();
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         var lines = new List<string> { "候选 " + S(r["count"]) + " 个 · list_digest=" + S(r["list_digest"]) + " · root=" + S(r["root"]) };
         if (r["candidates"] is JsonArray ca) foreach (var c in ca) if (c is JsonObject co)
@@ -195,9 +185,9 @@ public sealed partial class CandidatesPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Candidates.Show(CandidateIdBox.Text);
+        var res = _svc.Candidates.Show(CandidateIdBox.Text);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ErrorText.Text = res.Error is null ? "" : Err(res);
         if (S(r["kind"]) == "candidate")
@@ -210,7 +200,7 @@ public sealed partial class CandidatesPage : Page
             HistoryText.Text = "历史 revision " + hl.Count + " 个（再改保留旧版本）\n" + string.Join("\n", hl);
             if (r["acceptance"] is JsonObject ac) DigestText.Text = "acceptance_id=" + S(ac["acceptance_id"]) + " · acceptance_digest=" + S(ac["acceptance_digest"]) + " · acceptance_valid=" + S(r["acceptance_valid"]) + " · applied_digest=" + S(ac["applied_digest"]);
             else DigestText.Text = "show: valid=" + S(r["valid"]) + " · batch_digest=" + S(r["batch_digest"]) + " · show_digest=" + S(r["show_digest"]) + " · 尚未接受（无接受记录）";
-            VerdictText.Text = S(r["valid"]) == "true" ? "候选视图复核通过" : "候选视图复核不过：见 issues";
+            VerdictText.Text = Truth(r["valid"]) ? "候选视图复核通过" : "候选视图复核不过：见 issues";
             ShowIssues(r["issues"]);
         }
         else
@@ -230,9 +220,9 @@ public sealed partial class CandidatesPage : Page
 
     private void OnDiff(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Candidates.Diff(CandidateIdBox.Text);
+        var res = _svc.Candidates.Diff(CandidateIdBox.Text);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ErrorText.Text = "";
         var lines = new List<string>
@@ -247,14 +237,14 @@ public sealed partial class CandidatesPage : Page
         if (r["diff"] is JsonObject df) lines.Add(RenderDiff(df));
         DiffText.Text = string.Join("\n", lines);
         DigestText.Text = "diff_digest=" + S(r["diff_digest"]);
-        VerdictText.Text = S(r["stale"]) == "true" ? "候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交" : "候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃";
+        VerdictText.Text = Truth(r["stale"]) ? "候选已过期（target 已变，不再等于 baseline）：accept 会被 NF-CAND-020 拒绝；请在新 baseline 上重新提交" : "候选与当前 target 的基線一致：可对照后显式接受/拒绝/再改/整批丢弃";
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
-        var res = AppServices.Candidates.Verify(CandidateIdBox.Text);
+        var res = _svc.Candidates.Verify(CandidateIdBox.Text);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ErrorText.Text = res.Error is null ? "" : Err(res);
         var lines = new List<string> { "核验 ok=" + S(r["ok"]) + " · checked=" + S(r["checked"]) + " · verify_digest=" + S(r["verify_digest"]) };
@@ -271,14 +261,14 @@ public sealed partial class CandidatesPage : Page
 
     private void OnAccept(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (ConfirmCheckBox.IsChecked != true) { ErrorText.Text = "[NF-CAND-030] 接受被拒绝：缺少显式确认（请勾选确认框）；修复：先对照 diff，再勾选确认并填非空原因；零写"; return; }
         if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 接受被拒绝：原因不能为空；修复：填写非空原因后再接受；零写"; return; }
-        var res = AppServices.Candidates.Accept(CandidateIdBox.Text, true, ReasonBox.Text);
+        var res = _svc.Candidates.Accept(CandidateIdBox.Text, true, ReasonBox.Text);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         ShowIssues(r["issues"]);
-        if (res.Error is null && S(r["ok"]) == "true")
+        if (res.Error is null && Truth(r["ok"]))
         {
             ErrorText.Text = "";
             if (r["candidate"] is JsonObject it) ShowItem(it);
@@ -297,10 +287,10 @@ public sealed partial class CandidatesPage : Page
 
     private void OnReject(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 拒绝被拒绝：原因不能为空；零写"; return; }
-        var res = AppServices.Candidates.Reject(CandidateIdBox.Text, ReasonBox.Text);
+        var res = _svc.Candidates.Reject(CandidateIdBox.Text, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         if (r["candidate"] is JsonObject it) ShowItem(it);
         DigestText.Text = "reject: candidate_id=" + S(r["candidate_id"]) + " · status=" + S(r["status"]) + " · already=" + S(r["already"]) + " · changed=" + S(r["changed"]) + " · receipt_digest=" + S(r["receipt_digest"]);
@@ -310,10 +300,10 @@ public sealed partial class CandidatesPage : Page
 
     private void OnRevise(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 再改被拒绝：原因不能为空；零写"; return; }
-        var res = AppServices.Candidates.Revise(CandidateIdBox.Text, string.IsNullOrWhiteSpace(ReviseOutputBox.Text) ? null : ReviseOutputBox.Text, ReasonBox.Text);
+        var res = _svc.Candidates.Revise(CandidateIdBox.Text, string.IsNullOrWhiteSpace(ReviseOutputBox.Text) ? null : ReviseOutputBox.Text, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         if (r["candidate"] is JsonObject it) ShowItem(it);
         var hist = (r["candidate"] as JsonObject)?["history"] as JsonArray;
@@ -328,10 +318,10 @@ public sealed partial class CandidatesPage : Page
 
     private void OnDiscard(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Candidates is null) { ErrorText.Text = "候选区服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearOutputs();
         if (string.IsNullOrWhiteSpace(ReasonBox.Text)) { ErrorText.Text = "[NF-CAND-031] 整批丢弃被拒绝：原因不能为空；零写"; return; }
-        var res = AppServices.Candidates.Discard(CandidateIdBox.Text, ReasonBox.Text);
+        var res = _svc.Candidates.Discard(CandidateIdBox.Text, ReasonBox.Text);
         if (res.Error is not null || res.Result is not JsonObject r) { ErrorText.Text = Err(res); return; }
         DigestText.Text = "discard: batch_id=" + S(r["batch_id"]) + " · discarded=" + (r["discarded_ids"]?.ToJsonString() ?? "[]") + " · kept=" + (r["kept_ids"]?.ToJsonString() ?? "[]") + " · accepted_kept=" + (r["accepted_ids"]?.ToJsonString() ?? "[]") + " · already=" + S(r["already"]) + " · changed=" + S(r["changed"]) + " · batch_digest=" + S(r["batch_digest"]);
         VerdictText.Text = "整批丢弃完成：一次把该批所有 pending/needs_revision 置 discarded；accepted 保留；rejected 保留；target 未被改写";

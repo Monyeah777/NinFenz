@@ -60,7 +60,7 @@ public sealed class ProductionOrderService
             {
                 var doc = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
                     ?? throw new InvalidOperationException("顶层不是 JSON object");
-                var check = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+                var check = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
                 if (!check.Ok)
                 {
                     invalid.Add(new ProductionOrderIssue(Path.GetFileName(file), check.Error?.Message ?? "order-check 失败"));
@@ -106,7 +106,7 @@ public sealed class ProductionOrderService
         {
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单文件损坏：" + ex.Message, "从备份恢复", 1));
         }
-        var check = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+        var check = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
         if (!check.Ok) return check;
         if (check.Result?["valid"]?.GetValue<bool>() != true)
         {
@@ -119,7 +119,7 @@ public sealed class ProductionOrderService
     }
 
     /// <summary>新建空白 draft：order-new → canonical → 同目录临时文件 → File.Move 替换。</summary>
-    public CoreResponse CreateDraft(string title)
+    public CoreResponse CreateDraft(string title, string? deliveryFormId = null)
     {
         if (string.IsNullOrWhiteSpace(title))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "标题不能为空", "填写生产单标题", 2));
@@ -139,12 +139,14 @@ public sealed class ProductionOrderService
         if (id.Length == 0 || File.Exists(Path.Combine(_root, id + ".json")))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "无法生成唯一生产单 id", "稍后重试", 2));
         var at = DateTimeOffset.UtcNow.ToString("O");
-        var made = _client.Call("order-new", new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user" });
+        if (string.IsNullOrWhiteSpace(deliveryFormId))
+            return new CoreResponse(false, 3, null, new CoreError("NF-DF-007", "新建生产单必须选择已注册交付形态（delivery_form 必选）", "从 form-list 选一个形态后重试；旧式单仅核心显式 legacy=true 允许", 3));
+        var made = _client.Call(CoreOps.op_order_new, new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user", ["delivery_form"] = deliveryFormId!.Trim() });
         if (!made.Ok) return made;
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
-        var canonical = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         if (!canonical.Ok) return canonical;
         var text = Str(canonical.Result?["canonical"]);
         if (text.Length == 0)
@@ -153,12 +155,12 @@ public sealed class ProductionOrderService
         var temp = Path.Combine(_root, ".nf-order-" + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
-            File.WriteAllText(temp, text, new UTF8Encoding(false));
+            AtomicFile.WriteAllText(temp, text, new UTF8Encoding(false));
             File.Move(temp, path, true);
         }
         catch (Exception ex)
         {
-            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
         var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
@@ -187,7 +189,7 @@ public sealed class ProductionOrderService
         {
             return new CoreResponse(false, 1, null, new CoreError("NF-DRY-006", "干跑输入不是合法 JSON：" + ex.Message, "按 path 修 nf-assembly-plan/2 或生产单文件", 1));
         }
-        return _client.Call("assemble-dry-run", new JsonObject
+        return _client.Call(CoreOps.op_assemble_dry_run, new JsonObject
         {
             ["order"] = orderDoc.DeepClone(),
             ["plan"] = planDoc.DeepClone(),
@@ -232,7 +234,7 @@ public sealed class ProductionOrderService
             var artPath = Path.Combine(runDir, artRel.Replace('/', Path.DirectorySeparatorChar));
             if (artRel.Length > 0 && File.Exists(artPath)) payload["artifact"] = File.ReadAllText(artPath);
             if (!string.IsNullOrEmpty(fragmentId)) payload["fragment_id"] = fragmentId;
-            return _client.Call("assemble-explain", payload);
+            return _client.Call(CoreOps.op_assemble_explain, payload);
         }
         catch (Exception ex)
         {
@@ -289,7 +291,7 @@ public sealed class ProductionOrderService
                 return new CoreResponse(false, 1, null, new CoreError("NF-CAN-001", "inventory 快照不是合法 JSON：" + ex.Message, "按 nf-can-build-inventory/1 修快照", 1));
             }
         }
-        return _client.Call("order-can-build", req);
+        return _client.Call(CoreOps.op_order_can_build, req);
     }
 
     /// <summary>V6-06：样张 markdown + nf-md-spec/1 → core order-from-goal（nf-order-proposal/1）。只读。</summary>
@@ -317,13 +319,13 @@ public sealed class ProductionOrderService
             try { req["candidates"] = JsonNode.Parse(File.ReadAllText(candidatesPath))?.DeepClone(); }
             catch (Exception ex) { return new CoreResponse(false, 1, null, new CoreError("NF-GOAL-001", "候选路径不是合法 JSON：" + ex.Message, "按候选路径数组修", 1)); }
         }
-        return _client.Call("order-from-goal", req);
+        return _client.Call(CoreOps.op_order_from_goal, req);
     }
 
     /// <summary>V6-06：proposal + edits → core order-proposal-edit（新 proposal_digest）。</summary>
     public CoreResponse GoalProposalEdit(JsonObject proposal, JsonArray edits)
     {
-        return _client.Call("order-proposal-edit", new JsonObject
+        return _client.Call(CoreOps.op_order_proposal_edit, new JsonObject
         {
             ["proposal"] = proposal.DeepClone(),
             ["edits"] = edits.DeepClone(),
@@ -350,12 +352,12 @@ public sealed class ProductionOrderService
             ["at"] = at ?? DateTimeOffset.UtcNow.ToString("O"),
         };
         if (!string.IsNullOrWhiteSpace(title)) req["title"] = title;
-        var made = _client.Call("order-from-proposal", req);
+        var made = _client.Call(CoreOps.op_order_from_proposal, req);
         if (!made.Ok) return made;
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-GOAL-007", "order-from-proposal 未返回 order", "检查核心版本", 4));
-        var canonical = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        var canonical = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         if (!canonical.Ok) return canonical;
         var text = Str(canonical.Result?["canonical"]);
         if (text.Length == 0)
@@ -365,12 +367,12 @@ public sealed class ProductionOrderService
         try
         {
             Directory.CreateDirectory(_root);
-            File.WriteAllText(temp, text, new UTF8Encoding(false));
+            AtomicFile.WriteAllText(temp, text, new UTF8Encoding(false));
             File.Move(temp, path, true);
         }
         catch (Exception ex)
         {
-            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
         var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
@@ -383,12 +385,12 @@ public sealed class ProductionOrderService
     public CoreResponse AddressResolve(string address)
     {
         var store = BuildAddressStore();
-        return _client.Call("address-resolve", new JsonObject { ["address"] = address, ["store"] = store });
+        return _client.Call(CoreOps.op_address_resolve, new JsonObject { ["address"] = address, ["store"] = store });
     }
 
     private JsonObject OrderAddrEntry(JsonObject doc)
     {
-        var chk = _client.Call("order-check", new JsonObject { ["order"] = doc.DeepClone() });
+        var chk = _client.Call(CoreOps.op_order_check, new JsonObject { ["order"] = doc.DeepClone() });
         var ent = new JsonObject
         {
             ["id"] = Str(doc["id"]),
@@ -425,7 +427,7 @@ public sealed class ProductionOrderService
                         if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
                         ((JsonArray)store["orders"]!).Add(OrderAddrEntry(doc));
                     }
-                    catch { }
+                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
                 }
                 var revRoot = Path.Combine(_root, "revisions");
                 if (Directory.Exists(revRoot))
@@ -437,7 +439,7 @@ public sealed class ProductionOrderService
                                 if (doc is null) continue;
                                 ((JsonArray)store["revisions"]!).Add(OrderAddrEntry(doc));
                             }
-                            catch { }
+                            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             }
             var runsRoot = Path.Combine(dataRoot, "runs");
             if (Directory.Exists(runsRoot))
@@ -449,7 +451,7 @@ public sealed class ProductionOrderService
                         var oref = st["order_ref"] as JsonObject;
                         var oid = oref is null ? "" : Str(oref["order_id"]);
                         if (oid.Length == 0) continue;
-                        var chk = _client.Call("canonical", new JsonObject { ["value"] = st.DeepClone() });
+                        var chk = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = st.DeepClone() });
                         var dirName = new DirectoryInfo(Path.GetDirectoryName(f)!).Name;
                         ((JsonArray)store["runs"]!).Add(new JsonObject
                         {
@@ -462,7 +464,7 @@ public sealed class ProductionOrderService
                             ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
                         });
                     }
-                    catch { }
+                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             var extraPath = Path.Combine(dataRoot, "address-store.json");
             if (File.Exists(extraPath))
             {
@@ -473,7 +475,7 @@ public sealed class ProductionOrderService
                         foreach (var key in new[] { "documents", "modules", "assets", "forbidden" })
                             if (ex[key] is JsonArray a) store[key] = a.DeepClone();
                 }
-                catch { }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             }
             var alPath = Path.Combine(dataRoot, "address-aliases.json");
             if (File.Exists(alPath))
@@ -484,10 +486,10 @@ public sealed class ProductionOrderService
                     if (al is JsonArray aa) store["aliases"] = aa.DeepClone();
                     else if (al is JsonObject ao && ao["aliases"] is JsonArray aaa) store["aliases"] = aaa.DeepClone();
                 }
-                catch { }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             }
         }
-        catch { }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         return store;
     }
 
@@ -507,7 +509,7 @@ public sealed class ProductionOrderService
                 var n = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                 if (n is not null && Str(n["id"]) == recipeId) return n;
             }
-            catch { }
+            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         }
         return null;
     }
@@ -519,12 +521,12 @@ public sealed class ProductionOrderService
         var schema = recipe?["parameter_schema"] as JsonObject;
         if (schema is null)
             return new CoreResponse(true, 0, new JsonObject { ["has_schema"] = false }, null);
-        var chk = _client.Call("param-validate", new JsonObject
+        var chk = _client.Call(CoreOps.op_param_validate, new JsonObject
         {
             ["schema"] = schema.DeepClone(), ["values"] = doc["parameters"]?.DeepClone() ?? new JsonObject(),
         });
         if (!chk.Ok) return chk;
-        var table = _client.Call("param-table", new JsonObject { ["recipe"] = recipe!.DeepClone() });
+        var table = _client.Call(CoreOps.op_param_table, new JsonObject { ["recipe"] = recipe!.DeepClone() });
         if (!table.Ok) return table;
         return new CoreResponse(true, 0, new JsonObject
         {
@@ -552,7 +554,7 @@ public sealed class ProductionOrderService
         var patch = new JsonObject { ["parameters"] = values.DeepClone() };
         if (schema is not null)
         {
-            var chk = _client.Call("param-validate", new JsonObject { ["schema"] = schema.DeepClone(), ["values"] = values.DeepClone() });
+            var chk = _client.Call(CoreOps.op_param_validate, new JsonObject { ["schema"] = schema.DeepClone(), ["values"] = values.DeepClone() });
             if (!chk.Ok) return chk;
             if (chk.Result?["ok"]?.GetValue<bool>() != true)
             {
@@ -562,19 +564,19 @@ public sealed class ProductionOrderService
             }
             patch["parameter_schema_digest"] = chk.Result?["schema_digest"]?.DeepClone();
         }
-        var edit = _client.Call("order-edit", new JsonObject
+        var edit = _client.Call(CoreOps.op_order_edit, new JsonObject
         {
             ["order"] = doc.DeepClone(), ["patch"] = patch,
             ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["actor"] = "ui",
         });
         if (!edit.Ok) return edit;
         var order = edit.Result?["order"]?.DeepClone();
-        var canon = _client.Call("canonical", new JsonObject { ["value"] = order });
+        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order });
         if (!canon.Ok) return canon;
         var text = Str(canon.Result?["canonical"]);
         if (text.Length == 0)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
-        File.WriteAllText(path, text, new UTF8Encoding(false));
+        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
         return edit;
     }
 
@@ -585,7 +587,7 @@ public sealed class ProductionOrderService
     {
         if (string.IsNullOrWhiteSpace(bundleDir))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "复现包目录为空", "填写 BagIt 复现包目录（含 bagit.txt 与 data/）", 2));
-        return _client.Call("repro-verify", new JsonObject { ["dir"] = bundleDir.Trim() });
+        return _client.Call(CoreOps.op_repro_verify, new JsonObject { ["dir"] = bundleDir.Trim() });
     }
 
     /// <summary>V6-10：把当前生产单（最新 completed run）打成复现包；outDir 必须为空或不存在（绝不覆盖）。</summary>
@@ -594,7 +596,7 @@ public sealed class ProductionOrderService
         if (string.IsNullOrWhiteSpace(orderId) || string.IsNullOrWhiteSpace(outDir))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "导出需要生产单 id 与输出目录", "填写输出目录后重试", 2));
         var home = Path.GetDirectoryName(_root) ?? _root;
-        return _client.Call("repro-export", new JsonObject
+        return _client.Call(CoreOps.op_repro_export, new JsonObject
         {
             ["root"] = home, ["order_id"] = orderId.Trim(), ["out_dir"] = outDir.Trim(),
             ["run"] = "latest", ["include_inputs"] = true, ["digest_only"] = false,
@@ -606,7 +608,7 @@ public sealed class ProductionOrderService
     {
         if (string.IsNullOrWhiteSpace(bundleDir) || string.IsNullOrWhiteSpace(outRoot))
             return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "重建需要复现包目录与全新 root", "填写复现包目录与全新 root 后重试", 2));
-        return _client.Call("repro-rebuild", new JsonObject
+        return _client.Call(CoreOps.op_repro_rebuild, new JsonObject
         {
             ["bundle_dir"] = bundleDir.Trim(), ["out"] = outRoot.Trim(), ["confirm_gates"] = confirmGates,
         });
@@ -639,7 +641,7 @@ public sealed class ProductionOrderService
         if (order is null)
             return (null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
         // 当前锁 = 与当前 order 摘要匹配的显式换锁 head 优先，否则最近一次带 lock.json 的 run（旧锁不重解析最新）
-        var canon = _client.Call("canonical", new JsonObject { ["value"] = order.DeepClone() });
+        var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         var cd = Str(canon.Result?["digest"]);
         var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"));
         if (head is not null && Str(head["order_canonical_digest"]) == cd && cd.Length > 0)
@@ -676,7 +678,7 @@ public sealed class ProductionOrderService
         var cat = ReadCatalog();
         if (cat is not null)
         {
-            var up = _client.Call("run-lock-upgrades", new JsonObject { ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone() });
+            var up = _client.Call(CoreOps.op_run_lock_upgrades, new JsonObject { ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone() });
             result["upgrades"] = up.Ok ? up.Result?.DeepClone() : new JsonObject { ["ok"] = false };
         }
         return new CoreResponse(true, 0, result, null);
@@ -693,7 +695,7 @@ public sealed class ProductionOrderService
         };
         var cat = ReadCatalog();
         if (cat is not null) req["catalog"] = cat.DeepClone();
-        return _client.Call("run-lock-verify", req);
+        return _client.Call(CoreOps.op_run_lock_verify, req);
     }
 
     /// <summary>V6-16：只读可用升级（old→new + semver；major/同版本异内容标 incompatible；不改旧锁）。</summary>
@@ -704,7 +706,7 @@ public sealed class ProductionOrderService
         var cat = ReadCatalog();
         if (cat is null)
             return LockError("NF-LOCK-014", "没有 catalog：无法比较可用升级（catalog.json 不存在）", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
-        return _client.Call("run-lock-upgrades", new JsonObject { ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone() });
+        return _client.Call(CoreOps.op_run_lock_upgrades, new JsonObject { ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone() });
     }
 
     /// <summary>V6-16：显式换锁（按 catalog 升级）。必须勾选确认 + 非空原因；旧锁/旧 run 保留；输出 old→new diff。</summary>
@@ -720,7 +722,7 @@ public sealed class ProductionOrderService
         if (cat is null)
             return LockError("NF-LOCK-014", "没有 catalog：无法生成升级目标锁", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
         var at = DateTimeOffset.UtcNow.ToString("O");
-        var apply = _client.Call("run-lock-apply-upgrades", new JsonObject
+        var apply = _client.Call(CoreOps.op_run_lock_apply_upgrades, new JsonObject
         {
             ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone(), ["order"] = cur.Order!.DeepClone(), ["at"] = at,
         });
@@ -734,7 +736,7 @@ public sealed class ProductionOrderService
             ["confirm"] = true, ["reason"] = reason.Trim(), ["by"] = string.IsNullOrWhiteSpace(by) ? "ui" : by.Trim(), ["at"] = at,
         };
         if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_lock_digest"] = expectedDigest.Trim();
-        return _client.Call("run-lock-change", req);
+        return _client.Call(CoreOps.op_run_lock_change, req);
     }
 
     /// <summary>V6-16：显式换锁到指定 lock.json（order_ref 必须绑定当前订单摘要）；确认与原因在写盘前校验。</summary>
@@ -756,7 +758,7 @@ public sealed class ProductionOrderService
             ["at"] = DateTimeOffset.UtcNow.ToString("O"),
         };
         if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_lock_digest"] = expectedDigest.Trim();
-        return _client.Call("run-lock-change", req);
+        return _client.Call(CoreOps.op_run_lock_change, req);
     }
 
 }

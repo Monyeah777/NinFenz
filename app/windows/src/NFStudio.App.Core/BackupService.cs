@@ -32,6 +32,7 @@ public sealed class BackupService
         {
             var relative = Path.GetRelativePath(root, file);
             if (relative.StartsWith("backups" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
+            if (relative.StartsWith("iade" + Path.DirectorySeparatorChar + "keys" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) continue;
             zip.CreateEntryFromFile(file, relative);
         }
         return path;

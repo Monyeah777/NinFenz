@@ -21,6 +21,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ImpactPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private JsonObject? _report;
     private JsonObject? _selected;
     private readonly List<JsonObject> _rows = new();
@@ -30,11 +31,6 @@ public sealed partial class ImpactPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; } catch { return n.ToJsonString(); }
-    }
 
     private static string Short(JsonNode? n)
     {
@@ -42,12 +38,8 @@ public sealed partial class ImpactPage : Page
         return s.Length > 12 ? s.Substring(0, 12) + "…" : (s.Length == 0 ? "unknown" : s);
     }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
-    private static string Tag(string kind) => kind switch
+    private static string StateTag(string kind) => kind switch
     {
         "slot" => "[SLOT]",
         "segment" => "[SEGMENT]",
@@ -66,16 +58,13 @@ public sealed partial class ImpactPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.Impact?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.Impact?.Root ?? "(未就绪)") +
             " · impact analyze 只读扫描 input-lock/dataset/computed/point/projection graph/card deck/qa set/consistency/preview/run output 的真实引用；" +
             "apply 只执行 rebuild_plan 的 auto 项（projection-reproject→card-reproject→qa-reproject）；save 写 root/impact-reports/";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -124,7 +113,7 @@ public sealed partial class ImpactPage : Page
                 var kind = S(a["kind"]);
                 var form = S(a["form"]);
                 if (form.Length == 0) form = "none";
-                var line = Tag(kind) + " form=" + form + " kind=" + kind + " path=" + S(a["path"]) +
+                var line = StateTag(kind) + " form=" + form + " kind=" + kind + " path=" + S(a["path"]) +
                     " id=" + S(a["id"]) + " source=" + S(a["source_id"]) +
                     " old=" + Short(a["old_digest"]) + " → new=" + Short(a["new_digest"]) + " (" + S(a["new_digest_state"]) + ")" +
                     " reason=" + S(a["reason"]) + " op=" + S(a["rebuild_op"]) + " artifact=" + S(a["artifact"]?["kind"]) + ":" + S(a["artifact"]?["id"]);
@@ -199,7 +188,7 @@ public sealed partial class ImpactPage : Page
 
     private void OnAnalyze(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearDisplay();
         var kind = (KindBox.Text ?? "").Trim();
         var target = (TargetBox.Text ?? "").Trim();
@@ -211,20 +200,20 @@ public sealed partial class ImpactPage : Page
             StatusText.Text = "未预演：输入不完整";
             return;
         }
-        var res = AppServices.Impact.Analyze(kind, target, oldDigest, newDigest);
+        var res = _svc.Impact.Analyze(kind, target, oldDigest, newDigest);
         if (res.Result is JsonObject o && S(o["schema"]) == "nf-change-impact/1") Render(o);
         else { ErrorText.Text = Err(res); StatusText.Text = "未预演：核心返回错误"; }
     }
 
     private void OnApply(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (_report is null) { ErrorText.Text = "[NF-CI-001] 先 analyze/show 得到影响面报告，再 apply"; StatusText.Text = "未重建：缺报告"; return; }
         if (ApplyConfirmCheck.IsChecked != true) { ErrorText.Text = "[NF-CI-019] impact apply 被拒绝：缺显式确认；修复：勾选“确认只重建受影响项”并填写原因"; StatusText.Text = "未重建：未确认"; return; }
         var reason = (ApplyReasonBox.Text ?? "").Trim();
         if (reason.Length == 0) { ErrorText.Text = "[NF-CI-020] impact apply 被拒绝：原因为空；修复：填写重建原因"; StatusText.Text = "未重建：缺原因"; return; }
         ApplyText.Text = "";
-        var res = AppServices.Impact.Apply(_report, true, reason);
+        var res = _svc.Impact.Apply(_report, true, reason);
         if (res.Result is not JsonObject r) { ErrorText.Text = Err(res); StatusText.Text = "未重建：apply 被拒（报告过期/非法/回滚信息见错误）"; return; }
         var lines = new List<string>
         {
@@ -251,36 +240,36 @@ public sealed partial class ImpactPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ClearDisplay();
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-CI-001] 报告 id 为空；修复：先 analyze 得到 imp_... 并 save，或从 list 取 id"; StatusText.Text = "未显示：缺报告 id"; return; }
-        var res = AppServices.Impact.Show(id);
+        var res = _svc.Impact.Show(id);
         if (res.Result is JsonObject o && S(o["schema"]) == "nf-change-impact/1") { Render(o); StatusText.Text = "已显示报告 " + S(o["id"]) + "（只读）"; }
         else { ErrorText.Text = Err(res); StatusText.Text = "未显示：报告缺失/被改/不自洽"; }
     }
 
     private void OnVerify(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ReportVerifyText.Text = "";
         var id = (ReportIdBox.Text ?? "").Trim();
         if (id.Length == 0) { ErrorText.Text = "[NF-CI-001] 报告 id 为空；修复：从 list 取 imp_... 再 verify"; StatusText.Text = "未复核：缺报告 id"; return; }
-        var res = AppServices.Impact.Verify(id);
+        var res = _svc.Impact.Verify(id);
         if (res.Result is not JsonObject v) { ErrorText.Text = Err(res); StatusText.Text = "未复核：核心返回错误"; return; }
         ReportVerifyText.Text = "报告复核 " + S(v["report_id"]) + " · ok=" + S(v["ok"]) + " valid=" + S(v["valid"]) + " stale=" + S(v["stale"]) +
             " · digest_match=" + S(v["digest_match"]) + " id_match=" + S(v["id_match"]) + " schema_ok=" + S(v["schema_ok"]) +
             " · snapshot_checked=" + S(v["snapshot_checked"]) + " snapshot_matches=" + S(v["snapshot_matches"]) +
             " · current_snapshot_digest=" + S(v["current_snapshot_digest"]) + " · verify_digest=" + S(v["verify_digest"]) +
-            " · issues=" + (v["issues"]?.ToJsonString() ?? "[]") + (S(v["stale"]) == "True" || S(v["stale"]) == "true" ? " · 证据快照已变 stale：报告是当时证据，不是当前状态 → 重新 analyze" : "");
+            " · issues=" + (v["issues"]?.ToJsonString() ?? "[]") + (Truth(v["stale"]) ? " · 证据快照已变 stale：报告是当时证据，不是当前状态 → 重新 analyze" : "");
         StatusText.Text = "已复核：valid=" + S(v["valid"]) + " stale=" + S(v["stale"]);
     }
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         ReportVerifyText.Text = "";
-        var res = AppServices.Impact.List();
+        var res = _svc.Impact.List();
         if (res.Result is not JsonObject l) { ErrorText.Text = Err(res); StatusText.Text = "未列出：核心返回错误"; return; }
         var lines = new List<string> { "影响报告列表 count=" + S(l["count"]) + " invalid=" + (l["invalid"]?.ToJsonString() ?? "[]") };
         if (l["reports"] is JsonArray arr)
@@ -297,12 +286,12 @@ public sealed partial class ImpactPage : Page
 
     private void OnSave(object sender, RoutedEventArgs e)
     {
-        if (AppServices.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (AppServices.Error ?? "请稍后重试"); return; }
+        if (_svc.Impact is null) { ErrorText.Text = "影响面服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         if (_report is null) { ErrorText.Text = "[NF-CI-001] 先 analyze/show 得到报告，再保存"; StatusText.Text = "未保存：缺报告"; return; }
         if (SaveConfirmCheck.IsChecked != true) { ErrorText.Text = "[NF-CI-015] 保存影响报告被拒绝：缺显式确认；修复：勾选确认并填写原因"; StatusText.Text = "未保存：未确认"; return; }
         var reason = (SaveReasonBox.Text ?? "").Trim();
         if (reason.Length == 0) { ErrorText.Text = "[NF-CI-016] 保存影响报告被拒绝：原因为空；修复：填写保存原因"; StatusText.Text = "未保存：缺原因"; return; }
-        var res = AppServices.Impact.Save(_report, true, reason);
+        var res = _svc.Impact.Save(_report, true, reason);
         if (res.Result is not JsonObject s) { ErrorText.Text = Err(res); StatusText.Text = "未保存：核心拒绝（报告被改/同 id 异内容等，旧报告不覆盖）"; return; }
         ReportVerifyText.Text = "保存回执 " + S(s["report_id"]) + " · saved=" + S(s["saved"]) + " already=" + S(s["already"]) + " path=" + S(s["path"]) + " · report_digest=" + S(s["report_digest"]);
         StatusText.Text = "已保存：" + S(s["path"]) + " already=" + S(s["already"]);

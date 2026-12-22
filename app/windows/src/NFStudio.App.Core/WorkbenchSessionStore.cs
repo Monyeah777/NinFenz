@@ -55,7 +55,7 @@ public sealed class WorkbenchSessionStore
         if (session.Rollback.Count > MaxRollback)
             session.Rollback = session.Rollback.Take(MaxRollback).ToList();
         var tmp = _path + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(session, Options));
+        AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(session, Options));
         File.Move(tmp, _path, overwrite: true);
     }
 

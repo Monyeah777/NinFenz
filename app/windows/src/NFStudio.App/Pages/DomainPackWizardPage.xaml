@@ -7,7 +7,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="域包制作向导（V6-17 参数化脚手架 → 真实校验 → 本地安装 / 复制现有包）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与本地库路径" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与本地库路径" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="向导状态文字（含 state 与步骤结果）" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 位置 修复指引" />
 
@@ -16,7 +16,7 @@
             <TextBox x:Name="CategoryBox" Header="类别（category，独占类别；缺省=域）" PlaceholderText="例如：知识管理" AutomationProperties.Name="独占类别" />
             <TextBox x:Name="PackIdBox" Header="包 id（pack_id，目录名/唯一标识）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包 id" />
             <TextBox x:Name="TitleBox" Header="标题（title）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包标题" />
-            <TextBox x:Name="ModulePrefixBox" Header="模块编号前缀（module_prefix，须为 <类别>:M）" PlaceholderText="例如：知识管理:M" AutomationProperties.Name="模块编号前缀" />
+            <TextBox x:Name="ModulePrefixBox" Header="模块编号前缀（module_prefix，须为 &lt;类别&gt;:M）" PlaceholderText="例如：知识管理:M" AutomationProperties.Name="模块编号前缀" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Name="VersionBox" Header="版本（SemVer）" Width="130" Text="0.1.0" AutomationProperties.Name="版本" />
                 <TextBox x:Name="LicenseBox" Header="许可" Width="150" Text="未声明" AutomationProperties.Name="许可" />
@@ -35,7 +35,7 @@
                 <Button x:Name="TemplatesButton" Content="查看内置模板版本/digest" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
             </StackPanel>
             <TextBlock x:Name="CheckResultText" TextWrapping="Wrap" AutomationProperties.Name="编号查重结果：冲突项与可用号建议" />
-            <TextBlock x:Name="TemplatesText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="内置模板清单" />
+            <TextBlock x:Name="TemplatesText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="内置模板清单" />
 
             <TextBlock Text="② 从现有包复制为新 id 草案（source 只读不改；旧 id 全量重写，残留即拒）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBox x:Name="SourcePackBox" Header="源包名（community 或本地已安装包名）" PlaceholderText="例如：文档解析与版面理解域包" AutomationProperties.Name="复制源包名" />
@@ -49,7 +49,7 @@
             <TextBlock Text="③ 草案：编号分配 / 模板版本 / provenance / 文件（可改文件或标题，改后旧校验失效→stale）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock x:Name="DraftIdText" TextWrapping="Wrap" AutomationProperties.Name="当前草案 id" />
             <TextBlock x:Name="StateText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="当前草案状态：draft validated invalid installed stale" />
-            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="draft_digest 与 validated_digest" />
+            <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="draft_digest 与 validated_digest" />
             <TextBlock x:Name="TemplateText" TextWrapping="Wrap" AutomationProperties.Name="模板 id 版本 digest" />
             <TextBlock x:Name="AllocationText" TextWrapping="Wrap" AutomationProperties.Name="编号分配：模块 管线 资产键 样例" />
             <TextBlock x:Name="ProvenanceText" TextWrapping="Wrap" AutomationProperties.Name="provenance：params_digest 模板 copied_from" />
@@ -72,7 +72,7 @@
             <Button x:Name="InstallButton" Content="安装到本地域包库" Click="OnInstall" AutomationProperties.Name="确认安装当前已验证草案到本地库" />
             <TextBlock x:Name="InstalledText" TextWrapping="Wrap" AutomationProperties.Name="安装结果：本地路径 tree digest" />
             <Button x:Name="RepoButton" Content="显示本地仓库视图（供 V6-14 工作台选中）" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
-            <TextBlock x:Name="RepoText" TextWrapping="Wrap" Foreground="Gray" AutomationProperties.Name="本地仓库视图路径与用法" />
+            <TextBlock x:Name="RepoText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="本地仓库视图路径与用法" />
 
             <TextBlock Text="已保存草案（重开）" FontWeight="Bold" />
             <Button x:Name="RefreshListButton" Content="刷草案列表" Click="OnRefreshList" AutomationProperties.Name="刷新已保存草案列表" />

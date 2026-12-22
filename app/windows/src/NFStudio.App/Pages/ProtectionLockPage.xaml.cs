@@ -20,6 +20,7 @@ namespace NFStudio.App.Pages;
 /// </summary>
 public sealed partial class ProtectionLockPage : Page
 {
+    private ServiceGraph _svc = ServiceGraph.Current;
     private readonly List<string> _ids = new();
 
     public ProtectionLockPage()
@@ -27,30 +28,17 @@ public sealed partial class ProtectionLockPage : Page
         InitializeComponent();
     }
 
-    private static string S(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? ""; }
-        catch { return n.ToJsonString(); }
-    }
 
-    private static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入与数据根") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
+        _svc = e.Parameter as ServiceGraph ?? _svc;
         base.OnNavigatedTo(e);
-        RootText.Text = "数据根：" + (AppServices.ProtectionLocks?.Root ?? "(未就绪)") +
+        RootText.Text = "数据根：" + (_svc.ProtectionLocks?.Root ?? "(未就绪)") +
             " · list/show/digest/check-change 只读零写；create/release 写 op（fs_write + capability edit + consent + confirm + 非空 reason + 具名人类 by）" +
             " · active 锁在 candidate accept / ai-action apply / projection reproject 等写入前由公共 guard 拦截 → 阻塞零写并给锁 id/原因/路径/fix";
     }
 
-    private void OnBack(object sender, RoutedEventArgs e)
-    {
-        if (Frame.CanGoBack) Frame.GoBack();
-    }
 
     private void OnPageKeyDown(object sender, KeyRoutedEventArgs e)
     {
@@ -91,11 +79,11 @@ public sealed partial class ProtectionLockPage : Page
 
     private void OnList(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error ?? ""; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
         var status = string.IsNullOrWhiteSpace(FilterStatusBox.Text) ? null : FilterStatusBox.Text.Trim();
         var kind = string.IsNullOrWhiteSpace(FilterKindBox.Text) ? null : FilterKindBox.Text.Trim();
         var path = string.IsNullOrWhiteSpace(FilterPathBox.Text) ? null : FilterPathBox.Text.Trim();
-        var r = AppServices.ProtectionLocks!.List(status, kind, path);
+        var r = _svc.ProtectionLocks!.List(status, kind, path);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -138,8 +126,8 @@ public sealed partial class ProtectionLockPage : Page
 
     private void OnShow(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error ?? ""; return; }
-        var r = AppServices.ProtectionLocks!.Show(IdBox.Text ?? "");
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
+        var r = _svc.ProtectionLocks!.Show(IdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -155,9 +143,9 @@ public sealed partial class ProtectionLockPage : Page
 
     private void OnCreate(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error ?? ""; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
         var target = BuildTarget((KindBox.Text ?? "").Trim(), (PathBox.Text ?? "").Trim(), PointerBox.Text ?? "", LineStartBox.Text ?? "", LineEndBox.Text ?? "", CollectionBox.Text ?? "", SelectorIdBox.Text ?? "");
-        var r = AppServices.ProtectionLocks!.Create(target, DigestBox.Text, ByBox.Text ?? "", ByNameBox.Text, RoleBox.Text ?? "", ReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
+        var r = _svc.ProtectionLocks!.Create(target, DigestBox.Text, ByBox.Text ?? "", ByNameBox.Text, RoleBox.Text ?? "", ReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -170,8 +158,8 @@ public sealed partial class ProtectionLockPage : Page
 
     private void OnRelease(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error ?? ""; return; }
-        var r = AppServices.ProtectionLocks!.Release(IdBox.Text ?? "", ReleaseByBox.Text ?? "", ReleaseByNameBox.Text, ReleaseRoleBox.Text ?? "", ReleaseReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
+        var r = _svc.ProtectionLocks!.Release(IdBox.Text ?? "", ReleaseByBox.Text ?? "", ReleaseByNameBox.Text, ReleaseRoleBox.Text ?? "", ReleaseReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -186,10 +174,10 @@ public sealed partial class ProtectionLockPage : Page
 
     private void OnCheck(object sender, RoutedEventArgs e)
     {
-        if (!AppServices.Ensure()) { ErrorText.Text = AppServices.Error ?? ""; return; }
+        if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
         var change = new JsonObject { ["path"] = (ChangePathBox.Text ?? "").Trim(), ["before"] = BeforeBox.Text ?? "", ["after"] = AfterBox.Text ?? "" };
         var changes = new JsonArray { change };
-        var r = AppServices.ProtectionLocks!.CheckChange(changes);
+        var r = _svc.ProtectionLocks!.CheckChange(changes);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;

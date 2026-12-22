@@ -24,7 +24,6 @@ public sealed class AiActionsService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? ParseJson(string? json)
     {
@@ -33,7 +32,7 @@ public sealed class AiActionsService
     }
 
     /// <summary>只读：已注册 kind 白名单（5 个）+ mutating + arg_schema + kinds_digest。</summary>
-    public CoreResponse Kinds() => Call("action-kinds", new JsonObject { });
+    public CoreResponse Kinds() => _client.CallOp(CoreOps.op_action_kinds, new JsonObject { });
 
     /// <summary>只读：按 action_id 或 session_id+seq 显示动作投影（status/events/preview）。</summary>
     public CoreResponse Show(string? actionId, string? sessionId = null, int? seq = null)
@@ -44,22 +43,22 @@ public sealed class AiActionsService
         var sid = (sessionId ?? "").Trim();
         if (sid.Length > 0) req["session_id"] = sid;
         if (seq.HasValue) req["seq"] = seq.Value;
-        return Call("action-show", req);
+        return _client.CallOp(CoreOps.op_action_show, req);
     }
 
     /// <summary>只读：完整 append-only journal（entries seq/prev_digest/entry_digest + head/journal digest）。</summary>
     public CoreResponse Journal(string sessionId)
-        => Call("action-journal", new JsonObject { ["root"] = _home, ["session_id"] = (sessionId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_action_journal, new JsonObject { ["root"] = _home, ["session_id"] = (sessionId ?? "").Trim() });
 
     /// <summary>只读：列会话（坏/被改/缺 journal 进 invalid，不静默跳过）。</summary>
-    public CoreResponse Sessions() => Call("action-sessions", new JsonObject { ["root"] = _home });
+    public CoreResponse Sessions() => _client.CallOp(CoreOps.op_action_sessions, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：从 journal 事件重建 target digest 并与记录/live 比对。</summary>
     public CoreResponse Replay(string sessionId, int? toSeq = null)
     {
         var req = new JsonObject { ["root"] = _home, ["session_id"] = (sessionId ?? "").Trim() };
         if (toSeq.HasValue) req["to_seq"] = toSeq.Value;
-        return Call("action-replay", req);
+        return _client.CallOp(CoreOps.op_action_replay, req);
     }
 
     /// <summary>只读：核验 journal 摘要链与 live target 摘要。</summary>
@@ -68,7 +67,7 @@ public sealed class AiActionsService
         var req = new JsonObject { ["root"] = _home };
         var sid = (sessionId ?? "").Trim();
         if (sid.Length > 0) req["session_id"] = sid;
-        return Call("action-verify", req);
+        return _client.CallOp(CoreOps.op_action_verify, req);
     }
 
     /// <summary>写（只写 journal preview 事件，不写 target；query/validate 只读零写）：注册 kind 的 preview。</summary>
@@ -89,12 +88,12 @@ public sealed class AiActionsService
         var sid = (sessionId ?? "").Trim();
         if (sid.Length > 0) req["session_id"] = sid;
         if (!string.IsNullOrWhiteSpace(goal)) req["goal"] = goal!.Trim();
-        return Call("action-preview", req);
+        return _client.CallOp(CoreOps.op_action_preview, req);
     }
 
     /// <summary>写门：confirm=true 才应用 previewed 动作（core 复核 before_digest + 契约后写 target 并 append apply）。</summary>
     public CoreResponse Apply(string actionId, bool confirm)
-        => Call("action-apply", new JsonObject { ["root"] = _home, ["action_id"] = (actionId ?? "").Trim(), ["confirm"] = confirm, ["by"] = "studio" });
+        => _client.CallOp(CoreOps.op_action_apply, new JsonObject { ["root"] = _home, ["action_id"] = (actionId ?? "").Trim(), ["confirm"] = confirm, ["by"] = "studio" });
 
     /// <summary>写门：confirm=true 撤销 applied 动作（恢复 before_text 并 append undo）。</summary>
     public CoreResponse Undo(string? actionId, string? sessionId, bool confirm)
@@ -102,7 +101,7 @@ public sealed class AiActionsService
         var req = new JsonObject { ["root"] = _home, ["confirm"] = confirm, ["by"] = "studio" };
         var id = (actionId ?? "").Trim(); if (id.Length > 0) req["action_id"] = id;
         var sid = (sessionId ?? "").Trim(); if (sid.Length > 0) req["session_id"] = sid;
-        return Call("action-undo", req);
+        return _client.CallOp(CoreOps.op_action_undo, req);
     }
 
     /// <summary>写门：confirm=true 重做 undone 动作（写回 after_text 并 append redo）。</summary>
@@ -111,14 +110,14 @@ public sealed class AiActionsService
         var req = new JsonObject { ["root"] = _home, ["confirm"] = confirm, ["by"] = "studio" };
         var id = (actionId ?? "").Trim(); if (id.Length > 0) req["action_id"] = id;
         var sid = (sessionId ?? "").Trim(); if (sid.Length > 0) req["session_id"] = sid;
-        return Call("action-redo", req);
+        return _client.CallOp(CoreOps.op_action_redo, req);
     }
 
     /// <summary>写（只 append reject 事件，不改 target）：需要非空 reason。</summary>
     public CoreResponse Reject(string actionId, string reason)
-        => Call("action-reject", new JsonObject { ["root"] = _home, ["action_id"] = (actionId ?? "").Trim(), ["reason"] = (reason ?? "").Trim(), ["by"] = "studio" });
+        => _client.CallOp(CoreOps.op_action_reject, new JsonObject { ["root"] = _home, ["action_id"] = (actionId ?? "").Trim(), ["reason"] = (reason ?? "").Trim(), ["by"] = "studio" });
 
     /// <summary>写门：整会话撤销到 to_seq（默认 0=初始）；confirm=true；按 apply 序号倒序 append undo。</summary>
     public CoreResponse SessionUndo(string sessionId, int toSeq, bool confirm)
-        => Call("action-session-undo", new JsonObject { ["root"] = _home, ["session_id"] = (sessionId ?? "").Trim(), ["to_seq"] = toSeq, ["confirm"] = confirm, ["by"] = "studio" });
+        => _client.CallOp(CoreOps.op_action_session_undo, new JsonObject { ["root"] = _home, ["session_id"] = (sessionId ?? "").Trim(), ["to_seq"] = toSeq, ["confirm"] = confirm, ["by"] = "studio" });
 }

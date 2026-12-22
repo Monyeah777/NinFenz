@@ -23,7 +23,6 @@ public sealed class CandidatesService
         _home = home ?? HomePaths.DataHome();
     }
 
-    private CoreResponse Call(string op, JsonObject req) => _client.Call(op, req);
 
     private static JsonNode? ParseJson(string? json)
     {
@@ -46,7 +45,7 @@ public sealed class CandidatesService
     }
 
     /// <summary>只读：扫 candidates/batches 列候选/批次（坏/被改进 invalid，不静默跳过）。</summary>
-    public CoreResponse List() => Call("candidate-list", new JsonObject { ["root"] = _home });
+    public CoreResponse List() => _client.CallOp(CoreOps.op_candidate_list, new JsonObject { ["root"] = _home });
 
     /// <summary>只读：显示候选 cd_…（状态/revision/validation/diff/history/接受记录）或整批 cb_…。</summary>
     public CoreResponse Show(string id)
@@ -54,12 +53,12 @@ public sealed class CandidatesService
         var key = (id ?? "").Trim();
         var req = new JsonObject { ["root"] = _home };
         if (key.StartsWith("cb_")) req["batch_id"] = key; else req["candidate_id"] = key;
-        return Call("candidate-show", req);
+        return _client.CallOp(CoreOps.op_candidate_show, req);
     }
 
     /// <summary>只读：候选 output.text 对 target baseline 的 before/after + Myers 行级 diff + stale。</summary>
     public CoreResponse Diff(string candidateId)
-        => Call("candidate-diff", new JsonObject { ["root"] = _home, ["candidate_id"] = (candidateId ?? "").Trim() });
+        => _client.CallOp(CoreOps.op_candidate_diff, new JsonObject { ["root"] = _home, ["candidate_id"] = (candidateId ?? "").Trim() });
 
     /// <summary>只读复核：batch_digest/item_digest/接受记录绑定/目标 applied 摘要；ok=false→exit 1 + issues。</summary>
     public CoreResponse Verify(string? id = null)
@@ -68,7 +67,7 @@ public sealed class CandidatesService
         var key = (id ?? "").Trim();
         if (key.StartsWith("cb_")) req["batch_id"] = key;
         else if (key.Length > 0) req["candidate_id"] = key;
-        return Call("candidate-verify", req);
+        return _client.CallOp(CoreOps.op_candidate_verify, req);
     }
 
     /// <summary>写候选区（不改 target）：outputsJson 可以是数组（多候选）或单个输出对象；必填 actor+contextDigest（保留来源/模型/上下文）。</summary>
@@ -85,12 +84,12 @@ public sealed class CandidatesService
         if (parsed is JsonArray arr) req["outputs"] = arr.DeepClone();
         else if (parsed is not null) req["outputs"] = new JsonArray(parsed.DeepClone());
         if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId!.Trim();
-        return Call("candidate-submit", req);
+        return _client.CallOp(CoreOps.op_candidate_submit, req);
     }
 
     /// <summary>写门（入稿）：confirm+reason；baseline 仍匹配且输出校验通过才写接受记录并应用 target；无效→rejected 零改 target。</summary>
     public CoreResponse Accept(string candidateId, bool confirm, string reason)
-        => Call("candidate-accept", new JsonObject
+        => _client.CallOp(CoreOps.op_candidate_accept, new JsonObject
         {
             ["root"] = _home,
             ["candidate_id"] = (candidateId ?? "").Trim(),
@@ -101,7 +100,7 @@ public sealed class CandidatesService
 
     /// <summary>写候选区：pending/needs_revision→rejected（不进源、不改 target）；需 reason。</summary>
     public CoreResponse Reject(string candidateId, string reason)
-        => Call("candidate-reject", new JsonObject
+        => _client.CallOp(CoreOps.op_candidate_reject, new JsonObject
         {
             ["root"] = _home,
             ["candidate_id"] = (candidateId ?? "").Trim(),
@@ -121,12 +120,12 @@ public sealed class CandidatesService
         };
         var o = ParseJson(outputJson);
         if (o is not null) req["output"] = o.DeepClone();
-        return Call("candidate-revise", req);
+        return _client.CallOp(CoreOps.op_candidate_revise, req);
     }
 
     /// <summary>写候选区：整批丢弃所有 pending/needs_revision（accepted 保留；不改 target）；需 reason。</summary>
     public CoreResponse Discard(string batchId, string reason)
-        => Call("candidate-discard", new JsonObject
+        => _client.CallOp(CoreOps.op_candidate_discard, new JsonObject
         {
             ["root"] = _home,
             ["batch_id"] = (batchId ?? "").Trim(),

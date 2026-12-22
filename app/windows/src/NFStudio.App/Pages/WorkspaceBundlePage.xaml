@@ -8,7 +8,7 @@
         <StackPanel Padding="24" Spacing="10">
             <TextBlock Text="工作区可携带包（V6-59 · nf-workspace-bundle/1）：单项目确定性 zip → 另一 root 导入校验 → 缺件清楚列 → 完整包导入后可续跑/重建" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：工作区可携带包页面返回" />
-            <TextBlock x:Name="RootText" Foreground="Gray" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import 是写 op 需 confirm 与 reason；verify show list 只读零写；缺件不声称 ready" />
+            <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import 是写 op 需 confirm 与 reason；verify show list 只读零写；缺件不声称 ready" />
 
             <TextBlock Text="1) 导出单项目包（写：workspace-bundle-export；需 confirm+reason；只带本项目生产单/做法/输入/run/锁/历史摘要，不带无关项目）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -49,9 +49,9 @@
                 <Button x:Name="HelpButton" Content="说明" Click="OnHelp" AccessKey="H" TabIndex="19" AutomationProperties.Name="帮助：说明可携带范围与缺件不 ready 规则" />
                 <Button x:Name="ClearButton" Content="清空显示" Click="OnClear" AccessKey="C" TabIndex="20" AutomationProperties.Name="清空页面显示与错误信息" />
             </StackPanel>
-            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="可携带：生产单、做法 recipe 与可解析 spec/graph/template、order.inputs、order.runs 目录（含锁与 rebuild-source）、locks/<order> 与 input-locks/<order>、绑定 order/recipe 的历史报告。域包 pack/modules/assets 记为 external（不复制安装态域包）；v1 不做全投影/卡片/QA 图闭包；URL 输入不抓取并列 missing。缺件：missing[] 清楚列，导入 status=incomplete、ready_for_continue=false——绝不冒充可续跑。完整包导入 ready 后可按 ContinueText 的既有命令继续重建/影响面。本机 WinUI 构建/UI smoke/读屏器未跑。" />
-            <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误信息与修复" />
-            <TextBlock x:Name="FailureReasonText" Foreground="DarkRed" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="失败原因与修复" />
+            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="可携带：生产单、做法 recipe 与可解析 spec/graph/template、order.inputs、order.runs 目录（含锁与 rebuild-source）、locks/&lt;order&gt; 与 input-locks/&lt;order&gt;、绑定 order/recipe 的历史报告。域包 pack/modules/assets 记为 external（不复制安装态域包）；v1 不做全投影/卡片/QA 图闭包；URL 输入不抓取并列 missing。缺件：missing[] 清楚列，导入 status=incomplete、ready_for_continue=false——绝不冒充可续跑。完整包导入 ready 后可按 ContinueText 的既有命令继续重建/影响面。本机 WinUI 构建/UI smoke/读屏器未跑。" />
+            <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误信息与修复" />
+            <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="失败原因与修复" />
         </StackPanel>
     </ScrollViewer>
 </Page>
