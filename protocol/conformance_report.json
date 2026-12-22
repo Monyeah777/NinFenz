@@ -16,10 +16,10 @@
     },
     {
       "description": "架构纯度零违规",
-      "detail": "纯度零违规",
-      "digest": "6b57502180b736a88428738996933891584a687b0bfee5041f2e03bf02485e6a",
+      "detail": "scripts/bench_capability_registry.py:24 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）; scripts/nf_capabilities.py:28 第三方 nf_app 未软导入（须 try/except ImportError 守卫；登记理由：app/cli 控制面（仓库内一等面）：scripts 里的 Agent 工具/基准生成器按 PYTHONPATH 软导入同一份策略真源；缺目录时给修复指引，不把 app/cli 变成脚本的硬依赖）",
+      "digest": "da341a61f235b44eacaec7ba80b00dd7edffc20278e0fce8a7e8de56859fa8cb",
       "id": "purity-clean",
-      "ok": true
+      "ok": false
     },
     {
       "description": "文档四型覆盖",
@@ -190,9 +190,9 @@
       "ok": true
     }
   ],
-  "passed": 27,
-  "root": "91f3e00e3bd6ea9988fbb802062f2f7ea79d690c6bc47c1c42628fd959ad0543",
+  "passed": 26,
+  "root": "ec8da8f5ba3b9396b2ce9d5df295447cf0c25656ae74d858553cd3b0174c5588",
   "schema": "nf-conformance/1",
   "total": 27,
-  "verdict": "conformant"
+  "verdict": "non-conformant"
 }

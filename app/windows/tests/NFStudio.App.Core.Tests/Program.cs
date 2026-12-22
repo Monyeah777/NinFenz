@@ -251,13 +251,13 @@ Check(!DataRootPath.IsInside(drRoot, drRoot + "-evil" + Path.DirectorySeparatorC
 Check(!DataRootPath.IsInside(drRoot, Path.Combine(drRoot, "..", "outside.txt")), "data root traversal rejected");
 
 // SR-03：SafeZip 有界解压 + 越界拒绝
-var szdir = Path.Combine(Path.GetTempPath(), "nf-safezip-" + Guid.NewGuid().ToString("N"));
+var szdir = Path.Combine(Environment.CurrentDirectory, "nf-safezip-" + Guid.NewGuid().ToString("N")); // Temp 目录在本机 dotnet 进程被拒（UnauthorizedAccess）；改 repo 临时目录
 Directory.CreateDirectory(szdir);
 try
 {
     var szbytes = System.Text.Encoding.UTF8.GetBytes("hello-zip");
     File.WriteAllBytes(Path.Combine(szdir, "a.txt"), szbytes);
-    var szzip = Path.Combine(szdir, "t.zip");
+    var szzip = szdir + ".zip";
     System.IO.Compression.ZipFile.CreateFromDirectory(szdir, szzip);
     var szout = Path.Combine(szdir, "out");
     SafeZip.ExtractTo(szzip, szout);
@@ -267,7 +267,7 @@ try
     var threwBytes = false; try { SafeZip.ExtractTo(szzip, Path.Combine(szdir, "out3"), maxBytes: 3); } catch (InvalidOperationException) { threwBytes = true; }
     Check(threwBytes, "safe zip byte cap");
 }
-finally { try { Directory.Delete(szdir, true); } catch { } }
+finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szdir + ".zip"); } catch { } }
 
 if (failures.Count > 0)
 {

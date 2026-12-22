@@ -1,0 +1,101 @@
+{
+  "schema": "nf-mme-contract/1",
+  "id": "mme",
+  "title": "MME 元方法论引擎 · CCOS 认知层公开契约",
+  "version": "0.1",
+  "status": "local-prototype",
+  "updated": "2026-12-15",
+  "position": {
+    "belongs_to": "CCOS",
+    "layer": "cognition",
+    "siblings": ["meta-cockpit", "cognition_workspace"],
+    "statement": "MME 是 CCOS 认知层的元方法论引擎（AI 主引擎之一），不属于内容生产的契约/资产/引擎/出口四阶，不是独立产品，不是第二个 CCOS。",
+    "not": ["不是模型", "不是内容生产真源", "不是质检裁判", "不执行工具"]
+  },
+  "source": {
+    "tracked": false,
+    "local_path": ".nf-logs/MME-Core/v3",
+    "cards": "cards.jsonl",
+    "card_count": 161,
+    "levels": "levels.jsonl",
+    "level_count": 161,
+    "runtime": "runtime/mme_runtime.py",
+    "entry_argv": ["--goal", "--mode", "--signal", "--episodes", "--execute", "--approval-id"],
+    "note": "原型仍在本地档案、未入公开仓；本契约只固定对外形状与边界，不代表原型已公开提交。"
+  },
+  "layers": {
+    "knowledge": {
+      "cards": 161,
+      "families": ["meta", "method", "instruction", "framework", "experience", "template"],
+      "meta_cards": 19,
+      "files": ["cards.jsonl", "levels.jsonl", "META_CORE.md", "META_AUDIT.md", "falsifiers.jsonl"]
+    },
+    "runtime": {
+      "files": 52,
+      "tests": 35,
+      "test_count": 246,
+      "falsifiers": "19/19 单元级",
+      "kernel": ["WorkingMemory", "retrieve", "compile_plan", "evaluate_plan", "episode", "reflect"]
+    }
+  },
+  "interfaces": [
+    {
+      "id": "mme-plan",
+      "direction": "CCOS -> MME",
+      "schema_in": "mme-request/1",
+      "schema_out": "mme-plan/1",
+      "entry": "runtime/ccos_bridge.py::handle",
+      "readonly": true,
+      "executes": false,
+      "writes_episode": false,
+      "input": {
+        "schema": "mme-request/1（必填）",
+        "goal": "非空字符串（必填）",
+        "mode": ["execute", "design", "audit"],
+        "signals": "字符串数组"
+      },
+      "output": ["ok", "schema", "working", "plan", "needs_review", "stop_condition"],
+      "error_codes": ["mme.invalid_request"],
+      "stop_condition": "任何写操作仍需 CCOS 审批；本桥不执行工具"
+    },
+    {
+      "id": "runtime",
+      "direction": "本地 CLI",
+      "entry": "runtime/mme_runtime.py",
+      "argv": ["--goal", "--mode", "--signal", "--episodes", "--execute", "--approval-id"],
+      "readonly_default": true,
+      "note": "execute 默认 advisory；写需 approval_id"
+    },
+    {
+      "id": "mcp",
+      "direction": "stdio",
+      "entry": "runtime/mcp_server.py",
+      "note": "只读面 + 受控 write/rollback"
+    }
+  ],
+  "state": {
+    "episodes": "episodes.jsonl（每行一条 episode；记录的是计划已编译，不是任务完成）",
+    "approvals": "approvals/",
+    "runs": "runs/",
+    "sandbox": "sandbox/（含 .before-write 备份）",
+    "journal_rule": "append-only 逐行 JSON；写业务仍被拒绝"
+  },
+  "model_relation": "确定性、离线：retrieve/compile/evaluate 不调用外部模型；不承担推理调度。",
+  "meta_cockpit_interface": "同属 CCOS 认知层、并列而不互相替代：meta-cockpit 是 33 原子驾驶舱（内容生产方法组合），MME 是 161 卡元方法论引擎。当前两侧无代码级直连；接口只在 goal → plan 形状层（mme-request/1 → mme-plan/1）对齐。",
+  "invariants": [
+    "真实性：不编造证据；缺口如实登记",
+    "不可逆：破坏性动作走审批，不自动执行",
+    "秘密与边界：不越权读写",
+    "范围：只在声明的能力面内",
+    "证据：每步可复核"
+  ],
+  "gaps": [
+    {"id": "no-business-writer", "text": "没有写业务执行器（只有 MME artifact apply/write）", "owner": "local-mme", "next": "补业务写执行器 + 审批"},
+    {"id": "no-ccos-main-integration", "text": "CCOS 主进程未实际接入，只到 opt-in 环/只读桥", "owner": "ccos", "next": "主进程接入并留判据"},
+    {"id": "selector-generality", "text": "选择器泛化 8–10/10：调参集 precision 0.38", "owner": "local-mme", "next": "留出集泛化实验"},
+    {"id": "falsifier-unit-only", "text": "19/19 falsifier 是单元级，不是真实任务验证", "owner": "local-mme", "next": "任务级 falsifier"},
+    {"id": "cards-not-expert-reviewed", "text": "161 张前置/后效是结构化补全，不是专家复核", "owner": "author", "next": "专家抽样复核"},
+    {"id": "no-task-effect-baseline", "text": "没有任务效果 100× 基线", "owner": "local-mme", "next": "真实任务效果基线"},
+    {"id": "episode-not-task-completion", "text": "episode 只记录计划已编译，不是任务完成", "owner": "local-mme", "next": "记录真实 outcome"}
+  ]
+}

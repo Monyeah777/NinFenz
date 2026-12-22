@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -130,8 +131,34 @@ def build(record: Dict[str, Any], out: Dict[str, Any], report: Dict[str, Any],
     return {"manifest": manifest, "files": files, "dest_rel": meta["dest_rel"]}
 
 
-def write_pack(pack: Dict[str, Any], root: str = ".") -> Path:
+def pack_subject_digest(pack: Dict[str, Any]) -> str:
+    """写盘被作用对象的摘要（manifest 规范化 JSON 的 sha256）——计划令牌 subject 口径。"""
+    return _sha(_canonical(pack.get("manifest")))
+
+
+def write_pack(pack: Dict[str, Any], root: str = ".", *,
+               plan_token: Optional[Dict[str, Any]] = None,
+               confirm_phrase: str = "",
+               now: Optional[int] = None) -> Path:
+    """写交付包到盘。**必须持有并消费一次性计划令牌**（无令牌不写盘）。
+
+    修复指引：先用 `nf plan-token issue` 签发 nf-plan-token/1 令牌
+    （subject-digest = pack_subject_digest(pack)），再带
+    `--plan-token <文件> --confirm-phrase <确认语>` 重跑。
+    """
     from core import atomic_write
+    from core import plan_token as _pt
+    if not isinstance(plan_token, dict):
+        raise DeliveryError(
+            "写盘必须先消费一次性计划令牌（修复指引：签发 nf-plan-token/1 后带 "
+            "--plan-token <文件> --confirm-phrase <确认语> 重跑；无令牌不写盘）",
+            code="PLAN-TOKEN-REQUIRED")
+    ok, why = _pt.consume(plan_token, str(confirm_phrase or ""),
+                          pack_subject_digest(pack),
+                          int(now) if now is not None else int(time.time()))
+    if not ok:
+        raise DeliveryError("写盘被一次性计划令牌拒绝：" + why,
+                            code="PLAN-TOKEN-REJECTED")
     base = Path(root) / pack["dest_rel"]
     base.mkdir(parents=True, exist_ok=True)
     for rel, text in pack["files"].items():

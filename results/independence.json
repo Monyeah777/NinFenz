@@ -2,15 +2,15 @@
   "counts": {
     "dynamic_allow": 1,
     "forbidden_edges": 0,
-    "governance": 41,
-    "modules": 407,
+    "governance": 42,
+    "modules": 376,
     "planes": {
-      "governance": 41,
+      "governance": 42,
       "production": 31,
-      "shared": 26
+      "shared": 27
     },
     "production": 31,
-    "shared": 26
+    "shared": 27
   },
   "findings": [],
   "ok": true,

@@ -118,7 +118,28 @@ def run(args, root: str, machine_fail, session_load, session_write, write_trace_
             text, bstats = ab.build(root, req_text, plan_)
             out_path = os.path.join(dest, "完整版_%s.md" % (plan_["package"] or "自定义世界"))
             from core import atomic_write  # 组装成品：原子写
+            from core import plan_token as _pt
+            import time as _time
+            token_path = getattr(args, "plan_token", None)
+            if not token_path:
+                return machine_fail(
+                    args, "写盘需一次性计划令牌：--build 必须带 --plan-token <文件> "
+                          "--confirm-phrase <确认语>（修复指引：nf plan-token issue --plan "
+                          "\"<计划>\" --subject-digest %s --confirm-phrase \"<确认语>\" "
+                          "--out token.json；无令牌不写盘）" % _pt.digest_text(text), 2)
+            try:
+                tok = _pt.load(token_path)
+            except ValueError as exc:
+                return machine_fail(args, str(exc), 2)
+            ok, why = _pt.consume(tok, str(getattr(args, "confirm_phrase", "") or ""),
+                                  _pt.digest_text(text), int(_time.time()))
+            if not ok:
+                return machine_fail(args, "写盘被一次性计划令牌拒绝：" + why, 1)
             atomic_write.write_text(out_path, text)
+            try:
+                _pt.save(token_path, tok)
+            except OSError as exc:
+                return machine_fail(args, "令牌消费状态落盘失败：%s" % exc, 1)
         except OSError as exc:
             print("  ✗ 组装落盘失败：%s（修复指引：给可写目录）" % exc, file=sys.stderr)
             return 1

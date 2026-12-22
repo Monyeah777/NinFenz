@@ -44,7 +44,32 @@ def run(args, root: str) -> int:
                 out = aa.run(args.adapter, task, pack, root)
                 report = ov.validate(out, task, pack, root)
                 pkg = dv.build(record, out, report, sidecar=bool(args.sidecar))
-                dv.write_pack(pkg, root)
+                from core import plan_token as pt
+                token_path = getattr(args, "plan_token", None)
+                if not token_path:
+                    print("✗ 写盘需一次性计划令牌：--deliver 必须带 --plan-token <文件> "
+                          "--confirm-phrase <确认语>\n"
+                          "  修复指引：nf plan-token issue --plan <计划> --subject-digest %s "
+                          "--confirm-phrase <确认语> --out token.json"
+                          % dv.pack_subject_digest(pkg), file=sys.stderr)
+                    return 2
+                try:
+                    tok = pt.load(token_path)
+                except ValueError as exc:
+                    print("✗ %s" % exc, file=sys.stderr)
+                    return 2
+                try:
+                    dv.write_pack(pkg, root, plan_token=tok,
+                                  confirm_phrase=str(getattr(args, "confirm_phrase", "") or ""))
+                except dv.DeliveryError as exc:
+                    print("✗ 写盘被拒：%s [%s]"
+                          % (exc, getattr(exc, "code", "")), file=sys.stderr)
+                    return 1
+                try:
+                    pt.save(token_path, tok)  # 消费即焚：把 consumed 写回令牌文件
+                except OSError as exc:
+                    print("✗ 令牌消费状态落盘失败：%s" % exc, file=sys.stderr)
+                    return 1
                 issues, drep = dv.verify(pkg["dest_rel"], root)
                 dv.write_report(drep, "results/delivery/delivery-report.json", root)
                 if issues:

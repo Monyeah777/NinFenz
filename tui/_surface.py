@@ -9,7 +9,7 @@
 
 KIND = 'nf-terminal-surface'
 SCHEMA = 'nf-terminal-surface/1'
-DIGEST = 'sha256:586c9df6c7c164f6e5eaa220a448fda743b81de22f5439e36dbd5416c3ace8da'
+DIGEST = 'sha256:b662d9d0f3cd04e22cc4deb701acd130fdce08cd460a757800d5315fe18b64d7'
 SOURCE = {'module': 'desktop/src/core/terminal.py',
  'tables': ['ZONES',
             'FAMILIES',
@@ -483,8 +483,7 @@ FAMILIES = [{'id': 'start',
                'import',
                'cockpit',
                'cockpit-ab',
-               'agent',
-               'plan-token']},
+               'agent']},
  {'id': 'shelf',
   'name': '资产与货架',
   'summary': '市场、资产台账、模块生命周期、管线派生、组合引擎、域包工厂、产出形态',
@@ -549,7 +548,8 @@ FAMILIES = [{'id': 'start',
                'label',
                'design',
                'locales',
-               'cog']},
+               'cog',
+               'plan-token']},
  {'id': 'integrate',
   'name': '服务与集成',
   'summary': 'MCP 服务面、编辑器面、跑分台、端点契约、互操作导出、指令档路由、事件背书、状态前置、世界模型、模块工具面',

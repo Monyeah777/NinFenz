@@ -117,13 +117,33 @@ class DeliveryContractTest(unittest.TestCase):
         self.assertEqual(a["files"][dv.MANIFEST], b["files"][dv.MANIFEST])
 
     def test_cli_deliver(self):
-        proc = subprocess.run([sys.executable, str(SCRIPT), "agent", "run",
-                               "--adapter", "mock", "--intent", INTENT,
-                               "--assembly", "--deliver", "--sidecar"],
-                              cwd=str(ROOT), capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=180)
-        self.assertEqual(0, proc.returncode, proc.stderr[-300:])
-        self.assertIn("交付包", proc.stdout)
+        import time
+        from core import plan_token as pt
+        with tempfile.TemporaryDirectory() as tmp:
+            phrase = "确认交付写盘"
+            subject = dv.pack_subject_digest(
+                dv.build(self.record, self.out, self.report_doc, sidecar=True))
+            tok = pt.issue("交付打包", subject, phrase, 600, now=int(time.time()))
+            tok_path = Path(tmp) / "token.json"
+            pt.save(tok_path, tok)
+            proc = subprocess.run([sys.executable, str(SCRIPT), "agent", "run",
+                                   "--adapter", "mock", "--intent", INTENT,
+                                   "--assembly", "--deliver", "--sidecar",
+                                   "--plan-token", str(tok_path),
+                                   "--confirm-phrase", phrase],
+                                  cwd=str(ROOT), capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", timeout=180)
+            self.assertEqual(0, proc.returncode, proc.stderr[-300:])
+            self.assertIn("交付包", proc.stdout)
+            # 无令牌（或令牌已消费）不写盘
+            again = subprocess.run([sys.executable, str(SCRIPT), "agent", "run",
+                                    "--adapter", "mock", "--intent", INTENT,
+                                    "--assembly", "--deliver", "--sidecar",
+                                    "--plan-token", str(tok_path),
+                                    "--confirm-phrase", phrase],
+                                   cwd=str(ROOT), capture_output=True, text=True,
+                                   encoding="utf-8", errors="replace", timeout=180)
+            self.assertNotEqual(0, again.returncode)
 
 
 if __name__ == "__main__":

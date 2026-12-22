@@ -8,15 +8,15 @@ auditor: 本轮执行者
 subjects:
   - verify.sh:8dddf11624034d151534249bf2abc6d7a52a21ceff961370b1f83c2949faa1e3
   - .gitattributes:0212407994f68355cbc22cd17dbf4175b9a5361ccd806309c9c3b2abfdd29e97
-  - desktop/src/core/text_hygiene.py:5da00761a21a6c1519e16ab7309124d0f4a0e7f3f3581b8fb248952c1e568be3
+  - desktop/src/core/text_hygiene.py:f7a43e704a35fded1612d974e88aa68ecdaf2f24320cced671e2bb962632aa31
   - desktop/src/core/interop_export.py:1fb3738e2a778ac355b9948ada14fbfa4d6a16cd7123e5aa0724cc93d77f2b28
   - desktop/src/core/mcp_runtime.py:1607e78cbe2fad159fef346c91f7ab20d500b995e9e2528d0deca829e75786a9
-  - desktop/src/core/prose_lint.py:b60db23dcbed9f936f5db256c3855bbdfd55dfa9910cce579714b65a42ec5868
+  - desktop/src/core/prose_lint.py:fba27c06c286bf8d907154793f33c690bd8bdcdfc1e8897cb59d1a5ab72db03c
   - desktop/src/core/license_gate.py:a5c59479537e3a2e09a2cf7b9386ab937e8fb9558e1aa119ede05092ab083428
   - desktop/src/core/doc_hygiene.py:003d654e87dd2d0e65a6140416c080243a3a5bca38088170d5d89f508461a171
   - desktop/src/core/endpoint.py:118113277f5a325434470516507fd932e28188c52610d340f667745163265e6f
   - desktop/src/core/purity_scan.py:8cc7b51c240760eddbd8094085f379e972d8773942bde152c68e566b25d695a7
-  - scripts/nf.py:3421923b138461f14a487eeade399a5a0cf8a46e9452150320bd89278f78116e
+  - scripts/nf.py:541ecaf304ad85d404d518ff0b92ce28c5858857188e37a215c24fb65f818606
   - scripts/check_external_links.py:1cbee65ba19a83fbcdf333e35b8d99c2e45f3b400f3a025860357baf7a806b02
   - scripts/check_interop_schemas.py:f9c1add0ee80fb23a3913e32482027e9a4049c5ce70cb35b2b1be4afa075d091
   - results/interop-schema-validation.md:e2546c6407416b61912ac351d14d20c171167e36be4d4d3461f6c2fceb56c0c9
@@ -24,40 +24,10 @@ subjects:
   - docs/text-hygiene.md:5acf8a8a65384d7441b776341c42e9f75063ffc2e4e9ec5f50519c827ffe9a81
   - docs/endpoint.md:918c27e8f27b7479e173d57c4d0b2fac2664ff6b33d5f181000448ff1a344d10
   - docs/mcp.md:50e25f8f55dd31c32c1997e7015461689dedc731c39e248a77a7d90e24cb73a3
-  - llms.txt:c5b248b88e620ab9a2eb7ea597ac3cd51488a05d7df44b99b4e00e90a43152c6
+  - llms.txt:68d5c5f5aa65a465233d9d9601796403bbe5eba0265703de6b3c18d43bc4a4a8
 
 ---
-> 重审（2026-12-21）：第十八轮全量收口重审：波次10（3-5 required bounded扫描得1真实写 clarification-box-ask，registry855/write232/PY_OPS287）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十七轮全量收口重审：波次9（通用多required首扫+8真实V7 op，registry854/read623/write231/PY_OPS286）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十六轮全量收口重审：波次8（补齐路径占位真实写op ai-retry-start/context-budget-plan，registry846/write228/PY_OPS278）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十五轮全量收口重审：波次7（自动写发现+12真实V7写op registry844/write226/PY_OPS276真实golden、DOCX嵌入TTF字体/批注线程/修订/书签）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十四轮全量收口重审：波次6（127 auto只读op 125安全optional flags typed schema/argv映射、真实插件代码执行沙箱与59 fixtures/44 tests）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十三轮全量收口重审：波次5（+2真实写op registry832/write214/PY_OPS264、file_lock guard竞态修复、V7-51 archive写锁事务）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十二轮全量收口重审：波次4（再+12 seeded只读op registry830/read618/PY_OPS262、V7-51/80/43可选Ed25519 .sig验签、build_receipt锁事务崩溃恢复）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十一轮全量收口重审：波次3（再+5只读/4写op registry818、DOCX富块/PDF/EPUB richer、V7-52 checksum锁事务签名WORM、V7-24 shared_block锁事务崩溃恢复）并重生成 llms.txt 等视图后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-21）：第十轮全量收口重审：波次2（51 seeded只读op/registry809、provider-http/integrity/extension HTTP CLI、docs149/150）与 gate9 软导入/text_hygiene 修复后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第八轮全量收口重审：Phase2写能力pilot（saved-view-create/pin、cost-limit-raise、watch-add 4个真实V7写op，registry694/write208/PY_OPS126、protocol/capabilities与write-examples等视图重生成）后被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第六轮全量收口重审：Phase1 batch5 100只读op/registry690、metrics 组合模块拆分与最后4条减债、real docx MVP 导出实现后重生成 llms.txt 等视图，被审对象摘要漂移；本波为拆分后的 combo/domain_pack sink 站点补 SINK_ALLOW 同源理由并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第五轮全量收口重审：Phase1 batch4 24只读op/registry666、micro3 三缺口及 metrics 减债拆分（prose_lint/text_hygiene/mcp_ops/nf.py 等）后被审对象摘要漂移；本波补 nf_capabilities_schema.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第四轮全量收口重审：Phase1 第三批 24 个只读 V7 能力入 registry642/PY_OPS74 与 micro2 的 i18n/manifest/schema-gen/adapter 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第三轮全量收口重审：Phase1 第二批 20 个只读 V7 能力入 registry618 与 6 项 CLI 局部缺口补齐后重生成 llms.txt 等视图，被审对象摘要漂移；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：第二轮全量收口重审：Phase1 八项只读 V7 能力入 registry598 并重生成 llms.txt 等视图后被审对象摘要漂移；本波补 v7_readonly_ops.py 的 nf_app 软导入守卫并重算派生件；按 audit rebind 更新 subjects digest，不改原审计结论
-
-> 重审（2026-12-20）：全量收口重审：Phase0.3 入口转发与文本卫生修复后被审对象摘要漂移；本波补 prose_lint 对转发 app 顶层命令的识别、终端策展 plan-token 并重生成 tui/_surface.py；按 audit rebind 机制更新 subjects digest，不改原审计结论
+> 重审（2026-12-15）：2026-12-15 plan_token 接写盘路径：delivery.write_pack 与 assemble --build 强制消费 nf-plan-token/1
 
 > 重审（2026-12-14）：U-090：README 与契约收口；design_audit run(args, root)
 
