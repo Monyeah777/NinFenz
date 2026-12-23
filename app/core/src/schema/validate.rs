@@ -123,8 +123,12 @@ pub(crate) fn resolve_ref<'a>(root: &'a Value, r: &str) -> Option<&'a Value> {
     let path = r.strip_prefix("#/")?;
     let mut cur = root;
     for seg in path.split('/') {
-        let seg = seg.replace("~1", "/").replace("~0", "~");
-        cur = cur.get(&seg)?;
+        if seg.contains('~') {
+            let unescaped = seg.replace("~1", "/").replace("~0", "~");
+            cur = cur.get(unescaped.as_str())?;
+        } else {
+            cur = cur.get(seg)?;
+        }
     }
     Some(cur)
 }

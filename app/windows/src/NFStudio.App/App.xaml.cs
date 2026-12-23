@@ -21,6 +21,7 @@ public partial class App : Application
     private static System.Threading.Timer? _lockTimer;
     private readonly Dictionary<ulong, Window> _windowRegistry = new();
     private ActivationRequest? _pendingActivation;
+    private string? _startupBlock;
 
     public static App Instance => (App)Application.Current;
     public static string? StartupNotice { get; private set; }
@@ -35,34 +36,18 @@ public partial class App : Application
     public App()
     {
         BootDebug("App ctor enter; NFSTUDIO_HOME=" + Environment.GetEnvironmentVariable("NFSTUDIO_HOME"));
-        try
-        {
-            var resolved = HomePaths.Resolve();
-            BootDebug("resolved=" + resolved.Root + " source=" + resolved.Source);
-            Directory.CreateDirectory(resolved.Root);
-            StartupNotice = HomePaths.MigrateLegacyIfNeeded(resolved.Root);
-            HomePaths.EnsureLayout(resolved.Root);
-            StartupDiag.Init(resolved.Root);
-            StartupDiag.Mark("app_ctor_begin", new() { ["data_source"] = resolved.Source });
-            if (!TrySingleInstance(resolved.Root)) return;
-            if (!HomePaths.AcquireLock(resolved.Root))
-            {
-                StartupDiag.Mark("root_lock_held");
-                Environment.Exit(2);
-                return;
-            }
-            try { HomePaths.RunMaintenance(resolved.Root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-            AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { HomePaths.ReleaseLock(resolved.Root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); } };
-            _lockTimer = new System.Threading.Timer(_ => HomePaths.HeartbeatLock(resolved.Root), null, 30000, 30000);
-        }
+        try { PrepareStartup(); }
         catch (Exception ex)
         {
             BootDebug("App ctor preflight FAILED: " + ex);
             StartupDiag.Init(Path.Combine(Path.GetTempPath(), "NFStudio"));
             StartupDiag.WriteCrash(ex, "app_ctor");
+            // SR-18：预检失败不允许在无锁/无数据根状态下继续进入主窗口。
+            _startupBlock = "启动预检失败（未取得数据根锁）：" + ex.Message;
         }
         InitializeComponent();
         StartupDiag.Mark("app_ctor_end");
+        if (_startupBlock is not null) return;
         try
         {
             var scheme = Environment.GetEnvironmentVariable("NFSTUDIO_REGISTER_PROTOCOL");
@@ -80,13 +65,47 @@ public partial class App : Application
             try
             {
                 var dir = HomePaths.DataHome();
-                File.AppendAllText(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + args.Exception + Environment.NewLine);
+                SafeLog.Append(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + args.Exception);
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (_handlingUnhandled) return;
             args.Handled = true;
             _ = ShowUnhandledAsync(args.Exception);
         };
+    }
+
+    /// <summary>SR-18/19：数据根解析+迁移提示+单实例/互斥锁预检（在 App 构造器内调用，便于单独维护行数）。</summary>
+    private void PrepareStartup()
+    {
+        var resolved = HomePaths.Resolve();
+        BootDebug("resolved=" + resolved.Root + " source=" + resolved.Source);
+        // SR-19：走 DataHome（含受限回退）并把实际使用的根与回退原因显式告知用户，后续全部用实际根。
+        var root = HomePaths.DataHome();
+        StartupNotice = HomePaths.MigrateLegacyIfNeeded(root);
+        if (!string.IsNullOrWhiteSpace(HomePaths.FallbackNotice))
+            StartupNotice = (string.IsNullOrWhiteSpace(StartupNotice) ? "" : StartupNotice + "\n") + HomePaths.FallbackNotice;
+        StartupDiag.Init(root);
+        StartupDiag.Mark("app_ctor_begin", new() { ["data_source"] = resolved.Source });
+        var newInstance = Environment.GetCommandLineArgs().Contains("--new-instance");
+        if (!newInstance && !TrySingleInstance(root)) return;
+        if (!newInstance && !HomePaths.AcquireLock(root))
+        {
+            StartupDiag.Mark("root_lock_held");
+            // SR-18：不再静默 exit 2；显示可读的阻塞原因。
+            _startupBlock = "数据根 " + root + " 正被另一个 NF Studio 实例占用，或无法建立互斥锁。请切换到已打开的窗口后重试。";
+            return;
+        }
+        if (newInstance)
+        {
+            StartupDiag.Mark("new_instance_unlocked");
+            StartupNotice = (string.IsNullOrWhiteSpace(StartupNotice) ? "" : StartupNotice + "\n") + "独立实例（--new-instance）：未持有数据根互斥锁，避免与主实例同时写同一数据根。";
+        }
+        else
+        {
+            try { HomePaths.RunMaintenance(root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => { try { HomePaths.ReleaseLock(root); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); } };
+            _lockTimer = new System.Threading.Timer(_ => HomePaths.HeartbeatLock(root), null, 30000, 30000);
+        }
     }
 
     private static string ShortHash(string text)
@@ -225,7 +244,7 @@ public partial class App : Application
         try
         {
             var dir = HomePaths.DataHome();
-            File.AppendAllText(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + exception + Environment.NewLine);
+            SafeLog.Append(Path.Combine(dir, "workbench-crash.log"), DateTimeOffset.Now + " " + exception);
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
         if (_handlingUnhandled) return;
@@ -235,6 +254,12 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         StartupDiag.Mark("on_launched_begin");
+        if (_startupBlock is not null)
+        {
+            StartupDiag.WriteCrash(new InvalidOperationException(_startupBlock), "startup_blocked");
+            ShowFallbackWindow(new InvalidOperationException(_startupBlock));
+            return;
+        }
         var sw = Stopwatch.StartNew();
         try
         {
@@ -401,8 +426,7 @@ public partial class App : Application
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             var json = JsonSerializer.Serialize(new Dictionary<string, object?>
             { ["schema"] = "nfstudio-window/1", ["x"] = pos.X, ["y"] = pos.Y, ["w"] = size.Width, ["h"] = size.Height, ["maximized"] = max });
-            AtomicFile.WriteAllText(path + ".tmp", json);
-            File.Move(path + ".tmp", path, true);
+            AtomicFile.WriteAllText(path, json);
         }
         catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
     }

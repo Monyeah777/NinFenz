@@ -5,52 +5,52 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="长度预算槽位（V6-25；nf-length-budget/1 + nf-length-check/1：模板可配 min–max × chars/words/tokens → 实时用量 → 超限定位到槽位/差多少 → 预检拦截）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长度预算槽位工作台标题：模板可配最小最大长度 实时用量 超限定位到具体槽位与差多少 预检拦截 不修改原文 不自动截断" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="LengthPage_TextBlock_01" Text="长度预算槽位（V6-25；nf-length-budget/1 + nf-length-check/1：模板可配 min–max × chars/words/tokens → 实时用量 → 超限定位到槽位/差多少 → 预检拦截）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长度预算槽位工作台标题：模板可配最小最大长度 实时用量 超限定位到具体槽位与差多少 预检拦截 不修改原文 不自动截断" />
+            <Button x:Uid="LengthPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：模板 spec 与长度预算从该根内相对路径读取；写模板预算只改 slot.budget 不碰槽位正文" />
-            <TextBlock x:Name="HintText" Text="长度预算是模板/规格里的声明（min/max 与单位 chars|words|tokens，min≤max），不是提示词里的口头要求，也不是资源预算 budget-check。对真实槽位文本按固定口径计数：chars=Unicode scalar 换行归一；words=Unicode 空白分词；tokens=ascii_runs_cjk_v1 估算。每次输入立即显示 已用 / 上限 / 剩余 / 超多少 或 还差多少；超限/不足/缺内容会给出 slot_id、字段 path 与修复方法；无预算显示 n/a，不冒充通过。修改预算/内容由你确认后写入：只读检查不改原文、不自动截断。状态与错误全部用文字表达，不只颜色，读屏可读。" TextWrapping="Wrap" AutomationProperties.Name="长度预算说明：min max unit chars words tokens 固定口径 实时用量 已用 上限 剩余 超 还差 定位 slot_id path 修复 无预算 n a 不只颜色 读屏 不自动截断" />
+            <TextBlock x:Uid="LengthPage_HintText" x:Name="HintText" Text="长度预算是模板/规格里的声明（min/max 与单位 chars|words|tokens，min≤max），不是提示词里的口头要求，也不是资源预算 budget-check。对真实槽位文本按固定口径计数：chars=Unicode scalar 换行归一；words=Unicode 空白分词；tokens=ascii_runs_cjk_v1 估算。每次输入立即显示 已用 / 上限 / 剩余 / 超多少 或 还差多少；超限/不足/缺内容会给出 slot_id、字段 path 与修复方法；无预算显示 n/a，不冒充通过。修改预算/内容由你确认后写入：只读检查不改原文、不自动截断。状态与错误全部用文字表达，不只颜色，读屏可读。" TextWrapping="Wrap" AutomationProperties.Name="长度预算说明：min max unit chars words tokens 固定口径 实时用量 已用 上限 剩余 超 还差 定位 slot_id path 修复 无预算 n a 不只颜色 读屏 不自动截断" />
             <TextBlock x:Name="LinksText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="互操作：V6-01 生产单与 V6-05 can-build 预检；V6-24 stale；CLI nf length check/verify 与 MCP 同 check_digest；写预算经 capability edit + consent" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色，读屏可读" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
-            <TextBlock Text="1) 模板/规格预算与实时用量（只读；同 core length-budget-build / length-check）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：加载模板规格中的长度预算，实时显示每个槽位用量与差多少" />
+            <TextBlock x:Uid="LengthPage_TextBlock_02" Text="1) 模板/规格预算与实时用量（只读；同 core length-budget-build / length-check）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第一部分：加载模板规格中的长度预算，实时显示每个槽位用量与差多少" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="SpecPathBox" Header="模板 spec 路径（数据根内相对路径）" Width="360" Text="templates/length-demo/spec.json" AutomationProperties.Name="模板规格路径：相对数据根的 nf-md-spec JSON 路径，例如 templates/length-demo/spec.json" />
-                <Button x:Name="LoadButton" Content="加载模板预算（只读）" Click="OnLoadSpec" AutomationProperties.Name="加载模板预算：读取数据根内 spec 的 slot.budget 与 section.budget，显示预算摘要与可编辑槽位" />
-                <Button x:Name="CheckButton" Content="重新检查（只读）" Click="OnCheck" AutomationProperties.Name="重新检查长度用量：调用同一 core length-check，只读不改内容" />
+                <TextBox x:Uid="LengthPage_SpecPathBox" x:Name="SpecPathBox" Header="模板 spec 路径（数据根内相对路径）" Width="360" Text="templates/length-demo/spec.json" AutomationProperties.Name="模板规格路径：相对数据根的 nf-md-spec JSON 路径，例如 templates/length-demo/spec.json" />
+                <Button x:Uid="LengthPage_LoadButton" x:Name="LoadButton" Content="加载模板预算（只读）" Click="OnLoadSpec" AutomationProperties.Name="加载模板预算：读取数据根内 spec 的 slot.budget 与 section.budget，显示预算摘要与可编辑槽位" />
+                <Button x:Uid="LengthPage_CheckButton" x:Name="CheckButton" Content="重新检查（只读）" Click="OnCheck" AutomationProperties.Name="重新检查长度用量：调用同一 core length-check，只读不改内容" />
             </StackPanel>
             <TextBlock x:Name="BudgetText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预算摘要：budget_id budget_digest units 与每槽位 min max unit" />
-            <TextBlock Text="槽位内容（直接输入，立即按固定口径重新计算；不改原文、不自动截断）：" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="LengthPage_TextBlock_03" Text="槽位内容（直接输入，立即按固定口径重新计算；不改原文、不自动截断）：" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel x:Name="SlotsPanel" Spacing="6" />
             <TextBlock x:Name="SummaryText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="用量汇总：state applicable ok over under unknown total check_digest" />
             <TextBlock x:Name="UsageText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="实时用量文字：每个槽位已用 上限 剩余 超多少 或 还差多少，读屏可读，不只颜色" />
             <TextBlock x:Name="OverText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="超限与不足提示文字：超出 37 字 / 还差 12 字 / 缺内容 unknown，含 slot_id 与修复方法" />
             <ListView x:Name="ItemsList" Height="190" SelectionMode="Single" SelectionChanged="OnItemSelected" KeyDown="OnItemKeyDown" AutomationProperties.Name="长度检查项列表：状态文字 kind id unit used min max remaining over_by under_by path fix；回车或空格跳到该槽位" />
             <TextBlock x:Name="DetailText" TextWrapping="Wrap" AutomationProperties.Name="所选检查项详情：slot_id section_id path used min max over_by under_by status fix" />
-            <Button x:Name="JumpButton" Content="跳到该槽位" Click="OnJumpToSlot" AutomationProperties.Name="跳到所选检查项对应的槽位输入框，便于直接修改内容" />
+            <Button x:Uid="LengthPage_JumpButton" x:Name="JumpButton" Content="跳到该槽位" Click="OnJumpToSlot" AutomationProperties.Name="跳到所选检查项对应的槽位输入框，便于直接修改内容" />
 
-            <TextBlock Text="2) 模板预算编辑（写：改 slot.budget；保持正文与其他字段；需确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二部分：模板预算编辑，按槽位修改 min max unit，需要勾选确认后才写入，只改预算不改正文" />
+            <TextBlock x:Uid="LengthPage_TextBlock_04" Text="2) 模板预算编辑（写：改 slot.budget；保持正文与其他字段；需确认）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二部分：模板预算编辑，按槽位修改 min max unit，需要勾选确认后才写入，只改预算不改正文" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="SlotIdBox" Header="槽位 slot_id" Width="110" Text="SLT-01" AutomationProperties.Name="要改预算的槽位 id，例如 SLT-01" />
-                <ComboBox x:Name="UnitBox" Header="单位 unit" Width="110" SelectedIndex="0" AutomationProperties.Name="计量单位：chars 字 / words 词 / tokens 估算">
-                    <ComboBoxItem Content="chars" />
-                    <ComboBoxItem Content="words" />
-                    <ComboBoxItem Content="tokens" />
+                <TextBox x:Uid="LengthPage_SlotIdBox" x:Name="SlotIdBox" Header="槽位 slot_id" Width="110" Text="SLT-01" AutomationProperties.Name="要改预算的槽位 id，例如 SLT-01" />
+                <ComboBox x:Uid="LengthPage_UnitBox" x:Name="UnitBox" Header="单位 unit" Width="110" SelectedIndex="0" AutomationProperties.Name="计量单位：chars 字 / words 词 / tokens 估算">
+                    <ComboBoxItem x:Uid="LengthPage_ComboBoxItem_01" Content="chars" />
+                    <ComboBoxItem x:Uid="LengthPage_ComboBoxItem_02" Content="words" />
+                    <ComboBoxItem x:Uid="LengthPage_ComboBoxItem_03" Content="tokens" />
                 </ComboBox>
-                <TextBox x:Name="MinBox" Header="下限 min（留空保留原值）" Width="150" AutomationProperties.Name="下限 min：非负整数；留空保留原下限" />
-                <TextBox x:Name="MaxBox" Header="上限 max（留空保留原值）" Width="150" AutomationProperties.Name="上限 max：正整数；留空保留原上限" />
-                <CheckBox x:Name="ClearCheck" Content="清除该单位上下限" AutomationProperties.Name="清除该槽位该单位的 min/max 键，不清正文" />
+                <TextBox x:Uid="LengthPage_MinBox" x:Name="MinBox" Header="下限 min（留空保留原值）" Width="150" AutomationProperties.Name="下限 min：非负整数；留空保留原下限" />
+                <TextBox x:Uid="LengthPage_MaxBox" x:Name="MaxBox" Header="上限 max（留空保留原值）" Width="150" AutomationProperties.Name="上限 max：正整数；留空保留原上限" />
+                <CheckBox x:Uid="LengthPage_ClearCheck" x:Name="ClearCheck" Content="清除该单位上下限" AutomationProperties.Name="清除该槽位该单位的 min/max 键，不清正文" />
             </StackPanel>
-            <CheckBox x:Name="ConfirmCheck" Content="我确认本次写入（保存模板预算 / 保存预算到数据根；需确认）" AutomationProperties.Name="写入确认：模板预算保存与预算落盘都需要勾选；缺省拒绝且零副作用（需确认）" />
+            <CheckBox x:Uid="LengthPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（保存模板预算 / 保存预算到数据根；需确认）" AutomationProperties.Name="写入确认：模板预算保存与预算落盘都需要勾选；缺省拒绝且零副作用（需确认）" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="SaveBudgetButton" Content="保存模板预算（需确认）" Click="OnSaveBudget" AutomationProperties.Name="保存模板预算：按槽位写回 spec 的 slot.budget，同步 template.json 哈希，不修改正文；需勾选确认" />
-                <Button x:Name="SavePresetButton" Content="保存预算到数据根（需确认）" Click="OnSavePreset" AutomationProperties.Name="把当前规范化预算保存到数据根 length/budgets；需勾选确认与 capability edit" />
+                <Button x:Uid="LengthPage_SaveBudgetButton" x:Name="SaveBudgetButton" Content="保存模板预算（需确认）" Click="OnSaveBudget" AutomationProperties.Name="保存模板预算：按槽位写回 spec 的 slot.budget，同步 template.json 哈希，不修改正文；需勾选确认" />
+                <Button x:Uid="LengthPage_SavePresetButton" x:Name="SavePresetButton" Content="保存预算到数据根（需确认）" Click="OnSavePreset" AutomationProperties.Name="把当前规范化预算保存到数据根 length/budgets；需勾选确认与 capability edit" />
             </StackPanel>
             <TextBlock x:Name="ResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="写入结果：before 到 after digest、budget_digest、changed_slots、template_path 与错误修复" />
 
-            <TextBlock Text="3) 交付前预检（只读；与 nf order can-build --length 同一口径）" FontWeight="Bold" TextWrapping="Wrap" />
-            <Button x:Name="PreflightButton" Content="长度预检（只读）" Click="OnPreflight" AutomationProperties.Name="长度预检：有超限 不足 或 unknown 则阻断，无预算 n/a 不误拦；只读不改内容" />
+            <TextBlock x:Uid="LengthPage_TextBlock_05" Text="3) 交付前预检（只读；与 nf order can-build --length 同一口径）" FontWeight="Bold" TextWrapping="Wrap" />
+            <Button x:Uid="LengthPage_PreflightButton" x:Name="PreflightButton" Content="长度预检（只读）" Click="OnPreflight" AutomationProperties.Name="长度预检：有超限 不足 或 unknown 则阻断，无预算 n/a 不误拦；只读不改内容" />
             <TextBlock x:Name="PreflightText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预检结果：state ok violations unknown na；blocking 与差多少、定位 path" />
         </StackPanel>
     </ScrollViewer>

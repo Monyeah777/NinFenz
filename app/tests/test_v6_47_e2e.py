@@ -45,7 +45,9 @@ DOC = {
 }
 
 READ_OPS = ["action-kinds", "action-show", "action-journal", "action-sessions", "action-replay", "action-verify"]
+CHAIN_OPS = ["action-chain-list", "action-chain-show", "action-chain-verify"]
 WRITE_OPS = ["action-preview", "action-apply", "action-undo", "action-redo", "action-reject", "action-session-undo"]
+CHAIN_OPS += ["action-chain-resume", "action-chain-step"]
 ACTION_SCHEMAS = ["nf-ai-doc", "nf-ai-action", "nf-action-journal", "nf-action-kinds", "nf-action-session-list",
                   "nf-action-replay", "nf-action-verify", "nf-action-operation"]
 
@@ -299,7 +301,7 @@ def test_q02_registered_whitelist_and_no_append_text_backdoor(core, tmp_path):
         assert "append-text" not in e["name"]
     # 无 append-text 的 action-* op
     action_ops = sorted(e["name"] for e in reg["entries"] if e["name"].startswith("action-"))
-    assert action_ops == sorted(READ_OPS + WRITE_OPS)
+    assert action_ops == sorted(READ_OPS + WRITE_OPS + CHAIN_OPS)
 
 
 # ---------------------------------------------------------------- q3

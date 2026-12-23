@@ -1,0 +1,411 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:4c2023c9-34af-5165-8d34-9aeb768d5d45",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "windows_nuget_sbom.py",
+          "version": "1",
+          "vendor": "NinFenz"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "ninfenz-windows-csharp",
+      "name": "ninfenz-windows-csharp",
+      "version": "0.4.0"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/BouncyCastle.Cryptography@2.4.0",
+      "name": "BouncyCastle.Cryptography",
+      "version": "2.4.0",
+      "purl": "pkg:nuget/BouncyCastle.Cryptography@2.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4b05ec015dec32f014fcd9f7d696e3856bab6128c9fbf82223fd27ead0ab628ba910adf88881c2ba4dd24c077d7f1f32b9d33ce4a90b495767f79d6f4e783fbd"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.CodeCoverage@17.11.1",
+      "name": "Microsoft.CodeCoverage",
+      "version": "17.11.1",
+      "purl": "pkg:nuget/Microsoft.CodeCoverage@17.11.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "9cf26aadc039897f98d24aa84f76bea43ffc96b5bf57b6b2aa710942c4e89d2a0fcf9f49f1b9a84217123781bcf9427ae0792e7f4ceec677ee8f69641ceab870"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.NET.Test.Sdk@17.11.1",
+      "name": "Microsoft.NET.Test.Sdk",
+      "version": "17.11.1",
+      "purl": "pkg:nuget/Microsoft.NET.Test.Sdk@17.11.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "5374f2e01686a04bbe4f66f04a4a3db56a9650e535e96cd2164aba53ccef7bbe684413122d305d30066b54d373d53ab5d9a09d0e89bd7dc39c33d4196851ea16"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.TestPlatform.ObjectModel@17.11.1",
+      "name": "Microsoft.TestPlatform.ObjectModel",
+      "version": "17.11.1",
+      "purl": "pkg:nuget/Microsoft.TestPlatform.ObjectModel@17.11.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "1368d9a8053a25e58456cc8e10ead25b5a356e91cb81bdb9ca9bca341fe6a015cf56c15804f77f2708bb3ab61a846e7427cdcb7c7cdecd823e19a124a40a2d88"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.TestPlatform.TestHost@17.11.1",
+      "name": "Microsoft.TestPlatform.TestHost",
+      "version": "17.11.1",
+      "purl": "pkg:nuget/Microsoft.TestPlatform.TestHost@17.11.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "0e71be18ea895cefc2928aa525678315380f86a0ff57a56a5082f7bc8362cc2599dd7f87b210ad6dbc837521d04048eb7364a5fcadf26b15fab3ee4b144758bb"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Web.WebView2@1.0.2903.40",
+      "name": "Microsoft.Web.WebView2",
+      "version": "1.0.2903.40",
+      "purl": "pkg:nuget/Microsoft.Web.WebView2@1.0.2903.40",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4c7af36009c9804dfe70d1fef44a6be385e3a19a1110b755a5795618fb3a2bd0bd1ba4eac837d509e54047f12bf258cb8ad2145f981a4a43eccbdc11843d6c81"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.Windows.SDK.BuildTools@10.0.22621.756",
+      "name": "Microsoft.Windows.SDK.BuildTools",
+      "version": "10.0.22621.756",
+      "purl": "pkg:nuget/Microsoft.Windows.SDK.BuildTools@10.0.22621.756",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ed92f6b054a2a189b5472d3aecac35860d1209c5b992e55ecc2d92c2319b70f13ad4d9fe8136c7f3a4fbdc6dcb7043958f44b7219ccdb84ff6f6066f38b4bb54"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Microsoft.WindowsAppSDK@1.7.250606001",
+      "name": "Microsoft.WindowsAppSDK",
+      "version": "1.7.250606001",
+      "purl": "pkg:nuget/Microsoft.WindowsAppSDK@1.7.250606001",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2dd311c341ea1aeff0d0340a0d168005d22e48bf068918ad1d23221c7dd2011ef5e7f984896b5558f4492a9d1a31c43a262041aa4415660bbbd4c7979908a993"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/Newtonsoft.Json@13.0.1",
+      "name": "Newtonsoft.Json",
+      "version": "13.0.1",
+      "purl": "pkg:nuget/Newtonsoft.Json@13.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a693c5a4172fc5db1f5289cd72f2132aa2e5ddbab159b0c2648cc3587ce3a5d0074457d97b40f0f47980d3ecdad7721dcab809c299034c303d7c76b13abb76d0"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/System.Reflection.Metadata@1.6.0",
+      "name": "System.Reflection.Metadata",
+      "version": "1.6.0",
+      "purl": "pkg:nuget/System.Reflection.Metadata@1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "08e0b56a20098c2a00e46045f9028bdae2ea1017b0e09b029109a81ca6cddd394e64a6b67ca2f3e42a62450283cf446c00e106b152aa383e5ba26b17abfe124d"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/coverlet.collector@6.0.0",
+      "name": "coverlet.collector",
+      "version": "6.0.0",
+      "purl": "pkg:nuget/coverlet.collector@6.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "b56de5b0d4be74010823a606517fd5328263052d50becc6a25ea8b6895ee6f4f32d454a36ac14fb50e14054b2e744f4f36bccb8e8a0294cb0fb58d9c64b757a5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.abstractions@2.0.3",
+      "name": "xunit.abstractions",
+      "version": "2.0.3",
+      "purl": "pkg:nuget/xunit.abstractions@2.0.3",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a68b7523860ec655a321be639b0bef40d6d3ad9de5250fa35069068d613784414cd25e603a70564be1f7aac7b1ebcb3970ee7683ee38be91b3840b7ee36bf02a"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.analyzers@1.16.0",
+      "name": "xunit.analyzers",
+      "version": "1.16.0",
+      "purl": "pkg:nuget/xunit.analyzers@1.16.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "869b5833bbc6af8e86508819b76d581cee2b7ee040412d9e20d6c5a35e8257f0eaabedb84e9f8fe600c2002bb501b15f5b84a9fd645f0cf48af1f99451bf2cd1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.assert@2.9.2",
+      "name": "xunit.assert",
+      "version": "2.9.2",
+      "purl": "pkg:nuget/xunit.assert@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4243410101b8a5aeba721a259b6f00c628c18eb9a48bdf3fbec121e12c798a9973a2dbcf8298a8b5cc6a2503110bc77b455ee7213f28ce1f7bf79ee10e7670b1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.core@2.9.2",
+      "name": "xunit.core",
+      "version": "2.9.2",
+      "purl": "pkg:nuget/xunit.core@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3ba46b352766674c60127e644fddbb3cdc28839bf14ed2ab58c8a1861ad3d1283d8d0ee204372260ec330603f692b044939fc6057235f11d652af9a7c4671be3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.extensibility.core@2.9.2",
+      "name": "xunit.extensibility.core",
+      "version": "2.9.2",
+      "purl": "pkg:nuget/xunit.extensibility.core@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "3a5f8a941273d71f01add9e13760de3ae2ebaf523f713c2d1c28202fd06f62a16e55dfd3512cf1353e4ed0dc42217b61df46ec2b180c7dda8b4dc391b4ce76c9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.extensibility.execution@2.9.2",
+      "name": "xunit.extensibility.execution",
+      "version": "2.9.2",
+      "purl": "pkg:nuget/xunit.extensibility.execution@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "aca329ab81ac21420989b5ee66867c958a7912944e96761a469c2ef59af4b1165713b26a25f1046c2b14ae266a07e0725c22c5049ca39134542cc742f94e7aea"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit.runner.visualstudio@2.8.2",
+      "name": "xunit.runner.visualstudio",
+      "version": "2.8.2",
+      "purl": "pkg:nuget/xunit.runner.visualstudio@2.8.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "be6d6d6df5e11668c5314992e0cd09d00497cf7fd4e57bd705ae8339050bddf133e15b7a60f86ff844826abc7a33a0fef6426425864a08dbc931ab35fa755f99"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:nuget/xunit@2.9.2",
+      "name": "xunit",
+      "version": "2.9.2",
+      "purl": "pkg:nuget/xunit@2.9.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "ecb8454b637d67a5e083c684e6563de5c9de622bd131f448f2ffb83c04dae12eb80f967f3e5920d2a6bc7534474a219181567f08bda011f24313901484e5fed9"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "ninfenz-windows-csharp",
+      "dependsOn": [
+        "urn:nf-windows-project:app/tests/windows_csharp_coverage/NFStudio.WindowsCoverage.Tests.csproj",
+        "urn:nf-windows-project:app/windows/src/NFStudio.App.Core/NFStudio.App.Core.csproj",
+        "urn:nf-windows-project:app/windows/src/NFStudio.App/NFStudio.App.csproj",
+        "urn:nf-windows-project:app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/BouncyCastle.Cryptography@2.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.CodeCoverage@17.11.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.NET.Test.Sdk@17.11.1",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.CodeCoverage@17.11.1",
+        "pkg:nuget/Microsoft.TestPlatform.TestHost@17.11.1"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.TestPlatform.ObjectModel@17.11.1",
+      "dependsOn": [
+        "pkg:nuget/System.Reflection.Metadata@1.6.0"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.TestPlatform.TestHost@17.11.1",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.TestPlatform.ObjectModel@17.11.1",
+        "pkg:nuget/Newtonsoft.Json@13.0.1"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.Web.WebView2@1.0.2903.40",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.Windows.SDK.BuildTools@10.0.22621.756",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/Microsoft.WindowsAppSDK@1.7.250606001",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.Web.WebView2@1.0.2903.40",
+        "pkg:nuget/Microsoft.Windows.SDK.BuildTools@10.0.22621.756"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/Newtonsoft.Json@13.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/System.Reflection.Metadata@1.6.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/coverlet.collector@6.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/xunit.abstractions@2.0.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/xunit.analyzers@1.16.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/xunit.assert@2.9.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/xunit.core@2.9.2",
+      "dependsOn": [
+        "pkg:nuget/xunit.extensibility.core@2.9.2",
+        "pkg:nuget/xunit.extensibility.execution@2.9.2"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/xunit.extensibility.core@2.9.2",
+      "dependsOn": [
+        "pkg:nuget/xunit.abstractions@2.0.3"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/xunit.extensibility.execution@2.9.2",
+      "dependsOn": [
+        "pkg:nuget/xunit.extensibility.core@2.9.2"
+      ]
+    },
+    {
+      "ref": "pkg:nuget/xunit.runner.visualstudio@2.8.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:nuget/xunit@2.9.2",
+      "dependsOn": [
+        "pkg:nuget/xunit.analyzers@1.16.0",
+        "pkg:nuget/xunit.assert@2.9.2",
+        "pkg:nuget/xunit.core@2.9.2"
+      ]
+    },
+    {
+      "ref": "urn:nf-windows-project:app/tests/windows_csharp_coverage/NFStudio.WindowsCoverage.Tests.csproj",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.NET.Test.Sdk@17.11.1",
+        "pkg:nuget/coverlet.collector@6.0.0",
+        "pkg:nuget/xunit.runner.visualstudio@2.8.2",
+        "pkg:nuget/xunit@2.9.2"
+      ]
+    },
+    {
+      "ref": "urn:nf-windows-project:app/windows/src/NFStudio.App.Core/NFStudio.App.Core.csproj",
+      "dependsOn": [
+        "pkg:nuget/BouncyCastle.Cryptography@2.4.0"
+      ]
+    },
+    {
+      "ref": "urn:nf-windows-project:app/windows/src/NFStudio.App/NFStudio.App.csproj",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.WindowsAppSDK@1.7.250606001"
+      ]
+    },
+    {
+      "ref": "urn:nf-windows-project:app/windows/tests/NFStudio.CoreClient.Tests/NFStudio.CoreClient.Tests.csproj",
+      "dependsOn": [
+        "pkg:nuget/Microsoft.NET.Test.Sdk@17.11.1",
+        "pkg:nuget/xunit.runner.visualstudio@2.8.2",
+        "pkg:nuget/xunit@2.9.2"
+      ]
+    }
+  ]
+}

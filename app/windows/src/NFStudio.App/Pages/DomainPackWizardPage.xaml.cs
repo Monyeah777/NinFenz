@@ -306,7 +306,7 @@ public sealed partial class DomainPackWizardPage : Page
             return;
         }
         StatusText.Text = "正在安装：staging → 逐文件验 digest → 原子改名 → 本地 catalog（失败回滚，不覆盖）…";
-        var r = svc.Install(_id);
+        var r = svc.Install(_id, InstallConfirmCheck.IsChecked == true);
         if (r.Result is JsonObject doc)
         {
             ApplyDoc(doc, "安装成功：已写入本地域包库（原 community 源包未改）");

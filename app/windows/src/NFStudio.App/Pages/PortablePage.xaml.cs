@@ -13,33 +13,33 @@ public sealed partial class PortablePage : Page
         InitializeComponent();
     }
 
-    private void OnExport(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var zip = new NFStudio.App.Core.PortableService().Export(RootBox.Text.Trim(), ZipBox.Text.Trim());
-            StatusText.Text = "已导出 " + zip;
-        }
-        catch (Exception ex) { StatusText.Text = "导出失败：" + ex.Message; }
-    }
+    // SR-17：整根复制+zip/解压移到后台线程（按钮事件本身不阻塞 UI；执行期间禁用重复点击）。
+    private bool _busy;
 
-    private void OnImport(object sender, RoutedEventArgs e)
-    {
-        try
+    private void OnExport(object sender, RoutedEventArgs e) =>
+        _ = RunAsync("导出", () => "已导出 " + new NFStudio.App.Core.PortableService().Export(RootBox.Text.Trim(), ZipBox.Text.Trim()));
+
+    private void OnImport(object sender, RoutedEventArgs e) =>
+        _ = RunAsync("导入", () =>
         {
             var report = new NFStudio.App.Core.PortableService().Import(ZipBox.Text.Trim(), RootBox.Text.Trim(), OverwriteBox.IsChecked == true);
-            StatusText.Text = report.Message + (report.Conflicts.Count > 0 ? "；冲突 " + report.Conflicts.Count : "");
-        }
-        catch (Exception ex) { StatusText.Text = "导入失败：" + ex.Message; }
-    }
+            return report.Message + (report.Conflicts.Count > 0 ? "；冲突 " + report.Conflicts.Count : "");
+        });
 
-    private void OnMerge(object sender, RoutedEventArgs e)
-    {
-        try
+    private void OnMerge(object sender, RoutedEventArgs e) =>
+        _ = RunAsync("合并", () =>
         {
             var report = new NFStudio.App.Core.PortableService().Merge(ZipBox.Text.Trim(), RootBox.Text.Trim());
-            StatusText.Text = report.Message + (report.Conflicts.Count > 0 ? "；覆盖 " + report.Conflicts.Count : "");
-        }
-        catch (Exception ex) { StatusText.Text = "合并失败：" + ex.Message; }
+            return report.Message + (report.Conflicts.Count > 0 ? "；覆盖 " + report.Conflicts.Count : "");
+        });
+
+    private async Task RunAsync(string label, Func<string> work)
+    {
+        if (_busy) { StatusText.Text = "上一项操作仍在进行中…"; return; }
+        _busy = true;
+        StatusText.Text = label + "中…（后台执行）";
+        try { StatusText.Text = await NFStudio.App.Core.BackgroundWork.Run(work); }
+        catch (Exception ex) { StatusText.Text = label + "失败：" + ex.Message; }
+        finally { _busy = false; }
     }
 }

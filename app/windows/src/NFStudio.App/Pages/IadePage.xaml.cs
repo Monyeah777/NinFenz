@@ -342,7 +342,7 @@ public sealed partial class IadePage : Page
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-            var response = _svc.IadeWorkspace!.Restore(file.Path);
+            var response = _svc.IadeWorkspace!.Restore(file.Path, true);
             SetStatus(response.Ok ? "已恢复：" + file.Name : (response.Error?.Code + ": " + response.Error?.Message));
             if (response.Ok) Refresh();
         }

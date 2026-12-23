@@ -385,7 +385,11 @@ public sealed class ProductionOrderService
     public CoreResponse AddressResolve(string address)
     {
         var store = BuildAddressStore();
-        return _client.Call(CoreOps.op_address_resolve, new JsonObject { ["address"] = address, ["store"] = store });
+        var res = _client.Call(CoreOps.op_address_resolve, new JsonObject { ["address"] = address, ["store"] = store });
+        // SR-24：坏订单/坏 revision/坏 run 不再从地址解析里静默消失——结果附带 load_errors 让坏数据可见。
+        if (res.Ok && res.StructuredContent is { } ro && store["load_errors"] is JsonArray { Count: > 0 } loadErrors)
+            ro["load_errors"] = loadErrors.DeepClone();
+        return res;
     }
 
     private JsonObject OrderAddrEntry(JsonObject doc)
@@ -408,6 +412,7 @@ public sealed class ProductionOrderService
 
     private JsonObject BuildAddressStore()
     {
+        var loadErrors = new JsonArray();
         var store = new JsonObject
         {
             ["orders"] = new JsonArray(), ["revisions"] = new JsonArray(), ["runs"] = new JsonArray(),
@@ -427,7 +432,7 @@ public sealed class ProductionOrderService
                         if (doc is null || Str(doc["schema"]) != "nf-production-order/1") continue;
                         ((JsonArray)store["orders"]!).Add(OrderAddrEntry(doc));
                     }
-                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_order_load"); loadErrors.Add("order " + f + ": " + swallowedEx.Message); }
                 }
                 var revRoot = Path.Combine(_root, "revisions");
                 if (Directory.Exists(revRoot))
@@ -439,7 +444,7 @@ public sealed class ProductionOrderService
                                 if (doc is null) continue;
                                 ((JsonArray)store["revisions"]!).Add(OrderAddrEntry(doc));
                             }
-                            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_revision_load"); loadErrors.Add("revision " + f + ": " + swallowedEx.Message); }
             }
             var runsRoot = Path.Combine(dataRoot, "runs");
             if (Directory.Exists(runsRoot))
@@ -464,7 +469,7 @@ public sealed class ProductionOrderService
                             ["canonical_digest"] = chk.Ok ? Str(chk.Result?["canonical_digest"]) : "",
                         });
                     }
-                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                    catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_run_load"); loadErrors.Add("run " + f + ": " + swallowedEx.Message); }
             var extraPath = Path.Combine(dataRoot, "address-store.json");
             if (File.Exists(extraPath))
             {
@@ -475,7 +480,7 @@ public sealed class ProductionOrderService
                         foreach (var key in new[] { "documents", "modules", "assets", "forbidden" })
                             if (ex[key] is JsonArray a) store[key] = a.DeepClone();
                 }
-                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_extra_load"); loadErrors.Add("address-store.json: " + swallowedEx.Message); }
             }
             var alPath = Path.Combine(dataRoot, "address-aliases.json");
             if (File.Exists(alPath))
@@ -486,18 +491,20 @@ public sealed class ProductionOrderService
                     if (al is JsonArray aa) store["aliases"] = aa.DeepClone();
                     else if (al is JsonObject ao && ao["aliases"] is JsonArray aaa) store["aliases"] = aaa.DeepClone();
                 }
-                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_alias_load"); loadErrors.Add("address-aliases.json: " + swallowedEx.Message); }
             }
         }
-        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "address_store_load"); loadErrors.Add("address store: " + swallowedEx.Message); }
+        if (loadErrors.Count > 0) store["load_errors"] = loadErrors;
         return store;
     }
 
 
     // ---------------- V6-09 装配参数表：schema 来自 <home>/recipes/<id>.json 的 parameter_schema
 
-    private JsonObject? FindRecipeDoc(string recipeId)
+    private JsonObject? FindRecipeDoc(string recipeId, out string? loadError)
     {
+        loadError = null;
         if (recipeId.Length == 0) return null;
         var home = Path.GetDirectoryName(_root) ?? _root;
         var rdir = Path.Combine(home, "recipes");
@@ -509,7 +516,12 @@ public sealed class ProductionOrderService
                 var n = JsonNode.Parse(File.ReadAllText(f)) as JsonObject;
                 if (n is not null && Str(n["id"]) == recipeId) return n;
             }
-            catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            catch (Exception swallowedEx)
+            {
+                StartupDiag.WriteCrash(swallowedEx, "recipe_load");
+                loadError = "recipe " + f + ": " + swallowedEx.Message;
+                return null;
+            }
         }
         return null;
     }
@@ -517,7 +529,9 @@ public sealed class ProductionOrderService
     /// <summary>V6-09：order.parameters + recipe.parameter_schema → param-validate + param-table 视图（只读）。</summary>
     public CoreResponse ParamsView(JsonObject doc)
     {
-        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]));
+        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
+        if (recipeError is not null)
+            return LockError("NF-ORD-009", "配方文件损坏，无法确认参数 schema：" + recipeError, "修复或重新导入损坏的配方文件", 2);
         var schema = recipe?["parameter_schema"] as JsonObject;
         if (schema is null)
             return new CoreResponse(true, 0, new JsonObject { ["has_schema"] = false }, null);
@@ -545,13 +559,16 @@ public sealed class ProductionOrderService
         if (!File.Exists(path))
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-006", "生产单不存在", "先 order list", 1));
         JsonObject? doc;
-        try { doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject; }
+        string raw;
+        try { raw = File.ReadAllText(path); doc = JsonNode.Parse(raw) as JsonObject; }
         catch (Exception ex) { return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件损坏: " + ex.Message, "从备份恢复", 2)); }
         if (doc is null)
             return new CoreResponse(false, 2, null, new CoreError("NF-ORD-007", "生产单文件顶层不是对象", "从备份恢复", 2));
         if (Str(doc["state"]) != "draft")
             return new CoreResponse(false, 3, null, new CoreError("NF-ORD-002", "state=" + Str(doc["state"]) + " 不允许直接改参数；released 后先 revise", "先 revise 再 params set", 3));
-        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]));
+        var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
+        if (recipeError is not null)
+            return LockError("NF-ORD-009", "配方文件损坏，拒绝跳过参数校验：" + recipeError, "修复或重新导入损坏的配方文件", 2);
         var schema = recipe?["parameter_schema"] as JsonObject;
         var patch = new JsonObject { ["parameters"] = values.DeepClone() };
         if (schema is not null)
@@ -578,7 +595,9 @@ public sealed class ProductionOrderService
         var text = Str(canon.Result?["canonical"]);
         if (text.Length == 0)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
-        AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
+        // SR-22：写前复核文件仍是我们读到的版本，避免并发读改写互相覆盖（冲突则零写并报错）。
+        if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, text))
+            return LockError("NF-ORD-008", "生产单已被其他窗口或进程修改；本次参数未写入", "重新加载生产单后再改", 2);
         return edit;
     }
 
@@ -623,34 +642,53 @@ public sealed class ProductionOrderService
     private static CoreResponse LockError(string code, string message, string fix, int exit) =>
         new CoreResponse(false, exit, null, new CoreError(code, message, fix, exit));
 
-    private static JsonObject? ReadJsonObject(string path)
+    /// <summary>SR-24：损坏与不存在分开——返回 null 时 error 非空表示文件存在但解析失败/顶层非对象。</summary>
+    private static JsonObject? ReadJsonObject(string path, out string? error)
     {
-        try { return File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) as JsonObject : null; }
-        catch { return null; }
+        error = null;
+        if (!File.Exists(path)) return null;
+        try
+        {
+            var parsed = JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
+            if (parsed is null) error = path + " 顶层不是 JSON object";
+            return parsed;
+        }
+        catch (Exception ex)
+        {
+            StartupDiag.WriteCrash(ex, "order_read");
+            error = path + " 解析失败: " + ex.Message;
+            return null;
+        }
     }
 
     private static bool SafeOrderId(string id) =>
         !string.IsNullOrWhiteSpace(id) && id.StartsWith("po_", StringComparison.Ordinal) && id.IndexOfAny(new[] { '/', '\\', '.' }) < 0;
 
-    private JsonObject? ReadCatalog() => ReadJsonObject(Path.Combine(DataRoot, "catalog.json"));
+    private JsonObject? ReadCatalog() => ReadJsonObject(Path.Combine(DataRoot, "catalog.json"), out _);
 
     private (JsonObject? Lock, string Path, string Source, JsonObject? Order, CoreResponse? Error) ResolveCurrentLock(string orderId)
     {
         if (!SafeOrderId(orderId))
             return (null, "", "", null, LockError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
         var orderPath = Path.Combine(_root, orderId.Trim() + ".json");
-        var order = ReadJsonObject(orderPath);
+        var order = ReadJsonObject(orderPath, out var orderError);
+        if (orderError is not null)
+            return (null, "", "", null, LockError("NF-ORD-007", "生产单文件损坏：" + orderError, "从备份恢复", 2));
         if (order is null)
             return (null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
         // 当前锁 = 与当前 order 摘要匹配的显式换锁 head 优先，否则最近一次带 lock.json 的 run（旧锁不重解析最新）
         var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         var cd = Str(canon.Result?["digest"]);
-        var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"));
+        var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"), out var headError);
+        if (headError is not null)
+            return (null, "", "", order, LockError("NF-LOCK-026", "换锁 head.json 损坏，拒绝回退旧 run 锁：" + headError, "从备份恢复或重新换锁", 2));
         if (head is not null && Str(head["order_canonical_digest"]) == cd && cd.Length > 0)
         {
             var rel = Str(head["lock_path"]);
             var lp = Path.Combine(DataRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-            var hlock = ReadJsonObject(lp);
+            var hlock = ReadJsonObject(lp, out var hlockError);
+            if (hlockError is not null)
+                return (null, "", "", order, LockError("NF-LOCK-026", "换锁目标锁文件损坏：" + hlockError, "从备份恢复或重新换锁", 2));
             if (hlock is not null) return (hlock, lp, "changed", order, null);
         }
         var runs = order["runs"] as JsonArray;
@@ -659,7 +697,9 @@ public sealed class ProductionOrderService
             var rd = Str(runs![i]?["run_dir"]);
             if (rd.Length == 0) continue;
             var lp = Path.Combine(DataRoot, (rd + "/lock.json").Replace('/', Path.DirectorySeparatorChar));
-            var rlock = ReadJsonObject(lp);
+            var rlock = ReadJsonObject(lp, out var rlockError);
+            if (rlockError is not null)
+                return (null, "", "", order, LockError("NF-LOCK-026", "运行锁 lock.json 损坏，拒绝回退更旧 run：" + rlockError, "从备份恢复运行锁", 2));
             if (rlock is not null) return (rlock, lp, "run", order, null);
         }
         return (null, "", "", order, LockError("NF-LOCK-025", "生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）", "先执行 order run 生成锁；旧 run 无锁不冒充有锁", 1));
@@ -750,7 +790,9 @@ public sealed class ProductionOrderService
             return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写原因并重试", 3);
         if (string.IsNullOrWhiteSpace(lockPath) || !File.Exists(lockPath))
             return LockError("NF-LOCK-022", "换锁目标文件不存在：" + lockPath, "给出 nf-run-lock/1 JSON 路径", 1);
-        var newLock = ReadJsonObject(lockPath);
+        var newLock = ReadJsonObject(lockPath, out var lockError);
+        if (lockError is not null)
+            return LockError("NF-LOCK-022", "换锁目标损坏：" + lockError, "按 nf-run-lock/1 修正目标锁", 1);
         if (newLock is null)
             return LockError("NF-LOCK-022", "换锁目标不是合法 JSON object", "按 nf-run-lock/1 修正目标锁", 1);
         var req = new JsonObject

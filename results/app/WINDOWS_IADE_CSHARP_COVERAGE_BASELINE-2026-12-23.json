@@ -1,0 +1,62 @@
+{
+  "schema": "nf-windows-csharp-coverage-baseline/1",
+  "generated_at": "2026-12-23T17:55:00+08:00",
+  "measured_at": "2026-12-23T18:18:05+08:00",
+  "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967",
+  "scope": {
+    "project": "app/tests/windows_csharp_coverage/NFStudio.WindowsCoverage.Tests.csproj",
+    "test_sources": [
+      "app/windows/tests/NFStudio.CoreClient.Tests/CoreResponseTests.cs"
+    ],
+    "measured_module": "NFStudio.CoreClient (CoreClient.cs: 68 coverable lines)",
+    "not_measured": "NFStudio.App.Core / NFStudio.App / smoke exes: they are console exes (not vstest projects), no xunit suite => no coverage number yet",
+    "collector": "coverlet.collector 6.0.0 (XPlat Code Coverage) + Microsoft.NET.Test.Sdk 17.11.1 + xunit 2.9.2"
+  },
+  "metric": "line_rate_percent from Cobertura <coverage line-rate>",
+  "min_line_rate_percent": 20,
+  "threshold_basis": "Measured locally on 2026-12-23: line 23.52% (16/68), branch 30.76% (16/52) on NFStudio.CoreClient (2 passed tests, real coverlet instrumentation). min_line_rate_percent stays at the declared 20% floor; the evaluator ratchet enforces max(min_line_rate_percent, measured.line_rate_percent) = 23.52%, so the measured value is the effective floor from now on.",
+  "measured": {
+    "line_rate_percent": 23.52,
+    "lines_covered": 16,
+    "lines_valid": 68,
+    "branch_rate_percent": 30.76,
+    "branches_covered": 16,
+    "branches_valid": 52,
+    "status": "measured",
+    "measured_at": "2026-12-23T18:18:05+08:00",
+    "tests": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "name": "NFStudio.WindowsCoverage.Tests.dll (net8.0)"
+    },
+    "per_class": {
+      "NFStudio.CoreClient.CoreError": {
+        "line_rate_percent": 100,
+        "lines_covered": 1,
+        "lines_valid": 1
+      },
+      "NFStudio.CoreClient.CoreResponse": {
+        "line_rate_percent": 93.75,
+        "lines_covered": 15,
+        "lines_valid": 16
+      },
+      "NFStudio.CoreClient.CoreClient": {
+        "line_rate_percent": 0,
+        "lines_covered": 0,
+        "lines_valid": 51
+      }
+    },
+    "toolchain": "Windows; .NET SDK 9.0.321; testhost 17.11.1; Microsoft.NET.Test.Sdk 17.11.1; coverlet.collector 6.0.0; xunit 2.9.2; xunit.runner.visualstudio 2.8.2",
+    "evidence": [
+      "results/app/WINDOWS_IADE_CSHARP_COVERAGE_MEASURED-2026-12-23/coverage.cobertura.xml",
+      "results/app/WINDOWS_IADE_CSHARP_COVERAGE_MEASURED-2026-12-23/summary.json",
+      "results/app/WINDOWS_IADE_CSHARP_COVERAGE_MEASURED-2026-12-23/README.md"
+    ],
+    "local_workarounds": [
+      "testhost.dll (build output copy app/windows/build/coverage-tests/bin/Release/net8.0, not committed) IL-patched: DefaultEngineInvoker.SetParentProcessExitCallback -> ret. Unpatched testhost 17.11.1 throws Win32Exception (5) opening the vstest.console parent handle under the local sandbox (dotnet test is still blocked).",
+      "TEMP/TMP were redirected to app/windows/build/coverage-tests/tmp for the vstest run; with the user TEMP the coverlet hits file could not be written and the collector reported 'Hits file ... not found' (0 hits, rejected).",
+      "Executed via: dotnet vstest <coverage-tests dll> --TestAdapterPath:<out dir> --TestAdapterPath:<coverlet.collector 6.0.0 build dir> --collect:\"XPlat Code Coverage\" --ResultsDirectory:<dir>. CI keeps the standard dotnet test --collect path with an unmodified testhost."
+    ]
+  }
+}

@@ -79,6 +79,15 @@ def scan_studio(root: Path) -> dict:
     inv: dict[str, dict] = {}
     base = root / "app" / "windows" / "src"
     rx = re.compile(r'\.Call\(\s*"([a-z0-9][a-z0-9-]*)"')
+    rx2 = re.compile(r"CoreOps\.(op_[A-Za-z0-9_]+)")
+    coreops: dict[str, str] = {}
+    core_path = base / "NFStudio.App.Core" / "CoreOps.g.cs"
+    if core_path.is_file():
+        for cl in core_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            cm = re.search(r'const string (op_[A-Za-z0-9_]+) = "([^"]+)"', cl)
+            if cm:
+                coreops[cm.group(1)] = cm.group(2)
+
     if not base.is_dir():
         return inv
     for p in sorted(base.rglob("*.cs")):
@@ -91,6 +100,10 @@ def scan_studio(root: Path) -> dict:
                 name = m.group(1)
                 if name not in inv:
                     inv[name] = {"source": _rel(root, p), "ref": "CoreClient.Call at line %d" % i, "mode": "executable"}
+            for m in rx2.finditer(line):
+                name = coreops.get(m.group(1))
+                if name and name not in inv:
+                    inv[name] = {"source": _rel(root, p), "ref": "CoreOps.%s at line %d" % (m.group(1), i), "mode": "executable"}
     return inv
 
 

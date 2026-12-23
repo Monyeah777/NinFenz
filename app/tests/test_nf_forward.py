@@ -33,7 +33,11 @@ def test_nf_forwards_json_command_stdout_and_exit_code() -> None:
     assert ok.returncode == 0, ok.stderr[:500]
     body = json.loads(ok.stdout.strip())
     assert body["ok"] is True and body["result"]["schema"] == "nf-plugin-debug-capabilities/1"
-    assert body["result"]["count"] == 4
+    assert body["result"]["count"] == 6
+    assert {c["capability"] for c in body["result"]["capabilities"]} == {
+        "adapter.validate-package", "collection.filter", "debug.echo",
+        "json.canonicalize", "schema-gen.validate", "text.stats",
+    }
     assert len(ok.stdout.strip().splitlines()) == 1
     # 退出码透传：nf_app 的用法错误（缺 --id）→ rc=2 且 stdout 仍是 JSON 信封
     bad = _nf("--json", "production-template", "show")

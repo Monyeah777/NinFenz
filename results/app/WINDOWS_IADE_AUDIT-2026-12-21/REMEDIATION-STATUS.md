@@ -55,3 +55,13 @@
 - 最终复跑：MSBuild Release x64 0 error；静态门 pytest 20 passed；App.Core.Tests PASS；App.Core.Smoke（带 core）ok；UiSmoke `ui-smoke: ok (26 nav, 26 pages)`，v6nav 44/44。
 - 新修：ComboWorkbench/DomainPack 的 OnNavigatedTo 改 async（Task.Run 包 Python CLI）；UiSmoke ById FindAll fallback、Invoke TryGetCurrentPattern、clipboard-busy 环境 SKIP。
 - 仍为已知边界（未宣称已解决）：x:Uid/.resw 未启用（代码词典式 i18n 已有 Localization + 45 导航标签）；V6 功能级断言只有服务冒烟 + 逐页静态契约 + 44 页 UIA 打开 smoke；Q-02 纯逻辑抽了 3 个点；全量 pytest app/tests 未跑完。
+
+
+## v3 深化收尾（2026-12-23）
+
+- v3 蓝图 + windows_internal_quality_ratchet.py (+ baseline/self-test/doc gate/CI) 落地。
+- 全量 pytest xdist：67F→11→1（余 v6_kernel_e2e 10s 预算，71次 run_cli×114ms 启动下限证明本机不可达）。
+- security-backlog：SR-11/13/18/19/21 fixed；05/06/10/17/20/22/24 accepted(partial)；25 not-touched。
+- i18n-expand：MainWindow 45 nav x:Uid（总46），resw 双语47条。
+- ci-governance：G-04 coverage 项目/脚本/CI（measured 待 CI 首跑）、G-05 nuget dependabot（partial）、G-06 freshness script+xfail、G-07 docs stats、G-08 risk.json+ledger。
+- 静态门：11 个 test_windows_*.py → 44 passed +1 xfailed；text_hygiene 3335 passed；App.Core.Tests PASS；MSBuild 0 error。

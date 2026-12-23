@@ -99,8 +99,7 @@ public sealed class ComboWorkbenchService
                 var exitErr = exitObj?["error"] as JsonObject;
                 var exitMsg = S(exitErr?["message"]);
                 if (exitMsg.Length == 0) exitMsg = "组合工作台 CLI 退出码 " + proc.ExitCode + "：" + (stdout.Length > 200 ? stdout[..200] : stdout);
-                return new CoreResponse(false, proc.ExitCode, null, new CoreError(
-                    S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), proc.ExitCode));
+                return Err(S(exitErr?["code"]) is { Length: > 0 } ec ? ec : "NF-CWB-EXIT", exitMsg, S(exitErr?["fix"]), proc.ExitCode);
             }
             if (node is JsonObject okObj && okObj["schema"] is not null)
                 return new CoreResponse(true, 0, okObj, null);
@@ -136,13 +135,24 @@ public sealed class ComboWorkbenchService
     public CoreResponse Solve(IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets) =>
         Run("solve", "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets));
 
-    public CoreResponse New(string name, IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets) =>
-        Run("new", "--name", name, "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets), "--confirm");
+    private static CoreResponse? Consent(bool confirmed, string action) => confirmed
+        ? null
+        : Err("NF-E-CONSENT", action + " 需要调用方显式确认（页面勾选/对话框）后才能写盘", "勾选确认后再重试；无确认零副作用", 2);
+
+    // SR-06：--confirm 不再由 service 写死；调用方必须显式 confirmed=true（页面从确认控件取值）。
+    public CoreResponse New(string name, IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets, bool confirmed = false)
+    {
+        if (Consent(confirmed, "新建工作台") is { } no) return no;
+        return Run("new", "--name", name, "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets), "--confirm");
+    }
 
     public CoreResponse Edit(string id, int expectedRevision, string name,
-        IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets) =>
-        Run("edit", id, "--expected-revision", expectedRevision.ToString(), "--name", name,
+        IEnumerable<string> packs, IEnumerable<string> modules, IEnumerable<string> assets, bool confirmed = false)
+    {
+        if (Consent(confirmed, "保存工作台 revision") is { } no) return no;
+        return Run("edit", id, "--expected-revision", expectedRevision.ToString(), "--name", name,
             "--packs", Csv(packs), "--modules", Csv(modules), "--assets", Csv(assets), "--confirm");
+    }
 
     public CoreResponse PreviewMaterialize(string id, string packageName)
     {
@@ -151,8 +161,9 @@ public sealed class ComboWorkbenchService
         return Run(args.ToArray());
     }
 
-    public CoreResponse Materialize(string id, int expectedRevision, string packageName, string? reportId = null)
+    public CoreResponse Materialize(string id, int expectedRevision, string packageName, string? reportId = null, bool confirmed = false)
     {
+        if (Consent(confirmed, "物化写盘") is { } no) return no;
         var args = new List<string> { "materialize", id, "--write", "--confirm",
             "--expected-revision", expectedRevision.ToString() };
         if (!string.IsNullOrWhiteSpace(packageName)) { args.Add("--package-name"); args.Add(packageName.Trim()); }
@@ -160,8 +171,9 @@ public sealed class ComboWorkbenchService
         return Run(args.ToArray());
     }
 
-    public CoreResponse CreateOrder(string id, int expectedRevision, string orderId, string title, string patchPath, string? reportId = null)
+    public CoreResponse CreateOrder(string id, int expectedRevision, string orderId, string title, string patchPath, string? reportId = null, bool confirmed = false)
     {
+        if (Consent(confirmed, "创建生产单 draft") is { } no) return no;
         var args = new List<string> { "create-order", id, "--confirm", "--expected-revision", expectedRevision.ToString() };
         if (!string.IsNullOrWhiteSpace(orderId)) { args.Add("--order-id"); args.Add(orderId.Trim()); }
         if (!string.IsNullOrWhiteSpace(title)) { args.Add("--title"); args.Add(title.Trim()); }
@@ -180,7 +192,14 @@ public sealed class ComboWorkbenchService
     public CoreResponse CompatList() => Run("compat-list");
     public CoreResponse CompatShow(string reportId) => Run("compat-show", reportId.Trim());
     public CoreResponse CompatCheck(string reportId) => Run("compat-check", reportId.Trim());
-    public CoreResponse CompatSave(string id) => Run("compat-save", id, "--confirm");
-    public CoreResponse CompatAck(string reportId, string findingId, string by) =>
-        Run("compat-ack", reportId.Trim(), "--finding", findingId.Trim(), "--by", string.IsNullOrWhiteSpace(by) ? "local-user" : by.Trim(), "--confirm");
+    public CoreResponse CompatSave(string id, bool confirmed = false)
+    {
+        if (Consent(confirmed, "保存相容性报告") is { } no) return no;
+        return Run("compat-save", id, "--confirm");
+    }
+    public CoreResponse CompatAck(string reportId, string findingId, string by, bool confirmed = false)
+    {
+        if (Consent(confirmed, "记录 soft finding 的显式 ack") is { } no) return no;
+        return Run("compat-ack", reportId.Trim(), "--finding", findingId.Trim(), "--by", string.IsNullOrWhiteSpace(by) ? "local-user" : by.Trim(), "--confirm");
+    }
 }

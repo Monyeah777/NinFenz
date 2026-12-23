@@ -83,7 +83,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             using var response = await _http.SendAsync(request, cancellationToken);
             var body = await response.Content.ReadAsStringAsync(cancellationToken);
             if (!response.IsSuccessStatusCode)
-                return new AiResult(false, "", $"AI HTTP {(int)response.StatusCode}: {body[..Math.Min(240, body.Length)]}");
+                return new AiResult(false, "", SecurityService.RedactText($"AI HTTP {(int)response.StatusCode}: {body[..Math.Min(240, body.Length)]}"));
             using var doc = JsonDocument.Parse(body);
             var text = doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
             return new AiResult(true, text, "");
@@ -94,7 +94,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
         }
         catch (Exception ex)
         {
-            return new AiResult(false, "", "AI 请求失败：" + ex.Message);
+            return new AiResult(false, "", SecurityService.RedactText("AI 请求失败：" + ex.Message));
         }
     }
 

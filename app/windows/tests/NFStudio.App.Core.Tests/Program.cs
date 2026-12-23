@@ -269,6 +269,9 @@ try
 }
 finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szdir + ".zip"); } catch { } }
 
+// 2026-12-23 安全整改续回归（新文件 SecurityRegressions.cs）
+NFStudio.App.Core.Tests.SecurityRegressions.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

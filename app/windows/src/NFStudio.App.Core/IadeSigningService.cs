@@ -15,6 +15,7 @@ public sealed class IadeSigningService
     private readonly string _keyDir;
     private readonly string _privateFile;
     private readonly string _publicFile;
+    private readonly object _gate = new();
     private Ed25519PrivateKeyParameters? _private;
     private Ed25519PublicKeyParameters? _public;
 
@@ -35,6 +36,41 @@ public sealed class IadeSigningService
     {
         Ensure();
         return Convert.ToHexString(SHA256.HashData(_public!.GetEncoded())).ToLowerInvariant();
+    }
+
+    /// <summary>SR-05：读取本机已有公钥（不生成/不落盘）；无公钥时返回 null。验签不得触发密钥创建。</summary>
+    public string? ReadPublicKeyBase64()
+    {
+        lock (_gate)
+        {
+            if (_public is not null)
+                return Convert.ToBase64String(SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
+            if (!File.Exists(_publicFile) || !File.Exists(_privateFile)) return null;
+            try
+            {
+                var pub = PublicKeyFactory.CreateKey(File.ReadAllBytes(_publicFile)) as Ed25519PublicKeyParameters;
+                return pub is null ? null : Convert.ToBase64String(SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(pub).GetEncoded());
+            }
+            catch
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>SR-05：公钥指纹（raw 32 字节公钥的 sha256 小写 hex）。</summary>
+    public static string? FingerprintOf(string? publicKeyBase64)
+    {
+        if (string.IsNullOrWhiteSpace(publicKeyBase64)) return null;
+        try
+        {
+            if (PublicKeyFactory.CreateKey(Convert.FromBase64String(publicKeyBase64)) is not Ed25519PublicKeyParameters pub) return null;
+            return Convert.ToHexString(SHA256.HashData(pub.GetEncoded())).ToLowerInvariant();
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public string Sign(byte[] payload)
@@ -65,8 +101,42 @@ public sealed class IadeSigningService
 
     private void Ensure()
     {
+        lock (_gate)
+        {
+            EnsureLocked();
+        }
+    }
+
+    /// <summary>SR-11：收紧 iade/keys 目录 ACL（断开继承、仅当前用户），之后核心在该目录生成的新文件也继承受限 ACL。</summary>
+    public static void HardenKeyDirectory(string home)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var dir = Path.Combine(home, "iade", "keys");
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var di = new DirectoryInfo(dir);
+            var security = di.GetAccessControl();
+            security.SetAccessRuleProtection(true, false);
+            var user = System.Security.Principal.WindowsIdentity.GetCurrent().User;
+            if (user is not null)
+                security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                    user, System.Security.AccessControl.FileSystemRights.FullControl,
+                    System.Security.AccessControl.InheritanceFlags.ContainerInherit | System.Security.AccessControl.InheritanceFlags.ObjectInherit,
+                    System.Security.AccessControl.PropagationFlags.None, System.Security.AccessControl.AccessControlType.Allow));
+            di.SetAccessControl(security);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("IADE 密钥目录 ACL 收紧失败（拒绝留下未受保护的密钥目录）：" + ex.Message, ex);
+        }
+    }
+
+    private void EnsureLocked()
+    {
         if (_private is not null && _public is not null) return;
         Directory.CreateDirectory(_keyDir);
+        HardenKeyDirectory(Path.GetDirectoryName(Path.GetDirectoryName(_keyDir))!);
         var privateExists = File.Exists(_privateFile);
         var publicExists = File.Exists(_publicFile);
         if (privateExists || publicExists)
@@ -91,6 +161,12 @@ public sealed class IadeSigningService
                 _public = null;
                 throw new InvalidOperationException("IADE 密钥格式不符；拒绝重新生成覆盖现有钥匙。");
             }
+            if (!_private.GeneratePublicKey().GetEncoded().SequenceEqual(_public.GetEncoded()))
+            {
+                _private = null;
+                _public = null;
+                throw new InvalidOperationException("IADE 公私钥不匹配；拒绝重新生成覆盖现有钥匙。");
+            }
             HardenPrivateKey();
             return;
         }
@@ -100,17 +176,33 @@ public sealed class IadeSigningService
         var pair = generator.GenerateKeyPair();
         _private = (Ed25519PrivateKeyParameters)pair.Private;
         _public = (Ed25519PublicKeyParameters)pair.Public;
-        File.WriteAllBytes(_privateFile, PrivateKeyInfoFactory.CreatePrivateKeyInfo(_private).GetEncoded());
-        File.WriteAllBytes(_publicFile, SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
-        HardenPrivateKey();
+        // SR-22：私钥/公钥都走唯一临时文件 → 原子 rename；私钥在 rename 前已收紧 ACL。
+        var privateTmp = Path.Combine(_keyDir, ".ed25519-private." + Guid.NewGuid().ToString("N") + ".tmp");
+        try
+        {
+            File.WriteAllBytes(privateTmp, PrivateKeyInfoFactory.CreatePrivateKeyInfo(_private).GetEncoded());
+            HardenFile(privateTmp);
+            File.Move(privateTmp, _privateFile, false);
+        }
+        finally
+        {
+            try { if (File.Exists(privateTmp)) File.Delete(privateTmp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+        }
+        AtomicFile.WriteAllBytes(_publicFile, SubjectPublicKeyInfoFactory.CreateSubjectPublicKeyInfo(_public).GetEncoded());
     }
 
     private void HardenPrivateKey()
     {
         if (!OperatingSystem.IsWindows()) return;
+        HardenFile(_privateFile);
+    }
+
+    private static void HardenFile(string path)
+    {
+        if (!OperatingSystem.IsWindows()) return;
         try
         {
-            var info = new FileInfo(_privateFile);
+            var info = new FileInfo(path);
             var security = info.GetAccessControl();
             security.SetAccessRuleProtection(true, false);
             var user = System.Security.Principal.WindowsIdentity.GetCurrent().User;
@@ -121,9 +213,10 @@ public sealed class IadeSigningService
                     System.Security.AccessControl.AccessControlType.Allow));
             info.SetAccessControl(security);
         }
-        catch
+        catch (Exception ex)
         {
-            // 权限受限时不阻塞；发布面需单独审计。
+            // SR-11：不再吞异常；无法收紧 ACL 时不在未保护状态下继续签名/生成。
+            throw new InvalidOperationException("IADE 私钥 ACL 收紧失败（拒绝在未保护状态下留下/使用私钥）：" + ex.Message, ex);
         }
     }
 }

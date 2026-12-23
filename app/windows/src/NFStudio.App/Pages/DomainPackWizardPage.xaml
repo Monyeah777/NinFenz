@@ -5,48 +5,48 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="域包制作向导（V6-17 参数化脚手架 → 真实校验 → 本地安装 / 复制现有包）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_01" Text="域包制作向导（V6-17 参数化脚手架 → 真实校验 → 本地安装 / 复制现有包）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <Button x:Uid="DomainPackWizardPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与本地库路径" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="向导状态文字（含 state 与步骤结果）" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 位置 修复指引" />
 
-            <TextBlock Text="① 参数表单（空白新建；编号查重通过才可生成）" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBox x:Name="DomainBox" Header="域（domain，必填）" PlaceholderText="例如：知识管理" AutomationProperties.Name="域名称" />
-            <TextBox x:Name="CategoryBox" Header="类别（category，独占类别；缺省=域）" PlaceholderText="例如：知识管理" AutomationProperties.Name="独占类别" />
-            <TextBox x:Name="PackIdBox" Header="包 id（pack_id，目录名/唯一标识）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包 id" />
-            <TextBox x:Name="TitleBox" Header="标题（title）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包标题" />
-            <TextBox x:Name="ModulePrefixBox" Header="模块编号前缀（module_prefix，须为 &lt;类别&gt;:M）" PlaceholderText="例如：知识管理:M" AutomationProperties.Name="模块编号前缀" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_02" Text="① 参数表单（空白新建；编号查重通过才可生成）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Uid="DomainPackWizardPage_DomainBox" x:Name="DomainBox" Header="域（domain，必填）" PlaceholderText="例如：知识管理" AutomationProperties.Name="域名称" />
+            <TextBox x:Uid="DomainPackWizardPage_CategoryBox" x:Name="CategoryBox" Header="类别（category，独占类别；缺省=域）" PlaceholderText="例如：知识管理" AutomationProperties.Name="独占类别" />
+            <TextBox x:Uid="DomainPackWizardPage_PackIdBox" x:Name="PackIdBox" Header="包 id（pack_id，目录名/唯一标识）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包 id" />
+            <TextBox x:Uid="DomainPackWizardPage_TitleBox" x:Name="TitleBox" Header="标题（title）" PlaceholderText="例如：知识管理域包" AutomationProperties.Name="域包标题" />
+            <TextBox x:Uid="DomainPackWizardPage_ModulePrefixBox" x:Name="ModulePrefixBox" Header="模块编号前缀（module_prefix，须为 &lt;类别&gt;:M）" PlaceholderText="例如：知识管理:M" AutomationProperties.Name="模块编号前缀" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="VersionBox" Header="版本（SemVer）" Width="130" Text="0.1.0" AutomationProperties.Name="版本" />
-                <TextBox x:Name="LicenseBox" Header="许可" Width="150" Text="未声明" AutomationProperties.Name="许可" />
-                <TextBox x:Name="LanguageBox" Header="语言" Width="100" Text="zh-CN" AutomationProperties.Name="语言" />
+                <TextBox x:Uid="DomainPackWizardPage_VersionBox" x:Name="VersionBox" Header="版本（SemVer）" Width="130" Text="0.1.0" AutomationProperties.Name="版本" />
+                <TextBox x:Uid="DomainPackWizardPage_LicenseBox" x:Name="LicenseBox" Header="许可" Width="150" Text="未声明" AutomationProperties.Name="许可" />
+                <TextBox x:Uid="DomainPackWizardPage_LanguageBox" x:Name="LanguageBox" Header="语言" Width="100" Text="zh-CN" AutomationProperties.Name="语言" />
             </StackPanel>
-            <TextBox x:Name="DescriptionBox" Header="简介（description，可选）" PlaceholderText="一句话说明本域包用途" AutomationProperties.Name="简介" />
+            <TextBox x:Uid="DomainPackWizardPage_DescriptionBox" x:Name="DescriptionBox" Header="简介（description，可选）" PlaceholderText="一句话说明本域包用途" AutomationProperties.Name="简介" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ModuleCountBox" Header="模块数（1-8）" Width="120" Text="2" AutomationProperties.Name="模块数量" />
-                <TextBox x:Name="PipelineCountBox" Header="管线数（1-3）" Width="120" Text="1" AutomationProperties.Name="管线数量" />
-                <TextBox x:Name="AssetCountBox" Header="资产数（1-8）" Width="120" Text="1" AutomationProperties.Name="资产数量" />
-                <TextBox x:Name="SampleCountBox" Header="样例数（1-3）" Width="120" Text="1" AutomationProperties.Name="样例数量" />
+                <TextBox x:Uid="DomainPackWizardPage_ModuleCountBox" x:Name="ModuleCountBox" Header="模块数（1-8）" Width="120" Text="2" AutomationProperties.Name="模块数量" />
+                <TextBox x:Uid="DomainPackWizardPage_PipelineCountBox" x:Name="PipelineCountBox" Header="管线数（1-3）" Width="120" Text="1" AutomationProperties.Name="管线数量" />
+                <TextBox x:Uid="DomainPackWizardPage_AssetCountBox" x:Name="AssetCountBox" Header="资产数（1-8）" Width="120" Text="1" AutomationProperties.Name="资产数量" />
+                <TextBox x:Uid="DomainPackWizardPage_SampleCountBox" x:Name="SampleCountBox" Header="样例数（1-3）" Width="120" Text="1" AutomationProperties.Name="样例数量" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="CheckButton" Content="查重并给可用号建议（只读）" Click="OnCheck" AutomationProperties.Name="检查编号命名空间冲突并给出可用号建议" />
-                <Button x:Name="NewButton" Content="生成完整草案（protocol/modules/pipelines/assets/samples/README）" Click="OnNew" AutomationProperties.Name="按参数生成域包完整草案" />
-                <Button x:Name="TemplatesButton" Content="查看内置模板版本/digest" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
+                <Button x:Uid="DomainPackWizardPage_CheckButton" x:Name="CheckButton" Content="查重并给可用号建议（只读）" Click="OnCheck" AutomationProperties.Name="检查编号命名空间冲突并给出可用号建议" />
+                <Button x:Uid="DomainPackWizardPage_NewButton" x:Name="NewButton" Content="生成完整草案（protocol/modules/pipelines/assets/samples/README）" Click="OnNew" AutomationProperties.Name="按参数生成域包完整草案" />
+                <Button x:Uid="DomainPackWizardPage_TemplatesButton" x:Name="TemplatesButton" Content="查看内置模板版本/digest" Click="OnTemplates" AutomationProperties.Name="查看内置模板版本与摘要" />
             </StackPanel>
             <TextBlock x:Name="CheckResultText" TextWrapping="Wrap" AutomationProperties.Name="编号查重结果：冲突项与可用号建议" />
             <TextBlock x:Name="TemplatesText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="内置模板清单" />
 
-            <TextBlock Text="② 从现有包复制为新 id 草案（source 只读不改；旧 id 全量重写，残留即拒）" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBox x:Name="SourcePackBox" Header="源包名（community 或本地已安装包名）" PlaceholderText="例如：文档解析与版面理解域包" AutomationProperties.Name="复制源包名" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_03" Text="② 从现有包复制为新 id 草案（source 只读不改；旧 id 全量重写，残留即拒）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Uid="DomainPackWizardPage_SourcePackBox" x:Name="SourcePackBox" Header="源包名（community 或本地已安装包名）" PlaceholderText="例如：文档解析与版面理解域包" AutomationProperties.Name="复制源包名" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="CopyPackIdBox" Header="新 pack_id" Width="220" AutomationProperties.Name="复制后的新域包 id" />
-                <TextBox x:Name="CopyCategoryBox" Header="新 category（不得等于/包含旧类别）" Width="240" AutomationProperties.Name="复制后的新独占类别" />
-                <TextBox x:Name="CopyTitleBox" Header="新 title" Width="220" AutomationProperties.Name="复制后的新标题" />
+                <TextBox x:Uid="DomainPackWizardPage_CopyPackIdBox" x:Name="CopyPackIdBox" Header="新 pack_id" Width="220" AutomationProperties.Name="复制后的新域包 id" />
+                <TextBox x:Uid="DomainPackWizardPage_CopyCategoryBox" x:Name="CopyCategoryBox" Header="新 category（不得等于/包含旧类别）" Width="240" AutomationProperties.Name="复制后的新独占类别" />
+                <TextBox x:Uid="DomainPackWizardPage_CopyTitleBox" x:Name="CopyTitleBox" Header="新 title" Width="220" AutomationProperties.Name="复制后的新标题" />
             </StackPanel>
-            <Button x:Name="CopyButton" Content="从现有包复制生成草案" Click="OnCopy" AutomationProperties.Name="从现有包复制为新 id 的域包草案" />
+            <Button x:Uid="DomainPackWizardPage_CopyButton" x:Name="CopyButton" Content="从现有包复制生成草案" Click="OnCopy" AutomationProperties.Name="从现有包复制为新 id 的域包草案" />
 
-            <TextBlock Text="③ 草案：编号分配 / 模板版本 / provenance / 文件（可改文件或标题，改后旧校验失效→stale）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_04" Text="③ 草案：编号分配 / 模板版本 / provenance / 文件（可改文件或标题，改后旧校验失效→stale）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock x:Name="DraftIdText" TextWrapping="Wrap" AutomationProperties.Name="当前草案 id" />
             <TextBlock x:Name="StateText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.Name="当前草案状态：draft validated invalid installed stale" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="draft_digest 与 validated_digest" />
@@ -55,27 +55,27 @@
             <TextBlock x:Name="ProvenanceText" TextWrapping="Wrap" AutomationProperties.Name="provenance：params_digest 模板 copied_from" />
             <ListView x:Name="FilesList" Height="150" SelectionMode="Single" SelectionChanged="OnFileSelected" AutomationProperties.Name="草案文件清单（kind 路径 digest）" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="EditTitleBox" Header="改标题（模板草案重新渲染）" Width="260" AutomationProperties.Name="编辑标题" />
-                <Button x:Name="EditTitleButton" Content="保存标题修改（→ stale）" Click="OnEditTitle" AutomationProperties.Name="修改草案标题并标记旧校验失效" />
+                <TextBox x:Uid="DomainPackWizardPage_EditTitleBox" x:Name="EditTitleBox" Header="改标题（模板草案重新渲染）" Width="260" AutomationProperties.Name="编辑标题" />
+                <Button x:Uid="DomainPackWizardPage_EditTitleButton" x:Name="EditTitleButton" Content="保存标题修改（→ stale）" Click="OnEditTitle" AutomationProperties.Name="修改草案标题并标记旧校验失效" />
             </StackPanel>
-            <TextBox x:Name="FilePathBox" Header="要改的生成文件 path" AutomationProperties.Name="要编辑的草案文件路径" />
-            <TextBox x:Name="FileContentBox" Header="文件新内容（可编辑）" AcceptsReturn="True" TextWrapping="Wrap" Height="150" AutomationProperties.Name="草案文件正文编辑框" />
-            <Button x:Name="EditFileButton" Content="保存文件修改（旧校验失效→stale）" Click="OnEditFile" AutomationProperties.Name="保存文件内容修改并标记旧校验失效" />
+            <TextBox x:Uid="DomainPackWizardPage_FilePathBox" x:Name="FilePathBox" Header="要改的生成文件 path" AutomationProperties.Name="要编辑的草案文件路径" />
+            <TextBox x:Uid="DomainPackWizardPage_FileContentBox" x:Name="FileContentBox" Header="文件新内容（可编辑）" AcceptsReturn="True" TextWrapping="Wrap" Height="150" AutomationProperties.Name="草案文件正文编辑框" />
+            <Button x:Uid="DomainPackWizardPage_EditFileButton" x:Name="EditFileButton" Content="保存文件修改（旧校验失效→stale）" Click="OnEditFile" AutomationProperties.Name="保存文件内容修改并标记旧校验失效" />
 
-            <TextBlock Text="④ 校验：调既有域包校验器实跑（schema_lint / pipelinerun / conformance_scan / protocol_wizard / combo_workbench）" FontWeight="Bold" TextWrapping="Wrap" />
-            <Button x:Name="ValidateButton" Content="实跑校验（oks 才 validated）" Click="OnValidate" AutomationProperties.Name="实跑现有校验器验证当前草案" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_05" Text="④ 校验：调既有域包校验器实跑（schema_lint / pipelinerun / conformance_scan / protocol_wizard / combo_workbench）" FontWeight="Bold" TextWrapping="Wrap" />
+            <Button x:Uid="DomainPackWizardPage_ValidateButton" x:Name="ValidateButton" Content="实跑校验（oks 才 validated）" Click="OnValidate" AutomationProperties.Name="实跑现有校验器验证当前草案" />
             <TextBlock x:Name="CheckSummaryText" TextWrapping="Wrap" AutomationProperties.Name="校验各项结果：通过或失败" />
             <ListView x:Name="IssuesList" Height="160" SelectionMode="None" AutomationProperties.Name="校验问题清单：来源 路径 原因 修复指引" />
 
-            <TextBlock Text="⑤ 本地安装（仅 fresh validated + 显式确认；staging→原子改名→本地库；失败回滚、不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
-            <CheckBox x:Name="InstallConfirmCheck" Content="我确认把当前 validated 草案安装到本地域包库（不覆盖已有包；源 community 只读）" AutomationProperties.Name="显式确认本地安装" />
-            <Button x:Name="InstallButton" Content="安装到本地域包库" Click="OnInstall" AutomationProperties.Name="确认安装当前已验证草案到本地库" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_06" Text="⑤ 本地安装（仅 fresh validated + 显式确认；staging→原子改名→本地库；失败回滚、不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <CheckBox x:Uid="DomainPackWizardPage_InstallConfirmCheck" x:Name="InstallConfirmCheck" Content="我确认把当前 validated 草案安装到本地域包库（不覆盖已有包；源 community 只读）" AutomationProperties.Name="显式确认本地安装" />
+            <Button x:Uid="DomainPackWizardPage_InstallButton" x:Name="InstallButton" Content="安装到本地域包库" Click="OnInstall" AutomationProperties.Name="确认安装当前已验证草案到本地库" />
             <TextBlock x:Name="InstalledText" TextWrapping="Wrap" AutomationProperties.Name="安装结果：本地路径 tree digest" />
-            <Button x:Name="RepoButton" Content="显示本地仓库视图（供 V6-14 工作台选中）" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
+            <Button x:Uid="DomainPackWizardPage_RepoButton" x:Name="RepoButton" Content="显示本地仓库视图（供 V6-14 工作台选中）" Click="OnRepo" AutomationProperties.Name="显示本地仓库视图路径与工作台命令" />
             <TextBlock x:Name="RepoText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="本地仓库视图路径与用法" />
 
-            <TextBlock Text="已保存草案（重开）" FontWeight="Bold" />
-            <Button x:Name="RefreshListButton" Content="刷草案列表" Click="OnRefreshList" AutomationProperties.Name="刷新已保存草案列表" />
+            <TextBlock x:Uid="DomainPackWizardPage_TextBlock_07" Text="已保存草案（重开）" FontWeight="Bold" />
+            <Button x:Uid="DomainPackWizardPage_RefreshListButton" x:Name="RefreshListButton" Content="刷草案列表" Click="OnRefreshList" AutomationProperties.Name="刷新已保存草案列表" />
             <ListView x:Name="DraftsList" Height="130" SelectionMode="Single" SelectionChanged="OnDraftSelected" AutomationProperties.Name="已保存域包草案列表" />
         </StackPanel>
     </ScrollViewer>

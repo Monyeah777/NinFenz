@@ -7,16 +7,25 @@ public sealed class BackupService
 {
     public string Restore(string zipPath)
     {
-        var dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(zipPath))!, "restore-" + DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss"));
-        SafeZip.ExtractTo(zipPath, dest);
-        return dest;
+        // SR-03：恢复目录不可预测且不撞名（同秒多次恢复各得独立目录）；失败回滚半解压。
+        var dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(zipPath))!, "restore-" + DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            SafeZip.ExtractTo(zipPath, dest);
+            return dest;
+        }
+        catch
+        {
+            try { if (Directory.Exists(dest)) Directory.Delete(dest, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            throw;
+        }
     }
 
     public string Create(string root)
     {
         var outDir = Path.Combine(root, "backups");
         Directory.CreateDirectory(outDir);
-        var path = Path.Combine(outDir, "NFStudio-" + DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss") + ".zip");
+        var path = Path.Combine(outDir, "NFStudio-" + DateTimeOffset.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8] + ".zip");
         using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
         foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
         {

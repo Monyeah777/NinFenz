@@ -134,8 +134,11 @@ public sealed class IadeWorkspaceService
     public CoreResponse ImportSync(string path, string conflict = "skip")
         => Call(CoreOps.op_iade_sync_import, new JsonObject { ["path"] = path, ["conflict"] = conflict });
 
-    public CoreResponse Restore(string archive)
-        => Call(CoreOps.op_iade_restore, new JsonObject { ["archive"] = archive, ["confirm"] = true });
+    // SR-06：confirm 由调用方（页面对话框确认后）显式传入，不在 service 写死 true。
+    public CoreResponse Restore(string archive, bool confirmed = false)
+        => confirmed
+            ? Call(CoreOps.op_iade_restore, new JsonObject { ["archive"] = archive, ["confirm"] = true })
+            : new CoreResponse(false, 2, null, new CoreError("NF-E-CONSENT", "恢复 IADE 备份需要显式确认", "先在页面确认恢复", 2));
 
     public CoreResponse ReviewAnnotation(string id, string decision)
         => Call(CoreOps.op_iade_review_annotation, new JsonObject { ["id"] = id, ["decision"] = decision });

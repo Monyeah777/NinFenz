@@ -165,7 +165,8 @@ public sealed partial class ComboWorkbenchPage : Page
         if (svc is null) { StatusText.Text = "服务未就绪"; return; }
         var name = (NameBox.Text ?? "").Trim();
         if (name.Length == 0) { StatusText.Text = "新建工作台需要名称（name 只是标签）"; return; }
-        var res = svc.New(name, _selPacks, _selModules, _selAssets);
+        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = "新建工作台会写盘：请先勾选「我确认写盘」"; return; }
+        var res = svc.New(name, _selPacks, _selModules, _selAssets, true);
         if (!res.Ok) { StatusText.Text = "新建失败：" + Err(res); return; }
         SetDoc(res.Result as JsonObject);
         StatusText.Text = "已新建并保存 revision 1：" + _id + "（state=" + S(_doc?["state"]) + "）";
@@ -178,7 +179,8 @@ public sealed partial class ComboWorkbenchPage : Page
         if (svc is null) { StatusText.Text = "服务未就绪"; return; }
         if (_id.Length == 0) { OnNew(sender, e); return; }
         var rev = I(_doc?["revision"]);
-        var res = svc.Edit(_id, rev, (NameBox.Text ?? "").Trim(), _selPacks, _selModules, _selAssets);
+        if (ConfirmEditCheck.IsChecked != true) { StatusText.Text = "保存新 revision 会写盘：请先勾选「我确认写盘」"; return; }
+        var res = svc.Edit(_id, rev, (NameBox.Text ?? "").Trim(), _selPacks, _selModules, _selAssets, true);
         if (!res.Ok) { StatusText.Text = "保存失败（expected_revision=" + rev + "）：" + Err(res); return; }
         SetDoc(res.Result as JsonObject);
         StatusText.Text = "已保存新 revision：" + _id + " → r" + I(_doc?["revision"]) + "（state=" + S(_doc?["state"]) + "）";
@@ -334,7 +336,7 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { MaterializeStatusText.Text = "先保存/重开一个工作台"; return; }
         if (ConfirmWriteCheck.IsChecked != true) { MaterializeStatusText.Text = "物化写盘前请先勾选确认（不勾选只做 dry-run 预览）"; return; }
-        var res = svc.Materialize(_id, I(_doc?["revision"]), PackageNameBox.Text ?? "", S(_compat?["id"]));
+        var res = svc.Materialize(_id, I(_doc?["revision"]), PackageNameBox.Text ?? "", S(_compat?["id"]), true);
         if (!res.Ok) { MaterializeStatusText.Text = "物化失败（已回滚，无半成品）：" + Err(res); return; }
         var p = res.Result as JsonObject;
         MaterializeStatusText.Text = "已物化：" + S(p?["package"]) + " · " + S(p?["path"]) + " · pipeline " + S(p?["pipeline"]) +
@@ -350,7 +352,7 @@ public sealed partial class ComboWorkbenchPage : Page
         var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { OrderStatusText.Text = "先保存/重开一个合法且当前的工作台"; return; }
         if (ConfirmOrderCheck.IsChecked != true) { OrderStatusText.Text = "建单前请先勾选确认（只建 draft，不 release / 不 run）"; return; }
-        var res = svc.CreateOrder(_id, I(_doc?["revision"]), OrderIdBox.Text ?? "", TitleBox.Text ?? "", PatchPathBox.Text ?? "", S(_compat?["id"]));
+        var res = svc.CreateOrder(_id, I(_doc?["revision"]), OrderIdBox.Text ?? "", TitleBox.Text ?? "", PatchPathBox.Text ?? "", S(_compat?["id"]), true);
         if (!res.Ok) { OrderStatusText.Text = "建单失败（已回滚）：" + Err(res); return; }
         var o = res.Result as JsonObject;
         _lastOrderId = S(o?["order"]?["id"]);
@@ -491,7 +493,8 @@ public sealed partial class ComboWorkbenchPage : Page
     {
         var svc = _svc.ComboWorkbenches;
         if (svc is null || _id.Length == 0) { CompatStatusText.Text = "先保存/重开一个工作台再保存报告"; return; }
-        var res = svc.CompatSave(_id);
+        if (ConfirmEditCheck.IsChecked != true) { CompatStatusText.Text = "保存相容性报告会写盘：请先勾选「我确认写盘」"; return; }
+        var res = svc.CompatSave(_id, true);
         if (!res.Ok) { CompatStatusText.Text = "保存报告失败：" + Err(res); return; }
         RenderCompat(res.Result as JsonObject);
         CompatStatusText.Text = "报告已保存：" + S(_compat?["id"]) + "（combos/compat_reports/）；未 ack soft 仍会拦物化/建单。";
@@ -541,7 +544,7 @@ public sealed partial class ComboWorkbenchPage : Page
         if (f is null) { CompatStatusText.Text = "先在 findings 列表选中一条 soft finding"; return; }
         if (S(f["severity"]) != "soft") { CompatStatusText.Text = "只有 soft finding 可 ack；hard/info 不可 ack（hard 请按 fix 改选择后重算）"; return; }
         if (CompatAckCheck.IsChecked != true) { CompatStatusText.Text = "ack 前请先勾选「我已知悉该 soft 风险并显式确认」"; return; }
-        var res = svc.CompatAck(S(_compat["id"]), S(f["id"]), "local-user");
+        var res = svc.CompatAck(S(_compat["id"]), S(f["id"]), "local-user", true);
         if (!res.Ok) { CompatStatusText.Text = "ack 失败：" + Err(res); return; }
         var keep = CompatFindingsList.SelectedIndex;
         RenderCompat(res.Result as JsonObject);

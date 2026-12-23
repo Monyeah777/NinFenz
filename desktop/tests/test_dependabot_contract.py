@@ -21,7 +21,7 @@ CONFIG = ROOT / ".github" / "dependabot.yml"
 INTERVALS = ("daily", "weekly", "monthly", "quarterly", "semiannually", "yearly")
 #: 分组禁止吞 major（本仓策略：major 单独进 PR，安全修复才能插队）
 GROUP_TYPES = {"minor", "patch"}
-ECOSYSTEMS = ("github-actions", "pip", "npm", "cargo", "docker", "gitsubmodule")
+ECOSYSTEMS = ("github-actions", "pip", "npm", "cargo", "docker", "gitsubmodule", "nuget")
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -92,6 +92,19 @@ def expected_surfaces(root: Path = ROOT) -> list:
             continue
         parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
         out.append(("docker", "/" if not parent else "/" + parent))
+    # NuGet 跟进面（2026-12-23 G-05）：任何含 PackageReference 的受跟踪 csproj 目录都要有 nuget 更新面。
+    # dependabot 的 nuget 生态不递归子目录 → 期望面按 csproj 所在目录逐个登记。
+    for rel in files:
+        if not rel.endswith(".csproj"):
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if "<PackageReference" not in text:
+            continue
+        parent = rel.rsplit("/", 1)[0] if "/" in rel else ""
+        out.append(("nuget", "/" if not parent else "/" + parent))
     return sorted(set(out))
 
 
@@ -171,6 +184,14 @@ class DependabotContractTest(unittest.TestCase):
                 self.assertEqual(set(), types - GROUP_TYPES,
                                  f"updates[{i}] 分组 {name} 混入 major")
 
+    def test_nuget_surfaces_derived_from_package_reference_csproj(self):
+        """NuGet 跟进面不是手写名单：含 PackageReference 的 csproj 目录必须被推导出来。"""
+        nuget = {d for e, d in expected_surfaces() if e == "nuget"}
+        for want in ("/app/windows/src/NFStudio.App",
+                     "/app/windows/src/NFStudio.App.Core",
+                     "/app/windows/tests/NFStudio.CoreClient.Tests"):
+            self.assertIn(want, nuget, f"csproj 的 PackageReference 目录未进 nuget 期望面：{want}")
+
     def test_contract_catches_broken_config(self):
         """变异自证：删 npm 面 / 非法节奏 / 不存在目录 / major 入组 / 重复面——都必须报。"""
         surfaces = expected_surfaces()
@@ -179,6 +200,12 @@ class DependabotContractTest(unittest.TestCase):
                              if u.get("package-ecosystem") != "npm"]
         self.assertTrue(any("缺跟进" in i for i in config_issues(no_npm, surfaces=surfaces)),
                         "删掉 npm 面必须报")
+        no_nuget = copy.deepcopy(self.doc)
+        no_nuget["updates"] = [u for u in no_nuget["updates"]
+                               if u.get("package-ecosystem") != "nuget"]
+        nuget_issues = config_issues(no_nuget, surfaces=surfaces)
+        self.assertTrue(any("缺跟进" in i and "nuget" in i for i in nuget_issues),
+                        "删掉 nuget 面必须报")
         bad_interval = copy.deepcopy(self.doc)
         bad_interval["updates"][0]["schedule"]["interval"] = "sometimes"
         interval_issues = config_issues(bad_interval, surfaces=surfaces)

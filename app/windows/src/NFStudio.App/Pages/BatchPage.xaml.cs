@@ -18,12 +18,22 @@ public sealed partial class BatchPage : Page
     private void OnResume(object sender, RoutedEventArgs e) => _controller?.Resume();
     private void OnCancel(object sender, RoutedEventArgs e) => _controller?.Cancel();
 
-    private void OnReplay(object sender, RoutedEventArgs e)
+    private void OnReplay(object sender, RoutedEventArgs e) => _ = ReplayAsync();
+
+    // SR-17：批处理重放移到后台线程；SR-21：取消时给出 cancelled 计数而不是只报成功数。
+    private async Task ReplayAsync()
     {
-        if (!_svc.Ensure() || ManifestBox.Text.Length == 0) return;
-        var result = new BatchJobService(new ProductionService(_svc.Workbench!.Client))
-            .Replay(ManifestBox.Text, Path.Combine(Path.GetDirectoryName(ManifestBox.Text)!, "replay"));
-        StatusText.Text = "重放 " + result.Results.Count + " 项；" + result.ManifestPath;
+        try
+        {
+            if (!_svc.Ensure() || ManifestBox.Text.Length == 0) return;
+            var manifest = ManifestBox.Text;
+            _controller = new BatchController();
+            StatusText.Text = "重放中…（后台执行）";
+            var result = await BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench!.Client))
+                .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest)!, "replay"), _controller));
+            StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath;
+        }
+        catch (Exception uiEx) { App.ReportUiException(uiEx, "OnReplay"); }
     }
 
     private async void OnRun(object sender, RoutedEventArgs e)

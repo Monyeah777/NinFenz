@@ -5,7 +5,7 @@
 #
 # 覆盖纪律（2026-11-11 补齐）：**仓库里每一处版本固定都要有跟进面**——
 # github-actions（workflow 固定值）· pip（.github 固定集 + pyproject extras 镜像）·
-# npm（对外发布包的 devDependencies）· cargo（Rust 引擎各 crate 的 Cargo.lock）·
+# npm（对外发布包的 devDependencies）· cargo（Rust 引擎各 crate 的 Cargo.lock）· nuget（Windows csproj 的 PackageReference）·
 # docker（镜像基座 digest）。少一面 = 固定退化成冻结上游安全修复。
 # 判据：desktop/tests/test_dependabot_contract.py（生态覆盖 / 目录在场 / 分组策略 /
 # 变异自证——删一面、写死不存在目录、把 major 混进分组都会红）。
@@ -164,3 +164,69 @@ updates:
       prefix: "ci"
     labels:
       - dependencies
+  # ⑦ Windows .NET 工程的 NuGet 依赖面（2026-12-23，G-05）：此前 PackageReference 没有跟进面。
+  #    dependabot 的 nuget 生态按目录扫描、不递归子目录，所以逐个含 PackageReference 的 csproj 目录登记：
+  #    NFStudio.App（WindowsAppSDK）· NFStudio.App.Core（BouncyCastle）·
+  #    NFStudio.CoreClient.Tests（xunit/Test.Sdk）· app/tests/windows_csharp_coverage（coverlet.collector）。
+  #    判据：desktop/tests/test_dependabot_contract.py（ECOSYSTEMS 含 nuget；期望面从 csproj 的 PackageReference 推导）。
+  #    仍未做：packages.lock.json（需改 csproj）、漏洞审计 job、SBOM——见 SUBAGENT-CI-REPORT.md G-05 余项。
+  - package-ecosystem: nuget
+    directory: /app/windows/src/NFStudio.App
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies
+    groups:
+      nuget-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: nuget
+    directory: /app/windows/src/NFStudio.App.Core
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies
+    groups:
+      nuget-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: nuget
+    directory: /app/windows/tests/NFStudio.CoreClient.Tests
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies
+    groups:
+      nuget-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+  - package-ecosystem: nuget
+    directory: /app/tests/windows_csharp_coverage
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - dependencies
+    groups:
+      nuget-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch

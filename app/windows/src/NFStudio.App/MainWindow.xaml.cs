@@ -22,7 +22,12 @@ public sealed partial class MainWindow : Window
         if (Localization.IsEnglish)
             foreach (var child in NavPanel.Children)
                 if (child is Button navButton && navButton.Content is string navText)
-                    navButton.Content = Localization.Nav(navText);
+                {
+                    // x:Uid 已按 en-US 资源填好英文时，词典不会再命中：只在译文与当前 Content 不同时才改写。
+                    var navEn = Localization.Nav(navText);
+                    if (!string.Equals(navEn, navText, StringComparison.Ordinal))
+                        navButton.Content = navEn;
+                }
         ModeBox.SelectedIndex = 2;
         ModeBox.SelectionChanged += OnModeChanged;
         ApplyMode("Expert");
@@ -84,7 +89,7 @@ public sealed partial class MainWindow : Window
             // 并行：boot 标记（读盘）与 core Ensure 同时开始；不等 boot 完成才加载 core。
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var timeout = Task.Delay(15000);
-            var ensureTask = Task.Run(() => _svc.Ensure());
+            var ensureTask = _svc.EnsureAsync();
             bool recovery = false;
             try { recovery = await Task.Run(() => StartupDiag.BeginBoot()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             if (recovery)
@@ -99,6 +104,7 @@ public sealed partial class MainWindow : Window
             if (first != ensureTask)
             {
                 StartupDiag.Mark("core_timeout", new() { ["ms"] = sw.ElapsedMilliseconds });
+                _svc.CancelEnsure();
                 ShowCoreFailure("核心加载超时（15s）", "仍在后台等待；可点「重试」。");
                 _ = ensureTask.ContinueWith(t =>
                 {

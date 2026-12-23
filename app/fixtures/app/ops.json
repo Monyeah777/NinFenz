@@ -1,7 +1,7 @@
 {
   "schema": "nf-app-ops/1",
   "source": "app/nf-tools.json",
-  "source_sha256": "2b72b7c17447d53cf27c22648cf7e83bd89aee70489e4f904e2c5cc7ef8a977f",
+  "source_sha256": "cc5142b8ac1e9a51421ad5acc3e9c97cdfec7844dd6e547217ad950f337898f7",
   "generated_by": "app/scripts/app_ops.py",
   "app_facing": [
     "agent-plan-check",
@@ -2190,6 +2190,6 @@
     "engine_only": 788,
     "desktop_static": 18,
     "cli_static": 249,
-    "unknown_documented": 369
+    "unknown_documented": 364
   }
 }

@@ -84,37 +84,37 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="WorkspaceTitle" Text="IADE · 工作台" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
+                <TextBlock x:Uid="WorkbenchPage_WorkspaceTitle" x:Name="WorkspaceTitle" Text="IADE · 工作台" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button Content="Simple" Click="OnSimple" Style="{StaticResource WbTopButton}" />
-                    <Button Content="Studio" Click="OnStudio" Style="{StaticResource WbTopButton}" />
-                    <Button Content="ADE" Click="OnAde" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_01" Content="Simple" Click="OnSimple" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_02" Content="Studio" Click="OnStudio" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_03" Content="ADE" Click="OnAde" Style="{StaticResource WbTopButton}" />
                     <Border Width="1" Height="20" Background="{ThemeResource WbOutlineVariant}" Margin="6,0" />
-                    <Button Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
-                    <Button Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
-                    <ComboBox x:Name="LayoutScopeBox" Width="84" SelectedIndex="0" SelectionChanged="OnLayoutScopeChanged" ToolTipService.ToolTip="布局作用域">
-                        <ComboBoxItem Content="全局" />
-                        <ComboBoxItem Content="项目" />
-                        <ComboBoxItem Content="任务" />
+                    <Button x:Uid="WorkbenchPage_Button_04" Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_05" Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
+                    <ComboBox x:Uid="WorkbenchPage_LayoutScopeBox" x:Name="LayoutScopeBox" Width="84" SelectedIndex="0" SelectionChanged="OnLayoutScopeChanged" ToolTipService.ToolTip="布局作用域">
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_01" Content="全局" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_02" Content="项目" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_03" Content="任务" />
                     </ComboBox>
-                    <ComboBox x:Name="CardDensityBox" Width="84" SelectedIndex="0" SelectionChanged="OnCardDensityChanged" ToolTipService.ToolTip="卡片密度">
-                        <ComboBoxItem Content="舒适" />
-                        <ComboBoxItem Content="紧凑" />
+                    <ComboBox x:Uid="WorkbenchPage_CardDensityBox" x:Name="CardDensityBox" Width="84" SelectedIndex="0" SelectionChanged="OnCardDensityChanged" ToolTipService.ToolTip="卡片密度">
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_04" Content="舒适" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_05" Content="紧凑" />
                     </ComboBox>
-                    <ComboBox x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态">
-                        <ComboBoxItem Content="对象带" />
-                        <ComboBoxItem Content="卡片" />
-                        <ComboBoxItem Content="括号带" />
-                        <ComboBoxItem Content="层叠块" />
+                    <ComboBox x:Uid="WorkbenchPage_CardFormBox" x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态">
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_06" Content="对象带" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_07" Content="卡片" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_08" Content="括号带" />
+                        <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_09" Content="层叠块" />
                     </ComboBox>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <Button x:Name="AdeTaskButton" AccessKey="T" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="AdeApplyButton" AccessKey="A" Content="ADE 应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="AdeRollbackButton" AccessKey="Z" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="ShortcutsButton" Content="快捷键" Click="OnShortcuts" Style="{StaticResource WbTopButton}" />
-                    <Button x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
-                    <Button Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_AdeTaskButton" x:Name="AdeTaskButton" AccessKey="T" Content="ADE 任务" Click="OnAdeTask" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_AdeApplyButton" x:Name="AdeApplyButton" AccessKey="A" Content="ADE 应用" Click="OnAdeApply" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_AdeRollbackButton" x:Name="AdeRollbackButton" AccessKey="Z" Content="ADE 回滚" Click="OnAdeRollback" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_ShortcutsButton" x:Name="ShortcutsButton" Content="快捷键" Click="OnShortcuts" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_ThemeButton" x:Name="ThemeButton" Content="浅色" Click="OnToggleTheme" Style="{StaticResource WbTopButton}" />
+                    <Button x:Uid="WorkbenchPage_Button_06" Content="命令" Click="OnCommand" Style="{StaticResource WbTopButton}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -138,61 +138,61 @@
                     </Grid.RowDefinitions>
                     <Grid Grid.Row="0" Padding="12,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="工作区" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="WorkbenchPage_TextBlock_01" Text="工作区" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <Button Content="浮出" Click="OnFloatLeft" Style="{StaticResource WbTopButton}" />
-                            <Button Content="收起" Click="OnCollapseLeft" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_07" Content="浮出" Click="OnFloatLeft" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_08" Content="收起" Click="OnCollapseLeft" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </Grid>
                     <StackPanel Grid.Row="1" Padding="8,4" Spacing="4">
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
-                            <Button Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="SampleButton" Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
-                            <Button Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_09" Content="导入" Click="OnImport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_10" Content="文件夹" Click="OnImportFolder" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_SampleButton" x:Name="SampleButton" Content="示例" Click="OnSample" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_11" Content="刷新" Click="OnRefresh" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="PagingSampleButton" Content="分页样本" Click="OnPagingSample" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_ThreeSourceButton" x:Name="ThreeSourceButton" Content="三源 demo" Click="OnThreeSourceDemo" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_PagingSampleButton" x:Name="PagingSampleButton" Content="分页样本" Click="OnPagingSample" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="VerifyAssetButton" Content="验证资产" Click="OnVerifyAsset" Style="{StaticResource WbTopButton}" />
-                <Button Content="资料/证据页（IADE 16 面）" Click="OnOpenIade" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_RepairButton" x:Name="RepairButton" Content="修复" Click="OnRepair" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_ExportAssetButton" x:Name="ExportAssetButton" Content="导出资产" Click="OnExportAssetDefault" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_VerifyAssetButton" x:Name="VerifyAssetButton" Content="验证资产" Click="OnVerifyAsset" Style="{StaticResource WbTopButton}" />
+                <Button x:Uid="WorkbenchPage_Button_12" Content="资料/证据页（IADE 16 面）" Click="OnOpenIade" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="8,0">
                         <StackPanel Spacing="8">
-                            <TextBlock Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_02" Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBox x:Name="SearchBox" Width="150" PlaceholderText="搜索块" KeyDown="OnSearchKeyDown" />
-                                <Button x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="ClearSearchButton" Content="清" Click="OnClearSearch" Style="{StaticResource WbTopButton}" />
+                                <TextBox x:Uid="WorkbenchPage_SearchBox" x:Name="SearchBox" Width="150" PlaceholderText="搜索块" KeyDown="OnSearchKeyDown" />
+                                <Button x:Uid="WorkbenchPage_SearchButton" x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_ClearSearchButton" x:Name="ClearSearchButton" Content="清" Click="OnClearSearch" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <ComboBox x:Name="SearchFilterBox" Width="78" SelectedIndex="0">
-                                    <ComboBoxItem Content="全部" />
-                                    <ComboBoxItem Content="标题" />
-                                    <ComboBoxItem Content="正文" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_10" Content="全部" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_11" Content="标题" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_12" Content="正文" />
                                 </ComboBox>
                                 <ComboBox x:Name="SearchSortBox" Width="72" SelectedIndex="0">
-                                    <ComboBoxItem Content="默认" />
-                                    <ComboBoxItem Content="标题" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_13" Content="默认" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_14" Content="标题" />
                                 </ComboBox>
-                                <ComboBox x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" />
+                                <ComboBox x:Uid="WorkbenchPage_SearchHistoryBox" x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Name="PrevHitButton" Content="上一个" Click="OnPrevHit" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="NextHitButton" Content="下一个" Click="OnNextHit" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="ClearHistoryButton" Content="清空" Click="OnClearSearchHistory" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="DeleteHistoryButton" Content="删一条" Click="OnDeleteSearchHistory" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_PrevHitButton" x:Name="PrevHitButton" Content="上一个" Click="OnPrevHit" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_NextHitButton" x:Name="NextHitButton" Content="下一个" Click="OnNextHit" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_NextSearchButton" x:Name="NextSearchButton" Content="下一页" Click="OnNextSearchPage" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_ClearHistoryButton" x:Name="ClearHistoryButton" Content="清空" Click="OnClearSearchHistory" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_DeleteHistoryButton" x:Name="DeleteHistoryButton" Content="删一条" Click="OnDeleteSearchHistory" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="HitsList" Height="120" SelectionChanged="OnHitSelected" />
-                            <TextBlock Text="文档" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_03" Text="文档" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <ListView x:Name="DocList" SelectionChanged="OnDocSelected" Height="220" />
-                            <TextBlock Text="语义块" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_04" Text="语义块" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <ListView x:Name="BlockList" SelectionChanged="OnBlockSelected" Height="260" />
                         </StackPanel>
                     </ScrollViewer>
@@ -208,26 +208,26 @@
                     <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                     <Grid Grid.Row="0" Padding="16,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="画布 / 文档" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="WorkbenchPage_TextBlock_05" Text="画布 / 文档" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                            <Button Content="浮出" Click="OnFloatCenter" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_13" Content="浮出" Click="OnFloatCenter" Style="{StaticResource WbTopButton}" />
                             <TextBlock x:Name="CenterStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
                     <ScrollViewer Grid.Row="1" Padding="24,12">
                         <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Center">
-                            <TextBlock x:Name="DocTitleText" Text="未选择文档" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" Tapped="OnDocTitleTapped" />
+                            <TextBlock x:Uid="WorkbenchPage_DocTitleText" x:Name="DocTitleText" Text="未选择文档" FontSize="22" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" Tapped="OnDocTitleTapped" />
                             <Border x:Name="ModuleBand" Background="{ThemeResource WbSurfaceCard}" BorderBrush="{ThemeResource WbOutlineVariant}" BorderThickness="1" CornerRadius="8" Padding="12,10">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock x:Name="ModuleTitle" Text="文档结构模块" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                        <TextBlock x:Name="ModuleMeta" Text="document · 0 块" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_ModuleTitle" x:Name="ModuleTitle" Text="文档结构模块" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Uid="WorkbenchPage_ModuleMeta" x:Name="ModuleMeta" Text="document · 0 块" Style="{StaticResource WbMeta}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                                        <Button Content="编辑" Click="OnEditModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="拖给 agent" Click="OnDragToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_14" Content="编辑" Click="OnEditModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_15" Content="拖给 agent" Click="OnDragToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -236,13 +236,13 @@
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <Border Width="2" Background="{ThemeResource WbText}" CornerRadius="1" />
                                     <StackPanel Grid.Column="1" Spacing="2">
-                                        <TextBlock x:Name="FormalModuleTitle" Text="简报体" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                        <TextBlock x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalModuleTitle" x:Name="FormalModuleTitle" Text="简报体" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalModuleMeta" x:Name="FormalModuleMeta" Text="formal · mod-brief · 等待文档" Style="{StaticResource WbMeta}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
-                                        <Button Content="载入模块" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_16" Content="载入模块" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_17" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_18" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -250,15 +250,15 @@
                                 <StackPanel Spacing="8">
                                     <Grid>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                        <TextBlock Text="模块卡片" FontSize="12" Foreground="{ThemeResource WbSecondary}" />
-                                        <Border Grid.Column="1" Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="6,2"><TextBlock x:Name="FormalCardStatus" Text="candidate" FontSize="11" Foreground="{ThemeResource WbSecondary}" /></Border>
+                                        <TextBlock x:Uid="WorkbenchPage_TextBlock_06" Text="模块卡片" FontSize="12" Foreground="{ThemeResource WbSecondary}" />
+                                        <Border Grid.Column="1" Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="6,2"><TextBlock x:Uid="WorkbenchPage_FormalCardStatus" x:Name="FormalCardStatus" Text="candidate" FontSize="11" Foreground="{ThemeResource WbSecondary}" /></Border>
                                     </Grid>
-                                    <TextBlock x:Name="FormalCardTitle" Text="简报体" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" />
-                                    <TextBlock x:Name="FormalCardMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                                    <TextBlock x:Uid="WorkbenchPage_FormalCardTitle" x:Name="FormalCardTitle" Text="简报体" FontSize="18" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" TextWrapping="Wrap" />
+                                    <TextBlock x:Uid="WorkbenchPage_FormalCardMeta" x:Name="FormalCardMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                                     <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <Button Content="载入" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_19" Content="载入" Click="OnLoadModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_20" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_21" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
@@ -266,34 +266,34 @@
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel Spacing="3">
-                                        <TextBlock x:Name="FormalBracketTitle" Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
-                                        <TextBlock x:Name="FormalBracketMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalBracketTitle" x:Name="FormalBracketTitle" Text="简报体" FontSize="16" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalBracketMeta" x:Name="FormalBracketMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                                        <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                        <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_22" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                        <Button x:Uid="WorkbenchPage_Button_23" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
                             <StackPanel x:Name="FormalStackBand" Visibility="Collapsed" Spacing="0" CanDrag="True" DragStarting="OnModuleDragStarting">
-                                <Border Background="{ThemeResource WbSurfaceVariant}" Padding="12,8"><TextBlock x:Name="FormalStackTitle" Text="简报体" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" /></Border>
+                                <Border Background="{ThemeResource WbSurfaceVariant}" Padding="12,8"><TextBlock x:Uid="WorkbenchPage_FormalStackTitle" x:Name="FormalStackTitle" Text="简报体" FontSize="15" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" /></Border>
                                 <Border Background="{ThemeResource WbSurfaceCard}" Padding="12,8" Margin="6,-2,0,0">
                                     <StackPanel Spacing="4">
-                                        <TextBlock x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
+                                        <TextBlock x:Uid="WorkbenchPage_FormalStackMeta" x:Name="FormalStackMeta" Text="formal · mod-brief" Style="{StaticResource WbMeta}" />
                                         <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <Button Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
-                                            <Button Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
+                                            <Button x:Uid="WorkbenchPage_Button_24" Content="编辑" Click="OnEditFormalModule" Style="{StaticResource WbTopButton}" />
+                                            <Button x:Uid="WorkbenchPage_Button_25" Content="拖给 agent" Click="OnDragFormalToAgent" Style="{StaticResource WbTopButton}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock Text="块正文" Style="{StaticResource WbLaneHeader}" />
+                                <TextBlock x:Uid="WorkbenchPage_TextBlock_07" Text="块正文" Style="{StaticResource WbLaneHeader}" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
                                     <TextBlock x:Name="CodeLanguageText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" Visibility="Collapsed" />
-                                    <Button x:Name="CheckCodeButton" Content="检查" Click="OnCheckCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
-                                    <Button x:Name="FormatCodeButton" Content="格式化 JSON" Click="OnFormatCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
+                                    <Button x:Uid="WorkbenchPage_CheckCodeButton" x:Name="CheckCodeButton" Content="检查" Click="OnCheckCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
+                                    <Button x:Uid="WorkbenchPage_FormatCodeButton" x:Name="FormatCodeButton" Content="格式化 JSON" Click="OnFormatCode" Style="{StaticResource WbTopButton}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Grid>
                             <Grid>
@@ -307,43 +307,43 @@
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
-                                <Button Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_26" Content="保存块" Click="OnSaveBlock" Style="{StaticResource WbPrimaryButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_27" Content="添加标注" Click="OnAnnotate" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="BlockMetaText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="标注" Style="{StaticResource WbLaneHeader}" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_08" Text="标注" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
-                            <TextBox x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
-                            <TextBox x:Name="ClaimEvidenceBox" PlaceholderText="claim 证据 block id（逗号分隔，可空）" />
+                            <TextBox x:Uid="WorkbenchPage_AnnotationBox" x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
+                            <TextBox x:Uid="WorkbenchPage_ClaimEvidenceBox" x:Name="ClaimEvidenceBox" PlaceholderText="claim 证据 block id（逗号分隔，可空）" />
                             <ListView x:Name="ClaimEvidenceList" Height="80" SelectionMode="Multiple" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
-                                <Button Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
-                                <Button Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
-                                <Button Content="选句" Click="OnSelectClaimText" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_AddClaimButton" x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_28" Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_29" Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_30" Content="选句" Click="OnSelectClaimText" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Button x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
-                                <Button x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="ValidateL1Button" Content="L1 校验" Click="OnValidateL1" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="AssetToSlotButton" Content="资产入槽" Click="OnAssetToSlot" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_AssembleButton" x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
+                                <Button x:Uid="WorkbenchPage_AssembleAllButton" x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_ValidateL1Button" x:Name="ValidateL1Button" Content="L1 校验" Click="OnValidateL1" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_AssetToSlotButton" x:Name="AssetToSlotButton" Content="资产入槽" Click="OnAssetToSlot" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_RunCheckpointButton" x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_ResumeCheckpointButton" x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_RollbackCheckpointButton" x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <ComboBox x:Name="ExportFormatBox" Width="88" SelectedIndex="0">
-                                    <ComboBoxItem Content="md" />
-                                    <ComboBoxItem Content="docx" />
-                                    <ComboBoxItem Content="zip" />
-                                    <ComboBoxItem Content="json" />
-                                    <ComboBoxItem Content="html" />
-                                    <ComboBoxItem Content="epub" />
-                                    <ComboBoxItem Content="pdf" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_15" Content="md" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_16" Content="docx" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_17" Content="zip" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_18" Content="json" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_19" Content="html" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_20" Content="epub" />
+                                    <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_21" Content="pdf" />
                                 </ComboBox>
-                                <Button x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_ExportButton" x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
-                            <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
+                            <TextBox x:Uid="WorkbenchPage_ResultBox" x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
                             <TextBlock x:Name="CenterStatusBottom" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
@@ -355,101 +355,101 @@
                     <Grid.RowDefinitions><RowDefinition Height="36" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                     <Grid Grid.Row="0" Padding="12,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBlock Text="Agent / 检查器" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
+                        <TextBlock x:Uid="WorkbenchPage_TextBlock_09" Text="Agent / 检查器" Style="{StaticResource WbLaneHeader}" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                            <Button Content="浮出" Click="OnFloatRight" Style="{StaticResource WbTopButton}" />
-                            <Button Content="收起" Click="OnCollapseRight" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_31" Content="浮出" Click="OnFloatRight" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_Button_32" Content="收起" Click="OnCollapseRight" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                     </Grid>
                     <StackPanel Grid.Row="1" Padding="12,8" Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Border Background="{ThemeResource WbSurfaceVariant}" CornerRadius="8" Padding="8,4">
-                                <TextBlock x:Name="PolicyChip" Text="Safe · workspace · audit off" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
+                                <TextBlock x:Uid="WorkbenchPage_PolicyChip" x:Name="PolicyChip" Text="Safe · workspace · audit off" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" />
                             </Border>
                         </StackPanel>
-                        <ComboBox x:Name="PolicyProfile" Header="权限档" SelectionChanged="OnPolicyChanged">
-                            <ComboBoxItem Content="Safe" />
-                            <ComboBoxItem Content="Balanced" />
-                            <ComboBoxItem Content="Power" />
-                            <ComboBoxItem Content="Custom" />
+                        <ComboBox x:Uid="WorkbenchPage_PolicyProfile" x:Name="PolicyProfile" Header="权限档" SelectionChanged="OnPolicyChanged">
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_22" Content="Safe" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_23" Content="Balanced" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_24" Content="Power" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_25" Content="Custom" />
                         </ComboBox>
-                        <CheckBox x:Name="DisclaimerCheck" Content="免责声明（解锁 Power/Custom）" Click="OnDisclaimerChanged" />
-                        <ComboBox x:Name="AuditModeBox" Header="审计" SelectionChanged="OnPolicyChanged">
-                            <ComboBoxItem Content="Off" />
-                            <ComboBoxItem Content="Auto" />
-                            <ComboBoxItem Content="On" />
+                        <CheckBox x:Uid="WorkbenchPage_DisclaimerCheck" x:Name="DisclaimerCheck" Content="免责声明（解锁 Power/Custom）" Click="OnDisclaimerChanged" />
+                        <ComboBox x:Uid="WorkbenchPage_AuditModeBox" x:Name="AuditModeBox" Header="审计" SelectionChanged="OnPolicyChanged">
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_26" Content="Off" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_27" Content="Auto" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_28" Content="On" />
                         </ComboBox>
-                        <TextBox x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" />
-                        <ComboBox x:Name="AgentToolBox" Header="工具" SelectedIndex="0">
-                            <ComboBoxItem Content="fulltext-search" />
-                            <ComboBoxItem Content="quality-lite" />
-                            <ComboBoxItem Content="draft-create" />
-                            <ComboBoxItem Content="graph-validate" />
-                            <ComboBoxItem Content="canonical" />
-                            <ComboBoxItem Content="assemble" />
-                            <ComboBoxItem Content="export" />
+                        <TextBox x:Uid="WorkbenchPage_AgentGoalBox" x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" />
+                        <ComboBox x:Uid="WorkbenchPage_AgentToolBox" x:Name="AgentToolBox" Header="工具" SelectedIndex="0">
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_29" Content="fulltext-search" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_30" Content="quality-lite" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_31" Content="draft-create" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_32" Content="graph-validate" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_33" Content="canonical" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_34" Content="assemble" />
+                            <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_35" Content="export" />
                         </ComboBox>
-                        <TextBox x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
+                        <TextBox x:Uid="WorkbenchPage_AgentArgsBox" x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="AgentAutoButton" Content="自动编排" Click="OnAgentAutoPlan" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentClearButton" Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentRemoveStepButton" Content="移除一步" Click="OnAgentRemoveStep" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentRetryButton" Content="重试" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentAutoButton" x:Name="AgentAutoButton" Content="自动编排" Click="OnAgentAutoPlan" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentAddStepButton" x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentClearButton" x:Name="AgentClearButton" Content="清空步骤" Click="OnAgentClearSteps" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentRemoveStepButton" x:Name="AgentRemoveStepButton" Content="移除一步" Click="OnAgentRemoveStep" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentRetryButton" x:Name="AgentRetryButton" Content="重试" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <ListView x:Name="AgentStepList" Height="100" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
-                            <Button x:Name="AgentStepButton" Content="执行一步" Click="OnAgentStep" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentCancelButton" Content="取消" Click="OnAgentCancel" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentPlanButton" x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentRunButton" x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentStepButton" x:Name="AgentStepButton" Content="执行一步" Click="OnAgentStep" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentCancelButton" x:Name="AgentCancelButton" Content="取消" Click="OnAgentCancel" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentReportButton" x:Name="AgentReportButton" Content="生成报告" Click="OnAgentReport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button x:Name="AgentResumeButton" Content="继续" Click="OnAgentResume" IsEnabled="False" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentLoadButton" Content="恢复上次" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="AgentExportButton" Content="导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="CcosTaskButton" Content="CCOS 派单" Click="OnCcosTask" Style="{StaticResource WbTopButton}" />
-                            <Button x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentResumeButton" x:Name="AgentResumeButton" Content="继续" Click="OnAgentResume" IsEnabled="False" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentLoadButton" x:Name="AgentLoadButton" Content="恢复上次" Click="OnAgentLoadRun" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_AgentExportButton" x:Name="AgentExportButton" Content="导出结果" Click="OnAgentExport" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_CcosTaskButton" x:Name="CcosTaskButton" Content="CCOS 派单" Click="OnCcosTask" Style="{StaticResource WbTopButton}" />
+                            <Button x:Uid="WorkbenchPage_CcosImportButton" x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         <ListView x:Name="AgentPlanList" Height="120" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="12,0">
                         <StackPanel Spacing="12">
-                            <TextBlock Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_10" Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
                             <ListView x:Name="PlanList" Height="160" />
                             <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
-                            <TextBlock Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
-                            <ComboBox x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度">
-                                <ComboBoxItem Content="全部" />
-                                <ComboBoxItem Content="workspace" />
-                                <ComboBoxItem Content="artifact" />
-                                <ComboBoxItem Content="module" />
-                                <ComboBoxItem Content="block" />
-                                <ComboBoxItem Content="evidence" />
-                                <ComboBoxItem Content="annotation" />
-                                <ComboBoxItem Content="claim" />
-                                <ComboBoxItem Content="asset" />
-                                <ComboBoxItem Content="code" />
-                                <ComboBoxItem Content="dataset" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_11" Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
+                            <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度">
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_36" Content="全部" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_37" Content="workspace" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_38" Content="artifact" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_39" Content="module" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_40" Content="block" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_41" Content="evidence" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_42" Content="annotation" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_43" Content="claim" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_44" Content="asset" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_45" Content="code" />
+                                <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_46" Content="dataset" />
                             </ComboBox>
                             <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
-                                <Button Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
-                                <Button Content="回滚模块运行" Click="OnRollbackModuleRun" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_33" Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_34" Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_Button_35" Content="回滚模块运行" Click="OnRollbackModuleRun" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
-                                <Button x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_AdeAddStepButton" x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
+                                <Button x:Uid="WorkbenchPage_AttachArtifactButton" x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <ListView x:Name="AdeTaskList" Height="70" />
                             <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxHeight="120" />
-                            <TextBlock Text="证据" Style="{StaticResource WbLaneHeader}" />
-                            <ToggleSwitch x:Name="EvidenceToggle" Header="显示证据层" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
-                            <TextBlock Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_12" Text="证据" Style="{StaticResource WbLaneHeader}" />
+                            <ToggleSwitch x:Uid="WorkbenchPage_EvidenceToggle" x:Name="EvidenceToggle" Header="显示证据层" OnContent="开" OffContent="关" IsOn="False" Toggled="OnEvidenceToggled" />
+                            <TextBlock x:Uid="WorkbenchPage_TextBlock_13" Text="默认关闭；W4 接入 claim 回指。" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
                     <StackPanel Grid.Row="3" Padding="12,8" Spacing="4">

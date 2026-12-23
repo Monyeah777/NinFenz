@@ -6,61 +6,61 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="AI 运行史料（V6-52 · nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1）：选中一段可追到那次 AI 与上下文；可按对象筛；账可导出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 运行史料标题：V6-52 对象中心 provenance；每条记录绑定 subject kind id path digest_before digest_after；provider model prompt_version context manifest id context digest；usage token cost；output_digest；task_id；candidate_id action_ids；acceptance accepted_by accepted_at acceptance_digest；append-only 账本；按对象 路径 摘要 筛选；追源一跳回查 task context provider candidate action acceptance；JSON 或 CSV 导出带 manifest 与 digest；篡改复核；不改原对象" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：AI 运行史料页面返回" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_01" Text="AI 运行史料（V6-52 · nf-ai-provenance/1 · nf-ai-ledger/1 · nf-ai-history/1 · nf-ai-trace/1）：选中一段可追到那次 AI 与上下文；可按对象筛；账可导出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 运行史料标题：V6-52 对象中心 provenance；每条记录绑定 subject kind id path digest_before digest_after；provider model prompt_version context manifest id context digest；usage token cost；output_digest；task_id；candidate_id action_ids；acceptance accepted_by accepted_at acceptance_digest；append-only 账本；按对象 路径 摘要 筛选；追源一跳回查 task context provider candidate action acceptance；JSON 或 CSV 导出带 manifest 与 digest；篡改复核；不改原对象" />
+            <Button x:Uid="AiLedgerPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：AI 运行史料页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：ai-ledger-history trace verify 只读不写；ai-ledger-append 与 ai-ledger-export 是写 op 需要 capability edit 与 consent 以及 confirm 与 reason；缺 confirm 或 reason 零写；账本被改 fail-closed 不回显成功" />
 
-            <TextBlock Text="1) 记一条史料（写：ai-ledger-append，需 confirm+reason；来源=真实 candidate / action / local-run 记录）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_02" Text="1) 记一条史料（写：ai-ledger-append，需 confirm+reason；来源=真实 candidate / action / local-run 记录）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="SourceKindBox" Width="140" Text="candidate" PlaceholderText="source_kind" TabIndex="1" AutomationProperties.Name="史料来源种类输入框：candidate 已接受候选 或 action 已应用动作 或 local-run 已接受本地运行；其他值核心报错 NF-AIL-001" />
-                <TextBox x:Name="SourceIdBox" Width="260" PlaceholderText="source_id（cd_… / aa_… / lr_…）" TabIndex="2" AutomationProperties.Name="史料来源编号输入框：cd 开头候选编号 或 aa 开头动作编号 或 lr 开头本地运行编号；来源不存在 报 NF-AIL-005" />
-                <TextBox x:Name="AppendReasonBox" Width="260" PlaceholderText="append reason（必填）" TabIndex="3" AutomationProperties.Name="追加史料原因输入框：必填非空；空 报 NF-AIL-031 零写" />
-                <CheckBox x:Name="AppendConfirmCheck" Content="确认写账（confirm）" TabIndex="4" AutomationProperties.Name="确认写账复选框：必须勾选；未勾选 报 NF-AIL-030 零写" />
-                <Button x:Name="AppendButton" Content="追加史料（写 op）" Click="OnAppend" AccessKey="A" TabIndex="5" AutomationProperties.Name="追加 AI 运行史料：调用 ai-ledger-append；只从真实来源构建；candidate 复核 batch acceptance origin 与目标文件实际 sha256；action 复核 journal 与应用后目标文件；local-run 复核 run task context manifest provider 卡；缺对象 被改 矛盾 未接受 fail-closed 零写；同来源同内容幂等" />
+                <TextBox x:Uid="AiLedgerPage_SourceKindBox" x:Name="SourceKindBox" Width="140" Text="candidate" PlaceholderText="source_kind" TabIndex="1" AutomationProperties.Name="史料来源种类输入框：candidate 已接受候选 或 action 已应用动作 或 local-run 已接受本地运行；其他值核心报错 NF-AIL-001" />
+                <TextBox x:Uid="AiLedgerPage_SourceIdBox" x:Name="SourceIdBox" Width="260" PlaceholderText="source_id（cd_… / aa_… / lr_…）" TabIndex="2" AutomationProperties.Name="史料来源编号输入框：cd 开头候选编号 或 aa 开头动作编号 或 lr 开头本地运行编号；来源不存在 报 NF-AIL-005" />
+                <TextBox x:Uid="AiLedgerPage_AppendReasonBox" x:Name="AppendReasonBox" Width="260" PlaceholderText="append reason（必填）" TabIndex="3" AutomationProperties.Name="追加史料原因输入框：必填非空；空 报 NF-AIL-031 零写" />
+                <CheckBox x:Uid="AiLedgerPage_AppendConfirmCheck" x:Name="AppendConfirmCheck" Content="确认写账（confirm）" TabIndex="4" AutomationProperties.Name="确认写账复选框：必须勾选；未勾选 报 NF-AIL-030 零写" />
+                <Button x:Uid="AiLedgerPage_AppendButton" x:Name="AppendButton" Content="追加史料（写 op）" Click="OnAppend" AccessKey="A" TabIndex="5" AutomationProperties.Name="追加 AI 运行史料：调用 ai-ledger-append；只从真实来源构建；candidate 复核 batch acceptance origin 与目标文件实际 sha256；action 复核 journal 与应用后目标文件；local-run 复核 run task context manifest provider 卡；缺对象 被改 矛盾 未接受 fail-closed 零写；同来源同内容幂等" />
             </StackPanel>
             <TextBlock x:Name="AppendResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="追加史料结果显示：record_id seq at subject kind id path digest_before digest_after provider model prompt_version context_manifest_id context_digest usage token cost output_digest task_id candidate_id action_ids acceptance accepted_by accepted_at acceptance_digest record_digest ledger_digest head_digest" />
 
-            <TextBlock Text="2) 按对象筛史料（只读：ai-ledger-history；过滤全 AND；同对象按 at 时序）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_03" Text="2) 按对象筛史料（只读：ai-ledger-history；过滤全 AND；同对象按 at 时序）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ObjectBox" Width="260" PlaceholderText="object（KIND:ID，如 document:drafts/article.md）" TabIndex="6" KeyDown="OnObjectKeyDown" AutomationProperties.Name="对象筛选输入框：KIND 冒号 ID；KIND 只能是 slot block card qa document；如 document 冒号 drafts 斜杠 article.md；与 kind 与 id 等价；回车查询" />
-                <TextBox x:Name="KindBox" Width="110" PlaceholderText="kind" TabIndex="7" AutomationProperties.Name="subject 种类筛选输入框：slot block card qa document" />
-                <TextBox x:Name="IdBox" Width="200" PlaceholderText="subject id" TabIndex="8" AutomationProperties.Name="subject 编号筛选输入框：对象 id 如文档路径或任务 st 编号" />
-                <TextBox x:Name="PathBox" Width="200" PlaceholderText="path（精确）" TabIndex="9" AutomationProperties.Name="对象路径精确筛选输入框：root 内相对路径，如 drafts 斜杠 article.md" />
-                <TextBox x:Name="PathPrefixBox" Width="160" PlaceholderText="path-prefix" TabIndex="10" AutomationProperties.Name="对象路径前缀筛选输入框：如 drafts 斜杠" />
+                <TextBox x:Uid="AiLedgerPage_ObjectBox" x:Name="ObjectBox" Width="260" PlaceholderText="object（KIND:ID，如 document:drafts/article.md）" TabIndex="6" KeyDown="OnObjectKeyDown" AutomationProperties.Name="对象筛选输入框：KIND 冒号 ID；KIND 只能是 slot block card qa document；如 document 冒号 drafts 斜杠 article.md；与 kind 与 id 等价；回车查询" />
+                <TextBox x:Uid="AiLedgerPage_KindBox" x:Name="KindBox" Width="110" PlaceholderText="kind" TabIndex="7" AutomationProperties.Name="subject 种类筛选输入框：slot block card qa document" />
+                <TextBox x:Uid="AiLedgerPage_IdBox" x:Name="IdBox" Width="200" PlaceholderText="subject id" TabIndex="8" AutomationProperties.Name="subject 编号筛选输入框：对象 id 如文档路径或任务 st 编号" />
+                <TextBox x:Uid="AiLedgerPage_PathBox" x:Name="PathBox" Width="200" PlaceholderText="path（精确）" TabIndex="9" AutomationProperties.Name="对象路径精确筛选输入框：root 内相对路径，如 drafts 斜杠 article.md" />
+                <TextBox x:Uid="AiLedgerPage_PathPrefixBox" x:Name="PathPrefixBox" Width="160" PlaceholderText="path-prefix" TabIndex="10" AutomationProperties.Name="对象路径前缀筛选输入框：如 drafts 斜杠" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="DigestBox" Width="280" PlaceholderText="digest（64hex：before/after/output/context/record）" TabIndex="11" AutomationProperties.Name="摘要筛选输入框：64 位小写十六进制；匹配 subject digest_before digest_after output_digest context_digest record_digest 任一；非 64 位 报 NF-AIL-001" />
-                <TextBox x:Name="TaskIdBox" Width="180" PlaceholderText="task_id" TabIndex="12" AutomationProperties.Name="任务编号筛选输入框：st 开头槽位任务编号" />
-                <TextBox x:Name="CandidateIdBox" Width="180" PlaceholderText="candidate_id" TabIndex="13" AutomationProperties.Name="候选编号筛选输入框：cd 开头候选编号" />
-                <TextBox x:Name="ActionIdBox" Width="180" PlaceholderText="action_id" TabIndex="14" AutomationProperties.Name="动作编号筛选输入框：aa 开头动作编号；匹配 action_ids 包含" />
+                <TextBox x:Uid="AiLedgerPage_DigestBox" x:Name="DigestBox" Width="280" PlaceholderText="digest（64hex：before/after/output/context/record）" TabIndex="11" AutomationProperties.Name="摘要筛选输入框：64 位小写十六进制；匹配 subject digest_before digest_after output_digest context_digest record_digest 任一；非 64 位 报 NF-AIL-001" />
+                <TextBox x:Uid="AiLedgerPage_TaskIdBox" x:Name="TaskIdBox" Width="180" PlaceholderText="task_id" TabIndex="12" AutomationProperties.Name="任务编号筛选输入框：st 开头槽位任务编号" />
+                <TextBox x:Uid="AiLedgerPage_CandidateIdBox" x:Name="CandidateIdBox" Width="180" PlaceholderText="candidate_id" TabIndex="13" AutomationProperties.Name="候选编号筛选输入框：cd 开头候选编号" />
+                <TextBox x:Uid="AiLedgerPage_ActionIdBox" x:Name="ActionIdBox" Width="180" PlaceholderText="action_id" TabIndex="14" AutomationProperties.Name="动作编号筛选输入框：aa 开头动作编号；匹配 action_ids 包含" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="HistoryButton" Content="查询史料（只读）" Click="OnHistory" AccessKey="H" TabIndex="15" AutomationProperties.Name="查询 AI 运行史料：调用 ai-ledger-history；按对象 路径 摘要 任务 候选 动作过滤；结果显示条数 每条记录 subject provider model prompt_version context manifest digest tokens cost output digest accepted_by；账本缺失 报 NF-AIL-003 被改 报 NF-AIL-004" />
-                <Button x:Name="TraceButton" Content="追源选中记录（只读）" Click="OnTrace" AccessKey="T" TabIndex="16" AutomationProperties.Name="追源 AI 运行史料：调用 ai-ledger-trace；按选中记录或过滤条件；一跳回查 subject 活文件 sha256 task context manifest 与 proof provider 能力卡 candidate action acceptance；缺失给 missing 或 no_manifest 或 not_recorded 不伪造" />
-                <Button x:Name="VerifyButton" Content="复核账本（只读）" Click="OnVerify" AccessKey="V" TabIndex="17" AutomationProperties.Name="复核 AI 运行史料账本：调用 ai-ledger-verify；复算 record_digest entry_digest prev 链 seq count head_digest ledger_digest；被改 ok 为否 并列出 issues 与修复" />
-                <Button x:Name="ClearButton" Content="清空输出" Click="OnClear" AccessKey="X" TabIndex="18" AutomationProperties.Name="清空 AI 运行史料页面输出：清空结果显示 不删除账本 不修改数据根 不修改原对象" />
-                <Button x:Name="HelpButton" Content="口径与错误码说明" Click="OnHelp" AccessKey="Q" TabIndex="19" AutomationProperties.Name="说明 AI 运行史料口径与错误码：record_digest 与 entry_digest 与 ledger_digest 可复算；V6-46 与 V6-47 未记录 token 用量不伪造；context 缺 manifest 给 no_manifest 或 not_recorded；错误码 001 到 041" />
+                <Button x:Uid="AiLedgerPage_HistoryButton" x:Name="HistoryButton" Content="查询史料（只读）" Click="OnHistory" AccessKey="H" TabIndex="15" AutomationProperties.Name="查询 AI 运行史料：调用 ai-ledger-history；按对象 路径 摘要 任务 候选 动作过滤；结果显示条数 每条记录 subject provider model prompt_version context manifest digest tokens cost output digest accepted_by；账本缺失 报 NF-AIL-003 被改 报 NF-AIL-004" />
+                <Button x:Uid="AiLedgerPage_TraceButton" x:Name="TraceButton" Content="追源选中记录（只读）" Click="OnTrace" AccessKey="T" TabIndex="16" AutomationProperties.Name="追源 AI 运行史料：调用 ai-ledger-trace；按选中记录或过滤条件；一跳回查 subject 活文件 sha256 task context manifest 与 proof provider 能力卡 candidate action acceptance；缺失给 missing 或 no_manifest 或 not_recorded 不伪造" />
+                <Button x:Uid="AiLedgerPage_VerifyButton" x:Name="VerifyButton" Content="复核账本（只读）" Click="OnVerify" AccessKey="V" TabIndex="17" AutomationProperties.Name="复核 AI 运行史料账本：调用 ai-ledger-verify；复算 record_digest entry_digest prev 链 seq count head_digest ledger_digest；被改 ok 为否 并列出 issues 与修复" />
+                <Button x:Uid="AiLedgerPage_ClearButton" x:Name="ClearButton" Content="清空输出" Click="OnClear" AccessKey="X" TabIndex="18" AutomationProperties.Name="清空 AI 运行史料页面输出：清空结果显示 不删除账本 不修改数据根 不修改原对象" />
+                <Button x:Uid="AiLedgerPage_HelpButton" x:Name="HelpButton" Content="口径与错误码说明" Click="OnHelp" AccessKey="Q" TabIndex="19" AutomationProperties.Name="说明 AI 运行史料口径与错误码：record_digest 与 entry_digest 与 ledger_digest 可复算；V6-46 与 V6-47 未记录 token 用量不伪造；context 缺 manifest 给 no_manifest 或 not_recorded；错误码 001 到 041" />
             </StackPanel>
             <ListView x:Name="HistoryList" Height="130" SelectionMode="Single" SelectionChanged="OnHistorySelected" TabIndex="20" AutomationProperties.Name="史料记录列表：每行显示序号 record_id at subject kind 与 id provider model accepted_by；选择一行填入追源记录编号" />
             <TextBlock x:Name="HistoryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="史料查询摘要：显示 count total ledger_digest head_digest list_digest 与 filters；每条记录 subject kind id path digest_before digest_after provider model prompt_version context digest tokens cost output_digest accepted_by candidate action" />
 
-            <TextBlock Text="3) 追源详情（只读：ai-ledger-trace；--record 可填 aip_… 或 record_digest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_04" Text="3) 追源详情（只读：ai-ledger-trace；--record 可填 aip_… 或 record_digest）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="RecordIdBox" Width="320" PlaceholderText="record（aip_… 或 record_digest）" TabIndex="21" KeyDown="OnRecordKeyDown" AutomationProperties.Name="追源记录编号输入框：aip 开头 16 位 hex 或 64 位 record_digest；回车追源；不在账本 报 NF-AIL-011" />
-                <TextBlock VerticalAlignment="Center" Text="选中一段 → 看它由哪次 AI 生成/改动、看了什么上下文、谁接受（accepted_by）" TextWrapping="Wrap" />
+                <TextBox x:Uid="AiLedgerPage_RecordIdBox" x:Name="RecordIdBox" Width="320" PlaceholderText="record（aip_… 或 record_digest）" TabIndex="21" KeyDown="OnRecordKeyDown" AutomationProperties.Name="追源记录编号输入框：aip 开头 16 位 hex 或 64 位 record_digest；回车追源；不在账本 报 NF-AIL-011" />
+                <TextBlock x:Uid="AiLedgerPage_TextBlock_05" VerticalAlignment="Center" Text="选中一段 → 看它由哪次 AI 生成/改动、看了什么上下文、谁接受（accepted_by）" TextWrapping="Wrap" />
             </StackPanel>
             <TextBlock x:Name="TraceText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="追源结果显示：每条记录 ledger 序号与 entry_digest；subject_live 是否存在 实际 sha256 是否等于 digest_after；task 状态 verified 或 not_recorded 或 missing 或 mismatch；context 状态 verified 或 no_manifest 或 not_recorded 或 missing 或 mismatch 与 proof 说明；provider 能力卡状态与摘要；candidate 与 action 状态；acceptance 状态 accepted_by accepted_at acceptance_digest；trace_digest" />
 
-            <TextBlock Text="4) 复核账本（只读：ai-ledger-verify）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_06" Text="4) 复核账本（只读：ai-ledger-verify）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock x:Name="VerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="账本复核结果显示：ok count ledger_digest recomputed_ledger_digest head_digest recomputed_head_digest verify_digest 与 issues 每条 code path message fix；被改时 ok 为否" />
 
-            <TextBlock Text="5) 导出账（写：ai-ledger-export，需 confirm+reason；写实际文件 + 同名 .manifest.json；过滤生效；不改原对象）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiLedgerPage_TextBlock_07" Text="5) 导出账（写：ai-ledger-export，需 confirm+reason；写实际文件 + 同名 .manifest.json；过滤生效；不改原对象）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="FormatBox" Width="100" Text="json" PlaceholderText="json/csv" TabIndex="22" AutomationProperties.Name="导出格式输入框：json 或 csv；其他值 报 NF-AIL-001" />
-                <TextBox x:Name="OutPathBox" Width="360" PlaceholderText="out 文件路径（不得在 root 制品目录内）" TabIndex="23" AutomationProperties.Name="导出文件路径输入框：root 制品目录之外的 json 或 csv 文件路径，如 D 冒号斜杠 exports 斜杠 ledger.csv；落入 ai-ledger candidates 等制品目录 报 NF-AIL-012 零写" />
-                <TextBox x:Name="ExportReasonBox" Width="240" PlaceholderText="export reason（必填）" TabIndex="24" AutomationProperties.Name="导出原因输入框：必填非空；空 报 NF-AIL-033 零写" />
-                <CheckBox x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="25" AutomationProperties.Name="确认导出复选框：必须勾选；未勾选 报 NF-AIL-032 零写" />
-                <Button x:Name="ExportButton" Content="导出 JSON/CSV（写 op）" Click="OnExport" AccessKey="E" TabIndex="26" AutomationProperties.Name="导出 AI 运行史料账：调用 ai-ledger-export；用当前筛选；写实际文件与 manifest；显示 count file_sha256 export_digest manifest_digest 与 record_digests；JSON 含 records 全量；CSV 36 列；不改原对象" />
+                <TextBox x:Uid="AiLedgerPage_FormatBox" x:Name="FormatBox" Width="100" Text="json" PlaceholderText="json/csv" TabIndex="22" AutomationProperties.Name="导出格式输入框：json 或 csv；其他值 报 NF-AIL-001" />
+                <TextBox x:Uid="AiLedgerPage_OutPathBox" x:Name="OutPathBox" Width="360" PlaceholderText="out 文件路径（不得在 root 制品目录内）" TabIndex="23" AutomationProperties.Name="导出文件路径输入框：root 制品目录之外的 json 或 csv 文件路径，如 D 冒号斜杠 exports 斜杠 ledger.csv；落入 ai-ledger candidates 等制品目录 报 NF-AIL-012 零写" />
+                <TextBox x:Uid="AiLedgerPage_ExportReasonBox" x:Name="ExportReasonBox" Width="240" PlaceholderText="export reason（必填）" TabIndex="24" AutomationProperties.Name="导出原因输入框：必填非空；空 报 NF-AIL-033 零写" />
+                <CheckBox x:Uid="AiLedgerPage_ExportConfirmCheck" x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="25" AutomationProperties.Name="确认导出复选框：必须勾选；未勾选 报 NF-AIL-032 零写" />
+                <Button x:Uid="AiLedgerPage_ExportButton" x:Name="ExportButton" Content="导出 JSON/CSV（写 op）" Click="OnExport" AccessKey="E" TabIndex="26" AutomationProperties.Name="导出 AI 运行史料账：调用 ai-ledger-export；用当前筛选；写实际文件与 manifest；显示 count file_sha256 export_digest manifest_digest 与 record_digests；JSON 含 records 全量；CSV 36 列；不改原对象" />
             </StackPanel>
             <TextBlock x:Name="ExportText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果显示：count format file manifest_file file_sha256 export_digest manifest_digest ledger_digest head_digest 与筛选" />
 

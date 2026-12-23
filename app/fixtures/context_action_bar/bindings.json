@@ -271,7 +271,7 @@
       "title": "列出阅读读集"
     }
   ],
-  "bindings_digest": "6dd187f80e5977aacc2c1e2362c74f70145b2387c5e7995e4039205ea11ef88e",
+  "bindings_digest": "ae3bcb3c65b2fe8abd70c05f768bcd75ae42477469de8c9ac6b2b86030c05a64",
   "object_kinds": [
     {
       "description": "V6-45 槽位任务（st_<16hex>）：查看/校验/追溯 AI 槽位任务合同与提交。",
@@ -294,8 +294,8 @@
       "title": "阅读读集"
     }
   ],
-  "registry_digest": "e5ca0c680a96c66442f6efe2f3db7d34e451f7ab1ef878b1e208627469b71c9c",
-  "registry_sha256": "50711cd048efc4dd0c8e5bb6e75290b4d4b44adc164e49a5e091bb70f70e563b",
+  "registry_digest": "05eae08c3b6c1b29cc864d707e670444853959f853227822097b39f367c53a32",
+  "registry_sha256": "ed4b091abce299afd1e1c1dc7ae438d79d7f380f4486788b4dd09aee4eb2539f",
   "registry_version": "cap-reg-2026-12-21.28",
   "schema": "nf-context-action-bar-bindings/1"
 }

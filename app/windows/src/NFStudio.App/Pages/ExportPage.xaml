@@ -3,29 +3,29 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Export" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBox x:Name="OutDirBox" Header="输出目录" PlaceholderText="D:\exports" />
-        <ComboBox x:Name="FormatBox" Header="格式" SelectedIndex="0">
-            <ComboBoxItem Content="md" />
-                        <ComboBoxItem Content="docx" />
-                        <ComboBoxItem Content="zip" />
-                        <ComboBoxItem Content="json" />
-                        <ComboBoxItem Content="html" />
-                        <ComboBoxItem Content="epub" />
-                        <ComboBoxItem Content="pdf" />
+        <TextBlock x:Uid="ExportPage_TextBlock_01" Text="Export" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Uid="ExportPage_OutDirBox" x:Name="OutDirBox" Header="输出目录" PlaceholderText="D:\exports" />
+        <ComboBox x:Uid="ExportPage_FormatBox" x:Name="FormatBox" Header="格式" SelectedIndex="0">
+            <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_01" Content="md" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_02" Content="docx" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_03" Content="zip" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_04" Content="json" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_05" Content="html" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_06" Content="epub" />
+                        <ComboBoxItem x:Uid="ExportPage_ComboBoxItem_07" Content="pdf" />
         </ComboBox>
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button x:Name="ExportButton" Content="Export" Click="OnExport" />
-            <Button x:Name="ExportAllButton" Content="Export all formats" Click="OnExportAll" />
-            <Button Content="Preview" Click="OnPreview" />
-            <Button Content="Retry build" Click="OnRetry" />
+            <Button x:Uid="ExportPage_ExportButton" x:Name="ExportButton" Content="Export" Click="OnExport" />
+            <Button x:Uid="ExportPage_ExportAllButton" x:Name="ExportAllButton" Content="Export all formats" Click="OnExportAll" />
+            <Button x:Uid="ExportPage_Button_01" Content="Preview" Click="OnPreview" />
+            <Button x:Uid="ExportPage_Button_02" Content="Retry build" Click="OnRetry" />
         </StackPanel>
         <ListView x:Name="SectionList" Height="120" />
-        <TextBox x:Name="PreviewBox" Header="预览" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
+        <TextBox x:Uid="ExportPage_PreviewBox" x:Name="PreviewBox" Header="预览" AcceptsReturn="True" Height="180" IsReadOnly="True" TextWrapping="Wrap" />
         <ListView x:Name="HistoryList" Height="100" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Redo last" Click="OnRedo" />
-            <Button Content="Verify all" Click="OnVerify" />
+            <Button x:Uid="ExportPage_Button_03" Content="Redo last" Click="OnRedo" />
+            <Button x:Uid="ExportPage_Button_04" Content="Verify all" Click="OnVerify" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

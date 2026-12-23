@@ -6,49 +6,49 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="我的动作（V6-60 · nf-my-action/1）：把已注册 op 起名配参保存 · 每步可见可改 · 运行逐步给结果 · 同一 op 层/写门不绕过" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_01" Text="我的动作（V6-60 · nf-my-action/1）：把已注册 op 起名配参保存 · 每步可见可改 · 运行逐步给结果 · 同一 op 层/写门不绕过" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：我的动作返回" />
-                <Button x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏我的动作帮助：保存/展示/改版/运行与显式批准写步骤" />
+                <Button x:Uid="MyActionsPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：我的动作返回" />
+                <Button x:Uid="MyActionsPage_HelpButton" x:Name="HelpButton" Content="帮助" Click="OnHelp" AccessKey="H" AutomationProperties.Name="显示或隐藏我的动作帮助：保存/展示/改版/运行与显式批准写步骤" />
             </StackPanel>
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：list/show 只读零写；save/update 是写操作需勾选确认并填原因；run 只读步骤直接执行，写步骤需在步骤列表里逐个选中才显式批准" />
-            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。" />
+            <TextBlock x:Uid="MyActionsPage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="操作键：先填充动作规格 JSON（name,description?,params?,steps；args 用 {{param}} 占位）再点“保存我的动作”或“更新（新版本）”；只读的“刷新列表/查看步骤”无需确认；写操作需勾选 confirm 并填非空原因；要运行写步骤，必须先在“查看步骤”后于步骤列表里逐个选中该写步骤（只有选中的写步骤才会列入 approve_steps），缺 grant/显式 confirm/reason 会在该步 blocked 并停；结果区显示 step id/op/code/message/fix 与 completed/pending/run_digest。WinUI 构建/UI smoke/读屏器未实机跑。" />
 
-            <TextBlock Text="1) 我的动作列表（只读：my-action-list；按 name 排序，坏/被改记录进 invalid 不静默跳过；选中回填 name）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_02" Text="1) 我的动作列表（只读：my-action-list；按 name 排序，坏/被改记录进 invalid 不静默跳过；选中回填 name）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="ListButton" Content="刷新我的动作列表（只读）" Click="OnList" AccessKey="L" TabIndex="1" AutomationProperties.Name="刷新我的动作列表：my-action-list 读 root/my-actions/actions 全部合法动作，列出 id name version step_count write_step_count digest" />
-                <TextBox x:Name="NameBox" Width="190" PlaceholderText="动作 name" TabIndex="2" AutomationProperties.Name="动作名称输入框：保存/更新/查看/运行的目标 name，或只填 id" />
-                <TextBox x:Name="IdBox" Width="220" PlaceholderText="或动作 id（ma_…16hex）" TabIndex="3" AutomationProperties.Name="动作编号输入框：ma 开头 16 位 hex；与 name 二选一" />
-                <TextBox x:Name="VersionBox" Width="80" PlaceholderText="version" TabIndex="4" AutomationProperties.Name="版本输入框：可省；填写后查看/运行历史版本，version 1 起" />
+                <Button x:Uid="MyActionsPage_ListButton" x:Name="ListButton" Content="刷新我的动作列表（只读）" Click="OnList" AccessKey="L" TabIndex="1" AutomationProperties.Name="刷新我的动作列表：my-action-list 读 root/my-actions/actions 全部合法动作，列出 id name version step_count write_step_count digest" />
+                <TextBox x:Uid="MyActionsPage_NameBox" x:Name="NameBox" Width="190" PlaceholderText="动作 name" TabIndex="2" AutomationProperties.Name="动作名称输入框：保存/更新/查看/运行的目标 name，或只填 id" />
+                <TextBox x:Uid="MyActionsPage_IdBox" x:Name="IdBox" Width="220" PlaceholderText="或动作 id（ma_…16hex）" TabIndex="3" AutomationProperties.Name="动作编号输入框：ma 开头 16 位 hex；与 name 二选一" />
+                <TextBox x:Uid="MyActionsPage_VersionBox" x:Name="VersionBox" Width="80" PlaceholderText="version" TabIndex="4" AutomationProperties.Name="版本输入框：可省；填写后查看/运行历史版本，version 1 起" />
             </StackPanel>
             <ListBox x:Name="ActionsList" Height="110" TabIndex="5" SelectionChanged="OnActionSelected" AutomationProperties.Name="我的动作列表：每项显示 id、name、version、steps、write_step_count、action_digest；选中回填名称" />
             <TextBlock x:Name="StatusText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="我的动作列表状态：count total invalid list_digest" />
 
-            <TextBlock Text="2) 动作规格（每步 {id, op, args?, label?, why?}；op 必须是能力注册表真实成员且不能是 my-action-*；params [{name,type,required?,default?}]；不支持 script/shell/eval/嵌套）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_03" Text="2) 动作规格（每步 {id, op, args?, label?, why?}；op 必须是能力注册表真实成员且不能是 my-action-*；params [{name,type,required?,default?}]；不支持 script/shell/eval/嵌套）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBox x:Name="SpecBox" AcceptsReturn="True" Height="170" TextWrapping="Wrap" FontFamily="Consolas" TabIndex="6" AutomationProperties.Name="动作规格 JSON 输入框：{name,description?,params?,steps}；可由查看步骤回填后修改再更新为新版本" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ExpectedVersionBox" Width="150" PlaceholderText="expected_version（可省）" TabIndex="7" AutomationProperties.Name="乐观锁版本输入框：更新时若与当前最新版本不符则拒绝且零写" />
-                <TextBox x:Name="ReasonBox" Width="330" PlaceholderText="写操作原因（save/update 必填非空）" TabIndex="8" AutomationProperties.Name="写操作原因输入框：必填非空，否则核心报 NF-MA-005 零写" />
-                <CheckBox x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="9" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-MA-004 零写" />
+                <TextBox x:Uid="MyActionsPage_ExpectedVersionBox" x:Name="ExpectedVersionBox" Width="150" PlaceholderText="expected_version（可省）" TabIndex="7" AutomationProperties.Name="乐观锁版本输入框：更新时若与当前最新版本不符则拒绝且零写" />
+                <TextBox x:Uid="MyActionsPage_ReasonBox" x:Name="ReasonBox" Width="330" PlaceholderText="写操作原因（save/update 必填非空）" TabIndex="8" AutomationProperties.Name="写操作原因输入框：必填非空，否则核心报 NF-MA-005 零写" />
+                <CheckBox x:Uid="MyActionsPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="9" AutomationProperties.Name="确认写入复选框：未勾选核心报 NF-MA-004 零写" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="SaveButton" Content="保存我的动作（写 op）" Click="OnSave" AccessKey="S" TabIndex="10" AutomationProperties.Name="保存我的动作：my-action-save 校验 op 注册表/params/占位后写 my-actions/actions 与 versions/v1；同名已存在需用更新" />
-                <Button x:Name="UpdateButton" Content="更新（生成新版本，写 op）" Click="OnUpdate" AccessKey="U" TabIndex="11" AutomationProperties.Name="更新我的动作：my-action-update 用新完整规格生成 version+1 并保留旧版本历史；同名不能撞名" />
+                <Button x:Uid="MyActionsPage_SaveButton" x:Name="SaveButton" Content="保存我的动作（写 op）" Click="OnSave" AccessKey="S" TabIndex="10" AutomationProperties.Name="保存我的动作：my-action-save 校验 op 注册表/params/占位后写 my-actions/actions 与 versions/v1；同名已存在需用更新" />
+                <Button x:Uid="MyActionsPage_UpdateButton" x:Name="UpdateButton" Content="更新（生成新版本，写 op）" Click="OnUpdate" AccessKey="U" TabIndex="11" AutomationProperties.Name="更新我的动作：my-action-update 用新完整规格生成 version+1 并保留旧版本历史；同名不能撞名" />
             </StackPanel>
 
-            <TextBlock Text="3) 查看步骤 / 有效参数（只读：my-action-show；--params 预览类型校验/缺参/未知参数，每步显示是否写与所需能力）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_04" Text="3) 查看步骤 / 有效参数（只读：my-action-show；--params 预览类型校验/缺参/未知参数，每步显示是否写与所需能力）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ParamsBox" Width="420" PlaceholderText='参数 JSON（可省；如 {"topic":"hello","limit":3}）' TabIndex="12" AutomationProperties.Name="运行或预览参数 JSON 输入框：参数名到值；integer/boolean/object/array 按 JSON 类型，类型不符核心报 NF-MA-022" />
-                <Button x:Name="ShowButton" Content="查看步骤 / 预览有效参数（只读）" Click="OnShow" AccessKey="W" TabIndex="13" AutomationProperties.Name="查看我的动作步骤：my-action-show 显示每步 op、是否写、所需能力、args、有效参数、未解析占位、是否合法与 digest" />
+                <TextBox x:Uid="MyActionsPage_ParamsBox" x:Name="ParamsBox" Width="420" PlaceholderText='参数 JSON（可省；如 {"topic":"hello","limit":3}）' TabIndex="12" AutomationProperties.Name="运行或预览参数 JSON 输入框：参数名到值；integer/boolean/object/array 按 JSON 类型，类型不符核心报 NF-MA-022" />
+                <Button x:Uid="MyActionsPage_ShowButton" x:Name="ShowButton" Content="查看步骤 / 预览有效参数（只读）" Click="OnShow" AccessKey="W" TabIndex="13" AutomationProperties.Name="查看我的动作步骤：my-action-show 显示每步 op、是否写、所需能力、args、有效参数、未解析占位、是否合法与 digest" />
             </StackPanel>
             <TextBlock x:Name="StepsText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="我的动作步骤详情：每步 index id op 是否写 capability valid args effective_args digest unresolved; show_digest" />
 
-            <TextBlock Text="4) 运行（写步骤只有你在下方步骤列表里显式选中的才会列入 approve_steps；不会自动批准，也不会自动补 consent/confirm/reason）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MyActionsPage_TextBlock_05" Text="4) 运行（写步骤只有你在下方步骤列表里显式选中的才会列入 approve_steps；不会自动批准，也不会自动补 consent/confirm/reason）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListBox x:Name="StepsList" Height="150" SelectionMode="Multiple" TabIndex="14" AutomationProperties.Name="步骤列表：先查看步骤后填充；仅其中的写步骤可多选作为本次显式 approve_steps；选中的只读步骤不进入 approve_steps" />
             <TextBlock x:Name="ApproveNoteText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="显式批准说明：当前勾选批准用于本次运行的步骤 id 会列在这里；每次运行都需重新显式选择" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="RunButton" Content="运行我的动作（逐步骤结果）" Click="OnRun" AccessKey="R" TabIndex="15" AutomationProperties.Name="运行我的动作：my-action-run 按序走同一 core op 层；只读步骤直接；写步骤需显式选中的 approve_steps、会话 grant 与该步有效参数显式 confirm/reason，缺则在该步 blocked 并停" />
-                <Button x:Name="ClearApprovalButton" Content="清空本次批准选择" Click="OnClearApproval" AccessKey="C" TabIndex="16" AutomationProperties.Name="清空本次显式批准的步骤选择：不会改变已保存动作" />
+                <Button x:Uid="MyActionsPage_RunButton" x:Name="RunButton" Content="运行我的动作（逐步骤结果）" Click="OnRun" AccessKey="R" TabIndex="15" AutomationProperties.Name="运行我的动作：my-action-run 按序走同一 core op 层；只读步骤直接；写步骤需显式选中的 approve_steps、会话 grant 与该步有效参数显式 confirm/reason，缺则在该步 blocked 并停" />
+                <Button x:Uid="MyActionsPage_ClearApprovalButton" x:Name="ClearApprovalButton" Content="清空本次批准选择" Click="OnClearApproval" AccessKey="C" TabIndex="16" AutomationProperties.Name="清空本次显式批准的步骤选择：不会改变已保存动作" />
             </StackPanel>
             <TextBlock x:Name="ResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="运行结果：status completed_steps pending_steps run_digest error step_id op code message fix" />
             <TextBlock x:Name="StepResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="逐步运行结果：每步 id op status 是否写 effective_args_digest result_digest error code message fix" />

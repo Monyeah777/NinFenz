@@ -3,17 +3,17 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Project Detail" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="ProjectDetailPage_TextBlock_01" Text="Project Detail" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="TitleText" />
         <TextBlock x:Name="StatusText" />
         <TextBlock x:Name="PathText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-        <TextBlock Text="Refs" FontWeight="Bold" />
+        <TextBlock x:Uid="ProjectDetailPage_TextBlock_02" Text="Refs" FontWeight="Bold" />
         <ListView x:Name="RefsList" Height="140" />
-        <TextBlock Text="Assets" FontWeight="Bold" />
+        <TextBlock x:Uid="ProjectDetailPage_TextBlock_03" Text="Assets" FontWeight="Bold" />
         <ListView x:Name="AssetList" Height="160" />
-        <TextBlock Text="History" FontWeight="Bold" />
+        <TextBlock x:Uid="ProjectDetailPage_TextBlock_04" Text="History" FontWeight="Bold" />
         <ListView x:Name="HistoryList" Height="200" />
-        <Button Content="Review" Click="OnReview" />
-        <TextBlock Text="P1 详情只读；评审写回走 Review。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Button x:Uid="ProjectDetailPage_Button_01" Content="Review" Click="OnReview" />
+        <TextBlock x:Uid="ProjectDetailPage_TextBlock_05" Text="P1 详情只读；评审写回走 Review。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

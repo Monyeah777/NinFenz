@@ -18,14 +18,18 @@ public sealed partial class BoardPage : Page
         Refresh();
     }
 
-    private void Refresh()
+    // SR-17：项目/Pack/Job 列表读盘移到后台，UI 线程只填控件。
+    private void Refresh() => _ = RefreshAsync();
+
+    private async Task RefreshAsync()
     {
-        var projects = new ProjectStore().List();
-        var packs = new PackStore().List();
-        SummaryText.Text = projects.Count + " 个项目 · " + packs.Count + " 个 Pack";
-        _store = new JobStore(_root);
+        _store ??= new JobStore(_root);
+        var store = _store;
+        var snapshot = await BackgroundWork.Run(() =>
+            (Projects: new ProjectStore().List().Count, Packs: new PackStore().List().Count, Jobs: store.List()));
+        SummaryText.Text = snapshot.Projects + " 个项目 · " + snapshot.Packs + " 个 Pack";
         JobList.Items.Clear();
-        foreach (var job in _store.List()) JobList.Items.Add(job.Title + " · " + job.Status + " · " + job.Id);
+        foreach (var job in snapshot.Jobs) JobList.Items.Add(job.Title + " · " + job.Status + " · " + job.Id);
     }
 
     private BoardJobService EnsureJobs()

@@ -919,7 +919,7 @@ def test_14_regression_generators_surface_matrix_plan_and_existing_tests():
     assert env["ok"] is True and env["result"]["ops_total"] == 855
     env2 = run_cli("surface-matrix", "coverage", "--json").envelope()
     cov = env2["result"]
-    assert cov["ops_total"] == 855 and cov["by_surface"]["studio"]["present"] == 91
+    assert cov["ops_total"] == 855 and cov["by_surface"]["studio"]["present"] == 431
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
     assert len(list(SCHEMA_DIR.glob("*.schema.json"))) == 383
     for stem in BUNDLE_SCHEMAS:

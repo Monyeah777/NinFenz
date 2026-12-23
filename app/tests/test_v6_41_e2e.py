@@ -753,12 +753,12 @@ def test_q10_three_surfaces_same_digest_and_studio_static(core):
                    "fonts", "覆盖", "确认", "未跑", "屏幕阅读器"):
         assert needle in xaml, needle
     cs = (win / "NFStudio.App" / "Pages" / "EnvironmentPage.xaml.cs").read_text(encoding="utf-8")
-    for needle in ("AppServices.Environment.Capture", "AppServices.Environment.Diff", "AppServices.Environment.Rebuild",
-                   "AppServices.Environment.Save", "AppServices.Environment.List", "AppServices.Environment.Show",
+    for needle in ("AppServices.Environments.Capture", "AppServices.Environments.Diff", "AppServices.Environments.Rebuild",
+                   "AppServices.Environments.Save", "AppServices.Environments.List", "AppServices.Environments.Show",
                    "VirtualKey.Escape", "VirtualKey.Enter", "NF-ENV-005", "NF-ENV-006", "environment_difference", "content_difference"):
         assert needle in cs, needle
     appsvc = (win / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
-    assert "EnvironmentService? Environment" in appsvc and "new EnvironmentService(client, home)" in appsvc and "Environment = environment;" in appsvc
+    assert "EnvironmentService? Environments" in appsvc and "new EnvironmentService(client, home)" in appsvc and "Environments = environment;" in appsvc
     mwx = (win / "NFStudio.App" / "MainWindow.xaml").read_text(encoding="utf-8")
     mwcs = (win / "NFStudio.App" / "MainWindow.xaml.cs").read_text(encoding="utf-8")
     assert 'x:Name="EnvironmentNav"' in mwx and "OnEnvironment" in mwx

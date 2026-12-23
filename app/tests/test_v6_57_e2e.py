@@ -130,10 +130,10 @@ def test_04_no_bare_missing_or_not_applicable():
     assert codes == {"studio_not_wired", "android_not_in_daily_registry", "op_deprecated_replaced"}
     s = doc["summary"]
     assert s["status_totals"]["missing"] > 0 and s["status_totals"]["not_applicable"] > 0
-    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1603
-    assert s["reason_codes"]["studio_not_wired"] == 763
+    assert s["status_totals"]["missing"] + s["status_totals"]["not_applicable"] == 1263
+    assert s["reason_codes"]["studio_not_wired"] == 424
     assert s["reason_codes"]["android_not_in_daily_registry"] == 838
-    assert s["reason_codes"]["op_deprecated_replaced"] == 2
+    assert s["reason_codes"]["op_deprecated_replaced"] == 1
 
 
 # ---------------------------------------------------------------- 5
@@ -144,7 +144,7 @@ def test_05_generated_from_real_sources_not_hand_list():
     for op in ("action-kinds", "assemble-run", "draft-create", "human-confirm", "sync-status"):
         assert op not in src, "生成器不得手抄 op 名单：%s" % op
     inv = sm.collect_inventories(REPO, reg["registry_digest"])
-    assert len(inv["studio"]) == 91 and len(inv["cli"]) == 855 and len(inv["mcp"]) == 855
+    assert len(inv["studio"]) == 431 and len(inv["cli"]) == 855 and len(inv["mcp"]) == 855
     assert len(inv["tui"]) == 855 and len(inv["android"]) == 16
     cli_routes = [ev.get("route") for ev in inv["cli"].values()]
     assert cli_routes.count("python") == 287 and cli_routes.count("rust") == 568
@@ -238,7 +238,7 @@ def test_09_cli_show_verify_coverage_readonly(tmp_path: Path):
     one = run_cli("surface-matrix", "show", "--op", "action-kinds", "--json").envelope()
     assert one["ok"] and one["result"] == row
     human = run_cli("surface-matrix", "show").stdout
-    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=91" in human
+    assert "nf-surface-consistency-matrix/1" in human and "matrix digest" in human and "present=431" in human
     rv = run_cli("surface-matrix", "verify", "--json").envelope()
     assert rv["ok"] and rv["result"]["ok"] is True and rv["result"]["issues"] == []
     assert rv["result"]["matrix_digest"] == doc["digest"] and rv["result"]["ops_total"] == 855
@@ -321,15 +321,17 @@ def test_12_missing_reason_source_grounded_and_deprecated_na():
     assert row["surfaces"]["android"]["reason"]["code"] == "android_not_in_daily_registry"
     dep = next(r for r in doc["ops"] if r["op"] == "iade-workbench-graph")
     assert dep["deprecated"] is True and dep["replaced_by"] == "workbench-graph"
-    for sid in ("studio", "android"):
-        cell = dep["surfaces"][sid]
-        assert cell["status"] == "not_applicable" and cell["reason"]["code"] == "op_deprecated_replaced"
-        assert "workbench-graph" in cell["reason"]["message"]
+    # studio now detects CoreOps constant wiring; deprecated op is still actually referenced there.
+    dep_studio = dep["surfaces"]["studio"]
+    assert dep_studio["status"] == "present" and "CoreOps." in dep_studio["evidence"]["ref"]
+    cell = dep["surfaces"]["android"]
+    assert cell["status"] == "not_applicable" and cell["reason"]["code"] == "op_deprecated_replaced"
+    assert "workbench-graph" in cell["reason"]["message"]
     srow = next(r for r in doc["ops"] if r["surfaces"]["studio"]["status"] == "present")
     sev = srow["surfaces"]["studio"]["evidence"]
     stext = (REPO / sev["source"]).read_text(encoding="utf-8", errors="replace")
     needle = ".Call(" + chr(34) + srow["op"] + chr(34)
-    assert needle in stext or needle in stext.replace(" ", "")
+    assert needle in stext or needle in stext.replace(" ", "") or sev["ref"].startswith("CoreOps.")
     arow = next(r for r in doc["ops"] if r["surfaces"]["android"]["status"] == "present")
     aev = arow["surfaces"]["android"]["evidence"]
     atext = (REPO / aev["source"]).read_text(encoding="utf-8")
@@ -372,7 +374,7 @@ def test_13_summary_and_coverage_counts_consistent():
         assert (c["present"], c["missing"], c["not_applicable"]) == (base["present"], base["missing"], base["not_applicable"])
         assert c["applicable"] == base["present"] + base["missing"]
         assert c["coverage_pct"] == round(100.0 * base["present"] / c["applicable"], 1)
-    assert cov["by_surface"]["studio"]["present"] == 91 and cov["by_surface"]["studio"]["missing"] == 763
+    assert cov["by_surface"]["studio"]["present"] == 431 and cov["by_surface"]["studio"]["missing"] == 424
     assert cov["by_surface"]["android"]["present"] == 16 and cov["by_surface"]["android"]["missing"] == 838
     assert cov["by_surface"]["cli"]["coverage_pct"] == 100.0 and cov["by_surface"]["mcp"]["coverage_pct"] == 100.0
 

@@ -23,7 +23,7 @@ public sealed partial class BackupPage : Page
             if (file is null) return;
             try
             {
-                var dest = new BackupService().Restore(file.Path);
+                var dest = await BackgroundWork.Run(() => new BackupService().Restore(file.Path));
                 StatusText.Text = "已恢复到：" + dest;
             }
             catch (Exception ex)
@@ -34,11 +34,15 @@ public sealed partial class BackupPage : Page
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnRestore"); }
     }
 
-    private void OnCreate(object sender, RoutedEventArgs e)
+    private void OnCreate(object sender, RoutedEventArgs e) => _ = CreateAsync();
+
+    // SR-17：整根 zip 放后台，不冻结 UI。
+    private async Task CreateAsync()
     {
         try
         {
-            var path = new BackupService().Create(HomePaths.DataHome());
+            StatusText.Text = "备份中…（后台执行）";
+            var path = await BackgroundWork.Run(() => new BackupService().Create(HomePaths.DataHome()));
             StatusText.Text = "已备份：" + path;
         }
         catch (Exception ex)

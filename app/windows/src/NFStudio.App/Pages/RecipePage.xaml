@@ -5,15 +5,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="10" Padding="24">
-            <TextBlock Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="RecipePage_TextBlock_01" Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" />
-                <Button x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
-                <Button x:Name="InduceButton" Content="从样例起做法（反推向导）" Click="OnInduce" AutomationProperties.Name="从样例起做法：打开样例反推向导" />
-                <Button x:Name="RecordButton" Content="开始录制（录制为做法）" Click="OnRecord" AutomationProperties.Name="开始录制：打开录制为做法向导" />
-    <Button x:Name="WhoUsesButton" Content="谁在用（引用影响面）" Click="OnWhoUses" AutomationProperties.Name="查看当前所选做法被哪些对象引用（谁在用）" />
+                <Button x:Uid="RecipePage_LoadCardButton" x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" />
+                <Button x:Uid="RecipePage_RecipeStartButton" x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
+                <Button x:Uid="RecipePage_InduceButton" x:Name="InduceButton" Content="从样例起做法（反推向导）" Click="OnInduce" AutomationProperties.Name="从样例起做法：打开样例反推向导" />
+                <Button x:Uid="RecipePage_RecordButton" x:Name="RecordButton" Content="开始录制（录制为做法）" Click="OnRecord" AutomationProperties.Name="开始录制：打开录制为做法向导" />
+    <Button x:Uid="RecipePage_WhoUsesButton" x:Name="WhoUsesButton" Content="谁在用（引用影响面）" Click="OnWhoUses" AutomationProperties.Name="查看当前所选做法被哪些对象引用（谁在用）" />
             </StackPanel>
             <TextBlock x:Name="StatusText" />
             <TextBlock x:Name="RecipeCardStatusText" TextWrapping="Wrap" />
@@ -30,11 +30,11 @@
             <TextBlock x:Name="RecipeCardGapsText" TextWrapping="Wrap" />
             <TextBlock x:Name="RecipeStartStatusText" TextWrapping="Wrap" />
             <!-- V6-18 做法升级与迁移：先 diff → 受影响旧单 → 只读预览 → 显式迁移/继续旧版 → 可回滚 -->
-            <TextBlock Text="做法升级与迁移（V6-18：diff → 受影响旧单 → 只读预览 → 显式迁移或继续旧版 → 可回滚）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecipePage_TextBlock_02" Text="做法升级与迁移（V6-18：diff → 受影响旧单 → 只读预览 → 显式迁移或继续旧版 → 可回滚）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBlock x:Name="UpgradeLinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="关联能力：V6-07 地址 V6-08 做法卡 V6-16 运行锁" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="UpgradeRefreshButton" Content="扫描升级候选（只读）" Click="OnUpgradeRefresh" AutomationProperties.Name="扫描做法升级候选与受影响旧单（只读，旧单不自动升级）" />
-                <Button x:Name="UpgradeDiffButton" Content="对比两版 diff（只读）" Click="OnUpgradeDiff" AutomationProperties.Name="对比所选升级项前后两版做法的字段差异（只读）" />
+                <Button x:Uid="RecipePage_UpgradeRefreshButton" x:Name="UpgradeRefreshButton" Content="扫描升级候选（只读）" Click="OnUpgradeRefresh" AutomationProperties.Name="扫描做法升级候选与受影响旧单（只读，旧单不自动升级）" />
+                <Button x:Uid="RecipePage_UpgradeDiffButton" x:Name="UpgradeDiffButton" Content="对比两版 diff（只读）" Click="OnUpgradeDiff" AutomationProperties.Name="对比所选升级项前后两版做法的字段差异（只读）" />
             </StackPanel>
             <TextBlock x:Name="UpgradeStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="做法升级状态文字：只读提示，旧单不自动升级" />
             <ListView x:Name="UpgradeList" Height="120" SelectionMode="Single" SelectionChanged="OnUpgradeSelected" KeyDown="OnUpgradeListKeyDown" AutomationProperties.Name="做法升级候选列表：recipe 旧版到新版 semver 是否 breaking 受影响数" />
@@ -42,34 +42,34 @@
             <ListView x:Name="UpgradeDiffList" Height="170" SelectionMode="None" AutomationProperties.Name="diff 变更清单：path 类型 旧值 新值 breaking 文字与符号，不只靠颜色" />
             <ListView x:Name="AffectedOrdersList" Height="110" SelectionMode="Single" SelectionChanged="OnAffectedOrderSelected" AutomationProperties.Name="受影响旧单列表：订单 revision 状态 是否当前 head" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="UpgradeOrderIdBox" Header="受影响旧单 id（选中旧单自动填）" Width="260" AutomationProperties.Name="迁移预览的旧单 id" />
-                <TextBox x:Name="UpgradeRevisionBox" Header="revision（可空=当前 head；旧快照只读）" Width="200" AutomationProperties.Name="迁移预览的旧单 revision，可空等于当前 head" />
+                <TextBox x:Uid="RecipePage_UpgradeOrderIdBox" x:Name="UpgradeOrderIdBox" Header="受影响旧单 id（选中旧单自动填）" Width="260" AutomationProperties.Name="迁移预览的旧单 id" />
+                <TextBox x:Uid="RecipePage_UpgradeRevisionBox" x:Name="UpgradeRevisionBox" Header="revision（可空=当前 head；旧快照只读）" Width="200" AutomationProperties.Name="迁移预览的旧单 revision，可空等于当前 head" />
             </StackPanel>
-            <TextBox x:Name="UpgradeParametersBox" Header="新参数 JSON（可空=沿用旧单参数，不悄悄丢旧参数）" AcceptsReturn="True" TextWrapping="Wrap" Height="64" AutomationProperties.Name="迁移预览与迁移的新参数 JSON，可空则沿用旧单参数" />
+            <TextBox x:Uid="RecipePage_UpgradeParametersBox" x:Name="UpgradeParametersBox" Header="新参数 JSON（可空=沿用旧单参数，不悄悄丢旧参数）" AcceptsReturn="True" TextWrapping="Wrap" Height="64" AutomationProperties.Name="迁移预览与迁移的新参数 JSON，可空则沿用旧单参数" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="UpgradePlanPathBox" Header="plan JSON 路径（可空=can_build unknown 不冒充通过）" Width="420" AutomationProperties.Name="can_build 与 dry-run 预判的装配计划路径，可空" />
-                <TextBox x:Name="UpgradeInventoryPathBox" Header="inventory 路径（可空=root/inventory.json）" Width="320" AutomationProperties.Name="can_build 预判的 inventory 路径，可空" />
+                <TextBox x:Uid="RecipePage_UpgradePlanPathBox" x:Name="UpgradePlanPathBox" Header="plan JSON 路径（可空=can_build unknown 不冒充通过）" Width="420" AutomationProperties.Name="can_build 与 dry-run 预判的装配计划路径，可空" />
+                <TextBox x:Uid="RecipePage_UpgradeInventoryPathBox" x:Name="UpgradeInventoryPathBox" Header="inventory 路径（可空=root/inventory.json）" Width="320" AutomationProperties.Name="can_build 预判的 inventory 路径，可空" />
             </StackPanel>
-            <Button x:Name="UpgradePreviewButton" Content="迁移预览（只读，不写盘）" Click="OnUpgradePreview" AutomationProperties.Name="只读迁移预览：参数问题 blockers can_build 预判与 migration_digest" />
+            <Button x:Uid="RecipePage_UpgradePreviewButton" x:Name="UpgradePreviewButton" Content="迁移预览（只读，不写盘）" Click="OnUpgradePreview" AutomationProperties.Name="只读迁移预览：参数问题 blockers can_build 预判与 migration_digest" />
             <TextBlock x:Name="UpgradePreviewStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="迁移预览结果：impact can_build 预判 参数与默认值" />
             <TextBlock x:Name="UpgradePreviewDigestText" TextWrapping="Wrap" AutomationProperties.Name="预览 migration_digest 与 diff_digest，apply 必须 expected-preview-digest" />
             <ListView x:Name="UpgradePreviewIssuesList" Height="140" SelectionMode="None" AutomationProperties.Name="迁移预览问题清单：param_issue 与 blocker 的 code path message fix" />
-            <TextBox x:Name="UpgradeExpectedDigestBox" Header="expected_preview_digest（preview / rollback-preview 自动填；手贴亦可）" AutomationProperties.Name="expected_preview_digest：预览返回的 migration_digest" />
-            <TextBox x:Name="UpgradeReasonBox" Header="迁移/继续旧版/回滚原因（非空；写入记录审计）" AutomationProperties.Name="迁移 继续旧版 回滚的原因" />
-            <CheckBox x:Name="UpgradeConfirmCheck" Content="我确认显式迁移 / 继续旧版 / 回滚（确认后才写；旧单绝不自动升级）" AutomationProperties.Name="显式确认迁移 继续旧版 或回滚" />
+            <TextBox x:Uid="RecipePage_UpgradeExpectedDigestBox" x:Name="UpgradeExpectedDigestBox" Header="expected_preview_digest（preview / rollback-preview 自动填；手贴亦可）" AutomationProperties.Name="expected_preview_digest：预览返回的 migration_digest" />
+            <TextBox x:Uid="RecipePage_UpgradeReasonBox" x:Name="UpgradeReasonBox" Header="迁移/继续旧版/回滚原因（非空；写入记录审计）" AutomationProperties.Name="迁移 继续旧版 回滚的原因" />
+            <CheckBox x:Uid="RecipePage_UpgradeConfirmCheck" x:Name="UpgradeConfirmCheck" Content="我确认显式迁移 / 继续旧版 / 回滚（确认后才写；旧单绝不自动升级）" AutomationProperties.Name="显式确认迁移 继续旧版 或回滚" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="UpgradeApplyButton" Content="迁移（确认→新 revision；旧 rev 保留）" Click="OnUpgradeApply" AutomationProperties.Name="确认迁移：生成新 order revision 与 applied 记录，旧版本保留" />
-                <Button x:Name="UpgradeStayButton" Content="继续旧版（零改）" Click="OnUpgradeStay" AutomationProperties.Name="显式继续旧版：只写 rejected 记录，旧单旧做法零改" />
-                <Button x:Name="UpgradeRollbackPreviewButton" Content="回滚预览（只读）" Click="OnUpgradeRollbackPreview" AutomationProperties.Name="对已迁移记录做只读回滚预览" />
-                <Button x:Name="UpgradeRollbackButton" Content="回滚（确认→reverse 记录+新 rev）" Click="OnUpgradeRollback" AutomationProperties.Name="确认回滚：追加 reverse 记录与新 revision，恢复旧基线且不删历史" />
-                <Button x:Name="UpgradeVerifyButton" Content="复核选中迁移记录" Click="OnUpgradeVerify" AutomationProperties.Name="只读复核迁移记录的 digest diff order revision 与回滚链" />
-                <Button x:Name="UpgradeListButton" Content="刷新迁移记录" Click="OnUpgradeList" AutomationProperties.Name="刷新迁移 继续 回滚记录列表" />
+                <Button x:Uid="RecipePage_UpgradeApplyButton" x:Name="UpgradeApplyButton" Content="迁移（确认→新 revision；旧 rev 保留）" Click="OnUpgradeApply" AutomationProperties.Name="确认迁移：生成新 order revision 与 applied 记录，旧版本保留" />
+                <Button x:Uid="RecipePage_UpgradeStayButton" x:Name="UpgradeStayButton" Content="继续旧版（零改）" Click="OnUpgradeStay" AutomationProperties.Name="显式继续旧版：只写 rejected 记录，旧单旧做法零改" />
+                <Button x:Uid="RecipePage_UpgradeRollbackPreviewButton" x:Name="UpgradeRollbackPreviewButton" Content="回滚预览（只读）" Click="OnUpgradeRollbackPreview" AutomationProperties.Name="对已迁移记录做只读回滚预览" />
+                <Button x:Uid="RecipePage_UpgradeRollbackButton" x:Name="UpgradeRollbackButton" Content="回滚（确认→reverse 记录+新 rev）" Click="OnUpgradeRollback" AutomationProperties.Name="确认回滚：追加 reverse 记录与新 revision，恢复旧基线且不删历史" />
+                <Button x:Uid="RecipePage_UpgradeVerifyButton" x:Name="UpgradeVerifyButton" Content="复核选中迁移记录" Click="OnUpgradeVerify" AutomationProperties.Name="只读复核迁移记录的 digest diff order revision 与回滚链" />
+                <Button x:Uid="RecipePage_UpgradeListButton" x:Name="UpgradeListButton" Content="刷新迁移记录" Click="OnUpgradeList" AutomationProperties.Name="刷新迁移 继续 回滚记录列表" />
             </StackPanel>
             <TextBlock x:Name="UpgradeResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="迁移 继续旧版 回滚的结果：state new revision digest 与校验" />
             <ListView x:Name="UpgradeMigrationList" Height="130" SelectionMode="Single" SelectionChanged="OnUpgradeMigrationSelected" KeyDown="OnUpgradeMigrationListKeyDown" AutomationProperties.Name="迁移记录列表：state kind 订单 revision 回滚引用" />
             <TextBlock x:Name="UpgradeVerifyText" TextWrapping="Wrap" AutomationProperties.Name="迁移记录复核结果：ok verdict checks issues" />
-            <TextBlock Text="无障碍说明：breaking/impact/state 用文字+符号（BREAKING / ok、⚠ / ✓）表达，不只靠颜色；所有控件可 Tab 聚焦、按钮可 Enter 触发；状态区有 LiveSetting 读屏提示；预览只读，apply/stay/rollback 必须显式确认+原因。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="无障碍说明：不只靠颜色 读屏 键盘可达" />
-            <TextBlock Text="做法卡是只读派生视图（nf-recipe-card/1）；「跑这个」只建 draft 生产单，不 release / 不 run。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecipePage_TextBlock_03" Text="无障碍说明：breaking/impact/state 用文字+符号（BREAKING / ok、⚠ / ✓）表达，不只靠颜色；所有控件可 Tab 聚焦、按钮可 Enter 触发；状态区有 LiveSetting 读屏提示；预览只读，apply/stay/rollback 必须显式确认+原因。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="无障碍说明：不只靠颜色 读屏 键盘可达" />
+            <TextBlock x:Uid="RecipePage_TextBlock_04" Text="做法卡是只读派生视图（nf-recipe-card/1）；「跑这个」只建 draft 生产单，不 release / 不 run。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </StackPanel>
     </ScrollViewer>
 </Page>

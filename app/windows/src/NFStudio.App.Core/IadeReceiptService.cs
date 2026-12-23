@@ -19,9 +19,9 @@ public sealed class IadeReceiptService
     public CoreResponse Create(string subjectDigest, string operation, string actor)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(subjectDigest, "^[0-9a-f]{64}$"))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "subject_digest 非法", "使用 sha256", 2));
+            return Err("subject_digest 非法", "使用 sha256");
         if (string.IsNullOrWhiteSpace(operation) || string.IsNullOrWhiteSpace(actor))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "operation/actor 不能为空", "补充字段", 2));
+            return Err("operation/actor 不能为空", "补充字段");
         var payloadDigest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             Encoding.UTF8.GetBytes(subjectDigest + "\n" + operation + "\n" + actor))).ToLowerInvariant();
         var payload = new JsonObject
@@ -32,7 +32,10 @@ public sealed class IadeReceiptService
             ["operation"] = operation,
             ["actor"] = actor,
             ["created_at"] = DateTimeOffset.UtcNow.ToString("O"),
-            ["payload_digest"] = payloadDigest
+            ["payload_digest"] = payloadDigest,
+            // SR-05：key_fingerprint 不参与签名文本（与核心 receipt_signing_text 的 7 个字段一致），只用于标识签发钥匙。
+            ["key_fingerprint"] = _signing.Fingerprint(),
+            ["public_key"] = _signing.PublicKeyBase64()
         };
         var signature = _signing.Sign(Encoding.UTF8.GetBytes(SigningText(payload)));
         var receipt = (JsonObject)payload.DeepClone();
@@ -41,6 +44,8 @@ public sealed class IadeReceiptService
         var id = payload["id"]!.GetValue<string>();
         var path = Path.Combine(_dir, id + ".json");
         AtomicFile.WriteAllText(path, receipt.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        // SR-05：回执落盘后设为只读，防误改；写入本身是唯一临时文件 + 原子 rename。
+        File.SetAttributes(path, File.GetAttributes(path) | FileAttributes.ReadOnly);
         return new CoreResponse(true, 0, receipt, null);
     }
 
@@ -57,7 +62,7 @@ public sealed class IadeReceiptService
     {
         var signature = receipt["signature"]?.GetValue<string>();
         if (string.IsNullOrEmpty(signature))
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "回执缺 signature", "检查回执", 2));
+            return Err("回执缺 signature", "检查回执");
         var payload = (JsonObject)receipt.DeepClone();
         payload.Remove("signature");
         var subject = payload["subject_digest"]?.GetValue<string>() ?? "";
@@ -67,10 +72,26 @@ public sealed class IadeReceiptService
         var actual = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             Encoding.UTF8.GetBytes(subject + "\n" + operation + "\n" + actor))).ToLowerInvariant();
         if (expected != actual)
-            return new CoreResponse(false, 2, null, new CoreError("NF-E-003", "payload_digest 不匹配", "回执被改", 2));
-        var ok = _signing.Verify(Encoding.UTF8.GetBytes(SigningText(payload)), signature, _signing.PublicKeyBase64());
+            return Err("payload_digest 不匹配", "回执被改");
+        // SR-05：优先用回执自带的公钥验签（换钥后历史回执仍可验证）；只有旧回执才回退本机公钥。
+        var declared = payload["public_key"] is JsonValue pkValue ? (string?)pkValue : null;
+        var declaredFp = payload["key_fingerprint"] is JsonValue fpValue ? (string?)fpValue : null;
+        string? publicKey = declared;
+        if (string.IsNullOrWhiteSpace(publicKey))
+        {
+            publicKey = _signing.ReadPublicKeyBase64();
+            if (string.IsNullOrWhiteSpace(publicKey))
+                return Err("回执缺 public_key 且本机无可用公钥", "检查回执或恢复本机公钥");
+        }
+        if (!string.IsNullOrWhiteSpace(declaredFp) && declaredFp != IadeSigningService.FingerprintOf(publicKey))
+            return Err("key_fingerprint 与公钥不匹配", "回执被改");
+        var ok = _signing.Verify(Encoding.UTF8.GetBytes(SigningText(payload)), signature, publicKey);
         return ok
             ? new CoreResponse(true, 0, new JsonObject { ["verified"] = true }, null)
-            : new CoreResponse(false, 2, null, new CoreError("NF-E-003", "签名不匹配", "回执被改", 2));
+            : Err("签名不匹配", "回执被改");
     }
+
+    private static CoreResponse Err(string message, string fix) =>
+        new CoreResponse(false, 2, null, new CoreError("NF-E-003", message, fix, 2));
+
 }

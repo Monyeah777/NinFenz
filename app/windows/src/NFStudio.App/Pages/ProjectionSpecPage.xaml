@@ -5,36 +5,36 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="形态投影声明（V6-35；nf-projection-spec/1 纯数据：source_kind→form/unit/path/template/order/limit；只改声明换投影；不写死三形；不 eval）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态投影声明标题：声明是纯数据 可校验 有只读预览 确认后应用 仅改声明即可换投影 支持域包新注册形态 模板只允许白名单占位符 不做脚本或表达式求值" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_01" Text="形态投影声明（V6-35；nf-projection-spec/1 纯数据：source_kind→form/unit/path/template/order/limit；只改声明换投影；不写死三形；不 eval）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态投影声明标题：声明是纯数据 可校验 有只读预览 确认后应用 仅改声明即可换投影 支持域包新注册形态 模板只允许白名单占位符 不做脚本或表达式求值" />
+            <Button x:Uid="ProjectionSpecPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源：builtin spec_core_three spec_longform_compact 与 root/projection-specs；source/path/digest 可追" />
 
-            <TextBlock Text="声明列表（只读；projection-spec-list；valid/spec_digest/rules/source；invalid 显式列出）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_02" Text="声明列表（只读；projection-spec-list；valid/spec_digest/rules/source；invalid 显式列出）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="SpecList" Height="140" SelectionMode="Single" SelectionChanged="OnSpecSelected" KeyDown="OnSpecKeyDown" AutomationProperties.Name="投影声明列表：id 版本 标题 valid rules spec_digest 来源；回车加载声明到编辑器" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="RefreshButton" Content="_刷新声明列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新投影声明列表：读 builtin 与 root projection-specs，坏 JSON 与 id 冲突显式列 invalid" />
-                <Button x:Name="ShowButton" Content="查看所选（只读）" Click="OnShow" AutomationProperties.Name="查看所选投影声明：校验并以文本填入声明编辑器" />
+                <Button x:Uid="ProjectionSpecPage_RefreshButton" x:Name="RefreshButton" Content="_刷新声明列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新投影声明列表：读 builtin 与 root projection-specs，坏 JSON 与 id 冲突显式列 invalid" />
+                <Button x:Uid="ProjectionSpecPage_ShowButton" x:Name="ShowButton" Content="查看所选（只读）" Click="OnShow" AutomationProperties.Name="查看所选投影声明：校验并以文本填入声明编辑器" />
             </StackPanel>
 
-            <TextBlock Text="声明 JSON（可编辑；nf-projection-spec/1；只允许 schema/id/version/title/description/source/index_base/rules/spec_digest；rule 字段 id/source_kind/form_id/unit_id/path/template/order/limit）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_03" Text="声明 JSON（可编辑；nf-projection-spec/1；只允许 schema/id/version/title/description/source/index_base/rules/spec_digest；rule 字段 id/source_kind/form_id/unit_id/path/template/order/limit）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBox x:Name="SpecEditor" AcceptsReturn="True" TextWrapping="NoWrap" Height="180" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="投影声明 JSON 编辑器：可编辑模板 路径 单元 顺序 limit 规则；核心负责校验 digest 与模板白名单，不执行任何脚本" />
-            <TextBlock Text="来源 JSON（可选；[{id?,kind,ref,title?,order?}] 或 {sources:[...]}；或只填下面的 source_graph id）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_04" Text="来源 JSON（可选；[{id?,kind,ref,title?,order?}] 或 {sources:[...]}；或只填下面的 source_graph id）" FontWeight="Bold" TextWrapping="Wrap" />
             <TextBox x:Name="SourcesEditor" AcceptsReturn="True" TextWrapping="NoWrap" Height="70" ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="投影来源 JSON 编辑器：typed refs point_unit computed_number quantity 不复制正文；可带 order 供 order=declared 排序" />
-            <TextBox x:Name="SourceGraphBox" PlaceholderText="可选：已存 projection graph id（proj_...；只取其 sources，不改该图）" AutomationProperties.Name="来源图 id：从已存 V6-30 来源图取 sources，只读不改图" />
+            <TextBox x:Uid="ProjectionSpecPage_SourceGraphBox" x:Name="SourceGraphBox" PlaceholderText="可选：已存 projection graph id（proj_...；只取其 sources，不改该图）" AutomationProperties.Name="来源图 id：从已存 V6-30 来源图取 sources，只读不改图" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="ValidateButton" Content="_校验声明（只读）" Click="OnValidate" AccessKey="V" AutomationProperties.Name="校验声明：schema 注册表形态与单元 path 占位符白名单 spec_digest 与冲突；错误逐条 code path message fix" />
-                <Button x:Name="PreviewButton" Content="_预览投影（只读零写盘）" Click="OnPreview" AccessKey="P" AutomationProperties.Name="预览投影：返回将生成的 placements 路径 渲染文本 render_digest graph_digest preview_digest；不写盘 相同输入相同摘要" />
-                <ToggleButton x:Name="ConfirmCheck" Content="我确认应用声明（会经 V6-30 projection-create 写入新 graph；旧 graph 不重写）" AutomationProperties.Name="应用确认：勾选后才允许写入；未勾选只提示不落盘" />
-                <Button x:Name="ApplyButton" Content="_应用声明（写 graph）" Click="OnApply" AccessKey="A" AutomationProperties.Name="应用声明：确认后经 V6-30 projection-create 真实生成 nf-projection-graph；改声明得新 spec_digest 与新派生 graph id；旧 graph 保留" />
+                <Button x:Uid="ProjectionSpecPage_ValidateButton" x:Name="ValidateButton" Content="_校验声明（只读）" Click="OnValidate" AccessKey="V" AutomationProperties.Name="校验声明：schema 注册表形态与单元 path 占位符白名单 spec_digest 与冲突；错误逐条 code path message fix" />
+                <Button x:Uid="ProjectionSpecPage_PreviewButton" x:Name="PreviewButton" Content="_预览投影（只读零写盘）" Click="OnPreview" AccessKey="P" AutomationProperties.Name="预览投影：返回将生成的 placements 路径 渲染文本 render_digest graph_digest preview_digest；不写盘 相同输入相同摘要" />
+                <ToggleButton x:Uid="ProjectionSpecPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认应用声明（会经 V6-30 projection-create 写入新 graph；旧 graph 不重写）" AutomationProperties.Name="应用确认：勾选后才允许写入；未勾选只提示不落盘" />
+                <Button x:Uid="ProjectionSpecPage_ApplyButton" x:Name="ApplyButton" Content="_应用声明（写 graph）" Click="OnApply" AccessKey="A" AutomationProperties.Name="应用声明：确认后经 V6-30 projection-create 真实生成 nf-projection-graph；改声明得新 spec_digest 与新派生 graph id；旧 graph 保留" />
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达（合法 不合法 预览通过 已应用 已存在 需确认），不只颜色" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要：spec_digest graph_digest preview_digest projection_digest graph_id path" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-PSPEC 错误码 message path fix 或声明 issues code path message fix" />
             <ListView x:Name="IssueList" Height="110" SelectionMode="None" AutomationProperties.Name="校验/预览问题列表：code path message fix；空列表表示通过" />
-            <TextBlock Text="将生成的放置（预览/应用结果：placement id form unit_id path → rendered · render_digest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_05" Text="将生成的放置（预览/应用结果：placement id form unit_id path → rendered · render_digest）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="PlacementList" Height="160" SelectionMode="None" AutomationProperties.Name="投影放置预览列表：placement id 形态 单元 路径 渲染文本 render_digest 规则 id 模板" />
-            <TextBlock Text="说明：读操作（validate/show/list/preview）不改任何文件；apply 未经确认零写入；模板只做白名单 {placeholder} 替换（point_unit: id/title/label/statement/version；computed_number: id/value/display/unit；quantity: value/display/unit/locale），脚本/eval/任意表达式一律拒。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="ProjectionSpecPage_TextBlock_06" Text="说明：读操作（validate/show/list/preview）不改任何文件；apply 未经确认零写入；模板只做白名单 {placeholder} 替换（point_unit: id/title/label/statement/version；computed_number: id/value/display/unit；quantity: value/display/unit/locale），脚本/eval/任意表达式一律拒。本机 WinUI 构建/UI smoke 未跑时在方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

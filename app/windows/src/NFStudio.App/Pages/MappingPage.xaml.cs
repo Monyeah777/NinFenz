@@ -314,37 +314,44 @@ public sealed partial class MappingPage : Page
         }
     }
 
-    private (string path, JsonObject? order) ReadOrder()
+    private (string path, JsonObject? order, string raw) ReadOrder()
     {
         var id = OrderIdBox.Text.Trim();
-        if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null); }
+        if (id.Length == 0) { SetStatus("请先填生产单 id（po_...）"); return ("", null, ""); }
         if (!id.StartsWith("po_", StringComparison.Ordinal) || id.IndexOfAny(new[] { '/', '\\', '.' }) >= 0) // SR-08：禁止 .. 穿越
-        { SetStatus("生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）"); return ("", null); }
+        { SetStatus("生产单 id 不合法（必须 po_ 开头，不能含 / \\ .）"); return ("", null, ""); }
         var root = _svc.Mappings?.Root ?? "";
         var path = Path.Combine(root, "orders", id + ".json");
-        if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null); }
+        if (!File.Exists(path)) { SetStatus("生产单不存在：" + path); return (path, null, ""); }
         try
         {
-            return (path, JsonNode.Parse(File.ReadAllText(path)) as JsonObject);
+            var raw = File.ReadAllText(path);
+            return (path, JsonNode.Parse(raw) as JsonObject, raw);
         }
         catch (Exception ex)
         {
             ErrorText.Text = "读取生产单失败：" + ex.Message;
-            return (path, null);
+            return (path, null, "");
         }
     }
 
     private void OnArchive(object sender, RoutedEventArgs e)
     {
         if (_svc.Mappings is null) return;
-        var (path, order) = ReadOrder();
+        var (path, order, raw) = ReadOrder();
         if (order is null) return;
         var res = _svc.Mappings.Archive(order, SelectedMappingId(), IntOf(MappingVersionBox.Text), SlotBox.Text.Trim(),
             DatasetIdBox.Text.Trim(), null, ConfirmCheck.IsChecked == true, null, null);
         if (res.Ok && res.Result is JsonObject r && r["order"] is JsonObject updated)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            AtomicFile.WriteAllText(path, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+            // SR-22：只有订单文件仍是刚读取的版本才原子写回，否则报告冲突不覆盖。
+            if (!AtomicFile.WriteAllTextIfUnchanged(path, raw, updated.ToJsonString(new JsonSerializerOptions { WriteIndented = true })))
+            {
+                ErrorText.Text = "生产单已被其他窗口或进程修改；归档未写回，请重新加载";
+                SetStatus("归档写回冲突：未覆盖他人的更新");
+                return;
+            }
             DigestText.Text = "archived " + S(r["mapping_id"]) + "@" + S(r["mapping_version"]) + " · already=" + Truth(r["already"]) + " · mapping_digest=" + S(r["mapping_digest"]);
             OrderText.Text = "archive: slot=" + S(r["slot"]) + " · mapping_digest=" + S(r["mapping_digest"]) + " · dataset_id=" + S(r["archive"]?["dataset_id"]) + " · source_header_digest=" + S(r["archive"]?["source_header_digest"]);
             SetStatus("已归档映射快照到生产单 input_mappings（仅 draft；旧单不变）");
@@ -359,7 +366,7 @@ public sealed partial class MappingPage : Page
     private void OnOrderView(object sender, RoutedEventArgs e)
     {
         if (_svc.Mappings is null) return;
-        var (_path, order) = ReadOrder();
+        var (_path, order, _raw) = ReadOrder();
         if (order is null) return;
         var res = _svc.Mappings.OrderView(order);
         if (res.Result is JsonObject r)

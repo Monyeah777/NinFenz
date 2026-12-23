@@ -6,57 +6,57 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="AI 动作 = 类型化操作（V6-47 · nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：AI/agent 只能调已注册的 kind（slot-edit 改槽 / block-rewrite 改选中块 / suggestion-insert 插建议 / query 查 / validate 验）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ 显式确认 apply（校验 before_digest/契约）→ 可 undo/redo；整会话可回退到初始/指定 seq；每次动作都进只追加 journal，可 replay 重建状态 digest 与执行一致。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 动作类型化操作标题：V6-47：已注册 kind 白名单 slot-edit block-rewrite suggestion-insert query validate；无直接追加文本后门；预览 不写目标；应用 需确认；可撤销 重做；整会话撤销；journal 只追加 可回放 篡改拒绝" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="AiActionsPage_TextBlock_01" Text="AI 动作 = 类型化操作（V6-47 · nf-ai-action/1 · nf-action-journal/1 · nf-ai-doc/1）：AI/agent 只能调已注册的 kind（slot-edit 改槽 / block-rewrite 改选中块 / suggestion-insert 插建议 / query 查 / validate 验）；append-text 等未注册 kind 拒；mutating 先 preview（不写 target）→ 显式确认 apply（校验 before_digest/契约）→ 可 undo/redo；整会话可回退到初始/指定 seq；每次动作都进只追加 journal，可 replay 重建状态 digest 与执行一致。" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="AI 动作类型化操作标题：V6-47：已注册 kind 白名单 slot-edit block-rewrite suggestion-insert query validate；无直接追加文本后门；预览 不写目标；应用 需确认；可撤销 重做；整会话撤销；journal 只追加 可回放 篡改拒绝" />
+            <Button x:Uid="AiActionsPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：kinds show journal sessions replay verify 只读不写；preview 只写 journal preview 事件不改 target；query validate 只读零写；apply undo redo session-undo 写 journal 与 target；reject 只写 journal" />
 
-            <TextBlock Text="1) 已注册动作类型（白名单）与 preview（mutating 只写 journal preview，不写 target）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiActionsPage_TextBlock_02" Text="1) 已注册动作类型（白名单）与 preview（mutating 只写 journal preview，不写 target）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <ComboBox x:Name="KindBox" Width="200" SelectedIndex="0" TabIndex="1" AutomationProperties.Name="动作 kind 选择框：只允许 5 个注册 kind；slot-edit block-rewrite suggestion-insert 是 mutating；query validate 只读；append-text 不在列表里">
-                    <ComboBoxItem Content="slot-edit" />
-                    <ComboBoxItem Content="block-rewrite" />
-                    <ComboBoxItem Content="suggestion-insert" />
-                    <ComboBoxItem Content="query" />
-                    <ComboBoxItem Content="validate" />
+                    <ComboBoxItem x:Uid="AiActionsPage_ComboBoxItem_01" Content="slot-edit" />
+                    <ComboBoxItem x:Uid="AiActionsPage_ComboBoxItem_02" Content="block-rewrite" />
+                    <ComboBoxItem x:Uid="AiActionsPage_ComboBoxItem_03" Content="suggestion-insert" />
+                    <ComboBoxItem x:Uid="AiActionsPage_ComboBoxItem_04" Content="query" />
+                    <ComboBoxItem x:Uid="AiActionsPage_ComboBoxItem_05" Content="validate" />
                 </ComboBox>
-                <Button x:Name="KindsButton" Content="查看已注册 kind（只读）" Click="OnKinds" AccessKey="K" TabIndex="2" AutomationProperties.Name="查看已注册 kind 白名单：调用 action-kinds 显示 5 个 kind mutating 必填参数 可选参数 参数模式 与 kinds_digest；没有 append-text 或直接写文本 op" />
+                <Button x:Uid="AiActionsPage_KindsButton" x:Name="KindsButton" Content="查看已注册 kind（只读）" Click="OnKinds" AccessKey="K" TabIndex="2" AutomationProperties.Name="查看已注册 kind 白名单：调用 action-kinds 显示 5 个 kind mutating 必填参数 可选参数 参数模式 与 kinds_digest；没有 append-text 或直接写文本 op" />
             </StackPanel>
-            <TextBox x:Name="TargetBox" PlaceholderText="目标相对路径（root 内 nf-ai-doc/1 JSON，如 drafts/doc.json）" TabIndex="3" AutomationProperties.Name="目标文档输入框：数据根内相对路径 的 nf-ai-doc JSON 文档；slot-edit 改槽位文本；block-rewrite 改块；suggestion-insert 追加建议；query validate 只读" />
-            <TextBox x:Name="ArgsBox" Height="70" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="args JSON（slot-edit: {&quot;slot&quot;:&quot;SLT-01&quot;,&quot;text&quot;:&quot;…&quot;}；block-rewrite: {&quot;block_id&quot;:&quot;b_01&quot;,&quot;text&quot;:&quot;…&quot;}；query: {&quot;query&quot;:&quot;…&quot;}）" TabIndex="4" AutomationProperties.Name="类型化参数输入框：args JSON 对象；未知参数 槽位 块 不存在 空编辑 都以 NF-ACT-006 拒；query validate 为只读参数" />
+            <TextBox x:Uid="AiActionsPage_TargetBox" x:Name="TargetBox" PlaceholderText="目标相对路径（root 内 nf-ai-doc/1 JSON，如 drafts/doc.json）" TabIndex="3" AutomationProperties.Name="目标文档输入框：数据根内相对路径 的 nf-ai-doc JSON 文档；slot-edit 改槽位文本；block-rewrite 改块；suggestion-insert 追加建议；query validate 只读" />
+            <TextBox x:Uid="AiActionsPage_ArgsBox" x:Name="ArgsBox" Height="70" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="args JSON（slot-edit: {&quot;slot&quot;:&quot;SLT-01&quot;,&quot;text&quot;:&quot;…&quot;}；block-rewrite: {&quot;block_id&quot;:&quot;b_01&quot;,&quot;text&quot;:&quot;…&quot;}；query: {&quot;query&quot;:&quot;…&quot;}）" TabIndex="4" AutomationProperties.Name="类型化参数输入框：args JSON 对象；未知参数 槽位 块 不存在 空编辑 都以 NF-ACT-006 拒；query validate 为只读参数" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ActorBox" Width="160" PlaceholderText="actor（如 agent:me）" TabIndex="5" AutomationProperties.Name="来源 actor 输入框：谁 发起 这个 动作；进 action actor 与 journal 事件 by" />
-                <TextBox x:Name="ModelBox" Width="140" PlaceholderText="model（可选）" TabIndex="6" AutomationProperties.Name="模型名输入框：可选；只记录来源 不调用模型" />
-                <TextBox x:Name="ProviderBox" Width="120" PlaceholderText="provider（可选）" TabIndex="7" AutomationProperties.Name="供应方输入框：可选 来源 供应方" />
-                <TextBox x:Name="SessionBox" Width="220" PlaceholderText="session_id（可选 as_…）" TabIndex="8" AutomationProperties.Name="会话编号输入框：可选 已有 as 开头 16 位十六进制 会话；省略则 按 actor goal at 派生 新会话" />
-                <TextBox x:Name="GoalBox" Width="200" PlaceholderText="goal（可选，会话目标）" TabIndex="9" AutomationProperties.Name="会话目标输入框：可选 首次 preview 写入 journal goal" />
-                <Button x:Name="PreviewButton" Content="preview（不写目标）" Click="OnPreview" AccessKey="P" TabIndex="10" AutomationProperties.Name="预览动作：调用 action-preview；mutating 只写 journal preview 事件 不写 target；返回 before after 摘要 差异 受影响对象；query validate 只读零写；缺 confirm 或 stale 不在这里发生" />
+                <TextBox x:Uid="AiActionsPage_ActorBox" x:Name="ActorBox" Width="160" PlaceholderText="actor（如 agent:me）" TabIndex="5" AutomationProperties.Name="来源 actor 输入框：谁 发起 这个 动作；进 action actor 与 journal 事件 by" />
+                <TextBox x:Uid="AiActionsPage_ModelBox" x:Name="ModelBox" Width="140" PlaceholderText="model（可选）" TabIndex="6" AutomationProperties.Name="模型名输入框：可选；只记录来源 不调用模型" />
+                <TextBox x:Uid="AiActionsPage_ProviderBox" x:Name="ProviderBox" Width="120" PlaceholderText="provider（可选）" TabIndex="7" AutomationProperties.Name="供应方输入框：可选 来源 供应方" />
+                <TextBox x:Uid="AiActionsPage_SessionBox" x:Name="SessionBox" Width="220" PlaceholderText="session_id（可选 as_…）" TabIndex="8" AutomationProperties.Name="会话编号输入框：可选 已有 as 开头 16 位十六进制 会话；省略则 按 actor goal at 派生 新会话" />
+                <TextBox x:Uid="AiActionsPage_GoalBox" x:Name="GoalBox" Width="200" PlaceholderText="goal（可选，会话目标）" TabIndex="9" AutomationProperties.Name="会话目标输入框：可选 首次 preview 写入 journal goal" />
+                <Button x:Uid="AiActionsPage_PreviewButton" x:Name="PreviewButton" Content="preview（不写目标）" Click="OnPreview" AccessKey="P" TabIndex="10" AutomationProperties.Name="预览动作：调用 action-preview；mutating 只写 journal preview 事件 不写 target；返回 before after 摘要 差异 受影响对象；query validate 只读零写；缺 confirm 或 stale 不在这里发生" />
             </StackPanel>
             <TextBlock x:Name="PreviewText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="预览结果：显示 动作编号 会话 状态 kind target actor 模型 before_digest after_digest summary 受影响对象 与 差异 行" />
             <TextBlock x:Name="ActionText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前动作卡片：显示 status previewed applied undone rejected；events 事件序号；result_digest；redo_count；already；preview before_digest after_digest 与 affected" />
 
-            <TextBlock Text="2) 只读查看：动作 / journal / 会话 / replay / verify" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiActionsPage_TextBlock_03" Text="2) 只读查看：动作 / journal / 会话 / replay / verify" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ActionIdBox" Width="240" PlaceholderText="action_id（aa_&lt;16hex&gt;）" TabIndex="11" KeyDown="OnActionIdKeyDown" AutomationProperties.Name="动作编号输入框：aa 开头 16 位十六进制；用于 显示 应用 撤销 重做 拒绝" />
-                <TextBox x:Name="SeqBox" Width="90" PlaceholderText="seq" TabIndex="12" AutomationProperties.Name="事件序号输入框：可选；按 会话 与 事件序号 找 动作" />
-                <Button x:Name="ShowButton" Content="显示动作（只读）" Click="OnShow" AccessKey="S" TabIndex="13" AutomationProperties.Name="显示动作：调用 action-show 按 动作编号 或 会话 加 事件序号 返回 动作投影 状态 事件 预览 摘要；被改 journal 报 NF-ACT-040 或 NF-ACT-041" />
-                <Button x:Name="SessionsButton" Content="会话列表（只读）" Click="OnSessions" AccessKey="L" TabIndex="14" AutomationProperties.Name="列出动作会话：调用 action-sessions 扫描 agent-sessions 显示 每个 会话 事件数 动作数 状态计数 与 无效 会话 错误码 不 静默 跳过" />
-                <Button x:Name="JournalButton" Content="看 journal 账本（只读）" Click="OnJournal" AccessKey="J" TabIndex="15" AutomationProperties.Name="查看 journal 账本：调用 action-journal 显示 session 每个 entry seq event action_id at by prev_digest entry_digest 与 head_digest journal_digest；复算 摘要链 篡改 拒绝" />
-                <Button x:Name="ReplayButton" Content="回放重建（只读）" Click="OnReplay" AccessKey="R" TabIndex="16" AutomationProperties.Name="回放动作会话：调用 action-replay 从 journal 事件重建 目标 文本 摘要 与 实际 文件 比对；显示 steps 与 replayed_digest live_digest matches_live matches_journal" />
-                <TextBox x:Name="ToSeqBox" Width="120" PlaceholderText="to_seq（默认0）" TabIndex="17" AutomationProperties.Name="整会话撤销目标序号输入框：默认 0 表示 初始 状态；保留 seq 不大于 该值 的 效果" />
-                <Button x:Name="VerifyButton" Content="核验账本（只读）" Click="OnVerify" AccessKey="V" TabIndex="18" AutomationProperties.Name="核验动作账本：调用 action-verify 复核 journal 摘要链 与 live 目标 摘要；issues 逐条 带 错误码 路径 修复 建议；ok 为 假 表示 被改 或 漂移" />
+                <TextBox x:Uid="AiActionsPage_ActionIdBox" x:Name="ActionIdBox" Width="240" PlaceholderText="action_id（aa_&lt;16hex&gt;）" TabIndex="11" KeyDown="OnActionIdKeyDown" AutomationProperties.Name="动作编号输入框：aa 开头 16 位十六进制；用于 显示 应用 撤销 重做 拒绝" />
+                <TextBox x:Uid="AiActionsPage_SeqBox" x:Name="SeqBox" Width="90" PlaceholderText="seq" TabIndex="12" AutomationProperties.Name="事件序号输入框：可选；按 会话 与 事件序号 找 动作" />
+                <Button x:Uid="AiActionsPage_ShowButton" x:Name="ShowButton" Content="显示动作（只读）" Click="OnShow" AccessKey="S" TabIndex="13" AutomationProperties.Name="显示动作：调用 action-show 按 动作编号 或 会话 加 事件序号 返回 动作投影 状态 事件 预览 摘要；被改 journal 报 NF-ACT-040 或 NF-ACT-041" />
+                <Button x:Uid="AiActionsPage_SessionsButton" x:Name="SessionsButton" Content="会话列表（只读）" Click="OnSessions" AccessKey="L" TabIndex="14" AutomationProperties.Name="列出动作会话：调用 action-sessions 扫描 agent-sessions 显示 每个 会话 事件数 动作数 状态计数 与 无效 会话 错误码 不 静默 跳过" />
+                <Button x:Uid="AiActionsPage_JournalButton" x:Name="JournalButton" Content="看 journal 账本（只读）" Click="OnJournal" AccessKey="J" TabIndex="15" AutomationProperties.Name="查看 journal 账本：调用 action-journal 显示 session 每个 entry seq event action_id at by prev_digest entry_digest 与 head_digest journal_digest；复算 摘要链 篡改 拒绝" />
+                <Button x:Uid="AiActionsPage_ReplayButton" x:Name="ReplayButton" Content="回放重建（只读）" Click="OnReplay" AccessKey="R" TabIndex="16" AutomationProperties.Name="回放动作会话：调用 action-replay 从 journal 事件重建 目标 文本 摘要 与 实际 文件 比对；显示 steps 与 replayed_digest live_digest matches_live matches_journal" />
+                <TextBox x:Uid="AiActionsPage_ToSeqBox" x:Name="ToSeqBox" Width="120" PlaceholderText="to_seq（默认0）" TabIndex="17" AutomationProperties.Name="整会话撤销目标序号输入框：默认 0 表示 初始 状态；保留 seq 不大于 该值 的 效果" />
+                <Button x:Uid="AiActionsPage_VerifyButton" x:Name="VerifyButton" Content="核验账本（只读）" Click="OnVerify" AccessKey="V" TabIndex="18" AutomationProperties.Name="核验动作账本：调用 action-verify 复核 journal 摘要链 与 live 目标 摘要；issues 逐条 带 错误码 路径 修复 建议；ok 为 假 表示 被改 或 漂移" />
             </StackPanel>
             <TextBlock x:Name="JournalText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="journal 与 会话 行：显示 事件 序号 类型 动作编号 时间 操作人 前项摘要 项摘要 与 会话 计数 无效 会话" />
             <TextBlock x:Name="ReplayText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="回放 与 核验 结果行：显示 每 事件 后 的 状态 摘要 最终 重建 摘要 实际 摘要 是否 一致 replay_digest verify_digest 与 issues" />
 
-            <TextBlock Text="3) 写门：apply / undo / redo / reject / session-undo（需勾选确认；reject 需原因）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="AiActionsPage_TextBlock_04" Text="3) 写门：apply / undo / redo / reject / session-undo（需勾选确认；reject 需原因）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ReasonBox" Width="300" PlaceholderText="原因（reject 必填；可作审计注记）" TabIndex="19" AutomationProperties.Name="原因输入框：reject 拒绝预览 必须 非空 否则 NF-ACT-031 零写；其它 写动作 可选 注记" />
-                <CheckBox x:Name="ConfirmCheckBox" Content="我确认（apply / undo / redo / session-undo）" TabIndex="20" AutomationProperties.Name="显式确认复选框：apply undo redo session-undo 必须 勾选 否则 NF-ACT-030 拒绝 零写；reject 不需要 勾选 但 需要 原因" />
-                <Button x:Name="ApplyButton" Content="应用 preview（写目标）" Click="OnApply" AccessKey="A" TabIndex="21" AutomationProperties.Name="应用动作：调用 action-apply 需 勾选 确认；仅 previewed；复核 before_digest 过期 报 NF-ACT-020 零写；通过 才 原子写 target 并 追加 apply 事件" />
-                <Button x:Name="UndoButton" Content="撤销（回到 before）" Click="OnUndo" AccessKey="U" TabIndex="22" AutomationProperties.Name="撤销动作：调用 action-undo 需 勾选 确认；仅 applied 且 同 目标 最近 应用；恢复 before_text 并 追加 undo；目标 漂移 报 NF-ACT-020" />
-                <Button x:Name="RedoButton" Content="重做（回到 after）" Click="OnRedo" AccessKey="D" TabIndex="23" AutomationProperties.Name="重做动作：调用 action-redo 需 勾选 确认；仅 undone；写回 after_text 并 追加 redo 事件 redo_count 加一" />
-                <Button x:Name="RejectButton" Content="拒绝 preview（不改目标）" Click="OnReject" AccessKey="X" TabIndex="24" AutomationProperties.Name="拒绝预览：调用 action-reject 需要 非空 原因；只追加 reject 事件 不写 target；rejected 不能 再 apply" />
-                <Button x:Name="SessionUndoButton" Content="整会话撤销到 to_seq" Click="OnSessionUndo" AccessKey="Q" TabIndex="25" AutomationProperties.Name="整会话撤销：调用 action-session-undo 需 勾选 确认；按 应用 序号 倒序 追加 undo 并 恢复 每个 目标 到 指定 seq 状态；journal 永不 删旧 事件；目标 漂移 报 NF-ACT-020 零写" />
+                <TextBox x:Uid="AiActionsPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（reject 必填；可作审计注记）" TabIndex="19" AutomationProperties.Name="原因输入框：reject 拒绝预览 必须 非空 否则 NF-ACT-031 零写；其它 写动作 可选 注记" />
+                <CheckBox x:Uid="AiActionsPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认（apply / undo / redo / session-undo）" TabIndex="20" AutomationProperties.Name="显式确认复选框：apply undo redo session-undo 必须 勾选 否则 NF-ACT-030 拒绝 零写；reject 不需要 勾选 但 需要 原因" />
+                <Button x:Uid="AiActionsPage_ApplyButton" x:Name="ApplyButton" Content="应用 preview（写目标）" Click="OnApply" AccessKey="A" TabIndex="21" AutomationProperties.Name="应用动作：调用 action-apply 需 勾选 确认；仅 previewed；复核 before_digest 过期 报 NF-ACT-020 零写；通过 才 原子写 target 并 追加 apply 事件" />
+                <Button x:Uid="AiActionsPage_UndoButton" x:Name="UndoButton" Content="撤销（回到 before）" Click="OnUndo" AccessKey="U" TabIndex="22" AutomationProperties.Name="撤销动作：调用 action-undo 需 勾选 确认；仅 applied 且 同 目标 最近 应用；恢复 before_text 并 追加 undo；目标 漂移 报 NF-ACT-020" />
+                <Button x:Uid="AiActionsPage_RedoButton" x:Name="RedoButton" Content="重做（回到 after）" Click="OnRedo" AccessKey="D" TabIndex="23" AutomationProperties.Name="重做动作：调用 action-redo 需 勾选 确认；仅 undone；写回 after_text 并 追加 redo 事件 redo_count 加一" />
+                <Button x:Uid="AiActionsPage_RejectButton" x:Name="RejectButton" Content="拒绝 preview（不改目标）" Click="OnReject" AccessKey="X" TabIndex="24" AutomationProperties.Name="拒绝预览：调用 action-reject 需要 非空 原因；只追加 reject 事件 不写 target；rejected 不能 再 apply" />
+                <Button x:Uid="AiActionsPage_SessionUndoButton" x:Name="SessionUndoButton" Content="整会话撤销到 to_seq" Click="OnSessionUndo" AccessKey="Q" TabIndex="25" AutomationProperties.Name="整会话撤销：调用 action-session-undo 需 勾选 确认；按 应用 序号 倒序 追加 undo 并 恢复 每个 目标 到 指定 seq 状态；journal 永不 删旧 事件；目标 漂移 报 NF-ACT-020 零写" />
             </StackPanel>
             <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="结果行：显示 preview 已写入 journal 目标未改动；已应用；已撤销；已重做；已拒绝；整会话撤销 已恢复到 初始或指定 序号；错误 提示 与 错误码" />
             <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="26" AutomationProperties.Name="问题清单：逐条显示 NF-ACT 错误码 路径 消息 与 修复 建议；validate query 与 replay verify 的 issues 都列在这里" />

@@ -16,11 +16,24 @@ public sealed class SecurityService
     public bool Allow(string op, bool networkRequested = false) =>
         !networkRequested && ReadOnlyOps.Contains(op);
 
-    public string Redact(string text)
+    public string Redact(string text) => RedactText(text);
+
+    /// <summary>SR-10/13：日志/错误/崩溃统一脱敏（静态，供日志与 AI 错误调用）。</summary>
+    public static string RedactText(string? text)
     {
-        var result = Regex.Replace(text, @"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[email]");
-        result = Regex.Replace(result, @"(?<!\d)1[3-9]\d{9}(?!\d)", "[phone]");
-        return Regex.Replace(result, @"(?i)(api[_-]?key|token|secret)\s*[:=]\s*\S+", "$1=[redacted]");
+        if (string.IsNullOrEmpty(text)) return text ?? "";
+        var result = Regex.Replace(text, @"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----", "[redacted-private-key]");
+        // URL 内嵌凭据 https://user:pass@host
+        result = Regex.Replace(result, @"(?i)\b(https?|postgres(?:ql)?|mysql|redis|mongodb)://[^/\s:@]+:[^/\s@]+@", "$1://[redacted]@");
+        // 授权头与独立 Bearer / sk- 密钥
+        result = Regex.Replace(result, @"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{4,}", "Bearer [redacted]");
+        result = Regex.Replace(result, @"\bsk-[A-Za-z0-9_-]{8,}", "[redacted]");
+        // JSON 引号形式与 key=value 形式：api_key / token / secret / password / authorization / connection string
+        result = Regex.Replace(result, """(?i)(["']?(?:api[_-]?key|apikey|access[_-]?token|refresh[_-]?token|id[_-]?token|auth[_-]?token|token|client[_-]?secret|secret[_-]?key|secret|password|passwd|pwd|authorization)["']?\s*[:=]\s*["']?)[^"'\s,;}\]]+""", "$1[redacted]");
+        // 连接串中的 Password/Pwd=...；保留其它字段可见
+        result = Regex.Replace(result, @"(?i)\b(password|pwd)\s*=\s*[^;\r\n]+", "$1=[redacted]");
+        result = Regex.Replace(result, @"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", "[email]");
+        return Regex.Replace(result, @"(?<!\d)1[3-9]\d{9}(?!\d)", "[phone]");
     }
 
     public SecurityScan Scan(string externalText)

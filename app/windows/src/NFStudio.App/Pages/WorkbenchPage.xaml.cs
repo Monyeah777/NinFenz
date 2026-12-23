@@ -997,7 +997,7 @@ public sealed partial class WorkbenchPage : Page
         {
             try
             {
-                File.AppendAllText(Path.Combine(HomePaths.DataHome(), "workbench-error.log"), DateTimeOffset.Now + " " + ex + Environment.NewLine);
+                SafeLog.Append(Path.Combine(HomePaths.DataHome(), "workbench-error.log"), DateTimeOffset.Now + " " + ex);
             }
             catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             SetStatus("三源 demo 异常：" + ex.Message);

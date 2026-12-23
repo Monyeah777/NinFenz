@@ -6,44 +6,44 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="可变项声明 / 确定性开关（V6-44 · nf-runtime-variables/1）：显式声明 date/time/random/machine/env 变量 → 当前值 canonical（日期 YYYY-MM-DD、时间 RFC3339 含时区 offset）+ frozen/source/seed/draw + used_by 使用位置；freeze 冻结当前值（同配置幂等），refresh 显式刷新（random draw+1、date/time 按 at；不自动随机）；值/digest 进 run-lock / run.json / 重建判定（old/new 同→stable，不同→variable_drift）；用户能看见哪里用了「今天」" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可变项声明标题：V6-44：显式声明 日期 时间 随机 机器 环境变量 当前值 时区 冻结 来源 种子 使用位置 used_by；冻结 当前值；显式刷新；重建 变量相同 稳定 不同 变量漂移；能看见 哪里用了 今天" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="VariablesPage_TextBlock_01" Text="可变项声明 / 确定性开关（V6-44 · nf-runtime-variables/1）：显式声明 date/time/random/machine/env 变量 → 当前值 canonical（日期 YYYY-MM-DD、时间 RFC3339 含时区 offset）+ frozen/source/seed/draw + used_by 使用位置；freeze 冻结当前值（同配置幂等），refresh 显式刷新（random draw+1、date/time 按 at；不自动随机）；值/digest 进 run-lock / run.json / 重建判定（old/new 同→stable，不同→variable_drift）；用户能看见哪里用了「今天」" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可变项声明标题：V6-44：显式声明 日期 时间 随机 机器 环境变量 当前值 时区 冻结 来源 种子 使用位置 used_by；冻结 当前值；显式刷新；重建 变量相同 稳定 不同 变量漂移；能看见 哪里用了 今天" />
+            <Button x:Uid="VariablesPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：resolve show list usage audit diff 只读不写 数据根；只有 freeze 与 refresh 写 runtime-variables 目录" />
 
-            <TextBlock Text="1) 变量声明 JSON（[{name,kind:date|time|random|machine|env,timezone?,seed?,env?,used_by:[{slot,path,artifact,anchor}]}]）；缺省读 root/runtime-variables/declaration.json" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBox x:Name="VarsBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="变量声明 JSON（可留空 → 用 root/runtime-variables/declaration.json 或已 freeze 的声明）" TabIndex="1" AutomationProperties.Name="变量声明输入框：变量名 种类 日期 时间 随机 机器 环境 时区 种子 使用位置 used_by；random 必须有 seed；未知 kind 会被拒绝 错误码 NF-VAR-004" />
+            <TextBlock x:Uid="VariablesPage_TextBlock_02" Text="1) 变量声明 JSON（[{name,kind:date|time|random|machine|env,timezone?,seed?,env?,used_by:[{slot,path,artifact,anchor}]}]）；缺省读 root/runtime-variables/declaration.json" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Uid="VariablesPage_VarsBox" x:Name="VarsBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="变量声明 JSON（可留空 → 用 root/runtime-variables/declaration.json 或已 freeze 的声明）" TabIndex="1" AutomationProperties.Name="变量声明输入框：变量名 种类 日期 时间 随机 机器 环境 时区 种子 使用位置 used_by；random 必须有 seed；未知 kind 会被拒绝 错误码 NF-VAR-004" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="AtBox" Width="290" PlaceholderText="at（RFC3339，如 2026-12-18T00:30:00+08:00）" TabIndex="2" KeyDown="OnAtKeyDown" AutomationProperties.Name="显式时钟输入框 at：RFC3339 含 Z 或 时区 offset；用于 date 与 time 解析，缺省系统 UTC；同输入同设置 同 variables_digest" />
-                <Button x:Name="ResolveButton" Content="解析当前变量（只读）" Click="OnResolve" AccessKey="R" TabIndex="3" AutomationProperties.Name="解析当前变量：调用 var-resolve 按声明与显式时钟输出 变量清单 当前值 冻结 来源 variables_digest 运行时变量摘要；不隐式随机" />
-                <Button x:Name="FreezeButton" Content="冻结当前值" Click="OnFreeze" AccessKey="F" TabIndex="4" AutomationProperties.Name="冻结当前值：调用 var-freeze 把当前值固定 frozen 为 true 写 active 与不可变快照；需要 勾选确认 与 非空原因；同配置重复冻结 幂等 同值 同摘要；缺确认 NF-VAR-005 空原因 NF-VAR-006" />
-                <Button x:Name="RefreshButton" Content="显式刷新" Click="OnRefresh" AccessKey="H" TabIndex="5" AutomationProperties.Name="显式刷新变量：调用 var-refresh 按新 at 重算 日期 时间 random 种子 draw 加一 环境 机器 重采；值变化 才有新 id 新摘要 新快照；值未变 changed false 不伪造；需要 勾选确认 与 非空原因" />
+                <TextBox x:Uid="VariablesPage_AtBox" x:Name="AtBox" Width="290" PlaceholderText="at（RFC3339，如 2026-12-18T00:30:00+08:00）" TabIndex="2" KeyDown="OnAtKeyDown" AutomationProperties.Name="显式时钟输入框 at：RFC3339 含 Z 或 时区 offset；用于 date 与 time 解析，缺省系统 UTC；同输入同设置 同 variables_digest" />
+                <Button x:Uid="VariablesPage_ResolveButton" x:Name="ResolveButton" Content="解析当前变量（只读）" Click="OnResolve" AccessKey="R" TabIndex="3" AutomationProperties.Name="解析当前变量：调用 var-resolve 按声明与显式时钟输出 变量清单 当前值 冻结 来源 variables_digest 运行时变量摘要；不隐式随机" />
+                <Button x:Uid="VariablesPage_FreezeButton" x:Name="FreezeButton" Content="冻结当前值" Click="OnFreeze" AccessKey="F" TabIndex="4" AutomationProperties.Name="冻结当前值：调用 var-freeze 把当前值固定 frozen 为 true 写 active 与不可变快照；需要 勾选确认 与 非空原因；同配置重复冻结 幂等 同值 同摘要；缺确认 NF-VAR-005 空原因 NF-VAR-006" />
+                <Button x:Uid="VariablesPage_RefreshButton" x:Name="RefreshButton" Content="显式刷新" Click="OnRefresh" AccessKey="H" TabIndex="5" AutomationProperties.Name="显式刷新变量：调用 var-refresh 按新 at 重算 日期 时间 random 种子 draw 加一 环境 机器 重采；值变化 才有新 id 新摘要 新快照；值未变 changed false 不伪造；需要 勾选确认 与 非空原因" />
             </StackPanel>
 
             <TextBlock x:Name="ManifestText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="运行时变量清单：逐变量 名称 当前值 种类 时区 是否冻结 来源 种子 draw；used_by 使用位置 slot path artifact anchor；变量摘要 variables_digest 与 id" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="变量摘要：variables_digest id captured_at revision 与 CLI 和 MCP 同摘要；captured_at 不进摘要" />
             <ListView x:Name="VariablesList" Height="170" SelectionMode="Single" TabIndex="6" AutomationProperties.Name="变量清单列表：逐行显示 名称 等于 当前值 种类 是否冻结 来源 使用位置 slot path artifact anchor；哪里用了 今天" />
 
-            <TextBlock Text="2) 使用位置与审计（只读）：used_by 的 slot/path/artifact/anchor；[RESOLVED] [UNRESOLVED] [UNVERIFIED] 文字标记；[NF-VAR-020] 未记录用法 [NF-VAR-021] 声明 artifact 缺失 [NF-VAR-022] 声明了但未出现" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="VariablesPage_TextBlock_03" Text="2) 使用位置与审计（只读）：used_by 的 slot/path/artifact/anchor；[RESOLVED] [UNRESOLVED] [UNVERIFIED] 文字标记；[NF-VAR-020] 未记录用法 [NF-VAR-021] 声明 artifact 缺失 [NF-VAR-022] 声明了但未出现" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="IdBox" Width="200" PlaceholderText="rv_... 或 active" Text="active" TabIndex="7" AutomationProperties.Name="运行时变量清单 id 输入框：rv_ 开头 16 位十六进制 或 active；显示 已保存 快照 或 当前冻结清单" />
-                <TextBox x:Name="RunDirBox" Width="280" PlaceholderText="run 目录（如 runs/po_x/r1-01）" TabIndex="8" AutomationProperties.Name="运行目录输入框：run 目录 相对 数据根；usage 核验 used_by artifact 是否存在；audit 扫描 result.md result.html 对照 used_by" />
-                <Button x:Name="ShowButton" Content="显示清单（只读）" Click="OnShow" AccessKey="S" TabIndex="9" AutomationProperties.Name="显示运行时变量清单：调用 var-show 复算 变量摘要 与 id 自洽 被改 拒绝 错误码 NF-VAR-002；逐变量显示 当前值 时区 冻结 来源 与 使用位置 used_by" />
-                <Button x:Name="ListButton" Content="列出快照与运行清单（只读）" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出运行时变量快照 与 运行清单：调用 var-list 扫描 数据根 runtime-variables 与 runs 的 lock 运行变量摘要 坏文件 被改 不静默跳过" />
-                <Button x:Name="UsageButton" Content="哪里用了它（只读）" Click="OnUsage" AccessKey="U" TabIndex="11" AutomationProperties.Name="查看变量使用位置：调用 var-usage 展平 每个变量 的 used_by 定位 slot path artifact anchor；给运行目录时 核验 artifact 存在 已定位 未找到 未核验；用户能看见 哪里用了 今天" />
-                <Button x:Name="AuditButton" Content="审计实际用法（只读）" Click="OnAudit" AccessKey="A" TabIndex="12" AutomationProperties.Name="审计变量实际用法：调用 var-audit 扫描 结果文件 主内容产物 对照 used_by；出现但未声明 NF-VAR-020 未记录用法；声明 artifact 缺失 NF-VAR-021；声明了但未出现 NF-VAR-022；未给运行目录 未检查 不是通过" />
+                <TextBox x:Uid="VariablesPage_IdBox" x:Name="IdBox" Width="200" PlaceholderText="rv_... 或 active" Text="active" TabIndex="7" AutomationProperties.Name="运行时变量清单 id 输入框：rv_ 开头 16 位十六进制 或 active；显示 已保存 快照 或 当前冻结清单" />
+                <TextBox x:Uid="VariablesPage_RunDirBox" x:Name="RunDirBox" Width="280" PlaceholderText="run 目录（如 runs/po_x/r1-01）" TabIndex="8" AutomationProperties.Name="运行目录输入框：run 目录 相对 数据根；usage 核验 used_by artifact 是否存在；audit 扫描 result.md result.html 对照 used_by" />
+                <Button x:Uid="VariablesPage_ShowButton" x:Name="ShowButton" Content="显示清单（只读）" Click="OnShow" AccessKey="S" TabIndex="9" AutomationProperties.Name="显示运行时变量清单：调用 var-show 复算 变量摘要 与 id 自洽 被改 拒绝 错误码 NF-VAR-002；逐变量显示 当前值 时区 冻结 来源 与 使用位置 used_by" />
+                <Button x:Uid="VariablesPage_ListButton" x:Name="ListButton" Content="列出快照与运行清单（只读）" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出运行时变量快照 与 运行清单：调用 var-list 扫描 数据根 runtime-variables 与 runs 的 lock 运行变量摘要 坏文件 被改 不静默跳过" />
+                <Button x:Uid="VariablesPage_UsageButton" x:Name="UsageButton" Content="哪里用了它（只读）" Click="OnUsage" AccessKey="U" TabIndex="11" AutomationProperties.Name="查看变量使用位置：调用 var-usage 展平 每个变量 的 used_by 定位 slot path artifact anchor；给运行目录时 核验 artifact 存在 已定位 未找到 未核验；用户能看见 哪里用了 今天" />
+                <Button x:Uid="VariablesPage_AuditButton" x:Name="AuditButton" Content="审计实际用法（只读）" Click="OnAudit" AccessKey="A" TabIndex="12" AutomationProperties.Name="审计变量实际用法：调用 var-audit 扫描 结果文件 主内容产物 对照 used_by；出现但未声明 NF-VAR-020 未记录用法；声明 artifact 缺失 NF-VAR-021；声明了但未出现 NF-VAR-022；未给运行目录 未检查 不是通过" />
             </StackPanel>
             <TextBlock x:Name="UsageText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="变量使用位置结果：每个变量 用于 哪些 slot path artifact anchor；已定位 未找到 未核验 文字标记；已定位时给 artifact 路径" />
             <TextBlock x:Name="AuditText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="变量使用审计结果：通过 警告 未检查；出现次数 已声明 未声明；NF-VAR-020 未记录用法 021 artifact 缺失 022 声明未出现；不写数据根" />
 
-            <TextBlock Text="3) 写操确认（冻结/刷新需勾选确认 + 非空原因；fs_write + capability edit + consent；同 id 异内容/损坏 不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="VariablesPage_TextBlock_04" Text="3) 写操确认（冻结/刷新需勾选确认 + 非空原因；fs_write + capability edit + consent；同 id 异内容/损坏 不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <CheckBox x:Name="WriteConfirmCheck" Content="确认冻结/刷新到数据根 runtime-variables（写 op）" TabIndex="13" AutomationProperties.Name="确认冻结 或 刷新 运行时变量：勾选后仍需填写原因；写入 数据根 runtime-variables 目录 旧快照 不覆盖；缺确认 NF-VAR-005 空原因 NF-VAR-006" />
-                <TextBox x:Name="ReasonBox" Width="300" PlaceholderText="冻结/刷新原因（非空）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="冻结 刷新 原因输入框：为什么冻结 或 刷新 运行时变量 必填；空原因 会被拒绝 错误码 NF-VAR-006" />
+                <CheckBox x:Uid="VariablesPage_WriteConfirmCheck" x:Name="WriteConfirmCheck" Content="确认冻结/刷新到数据根 runtime-variables（写 op）" TabIndex="13" AutomationProperties.Name="确认冻结 或 刷新 运行时变量：勾选后仍需填写原因；写入 数据根 runtime-variables 目录 旧快照 不覆盖；缺确认 NF-VAR-005 空原因 NF-VAR-006" />
+                <TextBox x:Uid="VariablesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="冻结/刷新原因（非空）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="冻结 刷新 原因输入框：为什么冻结 或 刷新 运行时变量 必填；空原因 会被拒绝 错误码 NF-VAR-006" />
             </StackPanel>
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已解析 已显示 已列出 已冻结 已刷新 已审计 未跑" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-VAR 错误码 message path fix；未知种类 缺种子 未冻结 缺确认 空原因 被改 不存在 等直接显示 不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 variables_digest / 使用位置 / 审计 / 冻结刷新回执；只读面不写数据根；写面需勾选确认 + 非空原因；重建 old/new 变量相同→stable，不同→variable_drift；v1 不自动把变量值插值进正文（used_by 声明 + audit 实际出现核对）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="VariablesPage_TextBlock_05" Text="说明：本页经同一 core op 与 CLI/MCP 共享 variables_digest / 使用位置 / 审计 / 冻结刷新回执；只读面不写数据根；写面需勾选确认 + 非空原因；重建 old/new 变量相同→stable，不同→variable_drift；v1 不自动把变量值插值进正文（used_by 声明 + audit 实际出现核对）；本机 WinUI 构建 / UI smoke / 屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

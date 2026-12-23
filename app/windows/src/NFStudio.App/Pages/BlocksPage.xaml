@@ -3,8 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Blocks" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="BlocksPage_TextBlock_01" Text="Blocks" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="SummaryText" />
-        <TextBlock Text="只读分类；不伪造富块编辑。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="BlocksPage_TextBlock_02" Text="只读分类；不伪造富块编辑。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

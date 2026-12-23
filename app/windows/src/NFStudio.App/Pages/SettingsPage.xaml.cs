@@ -16,10 +16,10 @@ public sealed partial class SettingsPage : Page
         AiNetworkToggle.IsOn = _svc.AiConfig.NetworkEnabled;
         AiStatus.Text = "默认离线；API Key 不落盘。";
         AuditSurfaceToggle.IsOn = NFStudio.App.Core.AppSettings.ShowAuditSurface;
-        RefreshCore();
+        _ = RefreshCoreAsync();
     }
 
-    private void OnRefresh(object sender, RoutedEventArgs e) => RefreshCore();
+    private void OnRefresh(object sender, RoutedEventArgs e) => _ = RefreshCoreAsync();
 
     private void OnAuditSurface(object sender, RoutedEventArgs e) =>
         NFStudio.App.Core.AppSettings.SetShowAuditSurface(AuditSurfaceToggle.IsOn);
@@ -54,9 +54,10 @@ public sealed partial class SettingsPage : Page
         });
     }
 
-    private void RefreshCore()
+    // SR-17/20：等待核心加载改为异步，不再在 UI 线程同步等 Ensure 的 Gate。
+    private async Task RefreshCoreAsync()
     {
-        if (!_svc.Ensure())
+        if (!await _svc.EnsureAsync())
         {
             CoreText.Text = "Core: " + (_svc.Error ?? "unavailable");
             return;

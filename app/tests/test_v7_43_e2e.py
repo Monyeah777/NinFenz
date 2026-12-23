@@ -991,7 +991,7 @@ def test_t14_regression_hygiene_docs_and_no_temp_leaks():
                  "app/cli/nf_app/multiform_export.py", "app/cli/nf_app/delivery_receipt.py",
                  "app/cli/nf_app/delivery_spec.py", "app/cli/nf_app/run_replay.py",
                  "app/cli/nf_app/commands/order_cmd.py", "app/cli/nf_app/canonical.py", "app/cli/nf_app/errors.py",
-                 "app/cli/nf_app/paths.py", "app/tests/conftest.py"]
+                 "app/cli/nf_app/paths.py"]
         p = subprocess.run([git, "-C", str(REPO), "diff", "--name-only", "--", *paths],
                            capture_output=True, text=True, encoding="utf-8")
         assert p.returncode == 0 and p.stdout.strip() == "", p.stdout

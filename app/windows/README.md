@@ -1,6 +1,6 @@
 # NF Studio Windows（C# / WinUI 3）
 
-状态（2026-12-13）：**可构建、可启动、可点验**。VS 2022 MSBuild 出 Debug/Release；`publish.ps1` 出框架依赖绿色目录；托管冒烟（App.Core.Tests / App.Core.Smoke / CoreClientSmoke / AiSmoke）本机全绿。**未签名、未在干净目标机验证**，不写成「可分发」。
+状态（2026-12-23）：**可构建、可启动、可点验**。VS 2022 MSBuild 出 Debug/Release；`publish.ps1` 出框架依赖绿色目录；托管冒烟（App.Core.Tests / App.Core.Smoke / CoreClientSmoke / AiSmoke）本机全绿。**未签名、未在干净目标机验证**，不写成「可分发」。
 
 ## 目标
 
@@ -13,8 +13,8 @@
 ```
 src/NFStudio.CoreClient/   # P/Invoke + JSON 信封（零依赖）
 src/NFStudio.App.Core/     # 服务与纯函数：生产链、IADE 数据面、布局、策略、导出历史…
-src/NFStudio.App/          # WinUI 壳：MainWindow + 33 页（IADE 主工作台 WorkbenchPage / 资料页 IadePage）
-tests/                     # 1 个 xUnit + 7 个可执行冒烟（4 个进 CI）
+src/NFStudio.App/          # WinUI 壳：MainWindow + 82 页（IADE 主工作台 WorkbenchPage 等）
+tests/                     # 8 个测试项目（App.Core.Tests / CoreClient.Tests + 6 个可执行冒烟；部分进 app-native CI）
 src/*/bin、obj             # 构建产物（不入仓）
 dist/                      # 本地发布目录（.gitignore 覆盖面，不入仓）
 ```
@@ -23,7 +23,7 @@ dist/                      # 本地发布目录（.gitignore 覆盖面，不入�
 
 - .NET 8 SDK（本机 9.0.321 也能构建 net8.0 目标）
 - Visual Studio 2022（MSBuild + Windows App SDK 1.7）
-- 原生核心：`cargo build --release --manifest-path app/core/Cargo.toml`（产物 `app/core/target/release/nf_app_core.dll`）
+- 原生核心：先 `cd app/core`，再 `cargo build --release --offline`（`.cargo/config` 只在 app/core；从仓库根用 --manifest-path 会绕过它、卡在 crates.io 网络）。产物 `app/core/target/release/nf_app_core.dll`。当前此构建有 113 个 Rust warnings（待清）。
 
 ## 验证（可复跑）
 
@@ -36,9 +36,12 @@ dotnet run --project app/windows/tests/NFStudio.App.Core.Smoke
 # 信封/ABI
 $env:NF_CORE_DLL="$PWD/app/core/target/release/nf_app_core.dll"
 dotnet run --project app/windows/tests/CoreClientSmoke
-# UI 冒烟（需真实桌面与 Debug 构建）
-dotnet run --project app/windows/tests/NFStudio.WorkbenchSmoke -- core
-powershell -File scripts/verify_p2_iade.ps1
+# UI 冒烟（需真实桌面；Release 用 NF_UI_CONFIG=Release）
+$env:NF_CORE_DLL="$PWD/app/core/target/release/nf_app_core.dll"
+$env:NF_UI_CONFIG="Release"
+dotnet run --project app/windows/tests/NFStudio.UiSmoke/NFStudio.UiSmoke.csproj -c Release --nologo
+# Windows 静态门（含内部质量基线棘轮）
+python -m pytest app/tests/test_windows_xaml_wellformed.py app/tests/test_windows_quality_ratchet.py app/tests/test_windows_v6_pages.py app/tests/test_windows_i18n_resources.py app/tests/test_windows_internal_quality_ratchet.py app/tests/test_windows_ops_registered.py app/tests/test_windows_doc_numbers.py app/tests/test_windows_docs_stats.py app/tests/test_windows_risk_ledger.py app/tests/test_windows_csharp_coverage.py app/tests/test_windows_gates_freshness.py app/tests/test_windows_nuget_governance.py -q
 ```
 
 ## 构建与发布

@@ -6,44 +6,44 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="输入指纹锁（V6-38 · nf-input-fingerprint-lock/1）：按 order 槽位的内容寻址输入清单；缺 digest / 内容不符 / 文件缺失直接失败（绝不自动填）；两次运行按 slot diff（added / removed / changed / equal）；verify 复算 lock_digest 并在给 root 时重算实际内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁标题：按槽位内容寻址的输入清单，缺 digest 直接失败 不自动填 两次运行按槽位差异 补齐和校验" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_01" Text="输入指纹锁（V6-38 · nf-input-fingerprint-lock/1）：按 order 槽位的内容寻址输入清单；缺 digest / 内容不符 / 文件缺失直接失败（绝不自动填）；两次运行按 slot diff（added / removed / changed / equal）；verify 复算 lock_digest 并在给 root 时重算实际内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁标题：按槽位内容寻址的输入清单，缺 digest 直接失败 不自动填 两次运行按槽位差异 补齐和校验" />
+            <Button x:Uid="InputLockPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：输入文件从 root 相对路径读取；锁只读构建；保存写入 root/input-locks；不联网 不执行脚本" />
 
-            <TextBlock Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_02" Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；按该单 inputs 槽位读取数据根中的实际输入文件并重算 sha256" />
-                <Button x:Name="BuildButton" Content="构建输入指纹锁（只读）" Click="OnBuild" AccessKey="L" TabIndex="2" AutomationProperties.Name="构建输入指纹锁：调用 input-lock-build 只读复算每个槽位的实际内容 digest 与字节数，缺 digest 直接失败" />
-                <Button x:Name="ShowButton" Content="显示已保存/最新 run 的锁（只读）" Click="OnShow" AccessKey="S" TabIndex="3" AutomationProperties.Name="显示已保存或最新 run 的输入指纹锁：input-lock-show 读 head 或 run 的 input-lock.json，复算摘要" />
+                <TextBox x:Uid="InputLockPage_OrderIdBox" x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；按该单 inputs 槽位读取数据根中的实际输入文件并重算 sha256" />
+                <Button x:Uid="InputLockPage_BuildButton" x:Name="BuildButton" Content="构建输入指纹锁（只读）" Click="OnBuild" AccessKey="L" TabIndex="2" AutomationProperties.Name="构建输入指纹锁：调用 input-lock-build 只读复算每个槽位的实际内容 digest 与字节数，缺 digest 直接失败" />
+                <Button x:Uid="InputLockPage_ShowButton" x:Name="ShowButton" Content="显示已保存/最新 run 的锁（只读）" Click="OnShow" AccessKey="S" TabIndex="3" AutomationProperties.Name="显示已保存或最新 run 的输入指纹锁：input-lock-show 读 head 或 run 的 input-lock.json，复算摘要" />
             </StackPanel>
 
             <TextBlock x:Name="LockDigestText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="输入指纹锁摘要：lock id、lock_digest、order_ref、order_revision、inputs、with_digest、bytes_total；与 CLI 和 MCP 同 digest" />
-            <TextBlock Text="entries 表（slot 主键 / kind / uri / digest / bytes / source；dataset 另显示 dataset_digest）——每行一个槽位，按 slot 升序；展示的是实际内容复算后的锁" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_03" Text="entries 表（slot 主键 / kind / uri / digest / bytes / source；dataset 另显示 dataset_digest）——每行一个槽位，按 slot 升序；展示的是实际内容复算后的锁" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="EntriesList" Height="240" SelectionMode="None" TabIndex="4" AutomationProperties.Name="输入指纹条目表：每行显示 slot、kind、uri、digest、bytes、source，缺 digest 不会有行而会显示错误" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <CheckBox x:Name="SaveConfirmCheck" Content="确认保存到数据根 input-locks（写 op，需确认）" TabIndex="5" AutomationProperties.Name="确认保存输入指纹锁：勾选后仍需填写原因，保存到 root/input-locks 订单目录并写 head" />
-                <TextBox x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="6" AutomationProperties.Name="保存原因输入框：为什么保存这个输入指纹锁，必填，空原因会被拒绝" />
-                <Button x:Name="SaveButton" Content="保存输入指纹锁" Click="OnSave" AccessKey="W" TabIndex="7" AutomationProperties.Name="保存输入指纹锁：input-lock-save 需要勾选确认且原因非空，缺一则拒绝且不写盘" />
+                <CheckBox x:Uid="InputLockPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="确认保存到数据根 input-locks（写 op，需确认）" TabIndex="5" AutomationProperties.Name="确认保存输入指纹锁：勾选后仍需填写原因，保存到 root/input-locks 订单目录并写 head" />
+                <TextBox x:Uid="InputLockPage_SaveReasonBox" x:Name="SaveReasonBox" Width="360" PlaceholderText="保存原因（非空）" TabIndex="6" AutomationProperties.Name="保存原因输入框：为什么保存这个输入指纹锁，必填，空原因会被拒绝" />
+                <Button x:Uid="InputLockPage_SaveButton" x:Name="SaveButton" Content="保存输入指纹锁" Click="OnSave" AccessKey="W" TabIndex="7" AutomationProperties.Name="保存输入指纹锁：input-lock-save 需要勾选确认且原因非空，缺一则拒绝且不写盘" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="VerifyButton" Content="复核当前锁（verify，只读）" Click="OnVerify" AccessKey="V" TabIndex="8" AutomationProperties.Name="复核输入指纹锁：复算 lock_digest 与 id、检查规范化；按数据根逐条重算实际内容并显示 issues，失败不可通过" />
+                <Button x:Uid="InputLockPage_VerifyButton" x:Name="VerifyButton" Content="复核当前锁（verify，只读）" Click="OnVerify" AccessKey="V" TabIndex="8" AutomationProperties.Name="复核输入指纹锁：复算 lock_digest 与 id、检查规范化；按数据根逐条重算实际内容并显示 issues，失败不可通过" />
             </StackPanel>
             <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：ok、verdict、digest_match、id_match、normalized、content_checked、entries_checked 与问题列表（错误码与修复）" />
 
-            <TextBlock Text="两次运行 / 两次保存的输入差异（diff 按 slot 主键：added / removed / changed / equal；旧/新 digest 与 bytes 同时显示，文字标记不只颜色）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_04" Text="两次运行 / 两次保存的输入差异（diff 按 slot 主键：added / removed / changed / equal；旧/新 digest 与 bytes 同时显示，文字标记不只颜色）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="FromPathBox" Width="360" PlaceholderText="runA 目录 / input-lock.json / 已保存锁路径" TabIndex="9" AutomationProperties.Name="旧输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />
-                <TextBox x:Name="ToPathBox" Width="360" PlaceholderText="runB 目录 / input-lock.json / 已保存锁路径" TabIndex="10" AutomationProperties.Name="新输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />
-                <Button x:Name="DiffButton" Content="比较输入差异（只读）" Click="OnDiff" AccessKey="D" TabIndex="11" AutomationProperties.Name="比较两份输入指纹锁：input-lock-diff 按 slot 显示 added removed changed equal 与旧新 digest 字节" />
+                <TextBox x:Uid="InputLockPage_FromPathBox" x:Name="FromPathBox" Width="360" PlaceholderText="runA 目录 / input-lock.json / 已保存锁路径" TabIndex="9" AutomationProperties.Name="旧输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />
+                <TextBox x:Uid="InputLockPage_ToPathBox" x:Name="ToPathBox" Width="360" PlaceholderText="runB 目录 / input-lock.json / 已保存锁路径" TabIndex="10" AutomationProperties.Name="新输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />
+                <Button x:Uid="InputLockPage_DiffButton" x:Name="DiffButton" Content="比较输入差异（只读）" Click="OnDiff" AccessKey="D" TabIndex="11" AutomationProperties.Name="比较两份输入指纹锁：input-lock-diff 按 slot 显示 added removed changed equal 与旧新 digest 字节" />
             </StackPanel>
             <TextBlock x:Name="DiffSummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="差异摘要：total、added、removed、changed、equal 与 diff_digest" />
             <ListView x:Name="DiffList" Height="220" SelectionMode="None" TabIndex="12" AutomationProperties.Name="输入差异列表：每行以 [ADDED] [REMOVED] [CHANGED] [EQUAL] 文字标记开头，显示 slot、old_digest、new_digest、old_bytes、new_bytes、changed_fields" />
 
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已构建 已显示 已复核 通过 失败 已保存 未保存 缺 digest 内容不符 等" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-FPR 错误码 message path fix；缺 digest、内容不符、文件缺失、坏路径、url 未抓取等错误直接显示，不崩溃" />
-            <TextBlock Text="说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_05" Text="说明：本页经同一 core op 与 CLI/MCP 共享 lock_digest/diff_digest/verify 判定；缺 digest 直接失败，不自动填；内联 text 的复核需文本输入；本机 WinUI 构建/UI smoke/屏幕阅读器实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

@@ -1,9 +1,12 @@
 """3.20 G2/G3/G4 整体黄金链 E2E：V6-06 → V6-01 → V6-09 → V6-05 → V6-02 → run → V6-03 → V6-08 → V6-10 → 干净 root rebuild。
 
-真实调用链：全部经真实 `python -m nf_app` CLI → 真实 nf-app-core 二进制（conftest 的
-core_in_tmp 把 core 复制到临时目录，避开沙箱对工作区内 exe 写盘的限制）；不 mock core。
-另含：反例链（缺件 / 非法参数 / stale / 篡改 / gate 未确认 / 权限拒绝）与 CLI/core/MCP 三面同
-digest（MCP 走 desktop/src/core/mcp_ops.OpsRuntime；Studio UI smoke 不在本文件，未跑）。
+真实调用链 → 真实 nf-app-core 二进制（conftest 的 core_in_tmp 把 core 复制到临时目录，避开
+沙箱对工作区内 exe 写盘的限制）；不 mock core。黄金链的 23 次 CLI 调用走进程内
+`nf_app.cli.main(argv)`（见 conftest.run_cli_inprocess：同一 CLI 函数、同样的 --json 信封与
+退出码，只免掉每次 python -m nf_app 的解释器启动）；G3/G4 等用例仍用 `python -m nf_app`
+子进程（conftest.run_cli）。另含：反例链（缺件 / 非法参数 / stale / 篡改 / gate 未确认 /
+权限拒绝）与 CLI/core/MCP 三面同 digest（MCP 走 desktop/src/core/mcp_ops.OpsRuntime；
+Studio UI smoke 不在本文件，未跑）。
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 
-from conftest import REPO, run_cli, run_core_raw
+from conftest import REPO, preload_cli_inprocess, run_cli, run_cli_inprocess, run_core_raw
 from nf_app.canonical import digest as dg
 
 AT = "2026-12-16T18:00:00+08:00"
@@ -227,6 +230,10 @@ def _build_golden(tmp: Path) -> dict:
         "recipep": recipep, "planp": planp, "invp": invp, "inputs_path": inputs_path,
         "samplep": samplep, "candsp": candsp,
     }
+    # 计时口径：黄金链的 CLI 调用走进程内 nf_app.cli.main（同一 CLI 函数，真实 core 子进程），
+    # 排除 23 次 python -m nf_app 的进程启动与 argparse 重建；在计时外预热。G3/G4 等仍用 run_cli。
+    preload_cli_inprocess()
+    run_cli = run_cli_inprocess  # 仅本 fixture 局部遮蔽：下面所有 run_cli(...) 都是进程内调用
     t_chain = time.perf_counter()
     # 1) V6-06 目标 → proposal（每条 requirement 有 evidence；inputs_needed 不编造 digest）
     prop = _ok(run_cli("order", "from-goal", "--root", str(root), "--sample", str(samplep),

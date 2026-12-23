@@ -54,7 +54,7 @@ public static class StartupDiag
             var doc = new Dictionary<string, object?>
             {
                 ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["boot"] = BootId, ["phase"] = phase,
-                ["type"] = ex.GetType().FullName, ["message"] = ex.Message, ["stack"] = ex.ToString()
+                ["type"] = ex.GetType().FullName, ["message"] = SecurityService.RedactText(ex.Message), ["stack"] = SecurityService.RedactText(ex.ToString())
             };
             AtomicFile.WriteAllText(path, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
             foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(20)) { try { File.Delete(old); } catch { } }
@@ -76,7 +76,8 @@ public static class StartupDiag
             var marks = new List<BootMark>();
             if (File.Exists(path))
             {
-                try { marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new(); } catch { marks = new(); }
+                try { marks = JsonSerializer.Deserialize<List<BootMark>>(File.ReadAllText(path)) ?? new(); }
+                catch (Exception corrupt) { marks = new(); StartupDiag.Mark("boot_marks_corrupt", new() { ["error"] = corrupt.GetType().Name }); }
             }
             var recent = marks.Where(m => !m.completed && DateTimeOffset.TryParse(m.at, out var t) && now - t <= TimeSpan.FromMinutes(10)).ToList();
             var recovery = recent.Count >= 2;
@@ -85,7 +86,12 @@ public static class StartupDiag
             AtomicFile.WriteAllText(path, JsonSerializer.Serialize(marks));
             return recovery;
         }
-        catch { return false; }
+        catch (Exception ex)
+        {
+            // SR-24：恢复模式检测失效要留痕，不再静默返回 false。
+            try { Mark("boot_mark_failed", new() { ["error"] = ex.GetType().Name }); } catch (Exception nested) { WriteCrash(nested, "boot_mark_failed"); }
+            return false;
+        }
     }
 
     /// <summary>走到 ready 才算完成启动（崩溃/核心失败会使它保持 incomplete → 计入下次 Recovery 判定）。</summary>

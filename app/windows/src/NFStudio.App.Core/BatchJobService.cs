@@ -23,7 +23,7 @@ public sealed class BatchController
 
 public sealed record BatchEvent(string At, string File, string Status, string Message);
 
-public sealed record BatchJobResult(IReadOnlyList<BatchItemResult> Results, IReadOnlyList<BatchEvent> Events, string ManifestPath);
+public sealed record BatchJobResult(IReadOnlyList<BatchItemResult> Results, IReadOnlyList<BatchEvent> Events, string ManifestPath, bool Cancelled = false);
 
 /// <summary>可暂停/恢复/取消的批处理；失败隔离；写 manifest/事件。</summary>
 public sealed class BatchJobService
@@ -38,9 +38,11 @@ public sealed class BatchJobService
         controller ??= new BatchController();
         var results = new List<BatchItemResult>();
         var events = new List<BatchEvent>();
-        foreach (var file in files.Take(maxItems))
+        var queue = files.Take(maxItems).ToList();
+        var cancelled = false;
+        foreach (var file in queue)
         {
-            if (!controller.Wait()) break;
+            if (!controller.Wait()) { cancelled = true; break; }
             var at = DateTime.UtcNow.ToString("O");
             try
             {
@@ -69,17 +71,21 @@ public sealed class BatchJobService
                 events.Add(new BatchEvent(at, file, "failed", ex.Message));
             }
         }
+        // SR-21：取消不是 done——为未处理项补显式 cancelled 结果/事件，台账据此标 cancelled。
+        if (cancelled) MarkCancelled(results, events, queue);
         var manifestPath = Path.Combine(outDir, ".nf-batch-manifest.json");
         var manifest = new
         {
             schema = "nf-batch-manifest/1",
             created_at = DateTime.UtcNow.ToString("O"),
             budget = new { max_items = maxItems },
-            items = results.Select(r => new { path = r.Path, ok = r.Ok, message = r.Message, sha256 = File.Exists(r.Path) ? Sha(r.Path) : "" }),
+            cancelled,
+            // SR-21：单个源文件不可读不丢整批结果——sha256 留空并保留结果/事件。
+            items = results.Select(r => new { path = r.Path, ok = r.Ok, message = r.Message, sha256 = TrySha(r.Path) }),
             events
         };
         AtomicFile.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, new JsonSerializerOptions { WriteIndented = true }));
-        return new BatchJobResult(results, events, manifestPath);
+        return new BatchJobResult(results, events, manifestPath, cancelled);
     }
 
     public BatchJobResult Replay(string manifestPath, string outDir, BatchController? controller = null)
@@ -95,5 +101,22 @@ public sealed class BatchJobService
         using var sha = SHA256.Create();
         using var stream = File.OpenRead(path);
         return Convert.ToHexString(sha.ComputeHash(stream)).ToLowerInvariant();
+    }
+
+    private static string TrySha(string path)
+    {
+        try { return File.Exists(path) ? Sha(path) : ""; }
+        catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "batch_manifest_sha_failed"); return ""; }
+    }
+
+    private static void MarkCancelled(List<BatchItemResult> results, List<BatchEvent> events, List<string> queue)
+    {
+        var at = DateTime.UtcNow.ToString("O");
+        var handled = new HashSet<string>(results.Select(r => r.Path), StringComparer.OrdinalIgnoreCase);
+        foreach (var file in queue.Where(f => !handled.Contains(f)))
+        {
+            results.Add(new BatchItemResult(file, false, "cancelled"));
+            events.Add(new BatchEvent(at, file, "cancelled", "未处理：用户取消"));
+        }
     }
 }

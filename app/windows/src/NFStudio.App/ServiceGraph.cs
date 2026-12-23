@@ -7,72 +7,78 @@ namespace NFStudio.App;
 /// </summary>
 public sealed class ServiceGraph
 {
+    private static ServiceCatalog _catalog = new();
+
+    /// <summary>原子发布：先构造完整 ServiceCatalog，再一次性换引用（Volatile.Write）。</summary>
+    internal static void Publish(ServiceCatalog next) => Volatile.Write(ref _catalog, next);
     /// <summary>进程唯一快照（组合根）。页面只认它，不再认 AppServices。</summary>
     public static ServiceGraph Current { get; } = new();
 
-    public ProductionWorkbench? Workbench { get; internal set; }
-    public ProductionService? Production { get; internal set; }
-    public ProjectEditor? ProjectEditor { get; internal set; }
-    public PackInstaller? PackInstaller { get; internal set; }
-    public IadeWorkspaceService? IadeWorkspace { get; internal set; }
-    public CcosService? Ccos { get; internal set; }
-    public AgentService? Agent { get; internal set; }
-    public IncrementalService? Incremental { get; internal set; }
-    public MigrationService? Migration { get; internal set; }
-    public DeliveryService? Delivery { get; internal set; }
-    public ProjectValidator? Validator { get; internal set; }
-    public ProductionOrderService? Orders { get; internal set; }
-    public RecipeCardService? RecipeCards { get; internal set; }
-    public RecipeUpgradeService? RecipeUpgrades { get; internal set; }
-    public ReflowService? Reflows { get; internal set; }
-    public InductionService? Inductions { get; internal set; }
-    public RecordingService? Recordings { get; internal set; }
-    public ComboWorkbenchService? ComboWorkbenches { get; internal set; }
-    public DomainPackWizardService? DomainPackWizards { get; internal set; }
-    public ReferenceImpactService? ReferenceImpacts { get; internal set; }
-    public PackageSourceService? PackageSources { get; internal set; }
-    public ObjectTypeService? ObjectTypes { get; internal set; }
-    public DatasetService? Datasets { get; internal set; }
-    public NumberService? Numbers { get; internal set; }
-    public MappingService? Mappings { get; internal set; }
-    public DeliveryFormService? DeliveryForms { get; internal set; }
-    public ProjectionService? Projections { get; internal set; }
-    public CardService? Cards { get; internal set; }
-    public QaService? Qa { get; internal set; }
-    public ConsistencyService? Consistency { get; internal set; }
-    public FormTemplateService? FormTemplates { get; internal set; }
-    public StartService? Starts { get; internal set; }
-    public FormPreviewService? FormPreviews { get; internal set; }
-    public InputLockService? InputLocks { get; internal set; }
-    public RebuildService? Rebuild { get; internal set; }
-    public ImpactService? Impact { get; internal set; }
-    public EnvironmentService? Environments { get; internal set; }
-    public VariablesService? Variables { get; internal set; }
-    public SlotTasksService? SlotTasks { get; internal set; }
-    public CandidatesService? Candidates { get; internal set; }
-    public AiActionsService? AiActions { get; internal set; }
-    public ContextService? Contexts { get; internal set; }
-    public ConstraintService? Constraints { get; internal set; }
-    public ProviderService? Providers { get; internal set; }
-    public LocalModelService? LocalModels { get; internal set; }
-    public AiLedgerService? AiLedger { get; internal set; }
-    public OfflineTaskPackageService? OfflineTaskPackage { get; internal set; }
-    public ReadingSetService? ReadingSet { get; internal set; }
-    public EvidenceGapService? EvidenceGap { get; internal set; }
-    public TaskCenterService? TaskCenter { get; internal set; }
-    public MyActionsService? MyActions { get; internal set; }
-    public ProtectionLockService? ProtectionLocks { get; internal set; }
-    public WorkspaceBundleService? WorkspaceBundles { get; internal set; }
-    public AssemblyViewService? AssemblyViews { get; internal set; }
-    public HumanConfirmationService? HumanConfirm { get; internal set; }
-    public RegressionService? Regression { get; internal set; }
-    public DiffService? Diff { get; internal set; }
-    public ProjectionSpecService? ProjectionSpecs { get; internal set; }
-    public DataStaleService? Stale { get; internal set; }
-    public PointService? Points { get; internal set; }
-    public LengthService? Length { get; internal set; }
-    public string? Error { get; internal set; }
-    public string? ErrorStage { get; internal set; }
+    public ProductionWorkbench? Workbench => Volatile.Read(ref _catalog).Workbench;
+    public ProductionService? Production => Volatile.Read(ref _catalog).Production;
+    public ProjectEditor? ProjectEditor => Volatile.Read(ref _catalog).ProjectEditor;
+    public PackInstaller? PackInstaller => Volatile.Read(ref _catalog).PackInstaller;
+    public IadeWorkspaceService? IadeWorkspace => Volatile.Read(ref _catalog).IadeWorkspace;
+    public CcosService? Ccos => Volatile.Read(ref _catalog).Ccos;
+    public AgentService? Agent => Volatile.Read(ref _catalog).Agent;
+    public IncrementalService? Incremental => Volatile.Read(ref _catalog).Incremental;
+    public MigrationService? Migration => Volatile.Read(ref _catalog).Migration;
+    public DeliveryService? Delivery => Volatile.Read(ref _catalog).Delivery;
+    public ProjectValidator? Validator => Volatile.Read(ref _catalog).Validator;
+    public ProductionOrderService? Orders => Volatile.Read(ref _catalog).Orders;
+    public RecipeCardService? RecipeCards => Volatile.Read(ref _catalog).RecipeCards;
+    public RecipeUpgradeService? RecipeUpgrades => Volatile.Read(ref _catalog).RecipeUpgrades;
+    public ReflowService? Reflows => Volatile.Read(ref _catalog).Reflows;
+    public InductionService? Inductions => Volatile.Read(ref _catalog).Inductions;
+    public RecordingService? Recordings => Volatile.Read(ref _catalog).Recordings;
+    public ComboWorkbenchService? ComboWorkbenches => Volatile.Read(ref _catalog).ComboWorkbenches;
+    public DomainPackWizardService? DomainPackWizards => Volatile.Read(ref _catalog).DomainPackWizards;
+    public ReferenceImpactService? ReferenceImpacts => Volatile.Read(ref _catalog).ReferenceImpacts;
+    public PackageSourceService? PackageSources => Volatile.Read(ref _catalog).PackageSources;
+    public ObjectTypeService? ObjectTypes => Volatile.Read(ref _catalog).ObjectTypes;
+    public DatasetService? Datasets => Volatile.Read(ref _catalog).Datasets;
+    public NumberService? Numbers => Volatile.Read(ref _catalog).Numbers;
+    public MappingService? Mappings => Volatile.Read(ref _catalog).Mappings;
+    public DeliveryFormService? DeliveryForms => Volatile.Read(ref _catalog).DeliveryForms;
+    public ProjectionService? Projections => Volatile.Read(ref _catalog).Projections;
+    public CardService? Cards => Volatile.Read(ref _catalog).Cards;
+    public QaService? Qa => Volatile.Read(ref _catalog).Qa;
+    public ConsistencyService? Consistency => Volatile.Read(ref _catalog).Consistency;
+    public FormTemplateService? FormTemplates => Volatile.Read(ref _catalog).FormTemplates;
+    public StartService? Starts => Volatile.Read(ref _catalog).Starts;
+    public FormPreviewService? FormPreviews => Volatile.Read(ref _catalog).FormPreviews;
+    public InputLockService? InputLocks => Volatile.Read(ref _catalog).InputLocks;
+    public RebuildService? Rebuild => Volatile.Read(ref _catalog).Rebuild;
+    public ImpactService? Impact => Volatile.Read(ref _catalog).Impact;
+    public EnvironmentService? Environments => Volatile.Read(ref _catalog).Environments;
+    public VariablesService? Variables => Volatile.Read(ref _catalog).Variables;
+    public SlotTasksService? SlotTasks => Volatile.Read(ref _catalog).SlotTasks;
+    public CandidatesService? Candidates => Volatile.Read(ref _catalog).Candidates;
+    public AiActionsService? AiActions => Volatile.Read(ref _catalog).AiActions;
+    public ContextService? Contexts => Volatile.Read(ref _catalog).Contexts;
+    public ConstraintService? Constraints => Volatile.Read(ref _catalog).Constraints;
+    public ProviderService? Providers => Volatile.Read(ref _catalog).Providers;
+    public LocalModelService? LocalModels => Volatile.Read(ref _catalog).LocalModels;
+    public AiLedgerService? AiLedger => Volatile.Read(ref _catalog).AiLedger;
+    public OfflineTaskPackageService? OfflineTaskPackage => Volatile.Read(ref _catalog).OfflineTaskPackage;
+    public ReadingSetService? ReadingSet => Volatile.Read(ref _catalog).ReadingSet;
+    public EvidenceGapService? EvidenceGap => Volatile.Read(ref _catalog).EvidenceGap;
+    public TaskCenterService? TaskCenter => Volatile.Read(ref _catalog).TaskCenter;
+    public MyActionsService? MyActions => Volatile.Read(ref _catalog).MyActions;
+    public ProtectionLockService? ProtectionLocks => Volatile.Read(ref _catalog).ProtectionLocks;
+    public WorkspaceBundleService? WorkspaceBundles => Volatile.Read(ref _catalog).WorkspaceBundles;
+    public AssemblyViewService? AssemblyViews => Volatile.Read(ref _catalog).AssemblyViews;
+    public HumanConfirmationService? HumanConfirm => Volatile.Read(ref _catalog).HumanConfirm;
+    public RegressionService? Regression => Volatile.Read(ref _catalog).Regression;
+    public DiffService? Diff => Volatile.Read(ref _catalog).Diff;
+    public ProjectionSpecService? ProjectionSpecs => Volatile.Read(ref _catalog).ProjectionSpecs;
+    public DataStaleService? Stale => Volatile.Read(ref _catalog).Stale;
+    public PointService? Points => Volatile.Read(ref _catalog).Points;
+    public LengthService? Length => Volatile.Read(ref _catalog).Length;
+    public string? Error => Volatile.Read(ref _catalog).Error;
+    public string? ErrorStage => Volatile.Read(ref _catalog).ErrorStage;
     public AiProviderConfig AiConfig => AppServices.AiConfig;
     public bool Ensure() => AppServices.Ensure();
+    public Task<bool> EnsureAsync() => AppServices.EnsureAsync();
+    public void CancelEnsure() => AppServices.CancelEnsure();
 }

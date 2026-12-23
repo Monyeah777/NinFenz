@@ -2,7 +2,7 @@
  "agent_start": {
   "marker": "nf-capability-index",
   "path": "docs/agent/AGENT_START.md",
-  "region_sha256": "77169e62b14fb9753b69803da01173f121c7e8ad22a4b8127780e7d83f4fc39b"
+  "region_sha256": "136434cd7585f8aa748bd51076fa13a39775947882325f4761361afd27ec5778"
  },
  "counts": {
   "examples": 51,
@@ -20,14 +20,14 @@
    "count": 51,
    "path": "app/fixtures/capability-index/verified-examples.json",
    "schema": "nf-capability-index-examples/1",
-   "sha256": "4c5751a8a8ec2f48bbac1a61510cf71dc89396f3533ab1dfda56d44aad611416"
+   "sha256": "5cf31c274af28216f27d24a08da9880d05c7a63efc26ed32cdb5cfbbf0835b62"
   },
   "golden": {
    "path": "app/fixtures/capability-golden/write-examples.json",
    "sha256": "309af206f864a305d05e8392d132ef2d79da2b8daaf1bd3457c5d4d047eae647"
   },
   "registry": {
-   "digest": "e5ca0c680a96c66442f6efe2f3db7d34e451f7ab1ef878b1e208627469b71c9c",
+   "digest": "ad5a0b6fc7d3129fa67a8521dd6eab0513330af945122a564a51872bf9868e5f",
    "entries": 855,
    "path": "app/capability-registry.json",
    "schema": "nf-capability-registry/1",
@@ -2108,8 +2108,8 @@
    "write": 0
   }
  ],
- "index_digest": "5c708bf7d1a863169fd70a7470791613af51465fe1fa8f0a50ac3891d93236a6",
- "index_id": "ci_5c708bf7d1a86316",
+ "index_digest": "cc862ddcce185ae046ac24a3cb52fe26e3feaeeab1a925d032c6336f07c0e96e",
+ "index_id": "ci_cc862ddcce185ae0",
  "llms": {
   "begin": "<!-- nf-capability-index:begin -->",
   "end": "<!-- nf-capability-index:end -->",
@@ -2117,7 +2117,7 @@
   "path": "llms.txt",
   "region_bytes": 3393,
   "region_lines": 13,
-  "region_sha256": "917e69756b1d75c0a77be8634ea323c21be4bcbeb9240a47198b3dcaa6a34fd3"
+  "region_sha256": "40a54fc7f83e1bf5db112ff619b0830ddf5f16ed63d851998429ae59830a78f0"
  },
  "ops": [
   {
@@ -2493,8 +2493,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-list（）",
-   "digest": "3d9945484a3b7d49d25e5595a8facd2f3b6dfe501ef85e89fad3784a9a67af4c",
+   "description": "action-chain-list（`root`）",
+   "digest": "4111233279c11f1ca0df9c5f3a375afc4fcfda6f426d1d07ea5732b40798c00a",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2509,7 +2509,7 @@
     "required": [
      "root"
     ],
-    "sha256": "4fde46075860f781ace54403083645247a79acdf37063ac30a01f1f49b273d4e"
+    "sha256": "1c754deb13a40befe281ea08e9fda9be717d3f8a3cfa318f4b6b6ba163d38bd9"
    },
    "kind": "read",
    "llms": {
@@ -2521,7 +2521,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-list（）",
+   "summary": "action-chain-list（`root`）",
    "title": "action-chain-list"
   },
   {
@@ -2534,8 +2534,8 @@
    "capability": "edit",
    "consent_required": true,
    "deprecated": false,
-   "description": "action-chain-resume（）",
-   "digest": "fa715954dde963f3d40e1d2a0381cca0a76b43f99a1e356f934102801baddb38",
+   "description": "action-chain-resume（`root`, `chain`）",
+   "digest": "e42dff9da9c504fbcd3ce3b5c6611b167dee4cd9a674aee096476562d69880e0",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2551,10 +2551,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/9/input_schema",
     "required": [
-     "root",
-     "chain"
+     "chain",
+     "root"
     ],
-    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
+    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
    },
    "kind": "write",
    "llms": {
@@ -2566,7 +2566,7 @@
    "read_write": "write",
    "side_effect": "fs_write",
    "status": "active",
-   "summary": "action-chain-resume（）",
+   "summary": "action-chain-resume（`root`, `chain`）",
    "title": "action-chain-resume"
   },
   {
@@ -2579,8 +2579,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-show（）",
-   "digest": "30583684b5a20dd14d346fc066da866ac581521de4950b4787438ffee12bcbcf",
+   "description": "action-chain-show（`root`, `chain`）",
+   "digest": "44b6d95d35039992f39be53d10476eeca5f140177d8d161364e661b26c885c5b",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2596,10 +2596,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/10/input_schema",
     "required": [
-     "root",
-     "chain"
+     "chain",
+     "root"
     ],
-    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
+    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
    },
    "kind": "read",
    "llms": {
@@ -2611,7 +2611,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-show（）",
+   "summary": "action-chain-show（`root`, `chain`）",
    "title": "action-chain-show"
   },
   {
@@ -2624,8 +2624,8 @@
    "capability": "edit",
    "consent_required": true,
    "deprecated": false,
-   "description": "action-chain-step（）",
-   "digest": "9599ac6d0109c49dcd1c1bd1c98c9ab84948a6e2c35b27bd70f9cd58cbbacd9a",
+   "description": "action-chain-step（`root`, `chain`）",
+   "digest": "dd64ece27b75e95388fffeb749539d61c78f644f63bd570c7d02a62e555921bf",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2641,10 +2641,10 @@
     "property_count": 2,
     "ref": "app/capability-registry.json#/entries/11/input_schema",
     "required": [
-     "root",
-     "chain"
+     "chain",
+     "root"
     ],
-    "sha256": "c48b8b734ff10efbc152f88de88588e4b2f04daee8e570948c77d6d4ba4869e5"
+    "sha256": "f01f9a2d9e9ccdd83c10b93443c6129b02d8c3c2c0f89a66ad922034f8af7c76"
    },
    "kind": "write",
    "llms": {
@@ -2656,7 +2656,7 @@
    "read_write": "write",
    "side_effect": "fs_write",
    "status": "active",
-   "summary": "action-chain-step（）",
+   "summary": "action-chain-step（`root`, `chain`）",
    "title": "action-chain-step"
   },
   {
@@ -2669,8 +2669,8 @@
    "capability": null,
    "consent_required": false,
    "deprecated": false,
-   "description": "action-chain-verify（）",
-   "digest": "0ca88a61f9213b2b738a7105f6dea94723f07f232398ec90dd1bcb92845d6b4c",
+   "description": "action-chain-verify（`root`, `chain`, `expect_digest?`）",
+   "digest": "7c49dd3a330cfc546c8f31a6f79d80c3ce8642836341d0e59595e55c8c60f14f",
    "domain": "action",
    "example": null,
    "example_status": "not_included",
@@ -2689,10 +2689,10 @@
     "property_count": 3,
     "ref": "app/capability-registry.json#/entries/12/input_schema",
     "required": [
-     "root",
-     "chain"
+     "chain",
+     "root"
     ],
-    "sha256": "bc67d69ef2fd55401bb2fab9a7fcf60617ab56e066d7d392948a3e1d42a557fd"
+    "sha256": "8668f6acc9389742ec190c4563f3cea9d138a81ff3f170a20703eb88dd91caed"
    },
    "kind": "read",
    "llms": {
@@ -2704,7 +2704,7 @@
    "read_write": "read",
    "side_effect": "none",
    "status": "active",
-   "summary": "action-chain-verify（）",
+   "summary": "action-chain-verify（`root`, `chain`, `expect_digest?`）",
    "title": "action-chain-verify"
   },
   {
@@ -7745,7 +7745,7 @@
     "example_name": "capability-get-assemble-run",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "51aca96ceb6e0a1649edf26e1d24550fb04c3c46a2c153821f40c63e625452cb",
+    "expected_digest": "d2d97f9a2afa8fdc9f106891326aa959bce2596c0877b1597577cf0a218513f7",
     "id": "capability-get::capability-get-assemble-run",
     "input": {
      "name": "assemble-run"
@@ -7805,7 +7805,7 @@
     "example_name": "capability-list-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "222091a40eb8b86628fc4727c59f64ab6cd79481f067c2a67b19d410a6c931a6",
+    "expected_digest": "2f8bf68f7d61200ce2a01948f36dc61b7ff54e4c66f7b1680987b2de907b95a4",
     "id": "capability-list::capability-list-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -7857,7 +7857,7 @@
     "example_name": "capability-registry-all",
     "expect_exit": 0,
     "expect_ok": true,
-    "expected_digest": "e8c25485cf190387d30c982f1154ce34e368cffac4b23149f91dcaa036cb3ca5",
+    "expected_digest": "1c14b6ce4d05677bd0828b66b26469c42d73e2b982e32681caffbd5f1340d788",
     "id": "capability-registry::capability-registry-all",
     "input": {},
     "input_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
@@ -22395,13 +22395,19 @@
    "consent_required": false,
    "deprecated": true,
    "description": "iade-workbench-graph（）",
-   "digest": "06a229a03ff8a85736d41749027076fefb66975860e507dfc406649300491dad",
+   "digest": "d986963eb800355ce5b6c8edf72ea8231655c68b8ccb1d0d4b565045eaa43b8b",
    "domain": "iade",
    "example": null,
    "example_status": "not_included",
    "input_schema": {
     "properties": {
+     "artifacts": {
+      "type": "array"
+     },
      "created_at": {
+      "type": "string"
+     },
+     "granularity": {
       "type": "string"
      },
      "home": {
@@ -22409,14 +22415,17 @@
      },
      "include_evidence": {
       "type": "boolean"
+     },
+     "modules": {
+      "type": "array"
      }
     },
-    "property_count": 3,
+    "property_count": 6,
     "ref": "app/capability-registry.json#/entries/368/input_schema",
     "required": [
      "home"
     ],
-    "sha256": "6673ef1ecddb2f8251c8a7aa016e6cd99b291372b713328d9519d003255f26cf"
+    "sha256": "38cbd58089be492e1813ed162f707255caffa0ba2886c18990f7bb00b72cb113"
    },
    "kind": "read",
    "llms": {
@@ -51482,7 +51491,7 @@
    "consent_required": true,
    "deprecated": false,
    "description": "workbench-assemble-v2（）",
-   "digest": "5042b6a6c2fa99eff259ad5aa423674fda5aede88948f205c4db0d5982bbc598",
+   "digest": "22943b8be462db0f7147b81df37644cfcf12d05b12e3b561691201629bb9c10e",
    "domain": "workbench",
    "example": {
     "example_name": "workbench-assemble-v2-golden",
@@ -51527,6 +51536,9 @@
    "example_status": "verified",
    "input_schema": {
     "properties": {
+     "claims": {
+      "type": "array"
+     },
      "draft": {
       "type": "object"
      },
@@ -51537,12 +51549,12 @@
       "type": "object"
      }
     },
-    "property_count": 3,
+    "property_count": 4,
     "ref": "app/capability-registry.json#/entries/840/input_schema",
     "required": [
      "draft"
     ],
-    "sha256": "7493cc1af9af7667377d87aec1112ff9a502b255d1115c73d8f8c81ea143ee98"
+    "sha256": "bbc3ee9dd8f1d228a02b5d21fdf366ac8686f4fc9efddd7455bb466d89d60444"
    },
    "kind": "write",
    "llms": {

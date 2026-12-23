@@ -54,9 +54,7 @@ public sealed class WorkbenchSessionStore
         session.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
         if (session.Rollback.Count > MaxRollback)
             session.Rollback = session.Rollback.Take(MaxRollback).ToList();
-        var tmp = _path + ".tmp";
-        AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(session, Options));
-        File.Move(tmp, _path, overwrite: true);
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(session, Options));
     }
 
     private static readonly JsonSerializerOptions Options = new()

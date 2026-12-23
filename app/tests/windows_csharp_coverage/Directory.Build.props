@@ -1,0 +1,9 @@
+<Project>
+  <!-- Keep dotnet build output OUT of app/tests: app/tests/test_text_hygiene.py scans .json/.txt
+       under app/tests recursively and does not skip bin/obj (generated files are CRLF).
+       app/windows/build/ is gitignored. -->
+  <PropertyGroup>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../windows/build/coverage-tests/bin/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../windows/build/coverage-tests/obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

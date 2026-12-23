@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- G-04: C# coverage measurement project (2026-12-23).
+       Lives under app/tests because this subagent may only add new files there; it links the
+       existing CoreResponseTests.cs instead of duplicating test logic, and adds the
+       coverlet.collector data collector so dotnet test with the "XPlat Code Coverage" collector
+       emits coverage.cobertura.xml. Scope = NFStudio.CoreClient (the only vstest/xunit project). -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- G-05: committed packages.lock.json; CI restores with -p:RestoreLockedMode=true. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <AssemblyName>NFStudio.WindowsCoverage.Tests</AssemblyName>
+    <RootNamespace>NFStudio.WindowsCoverage.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../windows/tests/NFStudio.CoreClient.Tests/CoreResponseTests.cs" Link="CoreResponseTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="coverlet.collector" Version="6.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <ProjectReference Include="../../windows/src/NFStudio.CoreClient/NFStudio.CoreClient.csproj" />
+  </ItemGroup>
+</Project>

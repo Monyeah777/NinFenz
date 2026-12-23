@@ -5,57 +5,57 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="数据输入映射表（V6-28；nf-input-mapping/1：源列 → 契约字段的命名预设）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射表工作台标题：命名预设 源列到契约字段 错列提示 模板默认 生产单档案 digest" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="MappingPage_TextBlock_01" Text="数据输入映射表（V6-28；nf-input-mapping/1：源列 → 契约字段的命名预设）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射表工作台标题：命名预设 源列到契约字段 错列提示 模板默认 生产单档案 digest" />
+            <Button x:Uid="MappingPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：input-mappings 预设 input-mappings id at version 历史 datasets 归档 dataset.input_mapping orders 归档 input_mappings" />
-            <TextBlock x:Name="HintText" Text="映射是显式 source→target（不按位置猜）：选预设即可把新 CSV/JSON 的源表头/键映射到 V6-22 契约字段；错列给 source/target/path/fix/suggestion；模板/recipe default_mapping 可见可覆盖；应用后映射快照/digest 随数据集与生产单留档，改映射不改旧单；写需勾选确认。只读本地、不联网、不执行脚本。" TextWrapping="Wrap" AutomationProperties.Name="输入映射功能说明：显式映射 预设复用 错列提示 默认映射 可覆盖 留档 旧单不变 确认" />
-            <CheckBox x:Name="ConfirmCheck" Content="我确认本次写入（保存预设 / 应用导入 / 归档到生产单；需确认）" AutomationProperties.Name="写入确认：需勾选；缺省拒绝且零副作用（需确认）" />
+            <TextBlock x:Uid="MappingPage_HintText" x:Name="HintText" Text="映射是显式 source→target（不按位置猜）：选预设即可把新 CSV/JSON 的源表头/键映射到 V6-22 契约字段；错列给 source/target/path/fix/suggestion；模板/recipe default_mapping 可见可覆盖；应用后映射快照/digest 随数据集与生产单留档，改映射不改旧单；写需勾选确认。只读本地、不联网、不执行脚本。" TextWrapping="Wrap" AutomationProperties.Name="输入映射功能说明：显式映射 预设复用 错列提示 默认映射 可覆盖 留档 旧单不变 确认" />
+            <CheckBox x:Uid="MappingPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认本次写入（保存预设 / 应用导入 / 归档到生产单；需确认）" AutomationProperties.Name="写入确认：需勾选；缺省拒绝且零副作用（需确认）" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
-            <TextBlock Text="1) 映射预设列表（只读）：选一行 → 查看 source→target 表/版本/digest" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_02" Text="1) 映射预设列表（只读）：选一行 → 查看 source→target 表/版本/digest" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="MappingList" Height="140" SelectionMode="Single" SelectionChanged="OnMappingSelected" KeyDown="OnMappingKeyDown" AutomationProperties.Name="输入映射预设列表：id 版本 名称 contract format extra_columns 摘要 版本数；回车加载详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="RefreshButton" Content="刷新列表（只读）" Click="OnRefresh" AutomationProperties.Name="刷新输入映射预设列表：只读列出预设与版本" />
-                <Button x:Name="ShowButton" Content="查看详情（只读）" Click="OnShow" AutomationProperties.Name="查看所选预设的 source 到 target 表 类型 required 版本历史 mapping_digest" />
-                <TextBox x:Name="MappingIdBox" Header="预设 id（如 map_sales_zh）" Width="200" AutomationProperties.Name="映射预设 id：如 map_sales_zh" />
-                <TextBox x:Name="MappingVersionBox" Header="版本（可空=最新）" Width="140" AutomationProperties.Name="映射版本号：可空表示最新版本；旧版本不可变" />
+                <Button x:Uid="MappingPage_RefreshButton" x:Name="RefreshButton" Content="刷新列表（只读）" Click="OnRefresh" AutomationProperties.Name="刷新输入映射预设列表：只读列出预设与版本" />
+                <Button x:Uid="MappingPage_ShowButton" x:Name="ShowButton" Content="查看详情（只读）" Click="OnShow" AutomationProperties.Name="查看所选预设的 source 到 target 表 类型 required 版本历史 mapping_digest" />
+                <TextBox x:Uid="MappingPage_MappingIdBox" x:Name="MappingIdBox" Header="预设 id（如 map_sales_zh）" Width="200" AutomationProperties.Name="映射预设 id：如 map_sales_zh" />
+                <TextBox x:Uid="MappingPage_MappingVersionBox" x:Name="MappingVersionBox" Header="版本（可空=最新）" Width="140" AutomationProperties.Name="映射版本号：可空表示最新版本；旧版本不可变" />
             </StackPanel>
             <TextBlock x:Name="MappingDetailText" TextWrapping="Wrap" AutomationProperties.Name="预设详情：源列到目标字段表 类型 required 契约绑定 版本 mapping_digest" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="摘要文字：mapping_digest contract_digest source_header_digest dataset_digest rows_digest" />
 
-            <TextBlock Text="2) 映射草稿 JSON（nf-input-mapping/1；校验/保存预设；target 必须属于契约、required 全映射）" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBox x:Name="MappingJsonBox" Header="mapping 草稿 JSON" AcceptsReturn="True" Height="150" TextWrapping="NoWrap" AutomationProperties.Name="输入映射草稿 JSON：schema id name version contract_id contract_version format columns source target extra_columns" />
+            <TextBlock x:Uid="MappingPage_TextBlock_03" Text="2) 映射草稿 JSON（nf-input-mapping/1；校验/保存预设；target 必须属于契约、required 全映射）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBox x:Uid="MappingPage_MappingJsonBox" x:Name="MappingJsonBox" Header="mapping 草稿 JSON" AcceptsReturn="True" Height="150" TextWrapping="NoWrap" AutomationProperties.Name="输入映射草稿 JSON：schema id name version contract_id contract_version format columns source target extra_columns" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="ValidateButton" Content="校验映射（只读）" Click="OnValidate" AutomationProperties.Name="校验映射草稿：target 属于契约 required 全映射 source/target 唯一 digest 带 path fix" />
-                <Button x:Name="SaveButton" Content="保存预设（需确认）" Click="OnSave" AutomationProperties.Name="保存命名映射预设：需勾选确认；同版本同摘要幂等 改映射要升版本 旧版本保留" />
+                <Button x:Uid="MappingPage_ValidateButton" x:Name="ValidateButton" Content="校验映射（只读）" Click="OnValidate" AutomationProperties.Name="校验映射草稿：target 属于契约 required 全映射 source/target 唯一 digest 带 path fix" />
+                <Button x:Uid="MappingPage_SaveButton" x:Name="SaveButton" Content="保存预设（需确认）" Click="OnSave" AutomationProperties.Name="保存命名映射预设：需勾选确认；同版本同摘要幂等 改映射要升版本 旧版本保留" />
             </StackPanel>
 
-            <TextBlock Text="3) 选预设预览/应用（CSV/JSON：源表头 → target；V6-22 同一校验/digest；错列有提示；默认映射可覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_04" Text="3) 选预设预览/应用（CSV/JSON：源表头 → target；V6-22 同一校验/digest；错列有提示；默认映射可覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="SlotBox" Header="数据槽位 slot（应用必填，如 sales）" Width="180" AutomationProperties.Name="数据槽位 slot：应用时数据集挂在该槽位" />
-                <ComboBox x:Name="FormatBox" Header="format" Width="100" SelectedIndex="0" AutomationProperties.Name="源数据格式：csv 或 json">
-                    <ComboBoxItem Content="csv" />
-                    <ComboBoxItem Content="json" />
+                <TextBox x:Uid="MappingPage_SlotBox" x:Name="SlotBox" Header="数据槽位 slot（应用必填，如 sales）" Width="180" AutomationProperties.Name="数据槽位 slot：应用时数据集挂在该槽位" />
+                <ComboBox x:Uid="MappingPage_FormatBox" x:Name="FormatBox" Header="format" Width="100" SelectedIndex="0" AutomationProperties.Name="源数据格式：csv 或 json">
+                    <ComboBoxItem x:Uid="MappingPage_ComboBoxItem_01" Content="csv" />
+                    <ComboBoxItem x:Uid="MappingPage_ComboBoxItem_02" Content="json" />
                 </ComboBox>
-                <TextBox x:Name="SourceNameBox" Header="源文件名（如 sales.csv）" Width="190" AutomationProperties.Name="源文件名：用于 source_name 与格式推断" />
-                <TextBox x:Name="DefaultMappingIdBox" Header="模板默认 mapping id（可空）" Width="220" AutomationProperties.Name="模板或 recipe 声明的默认映射 id：应用时可见 可被显式预设覆盖" />
-                <TextBox x:Name="DefaultMappingVersionBox" Header="默认版本（可空）" Width="120" AutomationProperties.Name="默认映射版本：可空使用最新版本" />
+                <TextBox x:Uid="MappingPage_SourceNameBox" x:Name="SourceNameBox" Header="源文件名（如 sales.csv）" Width="190" AutomationProperties.Name="源文件名：用于 source_name 与格式推断" />
+                <TextBox x:Uid="MappingPage_DefaultMappingIdBox" x:Name="DefaultMappingIdBox" Header="模板默认 mapping id（可空）" Width="220" AutomationProperties.Name="模板或 recipe 声明的默认映射 id：应用时可见 可被显式预设覆盖" />
+                <TextBox x:Uid="MappingPage_DefaultMappingVersionBox" x:Name="DefaultMappingVersionBox" Header="默认版本（可空）" Width="120" AutomationProperties.Name="默认映射版本：可空使用最新版本" />
             </StackPanel>
-            <TextBox x:Name="DataTextBox" Header="源数据文本（CSV 首行表头 / JSON array&lt;object&gt; 或 {columns,rows}）" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" AutomationProperties.Name="源数据文本：CSV 表头或 JSON 键按已选预设映射到契约字段；不按位置猜" />
+            <TextBox x:Uid="MappingPage_DataTextBox" x:Name="DataTextBox" Header="源数据文本（CSV 首行表头 / JSON array&lt;object&gt; 或 {columns,rows}）" AcceptsReturn="True" Height="110" TextWrapping="NoWrap" AutomationProperties.Name="源数据文本：CSV 表头或 JSON 键按已选预设映射到契约字段；不按位置猜" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="PreviewButton" Content="预览（只读）" Click="OnPreview" AutomationProperties.Name="按预设预览：显示 source 到 target 表 mapping_digest source_header_digest dataset_digest issues path fix suggestion" />
-                <Button x:Name="ApplyButton" Content="应用并导入（需确认）" Click="OnApply" AutomationProperties.Name="按预设应用并导入数据集：需勾选确认；V6-22 校验 落盘 映射快照归档到 dataset.input_mapping" />
+                <Button x:Uid="MappingPage_PreviewButton" x:Name="PreviewButton" Content="预览（只读）" Click="OnPreview" AutomationProperties.Name="按预设预览：显示 source 到 target 表 mapping_digest source_header_digest dataset_digest issues path fix suggestion" />
+                <Button x:Uid="MappingPage_ApplyButton" x:Name="ApplyButton" Content="应用并导入（需确认）" Click="OnApply" AutomationProperties.Name="按预设应用并导入数据集：需勾选确认；V6-22 校验 落盘 映射快照归档到 dataset.input_mapping" />
             </StackPanel>
             <ListView x:Name="IssueList" Height="120" AutomationProperties.Name="错列/校验问题列表：code path source_column target_column message fix suggestion 文字化不只颜色" />
             <TextBlock x:Name="OutputText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预览或应用结果：valid mapping_digest mapping_source overridden dataset_digest rows_digest rows path" />
 
-            <TextBlock Text="4) 生产单输入映射档案（归档快照/digest；仅 draft 可归档；旧单不变；复核篡改）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_05" Text="4) 生产单输入映射档案（归档快照/digest；仅 draft 可归档；旧单不变；复核篡改）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="OrderIdBox" Header="生产单 id（po_...）" Width="220" AutomationProperties.Name="生产单 id：如 po_2026..." />
-                <TextBox x:Name="DatasetIdBox" Header="dataset_id（可空；带出 source header/digest 更准）" Width="310" AutomationProperties.Name="数据集 id：可空；归档时带出该数据集的源表头摘要" />
-                <Button x:Name="ArchiveButton" Content="归档到生产单（需确认）" Click="OnArchive" AutomationProperties.Name="把所选映射快照归档到生产单 input_mappings：需勾选确认；仅 draft；同槽位不静默换映射" />
-                <Button x:Name="OrderViewButton" Content="查看订单档案（只读）" Click="OnOrderView" AutomationProperties.Name="查看生产单归档的输入映射并复核 mapping_digest/snapshot；旧单 legacy" />
+                <TextBox x:Uid="MappingPage_OrderIdBox" x:Name="OrderIdBox" Header="生产单 id（po_...）" Width="220" AutomationProperties.Name="生产单 id：如 po_2026..." />
+                <TextBox x:Uid="MappingPage_DatasetIdBox" x:Name="DatasetIdBox" Header="dataset_id（可空；带出 source header/digest 更准）" Width="310" AutomationProperties.Name="数据集 id：可空；归档时带出该数据集的源表头摘要" />
+                <Button x:Uid="MappingPage_ArchiveButton" x:Name="ArchiveButton" Content="归档到生产单（需确认）" Click="OnArchive" AutomationProperties.Name="把所选映射快照归档到生产单 input_mappings：需勾选确认；仅 draft；同槽位不静默换映射" />
+                <Button x:Uid="MappingPage_OrderViewButton" x:Name="OrderViewButton" Content="查看订单档案（只读）" Click="OnOrderView" AutomationProperties.Name="查看生产单归档的输入映射并复核 mapping_digest/snapshot；旧单 legacy" />
             </StackPanel>
             <TextBlock x:Name="OrderText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="生产单档案视图：slot mapping id 版本 digest state 源列到目标字段 snapshot" />
         </StackPanel>

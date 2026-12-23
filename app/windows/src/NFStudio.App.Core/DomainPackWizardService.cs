@@ -163,5 +163,8 @@ public sealed class DomainPackWizardService
     }
 
     public CoreResponse Validate(string id) => Run("validate", id.Trim());
-    public CoreResponse Install(string id) => Run("install", id.Trim(), "--confirm");
+    // SR-06：--confirm 由页面确认控件驱动，service 不再写死。
+    public CoreResponse Install(string id, bool confirmed = false) => confirmed
+        ? Run("install", id.Trim(), "--confirm")
+        : Err("NF-E-CONSENT", "安装域包需要调用方显式确认", "勾选安装确认后再重试；无确认零副作用", 2);
 }

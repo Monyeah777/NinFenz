@@ -3,18 +3,18 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Style" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBlock Text="阅读字号（本机，不持久化）" />
+        <TextBlock x:Uid="StylePage_TextBlock_01" Text="Style" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="StylePage_TextBlock_02" Text="阅读字号（本机，不持久化）" />
         <Slider x:Name="FontSlider" Minimum="12" Maximum="28" StepFrequency="1" Value="16" />
-        <Button Content="Apply" Click="OnApply" />
-        <TextBox x:Name="NameBox" Header="档案名" Text="default" />
-        <TextBox x:Name="TermsBox" Header="术语（逗号）" />
-        <TextBox x:Name="BannedBox" Header="禁词（逗号）" />
+        <Button x:Uid="StylePage_Button_01" Content="Apply" Click="OnApply" />
+        <TextBox x:Uid="StylePage_NameBox" x:Name="NameBox" Header="档案名" Text="default" />
+        <TextBox x:Uid="StylePage_TermsBox" x:Name="TermsBox" Header="术语（逗号）" />
+        <TextBox x:Uid="StylePage_BannedBox" x:Name="BannedBox" Header="禁词（逗号）" />
         <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Content="Extract profile" Click="OnExtract" />
-            <Button Content="Save profile" Click="OnSave" />
-            <Button Content="Check style" Click="OnCheck" />
-            <Button Content="Transfer style" Click="OnTransfer" />
+            <Button x:Uid="StylePage_Button_02" Content="Extract profile" Click="OnExtract" />
+            <Button x:Uid="StylePage_Button_03" Content="Save profile" Click="OnSave" />
+            <Button x:Uid="StylePage_Button_04" Content="Check style" Click="OnCheck" />
+            <Button x:Uid="StylePage_Button_05" Content="Transfer style" Click="OnTransfer" />
         </StackPanel>
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

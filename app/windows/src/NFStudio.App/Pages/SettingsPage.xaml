@@ -3,27 +3,27 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="SettingsPage_TextBlock_01" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="VersionText" />
         <TextBlock x:Name="CoreText" />
-        <TextBlock Text="无账号、无遥测；核心与数据在本机。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <ToggleSwitch x:Name="AuditSurfaceToggle" Header="显示验收 / 审计面（默认关闭）"
+        <TextBlock x:Uid="SettingsPage_TextBlock_02" Text="无账号、无遥测；核心与数据在本机。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <ToggleSwitch x:Uid="SettingsPage_AuditSurfaceToggle" x:Name="AuditSurfaceToggle" Header="显示验收 / 审计面（默认关闭）"
                       OnContent="显示" OffContent="隐藏" Toggled="OnAuditSurface" />
-        <TextBlock Text="门禁与校验始终在后台静默运行（fail-closed）；这里只是决定是否在导航里摆 Validate 面板。"
+        <TextBlock x:Uid="SettingsPage_TextBlock_03" Text="门禁与校验始终在后台静默运行（fail-closed）；这里只是决定是否在导航里摆 Validate 面板。"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-        <ComboBox x:Name="ThemeBox" Header="主题" SelectionChanged="OnTheme">
-            <ComboBoxItem Content="System" />
-            <ComboBoxItem Content="Light" />
-            <ComboBoxItem Content="Dark" />
+        <ComboBox x:Uid="SettingsPage_ThemeBox" x:Name="ThemeBox" Header="主题" SelectionChanged="OnTheme">
+            <ComboBoxItem x:Uid="SettingsPage_ComboBoxItem_01" Content="System" />
+            <ComboBoxItem x:Uid="SettingsPage_ComboBoxItem_02" Content="Light" />
+            <ComboBoxItem x:Uid="SettingsPage_ComboBoxItem_03" Content="Dark" />
         </ComboBox>
-        <TextBlock Text="AI（可选，默认离线）" FontWeight="Bold" />
-        <TextBox x:Name="AiBaseBox" Header="Base URL（如 https://api.example.com/v1）" />
-        <TextBox x:Name="AiModelBox" Header="模型" />
-        <PasswordBox x:Name="AiKeyBox" Header="API Key（仅内存）" />
-        <ToggleSwitch x:Name="AiNetworkToggle" Header="允许联网（显式）" />
-        <Button Content="Apply AI settings" Click="OnApplyAi" />
+        <TextBlock x:Uid="SettingsPage_TextBlock_04" Text="AI（可选，默认离线）" FontWeight="Bold" />
+        <TextBox x:Uid="SettingsPage_AiBaseBox" x:Name="AiBaseBox" Header="Base URL（如 https://api.example.com/v1）" />
+        <TextBox x:Uid="SettingsPage_AiModelBox" x:Name="AiModelBox" Header="模型" />
+        <PasswordBox x:Uid="SettingsPage_AiKeyBox" x:Name="AiKeyBox" Header="API Key（仅内存）" />
+        <ToggleSwitch x:Uid="SettingsPage_AiNetworkToggle" x:Name="AiNetworkToggle" Header="允许联网（显式）" />
+        <Button x:Uid="SettingsPage_Button_01" Content="Apply AI settings" Click="OnApplyAi" />
         <TextBlock x:Name="AiStatus" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-        <Button Content="Open data folder" Click="OnOpenFolder" />
-        <Button Content="Refresh" Click="OnRefresh" />
+        <Button x:Uid="SettingsPage_Button_02" Content="Open data folder" Click="OnOpenFolder" />
+        <Button x:Uid="SettingsPage_Button_03" Content="Refresh" Click="OnRefresh" />
     </StackPanel>
 </Page>

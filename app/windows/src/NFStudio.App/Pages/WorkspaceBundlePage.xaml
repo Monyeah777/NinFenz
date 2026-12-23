@@ -6,50 +6,50 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="工作区可携带包（V6-59 · nf-workspace-bundle/1）：单项目确定性 zip → 另一 root 导入校验 → 缺件清楚列 → 完整包导入后可续跑/重建" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：工作区可携带包页面返回" />
+            <TextBlock x:Uid="WorkspaceBundlePage_TextBlock_01" Text="工作区可携带包（V6-59 · nf-workspace-bundle/1）：单项目确定性 zip → 另一 root 导入校验 → 缺件清楚列 → 完整包导入后可续跑/重建" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <Button x:Uid="WorkspaceBundlePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：工作区可携带包页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：export import 是写 op 需 confirm 与 reason；verify show list 只读零写；缺件不声称 ready" />
 
-            <TextBlock Text="1) 导出单项目包（写：workspace-bundle-export；需 confirm+reason；只带本项目生产单/做法/输入/run/锁/历史摘要，不带无关项目）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="WorkspaceBundlePage_TextBlock_02" Text="1) 导出单项目包（写：workspace-bundle-export；需 confirm+reason；只带本项目生产单/做法/输入/run/锁/历史摘要，不带无关项目）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="OrderIdBox" Width="210" PlaceholderText="生产单 id（po_…）" TabIndex="1" AutomationProperties.Name="生产单编号输入框：锚定已保存的 po 开头生产单" />
-                <TextBox x:Name="ProjectIdBox" Width="170" PlaceholderText="project id（可省）" TabIndex="2" AutomationProperties.Name="项目编号输入框：可省略，缺省由生产单派生" />
-                <TextBox x:Name="ProjectNameBox" Width="200" PlaceholderText="project name（可省）" TabIndex="3" AutomationProperties.Name="项目名称输入框：可省略，缺省用生产单标题" />
-                <TextBox x:Name="ExportOutBox" Width="220" PlaceholderText="out zip（可省，默认 workspace-bundles）" TabIndex="4" AutomationProperties.Name="导出 zip 输出路径输入框：可省略用默认 workspace-bundles" />
-                <TextBox x:Name="ExportReasonBox" Width="180" PlaceholderText="导出 reason（必填）" TabIndex="5" AutomationProperties.Name="导出原因输入框：必填非空，空报 NF-WSB-005" />
-                <CheckBox x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="6" AutomationProperties.Name="确认导出复选框：未勾选报 NF-WSB-004 零写" />
-                <Button x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="7" AutomationProperties.Name="导出工作区可携带包：调用 workspace-bundle-export 生成确定性单项目 zip" />
+                <TextBox x:Uid="WorkspaceBundlePage_OrderIdBox" x:Name="OrderIdBox" Width="210" PlaceholderText="生产单 id（po_…）" TabIndex="1" AutomationProperties.Name="生产单编号输入框：锚定已保存的 po 开头生产单" />
+                <TextBox x:Uid="WorkspaceBundlePage_ProjectIdBox" x:Name="ProjectIdBox" Width="170" PlaceholderText="project id（可省）" TabIndex="2" AutomationProperties.Name="项目编号输入框：可省略，缺省由生产单派生" />
+                <TextBox x:Uid="WorkspaceBundlePage_ProjectNameBox" x:Name="ProjectNameBox" Width="200" PlaceholderText="project name（可省）" TabIndex="3" AutomationProperties.Name="项目名称输入框：可省略，缺省用生产单标题" />
+                <TextBox x:Uid="WorkspaceBundlePage_ExportOutBox" x:Name="ExportOutBox" Width="220" PlaceholderText="out zip（可省，默认 workspace-bundles）" TabIndex="4" AutomationProperties.Name="导出 zip 输出路径输入框：可省略用默认 workspace-bundles" />
+                <TextBox x:Uid="WorkspaceBundlePage_ExportReasonBox" x:Name="ExportReasonBox" Width="180" PlaceholderText="导出 reason（必填）" TabIndex="5" AutomationProperties.Name="导出原因输入框：必填非空，空报 NF-WSB-005" />
+                <CheckBox x:Uid="WorkspaceBundlePage_ExportConfirmCheck" x:Name="ExportConfirmCheck" Content="确认导出（confirm）" TabIndex="6" AutomationProperties.Name="确认导出复选框：未勾选报 NF-WSB-004 零写" />
+                <Button x:Uid="WorkspaceBundlePage_ExportButton" x:Name="ExportButton" Content="导出 zip（写 op）" Click="OnExport" AccessKey="E" TabIndex="7" AutomationProperties.Name="导出工作区可携带包：调用 workspace-bundle-export 生成确定性单项目 zip" />
             </StackPanel>
             <TextBlock x:Name="ExportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果显示：bundle_id manifest_digest zip_path included_roles complete missing_count" />
             <ListBox x:Name="MissingList" Height="110" TabIndex="8" AutomationProperties.Name="导出/导入缺件列表：逐项 kind ref slot reason needed_by；缺件时不称 ready" />
 
-            <TextBlock Text="2) 查看 / 复核 / 列表（只读：workspace-bundle-show / verify / list；坏包 路径穿越 symlink 重名 zip bomb 清单外文件 拒）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="WorkspaceBundlePage_TextBlock_03" Text="2) 查看 / 复核 / 列表（只读：workspace-bundle-show / verify / list；坏包 路径穿越 symlink 重名 zip bomb 清单外文件 拒）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ZipPathBox" Width="380" PlaceholderText="bundle.zip 路径（另一机带来的也可）" TabIndex="9" KeyDown="OnZipKeyDown" AutomationProperties.Name="工作区包 zip 路径输入框：本地或外部带入；回车直接 show" />
-                <TextBox x:Name="BundleIdBox" Width="210" PlaceholderText="bundle_id（wsb_… 已存/已导入）" TabIndex="10" AutomationProperties.Name="已存包编号输入框：复核已导入 root 的包用 wsb 开头编号" />
-                <Button x:Name="ShowButton" Content="show 看清单" Click="OnShow" AccessKey="S" TabIndex="11" AutomationProperties.Name="查看工作区包清单：调用 workspace-bundle-show 列出 files 角色与摘要" />
-                <Button x:Name="VerifyButton" Content="verify 完整复核" Click="OnVerify" AccessKey="V" TabIndex="12" AutomationProperties.Name="复核工作区包：调用 workspace-bundle-verify 逐文件 sha256 与 manifest_digest" />
-                <Button x:Name="ListButton" Content="list 已存包" Click="OnList" AccessKey="L" TabIndex="13" AutomationProperties.Name="列出数据根已存工作区包：调用 workspace-bundle-list，坏包进 invalid" />
+                <TextBox x:Uid="WorkspaceBundlePage_ZipPathBox" x:Name="ZipPathBox" Width="380" PlaceholderText="bundle.zip 路径（另一机带来的也可）" TabIndex="9" KeyDown="OnZipKeyDown" AutomationProperties.Name="工作区包 zip 路径输入框：本地或外部带入；回车直接 show" />
+                <TextBox x:Uid="WorkspaceBundlePage_BundleIdBox" x:Name="BundleIdBox" Width="210" PlaceholderText="bundle_id（wsb_… 已存/已导入）" TabIndex="10" AutomationProperties.Name="已存包编号输入框：复核已导入 root 的包用 wsb 开头编号" />
+                <Button x:Uid="WorkspaceBundlePage_ShowButton" x:Name="ShowButton" Content="show 看清单" Click="OnShow" AccessKey="S" TabIndex="11" AutomationProperties.Name="查看工作区包清单：调用 workspace-bundle-show 列出 files 角色与摘要" />
+                <Button x:Uid="WorkspaceBundlePage_VerifyButton" x:Name="VerifyButton" Content="verify 完整复核" Click="OnVerify" AccessKey="V" TabIndex="12" AutomationProperties.Name="复核工作区包：调用 workspace-bundle-verify 逐文件 sha256 与 manifest_digest" />
+                <Button x:Uid="WorkspaceBundlePage_ListButton" x:Name="ListButton" Content="list 已存包" Click="OnList" AccessKey="L" TabIndex="13" AutomationProperties.Name="列出数据根已存工作区包：调用 workspace-bundle-list，坏包进 invalid" />
             </StackPanel>
             <TextBlock x:Name="VerifyResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="包查看与复核结果显示：ok manifest_digest files_checked missing issues 及修复" />
             <ListBox x:Name="BundleList" Height="120" TabIndex="14" AutomationProperties.Name="已存工作区包列表：bundle_id 项目 订单 摘要 导入状态；无效包列出 invalid 原因" />
 
-            <TextBlock Text="3) 导入另一机带来的包（写：workspace-bundle-import；需 confirm+reason；目标已有不同内容文件拒收零写；同内容幂等）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="WorkspaceBundlePage_TextBlock_04" Text="3) 导入另一机带来的包（写：workspace-bundle-import；需 confirm+reason；目标已有不同内容文件拒收零写；同内容幂等）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="ImportZipBox" Width="380" PlaceholderText="要导入的 bundle.zip 路径" TabIndex="15" AutomationProperties.Name="导入包 zip 路径输入框：另一机导出的 nf-workspace-bundle/1 zip" />
-                <TextBox x:Name="ImportReasonBox" Width="210" PlaceholderText="导入 reason（必填）" TabIndex="16" AutomationProperties.Name="导入原因输入框：必填非空，空报 NF-WSB-023" />
-                <CheckBox x:Name="ImportConfirmCheck" Content="确认导入（confirm）" TabIndex="17" AutomationProperties.Name="确认导入复选框：未勾选报 NF-WSB-022 零写" />
-                <Button x:Name="ImportButton" Content="导入到本 root（写 op）" Click="OnImport" AccessKey="I" TabIndex="18" AutomationProperties.Name="导入工作区可携带包：调用 workspace-bundle-import 校验摘要并恢复项目文件" />
+                <TextBox x:Uid="WorkspaceBundlePage_ImportZipBox" x:Name="ImportZipBox" Width="380" PlaceholderText="要导入的 bundle.zip 路径" TabIndex="15" AutomationProperties.Name="导入包 zip 路径输入框：另一机导出的 nf-workspace-bundle/1 zip" />
+                <TextBox x:Uid="WorkspaceBundlePage_ImportReasonBox" x:Name="ImportReasonBox" Width="210" PlaceholderText="导入 reason（必填）" TabIndex="16" AutomationProperties.Name="导入原因输入框：必填非空，空报 NF-WSB-023" />
+                <CheckBox x:Uid="WorkspaceBundlePage_ImportConfirmCheck" x:Name="ImportConfirmCheck" Content="确认导入（confirm）" TabIndex="17" AutomationProperties.Name="确认导入复选框：未勾选报 NF-WSB-022 零写" />
+                <Button x:Uid="WorkspaceBundlePage_ImportButton" x:Name="ImportButton" Content="导入到本 root（写 op）" Click="OnImport" AccessKey="I" TabIndex="18" AutomationProperties.Name="导入工作区可携带包：调用 workspace-bundle-import 校验摘要并恢复项目文件" />
             </StackPanel>
             <TextBlock x:Name="ImportResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导入结果显示：status ready 或 incomplete、ready_for_continue、files_written、missing_count、receipt_path" />
             <TextBlock x:Name="ContinueText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="续跑与重建引导：仅 status=ready 时显示既有 rebuild verify 与 impact analyze 命令；incomplete 时要求先补件" />
 
-            <TextBlock Text="4) 续跑 / 重建（既有 V6-39 rebuild verify / V6-40 impact analyze；仅完整包导入且 ready 后可用；本页只显示命令，不自动执行）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="WorkspaceBundlePage_TextBlock_05" Text="4) 续跑 / 重建（既有 V6-39 rebuild verify / V6-40 impact analyze；仅完整包导入且 ready 后可用；本页只显示命令，不自动执行）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="HelpButton" Content="说明" Click="OnHelp" AccessKey="H" TabIndex="19" AutomationProperties.Name="帮助：说明可携带范围与缺件不 ready 规则" />
-                <Button x:Name="ClearButton" Content="清空显示" Click="OnClear" AccessKey="C" TabIndex="20" AutomationProperties.Name="清空页面显示与错误信息" />
+                <Button x:Uid="WorkspaceBundlePage_HelpButton" x:Name="HelpButton" Content="说明" Click="OnHelp" AccessKey="H" TabIndex="19" AutomationProperties.Name="帮助：说明可携带范围与缺件不 ready 规则" />
+                <Button x:Uid="WorkspaceBundlePage_ClearButton" x:Name="ClearButton" Content="清空显示" Click="OnClear" AccessKey="C" TabIndex="20" AutomationProperties.Name="清空页面显示与错误信息" />
             </StackPanel>
-            <TextBlock x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="可携带：生产单、做法 recipe 与可解析 spec/graph/template、order.inputs、order.runs 目录（含锁与 rebuild-source）、locks/&lt;order&gt; 与 input-locks/&lt;order&gt;、绑定 order/recipe 的历史报告。域包 pack/modules/assets 记为 external（不复制安装态域包）；v1 不做全投影/卡片/QA 图闭包；URL 输入不抓取并列 missing。缺件：missing[] 清楚列，导入 status=incomplete、ready_for_continue=false——绝不冒充可续跑。完整包导入 ready 后可按 ContinueText 的既有命令继续重建/影响面。本机 WinUI 构建/UI smoke/读屏器未跑。" />
+            <TextBlock x:Uid="WorkspaceBundlePage_HelpText" x:Name="HelpText" Visibility="Collapsed" TextWrapping="Wrap" Text="可携带：生产单、做法 recipe 与可解析 spec/graph/template、order.inputs、order.runs 目录（含锁与 rebuild-source）、locks/&lt;order&gt; 与 input-locks/&lt;order&gt;、绑定 order/recipe 的历史报告。域包 pack/modules/assets 记为 external（不复制安装态域包）；v1 不做全投影/卡片/QA 图闭包；URL 输入不抓取并列 missing。缺件：missing[] 清楚列，导入 status=incomplete、ready_for_continue=false——绝不冒充可续跑。完整包导入 ready 后可按 ContinueText 的既有命令继续重建/影响面。本机 WinUI 构建/UI smoke/读屏器未跑。" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误信息与修复" />
             <TextBlock x:Name="FailureReasonText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.Name="失败原因与修复" />
         </StackPanel>

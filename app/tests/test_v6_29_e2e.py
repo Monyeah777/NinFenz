@@ -599,7 +599,9 @@ def test_q13_form_ops_are_readonly_capabilities_and_no_eval(core):
     _allowed_form_ops = {"form-list", "form-show", "form-validate", "form-check",
                          "form-template-list", "form-template-show", "form-template-validate", "form-template-start",
                          "form-sample-list", "form-sample-show", "form-sample-validate", "form-sample-verify",
-                         "form-sample-open", "form-sample-export"}
+                         "form-sample-open", "form-sample-export",
+                         "form-a11y-list", "form-a11y-verify", "form-consistency-check", "form-consistency-receipts",
+                         "form-consistency-show", "form-pack-list", "form-pack-verify"}
     assert not any(n.startswith("form-") and n not in _allowed_form_ops for n in ents)
     # no eval / script execution in form contract: unknown check rejected and no shell side effect
     evil = _short_brief(); evil["id"] = "evil"; evil["checks"] = ["required_units", "exec:calc"]

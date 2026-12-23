@@ -104,3 +104,14 @@ def test_sr08_order_id_guards() -> None:
     assert "SetParams id guard" in ordsvc
     mapping = (PAGES / "MappingPage.xaml.cs").read_text(encoding="utf-8")
     assert "SR-08" in mapping and "id.IndexOfAny" in mapping
+
+
+def test_servicegraph_atomic_catalog_publish() -> None:
+    sg = (SRC / "NFStudio.App" / "ServiceGraph.cs").read_text(encoding="utf-8")
+    appsvc = (SRC / "NFStudio.App" / "AppServices.cs").read_text(encoding="utf-8")
+    assert "Volatile.Read(ref _catalog)" in sg
+    assert "Volatile.Write(ref _catalog, next)" in sg
+    assert "private set => ServiceGraph.Current" not in appsvc
+    assert (SRC / "NFStudio.App" / "ServiceCatalog.cs").is_file()
+    assert "var next = new ServiceCatalog()" in appsvc
+    assert appsvc.count("ServiceGraph.Publish(next)") >= 4

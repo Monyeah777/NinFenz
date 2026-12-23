@@ -83,9 +83,7 @@ public sealed class AgentPolicyStore
     public void Save(AgentPolicy policy)
     {
         policy.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
-        var tmp = _path + ".tmp";
-        AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(policy, Options));
-        File.Move(tmp, _path, overwrite: true);
+        AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(policy, Options));
     }
 
     public static AgentPolicyResolution Resolve(AgentPolicy policy)

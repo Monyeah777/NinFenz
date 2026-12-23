@@ -582,6 +582,46 @@ fn receipt_verify_without_keys_does_not_create_them() {
 }
 
 #[test]
+fn receipt_embeds_signing_key_and_survives_key_rotation() {
+    let home = home();
+    let subject = "c".repeat(64);
+    let created = ok("iade-receipt-create", json!({
+        "home": home, "subject_digest": subject,
+        "operation": "iade.document.export", "actor": "local",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+    let receipt = created["receipt"].clone();
+    let public_key = receipt["public_key"].as_str().unwrap();
+    assert_eq!(receipt["key_fingerprint"].as_str().unwrap().len(), 64);
+    assert!(!public_key.is_empty());
+
+    // 模拟换钥/换机：本机再无当前钥匙，历史回执仍凭自带公钥验签通过且不生成钥匙。
+    let key_dir = std::path::PathBuf::from(&home).join("iade").join("keys");
+    fs::remove_dir_all(&key_dir).unwrap();
+    let verified = ok("iade-receipt-verify", json!({"home": home, "receipt": receipt.clone()}));
+    assert_eq!(verified["verified"], true);
+    assert!(!key_dir.exists(), "自带公钥验签不应生成密钥");
+
+    // 公钥/指纹被改则拒绝。
+    let mut bad_key = receipt.clone();
+    let other = ok("iade-receipt-create", json!({
+        "home": home, "subject_digest": subject,
+        "operation": "iade.document.export", "actor": "local",
+        "created_at": "2026-01-01T00:00:00Z"
+    }));
+    bad_key["public_key"] = other["receipt"]["public_key"].clone();
+    let response = dispatch("iade-receipt-verify", &json!({"home": home, "receipt": bad_key}));
+    assert!(!response.ok);
+    assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-007");
+
+    let mut bad_fp = receipt;
+    bad_fp["key_fingerprint"] = json!("0".repeat(64));
+    let response = dispatch("iade-receipt-verify", &json!({"home": home, "receipt": bad_fp}));
+    assert!(!response.ok);
+    assert_eq!(response.error.as_ref().unwrap()["code"], "NF-IADE-007");
+}
+
+#[test]
 fn asset_verify_rejects_path_escape() {
     let home = home();
     let dir = std::path::PathBuf::from(&home).join("bad-asset");

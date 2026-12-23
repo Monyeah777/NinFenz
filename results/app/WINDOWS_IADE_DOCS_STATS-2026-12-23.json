@@ -1,0 +1,34 @@
+{
+  "schema": "nf-windows-docs-stats/1",
+  "generated_at": "2026-12-23T09:51:55.468446+00:00",
+  "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967",
+  "stats": {
+    "pages": 82,
+    "xaml_files": 84,
+    "nav_targets": 76,
+    "main_window_buttons": 77,
+    "page_buttons": 685,
+    "page_x_uid": 0,
+    "test_projects": 8,
+    "smoke_projects": 6,
+    "executable_test_projects": 7,
+    "windows_static_test_files": [
+      "test_windows_csharp_coverage.py",
+      "test_windows_doc_numbers.py",
+      "test_windows_docs_stats.py",
+      "test_windows_gates_freshness.py",
+      "test_windows_i18n_resources.py",
+      "test_windows_internal_quality_ratchet.py",
+      "test_windows_ops_registered.py",
+      "test_windows_quality_ratchet.py",
+      "test_windows_risk_ledger.py",
+      "test_windows_v6_pages.py",
+      "test_windows_xaml_wellformed.py"
+    ],
+    "app_test_files": 311
+  },
+  "issues": [],
+  "advisories": [
+    "README static-gate command omits: test_windows_csharp_coverage.py, test_windows_doc_numbers.py, test_windows_docs_stats.py, test_windows_gates_freshness.py, test_windows_ops_registered.py, test_windows_risk_ledger.py (advisory)"
+  ]
+}

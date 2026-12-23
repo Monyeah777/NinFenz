@@ -5,38 +5,38 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="按形态起步（V6-36 · nf-start-state/1）：首问「这次要产出什么形态？」来自 V6-29 registry（longform/cards/qa + 已装域包自定义 forms），选后展示该形态模板 + 完整样例 + 空白开单，三步内到真实 nf-production-order" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="按形态起步标题：首问交付形态 来自 V6-29 注册表 含域包自定义形态 选后给模板 样例 空白 三步内到真实订单" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="StartPage_TextBlock_01" Text="按形态起步（V6-36 · nf-start-state/1）：首问「这次要产出什么形态？」来自 V6-29 registry（longform/cards/qa + 已装域包自定义 forms），选后展示该形态模板 + 完整样例 + 空白开单，三步内到真实 nf-production-order" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="按形态起步标题：首问交付形态 来自 V6-29 注册表 含域包自定义形态 选后给模板 样例 空白 三步内到真实订单" />
+            <Button x:Uid="StartPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源：start-states 与 orders 在数据根下；形态/模板/样例来自核心注册表" />
-            <TextBlock x:Name="StepText" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前步骤：1/3 选形态 → 2/3 选起点 → 3/3 创建或打开；始终不超过三步" Text="步骤 1/3 · 这次要产出什么形态？" />
+            <TextBlock x:Uid="StartPage_StepText" x:Name="StepText" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前步骤：1/3 选形态 → 2/3 选起点 → 3/3 创建或打开；始终不超过三步" Text="步骤 1/3 · 这次要产出什么形态？" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="摘要：options_digest、state_digest、chosen form_digest 与订单 digest（与 CLI、MCP 同一 core op）" />
 
-            <TextBlock Text="第一步（1/3）：这次要产出什么形态？以下选项来自 V6-29 registry 现算（不是写死三形，含已装域包 forms），不按读者画像分组。" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="StartPage_TextBlock_02" Text="第一步（1/3）：这次要产出什么形态？以下选项来自 V6-29 registry 现算（不是写死三形，含已装域包 forms），不按读者画像分组。" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="FormList" Height="160" SelectionMode="Single" SelectionChanged="OnFormSelectionChanged" KeyDown="OnListKeyDown" TabIndex="1" AutomationProperties.Name="交付形态列表（来自 registry）：form_id 标题 版本 模板数 样例数 来源 form_digest；选中后按「选这个形态」进入 2/3" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="RefreshButton" Content="_刷新形态选项（只读）" Click="OnRefresh" AccessKey="R" TabIndex="2" AutomationProperties.Name="刷新形态选项：只读 start-options，来自 V6-29 注册表，含域包新形态；不写盘" />
-                <ToggleButton x:Name="ConfirmCheck" Content="我确认写入（建 state / 选形态 / 开单会写本地 state 与 orders；不勾选不落盘）" TabIndex="3" AutomationProperties.Name="写操作确认：勾选后才允许新建 state、选形态、开单、后退；未勾选显示提示且零写" />
-                <Button x:Name="ChooseButton" Content="选这个形态 →" Click="OnChoose" AccessKey="C" TabIndex="4" AutomationProperties.Name="选这个形态：写入 state 并进入 2/3，显示该形态的模板、完整样例、空白开单与缺模板缺样例提示" />
+                <Button x:Uid="StartPage_RefreshButton" x:Name="RefreshButton" Content="_刷新形态选项（只读）" Click="OnRefresh" AccessKey="R" TabIndex="2" AutomationProperties.Name="刷新形态选项：只读 start-options，来自 V6-29 注册表，含域包新形态；不写盘" />
+                <ToggleButton x:Uid="StartPage_ConfirmCheck" x:Name="ConfirmCheck" Content="我确认写入（建 state / 选形态 / 开单会写本地 state 与 orders；不勾选不落盘）" TabIndex="3" AutomationProperties.Name="写操作确认：勾选后才允许新建 state、选形态、开单、后退；未勾选显示提示且零写" />
+                <Button x:Uid="StartPage_ChooseButton" x:Name="ChooseButton" Content="选这个形态 →" Click="OnChoose" AccessKey="C" TabIndex="4" AutomationProperties.Name="选这个形态：写入 state 并进入 2/3，显示该形态的模板、完整样例、空白开单与缺模板缺样例提示" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="StateIdBox" Width="260" PlaceholderText="start_...（可粘贴/保留上次 state id）" TabIndex="5" AutomationProperties.Name="恢复用 state id 输入框：start_ 开头；用于中断后继续上次的按形态起步" />
-                <Button x:Name="ResumeButton" Content="恢复上次进度" Click="OnResume" AccessKey="U" TabIndex="6" AutomationProperties.Name="恢复上次进度：只读 start-show 读回当前 state 的步骤、已选形态、选择与订单；按 next 继续；零写" />
+                <TextBox x:Uid="StartPage_StateIdBox" x:Name="StateIdBox" Width="260" PlaceholderText="start_...（可粘贴/保留上次 state id）" TabIndex="5" AutomationProperties.Name="恢复用 state id 输入框：start_ 开头；用于中断后继续上次的按形态起步" />
+                <Button x:Uid="StartPage_ResumeButton" x:Name="ResumeButton" Content="恢复上次进度" Click="OnResume" AccessKey="U" TabIndex="6" AutomationProperties.Name="恢复上次进度：只读 start-show 读回当前 state 的步骤、已选形态、选择与订单；按 next 继续；零写" />
             </StackPanel>
 
             <StackPanel x:Name="ChoicePanel" Visibility="Collapsed" Spacing="8">
                 <TextBlock x:Name="ChoiceText" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="第二步 2/3 选起点：该形态的模板、完整样例、空白开单三个入口；也可返回 1/3 重选形态" />
                 <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="显式缺模板 缺样例提示（文字化，fix）：blank 仍可用" />
-                <TextBlock Text="模板（该形态已注册模板；空 = 显式缺模板）" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Uid="StartPage_TextBlock_03" Text="模板（该形态已注册模板；空 = 显式缺模板）" FontWeight="Bold" TextWrapping="Wrap" />
                 <ListView x:Name="TemplateList" Height="110" SelectionMode="Single" SelectionChanged="OnTemplateSelectionChanged" KeyDown="OnListKeyDown" TabIndex="7" AutomationProperties.Name="该形态模板列表：模板 id 版本 标题 单元数 目标格式 template_digest；回车按所选模板起手" />
-                <Button x:Name="TemplateStartButton" Content="用所选模板起手（真实 draft 订单）" Click="OnTemplateStart" AccessKey="T" TabIndex="8" AutomationProperties.Name="用所选模板起手：form-template-start 生成真实 draft 订单 带 delivery_form 与 form_origin 需勾选确认 返回订单 id 与路径" />
-                <TextBlock Text="完整样例（该形态已注册样例；空 = 显式缺样例）" FontWeight="Bold" TextWrapping="Wrap" />
+                <Button x:Uid="StartPage_TemplateStartButton" x:Name="TemplateStartButton" Content="用所选模板起手（真实 draft 订单）" Click="OnTemplateStart" AccessKey="T" TabIndex="8" AutomationProperties.Name="用所选模板起手：form-template-start 生成真实 draft 订单 带 delivery_form 与 form_origin 需勾选确认 返回订单 id 与路径" />
+                <TextBlock x:Uid="StartPage_TextBlock_04" Text="完整样例（该形态已注册样例；空 = 显式缺样例）" FontWeight="Bold" TextWrapping="Wrap" />
                 <ListView x:Name="SampleList" Height="110" SelectionMode="Single" SelectionChanged="OnSampleSelectionChanged" KeyDown="OnListKeyDown" TabIndex="9" AutomationProperties.Name="该形态完整样例列表：样例 id 标题 order_id 导出格式 sample_digest；回车打开所选样例起手" />
-                <Button x:Name="SampleStartButton" Content="用所选样例起手（真实可装配订单）" Click="OnSampleStart" AccessKey="E" TabIndex="10" AutomationProperties.Name="用所选样例起手：form-sample-open 写入真实订单 并运行真实 order-can-build 显示 verdict witness 与 digest 需勾选确认" />
-                <TextBlock Text="空白开单（blank 只需标题；不需要先有模板/样例）" FontWeight="Bold" TextWrapping="Wrap" />
-                <TextBox x:Name="BlankTitleBox" Width="420" PlaceholderText="标题（blank 必填，不静默默认）" TabIndex="11" AutomationProperties.Name="空白开单标题输入框：必填；缺标题返回错误码与 fix，不创建订单" />
+                <Button x:Uid="StartPage_SampleStartButton" x:Name="SampleStartButton" Content="用所选样例起手（真实可装配订单）" Click="OnSampleStart" AccessKey="E" TabIndex="10" AutomationProperties.Name="用所选样例起手：form-sample-open 写入真实订单 并运行真实 order-can-build 显示 verdict witness 与 digest 需勾选确认" />
+                <TextBlock x:Uid="StartPage_TextBlock_05" Text="空白开单（blank 只需标题；不需要先有模板/样例）" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBox x:Uid="StartPage_BlankTitleBox" x:Name="BlankTitleBox" Width="420" PlaceholderText="标题（blank 必填，不静默默认）" TabIndex="11" AutomationProperties.Name="空白开单标题输入框：必填；缺标题返回错误码与 fix，不创建订单" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="BlankStartButton" Content="空白开单（真实 draft 订单）" Click="OnBlankStart" AccessKey="N" TabIndex="12" AutomationProperties.Name="空白开单：order-new + delivery_form 创建真实 draft 订单 需标题与确认；无内嵌 plan 时 can_build 未评估 不宣称可装配" />
-                    <Button x:Name="RechooseButton" Content="← 返回重选形态（记录 replaced）" Click="OnRechoose" AccessKey="K" TabIndex="13" AutomationProperties.Name="返回重选形态：未创建时回到 1/3，原选择 replaced 记入 history 并显示；已创建则拒绝，不静默改单" />
+                    <Button x:Uid="StartPage_BlankStartButton" x:Name="BlankStartButton" Content="空白开单（真实 draft 订单）" Click="OnBlankStart" AccessKey="N" TabIndex="12" AutomationProperties.Name="空白开单：order-new + delivery_form 创建真实 draft 订单 需标题与确认；无内嵌 plan 时 can_build 未评估 不宣称可装配" />
+                    <Button x:Uid="StartPage_RechooseButton" x:Name="RechooseButton" Content="← 返回重选形态（记录 replaced）" Click="OnRechoose" AccessKey="K" TabIndex="13" AutomationProperties.Name="返回重选形态：未创建时回到 1/3，原选择 replaced 记入 history 并显示；已创建则拒绝，不静默改单" />
                 </StackPanel>
             </StackPanel>
 
@@ -44,10 +44,10 @@
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态（文字化，不只颜色）：已选形态、已创建、可装配、未评估、需勾选确认等" />
             <ListView x:Name="BlockerList" Height="130" SelectionMode="None" AutomationProperties.Name="can_build blockers / fix 列表：code path message fix；空列表且 evaluated=true passed=true 才表示可装配" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="OrdersButton" Content="打开订单列表" Click="OnOpenOrders" AccessKey="O" TabIndex="14" AutomationProperties.Name="跳转到订单列表查看刚创建或打开的生产单" />
+                <Button x:Uid="StartPage_OrdersButton" x:Name="OrdersButton" Content="打开订单列表" Click="OnOpenOrders" AccessKey="O" TabIndex="14" AutomationProperties.Name="跳转到订单列表查看刚创建或打开的生产单" />
             </StackPanel>
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-ST 等错误码 message path fix；错误零写，不崩溃" />
-            <TextBlock Text="说明：首屏只列交付形态（含域包自定义），不按读者画像分组；选后显示该形态模板/样例/空白。写操作需勾选确认；模板/空白起点是真实 draft，缺 plan 时 can_build 是 not_evaluated 并列 blockers，不假称可装配；只有样例起手跑真实 order-can-build。本机 WinUI 构建/UI smoke 与读屏实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="StartPage_TextBlock_06" Text="说明：首屏只列交付形态（含域包自定义），不按读者画像分组；选后显示该形态模板/样例/空白。写操作需勾选确认；模板/空白起点是真实 draft，缺 plan 时 can_build 是 not_evaluated 并列 blockers，不假称可装配；只有样例起手跑真实 order-can-build。本机 WinUI 构建/UI smoke 与读屏实测未跑，方案 §10 如实登记。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

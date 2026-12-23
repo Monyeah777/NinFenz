@@ -111,9 +111,7 @@ public sealed class WorkbenchLayoutStore
     {
         var normalized = Normalize(layout);
         normalized.UpdatedAt = DateTimeOffset.UtcNow.ToString("O");
-        var tmp = path + ".tmp";
-        AtomicFile.WriteAllText(tmp, JsonSerializer.Serialize(normalized, JsonOptions));
-        File.Move(tmp, path, overwrite: true);
+        AtomicFile.WriteAllText(path, JsonSerializer.Serialize(normalized, JsonOptions));
     }
 
     public static WorkbenchLayout Normalize(WorkbenchLayout layout)

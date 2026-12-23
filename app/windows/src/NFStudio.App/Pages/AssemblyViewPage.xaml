@@ -9,12 +9,12 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Grid.ColumnDefinitions><ColumnDefinition Width="340"/><ColumnDefinition Width="*"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
         <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Spacing="6">
-            <TextBlock Text="装配视图（V6-62 · nf-assembly-view/1）：一个屏看全一条链 — 输入槽 → 做法 → 运行 → 产物 → 交付" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="装配视图标题：一屏看全输入槽做法运行产物交付五段链"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_01" Text="装配视图（V6-62 · nf-assembly-view/1）：一个屏看全一条链 — 输入槽 → 做法 → 运行 → 产物 → 交付" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" AutomationProperties.Name="装配视图标题：一屏看全输入槽做法运行产物交付五段链"/>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页"/>
-                <TextBox x:Name="OrderIdBox" Width="250" PlaceholderText="生产单 id（po_…）" TabIndex="1" KeyDown="OnOrderKeyDown" AutomationProperties.Name="生产单编号输入框：回车加载五段装配链"/>
-                <Button x:Name="ShowButton" Content="加载装配链（只读）" Click="OnShow" AccessKey="L" TabIndex="2" AutomationProperties.Name="加载装配链：调用 assembly-view-show 只读 op"/>
-                <Button x:Name="RefreshButton" Content="按当前 digest 刷新" Click="OnShow" AccessKey="R" TabIndex="3" AutomationProperties.Name="刷新装配视图：外部变更后获得新 view_digest"/>
+                <Button x:Uid="AssemblyViewPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页"/>
+                <TextBox x:Uid="AssemblyViewPage_OrderIdBox" x:Name="OrderIdBox" Width="250" PlaceholderText="生产单 id（po_…）" TabIndex="1" KeyDown="OnOrderKeyDown" AutomationProperties.Name="生产单编号输入框：回车加载五段装配链"/>
+                <Button x:Uid="AssemblyViewPage_ShowButton" x:Name="ShowButton" Content="加载装配链（只读）" Click="OnShow" AccessKey="L" TabIndex="2" AutomationProperties.Name="加载装配链：调用 assembly-view-show 只读 op"/>
+                <Button x:Uid="AssemblyViewPage_RefreshButton" x:Name="RefreshButton" Content="按当前 digest 刷新" Click="OnShow" AccessKey="R" TabIndex="3" AutomationProperties.Name="刷新装配视图：外部变更后获得新 view_digest"/>
             </StackPanel>
             <TextBlock x:Name="RootText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="数据根与读写说明：show/select/actions 只读；submit-task 写 V6-58 task-center；execute 走 V6-56 human gate"/>
             <TextBlock x:Name="ViewDigestText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="当前 view_digest 与节点计数：选中详情必须来自同一快照"/>
@@ -22,18 +22,18 @@
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.Column="0" Spacing="6">
-            <TextBlock Text="五段链（键盘上下键选节点；每步可点可查）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="五段链条区域：输入槽做法运行产物交付"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_02" Text="五段链（键盘上下键选节点；每步可点可查）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="五段链条区域：输入槽做法运行产物交付"/>
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Spacing="6">
-                    <TextBlock Text="输入槽 input" FontWeight="Bold" AutomationProperties.Name="输入槽段落"/>
+                    <TextBlock x:Uid="AssemblyViewPage_TextBlock_03" Text="输入槽 input" FontWeight="Bold" AutomationProperties.Name="输入槽段落"/>
                     <ListBox x:Name="InputList" SelectionChanged="OnNodeSelected" TabIndex="4" AutomationProperties.Name="输入槽节点列表"/>
-                    <TextBlock Text="做法 recipe" FontWeight="Bold" AutomationProperties.Name="做法段落"/>
+                    <TextBlock x:Uid="AssemblyViewPage_TextBlock_04" Text="做法 recipe" FontWeight="Bold" AutomationProperties.Name="做法段落"/>
                     <ListBox x:Name="RecipeList" SelectionChanged="OnNodeSelected" TabIndex="5" AutomationProperties.Name="做法节点列表"/>
-                    <TextBlock Text="运行 run" FontWeight="Bold" AutomationProperties.Name="运行段落"/>
+                    <TextBlock x:Uid="AssemblyViewPage_TextBlock_05" Text="运行 run" FontWeight="Bold" AutomationProperties.Name="运行段落"/>
                     <ListBox x:Name="RunList" SelectionChanged="OnNodeSelected" TabIndex="6" AutomationProperties.Name="运行节点列表"/>
-                    <TextBlock Text="产物 artifact" FontWeight="Bold" AutomationProperties.Name="产物段落"/>
+                    <TextBlock x:Uid="AssemblyViewPage_TextBlock_06" Text="产物 artifact" FontWeight="Bold" AutomationProperties.Name="产物段落"/>
                     <ListBox x:Name="ArtifactList" SelectionChanged="OnNodeSelected" TabIndex="7" AutomationProperties.Name="产物节点列表"/>
-                    <TextBlock Text="交付 delivery" FontWeight="Bold" AutomationProperties.Name="交付段落"/>
+                    <TextBlock x:Uid="AssemblyViewPage_TextBlock_07" Text="交付 delivery" FontWeight="Bold" AutomationProperties.Name="交付段落"/>
                     <ListBox x:Name="DeliveryList" SelectionChanged="OnNodeSelected" TabIndex="8" AutomationProperties.Name="交付节点列表"/>
                     <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="缺段与原因：not_available 不伪造"/>
                 </StackPanel>
@@ -42,45 +42,45 @@
 
         <ScrollViewer Grid.Row="2" Grid.Column="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="6">
-                <TextBlock x:Name="SelectedNodeText" Text="未选中节点" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="当前选中节点与同一快照 digest"/>
-                <TextBlock Text="详情 detail（同一 view_digest / node_digest）" FontWeight="Bold" AutomationProperties.Name="节点详情区域"/>
+                <TextBlock x:Uid="AssemblyViewPage_SelectedNodeText" x:Name="SelectedNodeText" Text="未选中节点" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="当前选中节点与同一快照 digest"/>
+                <TextBlock x:Uid="AssemblyViewPage_TextBlock_08" Text="详情 detail（同一 view_digest / node_digest）" FontWeight="Bold" AutomationProperties.Name="节点详情区域"/>
                 <TextBox x:Name="DetailBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="150" FontFamily="Consolas" TabIndex="9" AutomationProperties.Name="选中节点详情：id kind title path digest state links actions"/>
-                <TextBlock Text="预览 preview" FontWeight="Bold" AutomationProperties.Name="节点预览区域"/>
+                <TextBlock x:Uid="AssemblyViewPage_TextBlock_09" Text="预览 preview" FontWeight="Bold" AutomationProperties.Name="节点预览区域"/>
                 <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="200" FontFamily="Consolas" TabIndex="10" AutomationProperties.Name="同 digest 节点预览文本：只读，与选中节点摘要同步"/>
-                <TextBlock Text="差异 diff（可对同快照另一节点）" FontWeight="Bold" AutomationProperties.Name="节点差异区域"/>
+                <TextBlock x:Uid="AssemblyViewPage_TextBlock_10" Text="差异 diff（可对同快照另一节点）" FontWeight="Bold" AutomationProperties.Name="节点差异区域"/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBox x:Name="AgainstBox" Width="320" PlaceholderText="可选：对照节点 id（同 show 快照）" TabIndex="11" KeyDown="OnAgainstKeyDown" AutomationProperties.Name="diff 对照节点 id 输入框：回车对比"/>
-                    <Button x:Name="DiffButton" Content="看 diff" Click="OnDiff" AccessKey="D" TabIndex="12" AutomationProperties.Name="查看选中节点与对照节点的确定性逐行 diff"/>
+                    <TextBox x:Uid="AssemblyViewPage_AgainstBox" x:Name="AgainstBox" Width="320" PlaceholderText="可选：对照节点 id（同 show 快照）" TabIndex="11" KeyDown="OnAgainstKeyDown" AutomationProperties.Name="diff 对照节点 id 输入框：回车对比"/>
+                    <Button x:Uid="AssemblyViewPage_DiffButton" x:Name="DiffButton" Content="看 diff" Click="OnDiff" AccessKey="D" TabIndex="12" AutomationProperties.Name="查看选中节点与对照节点的确定性逐行 diff"/>
                 </StackPanel>
                 <TextBox x:Name="DiffBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="180" FontFamily="Consolas" TabIndex="13" AutomationProperties.Name="diff 结果：+ 新增 - 删除，同 digest 快照"/>
             </StackPanel>
         </ScrollViewer>
 
         <StackPanel Grid.Row="2" Grid.Column="2" Spacing="6">
-            <TextBlock Text="动作面板 actions（先看 available/why）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="节点动作面板"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_11" Text="动作面板 actions（先看 available/why）" FontWeight="Bold" AutomationProperties.HeadingLevel="Level2" AutomationProperties.Name="节点动作面板"/>
             <ListBox x:Name="ActionsList" Height="220" TabIndex="14" AutomationProperties.Name="动作描述列表：view diff submit-task execute rollback 各自 available 与 why"/>
             <TextBox x:Name="ActionTemplateText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" Height="90" FontFamily="Consolas" AutomationProperties.Name="所选动作 input_template：只作提示，写入仍需 confirm 与授权"/>
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button x:Name="ViewActionButton" Content="view" Click="OnSelect" AccessKey="V" TabIndex="15" AutomationProperties.Name="动作 view：选中节点同 digest 详情预览"/>
-                <Button x:Name="DiffActionButton" Content="diff" Click="OnDiff" AccessKey="F" TabIndex="16" AutomationProperties.Name="动作 diff：同快照确定性差异"/>
+                <Button x:Uid="AssemblyViewPage_ViewActionButton" x:Name="ViewActionButton" Content="view" Click="OnSelect" AccessKey="V" TabIndex="15" AutomationProperties.Name="动作 view：选中节点同 digest 详情预览"/>
+                <Button x:Uid="AssemblyViewPage_DiffActionButton" x:Name="DiffActionButton" Content="diff" Click="OnDiff" AccessKey="F" TabIndex="16" AutomationProperties.Name="动作 diff：同快照确定性差异"/>
             </StackPanel>
-            <TextBlock Text="submit-task（真写 V6-58 任务中心并回链）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="提交任务动作说明"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_12" Text="submit-task（真写 V6-58 任务中心并回链）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="提交任务动作说明"/>
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBox x:Name="TaskKindBox" Width="100" PlaceholderText="kind（缺省自动）" TabIndex="17" AutomationProperties.Name="任务 kind：可省，按阶段映射"/>
-                <TextBox x:Name="TaskTitleBox" Width="180" PlaceholderText="标题（可省）" TabIndex="18" AutomationProperties.Name="任务标题可选输入框"/>
-                <Button x:Name="SubmitTaskButton" Content="发任务" Click="OnSubmitTask" AccessKey="T" TabIndex="19" AutomationProperties.Name="提交任务：调用 assembly-view-submit-task 写 task-center 并回链"/>
+                <TextBox x:Uid="AssemblyViewPage_TaskKindBox" x:Name="TaskKindBox" Width="100" PlaceholderText="kind（缺省自动）" TabIndex="17" AutomationProperties.Name="任务 kind：可省，按阶段映射"/>
+                <TextBox x:Uid="AssemblyViewPage_TaskTitleBox" x:Name="TaskTitleBox" Width="180" PlaceholderText="标题（可省）" TabIndex="18" AutomationProperties.Name="任务标题可选输入框"/>
+                <Button x:Uid="AssemblyViewPage_SubmitTaskButton" x:Name="SubmitTaskButton" Content="发任务" Click="OnSubmitTask" AccessKey="T" TabIndex="19" AutomationProperties.Name="提交任务：调用 assembly-view-submit-task 写 task-center 并回链"/>
             </StackPanel>
-            <TextBlock Text="execute（尊重 V6-56 human gate；blocked 原因在 why）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="执行动作说明：人工闸门不可绕过"/>
-            <Button x:Name="ExecuteButton" Content="执行（经人类闸门）" Click="OnExecute" AccessKey="X" TabIndex="20" AutomationProperties.Name="执行节点闸门动作：blocked 原样 NF-HC-030 零写"/>
-            <TextBlock Text="rollback（指向既有 V6-47 undo 快照；无快照则 disabled）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="回滚动作说明：只显示既有 V6-47 undo 资格，不绕过"/>
-            <Button x:Name="RollbackButton" Content="回滚指引（只读）" Click="OnRollbackHint" AccessKey="U" TabIndex="21" AutomationProperties.Name="查看回滚资格与既有 V6-47 action-undo 命令"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_13" Text="execute（尊重 V6-56 human gate；blocked 原因在 why）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="执行动作说明：人工闸门不可绕过"/>
+            <Button x:Uid="AssemblyViewPage_ExecuteButton" x:Name="ExecuteButton" Content="执行（经人类闸门）" Click="OnExecute" AccessKey="X" TabIndex="20" AutomationProperties.Name="执行节点闸门动作：blocked 原样 NF-HC-030 零写"/>
+            <TextBlock x:Uid="AssemblyViewPage_TextBlock_14" Text="rollback（指向既有 V6-47 undo 快照；无快照则 disabled）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="回滚动作说明：只显示既有 V6-47 undo 资格，不绕过"/>
+            <Button x:Uid="AssemblyViewPage_RollbackButton" x:Name="RollbackButton" Content="回滚指引（只读）" Click="OnRollbackHint" AccessKey="U" TabIndex="21" AutomationProperties.Name="查看回滚资格与既有 V6-47 action-undo 命令"/>
             <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBox x:Name="ReasonBox" Width="200" PlaceholderText="reason（写动作必填）" TabIndex="22" AutomationProperties.Name="写入原因必填输入框"/>
-                <CheckBox x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="23" AutomationProperties.Name="确认写入复选框：未勾选写 op 被拒零写"/>
+                <TextBox x:Uid="AssemblyViewPage_ReasonBox" x:Name="ReasonBox" Width="200" PlaceholderText="reason（写动作必填）" TabIndex="22" AutomationProperties.Name="写入原因必填输入框"/>
+                <CheckBox x:Uid="AssemblyViewPage_ConfirmCheck" x:Name="ConfirmCheck" Content="确认写入（confirm）" TabIndex="23" AutomationProperties.Name="确认写入复选框：未勾选写 op 被拒零写"/>
             </StackPanel>
             <TextBlock x:Name="ActionResultText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="写动作结果：task_id/链接路径 或 gate_record，错误码原因修复"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="键盘：Tab 遍历、Enter 加载/对比、Escape 返回；读屏：每个控件 AutomationProperties.Name；UI smoke/WinUI 构建未跑（静态面）" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="可访问性与验证状态说明"/>
+        <TextBlock x:Uid="AssemblyViewPage_TextBlock_15" Grid.Row="3" Grid.ColumnSpan="3" Text="键盘：Tab 遍历、Enter 加载/对比、Escape 返回；读屏：每个控件 AutomationProperties.Name；UI smoke/WinUI 构建未跑（静态面）" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="可访问性与验证状态说明"/>
     </Grid>
 </Page>

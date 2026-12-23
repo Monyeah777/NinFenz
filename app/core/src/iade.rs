@@ -1792,6 +1792,36 @@ fn receipt_signing_text(receipt: &Value) -> String {
         .join("\n")
 }
 
+/// SR-05：优先用回执自带的签名公钥验签，使历史回执不依赖当前本机私钥；
+/// 公钥必须能解析为 SPKI DER 且指纹一致。旧回执没有 public_key 时仍回退本机公钥。
+fn receipt_verify_public_key(
+    home: &Path,
+    receipt: &Value,
+) -> Result<ed25519_compact::PublicKey, CoreError> {
+    let declared_fp = receipt.get("key_fingerprint").and_then(|v| v.as_str()).unwrap_or("");
+    if let Some(public_b64) = receipt.get("public_key").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+        let der = b64_decode(public_b64)
+            .map_err(|_| CoreError::new("NF-IADE-007").with_message("回执 public_key 不是合法 base64"))?;
+        const PREFIX: [u8; 12] = [0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00];
+        if der.len() != 44 || der[..12] != PREFIX {
+            return Err(CoreError::new("NF-IADE-007").with_message("回执 public_key 不是 Ed25519 SPKI DER"));
+        }
+        let raw = &der[12..];
+        if !declared_fp.is_empty() && declared_fp != sha256_hex(raw) {
+            return Err(CoreError::new("NF-IADE-007").with_message("key_fingerprint 与 public_key 不匹配"));
+        }
+        let pk = ed25519_compact::PublicKey::from_slice(raw)
+            .map_err(|_| CoreError::new("NF-IADE-007").with_message("回执 public_key 非法"))?;
+        return Ok(pk);
+    }
+    let local = receipt_public_key(home)?;
+    if !declared_fp.is_empty() && declared_fp != sha256_hex(local.as_ref()) {
+        return Err(CoreError::new("NF-IADE-007")
+            .with_message("回执缺少 public_key，且 key_fingerprint 不是本机当前钥匙"));
+    }
+    Ok(local)
+}
+
 pub fn iade_receipt_create(req: &Value) -> OpOutcome {
     let home = home_of(req)?;
     let subject = req_str(req, "subject_digest")?;
@@ -1819,6 +1849,9 @@ pub fn iade_receipt_create(req: &Value) -> OpOutcome {
     let text = receipt_signing_text(&receipt);
     let sig = kp.sk.sign(text.as_bytes(), None);
     receipt["signature"] = Value::String(b64_encode(sig.as_ref()));
+    // SR-05：自描述签名钥匙（不参与 signing text），历史回执可在换钥后独立验签。
+    receipt["public_key"] = Value::String(b64_encode(&der_public(&kp.pk)));
+    receipt["key_fingerprint"] = Value::String(sha256_hex(kp.pk.as_ref()));
     let dir = home.join("iade").join("receipts");
     fs::create_dir_all(&dir).map_err(io_err)?;
     let path = dir.join(format!("{}.json", receipt["id"].as_str().unwrap_or("receipt")));
@@ -1848,7 +1881,12 @@ pub fn iade_receipt_verify(req: &Value) -> OpOutcome {
     let signature = b64_decode(receipt.get("signature").and_then(|v| v.as_str()).unwrap_or(""))?;
     let sig = ed25519_compact::Signature::from_slice(&signature)
         .map_err(|_| CoreError::new("NF-IADE-007").with_message("签名长度非法"))?;
-    let public = receipt_public_key(&home)?;
+    let public = receipt_verify_public_key(&home, &receipt)?;
+    if let Some(pinned) = req.get("key_fingerprint").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
+        if pinned != sha256_hex(public.as_ref()) {
+            return Err(CoreError::new("NF-IADE-007").with_message("回执签名钥匙不是调用方钉住的 key_fingerprint"));
+        }
+    }
     public
         .verify(receipt_signing_text(&receipt).as_bytes(), &sig)
         .map_err(|_| CoreError::new("NF-IADE-007").with_message("签名不匹配"))?;

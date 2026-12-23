@@ -26,6 +26,8 @@ public sealed class JobStore
 {
     private readonly string _path;
     private readonly object _lock = new();
+    /// <summary>最近一次 List/Upsert 读盘失败的原因（坏 jobs.json 不再完全静默）。</summary>
+    public string? LastLoadError { get; private set; }
     public JobStore(string root)
     {
         Directory.CreateDirectory(root);
@@ -37,8 +39,19 @@ public sealed class JobStore
         lock (_lock)
         {
             if (!File.Exists(_path)) return Array.Empty<JobRecord>();
-            try { return JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path)) ?? new(); }
-            catch { return Array.Empty<JobRecord>(); }
+            try
+            {
+                var loaded = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
+                if (loaded is null) throw new JsonException("jobs.json 顶层不是数组");
+                LastLoadError = null;
+                return loaded;
+            }
+            catch (Exception ex)
+            {
+                LastLoadError = "jobs.json 损坏/不可读：" + ex.Message;
+                StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
+                return Array.Empty<JobRecord>();
+            }
         }
     }
 
@@ -51,7 +64,26 @@ public sealed class JobStore
     {
         lock (_lock)
         {
-            var jobs = List().ToList();
+            var jobs = new List<JobRecord>();
+            // SR-21：坏 jobs.json 先隔离为 jobs.corrupt-<stamp>.json（保留原始字节），再继续 Upsert，绝不直接覆盖丢弃。
+            if (File.Exists(_path))
+            {
+                try
+                {
+                    var parsed = JsonSerializer.Deserialize<List<JobRecord>>(File.ReadAllText(_path));
+                    if (parsed is null) throw new JsonException("jobs.json 顶层不是数组");
+                    jobs = parsed;
+                    LastLoadError = null;
+                }
+                catch (Exception ex)
+                {
+                    LastLoadError = "jobs.json 损坏，已隔离备份：" + ex.Message;
+                    StartupDiag.WriteCrash(ex, "jobs_store_corrupt");
+                    var quarantine = Path.Combine(Path.GetDirectoryName(_path)!, "jobs.corrupt-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff") + ".json");
+                    File.Move(_path, quarantine, false);
+                    jobs = new List<JobRecord>();
+                }
+            }
             var index = jobs.FindIndex(j => j.Id == job.Id);
             if (index >= 0) jobs[index] = job; else jobs.Insert(0, job);
             AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(jobs, new JsonSerializerOptions { WriteIndented = true }));
@@ -80,7 +112,8 @@ public sealed class BoardJobService
         {
             var result = _batch.Run(job.Files, job.OutDir, controller, maxItems);
             job.Manifest = result.ManifestPath;
-            job.Status = result.Results.Count(r => !r.Ok) == 0 ? "done" : "partial";
+            job.Status = result.Cancelled ? "cancelled" : (result.Results.Count(r => !r.Ok) == 0 ? "done" : "partial");
+            if (result.Cancelled) job.Events.Add(new JobEventRecord { At = DateTime.UtcNow.ToString("O"), Status = "cancelled", Message = "用户取消：剩余项未处理" });
             foreach (var e in result.Events)
                 job.Events.Add(new JobEventRecord { At = e.At, Status = e.Status, Message = Path.GetFileName(e.File) + ": " + e.Message });
         }

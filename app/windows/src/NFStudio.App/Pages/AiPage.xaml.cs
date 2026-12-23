@@ -29,7 +29,13 @@ public sealed partial class AiPage : Page
                     : new OfflineAiProvider();
                 var context = _svc.Workbench!.Text;
                 var prompt = "标题：" + _svc.Workbench.Title + "\n\n正文：\n" + context[..Math.Min(context.Length, 6000)] + "\n\n指令：" + InstructionBox.Text;
+                // SR-10：把 Scan 接到真实外发入口——外部正文/指令命中提示注入特征时不发送。
+                var scan = new SecurityService().Scan(context + "\n" + InstructionBox.Text);
+                if (!scan.Safe) { StatusText.Text = "已阻止发送：" + string.Join("；", scan.Issues); return; }
                 var result = await provider.CompleteAsync("你是写作助手；只返回建议文本，不执行工具。", prompt);
+                // SR-10：模型返回也按外部文本扫描；命中可疑特征则不展示、不可应用。
+                var outputScan = new SecurityService().Scan(result.Text);
+                if (!outputScan.Safe) { ResultBox.Text = ""; StatusText.Text = "已丢弃可疑的 AI 返回：" + string.Join("；", outputScan.Issues); return; }
                 ResultBox.Text = result.Text;
                 StatusText.Text = result.Ok ? "已生成建议（未自动写入正文）" : result.Error;
             }
@@ -45,6 +51,8 @@ public sealed partial class AiPage : Page
     {
         if (!_svc.Ensure()) return;
         if (ResultBox.Text.Length == 0) { StatusText.Text = "没有可应用的建议。"; return; }
+        var applyScan = new SecurityService().Scan(ResultBox.Text);
+        if (!applyScan.Safe) { StatusText.Text = "已阻止应用：" + string.Join("；", applyScan.Issues); return; }
         _svc.Workbench!.SetText(_svc.Workbench.Text + "\n\n" + ResultBox.Text);
         StatusText.Text = "已追加到正文；可回 Editor 继续编辑。";
     }

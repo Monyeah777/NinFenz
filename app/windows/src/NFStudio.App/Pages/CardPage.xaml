@@ -5,44 +5,44 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock Text="长文→图文卡片（V6-31；nf-card-rule/1 · nf-card-deck/1：V6-30 来源图 point sources → 封面 + 一卡一点 body + 末尾来源脚注；每卡 source_refs/rationale；逐张 tweak 保源；改源后 reproject + diff）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到图文卡片标题：规则化封面 一卡一点 来源脚注 每张卡为什么在这可解释 逐张微调保留来源链 改长文后重投影并看差异" />
-            <Button x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
+            <TextBlock x:Uid="CardPage_TextBlock_01" Text="长文→图文卡片（V6-31；nf-card-rule/1 · nf-card-deck/1：V6-30 来源图 point sources → 封面 + 一卡一点 body + 末尾来源脚注；每卡 source_refs/rationale；逐张 tweak 保源；改源后 reproject + diff）" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到图文卡片标题：规则化封面 一卡一点 来源脚注 每张卡为什么在这可解释 逐张微调保留来源链 改长文后重投影并看差异" />
+            <Button x:Uid="CardPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；卡片规则在 card-rules 卡片组在 card-decks 旧版在 card-deck-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="DeckIdBox" Header="deck id（deck_...）" Width="300" AutomationProperties.Name="卡片组 deck id 输入：deck_ 开头 16 位小写字母数字" />
-                <Button x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新卡片组列表：card-list 只读 显示 fresh 或 outdated 摘要 pending changed added removed unchanged" />
-                <Button x:Name="LoadButton" Content="_加载卡片组（只读）" Click="OnLoad" AccessKey="L" AutomationProperties.Name="加载所选卡片组：card-show 返回封面 正文卡 来源脚注卡 每卡 rationale 与 source_refs 状态" />
-                <Button x:Name="RuleButton" Content="看_规则（只读）" Click="OnRule" AccessKey="U" AutomationProperties.Name="查看内置规则 one_point_cards：cover enabled from source.title body one_point_one_card source_kind point_unit max_cards 30 source_footnote enabled position end order cover body sources" />
+                <TextBox x:Uid="CardPage_DeckIdBox" x:Name="DeckIdBox" Header="deck id（deck_...）" Width="300" AutomationProperties.Name="卡片组 deck id 输入：deck_ 开头 16 位小写字母数字" />
+                <Button x:Uid="CardPage_RefreshButton" x:Name="RefreshButton" Content="_刷新列表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新卡片组列表：card-list 只读 显示 fresh 或 outdated 摘要 pending changed added removed unchanged" />
+                <Button x:Uid="CardPage_LoadButton" x:Name="LoadButton" Content="_加载卡片组（只读）" Click="OnLoad" AccessKey="L" AutomationProperties.Name="加载所选卡片组：card-show 返回封面 正文卡 来源脚注卡 每卡 rationale 与 source_refs 状态" />
+                <Button x:Uid="CardPage_RuleButton" x:Name="RuleButton" Content="看_规则（只读）" Click="OnRule" AccessKey="U" AutomationProperties.Name="查看内置规则 one_point_cards：cover enabled from source.title body one_point_one_card source_kind point_unit max_cards 30 source_footnote enabled position end order cover body sources" />
             </StackPanel>
             <ListView x:Name="DeckList" Height="110" SelectionMode="Single" SelectionChanged="OnDeckSelected" KeyDown="OnDeckKeyDown" AutomationProperties.Name="卡片组列表：id 标题 state fresh 或 outdated ready card_count deck_digest pending changed added removed；回车加载" />
             <TextBlock x:Name="DeckDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="卡片组摘要：deck_digest rule_digest rule_changed source_graph source_version_digest state ready 文字表达不只颜色" />
-            <TextBlock Text="卡片序列（cover → 一卡一点 point → 末尾 sources 来源脚注；每行有 [CHANGED]/[ADDED]/[REMOVED]/[OUTDATED]/[fresh] 文字标记，不只颜色）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="CardPage_TextBlock_02" Text="卡片序列（cover → 一卡一点 point → 末尾 sources 来源脚注；每行有 [CHANGED]/[ADDED]/[REMOVED]/[OUTDATED]/[fresh] 文字标记，不只颜色）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="CardList" Height="240" SelectionMode="Single" SelectionChanged="OnCardSelected" KeyDown="OnCardKeyDown" AutomationProperties.Name="卡片序列列表：序号 角色 标题 正文摘要 state；cover 封面 若干 point 一卡一点 sources 来源脚注；回车看详情" />
             <TextBlock x:Name="CardDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选卡片详情：title body rationale why basis rule_id source_refs source_id point version digest path tweak tweak_digest render_digest base_digest source_digest；可回原 source" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="ReprojectButton" Content="_重投影（--confirm）" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影卡片组：card-reproject 按当前来源与规则重算 保留 tweak 只更新 changed added removed 旧 deck 快照保留 需要勾选确认" />
-                <Button x:Name="DiffButton" Content="看_difference（只读）" Click="OnDiff" AccessKey="D" AutomationProperties.Name="查看重投影差异：card-diff 按 card id 对齐 列出 added removed changed unchanged before after 与 source path" />
+                <Button x:Uid="CardPage_ReprojectButton" x:Name="ReprojectButton" Content="_重投影（--confirm）" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影卡片组：card-reproject 按当前来源与规则重算 保留 tweak 只更新 changed added removed 旧 deck 快照保留 需要勾选确认" />
+                <Button x:Uid="CardPage_DiffButton" x:Name="DiffButton" Content="看_difference（只读）" Click="OnDiff" AccessKey="D" AutomationProperties.Name="查看重投影差异：card-diff 按 card id 对齐 列出 added removed changed unchanged before after 与 source path" />
             </StackPanel>
-            <CheckBox x:Name="ConfirmBox" Content="确认写入（写 op 需要显式确认；不经确认零写入）" AutomationProperties.Name="确认写入：勾选后才允许重投影 逐张微调 还原" />
-            <TextBlock Text="逐张微调（只所选一张卡；title/body/prefix/suffix/emphasis；source_refs/source_digest/rule 保留；可用 reset 回 canonical）" FontWeight="Bold" TextWrapping="Wrap" />
+            <CheckBox x:Uid="CardPage_ConfirmBox" x:Name="ConfirmBox" Content="确认写入（写 op 需要显式确认；不经确认零写入）" AutomationProperties.Name="确认写入：勾选后才允许重投影 逐张微调 还原" />
+            <TextBlock x:Uid="CardPage_TextBlock_03" Text="逐张微调（只所选一张卡；title/body/prefix/suffix/emphasis；source_refs/source_digest/rule 保留；可用 reset 回 canonical）" FontWeight="Bold" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="TitleBox" Header="title（≤160）" Width="200" AutomationProperties.Name="卡片标题微调 title" />
-                <TextBox x:Name="BodyBox" Header="body（≤4000）" Width="300" AutomationProperties.Name="卡片正文微调 body；cover 无正文只能改标题" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Name="PrefixBox" Header="prefix（≤200）" Width="170" AutomationProperties.Name="逐张微调前缀 prefix" />
-                <TextBox x:Name="SuffixBox" Header="suffix（≤200）" Width="170" AutomationProperties.Name="逐张微调后缀 suffix" />
-                <ComboBox x:Name="EmphasisBox" Header="emphasis" Width="130" AutomationProperties.Name="逐张微强调：strong 或 em 或无" />
+                <TextBox x:Uid="CardPage_TitleBox" x:Name="TitleBox" Header="title（≤160）" Width="200" AutomationProperties.Name="卡片标题微调 title" />
+                <TextBox x:Uid="CardPage_BodyBox" x:Name="BodyBox" Header="body（≤4000）" Width="300" AutomationProperties.Name="卡片正文微调 body；cover 无正文只能改标题" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Name="TweakButton" Content="应用逐张_微调" Click="OnTweak" AccessKey="T" AutomationProperties.Name="应用逐张微调到所选卡片：card-tweak 只改该卡 title body 展示 保留 source_digest source_refs rationale tweak_digest 需要勾选确认" />
-                <Button x:Name="ResetButton" Content="还原该卡（_reset）" Click="OnReset" AccessKey="X" AutomationProperties.Name="还原所选卡片 tweak：card-reset 回到所钉 source_digest 的 canonical 文本 来源链不变 其他卡不动" />
+                <TextBox x:Uid="CardPage_PrefixBox" x:Name="PrefixBox" Header="prefix（≤200）" Width="170" AutomationProperties.Name="逐张微调前缀 prefix" />
+                <TextBox x:Uid="CardPage_SuffixBox" x:Name="SuffixBox" Header="suffix（≤200）" Width="170" AutomationProperties.Name="逐张微调后缀 suffix" />
+                <ComboBox x:Uid="CardPage_EmphasisBox" x:Name="EmphasisBox" Header="emphasis" Width="130" AutomationProperties.Name="逐张微强调：strong 或 em 或无" />
             </StackPanel>
-            <TextBlock Text="重投影差异（card-diff：changed 给 before/after 文本与 render_digest + source path；added/removed 各带完整 card；unchanged 列 card id；diff_digest 可复算）" FontWeight="Bold" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Uid="CardPage_TweakButton" x:Name="TweakButton" Content="应用逐张_微调" Click="OnTweak" AccessKey="T" AutomationProperties.Name="应用逐张微调到所选卡片：card-tweak 只改该卡 title body 展示 保留 source_digest source_refs rationale tweak_digest 需要勾选确认" />
+                <Button x:Uid="CardPage_ResetButton" x:Name="ResetButton" Content="还原该卡（_reset）" Click="OnReset" AccessKey="X" AutomationProperties.Name="还原所选卡片 tweak：card-reset 回到所钉 source_digest 的 canonical 文本 来源链不变 其他卡不动" />
+            </StackPanel>
+            <TextBlock x:Uid="CardPage_TextBlock_04" Text="重投影差异（card-diff：changed 给 before/after 文本与 render_digest + source path；added/removed 各带完整 card；unchanged 列 card id；diff_digest 可复算）" FontWeight="Bold" TextWrapping="Wrap" />
             <ListView x:Name="DiffList" Height="190" SelectionMode="Single" AutomationProperties.Name="差异列表：added 前缀加号 removed 前缀减号 changed 前缀波浪号并显示 before 到 after 与来源路径 unchanged 计数与 diff_digest；文字标记不只颜色" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 fresh outdated invalid 已重投影 已微调 已还原 写入被拒绝 零写入，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-CDR 错误码 message path fix 或 issues 的 code path message fix" />
-            <TextBlock Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；不是长文按字数硬切。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock x:Uid="CardPage_TextBlock_05" Text="说明：静态面/读屏名称与键盘访问键已配；本机 WinUI 构建/UI smoke 未实跑时在方案 §10 如实登记。写 op 经核心 consent；不改 V6-30 图 / V6-26 point 本体；不是长文按字数硬切。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </StackPanel>
     </ScrollViewer>
 </Page>

@@ -1,0 +1,13 @@
+{
+  "schema": "nf-windows-csharp-coverage-summary/1",
+  "line_rate_percent": 23.52,
+  "lines_covered": 16,
+  "lines_valid": 68,
+  "branch_rate_percent": 30.76,
+  "branches_covered": 16,
+  "branches_valid": 52,
+  "threshold_percent": 20,
+  "ok": true,
+  "issues": [],
+  "cobertura": "results\\app\\WINDOWS_IADE_CSHARP_COVERAGE_MEASURED-2026-12-23\\coverage.cobertura.xml"
+}

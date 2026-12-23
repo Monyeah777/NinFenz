@@ -8,11 +8,16 @@ public static class SafeZip
     public const int DefaultMaxEntries = 20000;
     public const long DefaultMaxBytes = 2L * 1024 * 1024 * 1024;
 
-    public static void ExtractTo(string zipPath, string dest, int maxEntries = DefaultMaxEntries, long maxBytes = DefaultMaxBytes)
+    public static void ExtractTo(string zipPath, string dest, int maxEntries = DefaultMaxEntries, long maxBytes = DefaultMaxBytes, long maxRatio = 500)
     {
         var destFull = Path.GetFullPath(dest);
         var boundary = Path.TrimEndingDirectorySeparator(destFull) + Path.DirectorySeparatorChar;
+        var existedBefore = Directory.Exists(destFull);
         Directory.CreateDirectory(destFull);
+        var created = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
         using var zip = ZipFile.OpenRead(zipPath);
         if (zip.Entries.Count > maxEntries)
             throw new InvalidOperationException("zip 条目过多：" + zip.Entries.Count + " > " + maxEntries);
@@ -22,6 +27,7 @@ public static class SafeZip
             var target = Path.GetFullPath(Path.Combine(destFull, entry.FullName));
             if (!target.StartsWith(boundary, StringComparison.OrdinalIgnoreCase) && !string.Equals(target, destFull, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("zip 含越界路径：" + entry.FullName);
+            if (!seen.Add(target)) throw new InvalidOperationException("zip 含重名条目：" + entry.FullName);
             if (entry.FullName.EndsWith("/") || entry.FullName.EndsWith("\\"))
             {
                 Directory.CreateDirectory(target);
@@ -30,8 +36,21 @@ public static class SafeZip
             total += entry.Length;
             if (total > maxBytes)
                 throw new InvalidOperationException("zip 解压总大小超限：" + total + " > " + maxBytes);
+            if (entry.CompressedLength > 0 && entry.Length / entry.CompressedLength > maxRatio)
+                throw new InvalidOperationException("zip 条目压缩比超限：" + entry.FullName);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             entry.ExtractToFile(target, true);
+            created.Add(target);
+        }
+        }
+        catch
+        {
+            // SR-03：失败回滚本次已解出的文件，避免半解压状态被当成恢复成功。
+            foreach (var f in created)
+                try { if (File.Exists(f)) File.Delete(f); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            if (!existedBefore)
+                try { if (Directory.Exists(destFull)) Directory.Delete(destFull, true); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+            throw;
         }
     }
 }

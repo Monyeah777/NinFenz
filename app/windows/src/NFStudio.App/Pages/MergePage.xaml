@@ -3,12 +3,12 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock Text="Merge" Style="{StaticResource TitleTextBlockStyle}" />
-        <TextBox x:Name="LeftBox" Header="左侧 Markdown 路径" />
-        <TextBox x:Name="RightBox" Header="右侧 Markdown 路径" />
-        <TextBox x:Name="OutBox" Header="输出路径" />
-        <Button Content="Merge" Click="OnMerge" />
+        <TextBlock x:Uid="MergePage_TextBlock_01" Text="Merge" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBox x:Uid="MergePage_LeftBox" x:Name="LeftBox" Header="左侧 Markdown 路径" />
+        <TextBox x:Uid="MergePage_RightBox" x:Name="RightBox" Header="右侧 Markdown 路径" />
+        <TextBox x:Uid="MergePage_OutBox" x:Name="OutBox" Header="输出路径" />
+        <Button x:Uid="MergePage_Button_01" Content="Merge" Click="OnMerge" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
-        <TextBlock Text="冲突写标准标记；不自动裁决。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Uid="MergePage_TextBlock_02" Text="冲突写标准标记；不自动裁决。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
     </StackPanel>
 </Page>

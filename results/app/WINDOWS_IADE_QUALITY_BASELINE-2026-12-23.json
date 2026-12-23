@@ -1,0 +1,135 @@
+{
+  "schema": "nf-windows-internal-quality-baseline/1",
+  "generated_at": "2026-12-23T04:41:21.357400+00:00",
+  "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967",
+  "metrics": {
+    "smells": {
+      "async_void": 44,
+      "null_forgiving": 356,
+      "cancellation_token": 7,
+      "task_run": 9,
+      "get_awaiter_result": 5,
+      "thread_sleep": 2,
+      "empty_catch": 6,
+      "json_object": 2298,
+      "json_node": 192,
+      "get_value_generic": 276,
+      "ensure_calls": 104,
+      "new_core_error": 97,
+      "todo_markers": 0
+    },
+    "members": {
+      "total": 2285,
+      "max_lines": 143,
+      "ge_60": 26,
+      "ge_100": 3,
+      "top": [
+        {
+          "lines": 143,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
+          "start": 80,
+          "signature": "private void OnAdeApply(object sender, RoutedEventArgs e)"
+        },
+        {
+          "lines": 121,
+          "file": "NFStudio.App/AppServices.cs",
+          "start": 102,
+          "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
+        },
+        {
+          "lines": 116,
+          "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
+          "start": 149,
+          "signature": "private void Display(JsonObject p)"
+        },
+        {
+          "lines": 88,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Assemble.cs",
+          "start": 17,
+          "signature": "private void RunAssemble(bool allSources)"
+        },
+        {
+          "lines": 85,
+          "file": "NFStudio.App.Core/ProductionOrderService.cs",
+          "start": 410,
+          "signature": "private JsonObject BuildAddressStore()"
+        },
+        {
+          "lines": 77,
+          "file": "NFStudio.App/Pages/FormTemplatePage.xaml.cs",
+          "start": 60,
+          "signature": "private void RefreshAll()"
+        },
+        {
+          "lines": 77,
+          "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
+          "start": 521,
+          "signature": "private void BuildForm(JsonObject form, JsonObject? values)"
+        },
+        {
+          "lines": 77,
+          "file": "NFStudio.App/Pages/OrderDetailPage.xaml.cs",
+          "start": 94,
+          "signature": "private void Load()"
+        },
+        {
+          "lines": 75,
+          "file": "NFStudio.App/MainWindow.xaml.cs",
+          "start": 78,
+          "signature": "public async Task BeginStartupAsync()"
+        },
+        {
+          "lines": 75,
+          "file": "NFStudio.App/Pages/DatasetPage.xaml.cs",
+          "start": 712,
+          "signature": "private JsonObject BuildBindingDraft()"
+        },
+        {
+          "lines": 75,
+          "file": "NFStudio.App/Pages/NumberPage.xaml.cs",
+          "start": 112,
+          "signature": "private JsonObject BuildFormula()"
+        },
+        {
+          "lines": 73,
+          "file": "NFStudio.App.Core/ReflowService.cs",
+          "start": 94,
+          "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
+        }
+      ]
+    },
+    "layers": {
+      "NFStudio.App": {
+        "cs_files": 97,
+        "cs_lines": 24819
+      },
+      "NFStudio.App.Core": {
+        "cs_files": 120,
+        "cs_lines": 11318
+      },
+      "NFStudio.CoreClient": {
+        "cs_files": 1,
+        "cs_lines": 141
+      }
+    },
+    "ui": {
+      "pages": 82,
+      "main_window_buttons": 77,
+      "page_x_uid": 1893,
+      "page_v6_refs": 178,
+      "page_buttons": 685
+    },
+    "tests": {
+      "app_test_files": 307
+    }
+  },
+  "targets": {
+    "max_member_block_lines": 60,
+    "member_blocks_ge_100": 0,
+    "async_void": 0,
+    "null_forgiving": 0,
+    "empty_catch": 0,
+    "get_awaiter_result": 0,
+    "cancellation_token_min": 200
+  }
+}
