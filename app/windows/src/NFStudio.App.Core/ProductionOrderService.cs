@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Diagnostics.CodeAnalysis;
 using NFStudio.CoreClient;
 using NFStudio.App.Core.Domain.Orders;
 using CoreNative = NFStudio.CoreClient.CoreClient;
@@ -130,7 +131,7 @@ public sealed class ProductionOrderService : IOrdersService
             var issue = (check.Result?["issues"] as JsonArray)?.FirstOrDefault();
             return new CoreResponse(false, 1, null, new CoreError("NF-ORD-007", "生产单不变量不合法：" + Str(issue?["message"]), "按 path 修复或从备份恢复", 1));
         }
-        var detail = check.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        var detail = check.Result.DeepClone() as JsonObject ?? new JsonObject();
         detail["order"] = doc.DeepClone();
         return new CoreResponse(true, 0, detail, null);
     }
@@ -186,8 +187,9 @@ public sealed class ProductionOrderService : IOrdersService
         var at = DateTimeOffset.UtcNow.ToString("O");
         if (string.IsNullOrWhiteSpace(deliveryFormId))
             return new CoreResponse(false, 3, null, new CoreError("NF-DF-007", "新建生产单必须选择已注册交付形态（delivery_form 必选）", "从 form-list 选一个形态后重试；旧式单仅核心显式 legacy=true 允许", 3));
-        var made = _client.Call(CoreOps.op_order_new, new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user", ["delivery_form"] = deliveryFormId!.Trim() });
+        var made = _client.Call(CoreOps.op_order_new, new JsonObject { ["id"] = id, ["title"] = title, ["at"] = at, ["actor"] = "user", ["delivery_form"] = deliveryFormId.Trim() });
         if (!made.Ok) return made;
+        var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
@@ -208,7 +210,7 @@ public sealed class ProductionOrderService : IOrdersService
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
-        var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }
@@ -408,6 +410,7 @@ public sealed class ProductionOrderService : IOrdersService
         if (!string.IsNullOrWhiteSpace(title)) req["title"] = title;
         var made = _client.Call(CoreOps.op_order_from_proposal, req);
         if (!made.Ok) return made;
+        var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-GOAL-007", "order-from-proposal 未返回 order", "检查核心版本", 4));
@@ -429,7 +432,7 @@ public sealed class ProductionOrderService : IOrdersService
             try { if (File.Exists(temp)) File.Delete(temp); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
             return new CoreResponse(false, 2, null, new CoreError("NF-E-004", "写生产单失败：" + ex.Message, "检查数据根权限", 2));
         }
-        var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }
@@ -596,15 +599,14 @@ public sealed class ProductionOrderService : IOrdersService
         var recipe = FindRecipeDoc(Str(doc["recipe"]?["id"]), out var recipeError);
         if (recipeError is not null)
             return LockError("NF-ORD-009", "配方文件损坏，无法确认参数 schema：" + recipeError, "修复或重新导入损坏的配方文件", 2);
-        var schema = recipe?["parameter_schema"] as JsonObject;
-        if (schema is null)
+        if (recipe is null || recipe["parameter_schema"] is not JsonObject schema)
             return new CoreResponse(true, 0, new JsonObject { ["has_schema"] = false }, null);
         var chk = _client.Call(CoreOps.op_param_validate, new JsonObject
         {
             ["schema"] = schema.DeepClone(), ["values"] = doc["parameters"]?.DeepClone() ?? new JsonObject(),
         });
         if (!chk.Ok) return chk;
-        var table = _client.Call(CoreOps.op_param_table, new JsonObject { ["recipe"] = recipe!.DeepClone() });
+        var table = _client.Call(CoreOps.op_param_table, new JsonObject { ["recipe"] = recipe.DeepClone() });
         if (!table.Ok) return table;
         return new CoreResponse(true, 0, new JsonObject
         {
@@ -735,30 +737,37 @@ public sealed class ProductionOrderService : IOrdersService
 
     private JsonObject? ReadCatalog() => ReadJsonObject(Path.Combine(DataRoot, "catalog.json"), out _);
 
-    private (JsonObject? Lock, string Path, string Source, JsonObject? Order, CoreResponse? Error) ResolveCurrentLock(string orderId)
+    private sealed record CurrentLockState(JsonObject? Lock, string Path, string Source, JsonObject? Order, CoreResponse? Error)
+    {
+        [MemberNotNullWhen(true, nameof(Lock), nameof(Order))]
+        [MemberNotNullWhen(false, nameof(Error))]
+        public bool Ok => Error is null;
+    }
+
+    private CurrentLockState ResolveCurrentLock(string orderId)
     {
         if (!SafeOrderId(orderId))
-            return (null, "", "", null, LockError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-E-003", "生产单 id 不合法", "从生产单列表进入详情", 2));
         var orderPath = Path.Combine(_root, orderId.Trim() + ".json");
         var order = ReadJsonObject(orderPath, out var orderError);
         if (orderError is not null)
-            return (null, "", "", null, LockError("NF-ORD-007", "生产单文件损坏：" + orderError, "从备份恢复", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-007", "生产单文件损坏：" + orderError, "从备份恢复", 2));
         if (order is null)
-            return (null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
+            return new CurrentLockState(null, "", "", null, LockError("NF-ORD-006", "生产单不存在：" + orderPath, "刷新生产单列表", 2));
         // 当前锁 = 与当前 order 摘要匹配的显式换锁 head 优先，否则最近一次带 lock.json 的 run（旧锁不重解析最新）
         var canon = _client.Call(CoreOps.op_canonical, new JsonObject { ["value"] = order.DeepClone() });
         var cd = Str(canon.Result?["digest"]);
         var head = ReadJsonObject(Path.Combine(DataRoot, "locks", orderId.Trim(), "head.json"), out var headError);
         if (headError is not null)
-            return (null, "", "", order, LockError("NF-LOCK-026", "换锁 head.json 损坏，拒绝回退旧 run 锁：" + headError, "从备份恢复或重新换锁", 2));
+            return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "换锁 head.json 损坏，拒绝回退旧 run 锁：" + headError, "从备份恢复或重新换锁", 2));
         if (head is not null && Str(head["order_canonical_digest"]) == cd && cd.Length > 0)
         {
             var rel = Str(head["lock_path"]);
             var lp = Path.Combine(DataRoot, rel.Replace('/', Path.DirectorySeparatorChar));
             var hlock = ReadJsonObject(lp, out var hlockError);
             if (hlockError is not null)
-                return (null, "", "", order, LockError("NF-LOCK-026", "换锁目标锁文件损坏：" + hlockError, "从备份恢复或重新换锁", 2));
-            if (hlock is not null) return (hlock, lp, "changed", order, null);
+                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "换锁目标锁文件损坏：" + hlockError, "从备份恢复或重新换锁", 2));
+            if (hlock is not null) return new CurrentLockState(hlock, lp, "changed", order, null);
         }
         var runs = order["runs"] as JsonArray;
         for (var i = (runs?.Count ?? 0) - 1; i >= 0; i--)
@@ -768,20 +777,20 @@ public sealed class ProductionOrderService : IOrdersService
             var lp = Path.Combine(DataRoot, (rd + "/lock.json").Replace('/', Path.DirectorySeparatorChar));
             var rlock = ReadJsonObject(lp, out var rlockError);
             if (rlockError is not null)
-                return (null, "", "", order, LockError("NF-LOCK-026", "运行锁 lock.json 损坏，拒绝回退更旧 run：" + rlockError, "从备份恢复运行锁", 2));
-            if (rlock is not null) return (rlock, lp, "run", order, null);
+                return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-026", "运行锁 lock.json 损坏，拒绝回退更旧 run：" + rlockError, "从备份恢复运行锁", 2));
+            if (rlock is not null) return new CurrentLockState(rlock, lp, "run", order, null);
         }
-        return (null, "", "", order, LockError("NF-LOCK-025", "生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）", "先执行 order run 生成锁；旧 run 无锁不冒充有锁", 1));
+        return new CurrentLockState(null, "", "", order, LockError("NF-LOCK-025", "生产单尚未生成运行锁（没有 run/lock.json，也没有换锁记录）", "先执行 order run 生成锁；旧 run 无锁不冒充有锁", 1));
     }
 
     /// <summary>V6-16：显示当前运行锁（lock_digest/packages/能力快照）+ 只读可用升级（advisory；不改旧锁）。</summary>
     public CoreResponse LockShow(string orderId)
     {
         var cur = ResolveCurrentLock(orderId);
-        if (cur.Error is not null) return cur.Error;
+        if (!cur.Ok) return cur.Error;
         var result = new JsonObject
         {
-            ["lock"] = cur.Lock!.DeepClone(),
+            ["lock"] = cur.Lock.DeepClone(),
             ["lock_digest"] = Str(cur.Lock["lock_digest"]),
             ["source"] = cur.Source,
             ["lock_path"] = cur.Path,
@@ -799,10 +808,10 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse LockVerify(string orderId)
     {
         var cur = ResolveCurrentLock(orderId);
-        if (cur.Error is not null) return cur.Error;
+        if (!cur.Ok) return cur.Error;
         var req = new JsonObject
         {
-            ["lock"] = cur.Lock!.DeepClone(), ["order"] = cur.Order!.DeepClone(), ["root"] = DataRoot,
+            ["lock"] = cur.Lock.DeepClone(), ["order"] = cur.Order.DeepClone(), ["root"] = DataRoot,
         };
         var cat = ReadCatalog();
         if (cat is not null) req["catalog"] = cat.DeepClone();
@@ -813,11 +822,11 @@ public sealed class ProductionOrderService : IOrdersService
     public CoreResponse LockUpgrades(string orderId)
     {
         var cur = ResolveCurrentLock(orderId);
-        if (cur.Error is not null) return cur.Error;
+        if (!cur.Ok) return cur.Error;
         var cat = ReadCatalog();
         if (cat is null)
             return LockError("NF-LOCK-014", "没有 catalog：无法比较可用升级（catalog.json 不存在）", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
-        return _client.Call(CoreOps.op_run_lock_upgrades, new JsonObject { ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone() });
+        return _client.Call(CoreOps.op_run_lock_upgrades, new JsonObject { ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone() });
     }
 
     /// <summary>V6-16：显式换锁（按 catalog 升级）。必须勾选确认 + 非空原因；旧锁/旧 run 保留；输出 old→new diff。</summary>
@@ -828,14 +837,14 @@ public sealed class ProductionOrderService : IOrdersService
         if (string.IsNullOrWhiteSpace(reason))
             return LockError("NF-LOCK-021", "换锁被拒绝：换锁原因不能为空", "填写 --reason 等价的原因（写入 change 记录）", 3);
         var cur = ResolveCurrentLock(orderId);
-        if (cur.Error is not null) return cur.Error;
+        if (!cur.Ok) return cur.Error;
         var cat = ReadCatalog();
         if (cat is null)
             return LockError("NF-LOCK-014", "没有 catalog：无法生成升级目标锁", "在 data root 放 nf-run-lock-catalog/1 的 catalog.json", 1);
         var at = DateTimeOffset.UtcNow.ToString("O");
         var apply = _client.Call(CoreOps.op_run_lock_apply_upgrades, new JsonObject
         {
-            ["lock"] = cur.Lock!.DeepClone(), ["catalog"] = cat.DeepClone(), ["order"] = cur.Order!.DeepClone(), ["at"] = at,
+            ["lock"] = cur.Lock.DeepClone(), ["catalog"] = cat.DeepClone(), ["order"] = cur.Order.DeepClone(), ["at"] = at,
         });
         if (!apply.Ok) return apply;
         var newLock = apply.Result?["lock"]?.DeepClone();

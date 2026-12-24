@@ -138,6 +138,7 @@ public sealed class RecipeCardService
         };
         var made = _client.Call(CoreOps.op_order_new, req);
         if (!made.Ok) return made;
+        var madeResult = made.Result.Require();
         var order = made.Result?["order"] as JsonObject;
         if (order is null)
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "order-new 未返回 order", "检查核心版本", 4));
@@ -148,7 +149,7 @@ public sealed class RecipeCardService
             return new CoreResponse(false, 4, null, new CoreError("NF-E-002", "canonical 未返回 canonical", "检查核心版本", 4));
         var path = Path.Combine(ordersDir, id + ".json");
         AtomicFile.WriteAllText(path, text, new UTF8Encoding(false));
-        var result = made.Result!.DeepClone() as JsonObject ?? new JsonObject();
+        var result = madeResult.DeepClone() as JsonObject ?? new JsonObject();
         result["path"] = path;
         return new CoreResponse(true, 0, result, null);
     }

@@ -6,6 +6,7 @@ using Org.BouncyCastle.Pkcs;
 using Org.BouncyCastle.X509;
 using Org.BouncyCastle.Crypto.Utilities;
 using Org.BouncyCastle.Security;
+using System.Diagnostics.CodeAnalysis;
 
 namespace NFStudio.App.Core;
 
@@ -35,7 +36,7 @@ public sealed class IadeSigningService
     public string Fingerprint()
     {
         Ensure();
-        return Convert.ToHexString(SHA256.HashData(_public!.GetEncoded())).ToLowerInvariant();
+        return Convert.ToHexString(SHA256.HashData(_public.GetEncoded())).ToLowerInvariant();
     }
 
     /// <summary>SR-05：读取本机已有公钥（不生成/不落盘）；无公钥时返回 null。验签不得触发密钥创建。</summary>
@@ -99,6 +100,7 @@ public sealed class IadeSigningService
         }
     }
 
+    [MemberNotNull(nameof(_public), nameof(_private))]
     private void Ensure()
     {
         lock (_gate)
@@ -132,6 +134,7 @@ public sealed class IadeSigningService
         }
     }
 
+    [MemberNotNull(nameof(_public), nameof(_private))]
     private void EnsureLocked()
     {
         if (_private is not null && _public is not null) return;

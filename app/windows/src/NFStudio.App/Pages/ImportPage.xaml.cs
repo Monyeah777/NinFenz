@@ -40,8 +40,9 @@ public sealed partial class ImportPage : Page
             }
             if (_svc.Ensure())
             {
-                var ok = _svc.Workbench!.Import(file.Path);
-                StatusText.Text = ok ? _svc.Workbench.Message : _svc.Workbench.Error;
+                var workbench = _svc.Workbench.Require();
+                var ok = workbench.Import(file.Path);
+                StatusText.Text = ok ? workbench.Message : workbench.Error;
             }
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnDrop"); }
@@ -73,8 +74,9 @@ public sealed partial class ImportPage : Page
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var sample = Path.Combine(AppContext.BaseDirectory, "sample.md");
         AtomicFile.WriteAllText(sample, "# 示例\n\n这是一份 P0 示例正文。\n", System.Text.Encoding.UTF8);
-        var ok = _svc.Workbench!.Import(sample);
-        StatusText.Text = ok ? _svc.Workbench.Message : _svc.Workbench.Error;
+        var workbench = _svc.Workbench.Require();
+        var ok = workbench.Import(sample);
+        StatusText.Text = ok ? workbench.Message : workbench.Error;
     }
 
     private void OnImport(object sender, RoutedEventArgs e)
@@ -91,7 +93,8 @@ public sealed partial class ImportPage : Page
             StatusText.Text = _svc.Error;
             return;
         }
-        var ok = _svc.Workbench!.Import(path);
-        StatusText.Text = ok ? _svc.Workbench.Message : _svc.Workbench.Error;
+        var workbench = _svc.Workbench.Require();
+        var ok = workbench.Import(path);
+        StatusText.Text = ok ? workbench.Message : workbench.Error;
     }
 }

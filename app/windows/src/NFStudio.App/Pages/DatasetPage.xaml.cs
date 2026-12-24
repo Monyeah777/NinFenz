@@ -499,8 +499,9 @@ public sealed partial class DatasetPage : Page
         var res = _svc.Datasets.DatasetVerify(id);
         if (res.Result is JsonObject r)
         {
+            var checks = r["checks"];
             DatasetDigestText.Text = "verify " + S(r["id"]) + " · ok=" + (Truth(r["ok"]) ? "true" : "false") + " · verdict=" + S(r["verdict"]) +
-                " · checks=" + (r["checks"] is null ? "" : r["checks"]!.ToJsonString());
+                " · checks=" + (checks is null ? "" : checks.ToJsonString());
             ShowIssues(DatasetIssueList, r["issues"]);
             SetStatus(S(r["verdict"]) == "pass" ? "verify 通过：rows/dataset/contract/schema/id 摘要全部复算一致。" :
                 (S(r["verdict"]) == "stale" ? "verify=stale：源字节已变；旧数据集不当作新数据（重新导入）。" : "verify=failed：看 issues 定位问题。"));

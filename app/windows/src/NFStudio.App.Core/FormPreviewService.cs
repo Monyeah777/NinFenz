@@ -23,14 +23,14 @@ public sealed class FormPreviewService
     }
 
 
-    private static string NormFormat(string? format) => string.IsNullOrWhiteSpace(format) ? "md" : format!.Trim();
+    private static string NormFormat(string? format) => string.IsNullOrWhiteSpace(format) ? "md" : format.Trim();
 
     /// <summary>只读：从内联 artifact（nf-projection-graph/1 / nf-card-deck/1 / nf-qa-set/1）生成 nf-form-preview/1。</summary>
     public CoreResponse BuildArtifact(JsonObject artifact, string format = "md", int? pageCapacity = null, string? formId = null)
     {
         var req = new JsonObject { ["root"] = _home, ["artifact"] = artifact.DeepClone(), ["format"] = NormFormat(format) };
         if (pageCapacity.HasValue) req["page_capacity"] = pageCapacity.Value;
-        if (!string.IsNullOrWhiteSpace(formId)) req["form_id"] = formId!.Trim();
+        if (!string.IsNullOrWhiteSpace(formId)) req["form_id"] = formId.Trim();
         return _client.CallOp(CoreOps.op_preview_build, req);
     }
 
@@ -38,7 +38,7 @@ public sealed class FormPreviewService
     public CoreResponse ShowArtifact(string kind, string id, string format = "md", int? pageCapacity = null, string? digest = null)
     {
         var art = new JsonObject { ["kind"] = (kind ?? "").Trim(), ["id"] = (id ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(digest)) art["digest"] = digest!.Trim();
+        if (!string.IsNullOrWhiteSpace(digest)) art["digest"] = digest.Trim();
         var req = new JsonObject { ["root"] = _home, ["artifact"] = art, ["format"] = NormFormat(format) };
         if (pageCapacity.HasValue) req["page_capacity"] = pageCapacity.Value;
         return _client.CallOp(CoreOps.op_preview_show, req);
@@ -61,7 +61,7 @@ public sealed class FormPreviewService
     {
         var req = new JsonObject { ["preview"] = preview.DeepClone(), ["root"] = _home };
         if (!string.IsNullOrWhiteSpace(kind) && !string.IsNullOrWhiteSpace(id))
-            req["artifact"] = new JsonObject { ["kind"] = kind!.Trim(), ["id"] = id!.Trim() };
+            req["artifact"] = new JsonObject { ["kind"] = kind.Trim(), ["id"] = id.Trim() };
         return _client.CallOp(CoreOps.op_preview_verify, req);
     }
 
@@ -69,8 +69,8 @@ public sealed class FormPreviewService
     public CoreResponse Source(JsonObject preview, string? itemId = null, string? anchor = null)
     {
         var req = new JsonObject { ["preview"] = preview.DeepClone(), ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(itemId)) req["item_id"] = itemId!.Trim();
-        if (!string.IsNullOrWhiteSpace(anchor)) req["anchor"] = anchor!.Trim();
+        if (!string.IsNullOrWhiteSpace(itemId)) req["item_id"] = itemId.Trim();
+        if (!string.IsNullOrWhiteSpace(anchor)) req["anchor"] = anchor.Trim();
         return _client.CallOp(CoreOps.op_preview_source, req);
     }
 }

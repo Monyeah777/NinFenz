@@ -27,8 +27,9 @@ public sealed partial class AiPage : Page
                 IAiProvider provider = _svc.AiConfig.IsConfigured
                     ? new OpenAiCompatibleProvider(_svc.AiConfig)
                     : new OfflineAiProvider();
-                var context = _svc.Workbench!.Text;
-                var prompt = "标题：" + _svc.Workbench.Title + "\n\n正文：\n" + context[..Math.Min(context.Length, 6000)] + "\n\n指令：" + InstructionBox.Text;
+                var workbench = _svc.Workbench.Require();
+                var context = workbench.Text;
+                var prompt = "标题：" + workbench.Title + "\n\n正文：\n" + context[..Math.Min(context.Length, 6000)] + "\n\n指令：" + InstructionBox.Text;
                 // SR-10：把 Scan 接到真实外发入口——外部正文/指令命中提示注入特征时不发送。
                 var scan = new SecurityService().Scan(context + "\n" + InstructionBox.Text);
                 if (!scan.Safe) { StatusText.Text = "已阻止发送：" + string.Join("；", scan.Issues); return; }
@@ -53,7 +54,8 @@ public sealed partial class AiPage : Page
         if (ResultBox.Text.Length == 0) { StatusText.Text = "没有可应用的建议。"; return; }
         var applyScan = new SecurityService().Scan(ResultBox.Text);
         if (!applyScan.Safe) { StatusText.Text = "已阻止应用：" + string.Join("；", applyScan.Issues); return; }
-        _svc.Workbench!.SetText(_svc.Workbench.Text + "\n\n" + ResultBox.Text);
+        var workbench = _svc.Workbench.Require();
+        workbench.SetText(workbench.Text + "\n\n" + ResultBox.Text);
         StatusText.Text = "已追加到正文；可回 Editor 继续编辑。";
     }
 }

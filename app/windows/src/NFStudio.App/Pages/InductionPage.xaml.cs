@@ -160,7 +160,8 @@ public sealed partial class InductionPage : Page
         }
         else if (kind == "structure" && S(p["node"]) == "Header")
         {
-            if ((LabelBox.Text ?? "").Trim().Length > 0) p["label"] = LabelBox.Text!.Trim();
+            var label = (LabelBox.Text ?? "").Trim();
+            if (label.Length > 0) p["label"] = label;
             if (int.TryParse((LevelBox.Text ?? "").Trim(), out var lv)) p["level"] = lv;
         }
         var res = svc.Edit(_indId, cid, p);

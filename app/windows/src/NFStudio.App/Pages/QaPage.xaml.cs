@@ -217,7 +217,7 @@ public sealed partial class QaPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
-        var res = _svc.Qa!.Confirm(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa.Require().Confirm(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已确认 " + _selectedItem + "（门槛：来源有效且非 outdated；无来源/坏来源不会 confirmed）");
     }
 
@@ -228,7 +228,7 @@ public sealed partial class QaPage : Page
         var q = QuestionBox.Text;
         var a = AnswerBox.Text;
         if (string.IsNullOrWhiteSpace(q) && string.IsNullOrWhiteSpace(a)) { StatusText.Text = "qa-edit 至少填 question 或 answer 之一（非空）"; return; }
-        var res = _svc.Qa!.Edit(_setId, _selectedItem, string.IsNullOrWhiteSpace(q) ? null : q, string.IsNullOrWhiteSpace(a) ? null : a, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa.Require().Edit(_setId, _selectedItem, string.IsNullOrWhiteSpace(q) ? null : q, string.IsNullOrWhiteSpace(a) ? null : a, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已改写 " + _selectedItem + "（source_refs 保留；status→needs_review；追加 edits/history）");
     }
 
@@ -236,14 +236,14 @@ public sealed partial class QaPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedItem.Length == 0) { StatusText.Text = "请先在候选问答列表里选一条"; return; }
-        var res = _svc.Qa!.Delete(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
+        var res = _svc.Qa.Require().Delete(_setId, _selectedItem, true, NoteBox.Text, _currentDigest);
         HandleWrite(res, "已删除 " + _selectedItem + "（deleted tombstone 不消失；来源/历史保留；其它 item 不动）");
     }
 
     private void OnReproject(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        var res = _svc.Qa!.Reproject(_setId, true, _currentDigest);
+        var res = _svc.Qa.Require().Reproject(_setId, true, _currentDigest);
         HandleWrite(res, "已重投影（保留 edits；只更新 changed/added/removed；confirmed 遇源改版降 needs_review；旧 set 快照保留）");
     }
 

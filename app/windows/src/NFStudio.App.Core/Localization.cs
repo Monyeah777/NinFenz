@@ -78,12 +78,12 @@ public static class Localization
 
     public static void SetLanguage(string? lang)
     {
-        if (!string.IsNullOrWhiteSpace(lang)) Language = lang!.Trim();
+        if (!string.IsNullOrWhiteSpace(lang)) Language = lang.Trim();
     }
 
     private static string Detect()
     {
         var env = Environment.GetEnvironmentVariable("NFSTUDIO_LANG");
-        return string.IsNullOrWhiteSpace(env) ? "zh-CN" : env!.Trim();
+        return string.IsNullOrWhiteSpace(env) ? "zh-CN" : env.Trim();
     }
 }

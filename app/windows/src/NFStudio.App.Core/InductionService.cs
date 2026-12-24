@@ -95,20 +95,22 @@ public sealed class InductionService
             if (p.Length == 0) continue;
             var one = SampleFromFile(p, out var sample);
             if (!one.Ok) return one;
-            arr.Add(sample!.DeepClone());
+            if (sample is null) return Fail("NF-IND-002", "样例读取未返回样张：" + p, "检查样张文件后重试");
+            arr.Add(sample.DeepClone());
             count++;
         }
         if (count == 0) return Fail("NF-IND-001", "至少给一份样张文件", "在文本框里每行写一个 .md 或 nf-sdir/1 .json 路径");
         var req = new JsonObject { ["samples"] = arr.DeepClone() };
-        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         var made = _client.Call(CoreOps.op_induction_start, req);
         if (!made.Ok) return made;
+        var madeResult = made.Result.Require();
         var id = S(made.Result?["id"]);
         if (id.Length == 0) return Fail("NF-IND-012", "induction-start 未返回 id", "检查核心版本");
         var path = DraftPath(id);
         if (File.Exists(path)) return ShowDraft(id);  // 同源重开草案，不覆盖已有决定
-        var w = WriteCanonical(path, made.Result!);
-        return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
+        var w = WriteCanonical(path, madeResult);
+        return w.Ok ? new CoreResponse(true, 0, madeResult.DeepClone(), null) : w;
     }
 
     public CoreResponse Show(string inductionId) => ShowDraft(inductionId);
@@ -117,12 +119,13 @@ public sealed class InductionService
     {
         var d = ShowDraft(inductionId);
         if (!d.Ok) return d;
-        var req = new JsonObject { ["draft"] = d.Result!.DeepClone(), ["cid"] = cid, ["action"] = action };
+        var req = new JsonObject { ["draft"] = d.Result.Require().DeepClone(), ["cid"] = cid, ["action"] = action };
         if (proposal is not null) req["proposal"] = proposal.DeepClone();
         var made = _client.Call(CoreOps.op_induction_decide, req);
         if (!made.Ok) return made;
-        var w = WriteCanonical(DraftPath(inductionId), made.Result!);
-        return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
+        var madeResult = made.Result.Require();
+        var w = WriteCanonical(DraftPath(inductionId), madeResult);
+        return w.Ok ? new CoreResponse(true, 0, madeResult.DeepClone(), null) : w;
     }
 
     public CoreResponse Accept(string inductionId, string cid) => Decide(inductionId, cid, "accept");
@@ -149,7 +152,7 @@ public sealed class InductionService
     {
         var d = ShowDraft(inductionId);
         if (!d.Ok) return d;
-        var draft = d.Result!.AsObject();
+        var draft = d.Result.Require().AsObject();
         var req = new JsonObject { ["draft"] = draft.DeepClone() };
         var cur = CurrentSamples(draft);
         if (cur is not null) req["current_samples"] = cur.DeepClone();
@@ -163,7 +166,7 @@ public sealed class InductionService
         }
         var env = _client.Call(CoreOps.op_induction_check, req);
         if (!env.Ok) return env;
-        var result = env.Result!.AsObject();
+        var result = env.Result.Require().AsObject();
         if (result["draft"] is JsonObject upd)
         {
             var w = WriteCanonical(DraftPath(inductionId), upd);
@@ -176,7 +179,7 @@ public sealed class InductionService
     {
         var d = ShowDraft(inductionId);
         if (!d.Ok) return d;
-        var draft = d.Result!.AsObject();
+        var draft = d.Result.Require().AsObject();
         var req = new JsonObject { ["root"] = _home, ["draft"] = draft.DeepClone(), ["confirm"] = confirm };
         var cur = CurrentSamples(draft);
         if (cur is not null) req["current_samples"] = cur.DeepClone();

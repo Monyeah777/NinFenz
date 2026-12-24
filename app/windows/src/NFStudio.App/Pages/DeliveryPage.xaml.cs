@@ -17,8 +17,9 @@ public sealed partial class DeliveryPage : Page
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         var formats = FormatsBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var result = _svc.Delivery!.Create(TitleBox.Text.Trim(), _svc.Workbench!.Markdown, RootBox.Text.Trim(), formats, CoverBox.Text.Trim(), NFStudio.App.BuildInfo.Display);
+        var delivery = _svc.Delivery.Require();
+        var result = delivery.Create(TitleBox.Text.Trim(), _svc.Workbench.Require().Markdown, RootBox.Text.Trim(), formats, CoverBox.Text.Trim(), NFStudio.App.BuildInfo.Display);
         StatusText.Text = (result.Ok ? "已生成 " : "未完整生成 ") + result.PackagePath + "（" + result.Message + "）";
-        HistoryText.Text = "历史：" + string.Join("\n", _svc.Delivery.History(RootBox.Text.Trim()).Take(5));
+        HistoryText.Text = "历史：" + string.Join("\n", delivery.History(RootBox.Text.Trim()).Take(5));
     }
 }

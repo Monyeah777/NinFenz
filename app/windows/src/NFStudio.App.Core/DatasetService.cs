@@ -28,7 +28,7 @@ public sealed class DatasetService
 
     private static void Opt(JsonObject req, string key, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) req[key] = value!.Trim();
+        if (!string.IsNullOrWhiteSpace(value)) req[key] = value.Trim();
     }
 
     /// <summary>只读：列已注册契约（坏文件进 invalid）。</summary>

@@ -99,9 +99,10 @@ public sealed partial class ProjectionSpecPage : Page
         {
             if (it is not JsonObject o) continue;
             var src = o["source"] as JsonObject;
+            var validNode = o["valid"];
             _ids.Add(S(o["id"]));
             SpecList.Items.Add(S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["title"]) +
-                " · valid=" + (o["valid"] != null && o["valid"]!.GetValue<bool>() ? "true" : "false") +
+                " · valid=" + (validNode != null && validNode.GetValue<bool>() ? "true" : "false") +
                 " · rules=" + S(o["rules_count"]) + " · digest=" + Short(S(o["spec_digest"])) +
                 " · source=" + S(src?["kind"]) + ":" + S(src?["path"]));
         }
@@ -140,7 +141,8 @@ public sealed partial class ProjectionSpecPage : Page
         DigestText.Text = "spec_id=" + S(shown["spec_id"]) + " · spec_version=" + S(shown["spec_version"]) +
             " · spec_digest=" + S(shown["spec_digest"]) + " · declared=" + Short(S(shown["declared_spec_digest"]));
         ShowIssues(shown["issues"] as JsonArray);
-        StatusText.Text = "已加载声明 " + id + "（valid=" + (shown["valid"] != null && shown["valid"]!.GetValue<bool>() ? "true" : "false") + "；只读）";
+        var validNode = shown["valid"];
+        StatusText.Text = "已加载声明 " + id + "（valid=" + (validNode != null && validNode.GetValue<bool>() ? "true" : "false") + "；只读）";
     }
 
     private void OnRefresh(object sender, RoutedEventArgs e) => RefreshAll();
@@ -209,7 +211,8 @@ public sealed partial class ProjectionSpecPage : Page
             StatusText.Text = "校验调用失败（见错误与修复）";
             return;
         }
-        var ok = v["valid"] != null && v["valid"]!.GetValue<bool>();
+        var validNode = v["valid"];
+        var ok = validNode != null && validNode.GetValue<bool>();
         ShowIssues(v["issues"] as JsonArray);
         DigestText.Text = "spec_id=" + S(v["spec_id"]) + " · spec_version=" + S(v["spec_version"]) +
             " · spec_digest=" + S(v["spec_digest"]) + " · declared=" + Short(S(v["declared_spec_digest"])) +
@@ -233,7 +236,8 @@ public sealed partial class ProjectionSpecPage : Page
             StatusText.Text = "预览调用失败（见错误与修复）";
             return;
         }
-        var ok = p["valid"] != null && p["valid"]!.GetValue<bool>();
+        var validNode = p["valid"];
+        var ok = validNode != null && validNode.GetValue<bool>();
         ShowIssues(p["issues"] as JsonArray);
         ShowPlacements(p["placements"] as JsonArray);
         DigestText.Text = "spec_digest=" + S(p["spec_digest"]) + " · graph_id=" + S(p["graph_id"]) +
@@ -266,7 +270,8 @@ public sealed partial class ProjectionSpecPage : Page
         ShowIssues(null);
         var graph = a["graph"] as JsonObject;
         ShowPlacements(graph?["placements"] as JsonArray);
-        var already = a["already"] != null && a["already"]!.GetValue<bool>();
+        var alreadyNode = a["already"];
+        var already = alreadyNode != null && alreadyNode.GetValue<bool>();
         DigestText.Text = "graph_id=" + S(a["graph_id"]) + " · projection_digest=" + S(a["projection_digest"]) +
             " · graph_digest=" + S(a["graph_digest"]) + " · preview_digest=" + S(a["preview_digest"]) +
             " · spec_digest=" + S(a["spec_digest"]) + " · path=" + S(a["path"]);

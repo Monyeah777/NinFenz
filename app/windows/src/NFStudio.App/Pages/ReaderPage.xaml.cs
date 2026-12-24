@@ -14,8 +14,9 @@ public sealed partial class ReaderPage : Page
     {
         InitializeComponent();
         BodyText.FontSize = NFStudio.App.Core.StyleSettings.ReaderFontSize;
-        BodyText.Text = _svc.Ensure() && !string.IsNullOrWhiteSpace(_svc.Workbench!.Markdown)
-            ? _svc.Workbench.Markdown
+        var workbench = _svc.Ensure() ? _svc.Workbench.Require() : null;
+        BodyText.Text = workbench is not null && !string.IsNullOrWhiteSpace(workbench.Markdown)
+            ? workbench.Markdown
             : "先导入并装配，再进入 Reader。";
         _fullText = BodyText.Text;
         foreach (var line in _fullText.Split('\n').Where(l => l.TrimStart().StartsWith("#")))

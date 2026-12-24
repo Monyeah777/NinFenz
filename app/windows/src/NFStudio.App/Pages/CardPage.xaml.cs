@@ -233,7 +233,7 @@ public sealed partial class CardPage : Page
         if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
         var t = BuildTweak();
         if (t.Count == 0) { StatusText.Text = "tweak 至少填 title/body/prefix/suffix/emphasis 之一；清除用 reset"; return; }
-        var res = _svc.Cards!.Tweak(_deckId, _selectedCard, t, true, _currentDigest);
+        var res = _svc.Cards.Require().Tweak(_deckId, _selectedCard, t, true, _currentDigest);
         HandleWrite(res, "已逐张微调 " + _selectedCard + "（source_refs/source_digest/rule 保留；其他卡不动）");
     }
 
@@ -241,7 +241,7 @@ public sealed partial class CardPage : Page
     {
         if (!EnsureWritable()) return;
         if (_selectedCard.Length == 0) { StatusText.Text = "请先在卡片序列里选一张卡"; return; }
-        var res = _svc.Cards!.Reset(_deckId, _selectedCard, true, _currentDigest);
+        var res = _svc.Cards.Require().Reset(_deckId, _selectedCard, true, _currentDigest);
         HandleWrite(res, "已还原 " + _selectedCard + " 到 canonical 文本（来源链不变；其他卡不动）");
     }
 

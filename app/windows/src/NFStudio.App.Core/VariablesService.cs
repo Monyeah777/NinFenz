@@ -38,7 +38,7 @@ public sealed class VariablesService
         var req = new JsonObject { ["root"] = _home };
         var vars = ParseVariables(variablesJson);
         if (vars is not null) { req.Remove("root"); req["variables"] = vars; }
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_var_resolve, req);
     }
 
@@ -54,7 +54,7 @@ public sealed class VariablesService
     public CoreResponse Usage(string id, string? runDir = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "active").Trim() };
-        if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir!.Trim();
+        if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir.Trim();
         return _client.CallOp(CoreOps.op_var_usage, req);
     }
 
@@ -62,7 +62,7 @@ public sealed class VariablesService
     public CoreResponse Audit(string id, string? runDir = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "active").Trim() };
-        if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir!.Trim();
+        if (!string.IsNullOrWhiteSpace(runDir)) req["run_dir"] = runDir.Trim();
         return _client.CallOp(CoreOps.op_var_audit, req);
     }
 
@@ -82,7 +82,7 @@ public sealed class VariablesService
         };
         var vars = ParseVariables(variablesJson);
         if (vars is not null) req["variables"] = vars;
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_var_freeze, req);
     }
 
@@ -98,7 +98,7 @@ public sealed class VariablesService
         };
         var vars = ParseVariables(variablesJson);
         if (vars is not null) req["variables"] = vars;
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_var_refresh, req);
     }
 }

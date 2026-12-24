@@ -25,7 +25,7 @@ public sealed partial class CcosPage : Page
             var taskPath = Path.Combine(Path.GetDirectoryName(result.Path)!, "..", "tasks", TaskBox.Text.Trim() + ".json");
             _taskPath = Path.GetFullPath(taskPath);
             _resultPath = result.Path;
-            var response = _svc.Ccos!.ImportResult(taskPath, result.Path);
+            var response = _svc.Ccos.Require().ImportResult(taskPath, result.Path);
             StatusText.Text = response.Ok ? "结果校验通过（未执行 agent）" : (response.Error?.Code + ": " + response.Error?.Message);
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnImport"); }
@@ -41,7 +41,7 @@ public sealed partial class CcosPage : Page
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         if (_taskPath.Length == 0 || _resultPath.Length == 0) { StatusText.Text = "先导入任务/结果"; return; }
-        var response = _svc.Ccos!.ReviewResult(_taskPath, _resultPath, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
+        var response = _svc.Ccos.Require().ReviewResult(_taskPath, _resultPath, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
         StatusText.Text = response.Ok ? (approve ? "结果已通过并写回" : "结果已驳回并写回") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 
@@ -49,7 +49,7 @@ public sealed partial class CcosPage : Page
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         if (!int.TryParse(BudgetBox.Text.Trim(), out var seconds) || seconds <= 0) { StatusText.Text = "max_seconds 非法"; return; }
-        var response = _svc.Ccos!.BuildTask(ProjectBox.Text.Trim(), TaskBox.Text.Trim(), CreatedBox.Text.Trim(), seconds);
+        var response = _svc.Ccos.Require().BuildTask(ProjectBox.Text.Trim(), TaskBox.Text.Trim(), CreatedBox.Text.Trim(), seconds);
         StatusText.Text = response.Ok ? "已生成 CCOS 任务" : (response.Error?.Code + ": " + response.Error?.Message);
         if (response.Ok) _taskPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ProjectBox.Text.Trim()))!, "ccos", "tasks", TaskBox.Text.Trim() + ".json");
     }

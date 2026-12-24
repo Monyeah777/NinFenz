@@ -14,7 +14,7 @@ public sealed partial class AgentPage : Page
     private void OnExecute(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var response = _svc.Agent!.ExecutePlan(PathBox.Text.Trim());
+        var response = _svc.Agent.Require().ExecutePlan(PathBox.Text.Trim());
         StatusText.Text = response.Ok
             ? "只读执行完成；见结果 JSON"
             : (response.Error?.Code + ": " + response.Error?.Message);
@@ -25,7 +25,7 @@ public sealed partial class AgentPage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var response = _svc.Agent!.CheckPlan(PathBox.Text.Trim());
+        var response = _svc.Agent.Require().CheckPlan(PathBox.Text.Trim());
         StatusText.Text = response.Ok ? "计划校验通过" : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

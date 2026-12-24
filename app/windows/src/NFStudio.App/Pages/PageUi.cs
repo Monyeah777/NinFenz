@@ -13,10 +13,13 @@ internal static class PageUi
         try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
     }
 
-    public static string Err(CoreResponse r) =>
-        "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
-        " · 修复：" + (r.Error?.Fix ?? "检查输入") +
-        (string.IsNullOrWhiteSpace(r.Error?.Path) ? "" : " · path=" + r.Error!.Path);
+    public static string Err(CoreResponse r)
+    {
+        var path = r.Error?.Path;
+        return "[" + (r.Error?.Code ?? "NF-E") + "] " + (r.Error?.Message ?? "核心调用失败") +
+            " · 修复：" + (r.Error?.Fix ?? "检查输入") +
+            (string.IsNullOrWhiteSpace(path) ? "" : " · path=" + path);
+    }
 
     /// <summary>严格读 JSON 布尔；也兼容字符串 true/false（大小写不敏感）。</summary>
     public static bool Truth(JsonNode? node)

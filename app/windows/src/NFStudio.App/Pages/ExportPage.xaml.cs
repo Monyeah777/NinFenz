@@ -16,7 +16,7 @@ public sealed partial class ExportPage : Page
     private void OnPreview(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
-        PreviewBox.Text = _svc.Workbench!.Markdown;
+        PreviewBox.Text = _svc.Workbench.Require().Markdown;
         SectionList.Items.Clear();
         foreach (var line in PreviewBox.Text.Split('\n').Where(l => l.TrimStart().StartsWith("#"))) SectionList.Items.Add(line.Trim());
         StatusText.Text = SectionList.Items.Count + " 个章节";
@@ -25,7 +25,8 @@ public sealed partial class ExportPage : Page
     private void OnRetry(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
-        StatusText.Text = _svc.Workbench!.Build() ? _svc.Workbench.Message : _svc.Workbench.Error;
+        var workbench = _svc.Workbench.Require();
+        StatusText.Text = workbench.Build() ? workbench.Message : workbench.Error;
     }
 
     private ExportHistory History => new(NFStudio.App.Core.HomePaths.DataHome());
@@ -63,8 +64,9 @@ public sealed partial class ExportPage : Page
         var lines = new List<string>();
         foreach (var format in new[] { "md", "docx", "zip", "json", "html", "epub", "pdf" })
         {
-            var success = _svc.Workbench!.Export(outDir, format);
-            var message = success ? (_svc.Workbench.Message ?? "ok") : (_svc.Workbench.Error ?? "导出失败");
+            var workbench = _svc.Workbench.Require();
+            var success = workbench.Export(outDir, format);
+            var message = success ? (workbench.Message ?? "ok") : (workbench.Error ?? "导出失败");
             if (success) ok++; else lines.Add(format + ": " + message);
             History.Record(new ExportRecord(outDir, format, success ? "ok" : "failed", message, DateTime.Now.ToString("O")));
         }
@@ -80,8 +82,9 @@ public sealed partial class ExportPage : Page
         if (outDir.Length == 0) { StatusText.Text = "先填输出目录。"; return; }
         try { Directory.CreateDirectory(outDir); }
         catch (Exception ex) { StatusText.Text = "输出目录不可用：" + ex.Message; return; }
-        var ok = _svc.Workbench!.Export(outDir, format);
-        var detail = ok ? (_svc.Workbench.Message ?? "ok") : (_svc.Workbench.Error ?? "导出失败");
+        var workbench = _svc.Workbench.Require();
+        var ok = workbench.Export(outDir, format);
+        var detail = ok ? (workbench.Message ?? "ok") : (workbench.Error ?? "导出失败");
         StatusText.Text = detail;
         History.Record(new ExportRecord(outDir, format, ok ? "ok" : "failed", detail, DateTime.Now.ToString("O")));
         RefreshHistory();

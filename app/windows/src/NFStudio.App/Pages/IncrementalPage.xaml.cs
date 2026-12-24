@@ -14,7 +14,7 @@ public sealed partial class IncrementalPage : Page
     private void OnCompare(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ResultBox.Text = _svc.Error; return; }
-        var response = _svc.Incremental!.Compare(OldBox.Text.Trim(), NewBox.Text.Trim(), OutBox.Text.Trim());
+        var response = _svc.Incremental.Require().Compare(OldBox.Text.Trim(), NewBox.Text.Trim(), OutBox.Text.Trim());
         ResultBox.Text = response.Ok ? response.Result?.ToJsonString() ?? "ok" : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

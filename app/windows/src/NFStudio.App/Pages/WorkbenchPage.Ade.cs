@@ -114,11 +114,11 @@ public sealed partial class WorkbenchPage
             }
             else if (step.Type == "claim")
             {
-                var claims = _svc.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
+                var claims = _svc.IadeWorkspace.Require().ClaimList().Result?["claims"] as JsonArray;
                 var target = claims?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == step.Ref);
                 var old = target?["text"]?.GetValue<string>();
                 if (old is null) continue;
-                if (!_svc.IadeWorkspace!.ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
+                if (!_svc.IadeWorkspace.Require().ClaimUpdate(step.Ref, text: step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(old, step.Text);
                 _adeHistory.Push(new AdeRollback("claim", old, null, step.Ref, null, diff));
                 diffs.AppendLine(diff);
@@ -128,7 +128,7 @@ public sealed partial class WorkbenchPage
             {
                 var current = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == step.Ref)?["text"]?.GetValue<string>();
                 if (current is null) continue;
-                if (!_svc.IadeWorkspace!.UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
+                if (!_svc.IadeWorkspace.Require().UpdateBlock(step.DocId, step.Ref, step.Text).Ok) continue;
                 var diff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(current, step.Text);
                 _adeHistory.Push(new AdeRollback("block", current, step.Ref, null, null, diff));
                 diffs.AppendLine(diff);
@@ -169,11 +169,11 @@ public sealed partial class WorkbenchPage
         }
         if (node.Type == "claim")
         {
-            var claim = _svc.IadeWorkspace!.ClaimList().Result?["claims"] as JsonArray;
+            var claim = _svc.IadeWorkspace.Require().ClaimList().Result?["claims"] as JsonArray;
             var target = claim?.OfType<JsonObject>().FirstOrDefault(c => c["id"]?.GetValue<string>() == node.Ref);
             var oldText = target?["text"]?.GetValue<string>();
             if (oldText is null) { AdeStatus.Text = "找不到 claim"; return; }
-            var claimResponse = _svc.IadeWorkspace!.ClaimUpdate(node.Ref, text: BlockText.Text);
+            var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(node.Ref, text: BlockText.Text);
             if (!claimResponse.Ok) { AdeStatus.Text = "claim apply 失败：" + claimResponse.Error?.Code + " " + claimResponse.Error?.Message; return; }
             var claimDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
             _adeHistory.Push(new AdeRollback("claim", oldText, null, node.Ref, null, claimDiff));
@@ -186,11 +186,11 @@ public sealed partial class WorkbenchPage
         {
             var annotationDoc = SelectedDocId;
             if (annotationDoc is null) { AdeStatus.Text = "先选文档"; return; }
-            var annotations = _svc.IadeWorkspace!.Annotations(annotationDoc).Result?["annotations"] as JsonArray;
+            var annotations = _svc.IadeWorkspace.Require().Annotations(annotationDoc).Result?["annotations"] as JsonArray;
             var target = annotations?.OfType<JsonObject>().FirstOrDefault(a => a["id"]?.GetValue<string>() == node.Ref);
             var oldText = target?["text"]?.GetValue<string>() ?? "";
             var kind = target?["kind"]?.GetValue<string>() ?? "evidence";
-            var annotationResponse = _svc.IadeWorkspace!.UpdateAnnotation(node.Ref, BlockText.Text, kind);
+            var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(node.Ref, BlockText.Text, kind);
             if (!annotationResponse.Ok) { AdeStatus.Text = "annotation apply 失败：" + annotationResponse.Error?.Code + " " + annotationResponse.Error?.Message; return; }
             var annotationDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(oldText, BlockText.Text);
             _adeHistory.Push(new AdeRollback("annotation", oldText, kind, node.Ref, null, annotationDiff));
@@ -205,11 +205,14 @@ public sealed partial class WorkbenchPage
         var beforeText = _blocks.FirstOrDefault(b => b["id"]?.GetValue<string>() == node.Ref)?["text"]?.GetValue<string>();
         if (beforeText is null) { AdeStatus.Text = "找不到块正文"; return; }
         var afterText = BlockText.Text;
+        var taskId = _adeTask["id"]?.GetValue<string>();
+        if (taskId is null) { AdeStatus.Text = "ADE 任务缺少 id"; return; }
+        var patchId = "pt_" + DateTime.UtcNow.Ticks.ToString("x")[..16];
         var patch = new JsonObject
         {
             ["schema"] = "nf-artifact-patch/1",
-            ["id"] = "pt_" + DateTime.UtcNow.Ticks.ToString("x")[..16],
-            ["task_id"] = _adeTask["id"]!.GetValue<string>(),
+            ["id"] = patchId,
+            ["task_id"] = taskId,
             ["base_revision"] = 0,
             ["base_graph_digest"] = _adeGraphDigest ?? new string('0', 64),
             ["ops"] = new JsonArray
@@ -223,8 +226,8 @@ public sealed partial class WorkbenchPage
         };
         var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(patch.ToJsonString()))).ToLowerInvariant();
         patch["digest"] = digest;
-        var patchPath = SaveAdeTrace("patches", patch["id"]!.GetValue<string>(), patch);
-        var response = _svc.IadeWorkspace!.UpdateBlock(doc, node.Ref, afterText);
+        var patchPath = SaveAdeTrace("patches", patchId, patch);
+        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, afterText);
         if (!response.Ok) { AdeStatus.Text = "apply 失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         var blockDiff = NFStudio.App.Core.WorkbenchCodeOps.DiffLines(beforeText, afterText);
         _adeHistory.Push(new AdeRollback("block", beforeText, node.Ref, null, null, blockDiff));
@@ -247,7 +250,7 @@ public sealed partial class WorkbenchPage
         }
         if (item.Kind == "claim" && item.ClaimId is not null)
         {
-            var claimResponse = _svc.IadeWorkspace!.ClaimUpdate(item.ClaimId, text: item.Before);
+            var claimResponse = _svc.IadeWorkspace.Require().ClaimUpdate(item.ClaimId, text: item.Before);
             AdeStatus.Text = claimResponse.Ok
                 ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
                 : "回滚失败：" + claimResponse.Error?.Code;
@@ -256,7 +259,7 @@ public sealed partial class WorkbenchPage
         }
         if (item.Kind == "annotation" && item.ClaimId is not null)
         {
-            var annotationResponse = _svc.IadeWorkspace!.UpdateAnnotation(item.ClaimId, item.Before, item.BlockId ?? "evidence");
+            var annotationResponse = _svc.IadeWorkspace.Require().UpdateAnnotation(item.ClaimId, item.Before, item.BlockId ?? "evidence");
             AdeStatus.Text = annotationResponse.Ok
                 ? $"已回滚 {item.ClaimId} · 剩余 {_adeHistory.Count}"
                 : "回滚失败：" + annotationResponse.Error?.Code;
@@ -265,7 +268,7 @@ public sealed partial class WorkbenchPage
         }
         var doc = SelectedDocId;
         if (doc is null || item.BlockId is null) { AdeStatus.Text = "没有可回滚的 patch"; return; }
-        var response = _svc.IadeWorkspace!.UpdateBlock(doc, item.BlockId, item.Before);
+        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, item.BlockId, item.Before);
         AdeStatus.Text = response.Ok
             ? $"已回滚 {item.BlockId} · 剩余 {_adeHistory.Count}"
             : "回滚失败：" + response.Error?.Code;

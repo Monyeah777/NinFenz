@@ -46,7 +46,7 @@ public sealed class DataStaleService
     public CoreResponse Show(string? id = null)
     {
         var req = new JsonObject { ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(id)) req["id"] = id!.Trim();
+        if (!string.IsNullOrWhiteSpace(id)) req["id"] = id.Trim();
         return _client.CallOp(CoreOps.op_stale_show, req);
     }
 
@@ -55,9 +55,9 @@ public sealed class DataStaleService
     {
         var req = BaseReq(outputs);
         req["confirm"] = confirm;
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
-        if (!string.IsNullOrWhiteSpace(expectReportDigest)) req["expect_report_digest"] = expectReportDigest!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
+        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
+        if (!string.IsNullOrWhiteSpace(expectReportDigest)) req["expect_report_digest"] = expectReportDigest.Trim();
         return _client.CallOp(CoreOps.op_stale_recompute, req);
     }
 
@@ -68,7 +68,7 @@ public sealed class DataStaleService
         req["confirm"] = confirm;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         if (note is not null) req["note"] = note;
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_stale_ignore, req);
     }
 }

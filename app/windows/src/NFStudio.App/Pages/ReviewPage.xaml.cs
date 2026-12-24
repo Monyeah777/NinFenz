@@ -34,7 +34,7 @@ public sealed partial class ReviewPage : Page
             StatusText.Text = _svc.Error;
             return;
         }
-        var response = _svc.ProjectEditor!.Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
+        var response = _svc.ProjectEditor.Require().Review(_path, approve, ReviewerBox.Text.Trim(), NoteBox.Text.Trim());
         StatusText.Text = response.Ok ? (approve ? "已通过并写回" : "已驳回并写回") : (response.Error?.Code + ": " + response.Error?.Message);
     }
 }

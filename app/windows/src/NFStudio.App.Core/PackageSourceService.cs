@@ -28,7 +28,7 @@ public sealed class PackageSourceService
 
     private static void Opt(JsonObject req, string key, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) req[key] = value!.Trim();
+        if (!string.IsNullOrWhiteSpace(value)) req[key] = value.Trim();
     }
 
     /// <summary>只读源视图：本地 folder/zip（source）；source="installed" 时列已装区作为源。</summary>
@@ -80,7 +80,7 @@ public sealed class PackageSourceService
         Opt(req, "trust_path", trustRoot);
         if (!string.IsNullOrWhiteSpace(source))
         {
-            req["source"] = source!.Trim();
+            req["source"] = source.Trim();
             if (source.StartsWith("installed", StringComparison.OrdinalIgnoreCase)) req["root"] = _home;
         }
         else

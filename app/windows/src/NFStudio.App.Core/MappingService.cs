@@ -25,7 +25,7 @@ public sealed class MappingService
 
     private static void Opt(JsonObject req, string key, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) req[key] = value!.Trim();
+        if (!string.IsNullOrWhiteSpace(value)) req[key] = value.Trim();
     }
 
     private static void OptInt(JsonObject req, string key, int? value)
@@ -83,7 +83,7 @@ public sealed class MappingService
         Opt(req, "template", templateJson);
         if (!string.IsNullOrWhiteSpace(defaultMappingId))
         {
-            var dm = new JsonObject { ["id"] = defaultMappingId!.Trim() };
+            var dm = new JsonObject { ["id"] = defaultMappingId.Trim() };
             if (defaultMappingVersion.HasValue) dm["version"] = defaultMappingVersion.Value;
             req["default_mapping"] = dm;
         }
@@ -108,7 +108,7 @@ public sealed class MappingService
         Opt(req, "template", templateJson);
         if (!string.IsNullOrWhiteSpace(defaultMappingId))
         {
-            var dm = new JsonObject { ["id"] = defaultMappingId!.Trim() };
+            var dm = new JsonObject { ["id"] = defaultMappingId.Trim() };
             if (defaultMappingVersion.HasValue) dm["version"] = defaultMappingVersion.Value;
             req["default_mapping"] = dm;
         }

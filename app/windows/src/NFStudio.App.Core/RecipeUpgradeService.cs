@@ -122,7 +122,7 @@ public sealed class RecipeUpgradeService
     public CoreResponse Upgrades(string? recipeId = null)
     {
         var req = new JsonObject { ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId!.Trim();
+        if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId.Trim();
         return _client.CallOp(CoreOps.op_recipe_upgrades, req);
     }
 
@@ -158,7 +158,7 @@ public sealed class RecipeUpgradeService
         {
             ["root"] = _home, ["order_id"] = orderId ?? "", ["new_recipe"] = newRecipe.DeepClone(),
             ["expected_preview_digest"] = expectedDigest ?? "", ["confirm"] = confirm,
-            ["reason"] = reason ?? "", ["by"] = string.IsNullOrWhiteSpace(by) ? "user" : by!.Trim(),
+            ["reason"] = reason ?? "", ["by"] = string.IsNullOrWhiteSpace(by) ? "user" : by.Trim(),
             ["at"] = DateTimeOffset.UtcNow.ToString("O"),
         };
         if (revision.HasValue) req["revision"] = revision.Value;
@@ -189,10 +189,10 @@ public sealed class RecipeUpgradeService
         var req = new JsonObject
         {
             ["root"] = _home, ["migration_id"] = migrationId ?? "", ["confirm"] = confirm,
-            ["reason"] = reason ?? "", ["by"] = string.IsNullOrWhiteSpace(by) ? "user" : by!.Trim(),
+            ["reason"] = reason ?? "", ["by"] = string.IsNullOrWhiteSpace(by) ? "user" : by.Trim(),
             ["at"] = DateTimeOffset.UtcNow.ToString("O"),
         };
-        if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_preview_digest"] = expectedDigest!.Trim();
+        if (!string.IsNullOrWhiteSpace(expectedDigest)) req["expected_preview_digest"] = expectedDigest.Trim();
         if (!AddOptionalDoc(req, "plan", planPath, out var e2)) return e2!;
         if (!AddOptionalDoc(req, "inventory", inventoryPath, out var e3)) return e3!;
         return _client.CallOp(CoreOps.op_recipe_migration_rollback, req);
@@ -202,7 +202,7 @@ public sealed class RecipeUpgradeService
     public CoreResponse List(string? orderId = null)
     {
         var req = new JsonObject { ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(orderId)) req["order_id"] = orderId!.Trim();
+        if (!string.IsNullOrWhiteSpace(orderId)) req["order_id"] = orderId.Trim();
         return _client.CallOp(CoreOps.op_recipe_migration_list, req);
     }
 

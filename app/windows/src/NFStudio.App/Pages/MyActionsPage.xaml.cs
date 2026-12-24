@@ -122,7 +122,7 @@ public sealed partial class MyActionsPage : Page
     private void OnList(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
-        var r = _svc.MyActions!.List();
+        var r = _svc.MyActions.Require().List();
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -158,7 +158,7 @@ public sealed partial class MyActionsPage : Page
         if (VersionBox.Text.Trim().Length > 0 && version is null) return;
         var parameters = ParseParams();
         if (parameters is null) return;
-        var r = _svc.MyActions!.Show(TargetName(), TargetId(), version, parameters);
+        var r = _svc.MyActions.Require().Show(TargetName(), TargetId(), version, parameters);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderShow(r.Result);
@@ -254,7 +254,7 @@ public sealed partial class MyActionsPage : Page
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error; return; }
         var spec = ParseSpec();
         if (spec is null) return;
-        var r = _svc.MyActions!.Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        var r = _svc.MyActions.Require().Save(spec, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
@@ -272,7 +272,7 @@ public sealed partial class MyActionsPage : Page
             if (int.TryParse(rawEv, out var ev) && ev >= 1) expected = ev;
             else { ErrorText.Text = "[NF-MA-001] expected_version 必须是 ≥1 的整数"; return; }
         }
-        var r = _svc.MyActions!.Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
+        var r = _svc.MyActions.Require().Update(TargetName(), TargetId(), spec, expected, ConfirmCheck.IsChecked == true, ReasonBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderOperation(r.Result);
@@ -309,7 +309,7 @@ public sealed partial class MyActionsPage : Page
         var parameters = ParseParams();
         if (parameters is null) return;
         var approve = ApprovedSteps();
-        var r = _svc.MyActions!.Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
+        var r = _svc.MyActions.Require().Run(TargetName(), TargetId(), version, parameters, approve.ToArray());
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         RenderRun(r.Result);

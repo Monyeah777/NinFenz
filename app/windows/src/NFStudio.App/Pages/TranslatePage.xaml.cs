@@ -13,7 +13,7 @@ public sealed partial class TranslatePage : Page
         if (_svc.Ensure())
         {
             SectionBox.Items.Add("整篇");
-            foreach (var section in BatchTranslationService.SplitSections(_svc.Workbench!.Text))
+            foreach (var section in BatchTranslationService.SplitSections(_svc.Workbench.Require().Text))
                 SectionBox.Items.Add(section.Split('\n')[0].Trim());
             SectionBox.SelectedIndex = 0;
         }
@@ -26,7 +26,7 @@ public sealed partial class TranslatePage : Page
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
             if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线模式不翻译。"; return; }
             var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
-            SourceBox.Text = _svc.Workbench!.Text;
+            SourceBox.Text = _svc.Workbench.Require().Text;
             var memory = new NFStudio.App.Core.TranslationMemory(NFStudio.App.Core.HomePaths.DataHome());
             var hit = memory.Lookup(SourceBox.Text, target);
             if (hit is not null) { ResultBox.Text = hit; StatusText.Text = "命中翻译记忆"; return; }
@@ -46,7 +46,7 @@ public sealed partial class TranslatePage : Page
         {
             if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
             if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线模式不翻译。"; return; }
-            var sections = BatchTranslationService.SplitSections(_svc.Workbench!.Text);
+            var sections = BatchTranslationService.SplitSections(_svc.Workbench.Require().Text);
             var index = SectionBox.SelectedIndex - 1;
             if (index < 0 || index >= sections.Count) { OnTranslate(sender, e); return; }
             var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
@@ -72,7 +72,7 @@ public sealed partial class TranslatePage : Page
             if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不批量翻译。"; return; }
             var target = (TargetBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "English";
             using var provider = new OpenAiCompatibleProvider(_svc.AiConfig);
-            var result = await new NFStudio.App.Core.BatchTranslationService(provider).TranslateAsync(_svc.Workbench!.Text, target, GlossaryBox.Text);
+            var result = await new NFStudio.App.Core.BatchTranslationService(provider).TranslateAsync(_svc.Workbench.Require().Text, target, GlossaryBox.Text);
             ResultBox.Text = result.Text;
             StatusText.Text = result.Ok ? "已翻译 " + result.Sections.Count + " 节；未自动写回" : result.Error;
         }

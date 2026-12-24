@@ -18,7 +18,7 @@ public sealed partial class StylePage : Page
     private void OnExtract(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
-        _profile = new NFStudio.App.Core.StyleProfileService().Extract(_svc.Workbench!.Markdown, NameBox.Text.Trim());
+        _profile = new NFStudio.App.Core.StyleProfileService().Extract(_svc.Workbench.Require().Markdown, NameBox.Text.Trim());
         _profile = _profile with
         {
             Terms = TermsBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
@@ -37,7 +37,7 @@ public sealed partial class StylePage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         if (_profile is null || !_svc.Ensure()) { StatusText.Text = "先提取档案"; return; }
-        var check = new NFStudio.App.Core.StyleProfileService().Check(_svc.Workbench!.Markdown, _profile);
+        var check = new NFStudio.App.Core.StyleProfileService().Check(_svc.Workbench.Require().Markdown, _profile);
         StatusText.Text = "评分 " + check.Score + (check.Issues.Count == 0 ? " · 通过" : " · " + string.Join("；", check.Issues));
     }
 
@@ -48,7 +48,7 @@ public sealed partial class StylePage : Page
             if (_profile is null || !_svc.Ensure()) { StatusText.Text = "先提取档案"; return; }
             if (!_svc.AiConfig.IsConfigured) { StatusText.Text = "未配置 AI/联网；离线不迁移。"; return; }
             using var provider = new OpenAiCompatibleProvider(_svc.AiConfig);
-            var result = await new NFStudio.App.Core.StyleProfileService().TransferAsync(provider, _svc.Workbench!.Markdown, "English", _profile);
+            var result = await new NFStudio.App.Core.StyleProfileService().TransferAsync(provider, _svc.Workbench.Require().Markdown, "English", _profile);
             StatusText.Text = result.Ok ? result.Text : result.Error;
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnTransfer"); }

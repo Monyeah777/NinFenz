@@ -17,7 +17,7 @@ public sealed partial class SharePage : Page
     private void OnSaveFile(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var markdown = _svc.Workbench!.Markdown;
+        var markdown = _svc.Workbench.Require().Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再保存。"; return; }
         try
         {
@@ -36,7 +36,7 @@ public sealed partial class SharePage : Page
     private void OnSaveCard(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var markdown = _svc.Workbench!.Markdown;
+        var markdown = _svc.Workbench.Require().Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再生成卡片。"; return; }
         var theme = (ThemeBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Light";
         try
@@ -67,7 +67,7 @@ public sealed partial class SharePage : Page
     private void OnCopy(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var markdown = _svc.Workbench!.Markdown;
+        var markdown = _svc.Workbench.Require().Markdown;
         if (string.IsNullOrWhiteSpace(markdown)) { StatusText.Text = "先装配，再复制。"; return; }
         var package = new DataPackage();
         package.SetText(markdown);

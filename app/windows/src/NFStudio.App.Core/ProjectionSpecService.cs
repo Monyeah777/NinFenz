@@ -40,9 +40,9 @@ public sealed class ProjectionSpecService
     {
         var req = new JsonObject { ["root"] = _home, ["spec"] = spec.DeepClone() };
         if (sources is not null) req["sources"] = sources.DeepClone();
-        if (!string.IsNullOrWhiteSpace(sourceGraph)) req["source_graph"] = sourceGraph!.Trim();
-        if (!string.IsNullOrWhiteSpace(graphId)) req["graph_id"] = graphId!.Trim();
-        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
+        if (!string.IsNullOrWhiteSpace(sourceGraph)) req["source_graph"] = sourceGraph.Trim();
+        if (!string.IsNullOrWhiteSpace(graphId)) req["graph_id"] = graphId.Trim();
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         return _client.CallOp(CoreOps.op_projection_spec_preview, req);
     }
 
@@ -51,9 +51,9 @@ public sealed class ProjectionSpecService
     {
         var req = new JsonObject { ["root"] = _home, ["spec"] = spec.DeepClone(), ["confirm"] = confirm };
         if (sources is not null) req["sources"] = sources.DeepClone();
-        if (!string.IsNullOrWhiteSpace(sourceGraph)) req["source_graph"] = sourceGraph!.Trim();
-        if (!string.IsNullOrWhiteSpace(graphId)) req["graph_id"] = graphId!.Trim();
-        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
+        if (!string.IsNullOrWhiteSpace(sourceGraph)) req["source_graph"] = sourceGraph.Trim();
+        if (!string.IsNullOrWhiteSpace(graphId)) req["graph_id"] = graphId.Trim();
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         return _client.CallOp(CoreOps.op_projection_spec_apply, req);
     }
 }

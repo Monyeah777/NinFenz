@@ -35,7 +35,7 @@ public sealed partial class WorkbenchPage
                 ["permissions"] = new JsonObject { ["profile"] = mode, ["scopes"] = new JsonArray { "draft", "project" } },
                 ["status"] = "planned"
             };
-            var customCheck = _svc.Agent!.CheckPlanObject(custom);
+            var customCheck = _svc.Agent.Require().CheckPlanObject(custom);
             if (!customCheck.Ok) { AgentStatus.Text = "计划校验失败：" + customCheck.Error?.Code + " " + customCheck.Error?.Message; return; }
             _agentPlan = custom;
             AgentPlanList.Items.Clear();
@@ -53,7 +53,7 @@ public sealed partial class WorkbenchPage
             return;
         }
         var plan = AgentPlanFactory.BuiltinPlan(goal, mode, SelectedDocId ?? "", DocTitleText.Text, text, "ap_" + DateTime.UtcNow.ToString("yyyyMMddHHmmss"));
-        var check = _svc.Agent!.CheckPlanObject(plan);
+        var check = _svc.Agent.Require().CheckPlanObject(plan);
         if (!check.Ok)
         {
             AgentStatus.Text = "计划校验失败：" + check.Error?.Code + " " + check.Error?.Message;
@@ -102,7 +102,7 @@ public sealed partial class WorkbenchPage
             ["permissions"] = new JsonObject { ["profile"] = "co_pilot", ["scopes"] = new JsonArray { "draft", "project" } },
             ["status"] = "planned"
         };
-        var response = _svc.Agent!.ExecutePlanObject(plan, AgentPolicyStore.ToGrant(_policy));
+        var response = _svc.Agent.Require().ExecutePlanObject(plan, AgentPolicyStore.ToGrant(_policy));
         AgentStatus.Text = response.Ok
             ? "Agent 导出：" + (response.Result?["verdict"]?.GetValue<string>() ?? "?") + " · " + outDir
             : "Agent 导出失败：" + response.Error?.Code + " " + response.Error?.Message;
@@ -117,7 +117,7 @@ public sealed partial class WorkbenchPage
         var resolved = AgentPolicyStore.Resolve(_policy);
         var outDir = resolved.ReadOnly ? null : Path.Combine(HomePaths.DataHome(), "agent-reports", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var title = string.IsNullOrWhiteSpace(DocTitleText.Text) || DocTitleText.Text == "未选择文档" ? "Agent report" : DocTitleText.Text;
-        var response = _svc.Production!.AgentReport(title, text, AgentPolicyStore.ToJson(_policy), _module, outDir);
+        var response = _svc.Production.Require().AgentReport(title, text, AgentPolicyStore.ToJson(_policy), _module, outDir);
         if (!response.Ok)
         {
             AgentStatus.Text = "Agent 报告失败：" + response.Error?.Code + " " + response.Error?.Message;
@@ -206,7 +206,7 @@ public sealed partial class WorkbenchPage
         var one = _agentPlan.DeepClone().AsObject();
         one["steps"] = new JsonArray { step.DeepClone() };
         if (one["budget"] is JsonObject budget) budget["max_steps"] = 1;
-        var response = _svc.Agent!.ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
+        var response = _svc.Agent.Require().ExecutePlanObject(one, AgentPolicyStore.ToGrant(_policy));
         var verdict = response.Ok ? (response.Result?["verdict"]?.GetValue<string>() ?? "?") : "error";
         AgentStatus.Text = $"步骤 {_agentCursor + 1}/{steps.Count} · {step["tool"]?.GetValue<string>()} · {verdict}";
         _agentCursor++;
@@ -283,7 +283,7 @@ public sealed partial class WorkbenchPage
     {
         _agentCancelled = false;
         if (_agentPlan is null) { AgentStatus.Text = "先生成计划"; return; }
-        var response = _svc.Agent!.ExecutePlanObject(_agentPlan, AgentPolicyStore.ToGrant(_policy));
+        var response = _svc.Agent.Require().ExecutePlanObject(_agentPlan, AgentPolicyStore.ToGrant(_policy));
         if (!response.Ok)
         {
             AgentStatus.Text = "执行失败：" + response.Error?.Code + " " + response.Error?.Message;
@@ -447,7 +447,7 @@ public sealed partial class WorkbenchPage
         var outDir = Path.Combine(HomePaths.DataHome(), "ccos", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
         var block = SelectedBlockId;
-        var response = _svc.IadeWorkspace!.CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
+        var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, outDir, block is null ? null : new[] { block });
         AgentStatus.Text = response.Ok
             ? "CCOS 任务：" + (response.Result?["path"]?.GetValue<string>() ?? outDir)
             : "CCOS 派单失败：" + response.Error?.Code + " " + response.Error?.Message;
@@ -462,7 +462,7 @@ public sealed partial class WorkbenchPage
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ImportCcosResult(file.Path);
+            var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             AgentStatus.Text = response.Ok
                 ? "CCOS 结果已导入：" + (response.Result?["imported"]?.GetValue<int>() ?? 0) + " 条"
                 : "CCOS 导入失败：" + response.Error?.Code + " " + response.Error?.Message;

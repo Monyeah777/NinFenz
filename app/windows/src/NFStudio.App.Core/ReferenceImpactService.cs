@@ -25,10 +25,10 @@ public sealed class ReferenceImpactService
     private static JsonObject Target(string kind, string? id, string? version, string? digest, string? scope)
     {
         var t = new JsonObject { ["kind"] = (kind ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(id)) t["id"] = id!.Trim();
-        if (!string.IsNullOrWhiteSpace(version)) t["version"] = version!.Trim();
-        if (!string.IsNullOrWhiteSpace(digest)) t["digest"] = digest!.Trim();
-        if (!string.IsNullOrWhiteSpace(scope)) t["scope"] = scope!.Trim();
+        if (!string.IsNullOrWhiteSpace(id)) t["id"] = id.Trim();
+        if (!string.IsNullOrWhiteSpace(version)) t["version"] = version.Trim();
+        if (!string.IsNullOrWhiteSpace(digest)) t["digest"] = digest.Trim();
+        if (!string.IsNullOrWhiteSpace(scope)) t["scope"] = scope.Trim();
         return t;
     }
 
@@ -43,7 +43,7 @@ public sealed class ReferenceImpactService
         {
             ["root"] = _home, ["target"] = Target(kind, id, version, digest, scope), ["confirm"] = confirm,
         };
-        if (!string.IsNullOrWhiteSpace(outPath)) req["out_path"] = outPath!.Trim();
+        if (!string.IsNullOrWhiteSpace(outPath)) req["out_path"] = outPath.Trim();
         return _client.CallOp(CoreOps.op_reference_impact_save, req);
     }
 

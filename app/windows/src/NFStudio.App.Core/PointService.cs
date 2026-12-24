@@ -62,7 +62,7 @@ public sealed class PointService
         }
         if (note is not null) req["note"] = note;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_point_create, req);
     }
 
@@ -76,7 +76,7 @@ public sealed class PointService
         req["rerender"] = rerender;
         if (note is not null) req["note"] = note;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_point_edit, req);
     }
 
@@ -90,7 +90,7 @@ public sealed class PointService
         };
         if (question is not null) req["question"] = question;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_point_view_create, req);
     }
 
@@ -102,7 +102,7 @@ public sealed class PointService
         if (!string.IsNullOrWhiteSpace(form)) req["form"] = form;
         if (!string.IsNullOrWhiteSpace(viewId)) req["view_id"] = viewId;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_point_render, req);
     }
 }

@@ -32,9 +32,9 @@ public sealed class SlotTasksService
     private static JsonObject? Model(string? provider, string? name, string? id)
     {
         var m = new JsonObject();
-        if (!string.IsNullOrWhiteSpace(provider)) m["provider"] = provider!.Trim();
-        if (!string.IsNullOrWhiteSpace(name)) m["name"] = name!.Trim();
-        if (!string.IsNullOrWhiteSpace(id)) m["id"] = id!.Trim();
+        if (!string.IsNullOrWhiteSpace(provider)) m["provider"] = provider.Trim();
+        if (!string.IsNullOrWhiteSpace(name)) m["name"] = name.Trim();
+        if (!string.IsNullOrWhiteSpace(id)) m["id"] = id.Trim();
         return m.Count == 0 ? null : m;
     }
 

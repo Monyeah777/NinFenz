@@ -97,7 +97,7 @@ public sealed class ComboWorkbenchService
             }
             if (node is JsonObject okObj && okObj["schema"] is not null)
                 return new CoreResponse(true, 0, okObj, null);
-            if (node is JsonObject badObj && badObj["ok"] is not null && badObj["ok"]!.ToJsonString() == "false")
+            if (node is JsonObject badObj && badObj["ok"] is { } okNode && okNode.ToJsonString() == "false")
             {
                 var err = badObj["error"] as JsonObject;
                 var code = S(err?["code"]);
@@ -161,7 +161,7 @@ public sealed class ComboWorkbenchService
         var args = new List<string> { "materialize", id, "--write", "--confirm",
             "--expected-revision", expectedRevision.ToString() };
         if (!string.IsNullOrWhiteSpace(packageName)) { args.Add("--package-name"); args.Add(packageName.Trim()); }
-        if (!string.IsNullOrWhiteSpace(reportId)) { args.Add("--report"); args.Add(reportId!.Trim()); }
+        if (!string.IsNullOrWhiteSpace(reportId)) { args.Add("--report"); args.Add(reportId.Trim()); }
         return Run(args.ToArray());
     }
 
@@ -172,7 +172,7 @@ public sealed class ComboWorkbenchService
         if (!string.IsNullOrWhiteSpace(orderId)) { args.Add("--order-id"); args.Add(orderId.Trim()); }
         if (!string.IsNullOrWhiteSpace(title)) { args.Add("--title"); args.Add(title.Trim()); }
         if (!string.IsNullOrWhiteSpace(patchPath)) { args.Add("--from"); args.Add(patchPath.Trim()); }
-        if (!string.IsNullOrWhiteSpace(reportId)) { args.Add("--report"); args.Add(reportId!.Trim()); }
+        if (!string.IsNullOrWhiteSpace(reportId)) { args.Add("--report"); args.Add(reportId.Trim()); }
         return Run(args.ToArray());
     }
 

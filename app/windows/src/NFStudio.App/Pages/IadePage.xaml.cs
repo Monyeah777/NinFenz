@@ -43,7 +43,7 @@ public sealed partial class IadePage : Page
         WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
-        var response = _svc.IadeWorkspace!.ImportFile(file.Path);
+        var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
@@ -60,7 +60,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
-            var response = _svc.IadeWorkspace!.ImportFolder(folder.Path, RecursiveFolder.IsChecked == true);
+            var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, RecursiveFolder.IsChecked == true);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
             var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
@@ -75,7 +75,7 @@ public sealed partial class IadePage : Page
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
         var text = "# IADE 示例\n\nQ3 revenue was 100, growth 10%.\n\nQ1 and Q2 are out of scope.";
-        var response = _svc.IadeWorkspace!.ImportText("iade-sample.md", text);
+        var response = _svc.IadeWorkspace.Require().ImportText("iade-sample.md", text);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
@@ -87,7 +87,7 @@ public sealed partial class IadePage : Page
     private void OnRepair(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var response = _svc.IadeWorkspace!.Repair();
+        var response = _svc.IadeWorkspace.Require().Repair();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
         var missing = response.Result?["missing_objects"] as JsonArray;
@@ -99,7 +99,7 @@ public sealed partial class IadePage : Page
     private void Refresh()
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var response = _svc.IadeWorkspace!.List();
+        var response = _svc.IadeWorkspace.Require().List();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _documents.Clear();
         DocList.Items.Clear();
@@ -115,7 +115,7 @@ public sealed partial class IadePage : Page
         {
             DocList.SelectedIndex = 0;
         }
-        var stats = _svc.IadeWorkspace!.Stats();
+        var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
         {
             SetStatus($"文档 {stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count} · 块 {stats.Result?["blocks"]?.GetValue<int>() ?? 0} · 标注 {stats.Result?["annotations"]?.GetValue<int>() ?? 0}（候选 {stats.Result?["candidates"]?.GetValue<int>() ?? 0} / 接受 {stats.Result?["accepted"]?.GetValue<int>() ?? 0} / 拒绝 {stats.Result?["rejected"]?.GetValue<int>() ?? 0}）");
@@ -142,7 +142,7 @@ public sealed partial class IadePage : Page
     {
         var id = SelectedDocId;
         if (id is null) return;
-        var response = _svc.IadeWorkspace!.Open(id);
+        var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _blocks.Clear();
         BlockList.Items.Clear();
@@ -183,7 +183,7 @@ public sealed partial class IadePage : Page
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null) return;
-        var response = _svc.IadeWorkspace!.UpdateBlock(doc, block, BlockText.Text);
+        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
         SetStatus(response.Ok ? "块已保存" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -193,7 +193,7 @@ public sealed partial class IadePage : Page
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) return;
-        var response = _svc.IadeWorkspace!.Annotate(doc, block, AnnotationBox.Text.Trim());
+        var response = _svc.IadeWorkspace.Require().Annotate(doc, block, AnnotationBox.Text.Trim());
         SetStatus(response.Ok ? "标注已保存" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok)
         {
@@ -218,7 +218,7 @@ public sealed partial class IadePage : Page
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-            var response = _svc.IadeWorkspace!.DeleteDocument(doc);
+            var response = _svc.IadeWorkspace.Require().DeleteDocument(doc);
             SetStatus(response.Ok ? "文档已删除" : (response.Error?.Code + ": " + response.Error?.Message));
             if (response.Ok) Refresh();
         }
@@ -236,7 +236,7 @@ public sealed partial class IadePage : Page
         if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
         var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
         if (id is null) return;
-        var response = _svc.IadeWorkspace!.ReviewAnnotation(id, decision);
+        var response = _svc.IadeWorkspace.Require().ReviewAnnotation(id, decision);
         SetStatus(response.Ok ? (decision == "accept" ? "候选已接受" : "候选已拒绝") : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -250,7 +250,7 @@ public sealed partial class IadePage : Page
         if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
         var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
         if (id is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) return;
-        var response = _svc.IadeWorkspace!.UpdateAnnotation(id, AnnotationBox.Text.Trim());
+        var response = _svc.IadeWorkspace.Require().UpdateAnnotation(id, AnnotationBox.Text.Trim());
         SetStatus(response.Ok ? "标注已更新" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -260,7 +260,7 @@ public sealed partial class IadePage : Page
         if (AnnotationList.SelectedIndex < 0 || AnnotationList.SelectedIndex >= _annotations.Count) return;
         var id = _annotations[AnnotationList.SelectedIndex]["id"]?.GetValue<string>();
         if (id is null) return;
-        var response = _svc.IadeWorkspace!.DeleteAnnotation(id);
+        var response = _svc.IadeWorkspace.Require().DeleteAnnotation(id);
         SetStatus(response.Ok ? "标注已删除" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -283,7 +283,7 @@ public sealed partial class IadePage : Page
 
     private void LoadSearchPage()
     {
-        var response = _svc.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset);
+        var response = _svc.IadeWorkspace.Require().Search(_lastSearch, SearchPageSize, _searchOffset);
         HitsList.Items.Clear();
         _hits.Clear();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
@@ -316,7 +316,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.Backup(file.Path);
+            var response = _svc.IadeWorkspace.Require().Backup(file.Path);
             SetStatus(response.Ok ? "备份已写入：" + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnBackup"); }
@@ -342,7 +342,7 @@ public sealed partial class IadePage : Page
                 XamlRoot = (App.MainWindow?.Content as FrameworkElement)?.XamlRoot
             };
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-            var response = _svc.IadeWorkspace!.Restore(file.Path, true);
+            var response = _svc.IadeWorkspace.Require().Restore(file.Path, true);
             SetStatus(response.Ok ? "已恢复：" + file.Name : (response.Error?.Code + ": " + response.Error?.Message));
             if (response.Ok) Refresh();
         }
@@ -359,7 +359,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ImportCcosResult(file.Path);
+            var response = _svc.IadeWorkspace.Require().ImportCcosResult(file.Path);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
             var candidates = response.Result?["candidates"]?.GetValue<int>() ?? 0;
@@ -380,7 +380,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.VerifyCatalog(file.Path);
+            var response = _svc.IadeWorkspace.Require().VerifyCatalog(file.Path);
             SetStatus(response.Ok ? ("资产目录校验通过：" + (response.Result?["assets"]?.GetValue<int>() ?? 0) + " 项") : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnVerifyCatalog"); }
@@ -396,7 +396,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ExportCatalog(file.Path);
+            var response = _svc.IadeWorkspace.Require().ExportCatalog(file.Path);
             SetStatus(response.Ok ? "资产目录已导出：" + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportCatalog"); }
@@ -415,7 +415,7 @@ public sealed partial class IadePage : Page
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
             var block = SelectedBlockId;
-            var response = _svc.IadeWorkspace!.CreateCcosTask(doc, folder.Path, block is null ? null : new[] { block });
+            var response = _svc.IadeWorkspace.Require().CreateCcosTask(doc, folder.Path, block is null ? null : new[] { block });
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var path = response.Result?["path"]?.GetValue<string>() ?? "";
             SetStatus("CCOS 任务已导出：" + path);
@@ -436,7 +436,7 @@ public sealed partial class IadePage : Page
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
             var block = SelectedBlockId;
-            var response = _svc.IadeWorkspace!.CreateAsset(doc, folder.Path, block is null ? null : new[] { block });
+            var response = _svc.IadeWorkspace.Require().CreateAsset(doc, folder.Path, block is null ? null : new[] { block });
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var path = response.Result?["path"]?.GetValue<string>() ?? "";
             SetStatus("资产已导出：" + path);
@@ -454,7 +454,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.VerifyAsset(file.Path);
+            var response = _svc.IadeWorkspace.Require().VerifyAsset(file.Path);
             SetStatus(response.Ok ? "资产校验通过" : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnVerifyAsset"); }
@@ -470,7 +470,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ExportAnnotations(file.Path, SelectedDocId);
+            var response = _svc.IadeWorkspace.Require().ExportAnnotations(file.Path, SelectedDocId);
             SetStatus(response.Ok ? "标注已导出：" + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportAnnotations"); }
@@ -486,7 +486,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSaveFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ExportSync(file.Path);
+            var response = _svc.IadeWorkspace.Require().ExportSync(file.Path);
             SetStatus(response.Ok ? "同步包已写入：" + file.Path : (response.Error?.Code + ": " + response.Error?.Message));
         }
         catch (Exception uiEx) { App.ReportUiException(uiEx, "OnExportSync"); }
@@ -502,7 +502,7 @@ public sealed partial class IadePage : Page
             WindowInterop.InitializePicker(picker, this);
             var file = await picker.PickSingleFileAsync();
             if (file is null) return;
-            var response = _svc.IadeWorkspace!.ImportSync(file.Path);
+            var response = _svc.IadeWorkspace.Require().ImportSync(file.Path);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var conflicts = response.Result?["conflicts"] as JsonArray;
             if (conflicts is { Count: > 0 })
@@ -519,7 +519,7 @@ public sealed partial class IadePage : Page
                 };
                 if (await dialog.ShowAsync() == ContentDialogResult.Primary)
                 {
-                    var overwrite = _svc.IadeWorkspace!.ImportSync(file.Path, "overwrite");
+                    var overwrite = _svc.IadeWorkspace.Require().ImportSync(file.Path, "overwrite");
                     if (!overwrite.Ok) { SetStatus(overwrite.Error?.Code + ": " + overwrite.Error?.Message); return; }
                     response = overwrite;
                 }
@@ -558,7 +558,7 @@ public sealed partial class IadePage : Page
             {
                 var receipt = JsonNode.Parse(await File.ReadAllTextAsync(file.Path)) as JsonObject;
                 if (receipt is null) { ReceiptStatusText.Text = "回执不是 JSON object"; return; }
-                var response = _svc.IadeWorkspace!.VerifyReceipt(receipt);
+                var response = _svc.IadeWorkspace.Require().VerifyReceipt(receipt);
                 ReceiptStatusText.Text = response.Ok ? "验签通过" : (response.Error?.Code + ": " + response.Error?.Message);
             }
             catch (Exception ex)
@@ -572,7 +572,7 @@ public sealed partial class IadePage : Page
     private void OnCreate(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ReceiptStatusText.Text = _svc.Error; return; }
-        var response = _svc.IadeWorkspace!.CreateReceipt(SubjectBox.Text.Trim(), OperationBox.Text.Trim(), ActorBox.Text.Trim());
+        var response = _svc.IadeWorkspace.Require().CreateReceipt(SubjectBox.Text.Trim(), OperationBox.Text.Trim(), ActorBox.Text.Trim());
         ReceiptStatusText.Text = response.Ok ? "已生成本机回执" : (response.Error?.Code + ": " + response.Error?.Message);
     }
 
@@ -590,7 +590,7 @@ public sealed partial class IadePage : Page
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var name = box.Text.Trim();
             if (name.Length == 0) { SetStatus("文档名不能为空"); return; }
-            var response = _svc.IadeWorkspace!.RenameDocument(id, name);
+            var response = _svc.IadeWorkspace.Require().RenameDocument(id, name);
             SetStatus(response.Ok ? "文档已改名：" + name : (response.Error?.Code + ": " + response.Error?.Message));
             if (response.Ok) Refresh();
         }

@@ -73,9 +73,9 @@ public sealed class AiActionsService
     /// <summary>写（只写 journal preview 事件，不写 target；query/validate 只读零写）：注册 kind 的 preview。</summary>
     public CoreResponse Preview(string kind, string target, string argsJson, string actor, string? model = null, string? provider = null, string? sessionId = null, string? goal = null)
     {
-        var a = new JsonObject { ["agent"] = string.IsNullOrWhiteSpace(actor) ? "agent:studio" : actor!.Trim() };
-        if (!string.IsNullOrWhiteSpace(model)) a["model"] = model!.Trim();
-        if (!string.IsNullOrWhiteSpace(provider)) a["provider"] = provider!.Trim();
+        var a = new JsonObject { ["agent"] = string.IsNullOrWhiteSpace(actor) ? "agent:studio" : actor.Trim() };
+        if (!string.IsNullOrWhiteSpace(model)) a["model"] = model.Trim();
+        if (!string.IsNullOrWhiteSpace(provider)) a["provider"] = provider.Trim();
         var req = new JsonObject
         {
             ["root"] = _home,
@@ -87,7 +87,7 @@ public sealed class AiActionsService
         };
         var sid = (sessionId ?? "").Trim();
         if (sid.Length > 0) req["session_id"] = sid;
-        if (!string.IsNullOrWhiteSpace(goal)) req["goal"] = goal!.Trim();
+        if (!string.IsNullOrWhiteSpace(goal)) req["goal"] = goal.Trim();
         return _client.CallOp(CoreOps.op_action_preview, req);
     }
 

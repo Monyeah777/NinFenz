@@ -14,7 +14,7 @@ public sealed partial class MigrationPage : Page
     private void OnPlan(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var response = _svc.Migration!.Plan(From(), To());
+        var response = _svc.Migration.Require().Plan(From(), To());
         if (!response.Ok) { StatusText.Text = response.Error?.Code + ": " + response.Error?.Message; return; }
         PlanBox.Text = response.Result?.ToJsonString() ?? "";
         StatusText.Text = "计划已生成";
@@ -24,7 +24,7 @@ public sealed partial class MigrationPage : Page
     {
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
         if (PlanBox.Text.Length == 0) { StatusText.Text = "先生成计划"; return; }
-        var response = _svc.Migration!.Apply(PlanBox.Text, DocBox.Text.Trim(), ConfirmBox.IsChecked == true);
+        var response = _svc.Migration.Require().Apply(PlanBox.Text, DocBox.Text.Trim(), ConfirmBox.IsChecked == true);
         PlanBox.Text = response.Ok ? response.Result?.ToJsonString() ?? "" : response.Error?.Message ?? "";
         StatusText.Text = response.Ok ? "迁移完成" : "迁移失败";
     }

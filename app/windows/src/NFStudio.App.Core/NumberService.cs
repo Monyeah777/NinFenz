@@ -36,7 +36,7 @@ public sealed class NumberService
 
     private static void Opt(JsonObject req, string key, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) req[key] = value!.Trim();
+        if (!string.IsNullOrWhiteSpace(value)) req[key] = value.Trim();
     }
 
     /// <summary>只读：校验公式/节点（schema + op 白名单 + 列/类型/where/期间/精度）；给 slot 可求值预览。</summary>

@@ -57,11 +57,11 @@ public sealed partial class AssemblyViewPage : Page
         _loadingLists = true;
         foreach (var stage in _stageList) { var lb = BoxFor(stage); lb.Items.Clear(); lb.SelectedItem = null; }
         var summary = _view["summary"];
-        foreach (var stage in _view["stages"]!.AsArray())
+        foreach (var stage in _view["stages"].Require().AsArray())
         {
             if (stage is not JsonObject st) continue;
             var sk = S(st["kind"]); var lb = BoxFor(sk);
-            foreach (var n in st["nodes"]!.AsArray())
+            foreach (var n in st["nodes"].Require().AsArray())
             {
                 if (n is not JsonObject node) continue;
                 var id = S(node["id"]); var state = S(node["state"]); var digest = S(node["digest"]);
@@ -74,7 +74,7 @@ public sealed partial class AssemblyViewPage : Page
         if (_view["missing"] is JsonArray ma) foreach (var m in ma) if (m is not null) missing.Add(S(m["stage"]) + "/" + S(m["node_id"]) + ": " + S(m["reason"]));
         MissingText.Text = (missing.Count == 0 ? "无缺段" : "缺段/缺件（not_available，不伪造）：\n" + string.Join("\n", missing)) + "\n产物 " + S(summary?["available"]) + " 可用 / " + S(summary?["missing"]) + " 缺";
         _loadingLists = false;
-        var first = _view["stages"]![0]!["nodes"]!.AsArray().FirstOrDefault();
+        var first = _view["stages"].Require().AsArray()[0].Require()["nodes"].Require().AsArray().FirstOrDefault();
         if (first is not null) { var id = S(first["id"]); SelectNode(id); }
         else { SelectedNodeText.Text = "该生产单五段链为空（缺段原因见左列）"; DetailBox.Text = ""; PreviewBox.Text = ""; DiffBox.Text = ""; ActionsList.Items.Clear(); }
     }

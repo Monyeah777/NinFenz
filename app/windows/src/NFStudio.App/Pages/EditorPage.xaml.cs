@@ -11,8 +11,9 @@ public sealed partial class EditorPage : Page
     {
         InitializeComponent();
         if (!_svc.Ensure()) return;
-        TitleBox.Text = _svc.Workbench!.Title;
-        TextBox.Text = _svc.Workbench.Text;
+        var workbench = _svc.Workbench.Require();
+        TitleBox.Text = workbench.Title;
+        TextBox.Text = workbench.Text;
     }
 
     private NFStudio.App.Core.FindOptions CurrentOptions()
@@ -37,7 +38,8 @@ public sealed partial class EditorPage : Page
     {
         if (MatchList.SelectedIndex < 0) { StatusText.Text = "先选一条匹配"; return; }
         var line = MatchList.SelectedIndex;
-        var targetLine = int.Parse(MatchList.SelectedItem.ToString()!.Split(':')[0]);
+        if (MatchList.SelectedItem?.ToString() is not { } selected) return;
+        var targetLine = int.Parse(selected.Split(':')[0]);
         TextBox.Text = new NFStudio.App.Core.FindReplaceService().ReplaceAt(TextBox.Text, targetLine, CurrentOptions(), ReplaceBox.Text);
         MatchList.Items.RemoveAt(line);
         StatusText.Text = "已替换第 " + targetLine + " 行";

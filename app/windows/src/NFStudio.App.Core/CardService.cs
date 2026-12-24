@@ -50,7 +50,7 @@ public sealed class CardService
     public CoreResponse Project(string graphId, string? ruleId = null, bool confirm = false, string? at = null, string? by = null)
     {
         var req = new JsonObject { ["root"] = _home, ["graph_id"] = (graphId ?? "").Trim(), ["confirm"] = confirm };
-        if (!string.IsNullOrWhiteSpace(ruleId)) req["rule_id"] = ruleId!.Trim();
+        if (!string.IsNullOrWhiteSpace(ruleId)) req["rule_id"] = ruleId.Trim();
         if (!string.IsNullOrWhiteSpace(at)) req["at"] = at;
         if (!string.IsNullOrWhiteSpace(by)) req["by"] = by;
         return _client.CallOp(CoreOps.op_card_project, req);
@@ -63,7 +63,7 @@ public sealed class CardService
     public CoreResponse Show(string id, string? digest = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest!.Trim();
+        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest.Trim();
         return _client.CallOp(CoreOps.op_card_show, req);
     }
 
@@ -74,8 +74,8 @@ public sealed class CardService
     public CoreResponse Diff(string fromId, string? fromDigest, string toId, string? toDigest)
     {
         var req = new JsonObject { ["root"] = _home, ["from_id"] = (fromId ?? "").Trim(), ["to_id"] = (toId ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(fromDigest)) req["from_digest"] = fromDigest!.Trim();
-        if (!string.IsNullOrWhiteSpace(toDigest)) req["to_digest"] = toDigest!.Trim();
+        if (!string.IsNullOrWhiteSpace(fromDigest)) req["from_digest"] = fromDigest.Trim();
+        if (!string.IsNullOrWhiteSpace(toDigest)) req["to_digest"] = toDigest.Trim();
         return _client.CallOp(CoreOps.op_card_diff, req);
     }
 

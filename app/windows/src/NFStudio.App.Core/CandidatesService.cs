@@ -34,12 +34,12 @@ public sealed class CandidatesService
     {
         var o = new JsonObject
         {
-            ["actor"] = string.IsNullOrWhiteSpace(actor) ? "agent:studio" : actor!.Trim(),
+            ["actor"] = string.IsNullOrWhiteSpace(actor) ? "agent:studio" : actor.Trim(),
             ["context_digest"] = (contextDigest ?? "").Trim(),
         };
         var m = new JsonObject();
-        if (!string.IsNullOrWhiteSpace(provider)) m["provider"] = provider!.Trim();
-        if (!string.IsNullOrWhiteSpace(modelName)) m["name"] = modelName!.Trim();
+        if (!string.IsNullOrWhiteSpace(provider)) m["provider"] = provider.Trim();
+        if (!string.IsNullOrWhiteSpace(modelName)) m["name"] = modelName.Trim();
         if (m.Count > 0) o["model"] = m;
         return o;
     }
@@ -83,7 +83,7 @@ public sealed class CandidatesService
         var parsed = ParseJson(outputsJson);
         if (parsed is JsonArray arr) req["outputs"] = arr.DeepClone();
         else if (parsed is not null) req["outputs"] = new JsonArray(parsed.DeepClone());
-        if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId!.Trim();
+        if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId.Trim();
         return _client.CallOp(CoreOps.op_candidate_submit, req);
     }
 

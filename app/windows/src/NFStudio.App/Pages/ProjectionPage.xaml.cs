@@ -249,14 +249,14 @@ public sealed partial class ProjectionPage : Page
         if (!EnsureWritable()) return;
         var t = BuildTweak();
         if (t.Count == 0) { StatusText.Text = "tweak 至少填 prefix/suffix/label/emphasis 之一"; return; }
-        var res = _svc.Projections!.Tweak(_graphId, _selectedPlacement, t, true, _currentDigest);
+        var res = _svc.Projections.Require().Tweak(_graphId, _selectedPlacement, t, true, _currentDigest);
         HandleWrite(res, "已本地微调 " + _selectedPlacement + "（来源链保留）");
     }
 
     private void OnReset(object sender, RoutedEventArgs e)
     {
         if (!EnsureWritable()) return;
-        var res = _svc.Projections!.Reset(_graphId, _selectedPlacement, true, _currentDigest);
+        var res = _svc.Projections.Require().Reset(_graphId, _selectedPlacement, true, _currentDigest);
         HandleWrite(res, "已还原 " + _selectedPlacement + " 到 canonical source（来源链不变）");
     }
 

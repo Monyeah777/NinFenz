@@ -83,7 +83,7 @@ public sealed partial class ProtectionLockPage : Page
         var status = string.IsNullOrWhiteSpace(FilterStatusBox.Text) ? null : FilterStatusBox.Text.Trim();
         var kind = string.IsNullOrWhiteSpace(FilterKindBox.Text) ? null : FilterKindBox.Text.Trim();
         var path = string.IsNullOrWhiteSpace(FilterPathBox.Text) ? null : FilterPathBox.Text.Trim();
-        var r = _svc.ProtectionLocks!.List(status, kind, path);
+        var r = _svc.ProtectionLocks.Require().List(status, kind, path);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -127,7 +127,7 @@ public sealed partial class ProtectionLockPage : Page
     private void OnShow(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
-        var r = _svc.ProtectionLocks!.Show(IdBox.Text ?? "");
+        var r = _svc.ProtectionLocks.Require().Show(IdBox.Text ?? "");
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -145,7 +145,7 @@ public sealed partial class ProtectionLockPage : Page
     {
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
         var target = BuildTarget((KindBox.Text ?? "").Trim(), (PathBox.Text ?? "").Trim(), PointerBox.Text ?? "", LineStartBox.Text ?? "", LineEndBox.Text ?? "", CollectionBox.Text ?? "", SelectorIdBox.Text ?? "");
-        var r = _svc.ProtectionLocks!.Create(target, DigestBox.Text, ByBox.Text ?? "", ByNameBox.Text, RoleBox.Text ?? "", ReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
+        var r = _svc.ProtectionLocks.Require().Create(target, DigestBox.Text, ByBox.Text ?? "", ByNameBox.Text, RoleBox.Text ?? "", ReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -159,7 +159,7 @@ public sealed partial class ProtectionLockPage : Page
     private void OnRelease(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
-        var r = _svc.ProtectionLocks!.Release(IdBox.Text ?? "", ReleaseByBox.Text ?? "", ReleaseByNameBox.Text, ReleaseRoleBox.Text ?? "", ReleaseReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
+        var r = _svc.ProtectionLocks.Require().Release(IdBox.Text ?? "", ReleaseByBox.Text ?? "", ReleaseByNameBox.Text, ReleaseRoleBox.Text ?? "", ReleaseReasonBox.Text ?? "", ConfirmCheck.IsChecked == true);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;
@@ -177,7 +177,7 @@ public sealed partial class ProtectionLockPage : Page
         if (!_svc.Ensure()) { ErrorText.Text = _svc.Error ?? ""; return; }
         var change = new JsonObject { ["path"] = (ChangePathBox.Text ?? "").Trim(), ["before"] = BeforeBox.Text ?? "", ["after"] = AfterBox.Text ?? "" };
         var changes = new JsonArray { change };
-        var r = _svc.ProtectionLocks!.CheckChange(changes);
+        var r = _svc.ProtectionLocks.Require().CheckChange(changes);
         if (!r.Ok) { ShowError(r); return; }
         ErrorText.Text = "";
         var res = r.Result;

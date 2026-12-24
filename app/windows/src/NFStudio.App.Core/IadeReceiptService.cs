@@ -24,10 +24,11 @@ public sealed class IadeReceiptService
             return Err("operation/actor 不能为空", "补充字段");
         var payloadDigest = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
             Encoding.UTF8.GetBytes(subjectDigest + "\n" + operation + "\n" + actor))).ToLowerInvariant();
+        var id = "r_" + Guid.NewGuid().ToString();
         var payload = new JsonObject
         {
             ["schema"] = "nf-iade-receipt/1",
-            ["id"] = "r_" + Guid.NewGuid().ToString(),
+            ["id"] = id,
             ["subject_digest"] = subjectDigest,
             ["operation"] = operation,
             ["actor"] = actor,
@@ -41,7 +42,6 @@ public sealed class IadeReceiptService
         var receipt = (JsonObject)payload.DeepClone();
         receipt["signature"] = signature;
         Directory.CreateDirectory(_dir);
-        var id = payload["id"]!.GetValue<string>();
         var path = Path.Combine(_dir, id + ".json");
         AtomicFile.WriteAllText(path, receipt.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         // SR-05：回执落盘后设为只读，防误改；写入本身是唯一临时文件 + 原子 rename。

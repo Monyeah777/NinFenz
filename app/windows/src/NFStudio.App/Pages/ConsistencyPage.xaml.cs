@@ -293,7 +293,7 @@ public sealed partial class ConsistencyPage : Page
     {
         if (!EnsureWritable()) return;
         if (_lastReport is null) { StatusText.Text = "请先运行只读 check 得到报告再保存"; return; }
-        var res = _svc.Consistency!.ReportSave(_lastReport, true);
+        var res = _svc.Consistency.Require().ReportSave(_lastReport, true);
         if (res.Result is not JsonObject saved)
         {
             ErrorText.Text = Err(res);
@@ -373,16 +373,16 @@ public sealed partial class ConsistencyPage : Page
         var occ = S(rep["occurrence_id"]);
         var payload = rep["payload"] as JsonObject;
         CoreResponse res;
-        if (action == "card-reset") res = _svc.Cards!.Reset(artifact, occ, true);
-        else if (action == "card-reproject") res = _svc.Cards!.Reproject(artifact, true);
-        else if (action == "projection-reset") res = _svc.Projections!.Reset(artifact, occ, true);
-        else if (action == "projection-reproject") res = _svc.Projections!.Reproject(artifact, true);
+        if (action == "card-reset") res = _svc.Cards.Require().Reset(artifact, occ, true);
+        else if (action == "card-reproject") res = _svc.Cards.Require().Reproject(artifact, true);
+        else if (action == "projection-reset") res = _svc.Projections.Require().Reset(artifact, occ, true);
+        else if (action == "projection-reproject") res = _svc.Projections.Require().Reproject(artifact, true);
         else if (action == "qa-edit")
         {
             var answer = payload is null ? "" : S(payload["answer"]);
-            res = _svc.Qa!.Edit(artifact, occ, null, answer.Length > 0 ? answer : null, true);
+            res = _svc.Qa.Require().Edit(artifact, occ, null, answer.Length > 0 ? answer : null, true);
         }
-        else if (action == "qa-reproject") res = _svc.Qa!.Reproject(artifact, true);
+        else if (action == "qa-reproject") res = _svc.Qa.Require().Reproject(artifact, true);
         else { StatusText.Text = "未知修复 action：" + action + "（只允许既有 card-reset/card-reproject/projection-reset/projection-reproject/qa-edit/qa-reproject）"; return; }
         if (res.Result is not JsonObject op)
         {

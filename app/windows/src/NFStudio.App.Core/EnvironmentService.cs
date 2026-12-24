@@ -27,8 +27,8 @@ public sealed class EnvironmentService
     public CoreResponse Capture(string? locale = null, string? timezone = null, int? fontsLimit = null)
     {
         var req = new JsonObject();
-        if (!string.IsNullOrWhiteSpace(locale)) req["locale"] = locale!.Trim();
-        if (!string.IsNullOrWhiteSpace(timezone)) req["timezone"] = timezone!.Trim();
+        if (!string.IsNullOrWhiteSpace(locale)) req["locale"] = locale.Trim();
+        if (!string.IsNullOrWhiteSpace(timezone)) req["timezone"] = timezone.Trim();
         if (fontsLimit is int n && n >= 1 && n <= 2000) req["fonts_limit"] = n;
         return _client.CallOp(CoreOps.op_environment_capture, req);
     }
@@ -69,9 +69,9 @@ public sealed class EnvironmentService
     public CoreResponse Rebuild(string orderId, string? locale = null, string? timezone = null, bool alignBaseline = false, string? run = null)
     {
         var req = new JsonObject { ["root"] = _home, ["order_id"] = (orderId ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(run)) req["run_id"] = run!.Trim();
-        if (!string.IsNullOrWhiteSpace(locale)) req["locale"] = locale!.Trim();
-        if (!string.IsNullOrWhiteSpace(timezone)) req["timezone"] = timezone!.Trim();
+        if (!string.IsNullOrWhiteSpace(run)) req["run_id"] = run.Trim();
+        if (!string.IsNullOrWhiteSpace(locale)) req["locale"] = locale.Trim();
+        if (!string.IsNullOrWhiteSpace(timezone)) req["timezone"] = timezone.Trim();
         if (alignBaseline) req["align_baseline"] = true;
         return _client.CallOp(CoreOps.op_environment_rebuild, req);
     }

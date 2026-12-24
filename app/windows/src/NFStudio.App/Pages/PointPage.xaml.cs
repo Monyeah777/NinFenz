@@ -63,7 +63,7 @@ public sealed partial class PointPage : Page
     private void LoadList(string? query)
     {
         SetError("");
-        var res = _svc.Points!.List(query);
+        var res = _svc.Points.Require().List(query);
         if (res.Result is JsonObject r && r["points"] is JsonArray pts)
         {
             _points = pts;
@@ -97,7 +97,7 @@ public sealed partial class PointPage : Page
         try { source = JsonNode.Parse(string.IsNullOrWhiteSpace(NewSourceBox.Text) ? "null" : NewSourceBox.Text) as JsonObject; }
         catch (JsonException ex) { SetError("source JSON 解析失败：" + ex.Message); return; }
         if (source is null) { SetError("source 必须是 JSON 对象：claim_refs 或 input_refs 至少一条（无来源要点不成立）。"); return; }
-        var res = _svc.Points!.Create(NewTitleBox.Text ?? "", NewStatementBox.Text ?? "", source, NewLabelsBox.Text, true, null, (ByBox.Text ?? "").Trim());
+        var res = _svc.Points.Require().Create(NewTitleBox.Text ?? "", NewStatementBox.Text ?? "", source, NewLabelsBox.Text, true, null, (ByBox.Text ?? "").Trim());
         if (res.Result is JsonObject r && r["point"] is JsonObject p)
         {
             SetStatus("要点" + (Truth(r["already"]) ? "已存在(already)" : "已创建") + "：" + S(p["id"]) + " v" + S(p["version"]) + " · point_digest=" + S(p["point_digest"]));
@@ -127,7 +127,7 @@ public sealed partial class PointPage : Page
     private void LoadPoint(string id)
     {
         SetError("");
-        var res = _svc.Points!.Show(id);
+        var res = _svc.Points.Require().Show(id);
         if (res.Result is not JsonObject r || r["point"] is not JsonObject p) { SetError(Err(res)); return; }
         _point = p;
         _digest = S(p["point_digest"]);
@@ -192,7 +192,7 @@ public sealed partial class PointPage : Page
 
     private void LoadUsage(string id)
     {
-        var res = _svc.Points!.Usage(id);
+        var res = _svc.Points.Require().Usage(id);
         if (res.Result is not JsonObject u || u["used_by"] is not JsonArray rows) { SetError(Err(res)); return; }
         _usageRows = rows;
         var bf = u["by_form"] as JsonObject;
@@ -223,7 +223,7 @@ public sealed partial class PointPage : Page
         UsageJumpText.Text = "跳引用（" + S(row["form"]) + " · " + (Truth(row["stale"]) ? "⚠ STALE" : "✓ FRESH") + "）：locator=" + S(row["locator"])
             + " · address=" + S(row["address"]) + " · doc=" + S(row["doc"]) + " path=" + S(row["path"]) + " · view=" + S(row["view_id"])
             + " · 所钉 point v" + S(row["point_version"]) + " digest=" + S(row["point_digest"]);
-        var vres = _svc.Points!.ViewShow(S(row["view_id"]));
+        var vres = _svc.Points.Require().ViewShow(S(row["view_id"]));
         if (vres.Result is JsonObject st)
         {
             var form = S(st["form"]);
@@ -250,7 +250,7 @@ public sealed partial class PointPage : Page
 
     private void LoadViews(string id)
     {
-        var res = _svc.Points!.Views(id);
+        var res = _svc.Points.Require().Views(id);
         if (res.Result is not JsonObject r || r["views"] is not JsonArray views) { SetError(Err(res)); return; }
         var any = false;
         var states = new System.Collections.Generic.List<string>();
@@ -287,7 +287,7 @@ public sealed partial class PointPage : Page
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("绑定三形态 view 是写入：请先勾选确认。缺省不写入。"); return; }
         var id = S(_point["id"]);
-        var views = _svc.Points!.Views(id);
+        var views = _svc.Points.Require().Views(id);
         var existing = new System.Collections.Generic.HashSet<string>();
         if (views.Result is JsonObject vr && vr["views"] is JsonArray va) foreach (var v in va) if (v is JsonObject vo) existing.Add(S(vo["form"]));
         var by = (ByBox.Text ?? "").Trim();
@@ -300,7 +300,7 @@ public sealed partial class PointPage : Page
         foreach (var f in forms)
         {
             if (existing.Contains(f.Form)) continue;
-            var res = _svc.Points!.ViewCreate(f.Form, id, f.Doc, f.Path, true, f.Q, by);
+            var res = _svc.Points.Require().ViewCreate(f.Form, id, f.Doc, f.Path, true, f.Q, by);
             if (res.Result is JsonObject r) made++; else { SetError(Err(res)); return; }
         }
         SetStatus("已绑定 " + made + " 个 view（已存在的保持不变）；三形态均引用同一点。");
@@ -315,7 +315,7 @@ public sealed partial class PointPage : Page
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("编辑要点是写入：请先勾选确认。缺省不写入。"); return; }
         var id = S(_point["id"]);
-        var res = _svc.Points!.Edit(id, _digest, EditStatementBox.Text ?? "", null, null, false, true, EditNoteBox.Text, (ByBox.Text ?? "").Trim());
+        var res = _svc.Points.Require().Edit(id, _digest, EditStatementBox.Text ?? "", null, null, false, true, EditNoteBox.Text, (ByBox.Text ?? "").Trim());
         if (res.Result is JsonObject r && r["point"] is JsonObject p)
         {
             if (Truth(r["already"])) { SetStatus("无变更：仍是 v" + S(p["version"]) + "（零写入）。"); return; }
@@ -333,7 +333,7 @@ public sealed partial class PointPage : Page
         if (_point is null) { SetError("先在要点库中选择一个要点。"); return; }
         if (ConfirmCheck.IsChecked != true) { SetError("重渲染是写入：请先勾选确认。缺省不写入。"); return; }
         var id = S(_point["id"]);
-        var res = _svc.Points!.Render(id, true, null, null, (ByBox.Text ?? "").Trim());
+        var res = _svc.Points.Require().Render(id, true, null, null, (ByBox.Text ?? "").Trim());
         if (res.Result is JsonObject r)
         {
             SetStatus("重渲染完成：changed=" + S(r["changed"]) + " total=" + S(r["total"]) + (Truth(r["already"]) ? "（已同步，零写入）" : "") + " · point v" + S(r["point_version"]) + " digest=" + S(r["point_digest"]) + "；三形态已从同一 statement 同步。");

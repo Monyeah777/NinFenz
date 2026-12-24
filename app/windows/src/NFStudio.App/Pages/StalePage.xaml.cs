@@ -118,7 +118,7 @@ public sealed partial class StalePage : Page
     private void OnCheck(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale!.Check();
+        var res = _svc.Stale.Require().Check();
         if (res.Result is JsonObject r && S(r["schema"]) == "nf-data-stale/1")
         {
             FillReport(r);
@@ -130,7 +130,7 @@ public sealed partial class StalePage : Page
     private void OnPreflight(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale!.Preflight();
+        var res = _svc.Stale.Require().Preflight();
         if (res.Result is JsonObject pf && S(pf["schema"]) == "nf-data-stale-preflight/1")
         {
             if (pf["report"] is JsonObject rep) FillReport(rep);
@@ -153,7 +153,7 @@ public sealed partial class StalePage : Page
     private void OnShowReports(object sender, RoutedEventArgs e)
     {
         SetError("");
-        var res = _svc.Stale!.Show();
+        var res = _svc.Stale.Require().Show();
         if (res.Result is JsonObject r && r["reports"] is JsonArray reps)
         {
             StaleList.Items.Clear();
@@ -202,7 +202,7 @@ public sealed partial class StalePage : Page
             SetError("重算会写入节点与输出；请先勾选「我确认本次写入（需确认）」。缺省不写入。");
             return;
         }
-        var res = _svc.Stale!.Recompute(confirm);
+        var res = _svc.Stale.Require().Recompute(confirm);
         if (res.Result is JsonObject op)
         {
             if (Truth(op["ok"]) && op["report"] is JsonObject rep)
@@ -236,7 +236,7 @@ public sealed partial class StalePage : Page
         var by = (ByBox.Text ?? "").Trim();
         if (!confirm) { SetError("ignore 是写入（记录 ack）：请先勾选确认（需确认）。"); return; }
         if (by.Length == 0) { SetError("ignore 必须填写记录人 by（谁）——不接受静默忽略。"); return; }
-        var res = _svc.Stale!.Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
+        var res = _svc.Stale.Require().Ignore(by, (NoteBox.Text ?? "").Trim(), confirm);
         if (res.Result is JsonObject op && op["report"] is JsonObject rep)
         {
             FillReport(rep);

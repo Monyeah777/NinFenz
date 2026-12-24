@@ -101,7 +101,7 @@ public sealed partial class CommandPalettePage : Page
         try
         {
             var plan = System.Text.Json.Nodes.JsonNode.Parse(PlanBox.Text) as System.Text.Json.Nodes.JsonObject;
-            var response = plan is null ? null : _svc.Agent!.CheckPlanObject(plan);
+            var response = plan is null ? null : _svc.Agent.Require().CheckPlanObject(plan);
             StatusText.Text = response?.Ok == true ? "计划通过校验" : (response?.Error?.Code + ": " + response?.Error?.Message);
         }
         catch (Exception ex) { StatusText.Text = "计划解析失败：" + ex.Message; }
@@ -112,7 +112,7 @@ public sealed partial class CommandPalettePage : Page
     {
         MyActionsList.Items.Clear();
         if (!_svc.Ensure()) { MyActionsMetaText.Text = "我的动作不可用：" + _svc.Error; return; }
-        var r = _svc.MyActions!.List();
+        var r = _svc.MyActions.Require().List();
         if (!r.Ok) { MyActionsMetaText.Text = "我的动作不可用：" + (r.Error?.Code ?? "NF-E") + " " + (r.Error?.Message ?? "") + " · " + (r.Error?.Fix ?? ""); return; }
         var res = r.Result;
         var shown = 0;

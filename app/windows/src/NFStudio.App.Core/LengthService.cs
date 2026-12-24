@@ -51,8 +51,8 @@ public sealed class LengthService
         var req = SpecReq(spec);
         req["root"] = _home;
         req["confirm"] = confirm;
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
+        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         return _client.CallOp(CoreOps.op_length_budget_save, req);
     }
 
@@ -67,8 +67,8 @@ public sealed class LengthService
             ["patch"] = patch,
             ["confirm"] = confirm,
         };
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
-        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by!.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
+        if (!string.IsNullOrWhiteSpace(by)) req["by"] = by.Trim();
         return _client.CallOp(CoreOps.op_length_spec_budget_set, req);
     }
 }

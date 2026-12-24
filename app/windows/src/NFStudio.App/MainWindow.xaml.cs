@@ -112,7 +112,7 @@ public sealed partial class MainWindow : Window
                     DispatcherQueue.TryEnqueue(() =>
                     {
                         StartupDiag.Mark("core_ready_late", new() { ["ms"] = sw.ElapsedMilliseconds });
-                        ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench!.AbiVersion;
+                        ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench.Require().AbiVersion;
                         StartupBanner.IsOpen = false;
                         StartupDiag.CompleteBoot();
                         StartupDiag.Mark("ready");
@@ -129,13 +129,13 @@ public sealed partial class MainWindow : Window
             }
             StartupBanner.ActionButton = null;
             StartupBanner.IsOpen = recovery;
-            ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench!.AbiVersion;
+            ModeText.Text = _mode + Localization.T("main.mode_abi", " 模式；核心 ABI ") + _svc.Workbench.Require().AbiVersion;
             // Recovery 真实降级：跳过可选预热；正常路径做一次工作区统计预热。
             if (recovery) StartupDiag.Mark("warmup_skipped");
             else
             {
                 StartupDiag.Mark("warmup_begin");
-                try { await Task.Run(() => _svc.IadeWorkspace!.Stats()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
+                try { await Task.Run(() => _svc.IadeWorkspace.Require().Stats()); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
                 StartupDiag.Mark("warmup_done");
             }
             if (!string.IsNullOrWhiteSpace(App.StartupNotice))

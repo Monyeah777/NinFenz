@@ -85,7 +85,7 @@ public sealed class DomainPackWizardService
             try { node = stdout.Length > 0 ? JsonNode.Parse(stdout) : null; } catch { /* 下方统一报错 */ }
             if (node is JsonObject okObj && (okObj["schema"] is not null || okObj["kind"] is not null))
                 return new CoreResponse(run.ExitCode == 0, run.ExitCode, okObj, null);
-            if (node is JsonObject badObj && badObj["ok"] is not null && badObj["ok"]!.ToJsonString() == "false")
+            if (node is JsonObject badObj && badObj["ok"] is { } okNode && okNode.ToJsonString() == "false")
             {
                 var err = badObj["error"] as JsonObject;
                 var code = S(err?["code"]);

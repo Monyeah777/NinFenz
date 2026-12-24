@@ -21,7 +21,7 @@ public sealed partial class PerformancePage : Page
         var file = Path.Combine(dir, "input.md");
         AtomicFile.WriteAllText(file, "# Perf\n\n" + string.Join(" ", Enumerable.Repeat("正文", 200)));
         var watch = Stopwatch.StartNew();
-        var workbench = new ProductionWorkbench(new ProductionService(_svc.Workbench!.Client));
+        var workbench = new ProductionWorkbench(new ProductionService(_svc.Workbench.Require().Client));
         var imported = workbench.Import(file);
         var built = imported && workbench.Build();
         var exported = built && workbench.Export(Path.Combine(dir, "out"), "md");

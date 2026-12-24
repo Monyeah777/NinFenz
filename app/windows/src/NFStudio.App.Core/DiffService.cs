@@ -90,7 +90,7 @@ public sealed class DiffService
     public CoreResponse ShowAcceptance(string? acceptanceId = null)
     {
         var req = new JsonObject { ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(acceptanceId)) req["id"] = acceptanceId!.Trim();
+        if (!string.IsNullOrWhiteSpace(acceptanceId)) req["id"] = acceptanceId.Trim();
         return _client.CallOp(CoreOps.op_diff_acceptance_show, req);
     }
 

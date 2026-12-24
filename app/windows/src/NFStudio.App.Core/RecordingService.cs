@@ -75,10 +75,10 @@ public sealed class RecordingService
             ["at"] = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
             ["nonce"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(6)).ToLowerInvariant(),
         };
-        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         if (!string.IsNullOrWhiteSpace(orderId))
         {
-            var oid = orderId!.Trim();
+            var oid = orderId.Trim();
             var op = Path.Combine(_home, "orders", oid + ".json");
             var order = ReadObj(op);
             if (order is null) return Fail("NF-REC-014", "order 不存在或不可读：" + oid, "检查生产单 id 或先建单（录制不修改原单）");
@@ -86,7 +86,7 @@ public sealed class RecordingService
         }
         if (!string.IsNullOrWhiteSpace(recipePath))
         {
-            var recipe = ReadObj(recipePath!.Trim().Trim('"'));
+            var recipe = ReadObj(recipePath.Trim().Trim('"'));
             if (recipe is null) return Fail("NF-REC-001", "recipe 文件不存在或不可读", "给 <home>/recipes 里的 recipe.json 路径");
             req["recipe"] = recipe.DeepClone();
         }
@@ -111,7 +111,7 @@ public sealed class RecordingService
         {
             ["root"] = _home, ["recording_id"] = recordingId, ["action"] = action, ["input"] = input.DeepClone(),
         };
-        if (!string.IsNullOrWhiteSpace(label)) req["label"] = label!.Trim();
+        if (!string.IsNullOrWhiteSpace(label)) req["label"] = label.Trim();
         return _client.Call(CoreOps.op_recording_step, req);
     }
 
@@ -132,9 +132,9 @@ public sealed class RecordingService
         {
             ["root"] = _home, ["recording_id"] = recordingId, ["seq"] = seq, ["action"] = action,
         };
-        if (!string.IsNullOrWhiteSpace(label)) req["label"] = label!.Trim();
+        if (!string.IsNullOrWhiteSpace(label)) req["label"] = label.Trim();
         if (value is not null) req["value"] = value.DeepClone();
-        if (!string.IsNullOrWhiteSpace(format)) req["format"] = format!.Trim();
+        if (!string.IsNullOrWhiteSpace(format)) req["format"] = format.Trim();
         return _client.Call(CoreOps.op_recording_decide, req);
     }
 
@@ -167,7 +167,7 @@ public sealed class RecordingService
     public CoreResponse Save(string recordingId, bool confirm, string? expectDigest = null)
     {
         var req = new JsonObject { ["root"] = _home, ["recording_id"] = recordingId, ["confirm"] = confirm };
-        if (!string.IsNullOrWhiteSpace(expectDigest)) req["expect_digest"] = expectDigest!.Trim();
+        if (!string.IsNullOrWhiteSpace(expectDigest)) req["expect_digest"] = expectDigest.Trim();
         return _client.Call(CoreOps.op_recording_save, req);
     }
 }

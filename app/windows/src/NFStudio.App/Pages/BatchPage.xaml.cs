@@ -29,7 +29,7 @@ public sealed partial class BatchPage : Page
             var manifest = ManifestBox.Text;
             _controller = new BatchController();
             StatusText.Text = "重放中…（后台执行）";
-            var result = await BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench!.Client))
+            var result = await BackgroundWork.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client))
                 .Replay(manifest, Path.Combine(Path.GetDirectoryName(manifest)!, "replay"), _controller));
             StatusText.Text = (result.Cancelled ? "已取消；" : "") + "重放 " + result.Results.Count + " 项；" + result.ManifestPath;
         }
@@ -51,7 +51,7 @@ public sealed partial class BatchPage : Page
                 .Where(f => new[] { ".md", ".txt", ".json" }.Contains(Path.GetExtension(f).ToLowerInvariant()));
             _controller = new BatchController();
             var maxItems = int.TryParse(MaxItemsBox.Text, out var parsed) ? Math.Max(1, parsed) : 100;
-            var result = await Task.Run(() => new BatchJobService(new ProductionService(_svc.Workbench!.Client)).Run(files, outDir, _controller, maxItems));
+            var result = await Task.Run(() => new BatchJobService(new ProductionService(_svc.Workbench.Require().Client)).Run(files, outDir, _controller, maxItems));
             ManifestBox.Text = result.ManifestPath;
             StatusText.Text = result.Results.Count(r => r.Ok) + "/" + result.Results.Count + " ok；输出 " + outDir + "\n" +
                               string.Join("\n", result.Results.Where(r => !r.Ok).Take(5).Select(r => Path.GetFileName(r.Path) + ": " + r.Message));

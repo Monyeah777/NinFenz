@@ -29,7 +29,7 @@ public sealed class ProjectionService
     public CoreResponse Show(string id, string? digest = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest!.Trim();
+        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest.Trim();
         return _client.CallOp(CoreOps.op_projection_show, req);
     }
 

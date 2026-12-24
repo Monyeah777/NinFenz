@@ -27,7 +27,7 @@ public sealed class RebuildService
     public CoreResponse Verify(string orderId, string? run = null, JsonObject? at = null)
     {
         var req = new JsonObject { ["root"] = _home, ["order_id"] = (orderId ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(run)) req["run_id"] = run!.Trim();
+        if (!string.IsNullOrWhiteSpace(run)) req["run_id"] = run.Trim();
         return _client.CallOp(CoreOps.op_rebuild_verify, req);
     }
 

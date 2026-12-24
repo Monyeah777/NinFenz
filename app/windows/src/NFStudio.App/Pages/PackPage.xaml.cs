@@ -30,7 +30,7 @@ public sealed partial class PackPage : Page
             if (folder is null) return;
             try
             {
-                var response = _svc.PackInstaller!.Install(folder.Path, _store.Root);
+                var response = _svc.PackInstaller.Require().Install(folder.Path, _store.Root);
                 StatusText.Text = response.Ok ? "已安装 Pack" : (response.Error?.Code + ": " + response.Error?.Message);
                 Refresh();
             }

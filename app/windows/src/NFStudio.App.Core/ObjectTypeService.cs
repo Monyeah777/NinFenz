@@ -24,7 +24,7 @@ public sealed class ObjectTypeService
 
     private static void Opt(JsonObject req, string key, string? value)
     {
-        if (!string.IsNullOrWhiteSpace(value)) req[key] = value!.Trim();
+        if (!string.IsNullOrWhiteSpace(value)) req[key] = value.Trim();
     }
 
     /// <summary>只读：类型列表（本地库 + V6-17 域包 + V6-20 离线包；每 id 活动版本；坏文件进 invalid）。</summary>

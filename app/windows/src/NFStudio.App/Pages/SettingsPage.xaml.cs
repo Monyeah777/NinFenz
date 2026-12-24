@@ -63,6 +63,6 @@ public sealed partial class SettingsPage : Page
             return;
         }
         var path = Environment.GetEnvironmentVariable("NF_CORE_DLL") ?? "(app dir) nf_app_core.dll";
-        CoreText.Text = "Core: " + path + "\nABI: " + _svc.Workbench!.AbiVersion;
+        CoreText.Text = "Core: " + path + "\nABI: " + _svc.Workbench.Require().AbiVersion;
     }
 }

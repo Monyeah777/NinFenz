@@ -52,7 +52,7 @@ public sealed class StartService
         req["id"] = (stateId ?? "").Trim();
         req["form_id"] = (formId ?? "").Trim();
         req["confirm"] = confirm;
-        if (!string.IsNullOrWhiteSpace(formVersion)) req["form_version"] = formVersion!.Trim();
+        if (!string.IsNullOrWhiteSpace(formVersion)) req["form_version"] = formVersion.Trim();
         return _client.CallOp(CoreOps.op_start_choose, req);
     }
 
@@ -76,9 +76,9 @@ public sealed class StartService
         req["id"] = (stateId ?? "").Trim();
         req["kind"] = (kind ?? "").Trim();
         req["confirm"] = confirm;
-        if (!string.IsNullOrWhiteSpace(sampleId)) req["sample_id"] = sampleId!.Trim();
-        if (!string.IsNullOrWhiteSpace(templateId)) req["template_id"] = templateId!.Trim();
-        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title!.Trim();
+        if (!string.IsNullOrWhiteSpace(sampleId)) req["sample_id"] = sampleId.Trim();
+        if (!string.IsNullOrWhiteSpace(templateId)) req["template_id"] = templateId.Trim();
+        if (!string.IsNullOrWhiteSpace(title)) req["title"] = title.Trim();
         return _client.CallOp(CoreOps.op_start_start, req);
     }
 }

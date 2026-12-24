@@ -91,7 +91,7 @@ public sealed partial class NumberPage : Page
     private static JsonObject Agg(string op, string? column, JsonObject? where)
     {
         var a = new JsonObject { ["op"] = op };
-        if (!string.IsNullOrWhiteSpace(column)) a["column"] = column!.Trim();
+        if (!string.IsNullOrWhiteSpace(column)) a["column"] = column.Trim();
         if (where is not null && where.Count > 0) a["where"] = where.DeepClone();
         return a;
     }

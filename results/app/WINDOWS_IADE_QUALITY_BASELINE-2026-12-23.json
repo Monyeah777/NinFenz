@@ -1,11 +1,11 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T12:51:56.288600+00:00",
-  "head": "56ac705f0bfcb217e27a9002312941328fdaa889",
+  "generated_at": "2026-12-24T13:08:01.337032+00:00",
+  "head": "80a433a376e70b2330d9646392c5f28372138fa8",
   "metrics": {
     "smells": {
       "async_void": 0,
-      "null_forgiving": 356,
+      "null_forgiving": 0,
       "cancellation_token": 10,
       "task_run": 8,
       "get_awaiter_result": 2,
@@ -13,13 +13,13 @@
       "empty_catch": 0,
       "json_object": 2186,
       "json_node": 187,
-      "get_value_generic": 262,
+      "get_value_generic": 260,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 2541,
+      "total": 2543,
       "max_lines": 123,
       "ge_60": 23,
       "ge_100": 1,
@@ -31,7 +31,7 @@
           "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
         },
         {
-          "lines": 88,
+          "lines": 91,
           "file": "NFStudio.App/Pages/WorkbenchPage.Ade.cs",
           "start": 147,
           "signature": "private void ApplyAdeSelectedNode()"
@@ -45,7 +45,7 @@
         {
           "lines": 87,
           "file": "NFStudio.App.Core/ProductionOrderService.cs",
-          "start": 468,
+          "start": 471,
           "signature": "private JsonObject BuildAddressStore()"
         },
         {
@@ -69,7 +69,7 @@
         {
           "lines": 75,
           "file": "NFStudio.App/Pages/DatasetPage.xaml.cs",
-          "start": 712,
+          "start": 713,
           "signature": "private JsonObject BuildBindingDraft()"
         },
         {
@@ -79,7 +79,7 @@
           "signature": "private JsonObject BuildFormula()"
         },
         {
-          "lines": 73,
+          "lines": 74,
           "file": "NFStudio.App.Core/ReflowService.cs",
           "start": 94,
           "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
@@ -101,11 +101,11 @@
     "layers": {
       "NFStudio.App": {
         "cs_files": 97,
-        "cs_lines": 24409
+        "cs_lines": 24438
       },
       "NFStudio.App.Core": {
-        "cs_files": 138,
-        "cs_lines": 14226
+        "cs_files": 139,
+        "cs_lines": 14259
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,

@@ -30,7 +30,7 @@ public sealed class FormTemplateService
     public CoreResponse TemplateShow(string id, string? version = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version!.Trim();
+        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version.Trim();
         return _client.CallOp(CoreOps.op_form_template_show, req);
     }
 

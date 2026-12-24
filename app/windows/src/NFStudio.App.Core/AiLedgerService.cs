@@ -39,12 +39,12 @@ public sealed class AiLedgerService
         }
         if (k.Length > 0) req["kind"] = k;
         if (i.Length > 0) req["id"] = i;
-        if (!string.IsNullOrWhiteSpace(path)) req["path"] = path!.Trim();
-        if (!string.IsNullOrWhiteSpace(pathPrefix)) req["path_prefix"] = pathPrefix!.Trim();
-        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest!.Trim();
-        if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId!.Trim();
-        if (!string.IsNullOrWhiteSpace(candidateId)) req["candidate_id"] = candidateId!.Trim();
-        if (!string.IsNullOrWhiteSpace(actionId)) req["action_id"] = actionId!.Trim();
+        if (!string.IsNullOrWhiteSpace(path)) req["path"] = path.Trim();
+        if (!string.IsNullOrWhiteSpace(pathPrefix)) req["path_prefix"] = pathPrefix.Trim();
+        if (!string.IsNullOrWhiteSpace(digest)) req["digest"] = digest.Trim();
+        if (!string.IsNullOrWhiteSpace(taskId)) req["task_id"] = taskId.Trim();
+        if (!string.IsNullOrWhiteSpace(candidateId)) req["candidate_id"] = candidateId.Trim();
+        if (!string.IsNullOrWhiteSpace(actionId)) req["action_id"] = actionId.Trim();
     }
 
     /// <summary>只读：按对象/路径/摘要/任务/候选/动作筛选史料 → nf-ai-history/1；同对象按 at 时序。</summary>
@@ -62,7 +62,7 @@ public sealed class AiLedgerService
     {
         var req = new JsonObject { ["root"] = _home };
         AddFilters(req, objectRef, kind, id, path, pathPrefix, digest, taskId, candidateId, actionId);
-        if (!string.IsNullOrWhiteSpace(recordId)) req["record_id"] = recordId!.Trim();
+        if (!string.IsNullOrWhiteSpace(recordId)) req["record_id"] = recordId.Trim();
         return _client.CallOp(CoreOps.op_ai_ledger_trace, req);
     }
 

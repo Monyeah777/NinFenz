@@ -20,7 +20,7 @@ public sealed partial class WorkbenchPage
         var claims = new List<JsonObject>();
         if (EvidenceToggle.IsOn)
         {
-            var claimResponse = _svc.IadeWorkspace!.ClaimList();
+            var claimResponse = _svc.IadeWorkspace.Require().ClaimList();
             if (claimResponse.Ok && claimResponse.Result?["claims"] is JsonArray rows)
                 claims.AddRange(rows.OfType<JsonObject>());
         }
@@ -35,7 +35,7 @@ public sealed partial class WorkbenchPage
             {
                 var id = doc["id"]?.GetValue<string>();
                 if (string.IsNullOrWhiteSpace(id)) continue;
-                var opened = _svc.IadeWorkspace!.Open(id);
+                var opened = _svc.IadeWorkspace.Require().Open(id);
                 if (opened.Result?["blocks"] is JsonArray blocks)
                     foreach (var block in blocks.OfType<JsonObject>()) AddBlock(block);
             }
@@ -66,7 +66,7 @@ public sealed partial class WorkbenchPage
         var metaDigest = workbench.LastMeta?["markdown_digest"]?.GetValue<string>() ?? "";
         if (workbench.LastPlan is not null && workbench.LastSpec is not null)
         {
-            var validation = _svc.Production!.Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
+            var validation = _svc.Production.Require().Validate(workbench.Markdown, workbench.LastSpec, workbench.LastPlan, "L0");
             if (validation.Ok)
             {
                 var moduleCount = workbench.LastPlan?["modules"]?.AsArray().Count ?? 0;
@@ -134,7 +134,7 @@ public sealed partial class WorkbenchPage
             var slot = slotBox.Text.Trim();
             if (slot.Length == 0) { AssembleStatus.Text = "先填槽位 id"; return; }
             var chosen = assets[index];
-            var verified = _svc.IadeWorkspace!.VerifyAsset(chosen.ManifestPath);
+            var verified = _svc.IadeWorkspace.Require().VerifyAsset(chosen.ManifestPath);
             if (!verified.Ok) { AssembleStatus.Text = "资产校验失败：" + verified.Error?.Code + " " + verified.Error?.Message; return; }
             var content = NFStudio.App.Core.AssetLibrary.ReadContent(chosen);
             if (string.IsNullOrWhiteSpace(content)) { AssembleStatus.Text = "资产正文为空"; return; }
@@ -151,7 +151,7 @@ public sealed partial class WorkbenchPage
         var plan = _svc.Workbench?.LastPlan;
         var spec = _svc.Workbench?.LastSpec;
         if (plan is null || spec is null) { AssembleStatus.Text = "先装配生成 plan/spec，再跑 L1"; return; }
-        var response = _svc.Production!.Validate(_svc.Workbench!.Markdown, spec, plan, "L1");
+        var response = _svc.Production.Require().Validate(_svc.Workbench.Require().Markdown, spec, plan, "L1");
         if (response.Ok)
         {
             var count = response.Result?["summary"]?["error"]?.GetValue<int>() ?? 0;
@@ -170,7 +170,7 @@ public sealed partial class WorkbenchPage
         if (plan is null) { AssembleStatus.Text = "先装配生成 plan/2"; return; }
         if (plan["schema"]?.GetValue<string>() != "nf-assembly-plan/2") { AssembleStatus.Text = "当前不是 plan/2"; return; }
         var runDir = Path.Combine(HomePaths.DataHome(), "runs", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-        var response = _svc.Production!.RunAssemble(plan, runDir);
+        var response = _svc.Production.Require().RunAssemble(plan, runDir);
         if (!response.Ok) { AssembleStatus.Text = "检查点失败：" + response.Error?.Code + " " + response.Error?.Message; return; }
         _lastRunDir = runDir;
         SaveSession();
@@ -182,7 +182,7 @@ public sealed partial class WorkbenchPage
     private void OnResumeCheckpoint(object sender, RoutedEventArgs e)
     {
         if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
-        var response = _svc.Production!.ResumeAssemble(_lastRunDir);
+        var response = _svc.Production.Require().ResumeAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
             ? "检查点恢复：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
             : "恢复失败：" + response.Error?.Code + " " + response.Error?.Message;
@@ -191,7 +191,7 @@ public sealed partial class WorkbenchPage
     private void OnRollbackCheckpoint(object sender, RoutedEventArgs e)
     {
         if (_lastRunDir is null) { AssembleStatus.Text = "先运行检查点"; return; }
-        var response = _svc.Production!.RollbackAssemble(_lastRunDir);
+        var response = _svc.Production.Require().RollbackAssemble(_lastRunDir);
         AssembleStatus.Text = response.Ok
             ? "检查点回滚：" + (response.Result?["status"]?.GetValue<string>() ?? "?") + " · " + _lastRunDir
             : "回滚失败：" + response.Error?.Code + " " + response.Error?.Message;

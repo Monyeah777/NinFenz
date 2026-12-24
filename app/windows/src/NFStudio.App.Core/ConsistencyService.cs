@@ -49,8 +49,8 @@ public sealed class ConsistencyService
     {
         var req = new JsonObject { ["root"] = _home, ["policy_id"] = (policyId ?? "").Trim() };
         var artifacts = new JsonObject();
-        if (!string.IsNullOrWhiteSpace(deckId)) artifacts["cards"] = deckId!.Trim();
-        if (!string.IsNullOrWhiteSpace(qaSetId)) artifacts["qa"] = qaSetId!.Trim();
+        if (!string.IsNullOrWhiteSpace(deckId)) artifacts["cards"] = deckId.Trim();
+        if (!string.IsNullOrWhiteSpace(qaSetId)) artifacts["qa"] = qaSetId.Trim();
         if (artifacts.Count > 0) req["artifacts"] = artifacts;
         return _client.CallOp(CoreOps.op_consistency_check, req);
     }

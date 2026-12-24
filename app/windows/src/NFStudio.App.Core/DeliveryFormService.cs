@@ -30,7 +30,7 @@ public sealed class DeliveryFormService
     public CoreResponse Show(string id, string? version = null)
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim() };
-        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version!.Trim();
+        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version.Trim();
         return _client.CallOp(CoreOps.op_form_show, req);
     }
 
@@ -43,7 +43,7 @@ public sealed class DeliveryFormService
     {
         var req = new JsonObject { ["root"] = _home, ["id"] = (id ?? "").Trim(), ["units"] = units.DeepClone() };
         if (formats is not null) req["formats"] = formats.DeepClone();
-        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version!.Trim();
+        if (!string.IsNullOrWhiteSpace(version)) req["version"] = version.Trim();
         return _client.CallOp(CoreOps.op_form_check, req);
     }
 }

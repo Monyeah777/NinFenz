@@ -157,12 +157,13 @@ public sealed class ReflowService
         if (pack is not null) req["pack_ref"] = pack;
         var made = _client.Call(CoreOps.op_reflow_start, req);
         if (!made.Ok) return made;
+        var madeResult = made.Result.Require();
         var id = S(made.Result?["id"]);
         if (id.Length == 0) return Err("NF-RFL-012", "reflow-start 未返回 id", "检查核心版本");
         var path = ReflowPath(id);
         if (File.Exists(path)) return ShowDraft(id);  // 同源重开草案，不覆盖已有决定
-        var w = WriteCanonical(path, made.Result!);
-        return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
+        var w = WriteCanonical(path, madeResult);
+        return w.Ok ? new CoreResponse(true, 0, madeResult.DeepClone(), null) : w;
     }
 
     public CoreResponse Show(string reflowId) => ShowDraft(reflowId);
@@ -179,21 +180,23 @@ public sealed class ReflowService
     {
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
-        var req = new JsonObject { ["reflow"] = d.Result!.DeepClone(), ["decision"] = decision.DeepClone(), ["mode"] = append ? "append" : "replace" };
+        var req = new JsonObject { ["reflow"] = d.Result.Require().DeepClone(), ["decision"] = decision.DeepClone(), ["mode"] = append ? "append" : "replace" };
         var made = _client.Call(CoreOps.op_reflow_decide, req);
         if (!made.Ok) return made;
-        var w = WriteCanonical(ReflowPath(reflowId), made.Result!);
-        return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
+        var madeResult = made.Result.Require();
+        var w = WriteCanonical(ReflowPath(reflowId), madeResult);
+        return w.Ok ? new CoreResponse(true, 0, madeResult.DeepClone(), null) : w;
     }
 
     public CoreResponse DecideRemoveBlock(string reflowId, string blockId)
     {
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
-        var made = _client.Call(CoreOps.op_reflow_decide, new JsonObject { ["reflow"] = d.Result!.DeepClone(), ["remove_block"] = blockId });
+        var made = _client.Call(CoreOps.op_reflow_decide, new JsonObject { ["reflow"] = d.Result.Require().DeepClone(), ["remove_block"] = blockId });
         if (!made.Ok) return made;
-        var w = WriteCanonical(ReflowPath(reflowId), made.Result!);
-        return w.Ok ? new CoreResponse(true, 0, made.Result!.DeepClone(), null) : w;
+        var madeResult = made.Result.Require();
+        var w = WriteCanonical(ReflowPath(reflowId), madeResult);
+        return w.Ok ? new CoreResponse(true, 0, madeResult.DeepClone(), null) : w;
     }
 
     private JsonObject ContextOf(JsonObject draft)
@@ -239,7 +242,7 @@ public sealed class ReflowService
     {
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
-        var draft = d.Result!.AsObject();
+        var draft = d.Result.Require().AsObject();
         var req = new JsonObject { ["reflow"] = draft.DeepClone() };
         foreach (var kv in ContextOf(draft)) req[kv.Key] = kv.Value?.DeepClone();
         if (fromLibrary)
@@ -251,7 +254,7 @@ public sealed class ReflowService
         }
         var env = _client.Call(CoreOps.op_reflow_check, req);
         if (!env.Ok) return env;
-        var result = env.Result!.AsObject();
+        var result = env.Result.Require().AsObject();
         var upd = result["reflow"];
         if (upd is not null)
         {
@@ -265,7 +268,7 @@ public sealed class ReflowService
     {
         var d = ShowDraft(reflowId);
         if (!d.Ok) return d;
-        var draft = d.Result!.AsObject();
+        var draft = d.Result.Require().AsObject();
         var req = new JsonObject { ["root"] = _home, ["reflow"] = draft.DeepClone(), ["confirm"] = confirm };
         foreach (var kv in ContextOf(draft)) req[kv.Key] = kv.Value?.DeepClone();
         if (!string.IsNullOrEmpty(expectDigest)) req["expect_digest"] = expectDigest;

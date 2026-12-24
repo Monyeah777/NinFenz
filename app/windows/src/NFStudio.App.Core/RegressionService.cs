@@ -54,12 +54,12 @@ public sealed class RegressionService
     {
         var req = new JsonObject { ["root"] = _home };
         if (suite is not null) req["suite"] = suite.DeepClone();
-        else if (!string.IsNullOrWhiteSpace(suitePath)) req["suite_path"] = suitePath!.Trim();
-        else if (!string.IsNullOrWhiteSpace(suiteId)) req["suite_id"] = suiteId!.Trim();
+        else if (!string.IsNullOrWhiteSpace(suitePath)) req["suite_path"] = suitePath.Trim();
+        else if (!string.IsNullOrWhiteSpace(suiteId)) req["suite_id"] = suiteId.Trim();
         if (!string.IsNullOrWhiteSpace(changed))
         {
             var arr = new JsonArray();
-            foreach (var tok in changed!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) arr.Add(tok);
+            foreach (var tok in changed.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)) arr.Add(tok);
             req["changed"] = arr;
         }
         // 注意：core regression-run 不写 root（无 save 参数）；保存报告另走 regression-report-save（由 Code-behind 在显式确认 + 原因后调用）。
@@ -96,11 +96,11 @@ public sealed class RegressionService
     public CoreResponse Deliverable(string? packId, string? packVersion, string? recipeId, string? recipeVersion, string? suiteId)
     {
         var req = new JsonObject { ["root"] = _home };
-        if (!string.IsNullOrWhiteSpace(packId)) req["pack_id"] = packId!.Trim();
-        if (!string.IsNullOrWhiteSpace(packVersion)) req["pack_version"] = packVersion!.Trim();
-        if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId!.Trim();
-        if (!string.IsNullOrWhiteSpace(recipeVersion)) req["recipe_version"] = recipeVersion!.Trim();
-        if (!string.IsNullOrWhiteSpace(suiteId)) req["suite_id"] = suiteId!.Trim();
+        if (!string.IsNullOrWhiteSpace(packId)) req["pack_id"] = packId.Trim();
+        if (!string.IsNullOrWhiteSpace(packVersion)) req["pack_version"] = packVersion.Trim();
+        if (!string.IsNullOrWhiteSpace(recipeId)) req["recipe_id"] = recipeId.Trim();
+        if (!string.IsNullOrWhiteSpace(recipeVersion)) req["recipe_version"] = recipeVersion.Trim();
+        if (!string.IsNullOrWhiteSpace(suiteId)) req["suite_id"] = suiteId.Trim();
         return _client.CallOp(CoreOps.op_regression_deliverable, req);
     }
 }

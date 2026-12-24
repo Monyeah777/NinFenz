@@ -55,7 +55,7 @@ public sealed partial class LengthPage : Page
     private JsonObject? ReadSpecFile(string rel)
     {
         SetError("");
-        var root = System.IO.Path.GetFullPath(_svc.Length!.Root);
+        var root = System.IO.Path.GetFullPath(_svc.Length.Require().Root);
         var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(root, rel));
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
         {
@@ -101,7 +101,7 @@ public sealed partial class LengthPage : Page
         var spec = ReadSpecFile(_specRel);
         if (spec is null) return;
         _spec = spec;
-        var bres = _svc.Length!.BuildBudget(spec);
+        var bres = _svc.Length.Require().BuildBudget(spec);
         if (bres.Result is JsonObject budget && S(budget["schema"]) == "nf-length-budget/1")
         {
             FillBudget(budget);
@@ -218,7 +218,7 @@ public sealed partial class LengthPage : Page
     private void RunCheck()
     {
         if (_spec is null) return;
-        var res = _svc.Length!.Check(_spec, CollectContents());
+        var res = _svc.Length.Require().Check(_spec, CollectContents());
         if (res.Result is JsonObject r && S(r["schema"]) == "nf-length-check/1")
             FillReport(r);
         else
@@ -412,7 +412,7 @@ public sealed partial class LengthPage : Page
                 patch["max"] = maxv;
             }
         }
-        var res = _svc.Length!.SetSpecBudget(_specRel, patch, true);
+        var res = _svc.Length.Require().SetSpecBudget(_specRel, patch, true);
         if (res.Result is JsonObject op && Truth(op["ok"]))
         {
             ResultText.Text = "模板预算已写（需确认通过）：slot=" + slotId + " unit=" + unit
@@ -434,7 +434,7 @@ public sealed partial class LengthPage : Page
             SetError("保存预算到数据根是写入：请先勾选「我确认本次写入（需确认）」。缺省不写入。");
             return;
         }
-        var res = _svc.Length!.SaveBudget(_spec, true);
+        var res = _svc.Length.Require().SaveBudget(_spec, true);
         if (res.Result is JsonObject op && Truth(op["ok"]))
         {
             ResultText.Text = "预算已保存到数据根（需确认通过）：" + S(op["budget_id"]) + " · budget_digest=" + S(op["budget_digest"])

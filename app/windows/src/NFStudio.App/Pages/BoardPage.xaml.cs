@@ -35,7 +35,7 @@ public sealed partial class BoardPage : Page
     private BoardJobService EnsureJobs()
     {
         _store ??= new JobStore(_root);
-        _jobs ??= new BoardJobService(new BatchJobService(new ProductionService(_svc.Workbench!.Client)), _store);
+        _jobs ??= new BoardJobService(new BatchJobService(new ProductionService(_svc.Workbench.Require().Client)), _store);
         return _jobs;
     }
 

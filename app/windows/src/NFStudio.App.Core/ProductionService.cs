@@ -118,7 +118,7 @@ public sealed class ProductionService
         if (!draft.Ok) return draft;
         var args = new JsonObject
         {
-            ["draft"] = draft.Result!.DeepClone(),
+            ["draft"] = draft.Result.Require().DeepClone(),
             ["policy"] = policy.DeepClone(),
             ["title"] = title
         };

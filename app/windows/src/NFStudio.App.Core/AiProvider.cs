@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using System.Diagnostics.CodeAnalysis;
 
 namespace NFStudio.App.Core;
 
@@ -15,7 +16,7 @@ public sealed class AiProviderConfig
     public bool IsConfigured => NetworkEnabled && IsAllowedBaseUrl(BaseUrl) && Model.Length > 0;
 
     /// <summary>SR-09：只允许 https；本机回环（localhost/127.0.0.1/::1）可 http。禁止 userinfo/query/fragment 带进 key。</summary>
-    public static bool IsAllowedBaseUrl(string? baseUrl, out Uri? uri)
+    public static bool IsAllowedBaseUrl(string? baseUrl, [NotNullWhen(true)] out Uri? uri)
     {
         uri = null;
         if (string.IsNullOrWhiteSpace(baseUrl)) return false;
@@ -60,7 +61,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             return new AiResult(false, "", "AI 未配置或网络未启用。");
         if (!AiProviderConfig.IsAllowedBaseUrl(_config.BaseUrl, out var baseUri))
             return new AiResult(false, "", "AI BaseUrl 只允许 https（本机回环可 http），且不能含 userinfo/query/fragment。");
-        var url = baseUri!.ToString().TrimEnd('/') + "/chat/completions";
+        var url = baseUri.ToString().TrimEnd('/') + "/chat/completions";
         var payload = new
         {
             model = _config.Model,

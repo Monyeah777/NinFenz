@@ -39,17 +39,17 @@ public sealed class ContextService
             ["root"] = _home,
             ["call_id"] = (callId ?? "").Trim(),
             ["token_budget"] = tokenBudget,
-            ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by!.Trim(),
+            ["by"] = string.IsNullOrWhiteSpace(by) ? "studio" : by.Trim(),
         };
         var tid = (taskId ?? "").Trim();
         if (tid.Length > 0) req["task_id"] = tid;
         var task = TryParse(taskJson);
         if (task is not null) req["task"] = task;
-        else if (!string.IsNullOrWhiteSpace(taskJson)) req["task"] = taskJson!.Trim();
+        else if (!string.IsNullOrWhiteSpace(taskJson)) req["task"] = taskJson.Trim();
         var refs = TryParse(refsJson);
         if (refs is not null) req["refs"] = refs;
-        else if (!string.IsNullOrWhiteSpace(refsJson)) req["refs"] = refsJson!.Trim();
-        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at!.Trim();
+        else if (!string.IsNullOrWhiteSpace(refsJson)) req["refs"] = refsJson.Trim();
+        if (!string.IsNullOrWhiteSpace(at)) req["at"] = at.Trim();
         return _client.CallOp(CoreOps.op_context_assemble, req);
     }
 

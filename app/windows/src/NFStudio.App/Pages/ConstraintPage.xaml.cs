@@ -237,10 +237,10 @@ public sealed partial class ConstraintPage : Page
     }
 
     private void OnEvalText(object sender, RoutedEventArgs e) =>
-        RunEval(() => _svc.Constraints!.Eval(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
+        RunEval(() => _svc.Constraints.Require().Eval(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
 
     private void OnEvalOutput(object sender, RoutedEventArgs e) =>
-        RunEval(() => _svc.Constraints!.EvalOutput(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
+        RunEval(() => _svc.Constraints.Require().EvalOutput(PackIdBox.Text, VersionBox.Text, OutputBox.Text, DisabledRulesBox.Text));
 
     private void OnAttach(object sender, RoutedEventArgs e)
     {

@@ -17,7 +17,7 @@ public sealed partial class OutlinePage : Page
 
     private void Refresh()
     {
-        var markdown = _svc.Ensure() ? _svc.Workbench!.Markdown : "";
+        var markdown = _svc.Ensure() ? _svc.Workbench.Require().Markdown : "";
         var headings = _service.Headings(markdown);
         OutlineList.Items.Clear();
         foreach (var heading in headings) OutlineList.Items.Add(heading);
@@ -46,15 +46,15 @@ public sealed partial class OutlinePage : Page
         if (!_svc.Ensure()) return;
         var sections = int.TryParse(TargetSectionsBox.Text, out var s) ? s : 6;
         var words = int.TryParse(TargetWordsBox.Text, out var w) ? w : 6000;
-        var plan = new OutlineSolver().Solve(_svc.Workbench!.Markdown, sections, words);
+        var plan = new OutlineSolver().Solve(_svc.Workbench.Require().Markdown, sections, words);
         AnalysisText.Text = plan.Rationale + "\n预算：" + string.Join(" / ", plan.Budgets);
     }
 
     private void OnAnalyze(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) return;
-        var rhythm = new OutlineSolver().Rhythm(_svc.Workbench!.Markdown);
-        var edges = new OutlineSolver().Graph(_svc.Workbench!.Markdown);
+        var rhythm = new OutlineSolver().Rhythm(_svc.Workbench.Require().Markdown);
+        var edges = new OutlineSolver().Graph(_svc.Workbench.Require().Markdown);
         AnalysisText.Text = $"节奏评分 {rhythm.Score} · {string.Join("；", rhythm.Reasons)}\n论证边 {edges.Count}（顺序）";
     }
 

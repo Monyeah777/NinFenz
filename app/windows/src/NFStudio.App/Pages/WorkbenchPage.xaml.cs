@@ -559,7 +559,7 @@ public sealed partial class WorkbenchPage : Page
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
             var name = box.Text.Trim();
             if (name.Length == 0) { SetStatus("文档名不能为空"); return; }
-            var response = _svc.IadeWorkspace!.RenameDocument(SelectedDocId, name);
+            var response = _svc.IadeWorkspace.Require().RenameDocument(SelectedDocId, name);
             SetStatus(response.Ok ? "文档已改名：" + name : ("改名失败：" + response.Error?.Code + " " + response.Error?.Message));
             if (response.Ok) Refresh();
         }
@@ -599,7 +599,7 @@ public sealed partial class WorkbenchPage : Page
                 var bid = row["id"]?.GetValue<string>() ?? "";
                 var text = row["text"]?.GetValue<string>() ?? "";
                 if (bid.Length == 0) continue;
-                var r = _svc.IadeWorkspace!.UpdateBlock(SelectedDocId, bid, text);
+                var r = _svc.IadeWorkspace.Require().UpdateBlock(SelectedDocId, bid, text);
                 if (r.Ok) n++;
             }
             OnDocSelected(this, null!);
@@ -635,7 +635,7 @@ public sealed partial class WorkbenchPage : Page
         WindowInterop.InitializePicker(picker, this);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
-        var response = _svc.IadeWorkspace!.ImportFile(file.Path);
+        var response = _svc.IadeWorkspace.Require().ImportFile(file.Path);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
@@ -652,7 +652,7 @@ public sealed partial class WorkbenchPage : Page
             WindowInterop.InitializePicker(picker, this);
             var folder = await picker.PickSingleFolderAsync();
             if (folder is null) return;
-            var response = _svc.IadeWorkspace!.ImportFolder(folder.Path, recursive: false);
+            var response = _svc.IadeWorkspace.Require().ImportFolder(folder.Path, recursive: false);
             if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
             var imported = response.Result?["imported"]?.GetValue<int>() ?? 0;
             var skipped = response.Result?["skipped"]?.GetValue<int>() ?? 0;
@@ -666,7 +666,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnSample(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var response = _svc.IadeWorkspace!.ImportText(
+        var response = _svc.IadeWorkspace.Require().ImportText(
             "iade-workbench-sample.md",
             "# IADE 统一工作台示例\n\nQ3 revenue was 100, growth 10%.\n\nQ1 and Q2 are out of scope.");
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
@@ -680,7 +680,7 @@ public sealed partial class WorkbenchPage : Page
     private void OnRepair(object sender, RoutedEventArgs e)
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var response = _svc.IadeWorkspace!.Repair();
+        var response = _svc.IadeWorkspace.Require().Repair();
         if (!response.Ok) { SetStatus("修复失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
         var rebuilt = response.Result?["rebuilt_blocks"]?.GetValue<int>() ?? 0;
         var missing = response.Result?["missing_objects"] is JsonArray missingArr ? missingArr.Count : 0;
@@ -819,7 +819,7 @@ public sealed partial class WorkbenchPage : Page
         if (!_svc.Ensure()) return;
         var field = SearchFilterBox.SelectedIndex switch { 1 => "title", 2 => "text", _ => "all" };
         var sort = SearchSortBox.SelectedIndex == 1 ? "title" : "default";
-        var response = _svc.IadeWorkspace!.Search(_lastSearch, SearchPageSize, _searchOffset, field, sort);
+        var response = _svc.IadeWorkspace.Require().Search(_lastSearch, SearchPageSize, _searchOffset, field, sort);
         HitsList.Items.Clear();
         _hits.Clear();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
@@ -907,7 +907,7 @@ public sealed partial class WorkbenchPage : Page
             sb.AppendLine($"NEEDLE paragraph {i}: 这是第 {i} 段用于验证搜索分页的正文。");
             sb.AppendLine();
         }
-        var response = _svc.IadeWorkspace!.ImportText("iade-paging-sample.md", sb.ToString());
+        var response = _svc.IadeWorkspace.Require().ImportText("iade-paging-sample.md", sb.ToString());
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         Refresh();
         SelectDocById(response.Result?["document"]?["id"]?.GetValue<string>() ?? "");
@@ -922,7 +922,7 @@ public sealed partial class WorkbenchPage : Page
         var outDir = Path.Combine(HomePaths.DataHome(), "assets", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(outDir);
         var block = SelectedBlockId;
-        var response = _svc.IadeWorkspace!.CreateAsset(doc, outDir, block is null ? null : new[] { block });
+        var response = _svc.IadeWorkspace.Require().CreateAsset(doc, outDir, block is null ? null : new[] { block });
         if (!response.Ok) { SetStatus("资产导出失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
         var manifest = response.Result?["path"]?.GetValue<string>()
             ?? response.Result?["manifest_path"]?.GetValue<string>()
@@ -950,7 +950,7 @@ public sealed partial class WorkbenchPage : Page
             SetStatus("先导出资产，或 manifest 不存在");
             return;
         }
-        var response = _svc.IadeWorkspace!.VerifyAsset(_lastAssetManifest);
+        var response = _svc.IadeWorkspace.Require().VerifyAsset(_lastAssetManifest);
         SetStatus(response.Ok
             ? "资产验证通过：" + (response.Result?["id"]?.GetValue<string>() ?? _lastAssetManifest)
             : "资产验证失败：" + response.Error?.Code + " " + response.Error?.Message);
@@ -974,17 +974,17 @@ public sealed partial class WorkbenchPage : Page
         string? firstDoc = null;
         foreach (var path in new[] { pdf, md, html })
         {
-            var response = _svc.IadeWorkspace!.ImportFile(path);
+            var response = _svc.IadeWorkspace.Require().ImportFile(path);
             if (!response.Ok) { SetStatus("三源导入失败：" + response.Error?.Code + " " + response.Error?.Message); return; }
             var docId = response.Result?["document"]?["id"]?.GetValue<string>();
             if (string.IsNullOrWhiteSpace(docId)) continue;
             imported.Add(docId);
             firstDoc ??= docId;
-            var opened = _svc.IadeWorkspace!.Open(docId);
+            var opened = _svc.IadeWorkspace.Require().Open(docId);
             var block = opened.Result?["blocks"]?[0]?["id"]?.GetValue<string>();
             if (block is null) continue;
-            _svc.IadeWorkspace!.Annotate(docId, block, "Q3 revenue evidence");
-            _svc.IadeWorkspace!.ClaimCreate(docId, block, "Q3 revenue evidence", new[] { block });
+            _svc.IadeWorkspace.Require().Annotate(docId, block, "Q3 revenue evidence");
+            _svc.IadeWorkspace.Require().ClaimCreate(docId, block, "Q3 revenue evidence", new[] { block });
         }
         DispatcherQueue.TryEnqueue(() =>
         {
@@ -1029,7 +1029,7 @@ public sealed partial class WorkbenchPage : Page
     private void Refresh()
     {
         if (!_svc.Ensure()) { SetStatus(_svc.Error ?? "core 未加载"); return; }
-        var response = _svc.IadeWorkspace!.List();
+        var response = _svc.IadeWorkspace.Require().List();
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _documents.Clear();
         DocList.Items.Clear();
@@ -1042,7 +1042,7 @@ public sealed partial class WorkbenchPage : Page
             }
         }
         if (DocList.Items.Count > 0 && DocList.SelectedIndex < 0) DocList.SelectedIndex = 0;
-        var stats = _svc.IadeWorkspace!.Stats();
+        var stats = _svc.IadeWorkspace.Require().Stats();
         if (stats.Ok)
             SetStatus($"文档 {stats.Result?["documents"]?.GetValue<int>() ?? _documents.Count} · 块 {stats.Result?["blocks"]?.GetValue<int>() ?? 0} · 标注 {stats.Result?["annotations"]?.GetValue<int>() ?? 0}");
         else
@@ -1059,7 +1059,7 @@ public sealed partial class WorkbenchPage : Page
     {
         var id = SelectedDocId;
         if (id is null) return;
-        var response = _svc.IadeWorkspace!.Open(id);
+        var response = _svc.IadeWorkspace.Require().Open(id);
         if (!response.Ok) { SetStatus(response.Error?.Code + ": " + response.Error?.Message); return; }
         _blocks.Clear();
         BlockList.Items.Clear();
@@ -1076,7 +1076,7 @@ public sealed partial class WorkbenchPage : Page
         }
         _claims.Clear();
         ClaimList.Items.Clear();
-        var claims = _svc.IadeWorkspace!.ClaimList(id);
+        var claims = _svc.IadeWorkspace.Require().ClaimList(id);
         if (claims.Ok && claims.Result?["claims"] is JsonArray claimRows)
         {
             foreach (var node in claimRows.OfType<JsonObject>())
@@ -1109,9 +1109,10 @@ public sealed partial class WorkbenchPage : Page
         if (!_svc.Ensure()) return;
         try
         {
-            if (_module.Count == 0) _module = JsonNode.Parse(SampleModuleJson)!.AsObject();
+            if (_module.Count == 0)
+                _module = JsonNode.Parse(SampleModuleJson).Require().AsObject();
             var module = _module;
-            var response = _svc.IadeWorkspace!.WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
+            var response = _svc.IadeWorkspace.Require().WorkbenchGraph(new[] { module }, EvidenceToggle.IsOn, _artifacts);
             if (!response.Ok)
             {
                 FormalModuleMeta.Text = "formal · mod-brief · 图投影失败：" + (response.Error?.Code ?? "unknown");
@@ -1148,7 +1149,7 @@ public sealed partial class WorkbenchPage : Page
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null) { SetStatus("先选择文档和块"); return; }
-        var response = _svc.IadeWorkspace!.UpdateBlock(doc, block, BlockText.Text);
+        var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, block, BlockText.Text);
         SetStatus(response.Ok ? "块已保存" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
@@ -1158,7 +1159,7 @@ public sealed partial class WorkbenchPage : Page
         var doc = SelectedDocId;
         var block = SelectedBlockId;
         if (doc is null || block is null || string.IsNullOrWhiteSpace(AnnotationBox.Text)) { SetStatus("先选择块并填写标注"); return; }
-        var response = _svc.IadeWorkspace!.Annotate(doc, block, AnnotationBox.Text.Trim());
+        var response = _svc.IadeWorkspace.Require().Annotate(doc, block, AnnotationBox.Text.Trim());
         SetStatus(response.Ok ? "标注已保存" : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok)
         {
@@ -1275,7 +1276,7 @@ public sealed partial class WorkbenchPage : Page
                     PrimaryButtonText = "保存", CloseButtonText = "取消", XamlRoot = XamlRoot
                 };
                 if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-                var response = _svc.IadeWorkspace!.UpdateBlock(doc, node.Ref, box.Text);
+                var response = _svc.IadeWorkspace.Require().UpdateBlock(doc, node.Ref, box.Text);
                 SetStatus(response.Ok ? "模块标题块已保存" : ("模块保存失败：" + response.Error?.Code + " " + response.Error?.Message));
                 if (response.Ok) OnDocSelected(this, null!);
                 return;
@@ -1315,7 +1316,7 @@ public sealed partial class WorkbenchPage : Page
             .ToArray();
         var refs = ClaimEvidenceBox.Text.Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var evidence = chosen.Length > 0 ? chosen : refs.Length > 0 ? refs : new[] { block };
-        var response = _svc.IadeWorkspace!.ClaimCreate(doc, block, text, evidence);
+        var response = _svc.IadeWorkspace.Require().ClaimCreate(doc, block, text, evidence);
         SetStatus(response.Ok
             ? (selected.Length > 0 ? $"claim 已创建（选中 {selected.Length} 字）" : "claim 已创建")
             : (response.Error?.Code + ": " + response.Error?.Message));
@@ -1378,7 +1379,7 @@ public sealed partial class WorkbenchPage : Page
         if (ClaimList.SelectedIndex < 0 || ClaimList.SelectedIndex >= _claims.Count) { SetStatus("先选择 claim"); return; }
         var id = _claims[ClaimList.SelectedIndex]["id"]?.GetValue<string>();
         if (id is null) return;
-        var response = _svc.IadeWorkspace!.ClaimUpdate(id, status);
+        var response = _svc.IadeWorkspace.Require().ClaimUpdate(id, status);
         SetStatus(response.Ok ? "claim 已更新：" + status : (response.Error?.Code + ": " + response.Error?.Message));
         if (response.Ok) OnDocSelected(this, null!);
     }
