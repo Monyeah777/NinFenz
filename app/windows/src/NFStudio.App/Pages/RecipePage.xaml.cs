@@ -53,7 +53,7 @@ public sealed partial class RecipePage : Page
             RecipeStartButton.IsEnabled = false;
             return;
         }
-        var c = res.Result as JsonObject ?? new JsonObject();
+        var c = res.Result as JsonObject ?? new();
         var status = Str(c["status"]);
         RecipeCardStatusText.Text = "status=" + status + " · runnable=" + (Str(c["runnable"]) == "true" ? "true" : "false");
         RecipeCardTitleText.Text = Str(c["title"]) + " · v" + Str(c["recipe_ref"]?["version"]) + " · form=" + Str(c["form"]);
@@ -147,7 +147,7 @@ public sealed partial class RecipePage : Page
         if (svc is null) { UpgradeStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? ""); return; }
         var res = svc.Upgrades(null);
         if (!res.Ok) { UpgradeStatusText.Text = "扫描升级候选失败：" + ErrText(res); return; }
-        var r = res.Result as JsonObject ?? new JsonObject();
+        var r = res.Result as JsonObject ?? new();
         var items = r["items"] as JsonArray ?? new JsonArray();
         UpgradeList.Items.Clear(); AffectedOrdersList.Items.Clear();
         _upgradeItems.Clear(); _affectedItems.Clear();
@@ -206,7 +206,7 @@ public sealed partial class RecipePage : Page
         if (UpgradeList.SelectedIndex < 0) { UpgradeStatusText.Text = "先点「扫描升级候选」并选一个候选"; return; }
         var res = svc.Diff(_upgradeRecipeId, _upgradeFromDigest, _upgradeToDigest);
         if (!res.Ok) { UpgradeStatusText.Text = "diff 失败：" + ErrText(res); return; }
-        var d = res.Result as JsonObject ?? new JsonObject();
+        var d = res.Result as JsonObject ?? new();
         var sev = d["severity"] as JsonObject;
         UpgradeDiffSummaryText.Text = "diff（只读）· " + Str(d["from"]?["recipe_id"]) + " " + Str(d["from"]?["version"]) + " → " + Str(d["to"]?["version"])
             + " · same=" + Raw(d["same"]) + " · same_version_diff_digest=" + Raw(d["same_version_diff_digest"])
@@ -244,8 +244,8 @@ public sealed partial class RecipePage : Page
             UpgradePreviewDigestText.Text = ""; UpgradePreviewIssuesList.Items.Clear();
             return;
         }
-        var rec = res.Result as JsonObject ?? new JsonObject();
-        var pv = rec["preview"] as JsonObject ?? new JsonObject();
+        var rec = res.Result as JsonObject ?? new();
+        var pv = rec["preview"] as JsonObject ?? new();
         UpgradePreviewStatusText.Text = "只读预览（未写盘）· impact=" + Str(pv["impact"]) + " · can_build=" + Str(pv["can_build"])
             + " · dry_run_verdict=" + Raw(pv["dry_run_verdict"]) + " · parameters_source=" + Str(pv["parameters_source"])
             + "\nparameters=" + Raw(pv["parameters"]) + "\n  effective=" + Raw(pv["effective_parameters"]) + " · defaulted=" + Raw(pv["defaulted"])
@@ -296,7 +296,7 @@ public sealed partial class RecipePage : Page
         int? rev = int.TryParse((UpgradeRevisionBox.Text ?? "").Trim(), out var rr) ? rr : null;
         var res = svc.Apply(orderId, recipe, expected, true, UpgradeReasonBox.Text, "user", UpgradeParametersBox.Text, UpgradePlanPathBox.Text, UpgradeInventoryPathBox.Text, rev);
         if (!res.Ok) { UpgradeResultText.Text = "迁移被拒绝/失败（旧单未改）：" + ErrText(res); return; }
-        var rec = res.Result as JsonObject ?? new JsonObject();
+        var rec = res.Result as JsonObject ?? new();
         var nr = rec["applied"]?["new_order_ref"] as JsonObject;
         var ver = rec["applied"]?["verification"] as JsonObject;
         UpgradeResultText.Text = "已显式迁移：state=" + Str(rec["state"]) + " · 记录 " + Str(rec["id"]) + " · 新 revision r" + Raw(nr?["revision"])
@@ -318,7 +318,7 @@ public sealed partial class RecipePage : Page
         int? rev = int.TryParse((UpgradeRevisionBox.Text ?? "").Trim(), out var rr) ? rr : null;
         var res = svc.Stay(orderId, recipe, expected, true, UpgradeReasonBox.Text, "user", UpgradeParametersBox.Text, UpgradePlanPathBox.Text, UpgradeInventoryPathBox.Text, rev);
         if (!res.Ok) { UpgradeResultText.Text = "继续旧版被拒绝/失败：" + ErrText(res); return; }
-        var rec = res.Result as JsonObject ?? new JsonObject();
+        var rec = res.Result as JsonObject ?? new();
         UpgradeResultText.Text = "已显式继续旧版：state=" + Str(rec["state"]) + " · decision.kind=" + Str(rec["decision"]?["kind"])
             + " · 记录 " + Str(rec["id"]) + " · 旧单/旧 recipe 零改，未写新 revision（只追加 rejected 记录）。migration_digest=" + Str(rec["migration_digest"]);
         OnUpgradeList(sender, e);
@@ -330,7 +330,7 @@ public sealed partial class RecipePage : Page
         if (svc is null) { UpgradeVerifyText.Text = "核心尚未就绪"; return; }
         var res = svc.List(null);
         if (!res.Ok) { UpgradeVerifyText.Text = "读取迁移记录失败：" + ErrText(res); return; }
-        var r = res.Result as JsonObject ?? new JsonObject();
+        var r = res.Result as JsonObject ?? new();
         var items = r["items"] as JsonArray ?? new JsonArray();
         UpgradeMigrationList.Items.Clear(); _migrationItems.Clear();
         foreach (var n in items)
@@ -373,7 +373,7 @@ public sealed partial class RecipePage : Page
         if (_selectedMigrationId.Length == 0) { UpgradeVerifyText.Text = "先在迁移记录列表选一条记录"; return; }
         var res = svc.Verify(_selectedMigrationId);
         if (!res.Ok) { UpgradeVerifyText.Text = "复核失败：" + ErrText(res); return; }
-        var r = res.Result as JsonObject ?? new JsonObject();
+        var r = res.Result as JsonObject ?? new();
         var lines = new List<string> {
             "复核（只读）· " + _selectedMigrationId + " · ok=" + Raw(r["ok"]) + " · verdict=" + Str(r["verdict"])
                 + " · state=" + Str(r["state"]) + " · digest_match=" + Raw(r["digest_match"]),
@@ -393,8 +393,8 @@ public sealed partial class RecipePage : Page
         if (_selectedMigrationId.Length == 0) { UpgradePreviewStatusText.Text = "先在迁移记录列表选一条 applied 的迁移记录"; return; }
         var res = svc.RollbackPreview(_selectedMigrationId, UpgradePlanPathBox.Text, UpgradeInventoryPathBox.Text);
         if (!res.Ok) { UpgradePreviewStatusText.Text = "回滚预览被拒（未写盘）：" + ErrText(res); return; }
-        var rec = res.Result as JsonObject ?? new JsonObject();
-        var pv = rec["preview"] as JsonObject ?? new JsonObject();
+        var rec = res.Result as JsonObject ?? new();
+        var pv = rec["preview"] as JsonObject ?? new();
         UpgradePreviewStatusText.Text = "回滚预览（只读，未写盘）· rollback_of=" + Str(rec["rollback_of"]) + " · impact=" + Str(pv["impact"])
             + " · can_build=" + Str(pv["can_build"]) + " · from=" + Str(rec["from"]?["version"]) + " → to=" + Str(rec["to"]?["version"]);
         UpgradePreviewDigestText.Text = "回滚预览 migration_digest（可作 expected_preview_digest）=" + Str(rec["migration_digest"])
@@ -423,7 +423,7 @@ public sealed partial class RecipePage : Page
         var res = svc.Rollback(_selectedMigrationId, true, UpgradeReasonBox.Text, "user",
             expected.Length == 0 ? null : expected, UpgradePlanPathBox.Text, UpgradeInventoryPathBox.Text);
         if (!res.Ok) { UpgradeResultText.Text = "回滚被拒绝/失败（旧记录未删、无半迁移）：" + ErrText(res); return; }
-        var rec = res.Result as JsonObject ?? new JsonObject();
+        var rec = res.Result as JsonObject ?? new();
         var nr = rec["applied"]?["new_order_ref"] as JsonObject;
         UpgradeResultText.Text = "已显式回滚：reverse 记录 " + Str(rec["id"]) + " · rollback_of=" + Str(rec["rollback_of"])
             + " · 新 revision r" + Raw(nr?["revision"]) + " 恢复旧 recipe/参数/refs/release_digest · 旧迁移记录保留并标 rolled_back"

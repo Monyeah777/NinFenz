@@ -196,7 +196,7 @@ public sealed partial class SlotTasksPage : Page
         if (res.Result is JsonObject r && S(r["action"]) == "create" && Truth(r["ok"]))
         {
             ErrorText.Text = "";
-            var task = r["task"] as JsonObject ?? new JsonObject();
+            var task = r["task"] as JsonObject ?? new();
             ShowTask(task, r["slot"] as JsonObject);
             DigestText.Text = "已保存任务：task_id=" + S(r["task_id"]) + " · task_digest=" + S(r["task_digest"]) + " · path=" + S(r["task_path"]) +
                               " · already=" + S(r["already"]) + " · changed=" + S(r["changed"]);

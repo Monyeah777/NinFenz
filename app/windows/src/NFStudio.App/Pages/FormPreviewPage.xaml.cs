@@ -147,10 +147,17 @@ public sealed partial class FormPreviewPage : Page
 
     private void Display(JsonObject p)
     {
-        var v = p["view"] as JsonObject ?? new JsonObject();
-        var ep = p["export_parity"] as JsonObject ?? new JsonObject();
+        var v = p["view"] as JsonObject ?? new();
+        var ep = p["export_parity"] as JsonObject ?? new();
         var kind = S(v["kind"]);
         var aligned = B(ep["aligned"]);
+        RenderSummary(p, v, ep, kind, aligned);
+        RenderItems(p, v, kind, aligned);
+        RenderSources(p);
+    }
+
+    private void RenderSummary(JsonObject p, JsonObject v, JsonObject ep, string kind, bool aligned)
+    {
         DigestText.Text = "preview id=" + S(p["id"]) + " · preview_digest=" + S(p["preview_digest"]) + " · preview_html_digest=" + S(p["preview_html_digest"]) +
             " · form=" + S(p["form_id"]) + "@" + S(p["form_version"]) + " · view=" + kind + " · items=" + S(v["item_count"]) +
             " · pages=" + (p["pages"] is JsonArray pa ? pa.Count.ToString() : "0") + (kind == "pages" ? " · page_capacity=" + S(v["page_capacity"]) + " · page_count=" + S(v["page_count"]) : "") +
@@ -160,7 +167,7 @@ public sealed partial class FormPreviewPage : Page
             " · export_digest=" + S(ep["export_digest"]);
         if (!aligned && ep["mismatch"] is JsonObject mm)
         {
-            var fd = mm["first_diff"] as JsonObject ?? new JsonObject();
+            var fd = mm["first_diff"] as JsonObject ?? new();
             parity += "\n未对齐（blocker，不能通过）first_diff at_char=" + S(fd["at_char"]) + " · expected=\"" + S(fd["expected"]) + "\" · actual=\"" + S(fd["actual"]) + "\" → 修 artifact/导出源，不改摘要";
         }
         else if (aligned)
@@ -172,6 +179,10 @@ public sealed partial class FormPreviewPage : Page
         HtmlSummaryText.Text = "preview_html: bytes=" + html.Length + " · 静态 HTML（lang=zh-CN，<title>，<main id=\"preview-content\">，来源区 <section id=\"sources\">）· 无 script 元素=" + (!html.Contains("<script")) +
             " · 卡片分页导航=" + html.Contains("id=\"page-nav\"") + " · 问答列表=" + html.Contains("class=\"qa-list\"") + " · 来源锚点块=" + html.Contains("id=\"source-");
 
+    }
+
+    private void RenderItems(JsonObject p, JsonObject v, string kind, bool aligned)
+    {
         var items = p["items"] as JsonArray ?? new JsonArray();
         var pages = p["pages"] as JsonArray ?? new JsonArray();
         LongformPanel.Visibility = Visibility.Collapsed;
@@ -241,6 +252,10 @@ public sealed partial class FormPreviewPage : Page
         if (kind == "blocks") StatusText.Text = "已加载长文专用预览：blocks 分块（标题/导语/小节/段落/来源，按形态顺序）· 不是卡片或问答";
         if (!aligned) StatusText.Text += " · aligned=false：预览未与导出一致（blocker）";
 
+    }
+
+    private void RenderSources(JsonObject p)
+    {
         SourceList.Items.Clear();
         if (p["source_links"] is JsonArray links)
         {
@@ -324,7 +339,7 @@ public sealed partial class FormPreviewPage : Page
             ? _svc.FormPreviews.Verify(_preview, _kind, _artifactId)
             : _svc.FormPreviews.Verify(_preview);
         if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
-        var ep = o["export_parity"] as JsonObject ?? new JsonObject();
+        var ep = o["export_parity"] as JsonObject ?? new();
         var sb = new System.Text.StringBuilder();
         sb.Append("复核：valid=").Append(B(o["valid"]) ? "true" : "false").Append(" · stale=").Append(B(o["stale"]) ? "true" : "false")
           .Append(" · freshness_checked=").Append(B(o["freshness_checked"]) ? "true" : "false")

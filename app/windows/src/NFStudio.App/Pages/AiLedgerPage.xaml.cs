@@ -126,7 +126,7 @@ public sealed partial class AiLedgerPage : Page
                 : "史料回执") +
             "：record_id=" + S(c?["record_id"]) + " · seq=" + S(c?["seq"]) + " · count=" + S(c?["count"]) +
             " · ledger_digest=" + S(c?["ledger_digest"]) + " · head_digest=" + S(c?["head_digest"]) +
-            " · append_digest=" + S(c?["append_digest"]) + "\n" + RecordLine(c?["record"] as JsonObject ?? new JsonObject());
+            " · append_digest=" + S(c?["append_digest"]) + "\n" + RecordLine(c?["record"] as JsonObject ?? new());
         ClearErrors();
         AutomationProperties.SetName(AppendResultText, AppendResultText.Text);
     }

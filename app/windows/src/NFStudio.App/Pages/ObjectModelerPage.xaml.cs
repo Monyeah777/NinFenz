@@ -240,12 +240,12 @@ public sealed partial class ObjectModelerPage : Page
         _loading = true;
         try
         {
-            var t = r["type"] as JsonObject ?? new JsonObject();
+            var t = r["type"] as JsonObject ?? new();
             TypeIdBox.Text = S(t["id"]);
             TypeTitleBox.Text = S(t["title"]);
             TypeVersionBox.Text = S(t["version"]);
             TypeDescBox.Text = S(t["description"]);
-            var src = t["source"] as JsonObject ?? new JsonObject();
+            var src = t["source"] as JsonObject ?? new();
             TypeSourceText.Text = "origin=" + S(r["origin"]) + " · source.kind=" + S(src["kind"]) + " source.id=" + S(src["id"]) +
                 " path=" + S(src["path"]) + " digest=" + S(src["digest"]) + " · active_version=" + S(r["active_version"]) +
                 " · versions=" + ((r["versions"] as JsonArray)?.Count ?? 0);
@@ -785,7 +785,7 @@ public sealed partial class ObjectModelerPage : Page
         var tshow = _svc.ObjectTypes.TypeShow(ty, ver);
         if (tshow.Result is JsonObject ts && Truth(ts["found"]) && ts["form"] is JsonObject form)
         {
-            BuildForm(form, inst["fields"] as JsonObject ?? new JsonObject());
+            BuildForm(form, inst["fields"] as JsonObject ?? new());
         }
         ShowIssues(r["issues"] as JsonArray);
         _activeVersion = S(r["active_version"]);

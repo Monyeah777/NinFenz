@@ -229,7 +229,7 @@ public sealed partial class LengthPage : Page
     {
         _report = r;
         _items = r["items"] as JsonArray ?? new JsonArray();
-        var sm = r["summary"] as JsonObject ?? new JsonObject();
+        var sm = r["summary"] as JsonObject ?? new();
         var state = S(r["state"]);
         SummaryText.Text = "state=" + state + " · applicable=" + S(r["applicable"]) + " · ok=" + S(sm["ok"])
             + " over=" + S(sm["over"]) + " under=" + S(sm["under"]) + " unknown=" + S(sm["unknown"])
@@ -362,7 +362,7 @@ public sealed partial class LengthPage : Page
         RunCheck();
         if (_report is null) return;
         var state = S(_report["state"]);
-        var sm = _report["summary"] as JsonObject ?? new JsonObject();
+        var sm = _report["summary"] as JsonObject ?? new();
         string verdict;
         if (state == "violations")
             verdict = "阻断（blocking=true）：有 " + S(sm["violations"]) + " 项超限/不足；按 path/slot_id 定位修复后再预检。";

@@ -95,8 +95,8 @@ public sealed partial class ReferenceImpactPage : Page
     private void ApplyReport(JsonObject rep)
     {
         _report = rep;
-        var sm = rep["summary"] as JsonObject ?? new JsonObject();
-        var by = sm["by_kind"] as JsonObject ?? new JsonObject();
+        var sm = rep["summary"] as JsonObject ?? new();
+        var by = sm["by_kind"] as JsonObject ?? new();
         var parts = new List<string>();
         foreach (var kv in by) parts.Add(kv.Key + "=" + S(kv.Value));
         SummaryText.Text = "受影响对象 " + S(sm["affected_objects"]) + " · 位置 " + S(sm["locations"]) +
@@ -105,8 +105,8 @@ public sealed partial class ReferenceImpactPage : Page
         DigestText.Text = "report_digest=" + S(rep["report_digest"]) + " · index_digest=" + S((rep["index"] as JsonObject)?["index_digest"]) +
             " · files=" + S((rep["index"] as JsonObject)?["files_scanned"]) + " objects=" + S((rep["index"] as JsonObject)?["objects_scanned"]) +
             " edges=" + S((rep["index"] as JsonObject)?["edges_scanned"]);
-        var cov = rep["coverage"] as JsonObject ?? new JsonObject();
-        var sk = cov["scanned_by_kind"] as JsonObject ?? new JsonObject();
+        var cov = rep["coverage"] as JsonObject ?? new();
+        var sk = cov["scanned_by_kind"] as JsonObject ?? new();
         var skParts = new List<string>();
         foreach (var kv in sk) skParts.Add(kv.Key + ":" + S(kv.Value));
         var notScanned = new List<string>();

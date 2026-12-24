@@ -89,7 +89,7 @@ public sealed partial class InductionPage : Page
             EvidenceText.Text = "";
             return;
         }
-        var p = c["proposal"] as JsonObject ?? new JsonObject();
+        var p = c["proposal"] as JsonObject ?? new();
         CandidateDetailText.Text = "选中 " + S(c["kind"]) + " 候选 " + S(c["cid"]) + " · status=" + S(c["status"]) +
             " · support=" + S(c["support"]) + " / coverage=" + S(c["coverage"]) + " · 候选不是事实，接受/修改才进最终做法";
         var ev = new List<string>();

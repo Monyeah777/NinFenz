@@ -293,8 +293,8 @@ public sealed partial class NumberPage : Page
 
     private string ShowNodeResult(JsonObject node, JsonNode? stale)
     {
-        var rr = node["result"] as JsonObject ?? new JsonObject();
-        var deps = node["dependencies"] as JsonObject ?? new JsonObject();
+        var rr = node["result"] as JsonObject ?? new();
+        var deps = node["dependencies"] as JsonObject ?? new();
         var digest = "formula_digest=" + S(node["formula_digest"]) + " · value_digest=" + S(node["value_digest"]) +
             " · computed_digest=" + S(node["computed_digest"]) + " · trace_digest=" + S(node["trace_digest"]) +
             " · dataset_digest=" + S(node["dataset_digest"]) + " · contract_digest=" + S(node["contract_digest"]);
@@ -370,7 +370,7 @@ public sealed partial class NumberPage : Page
             return;
         }
         if (res.Result is not JsonObject tr) return;
-        var ds = tr["dataset"] as JsonObject ?? new JsonObject();
+        var ds = tr["dataset"] as JsonObject ?? new();
         var lines = new List<string>
         {
             "回溯 " + S(tr["node_id"]) + " · " + S(tr["name"]) + " · slot=" + S(tr["slot"]),

@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T09:43:39.633824+00:00",
-  "head": "92ad87de9be4355c874cb961e8c686c7295e1711",
+  "generated_at": "2026-12-24T09:46:54.565804+00:00",
+  "head": "1021256122b76cb64f4658d763b96ebb751f01ea",
   "metrics": {
     "smells": {
       "async_void": 44,
@@ -11,7 +11,7 @@
       "get_awaiter_result": 5,
       "thread_sleep": 1,
       "empty_catch": 1,
-      "json_object": 2298,
+      "json_object": 2265,
       "json_node": 192,
       "get_value_generic": 276,
       "ensure_calls": 102,
@@ -19,10 +19,10 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 2309,
+      "total": 2313,
       "max_lines": 143,
       "ge_60": 26,
-      "ge_100": 3,
+      "ge_100": 2,
       "top": [
         {
           "lines": 143,
@@ -35,12 +35,6 @@
           "file": "NFStudio.App/AppServices.cs",
           "start": 138,
           "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
-        },
-        {
-          "lines": 116,
-          "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
-          "start": 149,
-          "signature": "private void Display(JsonObject p)"
         },
         {
           "lines": 88,
@@ -95,13 +89,19 @@
           "file": "NFStudio.App.Core/ReflowService.cs",
           "start": 94,
           "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
+        },
+        {
+          "lines": 71,
+          "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
+          "start": 185,
+          "signature": "private void RenderItems(JsonObject p, JsonObject v, string kind, bool aligned)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 97,
-        "cs_lines": 24951
+        "cs_lines": 24966
       },
       "NFStudio.App.Core": {
         "cs_files": 122,
@@ -109,7 +109,7 @@
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
-        "cs_lines": 141
+        "cs_lines": 180
       }
     },
     "ui": {

@@ -49,8 +49,8 @@ public sealed partial class StalePage : Page
     private void FillReport(JsonObject rep)
     {
         _report = rep;
-        var sm = rep["summary"] as JsonObject ?? new JsonObject();
-        var pf = rep["preflight"] as JsonObject ?? new JsonObject();
+        var sm = rep["summary"] as JsonObject ?? new();
+        var pf = rep["preflight"] as JsonObject ?? new();
         SummaryText.Text = "state=" + S(rep["state"]) + " · stale=" + S(sm["stale"]) + " fresh=" + S(sm["fresh"])
             + " unknown=" + S(sm["unknown"]) + " · stale_outputs=" + S(sm["stale_outputs"])
             + " · blocking=" + S(pf["blocking"]) + " can_deliver=" + S(pf["can_deliver"])

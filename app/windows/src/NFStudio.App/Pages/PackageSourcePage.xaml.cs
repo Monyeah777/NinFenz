@@ -133,7 +133,7 @@ public sealed partial class PackageSourcePage : Page
             StatusText.Text = "列源失败：" + Err(res);
             return;
         }
-        var src = view["source"] as JsonObject ?? new JsonObject();
+        var src = view["source"] as JsonObject ?? new();
         StatusText.Text = "源 [" + S(src["kind"]) + "] " + S(src["location"]) + " · packages=" +
             ((view["packages"] as JsonArray)?.Count ?? 0) + " · invalid=" + ((view["invalid"] as JsonArray)?.Count ?? 0) +
             " · source_digest=" + S(view["source_digest"]);
@@ -232,8 +232,8 @@ public sealed partial class PackageSourcePage : Page
             StatusText.Text = "未找到包";
             return;
         }
-        var pkg = d["package"] as JsonObject ?? new JsonObject();
-        var source = d["source"] as JsonObject ?? new JsonObject();
+        var pkg = d["package"] as JsonObject ?? new();
+        var source = d["source"] as JsonObject ?? new();
         var lines = new List<string>
         {
             S(pkg["id"]) + "@" + S(pkg["version"]) + " [" + S(pkg["kind"]) + "] release=" + S(pkg["release_version"]),
@@ -253,7 +253,7 @@ public sealed partial class PackageSourcePage : Page
         var rec = d["record"] as JsonObject;
         if (rec is not null)
         {
-            var inst = rec["installed"] as JsonObject ?? new JsonObject();
+            var inst = rec["installed"] as JsonObject ?? new();
             lines.Add("record: id=" + S(rec["id"]) + " state=" + S(inst["state"]) + " install_digest=" + S(rec["install_digest"]) +
                 " installed_at=" + S(inst["at"]) + " by=" + S(inst["by"]) + " path=" + S(inst["path"]));
         }
@@ -278,7 +278,7 @@ public sealed partial class PackageSourcePage : Page
             VerifyResultText.Text = "验签失败：" + Err(res);
             return;
         }
-        var ch = v["checks"] as JsonObject ?? new JsonObject();
+        var ch = v["checks"] as JsonObject ?? new();
         VerifyResultText.Text = "验签复核 target=" + S(v["target"]) + " verdict=" + S(v["verdict"]) + " ok=" + S(v["ok"]) +
             " checks: manifest=" + S(ch["manifest"]) + " files=" + S(ch["files"]) + " tree=" + S(ch["tree"]) +
             " record=" + S(ch["record"]) + " signature=" + S(ch["signature"]) +
@@ -382,7 +382,7 @@ public sealed partial class PackageSourcePage : Page
         foreach (var ev in a["events"] as JsonArray ?? new JsonArray())
         {
             if (ev is not JsonObject eo) continue;
-            var pkg = eo["package"] as JsonObject ?? new JsonObject();
+            var pkg = eo["package"] as JsonObject ?? new();
             AuditList.Items.Add(S(eo["action"]) + " " + S(eo["install_id"]) + " " + S(pkg["id"]) + "@" + S(pkg["version"]) +
                 " digest=" + ShortDigest(S(pkg["digest"])) + " " + Sig(eo["signature"] as JsonObject) +
                 " at=" + S(eo["at"]) + " by=" + S(eo["by"]) + " event_digest=" + S(eo["event_digest"]));
