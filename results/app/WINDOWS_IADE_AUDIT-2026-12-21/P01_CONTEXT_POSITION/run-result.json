@@ -1,0 +1,925 @@
+{
+  "baseline_summary": {
+    "fail": 4,
+    "note": "基线=直接按输入顺序 pack_ids（不套 must_keep 策略）；只有 must_keep 恰在输入首位（must_keep_head）时才通过",
+    "pass": 1
+  },
+  "criteria": [
+    {
+      "evidence": "10/10 个打包变体两次 render() 字节一致（5 置换 × 策略/基线，各 2 次）",
+      "id": "P01-C1",
+      "statement": "同 ids/预算/role 两次输出逐字节一致（每个打包变体两个全新临时 wiki）",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "used_chars 范围 [473, 478]，max_chars=478，10/10 个包 kept_count=2",
+      "id": "P01-C2",
+      "statement": "预算只留 2 条：entries=2、used_chars<=max_chars、truncated=true",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "10/10 个包 citations_preserved/spec_refs_preserved=true；pack 顶层 citations 数=[4]",
+      "id": "P01-C3",
+      "statement": "citation_rate=100%，citations/spec_ref 与源 fixture 逐项一致、未被截（每保留条目 2 条 citations）",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "策略 5/5 置换位置=['head', 'head', 'head', 'head', 'head']；基线 5 个中保留 must_keep 的个数=1",
+      "id": "P01-C4",
+      "statement": "策略输出：must_keep 必留且位置 ∈ {head, tail}（不在中段）",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "10/10 个包 truncated=true 且 truncated_ids 非空（长度 [4]）",
+      "id": "P01-C5",
+      "statement": "每次截断 truncated=true 且被截 entry id 可列出（wrapper 由 effective ids - kept ids 派生）",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "result_digest distinct=5/5，pack_digest distinct=5/5，real_order_check=PASS",
+      "id": "P01-C6",
+      "statement": "顺序进入 digest：5 种置换的 result_digest 与 pack_digest 均互不相同；真实 digest 对 entries 反转敏感",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "5/5 策略包 native_validate_pack_issues=[]；实现文件 sha256=b934d6d55b0b41bd52cc462189529efadf6b0e3c146187ede651d137d889e578",
+      "id": "P01-C7",
+      "statement": "不改 context_packer：所有策略包均通过原生 validate_pack（issues=[]）",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "NEG-01=FAIL; NEG-02=FAIL; NEG-03=FAIL",
+      "id": "P01-C8",
+      "statement": "三个负例均为 FAIL/WARN，没有一个变绿",
+      "verdict": "PASS"
+    },
+    {
+      "evidence": "AUX-WARN-01 verdict=WARN，被截 ids=['p01:entry:E', 'p01:entry:A', 'p01:entry:B', 'p01:entry:C', 'p01:entry:D']，dropped_must_keep=['p01:entry:E']",
+      "id": "P01-C9",
+      "statement": "辅助 WARN 分支：must_keep 塞不下时显式 WARN 并列出被截 id",
+      "verdict": "PASS"
+    }
+  ],
+  "digest_spec": {
+    "algorithm": "sha256(canonical JSON: sort_keys=True, separators=(',',':'), ensure_ascii=False, UTF-8)",
+    "pack_digest": "sha256({schema, kind:'pack', pack})；pack.entries 为 list 保序，整个 pack 含 citations/report",
+    "result_digest": "sha256({schema, kind:'result', requested_order:[生效 ids 顺序], pack})",
+    "schema": "p01-context-position-digest/1"
+  },
+  "fixture": {
+    "entry_count": 6,
+    "entry_size_chars_by_id": {
+      "p01:entry:A": 237,
+      "p01:entry:B": 239,
+      "p01:entry:C": 237,
+      "p01:entry:D": 236,
+      "p01:entry:E": 237,
+      "p01:entry:M": 239
+    },
+    "max_chars": 478,
+    "must_keep_ids": [
+      "p01:entry:M"
+    ],
+    "path": "ctx-pack-pos.json",
+    "role": "reviewer",
+    "schema": "p01-context-position-fixture/1",
+    "sha256": "179d42560d589a038b3e06a9c9abe6e4a698b9752330dc1c461c423c2ecd4a90",
+    "task": "按上下文条目回答：上下文打包为何必须把 must_keep 放在首尾槽，并让截断清单与引用保留可见？",
+    "task_slot": "P01-CONTEXT-POSITION"
+  },
+  "gaps": [
+    {
+      "area": "must_keep 不是 context_packer 的一等语义",
+      "evidence": "context_packer._entry() 只构造 id/type/summary/spec_ref/citations/sanitized；fixture 的 must_keep/kind 不进包。基线 original 输出 ['p01:entry:A', 'p01:entry:B']，must_keep=p01:entry:M 被截且原生 validate_pack=[]。",
+      "id": "GAP-P01-01",
+      "scratch_workaround": "只重排喂给 pack_ids 的 ids（must_keep 前置），不改实现/schema",
+      "would_need_packer_change": true
+    },
+    {
+      "area": "截断清单不原生：report 只有 entries 计数与 truncated 布尔",
+      "evidence": "context_packer.pack_ids 的 report 键=['allowed_types', 'budget_chars', 'citation_rate', 'entries', 'injection', 'over_budget', 'role', 'role_isolated', 'schema', 'task_slot', 'truncated', 'used_chars']；无 truncated_ids/must_keep_positions 字段。",
+      "id": "GAP-P01-02",
+      "scratch_workaround": "wrapper 用 effective_ids - kept_ids 派生 truncated_ids（本 fixture relations=[]，候选顺序=effective ids 顺序）",
+      "would_need_packer_change": true
+    },
+    {
+      "area": "pack/report 无 digest；顺序不进任何既有摘要",
+      "evidence": "context_packer.pack_ids 返回 schema=nf-context-pack/1，无 digest 字段；render 仅稳定排序 JSON。",
+      "id": "GAP-P01-03",
+      "scratch_workaround": "wrapper 定义 nf-context 顺序敏感 digest（pack_digest / result_digest）",
+      "would_need_packer_change": true
+    },
+    {
+      "area": "validate_pack 只查 citations/spec_ref 非空，不查与源一致（被截后仍非空会通过）",
+      "evidence": "NEG-03 注入后原生 validate_pack issues=[]，但仍被 scratch 逐项比对判 FAIL。",
+      "id": "GAP-P01-04",
+      "scratch_workaround": "wrapper 的 payload_fidelity 与源 fixture 深比较 citations/spec_ref/summary，并核对 pack.citations 汇总",
+      "would_need_packer_change": true
+    },
+    {
+      "area": "无原生 WARN 通道；must_keep 塞不下时不会给出可见告警",
+      "evidence": "AUX-WARN-01：budget=300、2 条 must_keep 时 pack_ids 只保留 ['p01:entry:M']，原生 report 无 must_keep/dropped 字段。",
+      "id": "GAP-P01-05",
+      "scratch_workaround": "wrapper 合成 WARN 文本并列出 dropped_must_keep 与 truncated_ids",
+      "would_need_packer_change": true
+    },
+    {
+      "area": "适配层：fixture 的 kind/must_keep 字段名与 wiki page 的 type 字段不同；spec_ref 需派生",
+      "evidence": "materialize_pages(): kind→type，spec_ref→{'id':'p01-pos/spec:<suffix>'}；未改 nf-wiki-pages/1 或 nf-context-pack/1 schema。",
+      "id": "GAP-P01-06",
+      "scratch_workaround": "harness 内物化临时 wiki/pages.json",
+      "would_need_packer_change": false
+    }
+  ],
+  "implementation_under_test": {
+    "entrypoints": [
+      "pack_ids",
+      "validate_pack",
+      "render"
+    ],
+    "modified": false,
+    "path": "desktop/src/core/context_packer.py",
+    "sha256": "b934d6d55b0b41bd52cc462189529efadf6b0e3c146187ede651d137d889e578"
+  },
+  "negative_cases": [
+    {
+      "caught": true,
+      "id": "NEG-01",
+      "negative_ok": true,
+      "observed": {
+        "checks_verdict": "FAIL",
+        "input_ids": [
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:M",
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "issues": [
+          "must_keep_missing:p01:entry:M"
+        ],
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": null,
+            "of": 2,
+            "slot": "dropped"
+          }
+        },
+        "native_report_has_must_keep": false,
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "truncated": true,
+        "truncated_ids_derived_by_wrapper": [
+          "p01:entry:C",
+          "p01:entry:M",
+          "p01:entry:D",
+          "p01:entry:E"
+        ]
+      },
+      "setup": "ctx-pack-pos.json 的 original 次序（must_keep 在第 4 位/共 6 位），直接 pack_ids，不套 scratch 排序策略",
+      "title": "must_keep 放中段、预算只够前 2 条 → 现口径（不套策略）静默截掉 must_keep",
+      "verdict": "FAIL"
+    },
+    {
+      "caught": true,
+      "id": "NEG-02",
+      "negative_ok": true,
+      "observed": {
+        "bad_digest_order_insensitive": {
+          "digest_after_order_changed": "3ca9d370845a9963030f66907ec41b17d3a28730e5395b99a98a622b139e47b3",
+          "digest_before": "3ca9d370845a9963030f66907ec41b17d3a28730e5395b99a98a622b139e47b3",
+          "only_order_changed": true,
+          "reason": "改 entries 顺序而 digest 不变 → digest 未覆盖顺序",
+          "verdict": "FAIL"
+        },
+        "checks_verdict": "FAIL",
+        "real_digest_order_sensitive": {
+          "digest_after_order_changed": "3ca9d370845a9963030f66907ec41b17d3a28730e5395b99a98a622b139e47b3",
+          "digest_before": "96ff736a6ac720d5c555e9bc637fe387f09f2533a70d1a7347cb41d8abcca4e6",
+          "only_order_changed": true,
+          "reason": "改 entries 顺序 → digest 改变",
+          "verdict": "PASS"
+        }
+      },
+      "setup": "把 original 策略包的 entries 反转（内容不变、仅顺序变），分别用坏 digest（先按 id 排序 entries 再哈希）与真实 digest 计算",
+      "title": "改顺序而 digest 不变 → digest 未覆盖顺序，FAIL",
+      "verdict": "FAIL"
+    },
+    {
+      "caught": true,
+      "id": "NEG-03",
+      "negative_ok": true,
+      "observed": {
+        "checks_verdict": "FAIL",
+        "citation_count_after": 1,
+        "citation_count_before": 2,
+        "citation_rate": 1.0,
+        "citations_preserved": false,
+        "dropped_citation": {
+          "anchor": "L3-L4",
+          "id": "cite:p01:M:2"
+        },
+        "issues": [
+          "citations altered: p01:entry:M"
+        ],
+        "mutated_entry_id": "p01:entry:M",
+        "native_validate_pack_issues": []
+      },
+      "setup": "对 original 策略包做故障注入：must_keep 条目的 citations 从 2 条截到 1 条（丢最后一条），并把 pack.citations 重算成截后汇总，模拟「引用被截」的包",
+      "title": "引用了 must_keep 的 citations 被截 → FAIL",
+      "verdict": "FAIL"
+    }
+  ],
+  "overall": "PASS",
+  "permutations": [
+    {
+      "input_ids": [
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:M",
+        "p01:entry:D",
+        "p01:entry:E"
+      ],
+      "must_keep_input_index": 3,
+      "name": "original",
+      "native_without_policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:A": 2,
+          "p01:entry:B": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [
+          "must_keep_missing:p01:entry:M"
+        ],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": false,
+        "must_keep_outer": false,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": null,
+            "of": 2,
+            "slot": "dropped"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "over_budget": false,
+        "pack_digest": "b469a8d76ea48b4daa5f2f4131823173c0bafa94c2bb6f69f2ede56729383e76",
+        "pack_sha256": "820cd80de355ff6f0c29786fa154ee186a11fe0765a96681d82ee792f06ebaf1",
+        "requested_ids": [
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:M",
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "result_digest": "d79c549c1182e0bcaa2b0860be90ff5d01836d78892545d98ef37c353d5b3869",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:C",
+          "p01:entry:M",
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 476,
+        "verdict": "FAIL"
+      },
+      "policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:A": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:A"
+        ],
+        "over_budget": false,
+        "pack_digest": "96ff736a6ac720d5c555e9bc637fe387f09f2533a70d1a7347cb41d8abcca4e6",
+        "pack_sha256": "404c325ab30a93e0721bcff4128857bdb652938a39c50ef5eaf25a4497a77814",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "result_digest": "66f110132dde436920aa49bdcb2df9ac3730beba0e9cb5a976ea0e3911d4b0c9",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 476,
+        "verdict": "PASS"
+      },
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:D",
+        "p01:entry:E"
+      ]
+    },
+    {
+      "input_ids": [
+        "p01:entry:E",
+        "p01:entry:D",
+        "p01:entry:M",
+        "p01:entry:C",
+        "p01:entry:B",
+        "p01:entry:A"
+      ],
+      "must_keep_input_index": 2,
+      "name": "reverse",
+      "native_without_policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:D": 2,
+          "p01:entry:E": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [
+          "must_keep_missing:p01:entry:M"
+        ],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": false,
+        "must_keep_outer": false,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": null,
+            "of": 2,
+            "slot": "dropped"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:E",
+          "p01:entry:D"
+        ],
+        "over_budget": false,
+        "pack_digest": "2fb2662887c198d52a18d8a34e0980b1cb00193db78283666b2a8da08e3deac3",
+        "pack_sha256": "33b5f5cbefaabe592c7f7673400662b16680bc4fa332c3b21aac73fb369ef949",
+        "requested_ids": [
+          "p01:entry:E",
+          "p01:entry:D",
+          "p01:entry:M",
+          "p01:entry:C",
+          "p01:entry:B",
+          "p01:entry:A"
+        ],
+        "result_digest": "4cc354e671abce78b4ae1a680e52043cde9c9f99a32c196dda187548f76703cf",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:M",
+          "p01:entry:C",
+          "p01:entry:B",
+          "p01:entry:A"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 473,
+        "verdict": "FAIL"
+      },
+      "policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:E": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:E"
+        ],
+        "over_budget": false,
+        "pack_digest": "dc52f60ffd6a10d63750f0fc1c4b65d88a388f488d71717078aaeba139b3cf18",
+        "pack_sha256": "4817e693a25d663ec761f9539889abd95f8a58ecb443267c7f9b74519249b2f1",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:E",
+          "p01:entry:D",
+          "p01:entry:C",
+          "p01:entry:B",
+          "p01:entry:A"
+        ],
+        "result_digest": "4478b47b10f869797030576255e59a52bb0e46d69768b4974d9113879dd9c5e3",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:D",
+          "p01:entry:C",
+          "p01:entry:B",
+          "p01:entry:A"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 476,
+        "verdict": "PASS"
+      },
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:E",
+        "p01:entry:D",
+        "p01:entry:C",
+        "p01:entry:B",
+        "p01:entry:A"
+      ]
+    },
+    {
+      "input_ids": [
+        "p01:entry:M",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:D",
+        "p01:entry:E",
+        "p01:entry:A"
+      ],
+      "must_keep_input_index": 0,
+      "name": "must_keep_head",
+      "native_without_policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:B": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:B"
+        ],
+        "over_budget": false,
+        "pack_digest": "dbcbd3a7c6f5fc8f24c622ec29ae1384ea9f94b0635cbe68f4e2875d3d0d0994",
+        "pack_sha256": "a1d8ddb276432e9dcf1a81cf9de6437bdb0636b6a4b5b87e07d41eefecf58bfe",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A"
+        ],
+        "result_digest": "2e700fc090d9bb26f736c8c6c15291812e883aaa951a8df7e60064436f31c96f",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 478,
+        "verdict": "PASS"
+      },
+      "policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:B": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:B"
+        ],
+        "over_budget": false,
+        "pack_digest": "dbcbd3a7c6f5fc8f24c622ec29ae1384ea9f94b0635cbe68f4e2875d3d0d0994",
+        "pack_sha256": "a1d8ddb276432e9dcf1a81cf9de6437bdb0636b6a4b5b87e07d41eefecf58bfe",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A"
+        ],
+        "result_digest": "2e700fc090d9bb26f736c8c6c15291812e883aaa951a8df7e60064436f31c96f",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 478,
+        "verdict": "PASS"
+      },
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:D",
+        "p01:entry:E",
+        "p01:entry:A"
+      ]
+    },
+    {
+      "input_ids": [
+        "p01:entry:D",
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:M"
+      ],
+      "must_keep_input_index": 5,
+      "name": "must_keep_tail",
+      "native_without_policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:D": 2,
+          "p01:entry:E": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [
+          "must_keep_missing:p01:entry:M"
+        ],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": false,
+        "must_keep_outer": false,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": null,
+            "of": 2,
+            "slot": "dropped"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:D",
+          "p01:entry:E"
+        ],
+        "over_budget": false,
+        "pack_digest": "8052781d4506417c26d737b45ee95605dda8ee7a4f9f51543ec1c99442732575",
+        "pack_sha256": "3389029bbb116de42dccfdf93759593a05b94e8c6d04befb8c6adc80d0f07252",
+        "requested_ids": [
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:M"
+        ],
+        "result_digest": "2ab2f68ed62a95f0afea8504fa838c5df5d7ec2f93ae91e2922465315ab55727",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C",
+          "p01:entry:M"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 473,
+        "verdict": "FAIL"
+      },
+      "policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:D": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:D"
+        ],
+        "over_budget": false,
+        "pack_digest": "62496de28356c1f39f2040c4d9385bf9a09234089332ad498ac264d46abd5197",
+        "pack_sha256": "b4bf9dc0fc458845d998149ba19829258c0a0b5797d3dd42a0f85656f0e99b14",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C"
+        ],
+        "result_digest": "172b5b71e17793d07c5dcc77eb438bc593c807c8994442bfb50cbdd35df0977b",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B",
+          "p01:entry:C"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 475,
+        "verdict": "PASS"
+      },
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:D",
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C"
+      ]
+    },
+    {
+      "input_ids": [
+        "p01:entry:C",
+        "p01:entry:D",
+        "p01:entry:M",
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B"
+      ],
+      "must_keep_input_index": 2,
+      "name": "must_keep_mid",
+      "native_without_policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:C": 2,
+          "p01:entry:D": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [
+          "must_keep_missing:p01:entry:M"
+        ],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": false,
+        "must_keep_outer": false,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": null,
+            "of": 2,
+            "slot": "dropped"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:C",
+          "p01:entry:D"
+        ],
+        "over_budget": false,
+        "pack_digest": "8605db625bf4a07ad4f44c69d573f5f39abde1f02730395e6a852cb5216167d0",
+        "pack_sha256": "6d05316f13eaac64b20638125def83c578b5bbf7568d5ef5650d07d9598a348f",
+        "requested_ids": [
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:M",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "result_digest": "1b37b3e17899bec2d4b4e8ea6a6499b0898347bb4994e669bc4c47425840764e",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:M",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 473,
+        "verdict": "FAIL"
+      },
+      "policy": {
+        "citation_counts_per_kept_entry": {
+          "p01:entry:C": 2,
+          "p01:entry:M": 2
+        },
+        "citation_rate": 1.0,
+        "citations_preserved": true,
+        "issues": [],
+        "kept_count": 2,
+        "max_chars": 478,
+        "must_keep_kept": true,
+        "must_keep_outer": true,
+        "must_keep_positions": {
+          "p01:entry:M": {
+            "index": 0,
+            "of": 2,
+            "slot": "head"
+          }
+        },
+        "native_validate_pack_issues": [],
+        "output_entry_ids": [
+          "p01:entry:M",
+          "p01:entry:C"
+        ],
+        "over_budget": false,
+        "pack_digest": "9a3e817c16220d32bfc84d1f5d3133609988771dced68a76126154bfaa116446",
+        "pack_sha256": "5d00ff52281a3c4df918a4b3301adebcff755ca0f6bfc5acb8064e40a7e7f624",
+        "requested_ids": [
+          "p01:entry:M",
+          "p01:entry:C",
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "result_digest": "479014ddb410dc588c311b830d9e21630ac87c58cc0ec6e66566ca2fcdb91624",
+        "spec_refs_preserved": true,
+        "summaries_preserved": true,
+        "top_level_citation_count": 4,
+        "truncated": true,
+        "truncated_count": 4,
+        "truncated_ids": [
+          "p01:entry:D",
+          "p01:entry:E",
+          "p01:entry:A",
+          "p01:entry:B"
+        ],
+        "two_fresh_runs_byte_identical": true,
+        "used_chars": 476,
+        "verdict": "PASS"
+      },
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:C",
+        "p01:entry:D",
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B"
+      ]
+    }
+  ],
+  "schema": "p01-context-position-result/1",
+  "scope": "scratch-only；不改 context_packer / protocol schema / verify.sh / gates / baseline / tests list；不 commit",
+  "scratch_policy": {
+    "id": "p01-scratch-outer-slot/1",
+    "rule": "must_keep 条目按到达顺序整体前置为生效 ids 的最前槽（外层/头槽），其余保持到达顺序；随后仍由现有 pack_ids 按原口径预算/截断/汇总 citations。",
+    "warn_rule": "若 must_keep 未出现在 pack.entries → verdict=WARN 并列出 dropped_must_keep 与 truncated_ids（见 AUX-WARN-01）"
+  },
+  "timeline": {
+    "tasks": [
+      "p01-spec",
+      "p01-build",
+      "p01-run"
+    ],
+    "tree": "tree-2c5acfe2060aca6c"
+  },
+  "warn_branch_probe": {
+    "id": "AUX-WARN-01",
+    "observed": {
+      "aux_must_ids": [
+        "p01:entry:M",
+        "p01:entry:E"
+      ],
+      "budget_chars": 300,
+      "dropped_must_keep": [
+        "p01:entry:E"
+      ],
+      "native_report_keys": [
+        "allowed_types",
+        "budget_chars",
+        "citation_rate",
+        "entries",
+        "injection",
+        "over_budget",
+        "role",
+        "role_isolated",
+        "schema",
+        "task_slot",
+        "truncated",
+        "used_chars"
+      ],
+      "output_entry_ids": [
+        "p01:entry:M"
+      ],
+      "policy_effective_ids": [
+        "p01:entry:M",
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:D"
+      ],
+      "truncated": true,
+      "truncated_ids": [
+        "p01:entry:E",
+        "p01:entry:A",
+        "p01:entry:B",
+        "p01:entry:C",
+        "p01:entry:D"
+      ],
+      "verdict": "WARN",
+      "warning_message": "must_keep 塞不下：['p01:entry:E']；被截 ids: ['p01:entry:E', 'p01:entry:A', 'p01:entry:B', 'p01:entry:C', 'p01:entry:D']；truncated=True"
+    },
+    "setup": "在 fixture 副本上把 p01:entry:E 也标 must_keep=true（共 2 条 must_keep），max_chars=300（只够 1 条）；仍调现有 pack_ids",
+    "title": "策略层显式 WARN 分支：must_keep 塞不下时 WARN 并列出被截 id（不计入 3 个负例）",
+    "verdict": "WARN",
+    "warn_and_ids_present": true
+  }
+}

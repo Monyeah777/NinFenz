@@ -1,0 +1,106 @@
+{
+  "schema": "p01-context-position-fixture/1",
+  "note": "P-01 scratch-only fixture (NOT a protocol schema). Entries are materialized into a temporary wiki/pages.json and fed to the unmodified desktop/src/core/context_packer.py pack_ids; fields id/summary/citations/kind/must_keep are fixture-side, kind maps to page type, spec_ref is derived deterministically from id.",
+  "task": "按上下文条目回答：上下文打包为何必须把 must_keep 放在首尾槽，并让截断清单与引用保留可见？",
+  "task_slot": "P01-CONTEXT-POSITION",
+  "role": "reviewer",
+  "max_chars": 478,
+  "entries": [
+    {
+      "id": "p01:entry:A",
+      "kind": "module",
+      "must_keep": false,
+      "summary": "上下文条目 A｜模块说明｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:A:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:A:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    },
+    {
+      "id": "p01:entry:B",
+      "kind": "pipeline",
+      "must_keep": false,
+      "summary": "上下文条目 B｜管线说明｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:B:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:B:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    },
+    {
+      "id": "p01:entry:C",
+      "kind": "domain",
+      "must_keep": false,
+      "summary": "上下文条目 C｜领域说明｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:C:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:C:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    },
+    {
+      "id": "p01:entry:M",
+      "kind": "protocol",
+      "must_keep": true,
+      "summary": "上下文条目 M｜协议说明｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:M:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:M:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    },
+    {
+      "id": "p01:entry:D",
+      "kind": "asset",
+      "must_keep": false,
+      "summary": "上下文条目 D｜资产说明｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:D:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:D:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    },
+    {
+      "id": "p01:entry:E",
+      "kind": "module",
+      "must_keep": false,
+      "summary": "上下文条目 E｜模块补充｜用于核对预算截断、引用不可截、顺序进入摘要值与首尾位置可见性。",
+      "citations": [
+        {
+          "id": "cite:p01:E:1",
+          "anchor": "L1-L2"
+        },
+        {
+          "id": "cite:p01:E:2",
+          "anchor": "L3-L4"
+        }
+      ]
+    }
+  ]
+}
