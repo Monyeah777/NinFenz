@@ -16,7 +16,7 @@ def test_windows_internal_quality_ratchet_green() -> None:
     assert BASELINE.is_file(), "baseline missing"
     doc = json.loads(BASELINE.read_text(encoding="utf-8"))
     assert doc["schema"] == "nf-windows-internal-quality-baseline/1"
-    assert doc["metrics"]["members"]["max_lines"] == 143
+    assert doc["metrics"]["members"]["max_lines"] == 123
     assert doc["metrics"]["smells"]["async_void"] == 44
     r = subprocess.run([sys.executable, str(SCRIPT), "--check"], cwd=str(ROOT), capture_output=True, text=True)
     assert r.returncode == 0, (r.stdout or "") + (r.stderr or "")
