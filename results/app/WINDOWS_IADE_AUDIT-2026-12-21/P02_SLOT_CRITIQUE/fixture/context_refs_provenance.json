@@ -1,0 +1,21 @@
+{
+  "schema": "p02-slot-critique-context-provenance/1",
+  "note": "context_refs 的 text 是已有 fixture 原文的逐字摘录（不含改写）；digest=sha256(text UTF-8)。",
+  "refs": [
+    {
+      "ref_id": "ev-brief-cost",
+      "path": "app/fixtures/context-manifests/root/inputs/brief.md",
+      "line": 2
+    },
+    {
+      "ref_id": "ev-brief-audit",
+      "path": "app/fixtures/context-manifests/root/inputs/brief.md",
+      "line": 3
+    },
+    {
+      "ref_id": "ev-metrics-cost",
+      "path": "app/fixtures/context-manifests/root/inputs/metrics.md",
+      "line": 1
+    }
+  ]
+}

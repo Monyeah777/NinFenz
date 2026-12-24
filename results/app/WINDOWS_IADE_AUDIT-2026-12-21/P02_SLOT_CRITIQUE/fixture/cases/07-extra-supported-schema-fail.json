@@ -1,0 +1,19 @@
+{
+  "case": "07-extra-supported-schema-fail",
+  "description": "证据有效且 label=supported，但输出多出 bogus 字段，schema_fit=0，仍须拒收。",
+  "output": {
+    "text": "批处理把单件处理成本降低 32% [inputs/brief.md]",
+    "bogus": 1
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "evidence": {
+        "ref_id": "ev-brief-cost",
+        "quote": "批处理把单件处理成本降低 32%。",
+        "quote_digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b"
+      }
+    }
+  ]
+}

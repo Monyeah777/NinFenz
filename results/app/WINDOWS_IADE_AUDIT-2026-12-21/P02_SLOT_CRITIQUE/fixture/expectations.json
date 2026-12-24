@@ -1,0 +1,176 @@
+{
+  "01-positive-supported": {
+    "decision": "accepted",
+    "accepted": true,
+    "exit_code": 0,
+    "labels": [
+      "supported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 1,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      1
+    ],
+    "failed_check_ids": []
+  },
+  "02-partial-review": {
+    "decision": "human_review",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "partial"
+    ],
+    "signals": [
+      {
+        "evidence_match": 0.588235,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.87647
+    ],
+    "failed_check_ids": []
+  },
+  "03-negative-no-quote-high-score": {
+    "decision": "rejected",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "unsupported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 0,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.7
+    ],
+    "failed_check_ids": [
+      "critique:cards:quote_located",
+      "critique:cards:quote_digest",
+      "critique:cards:label",
+      "critique:cards:score"
+    ]
+  },
+  "04-negative-missing-evidence-high-score": {
+    "decision": "rejected",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "unsupported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 0,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.7
+    ],
+    "failed_check_ids": [
+      "critique:cards:evidence_present",
+      "critique:cards:evidence_ref",
+      "critique:cards:quote_located",
+      "critique:cards:quote_digest",
+      "critique:cards:label",
+      "critique:cards:score"
+    ]
+  },
+  "05-negative-partial-claimed-accepted": {
+    "decision": "human_review",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "partial"
+    ],
+    "signals": [
+      {
+        "evidence_match": 0.588235,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.87647
+    ],
+    "failed_check_ids": [
+      "critique:cards:decision"
+    ]
+  },
+  "06-negative-quote-digest-wrong": {
+    "decision": "rejected",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "unsupported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 0,
+        "schema_fit": 1,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.7
+    ],
+    "failed_check_ids": [
+      "critique:cards:quote_digest",
+      "critique:cards:label",
+      "critique:cards:score"
+    ]
+  },
+  "07-extra-supported-schema-fail": {
+    "decision": "rejected",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "supported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 1,
+        "schema_fit": 0,
+        "constraint_ok": 1
+      }
+    ],
+    "scores": [
+      0.5
+    ],
+    "failed_check_ids": [
+      "output_schema"
+    ]
+  },
+  "08-extra-supported-constraint-fail": {
+    "decision": "rejected",
+    "accepted": false,
+    "exit_code": 1,
+    "labels": [
+      "supported"
+    ],
+    "signals": [
+      {
+        "evidence_match": 1,
+        "schema_fit": 1,
+        "constraint_ok": 0
+      }
+    ],
+    "scores": [
+      0.8
+    ],
+    "failed_check_ids": [
+      "cite_src"
+    ]
+  }
+}

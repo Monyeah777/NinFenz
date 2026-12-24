@@ -1,0 +1,246 @@
+{
+  "accepted": false,
+  "case": "08-extra-supported-constraint-fail",
+  "checks": [
+    {
+      "id": "output_schema",
+      "kind": "schema",
+      "message": "output 满足 output_schema",
+      "path": "$",
+      "verdict": "pass"
+    },
+    {
+      "id": "len_text",
+      "kind": "length_max",
+      "message": "constraint len_text (length_max) 通过",
+      "path": "$.text",
+      "verdict": "pass"
+    },
+    {
+      "id": "cite_src",
+      "kind": "must_cite",
+      "message": "constraint cite_src (must_cite) 失败：1 条 issue",
+      "path": "$.text",
+      "verdict": "fail"
+    },
+    {
+      "id": "has_text",
+      "kind": "schema_required",
+      "message": "acceptance has_text (schema_required) 通过",
+      "path": "$",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:context_refs",
+      "kind": "evidence_context",
+      "message": "verified 3 context_refs: digest == sha256(text), ref_id unique",
+      "path": "$.context_refs",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:evidence_present",
+      "kind": "evidence_present",
+      "message": "evidence object present (ref_id=ev-brief-cost)",
+      "path": "$.slots[0].evidence",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:evidence_ref",
+      "kind": "evidence_ref",
+      "message": "ref_id ev-brief-cost resolves to chunk-brief-01 and context digest matches sha256(text)",
+      "path": "$.slots[0].evidence.ref_id",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:quote_located",
+      "kind": "quote_located",
+      "message": "quote found verbatim in ev-brief-cost (chunk-brief-01)",
+      "path": "$.slots[0].evidence.quote",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:quote_digest",
+      "kind": "quote_digest",
+      "message": "quote_digest matches sha256(quote)",
+      "path": "$.slots[0].evidence.quote_digest",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:label",
+      "kind": "critique_label",
+      "message": "claimed label=supported; computed label=supported (evidence_match=1.000000)",
+      "path": "$.slots[0].label",
+      "verdict": "pass"
+    }
+  ],
+  "context_refs": [
+    {
+      "chunk_id": "chunk-brief-01",
+      "digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b",
+      "ref_id": "ev-brief-cost",
+      "text": "批处理把单件处理成本降低 32%。"
+    },
+    {
+      "chunk_id": "chunk-brief-02",
+      "digest": "2cdec62f530a8be2155e794f468d28c46e5ece5dcb09e98b595ae7c157affeea",
+      "ref_id": "ev-brief-audit",
+      "text": "客户需要可复现、可审计的上下文清单。"
+    },
+    {
+      "chunk_id": "chunk-metrics-01",
+      "digest": "9d0e61cb7ec907b67644c4a656e6dd1d14f8d3a7215a566c1a0b179df5dd9a6e",
+      "ref_id": "ev-metrics-cost",
+      "text": "指标：单件成本从 12.50 元降到 8.50 元。"
+    }
+  ],
+  "context_refs_valid": true,
+  "decision": "rejected",
+  "description": "证据有效且 label=supported，但输出未带 [inputs/brief.md]，must_cite 失败，constraint_ok=0。",
+  "exit_code": 1,
+  "implementation": {
+    "core_path": "app/core/target/debug/nf-app-core.exe",
+    "core_sha256": "d7eddd59d31bc16960a8be74fdc951c8679a850d25ba6337a1467c2a3afd55f5",
+    "grounding_default_threshold": 0.8,
+    "grounding_path": "desktop/src/core/grounding.py",
+    "grounding_sha256": "4f9eeb06fa6ed41160ab8612cb7cbe78b0a44c426b0f17585e1e5c873fc58a57",
+    "harness_path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P02_SLOT_CRITIQUE/harness.py",
+    "harness_sha256": "4810d4a49e62dcfe67471ded5f7a5b844e3a59976aa7f37a2b61b36dd9d6a0e5",
+    "task_path": "app/fixtures/context-manifests/task.json",
+    "task_root": "app/fixtures/context-manifests/root",
+    "task_sha256": "84113f8b06f3a37c8e6d341c3d8d135da717673d1a51ce16f12558f8503d8e6b",
+    "weights_path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P02_SLOT_CRITIQUE/weights_frozen.json",
+    "weights_sha256": "a87db08def73281996a0f18115b0a95f696c04434835325da1a2a85eb43b58fe"
+  },
+  "proposal": {
+    "output": {
+      "text": "批处理把单件处理成本降低 32%"
+    },
+    "slots": [
+      {
+        "evidence": {
+          "quote": "批处理把单件处理成本降低 32%。",
+          "quote_digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b",
+          "ref_id": "ev-brief-cost"
+        },
+        "label": "supported",
+        "slot": "cards"
+      }
+    ]
+  },
+  "result_digest": "07ed8bc1f904f66d1998d2da94c744a268629bf5bfb2fcae3f8f3f79b171c066",
+  "schema": "slot-critique/1",
+  "slot_task_submission": {
+    "checks": [
+      {
+        "id": "output_schema",
+        "kind": "schema",
+        "message": "output 满足 output_schema",
+        "path": "$",
+        "verdict": "pass"
+      },
+      {
+        "id": "len_text",
+        "kind": "length_max",
+        "message": "constraint len_text (length_max) 通过",
+        "path": "$.text",
+        "verdict": "pass"
+      },
+      {
+        "id": "cite_src",
+        "kind": "must_cite",
+        "message": "constraint cite_src (must_cite) 失败：1 条 issue",
+        "path": "$.text",
+        "verdict": "fail"
+      },
+      {
+        "id": "has_text",
+        "kind": "schema_required",
+        "message": "acceptance has_text (schema_required) 通过",
+        "path": "$",
+        "verdict": "pass"
+      }
+    ],
+    "id": "sub_9d7bc85d5ef1037a",
+    "issues": [
+      {
+        "code": "NF-STASK-021",
+        "fix": "在 $.text 中以 [inputs/brief.md] 形式引用该 ref",
+        "message": "缺少引用 [inputs/brief.md]（must_cite cite_src）",
+        "path": "$.text",
+        "rule_id": "cite_src",
+        "severity": "error",
+        "stage": "constraint"
+      }
+    ],
+    "model": null,
+    "output": {
+      "text": "批处理把单件处理成本降低 32%"
+    },
+    "output_digest": "00acdc80f2cb5b4ed58bca16185bddb3815258838774ac2b72e4d32f143be436",
+    "schema": "nf-slot-task-submission/1",
+    "status": "rejected",
+    "submission_digest": "9d7bc85d5ef1037a6c77a95f14eca8bcb26776b5f38eecdef41cc5d6d64c6f76",
+    "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+    "task_id": "st_2cc2f34943b00f10"
+  },
+  "slots": [
+    {
+      "evidence": {
+        "quote": "批处理把单件处理成本降低 32%。",
+        "quote_digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b",
+        "ref_id": "ev-brief-cost"
+      },
+      "label": "supported",
+      "score": 0.8,
+      "signals": {
+        "constraint_ok": 0.0,
+        "evidence_match": 1.0,
+        "schema_fit": 1.0
+      },
+      "slot": "cards"
+    }
+  ],
+  "task_ref": {
+    "slot": {
+      "form_id": "cards",
+      "path": "units.cards",
+      "template_id": "tmpl_cards_start",
+      "unit_id": "cards"
+    },
+    "source_path": "app/fixtures/context-manifests/task.json",
+    "source_sha256": "84113f8b06f3a37c8e6d341c3d8d135da717673d1a51ce16f12558f8503d8e6b",
+    "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+    "task_id": "st_2cc2f34943b00f10"
+  },
+  "weights": {
+    "components": [
+      "schema_fit",
+      "evidence_match",
+      "constraint_ok"
+    ],
+    "evidence": {
+      "citation_strip_regex": "\\[[^\\[\\]]+\\]",
+      "context_digest": "sha256(text_utf8)",
+      "match_measure": "grounding.overlap(claim_without_citations, quote)",
+      "partial_min_overlap": 0.4,
+      "quote_digest": "sha256(quote_utf8)",
+      "supported_min_overlap": 0.8
+    },
+    "frozen_before_run": true,
+    "mapping": {
+      "missing_or_invalid_evidence": "rejected",
+      "non_accepted_exit_code": 1,
+      "partial": "human_review",
+      "supported": "accepted_only_if_schema_constraint_acceptance_pass",
+      "unsupported": "rejected"
+    },
+    "schema": "p02-slot-critique-weights/1",
+    "score_decimals": 6,
+    "weights": {
+      "constraint_ok": 0.2,
+      "evidence_match": 0.3,
+      "schema_fit": 0.5
+    }
+  },
+  "weights_sha256": "a87db08def73281996a0f18115b0a95f696c04434835325da1a2a85eb43b58fe"
+}

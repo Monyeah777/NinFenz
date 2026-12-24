@@ -1,0 +1,161 @@
+{
+  "all_expectations_met": true,
+  "case_count": 8,
+  "cases": [
+    {
+      "accepted": true,
+      "case": "01-positive-supported",
+      "decision": "accepted",
+      "exit_code": 0,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [],
+      "labels": [
+        "supported"
+      ],
+      "result_sha256": "7119f7de8c380bf5032c73697d43692e12a706617c5ad8a0a2f23e281a6744cf",
+      "scores": [
+        1.0
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "02-partial-review",
+      "decision": "human_review",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [],
+      "labels": [
+        "partial"
+      ],
+      "result_sha256": "0a808bbfa0d8f7ab9acd8b87de615a3a387dfa98bb389c8284d9a47f8b77d925",
+      "scores": [
+        0.87647
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "03-negative-no-quote-high-score",
+      "decision": "rejected",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "critique:cards:quote_located",
+        "critique:cards:quote_digest",
+        "critique:cards:label",
+        "critique:cards:score"
+      ],
+      "labels": [
+        "unsupported"
+      ],
+      "result_sha256": "83d654282b600b54b108ce6c140fafcd28ced661a7c107ff13825ab09969e3cb",
+      "scores": [
+        0.7
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "04-negative-missing-evidence-high-score",
+      "decision": "rejected",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "critique:cards:evidence_present",
+        "critique:cards:evidence_ref",
+        "critique:cards:quote_located",
+        "critique:cards:quote_digest",
+        "critique:cards:label",
+        "critique:cards:score"
+      ],
+      "labels": [
+        "unsupported"
+      ],
+      "result_sha256": "27fd000393a07944b27acbcd49c63568b5b12a52b141d2d85627112b5de03116",
+      "scores": [
+        0.7
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "05-negative-partial-claimed-accepted",
+      "decision": "human_review",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "critique:cards:decision"
+      ],
+      "labels": [
+        "partial"
+      ],
+      "result_sha256": "c61fa8a8d555e02b8630a4e191a12abb37e503d7e575de935ff59e57a86a38fe",
+      "scores": [
+        0.87647
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "06-negative-quote-digest-wrong",
+      "decision": "rejected",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "critique:cards:quote_digest",
+        "critique:cards:label",
+        "critique:cards:score"
+      ],
+      "labels": [
+        "unsupported"
+      ],
+      "result_sha256": "5ecd3cec04be3e6961bc6f00017b4ea901700b579f35e56998fa3122cd70d804",
+      "scores": [
+        0.7
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "07-extra-supported-schema-fail",
+      "decision": "rejected",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "output_schema"
+      ],
+      "labels": [
+        "supported"
+      ],
+      "result_sha256": "83e02c0b05ffc7c10d8e8f7f43a5d46ad917e36403a3a11bfccb29388097246d",
+      "scores": [
+        0.5
+      ]
+    },
+    {
+      "accepted": false,
+      "case": "08-extra-supported-constraint-fail",
+      "decision": "rejected",
+      "exit_code": 1,
+      "expectation_met": true,
+      "expectation_mismatches": [],
+      "failed_check_ids": [
+        "cite_src"
+      ],
+      "labels": [
+        "supported"
+      ],
+      "result_sha256": "d19726b7f8d09fb57a4f8d833be5a40a7f1567ff9bfaebe6edf0b02d169c1308",
+      "scores": [
+        0.8
+      ]
+    }
+  ],
+  "grounding_sha256": "4f9eeb06fa6ed41160ab8612cb7cbe78b0a44c426b0f17585e1e5c873fc58a57",
+  "harness_sha256": "4810d4a49e62dcfe67471ded5f7a5b844e3a59976aa7f37a2b61b36dd9d6a0e5",
+  "schema": "p02-slot-critique-run-summary/1",
+  "summary_digest": "97de1a7e89a37802a46dee84096bb8dd6d1bf74dc094689f7f274389bbf2579c",
+  "weights_sha256": "a87db08def73281996a0f18115b0a95f696c04434835325da1a2a85eb43b58fe"
+}

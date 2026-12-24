@@ -1,0 +1,17 @@
+{
+  "case": "03-negative-no-quote-high-score",
+  "description": "把成本写成降低 90%，label 自评 supported、score 0.9，但 evidence 没有 quote。",
+  "output": {
+    "text": "批处理把单件处理成本降低 90% [inputs/brief.md]"
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "evidence": {
+        "ref_id": "ev-brief-cost"
+      },
+      "score": 0.9
+    }
+  ]
+}

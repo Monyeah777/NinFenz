@@ -1,0 +1,23 @@
+{
+  "schema": "p02-slot-critique-context-refs/1",
+  "refs": [
+    {
+      "ref_id": "ev-brief-cost",
+      "chunk_id": "chunk-brief-01",
+      "text": "批处理把单件处理成本降低 32%。",
+      "digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b"
+    },
+    {
+      "ref_id": "ev-brief-audit",
+      "chunk_id": "chunk-brief-02",
+      "text": "客户需要可复现、可审计的上下文清单。",
+      "digest": "2cdec62f530a8be2155e794f468d28c46e5ece5dcb09e98b595ae7c157affeea"
+    },
+    {
+      "ref_id": "ev-metrics-cost",
+      "chunk_id": "chunk-metrics-01",
+      "text": "指标：单件成本从 12.50 元降到 8.50 元。",
+      "digest": "9d0e61cb7ec907b67644c4a656e6dd1d14f8d3a7215a566c1a0b179df5dd9a6e"
+    }
+  ]
+}

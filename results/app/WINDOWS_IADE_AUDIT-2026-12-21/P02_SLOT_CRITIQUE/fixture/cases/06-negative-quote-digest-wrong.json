@@ -1,0 +1,19 @@
+{
+  "case": "06-negative-quote-digest-wrong",
+  "description": "quote 可在 ev-brief-cost 原文精确命中，但 quote_digest 是改写为 33% 后文本的摘要。",
+  "output": {
+    "text": "批处理把单件处理成本降低 32% [inputs/brief.md]"
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "evidence": {
+        "ref_id": "ev-brief-cost",
+        "quote": "批处理把单件处理成本降低 32%。",
+        "quote_digest": "62ddfc429caafdec54f0fc4aaa6a8e4fb03d521f211d66c43393364994118a62"
+      },
+      "score": 0.9
+    }
+  ]
+}

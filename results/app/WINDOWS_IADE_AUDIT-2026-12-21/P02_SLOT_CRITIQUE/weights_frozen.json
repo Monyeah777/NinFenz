@@ -1,0 +1,30 @@
+{
+  "schema": "p02-slot-critique-weights/1",
+  "frozen_before_run": true,
+  "components": [
+    "schema_fit",
+    "evidence_match",
+    "constraint_ok"
+  ],
+  "weights": {
+    "schema_fit": 0.5,
+    "evidence_match": 0.3,
+    "constraint_ok": 0.2
+  },
+  "score_decimals": 6,
+  "evidence": {
+    "context_digest": "sha256(text_utf8)",
+    "quote_digest": "sha256(quote_utf8)",
+    "match_measure": "grounding.overlap(claim_without_citations, quote)",
+    "citation_strip_regex": "\\[[^\\[\\]]+\\]",
+    "supported_min_overlap": 0.8,
+    "partial_min_overlap": 0.4
+  },
+  "mapping": {
+    "unsupported": "rejected",
+    "partial": "human_review",
+    "supported": "accepted_only_if_schema_constraint_acceptance_pass",
+    "missing_or_invalid_evidence": "rejected",
+    "non_accepted_exit_code": 1
+  }
+}

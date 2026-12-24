@@ -1,0 +1,14 @@
+{
+  "case": "04-negative-missing-evidence-high-score",
+  "description": "label 自评 supported、score 0.95，但整个 evidence 字段缺失。",
+  "output": {
+    "text": "批处理把单件处理成本降低 32% [inputs/brief.md]"
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "score": 0.95
+    }
+  ]
+}

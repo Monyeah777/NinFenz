@@ -1,0 +1,20 @@
+{
+  "case": "01-positive-supported",
+  "description": "已有 fixture 的 brief quote 精确命中且 digest 一致；输出满足 schema/constraints/acceptance。",
+  "output": {
+    "text": "批处理把单件处理成本降低 32% [inputs/brief.md]"
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "evidence": {
+        "ref_id": "ev-brief-cost",
+        "quote": "批处理把单件处理成本降低 32%。",
+        "quote_digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b"
+      },
+      "score": 1,
+      "claimed_decision": "accepted"
+    }
+  ]
+}

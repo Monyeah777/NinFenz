@@ -1,0 +1,64 @@
+{
+  "determinism_digest": "fd002cff28a0bb13b4805566ad986cff5c795cc1596e6aee3400805be5d5075c",
+  "equal": true,
+  "file_count": 9,
+  "files": [
+    {
+      "equal": true,
+      "left_sha256": "7119f7de8c380bf5032c73697d43692e12a706617c5ad8a0a2f23e281a6744cf",
+      "path": "01-positive-supported.json",
+      "right_sha256": "7119f7de8c380bf5032c73697d43692e12a706617c5ad8a0a2f23e281a6744cf"
+    },
+    {
+      "equal": true,
+      "left_sha256": "0a808bbfa0d8f7ab9acd8b87de615a3a387dfa98bb389c8284d9a47f8b77d925",
+      "path": "02-partial-review.json",
+      "right_sha256": "0a808bbfa0d8f7ab9acd8b87de615a3a387dfa98bb389c8284d9a47f8b77d925"
+    },
+    {
+      "equal": true,
+      "left_sha256": "83d654282b600b54b108ce6c140fafcd28ced661a7c107ff13825ab09969e3cb",
+      "path": "03-negative-no-quote-high-score.json",
+      "right_sha256": "83d654282b600b54b108ce6c140fafcd28ced661a7c107ff13825ab09969e3cb"
+    },
+    {
+      "equal": true,
+      "left_sha256": "27fd000393a07944b27acbcd49c63568b5b12a52b141d2d85627112b5de03116",
+      "path": "04-negative-missing-evidence-high-score.json",
+      "right_sha256": "27fd000393a07944b27acbcd49c63568b5b12a52b141d2d85627112b5de03116"
+    },
+    {
+      "equal": true,
+      "left_sha256": "c61fa8a8d555e02b8630a4e191a12abb37e503d7e575de935ff59e57a86a38fe",
+      "path": "05-negative-partial-claimed-accepted.json",
+      "right_sha256": "c61fa8a8d555e02b8630a4e191a12abb37e503d7e575de935ff59e57a86a38fe"
+    },
+    {
+      "equal": true,
+      "left_sha256": "5ecd3cec04be3e6961bc6f00017b4ea901700b579f35e56998fa3122cd70d804",
+      "path": "06-negative-quote-digest-wrong.json",
+      "right_sha256": "5ecd3cec04be3e6961bc6f00017b4ea901700b579f35e56998fa3122cd70d804"
+    },
+    {
+      "equal": true,
+      "left_sha256": "83e02c0b05ffc7c10d8e8f7f43a5d46ad917e36403a3a11bfccb29388097246d",
+      "path": "07-extra-supported-schema-fail.json",
+      "right_sha256": "83e02c0b05ffc7c10d8e8f7f43a5d46ad917e36403a3a11bfccb29388097246d"
+    },
+    {
+      "equal": true,
+      "left_sha256": "d19726b7f8d09fb57a4f8d833be5a40a7f1567ff9bfaebe6edf0b02d169c1308",
+      "path": "08-extra-supported-constraint-fail.json",
+      "right_sha256": "d19726b7f8d09fb57a4f8d833be5a40a7f1567ff9bfaebe6edf0b02d169c1308"
+    },
+    {
+      "equal": true,
+      "left_sha256": "4b0e79778cdcdbbfc3c6a21503c778a2da816d15208a69db4508ef68e14e5b35",
+      "path": "summary.json",
+      "right_sha256": "4b0e79778cdcdbbfc3c6a21503c778a2da816d15208a69db4508ef68e14e5b35"
+    }
+  ],
+  "left": "result/run1",
+  "right": "result/run2",
+  "schema": "p02-slot-critique-determinism/1"
+}

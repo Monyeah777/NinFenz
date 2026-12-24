@@ -1,0 +1,18 @@
+{
+  "case": "08-extra-supported-constraint-fail",
+  "description": "证据有效且 label=supported，但输出未带 [inputs/brief.md]，must_cite 失败，constraint_ok=0。",
+  "output": {
+    "text": "批处理把单件处理成本降低 32%"
+  },
+  "proposals": [
+    {
+      "slot": "cards",
+      "label": "supported",
+      "evidence": {
+        "ref_id": "ev-brief-cost",
+        "quote": "批处理把单件处理成本降低 32%。",
+        "quote_digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b"
+      }
+    }
+  ]
+}

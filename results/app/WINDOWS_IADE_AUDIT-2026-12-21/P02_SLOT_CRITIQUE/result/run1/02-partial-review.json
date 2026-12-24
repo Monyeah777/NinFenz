@@ -1,0 +1,252 @@
+{
+  "accepted": false,
+  "case": "02-partial-review",
+  "checks": [
+    {
+      "id": "output_schema",
+      "kind": "schema",
+      "message": "output 满足 output_schema",
+      "path": "$",
+      "verdict": "pass"
+    },
+    {
+      "id": "len_text",
+      "kind": "length_max",
+      "message": "constraint len_text (length_max) 通过",
+      "path": "$.text",
+      "verdict": "pass"
+    },
+    {
+      "id": "cite_src",
+      "kind": "must_cite",
+      "message": "constraint cite_src (must_cite) 通过",
+      "path": "$.text",
+      "verdict": "pass"
+    },
+    {
+      "id": "has_text",
+      "kind": "schema_required",
+      "message": "acceptance has_text (schema_required) 通过",
+      "path": "$",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:context_refs",
+      "kind": "evidence_context",
+      "message": "verified 3 context_refs: digest == sha256(text), ref_id unique",
+      "path": "$.context_refs",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:evidence_present",
+      "kind": "evidence_present",
+      "message": "evidence object present (ref_id=ev-metrics-cost)",
+      "path": "$.slots[0].evidence",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:evidence_ref",
+      "kind": "evidence_ref",
+      "message": "ref_id ev-metrics-cost resolves to chunk-metrics-01 and context digest matches sha256(text)",
+      "path": "$.slots[0].evidence.ref_id",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:quote_located",
+      "kind": "quote_located",
+      "message": "quote found verbatim in ev-metrics-cost (chunk-metrics-01)",
+      "path": "$.slots[0].evidence.quote",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:quote_digest",
+      "kind": "quote_digest",
+      "message": "quote_digest matches sha256(quote)",
+      "path": "$.slots[0].evidence.quote_digest",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:label",
+      "kind": "critique_label",
+      "message": "claimed label=partial; computed label=partial (evidence_match=0.588235)",
+      "path": "$.slots[0].label",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:score",
+      "kind": "critique_score",
+      "message": "claimed score=0.87647; recomputed score=0.876470 from frozen weights; claimed score is not trusted",
+      "path": "$.slots[0].score",
+      "verdict": "pass"
+    },
+    {
+      "id": "critique:cards:decision",
+      "kind": "critique_mapping",
+      "message": "claimed decision=human_review; mapped decision=human_review",
+      "path": "$.slots[0].claimed_decision",
+      "verdict": "pass"
+    }
+  ],
+  "context_refs": [
+    {
+      "chunk_id": "chunk-brief-01",
+      "digest": "fdeeb08299309d933dd5fc2d996bdbf331fcfdc8ab9975e484cabe3d6667361b",
+      "ref_id": "ev-brief-cost",
+      "text": "批处理把单件处理成本降低 32%。"
+    },
+    {
+      "chunk_id": "chunk-brief-02",
+      "digest": "2cdec62f530a8be2155e794f468d28c46e5ece5dcb09e98b595ae7c157affeea",
+      "ref_id": "ev-brief-audit",
+      "text": "客户需要可复现、可审计的上下文清单。"
+    },
+    {
+      "chunk_id": "chunk-metrics-01",
+      "digest": "9d0e61cb7ec907b67644c4a656e6dd1d14f8d3a7215a566c1a0b179df5dd9a6e",
+      "ref_id": "ev-metrics-cost",
+      "text": "指标：单件成本从 12.50 元降到 8.50 元。"
+    }
+  ],
+  "context_refs_valid": true,
+  "decision": "human_review",
+  "description": "metrics quote 有效但只覆盖候选文本的 0.588235；label=partial，应进 human review。",
+  "exit_code": 1,
+  "implementation": {
+    "core_path": "app/core/target/debug/nf-app-core.exe",
+    "core_sha256": "d7eddd59d31bc16960a8be74fdc951c8679a850d25ba6337a1467c2a3afd55f5",
+    "grounding_default_threshold": 0.8,
+    "grounding_path": "desktop/src/core/grounding.py",
+    "grounding_sha256": "4f9eeb06fa6ed41160ab8612cb7cbe78b0a44c426b0f17585e1e5c873fc58a57",
+    "harness_path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P02_SLOT_CRITIQUE/harness.py",
+    "harness_sha256": "4810d4a49e62dcfe67471ded5f7a5b844e3a59976aa7f37a2b61b36dd9d6a0e5",
+    "task_path": "app/fixtures/context-manifests/task.json",
+    "task_root": "app/fixtures/context-manifests/root",
+    "task_sha256": "84113f8b06f3a37c8e6d341c3d8d135da717673d1a51ce16f12558f8503d8e6b",
+    "weights_path": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P02_SLOT_CRITIQUE/weights_frozen.json",
+    "weights_sha256": "a87db08def73281996a0f18115b0a95f696c04434835325da1a2a85eb43b58fe"
+  },
+  "proposal": {
+    "output": {
+      "text": "单件成本降到 8.50 元，是否达标仍待确认 [inputs/brief.md]"
+    },
+    "slots": [
+      {
+        "claimed_decision": "human_review",
+        "evidence": {
+          "quote": "指标：单件成本从 12.50 元降到 8.50 元。",
+          "quote_digest": "9d0e61cb7ec907b67644c4a656e6dd1d14f8d3a7215a566c1a0b179df5dd9a6e",
+          "ref_id": "ev-metrics-cost"
+        },
+        "label": "partial",
+        "score": 0.87647,
+        "slot": "cards"
+      }
+    ]
+  },
+  "result_digest": "4ff09b73c078829f1ed97091435dde755e4e07c5db9f272e9b73e37ebb1eb428",
+  "schema": "slot-critique/1",
+  "slot_task_submission": {
+    "checks": [
+      {
+        "id": "output_schema",
+        "kind": "schema",
+        "message": "output 满足 output_schema",
+        "path": "$",
+        "verdict": "pass"
+      },
+      {
+        "id": "len_text",
+        "kind": "length_max",
+        "message": "constraint len_text (length_max) 通过",
+        "path": "$.text",
+        "verdict": "pass"
+      },
+      {
+        "id": "cite_src",
+        "kind": "must_cite",
+        "message": "constraint cite_src (must_cite) 通过",
+        "path": "$.text",
+        "verdict": "pass"
+      },
+      {
+        "id": "has_text",
+        "kind": "schema_required",
+        "message": "acceptance has_text (schema_required) 通过",
+        "path": "$",
+        "verdict": "pass"
+      }
+    ],
+    "id": "sub_471d893d5e159f4a",
+    "issues": [],
+    "model": null,
+    "output": {
+      "text": "单件成本降到 8.50 元，是否达标仍待确认 [inputs/brief.md]"
+    },
+    "output_digest": "b7e4811bb8fbbe42f257ceaaabc4a556562d62e305971703abad5e3c474e485a",
+    "schema": "nf-slot-task-submission/1",
+    "status": "accepted",
+    "submission_digest": "471d893d5e159f4ab03fb53f19a169eb3d27b31d188446334d2ca52a3e6d346b",
+    "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+    "task_id": "st_2cc2f34943b00f10"
+  },
+  "slots": [
+    {
+      "evidence": {
+        "quote": "指标：单件成本从 12.50 元降到 8.50 元。",
+        "quote_digest": "9d0e61cb7ec907b67644c4a656e6dd1d14f8d3a7215a566c1a0b179df5dd9a6e",
+        "ref_id": "ev-metrics-cost"
+      },
+      "label": "partial",
+      "score": 0.87647,
+      "signals": {
+        "constraint_ok": 1.0,
+        "evidence_match": 0.588235,
+        "schema_fit": 1.0
+      },
+      "slot": "cards"
+    }
+  ],
+  "task_ref": {
+    "slot": {
+      "form_id": "cards",
+      "path": "units.cards",
+      "template_id": "tmpl_cards_start",
+      "unit_id": "cards"
+    },
+    "source_path": "app/fixtures/context-manifests/task.json",
+    "source_sha256": "84113f8b06f3a37c8e6d341c3d8d135da717673d1a51ce16f12558f8503d8e6b",
+    "task_digest": "2cc2f34943b00f106d9298a0a464ba2d81deaf54ece92c86dff3b8b212be8156",
+    "task_id": "st_2cc2f34943b00f10"
+  },
+  "weights": {
+    "components": [
+      "schema_fit",
+      "evidence_match",
+      "constraint_ok"
+    ],
+    "evidence": {
+      "citation_strip_regex": "\\[[^\\[\\]]+\\]",
+      "context_digest": "sha256(text_utf8)",
+      "match_measure": "grounding.overlap(claim_without_citations, quote)",
+      "partial_min_overlap": 0.4,
+      "quote_digest": "sha256(quote_utf8)",
+      "supported_min_overlap": 0.8
+    },
+    "frozen_before_run": true,
+    "mapping": {
+      "missing_or_invalid_evidence": "rejected",
+      "non_accepted_exit_code": 1,
+      "partial": "human_review",
+      "supported": "accepted_only_if_schema_constraint_acceptance_pass",
+      "unsupported": "rejected"
+    },
+    "schema": "p02-slot-critique-weights/1",
+    "score_decimals": 6,
+    "weights": {
+      "constraint_ok": 0.2,
+      "evidence_match": 0.3,
+      "schema_fit": 0.5
+    }
+  },
+  "weights_sha256": "a87db08def73281996a0f18115b0a95f696c04434835325da1a2a85eb43b58fe"
+}
