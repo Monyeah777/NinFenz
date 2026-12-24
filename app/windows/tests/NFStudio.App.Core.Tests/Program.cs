@@ -272,6 +272,16 @@ finally { try { Directory.Delete(szdir, true); } catch { } try { File.Delete(szd
 // 2026-12-23 安全整改续回归（新文件 SecurityRegressions.cs）
 NFStudio.App.Core.Tests.SecurityRegressions.Run(Check);
 
+// 2026-12-24 A-08：FailureKind / Retryable 单测
+{
+    static NFStudio.CoreClient.CoreError Err(string code, int exit) => new(code, "m", "f", exit);
+    Check(Err("NF-X-001", 1).Kind == NFStudio.CoreClient.FailureKind.Validation, "FailureKind validation");
+    Check(Err("NF-X-002", 2).Kind == NFStudio.CoreClient.FailureKind.Usage, "FailureKind usage");
+    Check(Err("NF-X-003", 3).Kind == NFStudio.CoreClient.FailureKind.PermissionDenied, "FailureKind permission");
+    Check(Err("NF-X-004", 4).Kind == NFStudio.CoreClient.FailureKind.DependencyMissing, "FailureKind dependency");
+    Check(Err("NF-X-TIMEOUT", 1).Kind == NFStudio.CoreClient.FailureKind.Transient, "FailureKind timeout");
+    Check(Err("NF-X-TIMEOUT", 1).Retryable && Err("NF-X-003", 3).Retryable == false, "Retryable classification");
+}
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

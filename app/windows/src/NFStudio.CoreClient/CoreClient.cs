@@ -5,7 +5,46 @@ using System.Text.Json.Nodes;
 
 namespace NFStudio.CoreClient;
 
-public sealed record CoreError(string Code, string Message, string Fix, int Exit, string? Path = null);
+/// <summary>A-08：CoreError 的结构化失败类别，页面据此决定提示/重试/是否可继续。</summary>
+public enum FailureKind
+{
+    Validation,
+    Usage,
+    PermissionDenied,
+    DependencyMissing,
+    Conflict,
+    Cancelled,
+    Transient,
+    Internal,
+    Unknown,
+}
+
+public sealed record CoreError(string Code, string Message, string Fix, int Exit, string? Path = null)
+{
+    /// <summary>按核心的 exit 约定 + 可识别的错误码族归类。</summary>
+    public FailureKind Kind
+    {
+        get
+        {
+            var c = Code.ToUpperInvariant();
+            if (c.Contains("CANCEL") || c.Contains("ABORT")) return FailureKind.Cancelled;
+            if (c.Contains("TIMEOUT") || c.Contains("LOCK") || c.Contains("BUSY")) return FailureKind.Transient;
+            if (c.Contains("CONFLICT")) return FailureKind.Conflict;
+            return Exit switch
+            {
+                1 => FailureKind.Validation,
+                2 => FailureKind.Usage,
+                3 => FailureKind.PermissionDenied,
+                4 => FailureKind.DependencyMissing,
+                > 4 => FailureKind.Internal,
+                _ => FailureKind.Unknown,
+            };
+        }
+    }
+
+    /// <summary>仅超时/锁等暂时性失败与取消可重试；权限/校验类重试无意义。</summary>
+    public bool Retryable => Kind is FailureKind.Transient or FailureKind.Cancelled;
+}
 
 public sealed record CoreResponse(bool Ok, int Exit, JsonNode? Result, CoreError? Error)
 {
