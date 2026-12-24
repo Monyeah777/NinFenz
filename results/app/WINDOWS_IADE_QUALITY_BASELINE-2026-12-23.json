@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T13:08:01.337032+00:00",
-  "head": "80a433a376e70b2330d9646392c5f28372138fa8",
+  "generated_at": "2026-12-24T14:30:21.400446+00:00",
+  "head": "73002575137ee8d1755b6d51a5cd68833837eb35",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,17 +11,17 @@
       "get_awaiter_result": 2,
       "thread_sleep": 1,
       "empty_catch": 0,
-      "json_object": 2186,
-      "json_node": 187,
-      "get_value_generic": 260,
+      "json_object": 2051,
+      "json_node": 182,
+      "get_value_generic": 254,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 2543,
+      "total": 3126,
       "max_lines": 123,
-      "ge_60": 23,
+      "ge_60": 21,
       "ge_100": 1,
       "top": [
         {
@@ -55,22 +55,10 @@
           "signature": "private void RefreshAll()"
         },
         {
-          "lines": 77,
-          "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
-          "start": 521,
-          "signature": "private void BuildForm(JsonObject form, JsonObject? values)"
-        },
-        {
           "lines": 76,
           "file": "NFStudio.App/MainWindow.xaml.cs",
           "start": 83,
           "signature": "public async Task BeginStartupAsync()"
-        },
-        {
-          "lines": 75,
-          "file": "NFStudio.App/Pages/DatasetPage.xaml.cs",
-          "start": 713,
-          "signature": "private JsonObject BuildBindingDraft()"
         },
         {
           "lines": 75,
@@ -95,17 +83,29 @@
           "file": "NFStudio.App/Pages/WorkbenchPage.Agent.cs",
           "start": 304,
           "signature": "private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)"
+        },
+        {
+          "lines": 67,
+          "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
+          "start": 395,
+          "signature": "private void BuildForm(ObjectFormView form, ObjectFieldValues? values)"
+        },
+        {
+          "lines": 65,
+          "file": "NFStudio.App.Core/RecipeCardService.cs",
+          "start": 91,
+          "signature": "public CoreResponse StartDraft(string recipeId, string? title = null)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
-        "cs_files": 97,
-        "cs_lines": 24438
+        "cs_files": 99,
+        "cs_lines": 23979
       },
       "NFStudio.App.Core": {
-        "cs_files": 139,
-        "cs_lines": 14259
+        "cs_files": 153,
+        "cs_lines": 17053
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 319
+      "app_test_files": 321
     }
   },
   "targets": {
