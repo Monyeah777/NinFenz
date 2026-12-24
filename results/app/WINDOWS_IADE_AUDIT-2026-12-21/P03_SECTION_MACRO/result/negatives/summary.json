@@ -1,0 +1,49 @@
+{
+  "all_blocked_as_expected": true,
+  "case_count": 3,
+  "cases": [
+    {
+      "admission_pass": {
+        "execution_closed": true,
+        "interface_stable": false,
+        "verification_reachable": true
+      },
+      "blocked_as_expected": true,
+      "case": "N1",
+      "dictionary_eligible": false,
+      "frequency": 2,
+      "name": "port_or_resource_mismatch",
+      "rewritten": false,
+      "text_only_would_merge": true,
+      "text_similarity": 0.996471
+    },
+    {
+      "admission_pass": {
+        "execution_closed": true,
+        "interface_stable": true,
+        "verification_reachable": false
+      },
+      "blocked_as_expected": true,
+      "case": "N2",
+      "diagnostic_expand_pass": true,
+      "dictionary_eligible": false,
+      "frequency": 2,
+      "name": "verifier_swallowed_after_text_expand",
+      "rewritten": false
+    },
+    {
+      "admission_pass": {
+        "execution_closed": false,
+        "interface_stable": false,
+        "verification_reachable": false
+      },
+      "blocked_as_expected": true,
+      "case": "N3",
+      "dictionary_eligible": false,
+      "frequency": 0,
+      "name": "shared_internal_node_and_port_conflict",
+      "rewritten": false
+    }
+  ],
+  "schema": "nf-p03-negatives-summary/1-scratch"
+}

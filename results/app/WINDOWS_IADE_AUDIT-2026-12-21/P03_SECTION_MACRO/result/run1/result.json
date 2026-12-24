@@ -1,0 +1,354 @@
+{
+  "admissions": {
+    "execution_closed": {
+      "checked_occurrences": [
+        "c02a",
+        "c03a"
+      ],
+      "occurrences": [
+        {
+          "occurrence": "c02a",
+          "order_matches_contract": true,
+          "pass": true,
+          "unexposed_outputs": [],
+          "unresolved_inputs": [],
+          "weak_order_edges": [
+            "c02a.scope->c02a.produce",
+            "c02a.produce->c02a.emit",
+            "c02a.emit->c02a.boundary"
+          ]
+        },
+        {
+          "occurrence": "c03a",
+          "order_matches_contract": true,
+          "pass": true,
+          "unexposed_outputs": [],
+          "unresolved_inputs": [],
+          "weak_order_edges": [
+            "c03a.scope->c03a.produce",
+            "c03a.produce->c03a.emit",
+            "c03a.emit->c03a.boundary"
+          ]
+        }
+      ],
+      "pass": true,
+      "reason": null,
+      "rule": "every in-port is supplied by an internal dependency or exposed as a macro input; every out-port is consumed internally or exposed as a macro output; internal weak order matches the contract"
+    },
+    "interface_stable": {
+      "checked_occurrences": [
+        "c02a",
+        "c03a"
+      ],
+      "occurrences": [
+        {
+          "mismatches": [],
+          "occurrence": "c02a",
+          "pass": true
+        },
+        {
+          "mismatches": [],
+          "occurrence": "c03a",
+          "pass": true
+        }
+      ],
+      "pass": true,
+      "reason": null
+    },
+    "verification_reachable": {
+      "checks": [
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c02a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "produce",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c02a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "emit",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c03a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "produce",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c03a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "emit",
+          "unknown_hooks": []
+        }
+      ],
+      "effectful_roles": [
+        "produce",
+        "emit"
+      ],
+      "known_hook_ids": [
+        "check32"
+      ],
+      "pass": true,
+      "reason": null,
+      "rule": "for every effectful role of every counted occurrence, node.verifier_hooks and contract.verifier_requirements must share at least one known existing verifier hook"
+    }
+  },
+  "cost": {
+    "definition": "L(x) = UTF-8 bytes of canonical JSON (ensure_ascii=False, sort_keys=True, separators=(',', ':')). L(g) is mean inline occurrence-subgraph bytes; each occurrence node carries its section text in the inline form. L(M_g)=macro canonical bytes; L(rule_g)=remaining compressed bytes (L(compressed)-L(M_g)). delta=freq*L(g)-L(M_g)-L(rule_g)=sum(inline occurrence bytes)-L(compressed). Reuse/Cut/Risk terms are not added.",
+    "delta_bytes": 1803,
+    "delta_positive": true,
+    "delta_ratio": 0.18012,
+    "freq_times_l_g_bytes": 10010,
+    "frequency": 2,
+    "l_compressed_bytes": 8207,
+    "l_g_mean_bytes": 5005.0,
+    "l_macro_bytes": 2553,
+    "l_rule_bytes": 5654,
+    "occurrences": [
+      {
+        "edge_count": 10,
+        "inline_bytes": 5041,
+        "inline_sha256": "ba5cc29874da11cd21f2b3822f19b2b06f16188d6d65392d66a734a8a914c887",
+        "node_count": 4,
+        "occurrence": "c02a"
+      },
+      {
+        "edge_count": 10,
+        "inline_bytes": 4969,
+        "inline_sha256": "bfa4fcaa1ab4f3909cb77bb66f26bb8233b9921af19d59d95aad9bbb65508af4",
+        "node_count": 4,
+        "occurrence": "c03a"
+      }
+    ],
+    "original_inline_bytes_total": 10010,
+    "raw_section_text_bytes_total": 2892,
+    "raw_text_only_delta_bytes": -5315,
+    "raw_text_only_positive": false,
+    "sensitivity_note": "The primary delta is graph-level accounting: each inline occurrence includes node metadata plus section text. Counting only raw section-text bytes against the whole compressed representation is NOT positive here; do not read the primary delta as a pure-text compression ratio."
+  },
+  "dictionary_eligible": true,
+  "digests": {
+    "canonicalization": "json.dumps(ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')",
+    "compressed_canonical_bytes": 8207,
+    "compressed_sha256": "921bafe24ac2ee8b4e5eab30a3bc2bc54eaecdb7702fc1a74c4baa34cbd12809",
+    "macro_canonical_bytes": 2553,
+    "macro_sha256": "2132a962ece470533c8c107122acb426b1eac0fdac32925b3df8d93d6305596f"
+  },
+  "expansion": {
+    "all_text_bytes_equal": true,
+    "all_text_sha256_equal": true,
+    "checked_nodes": 8,
+    "edges_equal": true,
+    "expanded_edges_sha256": "a6f27fe829be3aa7a18218fb919daa7120be4f0bf175947a2286b18baf3eb4b0",
+    "expanded_nodes_sha256": "140e0afdf757d7db99e1f74aba407fd041431c453921562a755ab057536b1fac",
+    "nodes": [
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "node_id": "c02a.scope",
+        "original_sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "role": "scope",
+        "sha256_equal": true,
+        "source": {
+          "end": 34,
+          "heading": "## 1. 职责",
+          "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+          "sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+          "start": 29
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "node_id": "c02a.produce",
+        "original_sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "role": "produce",
+        "sha256_equal": true,
+        "source": {
+          "end": 65,
+          "heading": "## 3. 产出面（可机验）",
+          "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+          "sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+          "start": 57
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "7471ba88186966d7f0000eef0abcdea340b3fd1b3c293e88a4eb8e9ecd17fa62",
+        "node_id": "c02a.emit",
+        "original_sha256": "7471ba88186966d7f0000eef0abcdea340b3fd1b3c293e88a4eb8e9ecd17fa62",
+        "role": "emit",
+        "sha256_equal": true,
+        "source": {
+          "end": 79,
+          "heading": "## 4. 事件联动（机读契约）",
+          "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+          "sha256": "7471ba88186966d7f0000eef0abcdea340b3fd1b3c293e88a4eb8e9ecd17fa62",
+          "start": 66
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "d8bac381c118a3340c6f3de4ad0eeb1ed9c3a437cd42492557c81da1d9767a01",
+        "node_id": "c02a.boundary",
+        "original_sha256": "d8bac381c118a3340c6f3de4ad0eeb1ed9c3a437cd42492557c81da1d9767a01",
+        "role": "boundary",
+        "sha256_equal": true,
+        "source": {
+          "end": 84,
+          "heading": "## 5. 边界与不宣称",
+          "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+          "sha256": "d8bac381c118a3340c6f3de4ad0eeb1ed9c3a437cd42492557c81da1d9767a01",
+          "start": 80
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "node_id": "c03a.scope",
+        "original_sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "role": "scope",
+        "sha256_equal": true,
+        "source": {
+          "end": 34,
+          "heading": "## 1. 职责",
+          "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+          "sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+          "start": 29
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "node_id": "c03a.produce",
+        "original_sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "role": "produce",
+        "sha256_equal": true,
+        "source": {
+          "end": 65,
+          "heading": "## 3. 产出面（可机验）",
+          "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+          "sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+          "start": 57
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "1184a4d47d03661fa6ae65279e350b5d142b59bb37d1f29a11fe0786a18e830d",
+        "node_id": "c03a.emit",
+        "original_sha256": "1184a4d47d03661fa6ae65279e350b5d142b59bb37d1f29a11fe0786a18e830d",
+        "role": "emit",
+        "sha256_equal": true,
+        "source": {
+          "end": 79,
+          "heading": "## 4. 事件联动（机读契约）",
+          "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+          "sha256": "1184a4d47d03661fa6ae65279e350b5d142b59bb37d1f29a11fe0786a18e830d",
+          "start": 66
+        }
+      },
+      {
+        "bytes_equal": true,
+        "expanded_sha256": "f31dcd1e703917fdc0a3c8ea19c7eff9e33cd0ee87d08f40b405cb15a9d6f0f8",
+        "node_id": "c03a.boundary",
+        "original_sha256": "f31dcd1e703917fdc0a3c8ea19c7eff9e33cd0ee87d08f40b405cb15a9d6f0f8",
+        "role": "boundary",
+        "sha256_equal": true,
+        "source": {
+          "end": 84,
+          "heading": "## 5. 边界与不宣称",
+          "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+          "sha256": "f31dcd1e703917fdc0a3c8ea19c7eff9e33cd0ee87d08f40b405cb15a9d6f0f8",
+          "start": 80
+        }
+      }
+    ],
+    "nodes_equal": true,
+    "original_edges_sha256": "a6f27fe829be3aa7a18218fb919daa7120be4f0bf175947a2286b18baf3eb4b0",
+    "original_nodes_sha256": "140e0afdf757d7db99e1f74aba407fd041431c453921562a755ab057536b1fac",
+    "pass": true
+  },
+  "frequency_ok": true,
+  "inputs": {
+    "candidate_sha256": "c07f5e54973eac2ea771c9af4d04b57b4b59c86aa369b1505392a729dc1586eb",
+    "harness_sha256": "571b7f47d6da46ddde962b52d68239688539b41da5e3eb0873be2bc122be83ee",
+    "section_graph_sha256": "de11f9e03220c35c1bdff515803caf856a560fe0c47c412a427695c3f9c3983c"
+  },
+  "occurrences": {
+    "conflicts": [],
+    "counted_occurrences": [
+      "c02a",
+      "c03a"
+    ],
+    "declared_occurrences": [
+      "c02a",
+      "c03a"
+    ],
+    "distinct_documents": 2,
+    "frequency": 2,
+    "invalid_occurrences": []
+  },
+  "schema": "nf-p03-run-result/1-scratch",
+  "source_integrity": {
+    "all_pass": true,
+    "checked": 8,
+    "failed": [],
+    "passed": 8
+  },
+  "task": "P-03 scratch-only section macro",
+  "template_roundtrip": {
+    "c02a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    },
+    "c03a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    }
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "admissions": {
+    "execution_closed": {
+      "checked_occurrences": [
+        "c02a",
+        "c03a"
+      ],
+      "occurrences": [
+        {
+          "occurrence": "c02a",
+          "order_matches_contract": true,
+          "pass": true,
+          "unexposed_outputs": [],
+          "unresolved_inputs": [],
+          "weak_order_edges": [
+            "c02a.scope->c02a.produce",
+            "c02a.produce->c02a.emit",
+            "c02a.emit->c02a.boundary"
+          ]
+        },
+        {
+          "occurrence": "c03a",
+          "order_matches_contract": true,
+          "pass": true,
+          "unexposed_outputs": [],
+          "unresolved_inputs": [],
+          "weak_order_edges": [
+            "c03a.scope->c03a.produce",
+            "c03a.produce->c03a.emit",
+            "c03a.emit->c03a.boundary"
+          ]
+        }
+      ],
+      "pass": true,
+      "reason": null,
+      "rule": "every in-port is supplied by an internal dependency or exposed as a macro input; every out-port is consumed internally or exposed as a macro output; internal weak order matches the contract"
+    },
+    "interface_stable": {
+      "checked_occurrences": [
+        "c02a",
+        "c03a"
+      ],
+      "occurrences": [
+        {
+          "mismatches": [],
+          "occurrence": "c02a",
+          "pass": true
+        },
+        {
+          "mismatches": [
+            {
+              "actual": "domain_pack_assets",
+              "expected": "domain_pack_outputs",
+              "field": "resource_family",
+              "role": "produce"
+            },
+            {
+              "actual_type": "event{subdivisions:string,checked:number,tick:number}",
+              "concrete_port": "c03_spec_ready",
+              "expected_type": "event{subdivisions:number,checked:number,tick:number}",
+              "field": "out_port",
+              "message": "type mismatch",
+              "port": "ready",
+              "role": "emit"
+            }
+          ],
+          "occurrence": "c03a",
+          "pass": false
+        }
+      ],
+      "pass": false,
+      "reason": "signature/resource/verifier mismatch or no counted occurrence"
+    },
+    "verification_reachable": {
+      "checks": [
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c02a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "produce",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c02a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "emit",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c03a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "produce",
+          "unknown_hooks": []
+        },
+        {
+          "contract_hooks": [
+            "check32"
+          ],
+          "node_hooks": [
+            "check32"
+          ],
+          "occurrence": "c03a",
+          "pass": true,
+          "reachable_hooks": [
+            "check32"
+          ],
+          "reasons": [],
+          "role": "emit",
+          "unknown_hooks": []
+        }
+      ],
+      "effectful_roles": [
+        "produce",
+        "emit"
+      ],
+      "known_hook_ids": [
+        "check32"
+      ],
+      "pass": true,
+      "reason": null,
+      "rule": "for every effectful role of every counted occurrence, node.verifier_hooks and contract.verifier_requirements must share at least one known existing verifier hook"
+    }
+  },
+  "blocked": true,
+  "case": "N1",
+  "dictionary_eligible": false,
+  "frequency_ok": true,
+  "mutations": [
+    "graph node c03a.emit out_port c03_spec_ready.type: event{subdivisions:number,...} -> event{subdivisions:string,...} (scratch annotation only; source text unchanged)",
+    "graph node c03a.produce.resource_family: domain_pack_outputs -> domain_pack_assets"
+  ],
+  "name": "port_or_resource_mismatch",
+  "occurrences": {
+    "conflicts": [],
+    "counted_occurrences": [
+      "c02a",
+      "c03a"
+    ],
+    "declared_occurrences": [
+      "c02a",
+      "c03a"
+    ],
+    "distinct_documents": 2,
+    "frequency": 2,
+    "invalid_occurrences": []
+  },
+  "purpose": "two near-identical section texts but a port type and resource_family differ; a text-similarity-only merge must be refused",
+  "rewritten": false,
+  "source_integrity": {
+    "all_pass": true,
+    "checked": 8,
+    "failed": [],
+    "passed": 8
+  },
+  "template_roundtrip": {
+    "c02a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    },
+    "c03a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    }
+  },
+  "text_only_would_merge": true,
+  "text_similarity": 0.996471
+}

@@ -1,0 +1,31 @@
+{
+  "bundle_sha256": "0afe6a7f8999cb838e944a397bc2ed6b5b0dccc20caff5720997eb07b10920e1",
+  "dir1": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P03_SECTION_MACRO/result/run1",
+  "dir2": "results/app/WINDOWS_IADE_AUDIT-2026-12-21/P03_SECTION_MACRO/result/run2",
+  "equal": true,
+  "file_count": 3,
+  "files": [
+    {
+      "bytes": 8207,
+      "equal": true,
+      "path": "compressed.canonical.json",
+      "run1_sha256": "921bafe24ac2ee8b4e5eab30a3bc2bc54eaecdb7702fc1a74c4baa34cbd12809",
+      "run2_sha256": "921bafe24ac2ee8b4e5eab30a3bc2bc54eaecdb7702fc1a74c4baa34cbd12809"
+    },
+    {
+      "bytes": 2553,
+      "equal": true,
+      "path": "macro.canonical.json",
+      "run1_sha256": "2132a962ece470533c8c107122acb426b1eac0fdac32925b3df8d93d6305596f",
+      "run2_sha256": "2132a962ece470533c8c107122acb426b1eac0fdac32925b3df8d93d6305596f"
+    },
+    {
+      "bytes": 12157,
+      "equal": true,
+      "path": "result.json",
+      "run1_sha256": "8988142702815f87f1d82ffe493613f353899adc3c1d3059a1ef14aa88901d3a",
+      "run2_sha256": "8988142702815f87f1d82ffe493613f353899adc3c1d3059a1ef14aa88901d3a"
+    }
+  ],
+  "schema": "nf-p03-determinism/1-scratch"
+}

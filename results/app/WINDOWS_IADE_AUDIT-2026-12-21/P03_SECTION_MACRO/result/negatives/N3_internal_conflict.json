@@ -1,0 +1,95 @@
+{
+  "admissions": {
+    "execution_closed": {
+      "checked_occurrences": [],
+      "pass": false,
+      "reason": "no non-conflicting occurrences"
+    },
+    "interface_stable": {
+      "checked_occurrences": [],
+      "occurrences": [],
+      "pass": false,
+      "reason": "signature/resource/verifier mismatch or no counted occurrence"
+    },
+    "verification_reachable": {
+      "checked_occurrences": [],
+      "pass": false,
+      "reason": "no non-conflicting occurrences"
+    }
+  },
+  "blocked": true,
+  "case": "N3",
+  "dictionary_eligible": false,
+  "frequency_ok": false,
+  "mutations": [
+    "graph node c03a.emit.id -> c02a.emit (same internal node now referenced by both occurrences)",
+    "candidate c03a.nodes.emit -> c02a.emit; c03a.port_map ready/conflict -> c02_spec_ready/c02_spec_conflict",
+    "shared c02a.emit out_ports appended duplicate name c02_spec_ready with event{subdivisions:string,...} (conflicting type)"
+  ],
+  "name": "shared_internal_node_and_port_conflict",
+  "occurrences": {
+    "conflicts": [
+      {
+        "count": 2,
+        "node_id": "c02a.emit",
+        "occurrences": [
+          "c02a",
+          "c03a"
+        ],
+        "type": "duplicate_node_id"
+      },
+      {
+        "node_id": "c02a.emit",
+        "occurrences": [
+          "c02a",
+          "c03a"
+        ],
+        "type": "cross_occurrence_shared_node"
+      },
+      {
+        "count": 2,
+        "direction": "out",
+        "node_id": "c02a.emit",
+        "occurrences": [
+          "c02a",
+          "c03a"
+        ],
+        "port": "c02_spec_ready",
+        "type": "duplicate_port_name"
+      }
+    ],
+    "counted_occurrences": [],
+    "declared_occurrences": [
+      "c02a",
+      "c03a"
+    ],
+    "distinct_documents": 0,
+    "frequency": 0,
+    "invalid_occurrences": [
+      "c02a",
+      "c03a"
+    ]
+  },
+  "purpose": "two occurrences share an internal node and its port list has a duplicate conflicting-type name; both occurrences must be invalidated, not counted, and not rewritten",
+  "rewritten": false,
+  "source_integrity": {
+    "all_pass": true,
+    "checked": 8,
+    "failed": [],
+    "passed": 8
+  },
+  "template_roundtrip": {
+    "c02a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    },
+    "c03a": {
+      "boundary": true,
+      "emit": true,
+      "produce": true,
+      "scope": true
+    }
+  }
+}

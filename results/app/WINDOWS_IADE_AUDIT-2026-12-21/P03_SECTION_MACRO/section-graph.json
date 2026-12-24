@@ -1,0 +1,423 @@
+{
+  "candidate_sha256": "ab44303faa8d62ca6afb6f4d1f5b18bdd4a968358b01fa3d518d873b624206fb",
+  "documents": {
+    "c02a": {
+      "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+      "sha256": "300dc95ed2fb7ce08b94fc83f34709dc3649f9fbeb7d4c0e9eb56e0488a917cb"
+    },
+    "c03a": {
+      "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+      "sha256": "7381a54af928e16eb84061a389beab1e95d2915bab1e6374cff56b51ee82b356"
+    }
+  },
+  "edges": [
+    {
+      "from": "c02a.scope",
+      "id": "c02a.weak.0",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c02a.produce"
+    },
+    {
+      "from": "c02a.produce",
+      "id": "c02a.weak.1",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c02a.emit"
+    },
+    {
+      "from": "c02a.emit",
+      "id": "c02a.weak.2",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c02a.boundary"
+    },
+    {
+      "direction": "in",
+      "external": true,
+      "from": "EXTERNAL:asset_bundle",
+      "id": "c02a.in.produce.domain_assets",
+      "kind": "depends",
+      "ports": [
+        "domain_assets"
+      ],
+      "to": "c02a.produce"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.emit",
+      "id": "c02a.out.emit.conflict",
+      "kind": "produces",
+      "ports": [
+        "c02_spec_conflict"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.emit",
+      "id": "c02a.out.emit.ready",
+      "kind": "produces",
+      "ports": [
+        "c02_spec_ready"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.produce",
+      "id": "c02a.out.produce.outputs/CONCEPT_DAG.graphml",
+      "kind": "produces",
+      "ports": [
+        "outputs/CONCEPT_DAG.graphml"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.produce",
+      "id": "c02a.out.produce.outputs/DOMAIN_SPEC.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/DOMAIN_SPEC.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.produce",
+      "id": "c02a.out.produce.outputs/REPORT.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/REPORT.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c02a.produce",
+      "id": "c02a.out.produce.outputs/charts/*.vega.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/charts/*.vega.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "from": "c03a.scope",
+      "id": "c03a.weak.0",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c03a.produce"
+    },
+    {
+      "from": "c03a.produce",
+      "id": "c03a.weak.1",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c03a.emit"
+    },
+    {
+      "from": "c03a.emit",
+      "id": "c03a.weak.2",
+      "kind": "weak_order",
+      "ports": [],
+      "to": "c03a.boundary"
+    },
+    {
+      "direction": "in",
+      "external": true,
+      "from": "EXTERNAL:asset_bundle",
+      "id": "c03a.in.produce.domain_assets",
+      "kind": "depends",
+      "ports": [
+        "domain_assets"
+      ],
+      "to": "c03a.produce"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.emit",
+      "id": "c03a.out.emit.conflict",
+      "kind": "produces",
+      "ports": [
+        "c03_spec_conflict"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.emit",
+      "id": "c03a.out.emit.ready",
+      "kind": "produces",
+      "ports": [
+        "c03_spec_ready"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.produce",
+      "id": "c03a.out.produce.outputs/CONCEPT_DAG.graphml",
+      "kind": "produces",
+      "ports": [
+        "outputs/CONCEPT_DAG.graphml"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.produce",
+      "id": "c03a.out.produce.outputs/DOMAIN_SPEC.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/DOMAIN_SPEC.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.produce",
+      "id": "c03a.out.produce.outputs/REPORT.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/REPORT.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    },
+    {
+      "direction": "out",
+      "external": true,
+      "from": "c03a.produce",
+      "id": "c03a.out.produce.outputs/charts/*.vega.json",
+      "kind": "produces",
+      "ports": [
+        "outputs/charts/*.vega.json"
+      ],
+      "to": "EXTERNAL:consumer"
+    }
+  ],
+  "motif_id": "M_g:registry-declaration-surfaces",
+  "nodes": [
+    {
+      "id": "c02a.scope",
+      "in_ports": [],
+      "out_ports": [],
+      "resource_family": "doc_only",
+      "role": "scope",
+      "source": {
+        "end": 34,
+        "heading": "## 1. 职责",
+        "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+        "sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "start": 29
+      },
+      "verifier_hooks": []
+    },
+    {
+      "id": "c02a.produce",
+      "in_ports": [
+        {
+          "name": "domain_assets",
+          "type": "asset_set(DOMAIN_SPEC,CONCEPT_GRAPH)"
+        }
+      ],
+      "out_ports": [
+        {
+          "name": "outputs/CONCEPT_DAG.graphml",
+          "type": "T3/graphml"
+        },
+        {
+          "name": "outputs/DOMAIN_SPEC.json",
+          "type": "T3/structured"
+        },
+        {
+          "name": "outputs/REPORT.json",
+          "type": "T4/recomputable_report"
+        },
+        {
+          "name": "outputs/charts/*.vega.json",
+          "type": "T3/vega_chart_spec"
+        }
+      ],
+      "resource_family": "domain_pack_outputs",
+      "role": "produce",
+      "source": {
+        "end": 65,
+        "heading": "## 3. 产出面（可机验）",
+        "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+        "sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "start": 57
+      },
+      "verifier_hooks": [
+        "check32"
+      ]
+    },
+    {
+      "id": "c02a.emit",
+      "in_ports": [],
+      "out_ports": [
+        {
+          "name": "c02_spec_conflict",
+          "type": "event{field:string,reason:string,blocking:boolean}"
+        },
+        {
+          "name": "c02_spec_ready",
+          "type": "event{subdivisions:number,checked:number,tick:number}"
+        }
+      ],
+      "resource_family": "event_bus",
+      "role": "emit",
+      "source": {
+        "end": 79,
+        "heading": "## 4. 事件联动（机读契约）",
+        "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+        "sha256": "7471ba88186966d7f0000eef0abcdea340b3fd1b3c293e88a4eb8e9ecd17fa62",
+        "start": 66
+      },
+      "verifier_hooks": [
+        "check32"
+      ]
+    },
+    {
+      "id": "c02a.boundary",
+      "in_ports": [],
+      "out_ports": [],
+      "resource_family": "doc_only",
+      "role": "boundary",
+      "source": {
+        "end": 84,
+        "heading": "## 5. 边界与不宣称",
+        "path": "community/数据标注与标注质量域包/modules/C02a_数据标注与标注质量口径登记.md",
+        "sha256": "d8bac381c118a3340c6f3de4ad0eeb1ed9c3a437cd42492557c81da1d9767a01",
+        "start": 80
+      },
+      "verifier_hooks": []
+    },
+    {
+      "id": "c03a.scope",
+      "in_ports": [],
+      "out_ports": [],
+      "resource_family": "doc_only",
+      "role": "scope",
+      "source": {
+        "end": 34,
+        "heading": "## 1. 职责",
+        "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+        "sha256": "7bc5bbc55b586c724283b6f09383441906b1f94463135af036c81b00ea29781e",
+        "start": 29
+      },
+      "verifier_hooks": []
+    },
+    {
+      "id": "c03a.produce",
+      "in_ports": [
+        {
+          "name": "domain_assets",
+          "type": "asset_set(DOMAIN_SPEC,CONCEPT_GRAPH)"
+        }
+      ],
+      "out_ports": [
+        {
+          "name": "outputs/CONCEPT_DAG.graphml",
+          "type": "T3/graphml"
+        },
+        {
+          "name": "outputs/DOMAIN_SPEC.json",
+          "type": "T3/structured"
+        },
+        {
+          "name": "outputs/REPORT.json",
+          "type": "T4/recomputable_report"
+        },
+        {
+          "name": "outputs/charts/*.vega.json",
+          "type": "T3/vega_chart_spec"
+        }
+      ],
+      "resource_family": "domain_pack_outputs",
+      "role": "produce",
+      "source": {
+        "end": 65,
+        "heading": "## 3. 产出面（可机验）",
+        "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+        "sha256": "fec9f08e1ee364e254b50221895f55cab538656083c855e1d76e41ffb824c3a8",
+        "start": 57
+      },
+      "verifier_hooks": [
+        "check32"
+      ]
+    },
+    {
+      "id": "c03a.emit",
+      "in_ports": [],
+      "out_ports": [
+        {
+          "name": "c03_spec_conflict",
+          "type": "event{field:string,reason:string,blocking:boolean}"
+        },
+        {
+          "name": "c03_spec_ready",
+          "type": "event{subdivisions:number,checked:number,tick:number}"
+        }
+      ],
+      "resource_family": "event_bus",
+      "role": "emit",
+      "source": {
+        "end": 79,
+        "heading": "## 4. 事件联动（机读契约）",
+        "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+        "sha256": "1184a4d47d03661fa6ae65279e350b5d142b59bb37d1f29a11fe0786a18e830d",
+        "start": 66
+      },
+      "verifier_hooks": [
+        "check32"
+      ]
+    },
+    {
+      "id": "c03a.boundary",
+      "in_ports": [],
+      "out_ports": [],
+      "resource_family": "doc_only",
+      "role": "boundary",
+      "source": {
+        "end": 84,
+        "heading": "## 5. 边界与不宣称",
+        "path": "community/合成数据生成域包/modules/C03a_合成数据生成口径登记.md",
+        "sha256": "f31dcd1e703917fdc0a3c8ea19c7eff9e33cd0ee87d08f40b405cb15a9d6f0f8",
+        "start": 80
+      },
+      "verifier_hooks": []
+    }
+  ],
+  "note": "Scratch-only section graph derived from the untouched source docs. Nodes model selected sections as typed operations; source.start/end are 1-based inclusive line numbers and sha256 covers the exact UTF-8 bytes of those lines (line terminators included).",
+  "schema": "nf-p03-section-graph/1-scratch",
+  "verifier_hook_evidence": {
+    "check32": {
+      "emit": {
+        "declared_in_section": false,
+        "evidence": "Not named in §4. Derived from actual verifier: desktop/src/core/quality_depth_scan.py:102 -> desktop/src/core/payload_registry.py:52-77 scan() schema-validates protocol/event_registry.json and checks registered vs used events. protocol/event_registry.json:2491/2473/2563/2545 holds c02_spec_ready/c02_spec_conflict/c03_spec_ready/c03_spec_conflict with declared fields matching §4 types.",
+        "limit": "Covers event-name registration/payload-declaration shape; not a runtime publication or behavioral proof."
+      },
+      "kind": "existing verify.sh check id",
+      "limits": "Hook existence was checked by reading verify.sh / checker code / event registry; full verify.sh and full check32 were NOT run in this prototype. No other check id was fabricated. Sections/roles with no found hook keep verifier_hooks: [].",
+      "produce": {
+        "declared_in_section": true,
+        "evidence": "§3 line 62 (both docs): | `outputs/REPORT.json` | 可复算报告 | T4 | 度量族重算（check32 逐字段比对） |",
+        "implementation": "desktop/src/core/quality_depth_scan.py:106 -> desktop/src/core/output_forms.py::scan (package output surfaces + T4 recompute compare). The two selected packs' outputs/INDEX.json mark outputs/REPORT.json with recompute id domain-report and note 'check32 重算比对'."
+      },
+      "verify_sh": "verify.sh:1886-1929 check32(); calls desktop/src/core/quality_depth_scan.py::scan()"
+    }
+  }
+}
