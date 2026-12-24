@@ -314,6 +314,9 @@ NFStudio.App.Core.Tests.ShellLayoutTests.Run(Check);
 // 2026-12-24 P1-1：主页待办 / 首次 3 步导览 / 临时区试用样例 / settings 一次性标记单测
 NFStudio.App.Core.Tests.HomeUxTests.Run(Check);
 
+// 2026-12-25 P1-3：无障碍纯逻辑（焦点环 / 标题层级 / WCAG 对比度）单测
+NFStudio.App.Core.Tests.AccessibilityTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

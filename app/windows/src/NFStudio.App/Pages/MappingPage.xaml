@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="MappingPage_TextBlock_01" Text="数据输入映射：把表格列对应到输入字段" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射：把表格列对应到输入字段" />
+            <TextBlock x:Uid="MappingPage_TextBlock_01" Text="数据输入映射：把表格列对应到输入字段" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据输入映射：把表格列对应到输入字段" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="MappingPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：input-mappings 预设 input-mappings id at version 历史 datasets 归档 dataset.input_mapping orders 归档 input_mappings" />
             <TextBlock x:Uid="MappingPage_HintText" x:Name="HintText" Text="映射是显式 source→target（不按位置猜）：选预设即可把新 CSV/JSON 的源表头/键映射到 V6-22 契约字段；错列给 source/target/path/fix/suggestion；模板/recipe default_mapping 可见可覆盖；应用后映射快照/digest 随数据集与生产单留档，改映射不改旧单；写需勾选确认。只读本地、不联网、不执行脚本。" TextWrapping="Wrap" AutomationProperties.Name="输入映射功能说明：显式映射 预设复用 错列提示 默认映射 可覆盖 留档 旧单不变 确认" />
@@ -13,7 +13,7 @@
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
-            <TextBlock x:Uid="MappingPage_TextBlock_02" Text="1) 映射预设列表（只读）：选一行 → 查看 source→target 表/版本/digest" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_02" Text="1) 映射预设列表（只读）：选一行 → 查看 source→target 表/版本/digest" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="MappingList" Height="140" SelectionMode="Single" SelectionChanged="OnMappingSelected" KeyDown="OnMappingKeyDown" AutomationProperties.Name="输入映射预设列表：id 版本 名称 contract format extra_columns 摘要 版本数；回车加载详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="MappingPage_RefreshButton" x:Name="RefreshButton" Content="刷新列表（只读）" Click="OnRefresh" AutomationProperties.Name="刷新输入映射预设列表：只读列出预设与版本" />
@@ -24,14 +24,14 @@
             <TextBlock x:Name="MappingDetailText" TextWrapping="Wrap" AutomationProperties.Name="预设详情：源列到目标字段表 类型 required 契约绑定 版本 mapping_digest" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="摘要文字：mapping_digest contract_digest source_header_digest dataset_digest rows_digest" />
 
-            <TextBlock x:Uid="MappingPage_TextBlock_03" Text="2) 映射草稿 JSON（nf-input-mapping/1；校验/保存预设；target 必须属于契约、required 全映射）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_03" Text="2) 映射草稿 JSON（nf-input-mapping/1；校验/保存预设；target 必须属于契约、required 全映射）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="MappingPage_MappingJsonBox" x:Name="MappingJsonBox" Header="mapping 草稿 JSON" AcceptsReturn="True" Height="150" TextWrapping="NoWrap" AutomationProperties.Name="输入映射草稿 JSON：schema id name version contract_id contract_version format columns source target extra_columns" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="MappingPage_ValidateButton" x:Name="ValidateButton" Content="校验映射（只读）" Click="OnValidate" AutomationProperties.Name="校验映射草稿：target 属于契约 required 全映射 source/target 唯一 digest 带 path fix" />
                 <Button x:Uid="MappingPage_SaveButton" x:Name="SaveButton" Content="保存预设（需确认）" Click="OnSave" AutomationProperties.Name="保存命名映射预设：需勾选确认；同版本同摘要幂等 改映射要升版本 旧版本保留" />
             </StackPanel>
 
-            <TextBlock x:Uid="MappingPage_TextBlock_04" Text="3) 选预设预览/应用（CSV/JSON：源表头 → target；V6-22 同一校验/digest；错列有提示；默认映射可覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_04" Text="3) 选预设预览/应用（CSV/JSON：源表头 → target；V6-22 同一校验/digest；错列有提示；默认映射可覆盖）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="MappingPage_SlotBox" x:Name="SlotBox" Header="数据槽位 slot（应用必填，如 sales）" Width="180" AutomationProperties.Name="数据槽位 slot：应用时数据集挂在该槽位" />
                 <ComboBox x:Uid="MappingPage_FormatBox" x:Name="FormatBox" Header="format" Width="100" SelectedIndex="0" AutomationProperties.Name="源数据格式：csv 或 json">
@@ -50,7 +50,7 @@
             <ListView x:Name="IssueList" Height="120" AutomationProperties.Name="错列/校验问题列表：code path source_column target_column message fix suggestion 文字化不只颜色" />
             <TextBlock x:Name="OutputText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="预览或应用结果：valid mapping_digest mapping_source overridden dataset_digest rows_digest rows path" />
 
-            <TextBlock x:Uid="MappingPage_TextBlock_05" Text="4) 生产单输入映射档案（归档快照/digest；仅 draft 可归档；旧单不变；复核篡改）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="MappingPage_TextBlock_05" Text="4) 生产单输入映射档案（归档快照/digest；仅 draft 可归档；旧单不变；复核篡改）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="MappingPage_OrderIdBox" x:Name="OrderIdBox" Header="生产单 id（po_...）" Width="220" AutomationProperties.Name="生产单 id：如 po_2026..." />
                 <TextBox x:Uid="MappingPage_DatasetIdBox" x:Name="DatasetIdBox" Header="dataset_id（可空；带出 source header/digest 更准）" Width="310" AutomationProperties.Name="数据集 id：可空；归档时带出该数据集的源表头摘要" />

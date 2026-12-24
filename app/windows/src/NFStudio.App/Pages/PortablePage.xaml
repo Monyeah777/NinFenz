@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="PortablePage_TextBlock_01" Text="Portable" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="PortablePage_TextBlock_01" Text="Portable" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBox x:Uid="PortablePage_RootBox" x:Name="RootBox" Header="数据目录" Text="{x:Bind DefaultRoot}" />
         <TextBox x:Uid="PortablePage_ZipBox" x:Name="ZipBox" Header="Bundle zip" />
         <CheckBox x:Uid="PortablePage_OverwriteBox" x:Name="OverwriteBox" Content="冲突覆盖" />

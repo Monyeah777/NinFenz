@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ProviderPage_TextBlock_01" Text="模型供应商与路由：按需选择可用方案" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="模型供应商与路由：按需选择可用方案" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_01" Text="模型供应商与路由：按需选择可用方案" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="模型供应商与路由：按需选择可用方案" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ProviderPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：供应商能力卡页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：provider-card-list show validate route-plan show list verify 只读不写；provider-card-save route-save provider-needs-attach 是写 op 需要 capability edit 与 consent；attach-needs 需要 confirm 与 reason；能力卡不调用真实 provider 不联网" />
 
-            <TextBlock x:Uid="ProviderPage_TextBlock_02" Text="1) 供应商能力卡（只读：provider-card-list / provider-card-show / provider-card-validate；写：provider-card-save）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_02" Text="1) 供应商能力卡（只读：provider-card-list / provider-card-show / provider-card-validate；写：provider-card-save）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ProviderPage_ListButton" x:Name="ListButton" Content="刷新能力卡列表" Click="OnList" AccessKey="L" TabIndex="1" AutomationProperties.Name="刷新供应商能力卡列表：调用 provider-card-list 扫描 provider-cards 显示全部 local 与 online 能力卡 kind 能力 上下文上限 成本 隐私 离线 可用性 限制 统计 provider_digest；坏或被改 进 invalid 列表 不静默跳过" />
                 <TextBox x:Uid="ProviderPage_ProviderIdBox" x:Name="ProviderIdBox" Width="210" PlaceholderText="provider id（如 local_ollama_qwen）" TabIndex="2" KeyDown="OnProviderIdKeyDown" AutomationProperties.Name="供应商编号输入框：provider 能力卡 id 小写字母开头 可含数字下划线与连字符；回车或点查看能力卡；缺 报 NF-RTE-004 被改 报 NF-RTE-014" />
@@ -23,7 +23,7 @@
             <TextBox x:Uid="ProviderPage_CardJsonBox" x:Name="CardJsonBox" Height="72" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="能力卡 JSON（保存/校验用）：schema,id,name,kind local 或 online,capabilities,context_limit,cost{amount,unit},privacy_level,offline,limits?,availability?,stats?,provider_digest?" TabIndex="6" AutomationProperties.Name="能力卡 JSON 输入框：编辑 nf-provider-capability 1 能力卡；schema 枚举 负数 重复能力 或 limits 超限 报 NF-RTE-002 或 003；provider_digest 可省略由核心计算" />
             <Button x:Uid="ProviderPage_SaveCardButton" x:Name="SaveCardButton" Content="保存能力卡（写 op）" Click="OnSaveCard" AccessKey="K" TabIndex="7" AutomationProperties.Name="保存供应商能力卡：调用 provider-card-save 写 op 需要 capability edit 与 consent；显示归一化后的能力卡与新 provider_digest；同 id 新内容覆盖为新 digest 旧路线计划将判过期" />
 
-            <TextBlock x:Uid="ProviderPage_TextBlock_03" Text="2) 模型无关需求与路由候选（只读：route-plan / route-show / route-verify；保存：route-save）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_03" Text="2) 模型无关需求与路由候选（只读：route-plan / route-show / route-verify；保存：route-save）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Uid="ProviderPage_TextBlock_04" Text="needs JSON（不写 provider/model 名；只允许 required_capabilities / min_context_tokens / min_privacy_level / requires_offline / max_cost）" TextWrapping="Wrap" />
             <TextBox x:Uid="ProviderPage_NeedsBox" x:Name="NeedsBox" Height="72" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="needs JSON，例如 {&quot;required_capabilities&quot;:[&quot;text&quot;,&quot;json_schema&quot;],&quot;min_context_tokens&quot;:6000,&quot;min_privacy_level&quot;:&quot;private&quot;,&quot;requires_offline&quot;:true,&quot;max_cost&quot;:0}" TabIndex="8" KeyDown="OnNeedsKeyDown" AutomationProperties.Name="路由需求输入框：模型无关 needs；required_capabilities 必备能力 min_context_tokens 需要的最小上下文 token min_privacy_level 最低隐私 public 小于 organization 小于 private 小于 local_only requires_offline 是否要离线可用 max_cost 成本上限；不得写 provider 或 model 名 未知字段 报 NF-RTE-003" />
             <TextBox x:Uid="ProviderPage_RequestBox" x:Name="RequestBox" Height="56" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="可选：nf-routing-request/1 JSON（needs 入参为空时用它；可带 task_id / recipe_path 来源）" TabIndex="9" AutomationProperties.Name="路由请求 JSON 输入框：可选 nf-routing-request 1；needs 必须模型无关；id 由 needs 摘要派生；request_digest 复算不符 报 NF-RTE-014" />
@@ -34,14 +34,14 @@
             <TextBlock x:Name="LocalOnlineText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地与在线候选数量：总是显示 local_count 与 online_count 以及 candidate_count eligible_count；全部本地和在线能力卡永远出现在候选表 不隐藏" />
             <TextBlock x:Name="ChosenText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="选中结果：显示 chosen 的 provider id 名称 kind 与 score 或 无合格 provider chosen 为空 routable false 不静默 fallback；有无效卡时 blocked true 与 invalid 编号" />
             <TextBlock x:Name="PlanDigestText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="路线计划摘要：显示 plan id plan_digest needs_digest catalog_digest scoring 版本 来源 summary；同 needs 同能力卡目录 摘要相同" />
-            <TextBlock x:Uid="ProviderPage_TextBlock_05" Text="候选表（LOCAL / ONLINE 永远全列；缺项原因见 MissingList）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_05" Text="候选表（LOCAL / ONLINE 永远全列；缺项原因见 MissingList）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="CandidateList" Height="190" SelectionMode="Single" SelectionChanged="OnCandidateSelected" TabIndex="12" AutomationProperties.Name="路由候选表：每行标明 LOCAL 或 ONLINE 以及 provider id 名称 eligible 是否合格 chosen 是否被选 score 分数 capabilities 上下文上限 成本 隐私 离线 可用性；不合格也列出；选中一行显示详情" />
             <TextBlock x:Name="CandidateDetailText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="候选详情与理由：显示选中候选的 met 已满足项 与 missing 缺项 need value required actual message 以及 why 解释 为什么合格被选 为什么合格未选 或 不合格缺哪项；不静默 fallback" />
-            <TextBlock x:Uid="ProviderPage_TextBlock_06" Text="缺项清单（每个不合格候选逐项：缺能力 / 上下文不足 / 隐私不足 / 不能离线 / 超成本 / 不可用）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_06" Text="缺项清单（每个不合格候选逐项：缺能力 / 上下文不足 / 隐私不足 / 不能离线 / 超成本 / 不可用）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="MissingList" Height="150" SelectionMode="Single" TabIndex="13" AutomationProperties.Name="缺项清单：逐候选逐项列出 missing 的 need 类型 value 能力名或阈值 required 要求值 actual 实际值 message 缺哪项说明；本地在线不合格原因全部可见" />
             <ListView x:Name="InvalidList" Height="80" SelectionMode="Single" TabIndex="14" AutomationProperties.Name="无效能力卡列表：bad 或被改 改名 摘要不符的 provider 文件逐条列 path code message fix；有无效卡时路由 fail closed 不选；不静默跳过" />
 
-            <TextBlock x:Uid="ProviderPage_TextBlock_07" Text="3) 计划存储与复核（只读：route-show / route-list / route-verify）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_07" Text="3) 计划存储与复核（只读：route-show / route-list / route-verify）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProviderPage_PlanIdBox" x:Name="PlanIdBox" Width="220" PlaceholderText="plan_id（rp_…）" TabIndex="15" KeyDown="OnPlanIdKeyDown" AutomationProperties.Name="路线计划编号输入框：rp 开头 16 位十六进制；回车或点查看计划；缺 报 NF-RTE-004 被改 报 NF-RTE-014" />
                 <Button x:Uid="ProviderPage_ShowPlanButton" x:Name="ShowPlanButton" Content="查看计划" Click="OnShowPlan" AccessKey="O" TabIndex="16" AutomationProperties.Name="查看已存路线计划：调用 route-show 复核 schema 编号与 plan_digest 显示全部候选与缺项与 chosen" />
@@ -52,7 +52,7 @@
             <ListView x:Name="PlanList" Height="100" SelectionMode="Single" SelectionChanged="OnPlanSelected" TabIndex="20" AutomationProperties.Name="已存路线计划列表：每行 id plan_digest chosen_provider_id 候选数 合格数 routable blocked needs_digest；选择一行 填入计划编号" />
             <TextBlock x:Name="VerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="计划复核结果：显示 ok plan_digest recomputed_plan_digest current_catalog_digest stale verify_digest 与 issues 每条 code path message fix；能力卡变化 判过期 stale true" />
 
-            <TextBlock x:Uid="ProviderPage_TextBlock_08" Text="4) 把 needs 挂到任务或做法（写 op：provider-needs-attach；需 confirm + reason；换 provider 不改做法）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ProviderPage_TextBlock_08" Text="4) 把 needs 挂到任务或做法（写 op：provider-needs-attach；需 confirm + reason；换 provider 不改做法）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ProviderPage_TaskIdBox" x:Name="TaskIdBox" Width="220" PlaceholderText="task_id（st_…，可空）" TabIndex="21" AutomationProperties.Name="挂接 needs 的任务编号输入框：已存槽位任务 st 开头；挂接生成新任务版本新 task_id 旧任务文件不变；provider_needs 进 task_digest 换 provider 不改任务" />
                 <TextBox x:Uid="ProviderPage_RecipePathBox" x:Name="RecipePathBox" Width="230" PlaceholderText="recipe_path（root 内相对，可空）" TabIndex="22" AutomationProperties.Name="挂接 needs 的做法路径输入框：root 内相对 recipe JSON 路径；写回 recipe.provider_needs；recipe digest 随之变化 调用方升版本" />

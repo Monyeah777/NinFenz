@@ -5,7 +5,7 @@
     <ScrollViewer>
         <StackPanel Spacing="12" Padding="24">
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock x:Uid="IadePage_TextBlock_01" Text="IADE" Style="{StaticResource TitleTextBlockStyle}" />
+                <TextBlock x:Uid="IadePage_TextBlock_01" Text="IADE" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
                 <Button x:Uid="IadePage_Button_01" Content="在统一工作台打开" Click="OnOpenWorkbench" />
             </StackPanel>
             <TextBlock x:Uid="IadePage_TextBlock_02" Text="本地资料工作台：导入 → 块 → 标注 → 搜索；数据面在共享 Rust core。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -36,15 +36,15 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Spacing="8">
-                    <TextBlock x:Uid="IadePage_TextBlock_03" Text="文档" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <ListView x:Name="DocList" Height="240" SelectionChanged="OnDocSelected" />
+                    <TextBlock x:Uid="IadePage_TextBlock_03" Text="文档" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                    <ListView x:Name="DocList" Height="240" SelectionChanged="OnDocSelected" AutomationProperties.Name="文档列表：选择要编辑的文档" />
                     <Button x:Uid="IadePage_Button_18" Content="删除文档" Click="OnDeleteDocument" />
                     <Button x:Uid="IadePage_Button_19" Content="重命名文档…" Click="OnRenameDocument" />
-                    <TextBlock x:Uid="IadePage_TextBlock_04" Text="语义块" Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <ListView x:Name="BlockList" Height="320" SelectionChanged="OnBlockSelected" />
+                    <TextBlock x:Uid="IadePage_TextBlock_04" Text="语义块" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                    <ListView x:Name="BlockList" Height="320" SelectionChanged="OnBlockSelected" AutomationProperties.Name="语义块列表：选择要查看或编辑的块" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Spacing="8">
-                    <TextBlock x:Uid="IadePage_DocTitleText" x:Name="DocTitleText" Text="未选择文档" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <TextBlock x:Uid="IadePage_DocTitleText" x:Name="DocTitleText" Text="未选择文档" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                     <TextBox x:Uid="IadePage_BlockText" x:Name="BlockText" Header="块正文" AcceptsReturn="True" Height="160" TextWrapping="Wrap" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Uid="IadePage_Button_20" Content="保存块" Click="OnSaveBlock" />
@@ -58,14 +58,14 @@
                         <Button x:Uid="IadePage_Button_24" Content="接受候选" Click="OnAcceptAnnotation" />
                         <Button x:Uid="IadePage_Button_25" Content="拒绝候选" Click="OnRejectAnnotation" />
                     </StackPanel>
-                    <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
-                    <TextBlock x:Uid="IadePage_TextBlock_05" Text="搜索" Style="{StaticResource SubtitleTextBlockStyle}" />
+                    <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" AutomationProperties.Name="标注列表：选择一条查看或处理" />
+                    <TextBlock x:Uid="IadePage_TextBlock_05" Text="搜索" Style="{StaticResource SubtitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBox x:Uid="IadePage_SearchBox" x:Name="SearchBox" Width="320" PlaceholderText="搜索块" />
+                        <TextBox x:Uid="IadePage_SearchBox" x:Name="SearchBox" Width="320" PlaceholderText="搜索块" AutomationProperties.Name="搜索块输入框" />
                         <Button x:Uid="IadePage_Button_26" Content="搜索" Click="OnSearch" />
                         <Button x:Uid="IadePage_Button_27" Content="下一页" Click="OnNextSearchPage" />
                     </StackPanel>
-                    <ListView x:Name="HitsList" Height="160" SelectionChanged="OnHitSelected" />
+                    <ListView x:Name="HitsList" Height="160" SelectionChanged="OnHitSelected" AutomationProperties.Name="搜索结果列表：选择一条定位到块" />
                 </StackPanel>
             </Grid>
 

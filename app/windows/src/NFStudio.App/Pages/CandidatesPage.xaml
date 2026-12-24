@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="CandidatesPage_TextBlock_01" Text="候选区：AI 的改动先审后合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="候选区：AI 的改动先审后合" />
+            <TextBlock x:Uid="CandidatesPage_TextBlock_01" Text="候选区：AI 的改动先审后合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="候选区：AI 的改动先审后合" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="CandidatesPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：list show diff verify 只读不写；submit 只写候选区 batches 文件；accept 写 acceptances 并把已接受文本应用到目标；reject revise discard 只改候选区；全部不经过接受进不了正文" />
 
-            <TextBlock x:Uid="CandidatesPage_TextBlock_02" Text="1) 提交候选到候选区（只写 candidates/batches；target 原字节不变）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="CandidatesPage_TextBlock_02" Text="1) 提交候选到候选区（只写 candidates/batches；target 原字节不变）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="CandidatesPage_TargetBox" x:Name="TargetBox" PlaceholderText="目标相对路径（root 内已存在的 UTF-8 文本文件，如 drafts/article.md）" TabIndex="1" AutomationProperties.Name="目标路径输入框：数据根内相对路径 已存在 普通文本文件 候选 只对照 与 替换 这个目标 不能 指向 候选区" />
             <TextBox x:Uid="CandidatesPage_OutputsBox" x:Name="OutputsBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="候选输出 JSON（单个对象 {&quot;text&quot;:&quot;…&quot;}，或多个候选的 JSON 数组）" TabIndex="2" AutomationProperties.Name="候选输出输入框：单个 输出对象 或 多个 候选 数组；output.text 为 替换目标正文 的 文本；可带 task 字段；不合 任务校验 的 候选 可 提交 但 接受时 标 已拒绝 不能 入稿" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -22,7 +22,7 @@
                 <Button x:Uid="CandidatesPage_SubmitButton" x:Name="SubmitButton" Content="提交到候选区（不改目标）" Click="OnSubmit" AccessKey="S" TabIndex="8" AutomationProperties.Name="提交候选：调用 candidate-submit 只写 候选区 批次 文件；不写目标 不写 正文；保留 来源 模型 上下文 摘要 与 对照 diff；同请求 幂等 同一个 批次 编号" />
             </StackPanel>
 
-            <TextBlock x:Uid="CandidatesPage_TextBlock_03" Text="2) 只读查看：候选清单 / 候选视图 / 对照 diff / 完整性核验" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="CandidatesPage_TextBlock_03" Text="2) 只读查看：候选清单 / 候选视图 / 对照 diff / 完整性核验" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="CandidatesPage_CandidateIdBox" x:Name="CandidateIdBox" Width="250" PlaceholderText="cd_&lt;16hex&gt; 或 cb_&lt;16hex&gt;" TabIndex="9" KeyDown="OnCandidateIdKeyDown" AutomationProperties.Name="候选或批次编号输入框：cd 开头 候选 编号 或 cb 开头 批次 编号；用于 显示 对照 拒绝 再改 整批 丢弃 接受" />
                 <Button x:Uid="CandidatesPage_ListButton" x:Name="ListButton" Content="列出候选区（只读）" Click="OnList" AccessKey="L" TabIndex="10" AutomationProperties.Name="列出候选区：调用 candidate-list 显示 全部 候选 状态 修订 来源 模型 批次；有 被改 或 损坏 文件 标记 无效 不 静默 跳过" />
@@ -37,7 +37,7 @@
             <TextBlock x:Name="HistoryText" TextWrapping="Wrap" AutomationProperties.Name="历史行：显示 修订 历史 每个 旧版本 的 修订号 状态 输出摘要 归档 时间 与 原因；再改 不 覆盖 旧版本" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要行：显示 批次摘要 候选 摘要 输出摘要 接受记录 摘要 与 回执 摘要；与 命令行 和 MCP 相同" />
 
-            <TextBlock x:Uid="CandidatesPage_TextBlock_04" Text="3) 显式决策：接受 / 拒绝 / 再改 / 整批丢弃" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="CandidatesPage_TextBlock_04" Text="3) 显式决策：接受 / 拒绝 / 再改 / 整批丢弃" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="CandidatesPage_ReasonBox" x:Name="ReasonBox" Width="300" PlaceholderText="原因（接受/拒绝/再改/丢弃必填）" TabIndex="14" KeyDown="OnReasonKeyDown" AutomationProperties.Name="决策原因输入框：非空；空原因 接受 拒绝 再改 丢弃 全部 拒绝 错误码 NF-CAND-031 零写" />
                 <CheckBox x:Uid="CandidatesPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认接受（显式勾选）" TabIndex="15" AutomationProperties.Name="显式确认接受复选框：只有 勾选 且 原因 非空 且 目标 基线 仍匹配 且 输出 校验 通过 才 能 接受 入稿；未勾选 错误码 NF-CAND-030 零写" />

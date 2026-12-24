@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="AgentPage_TextBlock_01" Text="Agent Plan Check" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="AgentPage_TextBlock_01" Text="Agent Plan Check" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBox x:Uid="AgentPage_PathBox" x:Name="PathBox" Header="计划 JSON 路径" />
         <StackPanel Orientation="Horizontal" Spacing="8">
             <Button x:Uid="AgentPage_Button_01" Content="Check plan" Click="OnCheck" />

@@ -20,9 +20,9 @@
                 <Button x:Uid="ReaderPage_Button_03" Content="Add tag" Click="OnAddTag" />
                 <Button x:Uid="ReaderPage_Button_04" Content="Bookmark" Click="OnBookmark" />
             </StackPanel>
-            <ListView x:Name="TagList" Height="60" />
-            <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" />
-            <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" />
+            <ListView x:Name="TagList" Height="60" AutomationProperties.Name="文档标签列表" />
+            <ListView x:Name="TocList" Height="100" SelectionChanged="OnTocSelected" AutomationProperties.Name="目录列表：选择跳转到章节" />
+            <ListView x:Name="BookmarkList" Height="80" SelectionChanged="OnBookmarkSelected" AutomationProperties.Name="书签列表：选择跳转到书签" />
         </StackPanel>
         <TextBlock x:Name="PrintNote" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="Collapsed" />
         <ScrollViewer x:Name="ReaderScroll" Height="520">

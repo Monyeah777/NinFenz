@@ -5,9 +5,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="10" Padding="24">
-            <TextBlock x:Uid="RecipePage_TextBlock_01" Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" />
+            <TextBlock x:Uid="RecipePage_TextBlock_01" Text="Recipes" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" />
+            <ListView x:Name="RecipeList" Height="220" SelectionMode="Single" SelectionChanged="OnRecipeSelectionChanged" AutomationProperties.Name="做法列表：选择查看或编辑" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecipePage_LoadCardButton" x:Name="LoadCardButton" Content="看做法卡" Click="OnLoadCard" AutomationProperties.Name="看做法卡" />
                 <Button x:Uid="RecipePage_RecipeStartButton" x:Name="RecipeStartButton" Content="跑这个（建 draft 单）" Click="OnRecipeStart" IsEnabled="False" AutomationProperties.Name="跑这个：用做法建 draft 生产单" />
@@ -30,7 +30,7 @@
             <TextBlock x:Name="RecipeCardGapsText" TextWrapping="Wrap" />
             <TextBlock x:Name="RecipeStartStatusText" TextWrapping="Wrap" />
             <!-- V6-18 做法升级与迁移：先 diff → 受影响旧单 → 只读预览 → 显式迁移/继续旧版 → 可回滚 -->
-            <TextBlock x:Uid="RecipePage_TextBlock_02" Text="做法升级与迁移（V6-18：diff → 受影响旧单 → 只读预览 → 显式迁移或继续旧版 → 可回滚）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RecipePage_TextBlock_02" Text="做法升级与迁移（V6-18：diff → 受影响旧单 → 只读预览 → 显式迁移或继续旧版 → 可回滚）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="UpgradeLinksText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="关联能力：V6-07 地址 V6-08 做法卡 V6-16 运行锁" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="RecipePage_UpgradeRefreshButton" x:Name="UpgradeRefreshButton" Content="扫描升级候选（只读）" Click="OnUpgradeRefresh" AutomationProperties.Name="扫描做法升级候选与受影响旧单（只读，旧单不自动升级）" />

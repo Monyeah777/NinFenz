@@ -5,7 +5,7 @@
     <Grid AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="ImportPage_TextBlock_01" x:Name="PageTitleText" Text="Import" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="ImportPage_TextBlock_01" x:Name="PageTitleText" Text="Import" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <StackPanel x:Name="HomeRoot" Spacing="16" />
         <StackPanel x:Name="ImportSection" Spacing="10">
             <TextBox x:Uid="ImportPage_PathBox" x:Name="PathBox" Header="本地文件路径" PlaceholderText="D:\docs\input.md" />

@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="RegressionPage_TextBlock_01" Text="样例回归集：改完之后逐例验证" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="样例回归集标题：包或做法绑定样例套件 每个样例有输入 指纹 与期望 摘要 断言 真实运行 导出 验证 重建 操作 逐例 通过 失败 定位 path 期望 实际 first_diff 差异 只重跑 受影响 样例 无套件 零样例 不可执行 不可交付 报告 保存 复核 stale" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_01" Text="样例回归集：改完之后逐例验证" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="样例回归集标题：包或做法绑定样例套件 每个样例有输入 指纹 与期望 摘要 断言 真实运行 导出 验证 重建 操作 逐例 通过 失败 定位 path 期望 实际 first_diff 差异 只重跑 受影响 样例 无套件 零样例 不可执行 不可交付 报告 保存 复核 stale" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="RegressionPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：regression run 只读不写数据根 输入文件须在 base_dir 内 临时导出在系统临时目录并清理 只有保存 suite 或报告 才写 regression-suites 与 regression-reports" />
 
-            <TextBlock x:Uid="RegressionPage_TextBlock_02" Text="1) 运行样例回归（只读；suite_id 或 suite.json；--changed 逗号分隔只重跑受影响 case）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_02" Text="1) 运行样例回归（只读；suite_id 或 suite.json；--changed 逗号分隔只重跑受影响 case）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RegressionPage_SuiteBox" x:Name="SuiteBox" Width="300" PlaceholderText="suite_id（rs_...）或 suite.json 路径" TabIndex="1" KeyDown="OnSuiteKeyDown" AutomationProperties.Name="回归套件输入框：rs_ 开头的 suite_id 或 suite json 文件路径；回车执行" />
                 <TextBox x:Uid="RegressionPage_ChangedBox" x:Name="ChangedBox" Width="260" PlaceholderText="--changed（如 asset:cost_summary, app/core/src/form_templates.rs）" TabIndex="2" AutomationProperties.Name="变更输入框：可选 逗号分隔的资产 模块 路径；只重跑 covers 或输入文件依赖 匹配 的样例 未选 显式 跳过 无 covers 显式 unknown" />
@@ -22,11 +22,11 @@
             <TextBlock x:Name="SelectionText" TextWrapping="Wrap" AutomationProperties.Name="选择结果：selection mode all 或 changed；affected 受影响 已重跑；unaffected 未受影响 未重跑 显式 skipped；unknown 无 covers 无法判断 按 fail-safe 重跑 并 warning；policy uncovered_cases_rerun" />
             <ListView x:Name="CasesList" Height="220" SelectionMode="Single" TabIndex="5" AutomationProperties.Name="逐例结果列表：每行 [PASS] [FAIL] [SKIP] 样例 id 状态 exit 摘要 digest；失败行附 diff path expected actual 与 first_diff 位置；未选中显示 skipped 原因" />
 
-            <TextBlock x:Uid="RegressionPage_TextBlock_03" Text="2) 失败定位（哪个样例坏、坏在哪：断言 path/op/expected/actual、diff、first_diff、child issues）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_03" Text="2) 失败定位（哪个样例坏、坏在哪：断言 path/op/expected/actual、diff、first_diff、child issues）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="FailureText" FontFamily="Consolas" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="失败定位详情：逐条 [FAIL] case_id diff kind path expected actual first_diff 位置 与 expected_context actual_context 以及 issues path code message fix；不只 exit code；[PASS] 样例不在此列" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="回归摘要 digest：report id report_digest suite_id suite_digest 与 CLI 和 MCP 同摘要；失败报告保存后仍可复核 旧报告不覆盖 被改 NF-REG-011" />
 
-            <TextBlock x:Uid="RegressionPage_TextBlock_04" Text="3) 交付门（包/做法无 suite · 0 case · 不可执行 · 版本不符 → deliverable=false + reason/fix；新包不配样例不算可交付）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_04" Text="3) 交付门（包/做法无 suite · 0 case · 不可执行 · 版本不符 → deliverable=false + reason/fix；新包不配样例不算可交付）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RegressionPage_PackIdBox" x:Name="PackIdBox" Width="190" PlaceholderText="pack_id" TabIndex="6" AutomationProperties.Name="交付门 pack_id 输入框：要检查是否可交付的域包或离线包 id" />
                 <TextBox x:Uid="RegressionPage_PackVersionBox" x:Name="PackVersionBox" Width="100" PlaceholderText="version" TabIndex="7" AutomationProperties.Name="交付门 pack_version 输入框：可留空 从数据根安装登记解析" />
@@ -35,7 +35,7 @@
             </StackPanel>
             <TextBlock x:Name="DeliverableText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="交付门结果：deliverable true 或 false；target pack recipe suite 与版本 来源；suite_id suite_digest cases_total cases_executable；reason 与 fix 与 reasons 明细；不可执行 path" />
 
-            <TextBlock x:Uid="RegressionPage_TextBlock_05" Text="4) 保存套件 / 报告（写 op：须勾选确认 + 非空原因；存 root/regression-suites 与 root/regression-reports；被改/不自洽 NF-REG-011 零写；旧 suite/报告不覆盖）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_05" Text="4) 保存套件 / 报告（写 op：须勾选确认 + 非空原因；存 root/regression-suites 与 root/regression-reports；被改/不自洽 NF-REG-011 零写；旧 suite/报告不覆盖）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="RegressionPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="确认写入数据根（写 op）" TabIndex="10" AutomationProperties.Name="确认保存回归套件或报告：须勾选并填写原因；缺确认 NF-REG-005 或 NF-REG-008；空原因 NF-REG-006 或 NF-REG-009" />
                 <TextBox x:Uid="RegressionPage_SaveReasonBox" x:Name="SaveReasonBox" Width="240" PlaceholderText="保存原因（非空）" TabIndex="11" AutomationProperties.Name="保存原因输入框：为什么保存这份回归套件或报告 必填" />
@@ -43,7 +43,7 @@
                 <Button x:Uid="RegressionPage_SaveReportButton" x:Name="SaveReportButton" Content="保存当前报告" Click="OnSaveReport" AccessKey="W" TabIndex="13" AutomationProperties.Name="保存样例回归报告：regression-report-save 先复核 report_digest summary 再写 同 id 异内容 NF-REG-010 不覆盖" />
             </StackPanel>
 
-            <TextBlock x:Uid="RegressionPage_TextBlock_06" Text="5) 报告存档（只读 show / verify / list；verify 给数据根时核对当前 suite 是否仍同 digest → current/stale，旧报告不冒充当前）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="RegressionPage_TextBlock_06" Text="5) 报告存档（只读 show / verify / list；verify 给数据根时核对当前 suite 是否仍同 digest → current/stale，旧报告不冒充当前）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="RegressionPage_ReportIdBox" x:Name="ReportIdBox" Width="240" PlaceholderText="rr_...（报告 id）" TabIndex="14" AutomationProperties.Name="回归报告 id 输入框：rr_ 开头 16 位十六进制 显示或复核已保存报告" />
                 <Button x:Uid="RegressionPage_ShowReportButton" x:Name="ShowReportButton" Content="显示报告（只读）" Click="OnShowReport" AccessKey="O" TabIndex="15" AutomationProperties.Name="显示已保存回归报告：regression-report-show 复算 report_digest id summary 被改 拒绝 NF-REG-011" />

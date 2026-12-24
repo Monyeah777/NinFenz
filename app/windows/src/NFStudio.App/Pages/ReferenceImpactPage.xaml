@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_01" Text="引用影响：谁在用这份内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_01" Text="引用影响：谁在用这份内容" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ReferenceImpactPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与扫描范围" />
             <TextBlock x:Uid="ReferenceImpactPage_TextBlock_02" Text="目标：任选做法资产（module / asset / template / constraint / recipe / spec / graph / pack / protocol / project / workbench / document / order …）。constraint 用 acceptance id（如 A-01）或 constraints/0 / slots/SLT-01/constraints/0，同名跨 spec 必须填 scope（spec id）。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -42,9 +42,9 @@
                 <CheckBox x:Uid="ReferenceImpactPage_TransitiveOnlyCheck" x:Name="TransitiveOnlyCheck" Content="只看转导(transitive)" Click="OnFilterChanged" AutomationProperties.Name="只看经由其它受影响对象转导的引用" />
                 <TextBlock x:Name="FilterCountText" VerticalAlignment="Bottom" AutomationProperties.Name="筛选后列表数量" />
             </StackPanel>
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_03" Text="受影响对象（list + 数量；选中后看位置）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_03" Text="受影响对象（list + 数量；选中后看位置）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="AffectedList" Height="200" SelectionMode="Single" SelectionChanged="OnAffectedSelected" KeyDown="OnAffectedKeyDown" AutomationProperties.Name="受影响对象列表：kind id revision state 位置数 relation" />
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_04" Text="引用位置（path / via / relation / 证据；选中后可跳转定位）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_04" Text="引用位置（path / via / relation / 证据；选中后可跳转定位）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="LocationsList" Height="200" SelectionMode="Single" SelectionChanged="OnLocationSelected" KeyDown="OnLocationKeyDown" AutomationProperties.Name="引用位置列表：字段路径 via 关系 定位器" />
             <TextBlock x:Name="JumpDetailText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="定位结果：源对象 文件 JSON Pointer 值摘要 可读错误" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -53,13 +53,13 @@
             </StackPanel>
             <TextBox x:Uid="ReferenceImpactPage_LocatorBox" x:Name="LocatorBox" Header="当前 locator（可复制；V6-07 地址#/pointer 或 path:相对文件#/pointer）" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.Name="当前 locator 文本框" />
 
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_05" Text="覆盖范围（扫了哪些 kind、未扫 kind、失败 / 不支持 shape）——0 影响不等于没扫" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_05" Text="覆盖范围（扫了哪些 kind、未扫 kind、失败 / 不支持 shape）——0 影响不等于没扫" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="CoverageText" TextWrapping="Wrap" AutomationProperties.Name="覆盖范围：scanned_by_kind not_scanned failures unsupported_shapes complete" />
 
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_06" Text="可疑 / 无来源引用 unresolved（不算无影响；possible_missing 提示可能漏报）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_06" Text="可疑 / 无来源引用 unresolved（不算无影响；possible_missing 提示可能漏报）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="UnresolvedList" Height="130" SelectionMode="None" AutomationProperties.Name="unresolved 清单：来源 位置 原文 原因 修复" />
 
-            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_07" Text="保存 / 复核（保存是写 op：须勾选确认；MCP 需 consent + capability grant）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReferenceImpactPage_TextBlock_07" Text="保存 / 复核（保存是写 op：须勾选确认；MCP 需 consent + capability grant）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <CheckBox x:Uid="ReferenceImpactPage_SaveConfirmCheck" x:Name="SaveConfirmCheck" Content="我确认把当前目标的 fresh 报告保存到数据根 reference-reports/（不覆盖不同内容；不修改任何源对象）" AutomationProperties.Name="显式确认保存引用影响面报告" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReferenceImpactPage_OutPathBox" x:Name="OutPathBox" Header="out_path（可选：root 内相对路径）" Width="340" AutomationProperties.Name="可选保存相对路径" />

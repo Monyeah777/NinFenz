@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="EditorPage_TextBlock_01" Text="Editor" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="EditorPage_TextBlock_01" Text="Editor" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBox x:Uid="EditorPage_TitleBox" x:Name="TitleBox" Header="标题" />
         <TextBox x:Uid="EditorPage_TextBox" x:Name="TextBox" Header="正文" AcceptsReturn="True" Height="260" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -27,7 +27,7 @@
             <Button x:Uid="EditorPage_Button_06" Content="Preview" Click="OnPreview" />
             <Button x:Uid="EditorPage_Button_07" Content="Replace selected" Click="OnReplaceSelected" />
         </StackPanel>
-        <ListView x:Name="MatchList" Height="120" />
+        <ListView x:Name="MatchList" Height="120" AutomationProperties.Name="查找匹配列表" />
         <Button x:Uid="EditorPage_BuildButton" x:Name="BuildButton" Content="Build" Click="OnBuild" AutomationProperties.Name="Assemble document" />
         <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
     </StackPanel>

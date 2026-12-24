@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DatasetPage_TextBlock_01" Text="数据槽位：有约定的结构化输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据槽位：有约定的结构化输入" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_01" Text="数据槽位：有约定的结构化输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="数据槽位：有约定的结构化输入" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="DatasetPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：数据集落盘目录与只读本地不联网" />
             <TextBlock x:Uid="DatasetPage_HintText" x:Name="HintText" Text="数据槽位 = 有契约的结构化输入：列按名/类型/required/约束/主键；CSV/JSON 严格按契约校验（错误定位到列/行/path/fix；不做隐式转换；公式只按文本不执行）；正文/表格/图表按列名/行键/范围绑定；同 schema 换数据→绑定仍有效→可重装配；dataset/schema/rows digest 进清单。写/导入/绑定/换数据/产物保存需勾选确认（缺省拒绝、零副作用）；不联网、不执行模板表达式/脚本。" TextWrapping="Wrap" AutomationProperties.Name="数据槽位功能说明：契约 校验 定位到列 绑定 换数据 重装配 digest 确认 不执行公式" />
@@ -14,7 +14,7 @@
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_02" Text="1) 列契约（nf-dataset-contract/1：列 name/type/required/约束/enum/主键；列名唯一）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_02" Text="1) 列契约（nf-dataset-contract/1：列 name/type/required/约束/enum/主键；列名唯一）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="ContractList" Height="120" SelectionMode="Single" SelectionChanged="OnContractSelected" KeyDown="OnContractKeyDown" AutomationProperties.Name="契约列表：id 版本 列数 contract_digest schema_digest 路径；回车加载" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DatasetPage_RefreshContractsButton" x:Name="RefreshContractsButton" Content="刷新契约（只读）" Click="OnRefreshContracts" AutomationProperties.Name="刷新契约列表：只读列出已注册契约与来源" />
@@ -32,7 +32,7 @@
             <TextBlock x:Name="ContractDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="contract_digest 与 schema_digest 文字化摘要" />
             <ListView x:Name="ContractIssueList" Height="100" AutomationProperties.Name="契约问题列表：code path column 行 message 修复 path fix" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_03" Text="2) 数据集导入/校验（CSV：BOM/引号/多行/CRLF/空值；JSON：array&lt;object&gt; 或 {columns,rows}；严格按契约）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_03" Text="2) 数据集导入/校验（CSV：BOM/引号/多行/CRLF/空值；JSON：array&lt;object&gt; 或 {columns,rows}；严格按契约）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="DatasetPage_DataFileBox" x:Name="DataFileBox" Header="源文件路径（CSV/JSON，UTF-8；可空则用下方文本）" Width="380" AutomationProperties.Name="本地 CSV 或 JSON 源文件路径" />
                 <Button x:Uid="DatasetPage_BrowseDataButton" x:Name="BrowseDataButton" Content="浏览源文件…" Click="OnBrowseData" AutomationProperties.Name="浏览本地 CSV 或 JSON 源文件并读入文本框" />
@@ -53,7 +53,7 @@
             <TextBlock x:Name="DatasetDigestText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="数据集摘要：dataset_digest rows_digest schema_digest source_digest 与 verify 结论" />
             <ListView x:Name="DatasetIssueList" Height="110" AutomationProperties.Name="数据问题列表：code path column 行 行号 message 修复 不只用颜色" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_04" Text="3) 槽位（nf-dataset-slot/1：声明契约并可选指向当前数据集；换数据用 swap，不静默改契约/数据集）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_04" Text="3) 槽位（nf-dataset-slot/1：声明契约并可选指向当前数据集；换数据用 swap，不静默改契约/数据集）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DatasetPage_RefreshSlotsButton" x:Name="RefreshSlotsButton" Content="刷新槽位" Click="OnRefreshSlots" AutomationProperties.Name="刷新数据槽位列表" />
                 <Button x:Uid="DatasetPage_SlotSaveButton" x:Name="SlotSaveButton" Content="保存槽位（需确认；契约取上方契约 id）" Click="OnSlotSave" AutomationProperties.Name="保存所选槽位绑定所选数据集：需勾选确认；槽位不能静默改契约" />
@@ -63,7 +63,7 @@
             <ListView x:Name="SlotList" Height="100" SelectionMode="Single" SelectionChanged="OnSlotSelected" KeyDown="OnSlotKeyDown" AutomationProperties.Name="槽位列表：id 契约 dataset_digest 绑定数 stale" />
             <TextBlock x:Name="SlotShowText" TextWrapping="Wrap" AutomationProperties.Name="所选槽位详情与绑定摘要" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_05" Text="4) 绑定（nf-dataset-binding/1：正文/表格/图表按列名、行键、范围；角色类型校验；不按位置/不执行模板表达式）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_05" Text="4) 绑定（nf-dataset-binding/1：正文/表格/图表按列名、行键、范围；角色类型校验；不按位置/不执行模板表达式）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="BindingList" Height="110" SelectionMode="Single" SelectionChanged="OnBindingSelected" KeyDown="OnBindingKeyDown" AutomationProperties.Name="绑定列表：id slot target kind ref binding_digest；回车加载" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DatasetPage_RefreshBindingsButton" x:Name="RefreshBindingsButton" Content="刷新绑定" Click="OnRefreshBindings" AutomationProperties.Name="刷新数据绑定列表" />
@@ -103,7 +103,7 @@
             <TextBlock x:Name="BindingPreviewText" TextWrapping="Wrap" AutomationProperties.Name="绑定解析预览：正文文本 表格列序行值 图表 x series 与空值计数" />
             <ListView x:Name="BindingIssueList" Height="100" AutomationProperties.Name="绑定问题列表：code path column 行 message 修复" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_06" Text="5) 换数据（同 schema：契约摘要相同 + 绑定在新数据上仍解析成功 → 可重装配；异 schema 拒绝并定位到列）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_06" Text="5) 换数据（同 schema：契约摘要相同 + 绑定在新数据上仍解析成功 → 可重装配；异 schema 拒绝并定位到列）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="DatasetPage_SwapDatasetBox" x:Name="SwapDatasetBox" Header="新数据集 id（同契约）" Width="330" AutomationProperties.Name="换数据目标数据集 id：必须同 contract_digest schema_digest" />
                 <Button x:Uid="DatasetPage_SwapPreviewButton" x:Name="SwapPreviewButton" Content="换数据预览（只读）" Click="OnSwapPreview" AutomationProperties.Name="换数据预览：列出可换性 绑定在新数据上的解析结果 异 schema 列差异" />
@@ -112,7 +112,7 @@
             <TextBlock x:Name="SwapResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="换数据结果：旧新 dataset_digest 是否同 schema 绑定是否通过" />
             <ListView x:Name="SwapIssueList" Height="90" AutomationProperties.Name="换数据问题列表：列差异与绑定失败定位" />
 
-            <TextBlock x:Uid="DatasetPage_TextBlock_07" Text="6) 重装配与产物 digest（output_digest 随数据变；provenance：source→dataset→binding→output）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DatasetPage_TextBlock_07" Text="6) 重装配与产物 digest（output_digest 随数据变；provenance：source→dataset→binding→output）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DatasetPage_ReassembleButton" x:Name="ReassembleButton" Content="重装配 dry-run（只读）" Click="OnReassemble" AutomationProperties.Name="按槽位当前绑定重装配正文 表格 图表并计算 output_digest" />
                 <TextBox x:Uid="DatasetPage_CompareOldBox" x:Name="CompareOldBox" Header="对比旧数据集 id（可空：算 previous output_digest）" Width="340" />

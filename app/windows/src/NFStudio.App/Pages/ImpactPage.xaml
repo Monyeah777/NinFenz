@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ImpactPage_TextBlock_01" Text="影响面分析：改动前先看会影响什么" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入到产物影响面标题：先看后改 只读预演 跨形态 受影响清单 槽位 段 卡片 问答 预览 输出 旧新摘要 原因 重建操作 确认后 只重建受影响项 未受影响不重写 失败原子回滚" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_01" Text="影响面分析：改动前先看会影响什么" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入到产物影响面标题：先看后改 只读预演 跨形态 受影响清单 槽位 段 卡片 问答 预览 输出 旧新摘要 原因 重建操作 确认后 只重建受影响项 未受影响不重写 失败原子回滚" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ImpactPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：读取 input-lock 数据槽 要点 可复算数字 投影图 卡组 问答集 一致性报告 预览 运行输出；只读预演不写；保存或重建才写数据根" />
 
-            <TextBlock x:Uid="ImpactPage_TextBlock_02" Text="1) 先看后改：proposed change（只读预演，不写任何字节；改前就能看到全量影响）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_02" Text="1) 先看后改：proposed change（只读预演，不写任何字节；改前就能看到全量影响）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ImpactPage_KindBox" x:Name="KindBox" Width="120" Text="point" Header="kind" TabIndex="1" AutomationProperties.Name="变更类型输入框：input dataset point computed quantity recipe asset form；缺省 point" />
                 <TextBox x:Uid="ImpactPage_TargetBox" x:Name="TargetBox" Width="260" PlaceholderText="target：pt_… / ds_… / num_… / slot 名" TabIndex="2" KeyDown="OnTargetKeyDown" AutomationProperties.Name="变更目标输入框：要点 id 或数据 id 或槽位名；回车预演影响面" />
@@ -19,7 +19,7 @@
                 <Button x:Uid="ImpactPage_AnalyzeButton" x:Name="AnalyzeButton" Content="预演影响面（只读）" Click="OnAnalyze" AccessKey="A" TabIndex="5" AutomationProperties.Name="预演影响面：调用 impact-analyze 只读扫描真实依赖 返回跨形态受影响清单 按形态分组 显示路径 来源 旧新摘要 原因 重建计划" />
             </StackPanel>
             <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="影响面摘要：report id report_digest complete affected evaluated unaffected by_kind by_form warnings blockers 数量自洽" />
-            <TextBlock x:Uid="ImpactPage_TextBlock_03" Text="受影响清单（按 form / kind 分组；[SLOT] [SEGMENT] [CARD] [QA] [PREVIEW] [CONSISTENCY] [OUTPUT] [SOURCE] 文字标记，不只颜色；只列 affected，unaffected 不列；点击一行看 path/source/old→new digest/reason）：" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_03" Text="受影响清单（按 form / kind 分组；[SLOT] [SEGMENT] [CARD] [QA] [PREVIEW] [CONSISTENCY] [OUTPUT] [SOURCE] 文字标记，不只颜色；只列 affected，unaffected 不列；点击一行看 path/source/old→new digest/reason）：" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="AffectedList" Height="260" SelectionMode="Single" IsItemClickEnabled="True" ItemClick="OnAffectedClick" TabIndex="6" AutomationProperties.Name="受影响清单：每行文字标记 kind form path id 旧新摘要 原因 重建操作；点选一行显示详情并可按来源 artifact 路径定位" />
             <TextBlock x:Name="DetailText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="选中项详情：form kind unit path source old digest new digest 新摘要状态 reason rebuild_op artifact kind id digest path locator" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -28,7 +28,7 @@
             <TextBlock x:Name="PlanText" TextWrapping="Wrap" FontFamily="Consolas" AutomationProperties.Name="重建计划：只受影响项 rebuild_plan 分组 自动 projection-reproject 到 card-reproject 到 qa-reproject 以及手工 preview-build consistency-check order-run 等 auto 标记与 affected_ids" />
             <TextBlock x:Name="WarningsText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="警告与阻断：explicit none 未命中依赖 坏制品 unknown 未建模 不假安全 每行显示错误码 path message fix" />
 
-            <TextBlock x:Uid="ImpactPage_TextBlock_04" Text="2) 确认后只重建受影响项（apply：仅 auto=true 的既有 reproject；未受影响不重写；任一失败按快照整体回滚；preview/consistency/output 等手工项列 not_executed）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_04" Text="2) 确认后只重建受影响项（apply：仅 auto=true 的既有 reproject；未受影响不重写；任一失败按快照整体回滚；preview/consistency/output 等手工项列 not_executed）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <CheckBox x:Uid="ImpactPage_ApplyConfirmCheck" x:Name="ApplyConfirmCheck" Content="确认只重建受影响项（confirm）" TabIndex="8" AutomationProperties.Name="确认只重建受影响项：勾选后才允许调用 impact-apply 写回受影响的三类形态 未受影响不重写 失败回滚" />
                 <TextBox x:Uid="ImpactPage_ApplyReasonBox" x:Name="ApplyReasonBox" Width="360" PlaceholderText="重建原因（非空）" TabIndex="9" AutomationProperties.Name="重建原因输入框：为何只重建受影响项 必填 空原因会被拒绝 NF-CI-020" />
@@ -36,7 +36,7 @@
             </StackPanel>
             <TextBlock x:Name="ApplyText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="重建结果：id applied report_digest ops 每项 before after 摘要 已变更 id 未变更数 changed_artifacts 未受影响数 not_executed 手工项 reanalysis 重析 affected" />
 
-            <TextBlock x:Uid="ImpactPage_TextBlock_05" Text="3) 报告存证与复核（save 需确认+原因；show/verify/list 只读）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ImpactPage_TextBlock_05" Text="3) 报告存证与复核（save 需确认+原因；show/verify/list 只读）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ImpactPage_ReportIdBox" x:Name="ReportIdBox" Width="300" PlaceholderText="imp_...（已保存报告 id）" TabIndex="11" AutomationProperties.Name="报告 id 输入框：imp_ 开头 16 位十六进制；显示 复核 已保存报告" />
                 <Button x:Uid="ImpactPage_ShowButton" x:Name="ShowButton" Content="显示报告（只读）" Click="OnShow" AccessKey="H" TabIndex="12" AutomationProperties.Name="显示已保存影响报告：impact-report-show 复算摘要与自洽 被改拒绝" />

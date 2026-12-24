@@ -208,11 +208,12 @@ public sealed partial class FormPreviewPage : Page
         else if (kind == "pages")
         {
             CardsPanel.Visibility = Visibility.Visible;
+            var pageNavIndex = 0;
             foreach (var n in pages)
             {
                 if (n is not JsonObject pg) continue;
                 var pi = S(pg["page_index"]);
-                var btn = new Button { Content = "第 " + S(pg["page_number"]) + " 页", Tag = "page-" + pi, TabIndex = 11 };
+                var btn = new Button { Content = "第 " + S(pg["page_number"]) + " 页", Tag = "page-" + pi, TabIndex = 15 + pageNavIndex++ };
                 AutomationProperties.SetName(btn, "跳到第 " + S(pg["page_number"]) + " 页，共 " + S(pg["page_count"]) + " 页");
                 btn.Click += OnPageNavClick;
                 PageNavPanel.Children.Add(btn);

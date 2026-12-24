@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="InputLockPage_TextBlock_01" Text="输入指纹锁：记录并校验这次用了哪些输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁：记录并校验这次用了哪些输入" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_01" Text="输入指纹锁：记录并校验这次用了哪些输入" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="输入指纹锁：记录并校验这次用了哪些输入" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="InputLockPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：输入文件从 root 相对路径读取；锁只读构建；保存写入 root/input-locks；不联网 不执行脚本" />
 
-            <TextBlock x:Uid="InputLockPage_TextBlock_02" Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_02" Text="按生产单构建输入指纹锁（只读 build；缺 digest / 实际内容与声明不符 / 文件不存在 / url 未抓取均直接报错，不自动补 digest）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="InputLockPage_OrderIdBox" x:Name="OrderIdBox" Width="300" PlaceholderText="po_..." TabIndex="1" KeyDown="OnOrderIdKeyDown" AutomationProperties.Name="生产单 id 输入框：po_ 开头；按该单 inputs 槽位读取数据根中的实际输入文件并重算 sha256" />
                 <Button x:Uid="InputLockPage_BuildButton" x:Name="BuildButton" Content="构建输入指纹锁（只读）" Click="OnBuild" AccessKey="L" TabIndex="2" AutomationProperties.Name="构建输入指纹锁：调用 input-lock-build 只读复算每个槽位的实际内容 digest 与字节数，缺 digest 直接失败" />
@@ -18,7 +18,7 @@
             </StackPanel>
 
             <TextBlock x:Name="LockDigestText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="输入指纹锁摘要：lock id、lock_digest、order_ref、order_revision、inputs、with_digest、bytes_total；与 CLI 和 MCP 同 digest" />
-            <TextBlock x:Uid="InputLockPage_TextBlock_03" Text="entries 表（slot 主键 / kind / uri / digest / bytes / source；dataset 另显示 dataset_digest）——每行一个槽位，按 slot 升序；展示的是实际内容复算后的锁" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_03" Text="entries 表（slot 主键 / kind / uri / digest / bytes / source；dataset 另显示 dataset_digest）——每行一个槽位，按 slot 升序；展示的是实际内容复算后的锁" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="EntriesList" Height="240" SelectionMode="None" TabIndex="4" AutomationProperties.Name="输入指纹条目表：每行显示 slot、kind、uri、digest、bytes、source，缺 digest 不会有行而会显示错误" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -32,7 +32,7 @@
             </StackPanel>
             <TextBlock x:Name="VerifyResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="复核结果：ok、verdict、digest_match、id_match、normalized、content_checked、entries_checked 与问题列表（错误码与修复）" />
 
-            <TextBlock x:Uid="InputLockPage_TextBlock_04" Text="两次运行 / 两次保存的输入差异（diff 按 slot 主键：added / removed / changed / equal；旧/新 digest 与 bytes 同时显示，文字标记不只颜色）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="InputLockPage_TextBlock_04" Text="两次运行 / 两次保存的输入差异（diff 按 slot 主键：added / removed / changed / equal；旧/新 digest 与 bytes 同时显示，文字标记不只颜色）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="InputLockPage_FromPathBox" x:Name="FromPathBox" Width="360" PlaceholderText="runA 目录 / input-lock.json / 已保存锁路径" TabIndex="9" AutomationProperties.Name="旧输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />
                 <TextBox x:Uid="InputLockPage_ToPathBox" x:Name="ToPathBox" Width="360" PlaceholderText="runB 目录 / input-lock.json / 已保存锁路径" TabIndex="10" AutomationProperties.Name="新输入锁来源输入框：run 目录自动找 input-lock.json，或锁 JSON 文件路径" />

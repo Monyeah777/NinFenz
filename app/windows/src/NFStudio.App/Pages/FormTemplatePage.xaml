@@ -5,11 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="FormTemplatePage_TextBlock_01" Text="形态模板与样例库：选一个起点开始写" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态模板与样例库标题：每形态至少一份模板和完整样例 可打开 可装配 可导出 可以此形态开一单" />
+            <TextBlock x:Uid="FormTemplatePage_TextBlock_01" Text="形态模板与样例库：选一个起点开始写" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态模板与样例库标题：每形态至少一份模板和完整样例 可打开 可装配 可导出 可以此形态开一单" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="FormTemplatePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与来源：builtin 模板/样例 + 已装域包 templates/samples；source/pack/path/digest 可追" />
 
-            <TextBlock x:Uid="FormTemplatePage_TextBlock_02" Text="形态模板（只读；来自 form-template-list 注册表，不硬编码）：form_id/version/form_digest、units 填写提示、starter、template_digest、source" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="FormTemplatePage_TextBlock_02" Text="形态模板（只读；来自 form-template-list 注册表，不硬编码）：form_id/version/form_digest、units 填写提示、starter、template_digest、source" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="TemplateList" Height="150" SelectionMode="Single" SelectionChanged="OnTemplateSelected" KeyDown="OnTemplateKeyDown" AutomationProperties.Name="形态模板列表：id 标题 版本 所属形态 template_digest 目标格式 来源；回车加载模板详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="FormTemplatePage_RefreshButton" x:Name="RefreshButton" Content="_刷新模板与样例（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新形态模板与样例注册表：读 builtin 与已装域包 templates samples 合并结果，缺模板 缺样例 冲突 坏数据显式列出" />
@@ -21,7 +21,7 @@
             <TextBlock x:Name="MissingText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="缺模板 缺样例 冲突 非法数据提示（文字化，不只颜色）" />
             <TextBlock x:Name="TemplateDetailText" TextWrapping="Wrap" AutomationProperties.Name="模板详情：form 引用 units 提示 starter recipe target_formats form_check passed 关联样例 template_digest" />
 
-            <TextBlock x:Uid="FormTemplatePage_TextBlock_03" Text="形态完整样例（只读；可打开/可装配/可导出；出自 form-sample-list 注册表）：内嵌真实 nf-production-order、document、build(plan/inventory/delivery)、expected 输出 sha256" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="FormTemplatePage_TextBlock_03" Text="形态完整样例（只读；可打开/可装配/可导出；出自 form-sample-list 注册表）：内嵌真实 nf-production-order、document、build(plan/inventory/delivery)、expected 输出 sha256" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="SampleList" Height="150" SelectionMode="Single" SelectionChanged="OnSampleSelected" KeyDown="OnSampleKeyDown" AutomationProperties.Name="形态样例列表：id 标题 形态 模板 order_id 导出格式 sample_digest；回车加载样例详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="FormTemplatePage_OpenSampleButton" x:Name="OpenSampleButton" Content="打开样例（写入订单 store）" Click="OnOpenSample" AccessKey="O" AutomationProperties.Name="打开所选样例：把内嵌 nf-production-order 写入本机 store 后可用订单列表查看 需勾选确认 不覆盖不同旧单" />

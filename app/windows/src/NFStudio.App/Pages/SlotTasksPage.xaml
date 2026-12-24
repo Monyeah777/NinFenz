@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="SlotTasksPage_TextBlock_01" Text="槽位任务：给每个位置一份可验收的输出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="槽位任务：给每个位置一份可验收的输出" />
+            <TextBlock x:Uid="SlotTasksPage_TextBlock_01" Text="槽位任务：给每个位置一份可验收的输出" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="槽位任务：给每个位置一份可验收的输出" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="SlotTasksPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：slots validate show list submit verify chain 只读不写 数据根；只有 create 与 accept 写 slot-tasks slot-task-submissions slot-task-acceptances 目录" />
 
-            <TextBlock x:Uid="SlotTasksPage_TextBlock_02" Text="1) 任务合同 JSON（nf-slot-task/1 草稿：schema,slot{form_id,unit_id,path,template_id},input_refs,context_refs,output_schema,constraints,acceptance；id/task_digest 自动派生；不得含 model/provider）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="SlotTasksPage_TextBlock_02" Text="1) 任务合同 JSON（nf-slot-task/1 草稿：schema,slot{form_id,unit_id,path,template_id},input_refs,context_refs,output_schema,constraints,acceptance；id/task_digest 自动派生；不得含 model/provider）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="SlotTasksPage_TaskBox" x:Name="TaskBox" Height="150" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="任务合同 JSON（nf-slot-task/1 草稿）" TabIndex="1" AutomationProperties.Name="任务合同输入框：JSON 含 schema 槽位 表单 单元 路径 模板 输入引用 上下文引用 输出模式 封闭 约束 验收；id 与 task_digest 自动派生；不得含 model 或 provider 字段；无槽位 未知槽位 输出模式 非法 会被拒绝 错误码 NF-STASK-002 或 003 或 005" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="SlotTasksPage_SlotsButton" x:Name="SlotsButton" Content="列出真实槽位（只读）" Click="OnSlots" AccessKey="L" TabIndex="2" AutomationProperties.Name="列出真实可声明槽位：调用 slot-task-slots 列出 V6-34 模板单元槽 与 V6-30 真实 placement 槽 表单 单元 路径 模板 摘要；模板 未注册 或 projection 图 被改 的 不列为可用" />
@@ -18,30 +18,30 @@
                 <Button x:Uid="SlotTasksPage_CreateButton" x:Name="CreateButton" Content="保存任务合同" Click="OnCreate" AccessKey="C" TabIndex="4" AutomationProperties.Name="保存任务合同：调用 slot-task-create 写 任务 文件 到 槽位任务 目录；需要 勾选确认 与 非空原因；无槽位 或 未知槽位 或 输出模式 非法 拒绝 并 零写；同合同 重复保存 幂等 不可变；缺确认 NF-STASK-030 空原因 NF-STASK-031" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <Button x:Uid="SlotTasksPage_ListButton" x:Name="ListButton" Content="任务清单（只读）" Click="OnList" TabIndex="15" AutomationProperties.Name="列出已存槽位任务清单：任务编号 摘要 已入稿 路径 提交数 入稿编号；含 invalid 条目" />
-                <Button x:Uid="SlotTasksPage_VerifyButton" x:Name="VerifyButton" Content="复核已存任务（只读）" Click="OnVerify" TabIndex="16" AutomationProperties.Name="复核已存槽位任务：重算摘要、槽位可解析、引用不陈旧、入稿链有效" />
-                <Button x:Uid="SlotTasksPage_ChainButton" x:Name="ChainButton" Content="追溯链（只读）" Click="OnChain" TabIndex="17" AutomationProperties.Name="追溯任务到槽位、提交、入稿的链" />
+                <Button x:Uid="SlotTasksPage_ListButton" x:Name="ListButton" Content="任务清单（只读）" Click="OnList" TabIndex="5" AutomationProperties.Name="列出已存槽位任务清单：任务编号 摘要 已入稿 路径 提交数 入稿编号；含 invalid 条目" />
+                <Button x:Uid="SlotTasksPage_VerifyButton" x:Name="VerifyButton" Content="复核已存任务（只读）" Click="OnVerify" TabIndex="6" AutomationProperties.Name="复核已存槽位任务：重算摘要、槽位可解析、引用不陈旧、入稿链有效" />
+                <Button x:Uid="SlotTasksPage_ChainButton" x:Name="ChainButton" Content="追溯链（只读）" Click="OnChain" TabIndex="7" AutomationProperties.Name="追溯任务到槽位、提交、入稿的链" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="SlotTasksPage_TaskIdBox" x:Name="TaskIdBox" Width="230" PlaceholderText="st_&lt;16hex&gt; task_id" TabIndex="5" KeyDown="OnTaskIdKeyDown" AutomationProperties.Name="任务编号输入框：st 开头的 十六位十六进制；用于 显示 提交 入稿 复核 追溯链" />
-                <TextBox x:Uid="SlotTasksPage_ReasonBox" x:Name="ReasonBox" Width="260" PlaceholderText="原因（保存/入稿必填）" TabIndex="6" KeyDown="OnReasonKeyDown" AutomationProperties.Name="保存或入稿原因输入框：非空；空原因 保存 NF-STASK-031 入稿 NF-STASK-033 零写" />
-                <CheckBox x:Uid="SlotTasksPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认（保存/入稿需显式勾选）" TabIndex="7" AutomationProperties.Name="显式确认复选框：勾选 才 允许 保存 任务 与 入稿 写入；未勾选 保存 NF-STASK-032 入稿 NF-STASK-032 零写" />
+                <TextBox x:Uid="SlotTasksPage_TaskIdBox" x:Name="TaskIdBox" Width="230" PlaceholderText="st_&lt;16hex&gt; task_id" TabIndex="8" KeyDown="OnTaskIdKeyDown" AutomationProperties.Name="任务编号输入框：st 开头的 十六位十六进制；用于 显示 提交 入稿 复核 追溯链" />
+                <TextBox x:Uid="SlotTasksPage_ReasonBox" x:Name="ReasonBox" Width="260" PlaceholderText="原因（保存/入稿必填）" TabIndex="9" KeyDown="OnReasonKeyDown" AutomationProperties.Name="保存或入稿原因输入框：非空；空原因 保存 NF-STASK-031 入稿 NF-STASK-033 零写" />
+                <CheckBox x:Uid="SlotTasksPage_ConfirmCheckBox" x:Name="ConfirmCheckBox" Content="我确认（保存/入稿需显式勾选）" TabIndex="10" AutomationProperties.Name="显式确认复选框：勾选 才 允许 保存 任务 与 入稿 写入；未勾选 保存 NF-STASK-032 入稿 NF-STASK-032 零写" />
             </StackPanel>
 
-            <TextBlock x:Uid="SlotTasksPage_TextBlock_03" Text="2) 候选输出（AI 产物 JSON）与模型元数据（只进 submission，不改 task_digest）" FontWeight="Bold" TextWrapping="Wrap" />
-            <TextBox x:Uid="SlotTasksPage_OutputBox" x:Name="OutputBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="候选输出 JSON（必须通过任务 output_schema + constraints + acceptance）" TabIndex="8" AutomationProperties.Name="候选输出输入框：AI 产物 JSON；必须 通过 任务 的 输出模式 约束 验收；不合 模式 缺必填 类型 错 多字段 禁用词 无引用 长度 不合 全部 拒绝 拒绝 给出 path 与 fix 不能入稿" />
+            <TextBlock x:Uid="SlotTasksPage_TextBlock_03" Text="2) 候选输出（AI 产物 JSON）与模型元数据（只进 submission，不改 task_digest）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <TextBox x:Uid="SlotTasksPage_OutputBox" x:Name="OutputBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="候选输出 JSON（必须通过任务 output_schema + constraints + acceptance）" TabIndex="11" AutomationProperties.Name="候选输出输入框：AI 产物 JSON；必须 通过 任务 的 输出模式 约束 验收；不合 模式 缺必填 类型 错 多字段 禁用词 无引用 长度 不合 全部 拒绝 拒绝 给出 path 与 fix 不能入稿" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBox x:Uid="SlotTasksPage_ModelProviderBox" x:Name="ModelProviderBox" Width="150" PlaceholderText="model provider（可选）" TabIndex="9" AutomationProperties.Name="模型供应方输入框：可选 只作为 提交 记录 元数据 不进入 任务 摘要 换模型 不改任务" />
-                <TextBox x:Uid="SlotTasksPage_ModelNameBox" x:Name="ModelNameBox" Width="170" PlaceholderText="model name（可选）" TabIndex="10" KeyDown="OnModelNameKeyDown" AutomationProperties.Name="模型名称输入框：可选 只作为 提交 记录 元数据 不进入 任务 摘要 换模型 不改任务" />
-                <TextBox x:Uid="SlotTasksPage_ModelIdBox" x:Name="ModelIdBox" Width="150" PlaceholderText="model id（可选）" TabIndex="11" AutomationProperties.Name="模型编号输入框：可选 可审计 元数据 不进入 任务 摘要" />
-                <Button x:Uid="SlotTasksPage_SubmitButton" x:Name="SubmitButton" Content="校验候选输出（只读）" Click="OnSubmit" AccessKey="S" TabIndex="12" AutomationProperties.Name="校验候选输出：调用 slot-task-submit 只读 重算 输出模式 约束 验收；全过 标 已接受 否 则 标 已拒绝 并 列 issues path 与 fix；不写盘；模型 元数据 只记录 在 提交 不改变 任务 摘要" />
-                <Button x:Uid="SlotTasksPage_AcceptButton" x:Name="AcceptButton" Content="通过并入稿" Click="OnAccept" AccessKey="A" TabIndex="13" AutomationProperties.Name="入稿：调用 slot-task-accept 写门；需要 已勾选确认 与 非空原因；只有 全部 通过 才 写 提交 与 入稿 记录；不合 拒绝 零写 不能入稿；缺确认 NF-STASK-032 空原因 NF-STASK-033" />
+                <TextBox x:Uid="SlotTasksPage_ModelProviderBox" x:Name="ModelProviderBox" Width="150" PlaceholderText="model provider（可选）" TabIndex="12" AutomationProperties.Name="模型供应方输入框：可选 只作为 提交 记录 元数据 不进入 任务 摘要 换模型 不改任务" />
+                <TextBox x:Uid="SlotTasksPage_ModelNameBox" x:Name="ModelNameBox" Width="170" PlaceholderText="model name（可选）" TabIndex="13" KeyDown="OnModelNameKeyDown" AutomationProperties.Name="模型名称输入框：可选 只作为 提交 记录 元数据 不进入 任务 摘要 换模型 不改任务" />
+                <TextBox x:Uid="SlotTasksPage_ModelIdBox" x:Name="ModelIdBox" Width="150" PlaceholderText="model id（可选）" TabIndex="14" AutomationProperties.Name="模型编号输入框：可选 可审计 元数据 不进入 任务 摘要" />
+                <Button x:Uid="SlotTasksPage_SubmitButton" x:Name="SubmitButton" Content="校验候选输出（只读）" Click="OnSubmit" AccessKey="S" TabIndex="15" AutomationProperties.Name="校验候选输出：调用 slot-task-submit 只读 重算 输出模式 约束 验收；全过 标 已接受 否 则 标 已拒绝 并 列 issues path 与 fix；不写盘；模型 元数据 只记录 在 提交 不改变 任务 摘要" />
+                <Button x:Uid="SlotTasksPage_AcceptButton" x:Name="AcceptButton" Content="通过并入稿" Click="OnAccept" AccessKey="A" TabIndex="16" AutomationProperties.Name="入稿：调用 slot-task-accept 写门；需要 已勾选确认 与 非空原因；只有 全部 通过 才 写 提交 与 入稿 记录；不合 拒绝 零写 不能入稿；缺确认 NF-STASK-032 空原因 NF-STASK-033" />
             </StackPanel>
 
             <TextBlock x:Name="TaskCardText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="任务卡：显示 任务 编号 摘要 槽位 表单 单元 路径 模板 解析模式 输入引用 上下文引用 输出模式 必填 约束 验收 检查" />
             <TextBlock x:Name="DigestText" TextWrapping="Wrap" AutomationProperties.Name="摘要行：任务 摘要 task_digest 与 validate_digest；提交 摘要 submission_digest；入稿 摘要 acceptance_digest；与 命令行 和 MCP 相同" />
             <TextBlock x:Name="VerdictText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="判定行：候选结果 标 已接受 或 已拒绝；逐条 检查 通过 或 失败；入稿 结果 与 拒绝 原因" />
-            <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="14" AutomationProperties.Name="问题清单：逐条 显示 错误码 位置 消息 与 修复 建议；输出 不合 模式 约束 验收 的 位置 path 与 fix；拒绝 原因" />
+            <ListView x:Name="IssuesList" Height="150" SelectionMode="Single" TabIndex="17" AutomationProperties.Name="问题清单：逐条 显示 错误码 位置 消息 与 修复 建议；输出 不合 模式 约束 验收 的 位置 path 与 fix；拒绝 原因" />
             <TextBlock x:Name="ErrorText" Foreground="{ThemeResource SystemFillColorCriticalBrush}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误提示：核心 错误码 消息 与 修复 指引；被改 或 槽位 失效 或 缺少 确认 或 原因 为空" />
             <TextBlock x:Name="ListText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="任务清单或槽位清单或追溯链：逐行 显示 槽位 模式 任务 编号 摘要 已接受 未接受 提交 记录 入稿 记录" />
         </StackPanel>

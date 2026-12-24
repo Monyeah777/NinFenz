@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ConstraintPage_TextBlock_01" Text="约束包：可复用、可版本化的规则集合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="约束包：可复用、可版本化的规则集合" />
+            <TextBlock x:Uid="ConstraintPage_TextBlock_01" Text="约束包：可复用、可版本化的规则集合" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="约束包：可复用、可版本化的规则集合" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ConstraintPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：约束包页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：constraint-pack-list show validate eval 只读不写；constraint-attach 是写 op 需要 capability edit 与 consent 和 confirm reason；挂接生成新任务版本 旧任务文件不变 旧引用钉住旧包版本" />
 
-            <TextBlock x:Uid="ConstraintPage_TextBlock_02" Text="1) 约束包列表与规则（只读：constraint-pack-list / constraint-pack-show）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ConstraintPage_TextBlock_02" Text="1) 约束包列表与规则（只读：constraint-pack-list / constraint-pack-show）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ConstraintPage_ListButton" x:Name="ListButton" Content="刷新包列表" Click="OnList" AccessKey="L" TabIndex="1" AutomationProperties.Name="刷新约束包列表：调用 constraint-pack-list 扫描 constraint-packs 显示 id version title digest 规则数 启用数；坏或被改 进无效列表 不静默跳过" />
                 <TextBox x:Uid="ConstraintPage_PackIdBox" x:Name="PackIdBox" Width="190" PlaceholderText="包 id（cp_…）" TabIndex="2" KeyDown="OnPackIdKeyDown" AutomationProperties.Name="约束包编号输入框：cp 开头的包 id；回车或点查看规则；缺 报 NF-CPT-004；被改 报 NF-CPT-014" />
@@ -21,7 +21,7 @@
             <TextBlock x:Name="PackSummaryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="约束包详情：显示 id version title pack_digest 规则总数 启用数；被改或摘要不符 显示 NF-CPT-014" />
             <ListView x:Name="RuleList" Height="170" SelectionMode="Single" SelectionChanged="OnRuleSelected" TabIndex="6" AutomationProperties.Name="规则清单：每行 rule id kind level enabled message params fix；规则 level must 或 must_not 是错误 error；should 是警告 warning 但默认仍阻断；要放行 显式禁用该规则" />
 
-            <TextBlock x:Uid="ConstraintPage_TextBlock_03" Text="2) 检测与违规定位（只读：constraint-eval；必需词缺失 → rule_id/path/expected；禁止词/语气禁用标记 → offset/line/column/match/context）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ConstraintPage_TextBlock_03" Text="2) 检测与违规定位（只读：constraint-eval；必需词缺失 → rule_id/path/expected；禁止词/语气禁用标记 → offset/line/column/match/context）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="ConstraintPage_OutputBox" x:Name="OutputBox" Height="90" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="要检测的文本（核心按 {&quot;text&quot;: 文本} 判定；结构化输出可用下面输出对象 JSON）" TabIndex="7" AutomationProperties.Name="待检测文本输入框：输入候选或草稿文本；核心按 text 字段判定必需词 禁止词 长度 语气 引用；违规行显示 offset 零起 Unicode 标量 偏移 line 一起 行 column 一起 字符列 match 命中原文 context 命中上下文" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ConstraintPage_DisabledRulesBox" x:Name="DisabledRulesBox" Width="270" PlaceholderText="disabled_rules（逗号分隔；仅本次/挂接）" TabIndex="8" AutomationProperties.Name="禁用规则输入框：逗号分隔的 rule id 列表；本次检测临时关闭这些规则 或挂接时写入 disabled_rules；写错或不存在 报 NF-CPT-006 不静默失效" />
@@ -33,7 +33,7 @@
             <ListView x:Name="ViolationList" Height="180" SelectionMode="Single" TabIndex="11" AutomationProperties.Name="违规清单：每条 显示 severity 严重级别 rule_id 规则编号 kind 类型 level 等级 path 路径 offset 偏移 line 行 column 列 match 命中 context 上下文 expected 期望 found 实际 message 说明 fix 修复；缺失必需词 给 rule_id 与 path 与 expected 无位置；禁止词 给具体位置" />
             <TextBlock x:Name="DetailText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.Name="违规详情：显示选中违规的完整字段 rule_id rule_kind level severity path message expected found fix offset line column match context 与修复建议" />
 
-            <TextBlock x:Uid="ConstraintPage_TextBlock_04" Text="3) 启用开关与挂接（写 op：constraint-attach；生成新 task 版本；旧任务文件与旧引用保持钉住）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ConstraintPage_TextBlock_04" Text="3) 启用开关与挂接（写 op：constraint-attach；生成新 task 版本；旧任务文件与旧引用保持钉住）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ConstraintPage_ToggleRuleButton" x:Name="ToggleRuleButton" Content="启用/禁用所选规则（写入禁用列表）" Click="OnToggleRule" AccessKey="T" TabIndex="12" AutomationProperties.Name="启用或禁用所选规则：取规则清单里选中的 rule id 若已在禁用列表则移除 重新启用 否则追加 禁用；只改界面禁用列表 点挂接才写入新任务版本 disabled_rules" />
                 <TextBlock x:Name="ToggleStateText" VerticalAlignment="Center" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="启用开关状态：显示所选规则编号及当前是 启用 还是 禁用；禁用列表为空 表示全部启用" />

@@ -24,7 +24,7 @@
 
         <!-- P0-2：左侧只剩 8 个一级入口 + 最近（均由代码生成）；旧 77 个按钮收进「专家工作台」覆盖面板。 -->
         <!-- P1-5：NavHost 横跨两列、左对齐；停靠时宽 208 占第 0 列，窄窗时宽 300 以更高 ZIndex 覆盖内容。 -->
-        <Grid x:Name="NavHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left" Width="208" Background="#111820" Canvas.ZIndex="2">
+        <Grid x:Name="NavHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left" Width="208" Background="#111820" RequestedTheme="Dark" Canvas.ZIndex="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -78,7 +78,7 @@
         <Grid x:Name="NavDrawerScrim" Grid.Row="1" Grid.ColumnSpan="2" Background="#99000000" Visibility="Collapsed" Canvas.ZIndex="1" Tapped="OnNavScrimTapped" />
 
         <!-- 专家工作台：原 77 个导航按钮原样收进来（x:Name / x:Uid / AccessKey / AutomationProperties / Click 全部保留）。 -->
-        <Grid x:Name="ExpertWorkbenchPanel" Grid.Row="1" Grid.ColumnSpan="2" Background="#111820" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" KeyDown="OnExpertWorkbenchKeyDown">
+        <Grid x:Name="ExpertWorkbenchPanel" Grid.Row="1" Grid.ColumnSpan="2" Background="#111820" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" PreviewKeyDown="OnOverlayPreviewKeyDown" KeyDown="OnExpertWorkbenchKeyDown">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -180,7 +180,7 @@
         </Grid>
 
         <!-- ⌘K 全局搜索：空查询=最近 → 8 个一级入口；非空=按标题/动作关键词/最近打分。Ctrl+K 切换。 -->
-        <Grid x:Name="CommandSearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" KeyDown="OnGlobalSearchKeyDown">
+        <Grid x:Name="CommandSearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" PreviewKeyDown="OnOverlayPreviewKeyDown" KeyDown="OnGlobalSearchKeyDown">
             <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,64,0,0" Width="720" MaxHeight="640" Padding="16" CornerRadius="8" Background="#FF1F242B" BorderBrush="#FF3A4552" BorderThickness="1">
                 <StackPanel Spacing="8">
                     <TextBlock x:Name="GlobalSearchTitle" Text="全局搜索" Style="{StaticResource SubtitleTextBlockStyle}" />

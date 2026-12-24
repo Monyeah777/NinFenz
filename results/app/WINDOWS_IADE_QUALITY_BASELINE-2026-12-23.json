@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T15:46:24.573751+00:00",
-  "head": "95e4aaa011bc6ede1797bab19939392826ac2ee3",
+  "generated_at": "2026-12-24T16:36:57.784594+00:00",
+  "head": "86d6532f240d0021e1f677f535b9923155b07ed6",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -19,7 +19,7 @@
       "todo_markers": 0
     },
     "members": {
-      "total": 3882,
+      "total": 3893,
       "max_lines": 123,
       "ge_60": 21,
       "ge_100": 1,
@@ -67,7 +67,7 @@
           "signature": "public CoreResponse Start(string orderId, string? runArg = null, string? sdirPath = null)"
         },
         {
-          "lines": 71,
+          "lines": 72,
           "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
           "start": 185,
           "signature": "private void RenderItems(JsonObject p, JsonObject v, string kind, bool aligned)"
@@ -101,11 +101,11 @@
     "layers": {
       "NFStudio.App": {
         "cs_files": 106,
-        "cs_lines": 24931
+        "cs_lines": 24996
       },
       "NFStudio.App.Core": {
-        "cs_files": 183,
-        "cs_lines": 21473
+        "cs_files": 184,
+        "cs_lines": 21569
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 331
+      "app_test_files": 332
     }
   },
   "targets": {

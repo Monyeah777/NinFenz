@@ -89,7 +89,7 @@ public sealed partial class MainWindow
         if (e.Key != VirtualKey.Escape) return;
         if (CommandSearchOverlay.Visibility == Visibility.Visible || ExpertWorkbenchPanel.Visibility == Visibility.Visible)
         {
-            CloseOverlays();
+            CloseOverlays(restoreFocus: true);
             e.Handled = true;
             return;
         }

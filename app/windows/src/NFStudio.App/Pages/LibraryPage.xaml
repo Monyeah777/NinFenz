@@ -4,11 +4,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:NFStudio.App.Controls">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="LibraryPage_TextBlock_01" x:Name="PageTitleText" Text="Library" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="LibraryPage_TextBlock_01" x:Name="PageTitleText" Text="Library" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" />
         <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         <Button x:Uid="LibraryPage_Button_01" Content="Refresh" Click="OnRefresh" Style="{StaticResource AccentButtonStyle}" />
         <controls:StateView x:Name="EmptyState" ActionInvoked="OnEmptyAction" />
-        <ListView x:Name="ProjectList" Height="420" IsItemClickEnabled="True" ItemClick="OnProjectClick" />
+        <ListView x:Name="ProjectList" Height="420" IsItemClickEnabled="True" ItemClick="OnProjectClick" AutomationProperties.Name="项目列表：选择或打开项目" />
         <TextBlock x:Name="StatusText" />
     </StackPanel>
 </Page>

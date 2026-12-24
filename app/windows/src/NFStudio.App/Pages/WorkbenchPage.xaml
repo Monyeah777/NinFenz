@@ -92,16 +92,16 @@
                     <Border Width="1" Height="20" Background="{ThemeResource WbOutlineVariant}" Margin="6,0" />
                     <Button x:Uid="WorkbenchPage_Button_04" Content="保存布局" Click="OnSaveLayout" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_Button_05" Content="恢复默认" Click="OnResetLayout" Style="{StaticResource WbTopButton}" />
-                    <ComboBox x:Uid="WorkbenchPage_LayoutScopeBox" x:Name="LayoutScopeBox" Width="84" SelectedIndex="0" SelectionChanged="OnLayoutScopeChanged" ToolTipService.ToolTip="布局作用域">
+                    <ComboBox x:Uid="WorkbenchPage_LayoutScopeBox" x:Name="LayoutScopeBox" Width="84" SelectedIndex="0" SelectionChanged="OnLayoutScopeChanged" ToolTipService.ToolTip="布局作用域" AutomationProperties.Name="布局作用域选择：全局、项目或任务">
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_01" Content="全局" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_02" Content="项目" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_03" Content="任务" />
                     </ComboBox>
-                    <ComboBox x:Uid="WorkbenchPage_CardDensityBox" x:Name="CardDensityBox" Width="84" SelectedIndex="0" SelectionChanged="OnCardDensityChanged" ToolTipService.ToolTip="卡片密度">
+                    <ComboBox x:Uid="WorkbenchPage_CardDensityBox" x:Name="CardDensityBox" Width="84" SelectedIndex="0" SelectionChanged="OnCardDensityChanged" ToolTipService.ToolTip="卡片密度" AutomationProperties.Name="卡片密度选择：舒适或紧凑">
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_04" Content="舒适" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_05" Content="紧凑" />
                     </ComboBox>
-                    <ComboBox x:Uid="WorkbenchPage_CardFormBox" x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态">
+                    <ComboBox x:Uid="WorkbenchPage_CardFormBox" x:Name="CardFormBox" Width="104" SelectedIndex="0" SelectionChanged="OnCardFormChanged" ToolTipService.ToolTip="模块卡片形态" AutomationProperties.Name="模块卡片形态选择：对象带、卡片、括号带或层叠块">
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_06" Content="对象带" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_07" Content="卡片" />
                         <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_08" Content="括号带" />
@@ -166,21 +166,21 @@
                         <StackPanel Spacing="8">
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_02" Text="搜索" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBox x:Uid="WorkbenchPage_SearchBox" x:Name="SearchBox" Width="150" PlaceholderText="搜索块" KeyDown="OnSearchKeyDown" />
+                                <TextBox x:Uid="WorkbenchPage_SearchBox" x:Name="SearchBox" Width="150" PlaceholderText="搜索块" KeyDown="OnSearchKeyDown" AutomationProperties.Name="搜索块输入框" />
                                 <Button x:Uid="WorkbenchPage_SearchButton" x:Name="SearchButton" Content="搜索" Click="OnSearch" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_ClearSearchButton" x:Name="ClearSearchButton" Content="清" Click="OnClearSearch" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <ComboBox x:Name="SearchFilterBox" Width="78" SelectedIndex="0">
+                                <ComboBox x:Name="SearchFilterBox" Width="78" SelectedIndex="0" AutomationProperties.Name="搜索范围选择：全部、标题或正文">
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_10" Content="全部" />
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_11" Content="标题" />
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_12" Content="正文" />
                                 </ComboBox>
-                                <ComboBox x:Name="SearchSortBox" Width="72" SelectedIndex="0">
+                                <ComboBox x:Name="SearchSortBox" Width="72" SelectedIndex="0" AutomationProperties.Name="搜索排序选择：默认或标题">
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_13" Content="默认" />
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_14" Content="标题" />
                                 </ComboBox>
-                                <ComboBox x:Uid="WorkbenchPage_SearchHistoryBox" x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" />
+                                <ComboBox x:Uid="WorkbenchPage_SearchHistoryBox" x:Name="SearchHistoryBox" Width="100" PlaceholderText="历史" SelectionChanged="OnSearchHistory" AutomationProperties.Name="搜索历史选择" />
                             </StackPanel>
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Uid="WorkbenchPage_PrevHitButton" x:Name="PrevHitButton" Content="上一个" Click="OnPrevHit" Style="{StaticResource WbTopButton}" />
@@ -189,11 +189,11 @@
                                 <Button x:Uid="WorkbenchPage_ClearHistoryButton" x:Name="ClearHistoryButton" Content="清空" Click="OnClearSearchHistory" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_DeleteHistoryButton" x:Name="DeleteHistoryButton" Content="删一条" Click="OnDeleteSearchHistory" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
-                            <ListView x:Name="HitsList" Height="120" SelectionChanged="OnHitSelected" />
+                            <ListView x:Name="HitsList" Height="120" SelectionChanged="OnHitSelected" AutomationProperties.Name="搜索结果列表" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_03" Text="文档" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
-                            <ListView x:Name="DocList" SelectionChanged="OnDocSelected" Height="220" />
+                            <ListView x:Name="DocList" SelectionChanged="OnDocSelected" Height="220" AutomationProperties.Name="文档列表" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_04" Text="语义块" Style="{StaticResource WbLaneHeader}" Margin="4,8,0,0" />
-                            <ListView x:Name="BlockList" SelectionChanged="OnBlockSelected" Height="260" />
+                            <ListView x:Name="BlockList" SelectionChanged="OnBlockSelected" Height="260" AutomationProperties.Name="语义块列表" />
                         </StackPanel>
                     </ScrollViewer>
                     <TextBlock Grid.Row="3" x:Name="LeftStatus" Margin="12,8" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
@@ -301,8 +301,8 @@
                                 <ScrollViewer x:Name="CodeLineScroll" Visibility="Collapsed" MaxHeight="260" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                                     <TextBlock x:Name="CodeLineNumbers" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="{ThemeResource WbSecondary}" TextAlignment="Right" Padding="2,6,8,0" VerticalAlignment="Top" />
                                 </ScrollViewer>
-                                <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" />
-                                <RichEditBox x:Name="CodeRich" Grid.Column="1" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" MaxHeight="260" FontFamily="Cascadia Mono, Consolas" FontSize="13" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnCodeRichChanged" />
+                                <TextBox x:Name="BlockText" Grid.Column="1" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" FontSize="16" TextChanged="OnBlockTextChanged" AutomationProperties.Name="块正文编辑框" />
+                                <RichEditBox x:Name="CodeRich" Grid.Column="1" Visibility="Collapsed" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" MaxHeight="260" FontFamily="Cascadia Mono, Consolas" FontSize="13" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextChanged="OnCodeRichChanged" AutomationProperties.Name="代码块编辑框" />
                             </Grid>
                             <RichTextBlock x:Name="CodePreview" Visibility="Collapsed" FontFamily="Cascadia Mono, Consolas" FontSize="12" MaxHeight="220" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
                             <RichTextBlock x:Name="ClaimPreview" Visibility="Collapsed" FontSize="13" MaxHeight="160" TextWrapping="Wrap" Foreground="{ThemeResource WbText}" />
@@ -312,17 +312,17 @@
                                 <TextBlock x:Name="BlockMetaText" Style="{StaticResource WbMeta}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_08" Text="标注" Style="{StaticResource WbLaneHeader}" />
-                            <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" />
-                            <TextBox x:Uid="WorkbenchPage_AnnotationBox" x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" />
-                            <TextBox x:Uid="WorkbenchPage_ClaimEvidenceBox" x:Name="ClaimEvidenceBox" PlaceholderText="claim 证据 block id（逗号分隔，可空）" />
-                            <ListView x:Name="ClaimEvidenceList" Height="80" SelectionMode="Multiple" />
+                            <ListView x:Name="AnnotationList" Height="120" SelectionChanged="OnAnnotationSelected" AutomationProperties.Name="标注列表" />
+                            <TextBox x:Uid="WorkbenchPage_AnnotationBox" x:Name="AnnotationBox" PlaceholderText="证据 / 待核 / 约束" AutomationProperties.Name="标注输入框：证据、待核或约束" />
+                            <TextBox x:Uid="WorkbenchPage_ClaimEvidenceBox" x:Name="ClaimEvidenceBox" PlaceholderText="claim 证据 block id（逗号分隔，可空）" AutomationProperties.Name="claim 证据块编号输入框：逗号分隔，可空" />
+                            <ListView x:Name="ClaimEvidenceList" Height="80" SelectionMode="Multiple" AutomationProperties.Name="claim 证据块列表：可多选" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Uid="WorkbenchPage_AddClaimButton" x:Name="AddClaimButton" Content="添加 claim" Click="OnClaimCreate" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_28" Content="接受 claim" Click="OnClaimAccept" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_29" Content="拒绝 claim" Click="OnClaimReject" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_30" Content="选句" Click="OnSelectClaimText" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
-                            <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" />
+                            <ListView x:Name="ClaimList" Height="100" SelectionChanged="OnClaimSelected" AutomationProperties.Name="claim 列表" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button x:Uid="WorkbenchPage_AssembleButton" x:Name="AssembleButton" Content="装配并校验" Click="OnAssemble" Style="{StaticResource WbPrimaryButton}" />
                                 <Button x:Uid="WorkbenchPage_AssembleAllButton" x:Name="AssembleAllButton" Content="三源合并装配" Click="OnAssembleAll" Style="{StaticResource WbTopButton}" />
@@ -331,7 +331,7 @@
                                 <Button x:Uid="WorkbenchPage_RunCheckpointButton" x:Name="RunCheckpointButton" Content="运行检查点" Click="OnRunCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_ResumeCheckpointButton" x:Name="ResumeCheckpointButton" Content="恢复检查点" Click="OnResumeCheckpoint" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_RollbackCheckpointButton" x:Name="RollbackCheckpointButton" Content="回滚检查点" Click="OnRollbackCheckpoint" Style="{StaticResource WbTopButton}" />
-                                <ComboBox x:Name="ExportFormatBox" Width="88" SelectedIndex="0">
+                                <ComboBox x:Name="ExportFormatBox" Width="88" SelectedIndex="0" AutomationProperties.Name="导出格式选择">
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_15" Content="md" />
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_16" Content="docx" />
                                     <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_17" Content="zip" />
@@ -343,7 +343,7 @@
                                 <Button x:Uid="WorkbenchPage_ExportButton" x:Name="ExportButton" Content="导出" Click="OnExportResult" Style="{StaticResource WbTopButton}" />
                                 <TextBlock x:Name="AssembleStatus" Style="{StaticResource WbMeta}" VerticalAlignment="Center" TextWrapping="Wrap" />
                             </StackPanel>
-                            <TextBox x:Uid="WorkbenchPage_ResultBox" x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" />
+                            <TextBox x:Uid="WorkbenchPage_ResultBox" x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="180" PlaceholderText="装配后的 Markdown 会显示在这里" AutomationProperties.Name="装配结果文本（只读）" />
                             <TextBlock x:Name="CenterStatusBottom" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
@@ -379,7 +379,7 @@
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_27" Content="Auto" />
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_28" Content="On" />
                         </ComboBox>
-                        <TextBox x:Uid="WorkbenchPage_AgentGoalBox" x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" />
+                        <TextBox x:Uid="WorkbenchPage_AgentGoalBox" x:Name="AgentGoalBox" PlaceholderText="给 agent 的目标（只读工具可执行）" AutomationProperties.Name="给 agent 的目标输入框" />
                         <ComboBox x:Uid="WorkbenchPage_AgentToolBox" x:Name="AgentToolBox" Header="工具" SelectedIndex="0">
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_29" Content="fulltext-search" />
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_30" Content="quality-lite" />
@@ -389,7 +389,7 @@
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_34" Content="assemble" />
                             <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_35" Content="export" />
                         </ComboBox>
-                        <TextBox x:Uid="WorkbenchPage_AgentArgsBox" x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" />
+                        <TextBox x:Uid="WorkbenchPage_AgentArgsBox" x:Name="AgentArgsBox" PlaceholderText="工具参数 JSON（可空）" AutomationProperties.Name="工具参数 JSON 输入框（可空）" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Uid="WorkbenchPage_AgentAutoButton" x:Name="AgentAutoButton" Content="自动编排" Click="OnAgentAutoPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentAddStepButton" x:Name="AgentAddStepButton" Content="加一步" Click="OnAgentAddStep" Style="{StaticResource WbTopButton}" />
@@ -397,7 +397,7 @@
                             <Button x:Uid="WorkbenchPage_AgentRemoveStepButton" x:Name="AgentRemoveStepButton" Content="移除一步" Click="OnAgentRemoveStep" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentRetryButton" x:Name="AgentRetryButton" Content="重试" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
-                        <ListView x:Name="AgentStepList" Height="100" />
+                        <ListView x:Name="AgentStepList" Height="100" AutomationProperties.Name="agent 执行步骤列表" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Uid="WorkbenchPage_AgentPlanButton" x:Name="AgentPlanButton" Content="生成计划" Click="OnAgentPlan" Style="{StaticResource WbTopButton}" />
                             <Button x:Uid="WorkbenchPage_AgentRunButton" x:Name="AgentRunButton" Content="执行" Click="OnAgentExecute" IsEnabled="False" Style="{StaticResource WbPrimaryButton}" />
@@ -413,15 +413,15 @@
                             <Button x:Uid="WorkbenchPage_CcosImportButton" x:Name="CcosImportButton" Content="导入 CCOS" Click="OnCcosImport" Style="{StaticResource WbTopButton}" />
                         </StackPanel>
                         <TextBlock x:Name="AgentStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
-                        <ListView x:Name="AgentPlanList" Height="120" />
+                        <ListView x:Name="AgentPlanList" Height="120" AutomationProperties.Name="agent 计划列表" />
                     </StackPanel>
                     <ScrollViewer Grid.Row="2" Padding="12,0">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_10" Text="计划 / 运行" Style="{StaticResource WbLaneHeader}" />
-                            <ListView x:Name="PlanList" Height="160" />
+                            <ListView x:Name="PlanList" Height="160" AutomationProperties.Name="计划列表" />
                             <TextBlock x:Name="PlanStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_11" Text="ADE 图" Style="{StaticResource WbLaneHeader}" />
-                            <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度">
+                            <ComboBox x:Uid="WorkbenchPage_GranularityBox" x:Name="GranularityBox" Width="150" SelectedIndex="0" SelectionChanged="OnGranularityChanged" ToolTipService.ToolTip="统一视图粒度" AutomationProperties.Name="ADE 图粒度选择">
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_36" Content="全部" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_37" Content="workspace" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_38" Content="artifact" />
@@ -434,7 +434,7 @@
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_45" Content="code" />
                                 <ComboBoxItem x:Uid="WorkbenchPage_ComboBoxItem_46" Content="dataset" />
                             </ComboBox>
-                            <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" />
+                            <ListView x:Name="AdeGraphList" Height="160" SelectionChanged="OnAdeNodeSelected" AutomationProperties.Name="ADE 依赖图节点列表" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <Button x:Uid="WorkbenchPage_Button_33" Content="进入节点" Click="OnAdeEnter" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_Button_34" Content="返回全图" Click="OnAdeBack" Style="{StaticResource WbTopButton}" />
@@ -444,7 +444,7 @@
                                 <Button x:Uid="WorkbenchPage_AdeAddStepButton" x:Name="AdeAddStepButton" Content="加任务步骤" Click="OnAdeAddTaskStep" Style="{StaticResource WbTopButton}" />
                                 <Button x:Uid="WorkbenchPage_AttachArtifactButton" x:Name="AttachArtifactButton" Content="挂 artifact" Click="OnAttachArtifact" Style="{StaticResource WbTopButton}" />
                             </StackPanel>
-                            <ListView x:Name="AdeTaskList" Height="70" />
+                            <ListView x:Name="AdeTaskList" Height="70" AutomationProperties.Name="ADE 任务列表" />
                             <TextBlock x:Name="AdeStatus" Style="{StaticResource WbMeta}" TextWrapping="Wrap" />
                             <TextBlock x:Name="AdeDiffText" Style="{StaticResource WbMeta}" TextWrapping="Wrap" MaxHeight="120" />
                             <TextBlock x:Uid="WorkbenchPage_TextBlock_12" Text="证据" Style="{StaticResource WbLaneHeader}" />

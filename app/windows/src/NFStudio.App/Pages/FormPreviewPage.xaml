@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="FormPreviewPage_TextBlock_01" Text="形态专用预览：导出前先看成品样子" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态专用预览标题：长文分块 卡片分页 问答列表 与真实导出一致 来源锚点回源 只读" />
+            <TextBlock x:Uid="FormPreviewPage_TextBlock_01" Text="形态专用预览：导出前先看成品样子" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="形态专用预览标题：长文分块 卡片分页 问答列表 与真实导出一致 来源锚点回源 只读" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="FormPreviewPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根：artifact 从 projections/card-decks/qa-sets 读取；来源回源读 point-units/computed-numbers/projections；预览不写盘" />
 
-            <TextBlock x:Uid="FormPreviewPage_TextBlock_02" Text="选 artifact（形态由 artifact 决定：projection_graph→长文 blocks · card_deck→卡片 pages 分页 · qa_set→问答 list）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="FormPreviewPage_TextBlock_02" Text="选 artifact（形态由 artifact 决定：projection_graph→长文 blocks · card_deck→卡片 pages 分页 · qa_set→问答 list）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <ComboBox x:Name="KindBox" Width="280" SelectedIndex="0" TabIndex="1" AutomationProperties.Name="artifact 类型选择：长文用 projection_graph、卡片用 card_deck、问答用 qa_set">
                     <ComboBoxItem x:Uid="FormPreviewPage_ComboBoxItem_01" Tag="projection_graph" Content="长文 · projection_graph（blocks）" />
@@ -37,22 +37,22 @@
             <TextBlock x:Name="HtmlSummaryText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="preview_html 摘要：静态 HTML 无 script，所有文本转义，lang 标题 主内容与来源锚点区域；卡片有分页导航，问答有列表与状态文字" />
 
             <StackPanel x:Name="LongformPanel" Visibility="Collapsed" Spacing="6">
-                <TextBlock x:Uid="FormPreviewPage_TextBlock_03" Text="长文预览（blocks：标题 / 导语 / 小节标题 / 段落 / 来源，按形态 unit 顺序；不是卡片或问答）" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Uid="FormPreviewPage_TextBlock_03" Text="长文预览（blocks：标题 / 导语 / 小节标题 / 段落 / 来源，按形态 unit 顺序；不是卡片或问答）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                 <ListView x:Name="BlockList" Height="260" SelectionMode="None" TabIndex="8" AutomationProperties.Name="长文分块列表：每块显示 role、文本、unit_id、path、引用锚点" />
             </StackPanel>
 
             <StackPanel x:Name="CardsPanel" Visibility="Collapsed" Spacing="6">
-                <TextBlock x:Uid="FormPreviewPage_TextBlock_04" Text="卡片预览（pages：按 page_capacity 分页；每张卡恰好一页一次；页号/页数文字化）" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Uid="FormPreviewPage_TextBlock_04" Text="卡片预览（pages：按 page_capacity 分页；每张卡恰好一页一次；页号/页数文字化）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                 <StackPanel x:Name="PageNavPanel" Orientation="Horizontal" Spacing="6" AutomationProperties.Name="卡片分页导航：第 1 页 第 2 页 … 键盘可达" />
                 <ListView x:Name="PageList" Height="280" SelectionMode="None" TabIndex="9" AutomationProperties.Name="卡片分页列表：每页显示页码、页内卡片 role、title、body、source 锚点；封面 一卡一点 来源脚注" />
             </StackPanel>
 
             <StackPanel x:Name="QaPanel" Visibility="Collapsed" Spacing="6">
-                <TextBlock x:Uid="FormPreviewPage_TextBlock_05" Text="问答预览（list：问题 / 答案 / 状态 resolved 文字化；deleted 标已删除不进导出；每条带来源锚点）" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Uid="FormPreviewPage_TextBlock_05" Text="问答预览（list：问题 / 答案 / 状态 resolved 文字化；deleted 标已删除不进导出；每条带来源锚点）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
                 <ListView x:Name="QaList" Height="280" SelectionMode="None" TabIndex="10" AutomationProperties.Name="问答列表：每条显示状态（待确认 待复核 已确认 已删除 不进导出）、resolved、问题、答案、引用锚点" />
             </StackPanel>
 
-            <TextBlock x:Uid="FormPreviewPage_TextBlock_06" Text="来源锚点回源（source_links：anchor 唯一 src_NNNN；点击/选择后 preview-source 解析 path/locator/digest，给 root 时真实读源文件复算 fresh/stale/missing，不造假链接）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="FormPreviewPage_TextBlock_06" Text="来源锚点回源（source_links：anchor 唯一 src_NNNN；点击/选择后 preview-source 解析 path/locator/digest，给 root 时真实读源文件复算 fresh/stale/missing，不造假链接）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="SourceList" Height="140" SelectionMode="Single" SelectionChanged="OnSourceSelectionChanged" KeyDown="OnSourceKeyDown" TabIndex="11" AutomationProperties.Name="来源锚点列表：anchor、kind/ref、state、引用方；选中后按回源解析" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="FormPreviewPage_SourceAnchorBox" x:Name="SourceAnchorBox" Width="180" PlaceholderText="src_0001" TabIndex="12" AutomationProperties.Name="来源 anchor 输入框：src_NNNN 或直接用选中的来源锚点" />

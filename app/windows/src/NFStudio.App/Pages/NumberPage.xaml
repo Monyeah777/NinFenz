@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="NumberPage_TextBlock_01" Text="可复算数字：公式透明，结果可验" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可复算数字工作台标题：受限公式 AST 求值 recomputable 标记 回溯 三格式一致" />
+            <TextBlock x:Uid="NumberPage_TextBlock_01" Text="可复算数字：公式透明，结果可验" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="可复算数字工作台标题：受限公式 AST 求值 recomputable 标记 回溯 三格式一致" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="NumberPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与落盘位置：computed-numbers 节点与 computed-number-traces 快照" />
             <TextBlock x:Uid="NumberPage_HintText" x:Name="HintText" Text="可复算数字 = 受限公式 AST（op 白名单 sum/count/avg/min/max/ratio/percent/round/growth/yoy）＋列/where/期间/精度；无字符串 eval/脚本。空集/全 null/除 0/缺列/非数值列/缺上期 → 明确错误，不造假 0。成功节点带 recomputable=true + formula_digest/value_digest/computed_digest + dataset_digest；数据换版（nf dataset swap apply）后节点自动重算，旧值/旧 trace 保留；三格式 md/html/docx 从同一 AST 取同一显示串。" TextWrapping="Wrap" AutomationProperties.Name="可复算数字功能说明：受限公式 精确十进制 不造假 0 数据变自动重算 旧 trace 保留 三格式同串" />
@@ -14,7 +14,7 @@
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复指引：code message fix 修复" />
 
-            <TextBlock x:Uid="NumberPage_TextBlock_02" Text="1) 已保存的可复算数字（nr number list；recomputable / value / display / digests / stale）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="NumberPage_TextBlock_02" Text="1) 已保存的可复算数字（nr number list；recomputable / value / display / digests / stale）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="NumberList" Height="130" SelectionMode="Single" SelectionChanged="OnNumberSelected" KeyDown="OnNumberKeyDown" AutomationProperties.Name="可复算数字列表：id 名称 槽位 display value stale value_digest computed_digest；回车加载节点" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="NumberPage_RefreshNumbersButton" x:Name="RefreshNumbersButton" Content="刷新数字列表（只读）" Click="OnRefreshNumbers" AutomationProperties.Name="刷新可复算数字列表：只读列出节点与 stale 标记" />
@@ -26,7 +26,7 @@
             <ListView x:Name="IssueList" Height="110" AutomationProperties.Name="公式校验/求值问题列表：code path message 修复 fix 不只用颜色" />
             <TextBlock x:Name="NumberDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="公式与值摘要文字：formula_digest value_digest computed_digest trace_digest" />
 
-            <TextBlock x:Uid="NumberPage_TextBlock_03" Text="2) 公式 builder（结构化：op + 列 + where + 第二子表达式/期间 + 精度；不执行任意字符串/脚本）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="NumberPage_TextBlock_03" Text="2) 公式 builder（结构化：op + 列 + where + 第二子表达式/期间 + 精度；不执行任意字符串/脚本）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="NumberPage_NameBox" x:Name="NameBox" Header="指标名（必填，进 id 与回溯）" Width="220" AutomationProperties.Name="可复算数字指标名：必填 字母数字下划线和中文" />
                 <TextBox x:Uid="NumberPage_SlotBox" x:Name="SlotBox" Header="数据槽位 slot（必填，如 sales）" Width="190" AutomationProperties.Name="数据槽位 id：公式引用该槽位当前数据集（V6-22）" />
@@ -98,7 +98,7 @@
                 <Button x:Uid="NumberPage_SaveButton" x:Name="SaveButton" Content="保存数字节点（需确认）" Click="OnSave" AutomationProperties.Name="保存可复算数字节点：需勾选确认；幂等 already 旧 trace 保留" />
             </StackPanel>
 
-            <TextBlock x:Uid="NumberPage_TextBlock_04" Text="3) 三格式一致渲染（同一 computed-number AST → md/html/docx 同一 display；manifest 记 value_digest/display）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="NumberPage_TextBlock_04" Text="3) 三格式一致渲染（同一 computed-number AST → md/html/docx 同一 display；manifest 记 value_digest/display）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="NumberPage_MarkdownTemplateBox" x:Name="MarkdownTemplateBox" Header="markdown 模板（用 {{num:&lt;id&gt;}} 占位符引用上列节点；不执行任何脚本）" AcceptsReturn="True" Height="90" TextWrapping="Wrap" AutomationProperties.Name="渲染模板：用双花括号 num 冒号 节点 id 引用可复算数字 仅占位符替换 不执行脚本" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="NumberPage_OutDirBox" x:Name="OutDirBox" Header="输出目录 out_dir（必填）" Width="440" AutomationProperties.Name="三格式渲染输出目录：写 result.md result.html result.docx 与可选 manifest.json" />
@@ -106,7 +106,7 @@
             </StackPanel>
             <TextBlock x:Name="RenderResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="渲染结果：三格式文件 sha256 与每个数字的 display value value_digest formula_digest computed_digest" />
 
-            <TextBlock x:Uid="NumberPage_TextBlock_05" Text="4) 量纲与 locale 预览（V6-27；nf-quantity/1：canonical decimal + UCUM 单位 + precision/rounding → 同源 display；只读，不写盘）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="量纲与 locale 预览区：数值字段带单位 精度 舍入 locale 显示 与 round-trip 校验" />
+            <TextBlock x:Uid="NumberPage_TextBlock_05" Text="4) 量纲与 locale 预览（V6-27；nf-quantity/1：canonical decimal + UCUM 单位 + precision/rounding → 同源 display；只读，不写盘）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.Name="量纲与 locale 预览区：数值字段带单位 精度 舍入 locale 显示 与 round-trip 校验" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Uid="NumberPage_TextBlock_06" Text="本地化只改 display：同一 canonical value/value_digest 在 en-US/de-DE/zh-CN/fr-FR/ja-JP 间切换只变千分位/小数/百分号与 display_digest；非法单位/精度/locale 走 NF-QTY-* 错误（文字 + path + fix），不静默 fallback。数字节点可选 formula.quantity={unit,locale} 复用同一规则（V6-23）。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="量纲与 locale 说明：locale 只改显示不改 canonical 值 未知单位拒绝" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="NumberPage_QuantityValueBox" x:Name="QuantityValueBox" Header="数值 value（canonical decimal 字符串，如 12345.678）" Width="300" Text="12345.678" AutomationProperties.Name="quantity 数值：canonical 十进制字符串 不接受 NaN Inf 或浮点类型" />

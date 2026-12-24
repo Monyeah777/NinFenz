@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_01" Text="最小读集：只读完成任务所需的材料" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_01" Text="最小读集：只读完成任务所需的材料" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ReadingSetPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：最小读集路由页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：build/show/verify/list/gate/cites 只读零写；save 与 attach 是写 op 需 confirm 与 reason；缺读集或 stale 不允许放行" />
 
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_02" Text="1) 生成最小读集（只读：reading-set-build；按任务 file refs/约束包 + reading-index.json 路由 when + needs；非全仓）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_02" Text="1) 生成最小读集（只读：reading-set-build；按任务 file refs/约束包 + reading-index.json 路由 when + needs；非全仓）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReadingSetPage_TaskIdBox" x:Name="TaskIdBox" Width="210" PlaceholderText="task_id（st_…）" TabIndex="1" KeyDown="OnTaskKeyDown" AutomationProperties.Name="槽位任务编号输入框：V6-45 已存任务 st 开头；回车直接 build" />
                 <TextBox x:Uid="ReadingSetPage_NeedsBox" x:Name="NeedsBox" Width="260" PlaceholderText='needs JSON（可省；如 {"capabilities":["citations"]}）' TabIndex="2" AutomationProperties.Name="needs 输入框：可省；task_kind capabilities route_ids include_optional max_tokens" />
@@ -20,7 +20,7 @@
             <TextBlock x:Name="BuildSummaryText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="生成读集结果显示：id task reading_set_digest token_estimate matched_routes skipped" />
             <ListBox x:Name="ReadSetItems" Height="150" TabIndex="5" AutomationProperties.Name="最小读集项列表：每条显示 required 或 optional id kind path digest why tokens；why 写明哪条需求对应哪项" />
 
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_03" Text="2) 保存 / 挂接（写 op：reading-set-save / reading-set-attach；需 confirm+reason；读集不可变，换读集重新 build 并 attach 新 id）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_03" Text="2) 保存 / 挂接（写 op：reading-set-save / reading-set-attach；需 confirm+reason；读集不可变，换读集重新 build 并 attach 新 id）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReadingSetPage_SavePathBox" x:Name="SavePathBox" Width="280" PlaceholderText="读集 JSON 文件路径（build 输出保存为文件）" TabIndex="6" AutomationProperties.Name="待保存读集 JSON 文件路径输入框：nf-reading-set/1 对象" />
                 <TextBox x:Uid="ReadingSetPage_ReasonBox" x:Name="ReasonBox" Width="230" PlaceholderText="save/attach reason（必填）" TabIndex="7" AutomationProperties.Name="保存或挂接原因输入框：必填非空，空报 NF-RDS-013" />
@@ -29,7 +29,7 @@
             </StackPanel>
             <TextBlock x:Name="SetIdBox" Width="220" Visibility="Collapsed" TabIndex="10" AutomationProperties.Name="读集编号内部显示：rd 开头；保存或 build 后回填" />
 
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_04" Text="3) 查看 / 复核 / 列表（只读：reading-set-show / reading-set-verify / reading-set-list）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_04" Text="3) 查看 / 复核 / 列表（只读：reading-set-show / reading-set-verify / reading-set-list）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReadingSetPage_SetIdInputBox" x:Name="SetIdInputBox" Width="210" PlaceholderText="读集 id（rd_…）" TabIndex="11" AutomationProperties.Name="读集编号输入框：rd 开头 16 位 hex；show verify gate save/attach 自动使用" />
                 <Button x:Uid="ReadingSetPage_ShowButton" x:Name="ShowButton" Content="show 详情" Click="OnShow" AccessKey="W" TabIndex="12" AutomationProperties.Name="查看已存读集：reading-set-show 复核并显示 items optional why" />
@@ -40,7 +40,7 @@
             <TextBlock x:Name="VerifyText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="读集详情与复核结果显示：ok reading_set_digest recomputed_digest issues" />
             <ListBox x:Name="SetList" Height="110" TabIndex="16" AutomationProperties.Name="已存读集列表：id task digest items optional tokens path；异常列 invalid 原因" />
 
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_05" Text="4) 门禁（只读：reading-set-gate；--task-id 需已 attach；缺/坏/stale→allowed=false blocked+missing+fix 不放行）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_05" Text="4) 门禁（只读：reading-set-gate；--task-id 需已 attach；缺/坏/stale→allowed=false blocked+missing+fix 不放行）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ReadingSetPage_GateButton" x:Name="GateButton" Content="gate 按任务判定放行" Click="OnGate" AccessKey="T" TabIndex="17" AutomationProperties.Name="读集门禁放行判定：reading-set-gate 用 task_id 挂接读集或 set id；required 文件必须存在可读且 digest 匹配，否则 blocked 不放行" />
                 <Button x:Uid="ReadingSetPage_AttachButton" x:Name="AttachButton" Content="attach 挂接到任务（写 op）" Click="OnAttach" AccessKey="A" TabIndex="18" AutomationProperties.Name="挂接已存读集到任务：reading-set-attach 需 confirm 与 reason；写任务到读集指针，换读集需再次显式确认" />
@@ -48,7 +48,7 @@
             <TextBlock x:Name="GateStatusText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="门禁状态结果显示：allowed status reason source counts gate_digest；blocked 时明确不放行" />
             <TextBlock x:Name="MissingText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="门禁缺失与修复显示：missing reason path fix；stale 需重新 build save attach" />
 
-            <TextBlock x:Uid="ReadingSetPage_TextBlock_06" Text="5) 引用校验（只读：reading-set-cites；输出 citations 只可来自本次读集 item id；报告 cited/unused）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ReadingSetPage_TextBlock_06" Text="5) 引用校验（只读：reading-set-cites；输出 citations 只可来自本次读集 item id；报告 cited/unused）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ReadingSetPage_CitesBox" x:Name="CitesBox" Width="390" PlaceholderText="输出 JSON 文件路径（含 citations[]）或 citations JSON 数组" TabIndex="19" AutomationProperties.Name="引用校验输入框：输出 JSON 文件路径；或 citations JSON 数组" />
                 <Button x:Uid="ReadingSetPage_CitesButton" x:Name="CitesButton" Content="cites 校验引用（只读）" Click="OnCites" AccessKey="C" TabIndex="20" AutomationProperties.Name="校验输出引用：reading-set-cites 只允许读取集 item id，unknown 或未纳入给 issue 并列出 cited unused" />

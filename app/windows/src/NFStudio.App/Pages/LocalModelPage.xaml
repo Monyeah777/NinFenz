@@ -6,11 +6,11 @@
     KeyDown="OnPageKeyDown">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="LocalModelPage_TextBlock_01" Text="本地模型接入：断网也能运行" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="本地模型接入：断网也能运行" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_01" Text="本地模型接入：断网也能运行" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="本地模型接入：断网也能运行" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="LocalModelPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" TabIndex="0" AutomationProperties.Name="返回上一页：本地模型接入页面返回" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与读写说明：local-provider-list show 与 local-model-check show list verify 只读不写；local-provider-save 与 local-model-run 是写 op 需要 capability edit 与 consent 以及 confirm 与 reason；缺 confirm 或 reason 零写 不写 acceptance" />
 
-            <TextBlock x:Uid="LocalModelPage_TextBlock_02" Text="1) 本地 provider 配置（写：local-provider-save，需 confirm+reason；只读：local-provider-list / local-provider-show）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_02" Text="1) 本地 provider 配置（写：local-provider-save，需 confirm+reason；只读：local-provider-list / local-provider-show）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="LocalModelPage_RawConfigBox" x:Name="RawConfigBox" Height="88" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="nf-local-provider/1 JSON：schema,id,name,mode command 或 ollama_http,command,args,model,timeout_ms,env_allowlist,network_policy local_only,provider_card_id?" TabIndex="1" AutomationProperties.Name="本地 provider 配置 JSON 输入框：编辑 nf-local-provider 1；mode=command 给 command 与 args 不给 endpoint；mode=ollama_http 只给 http://localhost 或 http://127.0.0.1 或 http:// 方括号 ::1 的 endpoint 不给 command 与 args；拒绝远端 URL 密钥字段 api_key token secret；network_policy 只能 local_only" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="LocalModelPage_ConfirmReasonBox" x:Name="ConfirmReasonBox" Width="320" PlaceholderText="reason（保存或运行原因，必填）" TabIndex="2" AutomationProperties.Name="写入原因输入框：保存配置与运行都必须给非空 reason；空 reason 报 NF-LMP-033 零写" />
@@ -27,10 +27,10 @@
             <TextBlock x:Name="ProviderListText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地 provider 列表摘要：显示总数 无效数 list_digest 与 invalid 每条 code message fix" />
             <TextBlock x:Name="ConfigResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地 provider 配置结果：显示 id mode model timeout env_allowlist network_policy provider_card_id config_digest" />
 
-            <TextBlock x:Uid="LocalModelPage_TextBlock_03" Text="2) 检查结果（check：成功 available + version；失败 fail-closed 显示原因与修复）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_03" Text="2) 检查结果（check：成功 available + version；失败 fail-closed 显示原因与修复）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="CheckResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="连通检查结果显示：ok status available mode model transport version latency_ms checked_at detail config_digest provider_card_digest check_digest；失败时同时显示失败原因与修复" />
 
-            <TextBlock x:Uid="LocalModelPage_TextBlock_04" Text="3) 断网运行槽位任务（写：local-model-run，需 confirm+reason；输入来自已存 V6-45 任务与 V6-48 context manifest）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_04" Text="3) 断网运行槽位任务（写：local-model-run，需 confirm+reason；输入来自已存 V6-45 任务与 V6-48 context manifest）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="LocalModelPage_TaskIdBox" x:Name="TaskIdBox" Width="240" PlaceholderText="task_id（st_…，V6-45 已存槽位任务）" TabIndex="10" AutomationProperties.Name="槽位任务编号输入框：st 开头 16 位十六进制；必须与上下文清单 task_id task_digest 一致 不一致 报 NF-LMP-034 拒绝混用上下文" />
                 <TextBox x:Uid="LocalModelPage_CallIdBox" x:Name="CallIdBox" Width="240" PlaceholderText="call_id（V6-48 已存 context manifest）" TabIndex="11" AutomationProperties.Name="上下文清单调用编号输入框：V6-48 已存 call_id；运行把精确 context_text 与 context_digest 传给本地 provider 并在运行记录中记录" />
@@ -43,7 +43,7 @@
             </StackPanel>
             <TextBlock x:Name="RunResultText" FontFamily="Consolas" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="本地模型运行结果：显示 run_id status accepted provider_id mode model task_id task_digest context_call_id context_digest context_chars output_digest duration_ms run_digest usage 与 network local_only core_outbound none 与 output JSON；只写运行记录 不写 acceptance" />
 
-            <TextBlock x:Uid="LocalModelPage_TextBlock_05" Text="4) 运行记录查看/复核（只读：local-model-show / local-model-list / local-model-verify）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="LocalModelPage_TextBlock_05" Text="4) 运行记录查看/复核（只读：local-model-show / local-model-list / local-model-verify）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="LocalModelPage_RunIdBox" x:Name="RunIdBox" Width="240" PlaceholderText="run_id（lr_…）" TabIndex="16" KeyDown="OnRunIdKeyDown" AutomationProperties.Name="运行记录编号输入框：lr 开头 16 位十六进制；回车或点查看；缺 报 NF-LMP-045 被改 报 NF-LMP-044" />
                 <Button x:Uid="LocalModelPage_RunShowButton" x:Name="RunShowButton" Content="查看运行记录" Click="OnRunShow" AccessKey="O" TabIndex="17" AutomationProperties.Name="查看本地运行记录：调用 local-model-show 复核 run_digest run_id output_digest status validation；被改 报 NF-LMP-044 缺 报 NF-LMP-045" />

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_01" Text="离线包源：添加来源、安装与审计" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="离线包源页面标题：本地文件夹 zip 已装区 看包 验签 安装 升级 卸载" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_01" Text="离线包源：添加来源、安装与审计" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="离线包源页面标题：本地文件夹 zip 已装区 看包 验签 安装 升级 卸载" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="PackageSourcePage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与离线说明：全程只读本地源，不访问网络" />
             <TextBlock x:Uid="PackageSourcePage_OfflineText" x:Name="OfflineText" Text="完全离线：只读本地文件夹 / zip / 已装区；不支持 URL 抓取，不会偷偷联网。源只读（不会被修改）；安装只写数据根 packages/ 下的本地安装库与审计。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="离线说明：不联网 源只读 安装库独立" />
@@ -20,11 +20,11 @@
                 <Button x:Uid="PackageSourcePage_VerifyButton" x:Name="VerifyButton" Content="验签 / 复核（只读）" Click="OnVerify" AutomationProperties.Name="对选中包验签并复核完整性：候选源或已装" />
                 <Button x:Uid="PackageSourcePage_AuditButton" x:Name="AuditButton" Content="审计（只读）" Click="OnAudit" AutomationProperties.Name="列出安装 升级 卸载审计事件" />
             </StackPanel>
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_02" Text="本地源包（只读视图；选中一行可看详情/验签；source_digest 覆盖源清单）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_02" Text="本地源包（只读视图；选中一行可看详情/验签；source_digest 覆盖源清单）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="SourceList" Height="170" SelectionMode="Single" SelectionChanged="OnSourceSelected" KeyDown="OnSourceKeyDown" AutomationProperties.Name="本地源包列表：id 版本 类型 摘要 来源 签名状态 可安装" />
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_03" Text="已装包（V6-20 安装库 + V6-17 已装域包；文字状态而非颜色）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_03" Text="已装包（V6-20 安装库 + V6-17 已装域包；文字状态而非颜色）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="InstalledList" Height="170" SelectionMode="Single" SelectionChanged="OnInstalledSelected" KeyDown="OnInstalledKeyDown" AutomationProperties.Name="已装包列表：id 版本 状态 来源 签名 安装记录；旧单旧锁不变" />
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_04" Text="可用升级（只提示，不自动安装；显式升级后旧版本保留、旧单旧锁不变）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_04" Text="可用升级（只提示，不自动安装；显式升级后旧版本保留、旧单旧锁不变）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="UpgradesList" Height="110" SelectionMode="Single" SelectionChanged="OnUpgradeSelected" KeyDown="OnInstalledKeyDown" AutomationProperties.Name="可用升级列表：from 到 to 版本 摘要 是否可安装；需显式升级" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="PackageSourcePage_IdBox" x:Name="IdBox" Header="包 id" Width="240" AutomationProperties.Name="包 id（选中列表自动填入，也可手填）" />
@@ -39,7 +39,7 @@
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态文字：源 已装 操作进度" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误详情：错误码 消息 修复指引" />
-            <TextBlock x:Uid="PackageSourcePage_TextBlock_05" Text="选中包详情（来源 / 签名者 / 指纹 / 版本 / 文件 sha256 / 安装记录）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="PackageSourcePage_TextBlock_05" Text="选中包详情（来源 / 签名者 / 指纹 / 版本 / 文件 sha256 / 安装记录）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBlock x:Name="DetailText" TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.Name="包详情文字：来源 版本 摘要 文件列表 安装记录" />
             <TextBlock x:Name="SignatureText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="签名状态文字：verified unknown invalid revoked 签名者 指纹 信任根摘要" />
             <TextBlock x:Name="AvailableText" TextWrapping="Wrap" AutomationProperties.Name="可用升级说明：只提示不自动安装，需要显式升级" />

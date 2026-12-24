@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
 using Windows.System;
@@ -16,6 +17,7 @@ public sealed partial class MainWindow
 {
     private IReadOnlyList<NavItem> _navItems = Array.Empty<NavItem>();
     private readonly List<PaletteRow> _paletteRows = new();
+    private Control? _overlayOpener;
 
     private sealed class PaletteRow
     {
@@ -122,26 +124,87 @@ public sealed partial class MainWindow
         NavigateToPage(item.PageKey);
     }
 
+    private void OnExpertWorkbenchClick(object sender, RoutedEventArgs e) => OpenExpertWorkbench();
+
     private void CloseOverlays()
     {
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
+        _overlayOpener = null;
     }
 
-    private void OnExpertWorkbenchClick(object sender, RoutedEventArgs e) => OpenExpertWorkbench();
+    private void CloseOverlays(bool restoreFocus)
+    {
+        var wasOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible;
+        ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
+        CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        CloseNavDrawer();
+        var opener = _overlayOpener;
+        _overlayOpener = null;
+        if (wasOpen && restoreFocus && opener is { IsLoaded: true, Visibility: Visibility.Visible })
+            opener.Focus(FocusState.Programmatic);
+    }
 
-    private void OnExpertWorkbenchCloseClick(object sender, RoutedEventArgs e) => CloseOverlays();
+    /// <summary>打开覆盖层前记住焦点来源；从一个覆盖层切到另一个时保留最初来源。</summary>
+    private void RememberOverlayOpener()
+    {
+        var alreadyOpen = ExpertWorkbenchPanel.Visibility == Visibility.Visible || CommandSearchOverlay.Visibility == Visibility.Visible;
+        if (alreadyOpen) return;
+        var xamlRoot = RootGrid.XamlRoot;
+        if (xamlRoot is not null) _overlayOpener = FocusManager.GetFocusedElement(xamlRoot) as Control;
+    }
+
+    /// <summary>P1-3：覆盖层内的 Tab / Shift+Tab 焦点陷阱；焦点出了 scope 就回卷到对侧边界。</summary>
+    private void OnOverlayPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Tab || sender is not FrameworkElement scope) return;
+        var xamlRoot = RootGrid.XamlRoot;
+        if (xamlRoot is null) return;
+        var shift = (Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+            & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0;
+        var focused = FocusManager.GetFocusedElement(xamlRoot) as DependencyObject;
+        if (FocusTrapPolicy.ShouldEnterScope(IsWithinScope(scope, focused)))
+        {
+            FocusOverlayEdge(scope, shift);
+            e.Handled = true;
+            return;
+        }
+        var next = FocusManager.FindNextFocusableElement(shift ? FocusNavigationDirection.Previous : FocusNavigationDirection.Next);
+        if (!FocusTrapPolicy.ShouldWrap(true, IsWithinScope(scope, next))) return;
+        FocusOverlayEdge(scope, shift);
+        e.Handled = true;
+    }
+
+    private static bool IsWithinScope(DependencyObject scope, object? element)
+    {
+        var node = element as DependencyObject;
+        while (node is not null)
+        {
+            if (ReferenceEquals(node, scope)) return true;
+            node = VisualTreeHelper.GetParent(node);
+        }
+        return false;
+    }
+
+    private static void FocusOverlayEdge(FrameworkElement scope, bool reverse)
+    {
+        var edge = reverse ? FocusManager.FindLastFocusableElement(scope) : FocusManager.FindFirstFocusableElement(scope);
+        if (edge is Control control) control.Focus(FocusState.Programmatic);
+    }
+
+    private void OnExpertWorkbenchCloseClick(object sender, RoutedEventArgs e) => CloseOverlays(restoreFocus: true);
 
     private void OnExpertWorkbenchKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape) return;
-        CloseOverlays();
+        CloseOverlays(restoreFocus: true);
         e.Handled = true;
     }
 
     private void OpenExpertWorkbench()
     {
+        RememberOverlayOpener();
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         ExpertWorkbenchPanel.Visibility = Visibility.Visible;
@@ -170,6 +233,7 @@ public sealed partial class MainWindow
 
     private void OpenGlobalSearch()
     {
+        RememberOverlayOpener();
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CloseNavDrawer();
         CommandSearchOverlay.Visibility = Visibility.Visible;
@@ -180,7 +244,7 @@ public sealed partial class MainWindow
 
     private void ToggleGlobalSearch()
     {
-        if (CommandSearchOverlay.Visibility == Visibility.Visible) CloseOverlays();
+        if (CommandSearchOverlay.Visibility == Visibility.Visible) CloseOverlays(restoreFocus: true);
         else OpenGlobalSearch();
     }
 
@@ -205,7 +269,7 @@ public sealed partial class MainWindow
     private void OnGlobalSearchKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key != VirtualKey.Escape) return;
-        CloseOverlays();
+        CloseOverlays(restoreFocus: true);
         e.Handled = true;
     }
 

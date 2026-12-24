@@ -5,10 +5,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="DeliveryFormPage_TextBlock_01" Text="交付形态注册表：选择内容的交付样式" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="交付形态注册表标题：形态列表来自注册表 内置三形态 域包只写数据新增第四形态 生产单必选一个形态 预检拦截" />
+            <TextBlock x:Uid="DeliveryFormPage_TextBlock_01" Text="交付形态注册表：选择内容的交付样式" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="交付形态注册表标题：形态列表来自注册表 内置三形态 域包只写数据新增第四形态 生产单必选一个形态 预检拦截" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="DeliveryFormPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与注册表来源：&lt;root&gt;/domain_packs/installed/&lt;pack&gt;/forms/*.json；builtin 为内置数据；source/version/form_digest 可追" />
-            <TextBlock x:Uid="DeliveryFormPage_TextBlock_02" Text="形态注册表列表（只读；来自 form-list 注册表，不是硬编码 enum）：source / version / form_digest / units / target_formats" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DeliveryFormPage_TextBlock_02" Text="形态注册表列表（只读；来自 form-list 注册表，不是硬编码 enum）：source / version / form_digest / units / target_formats" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="FormList" Height="160" SelectionMode="Single" SelectionChanged="OnFormSelected" KeyDown="OnFormKeyDown" AutomationProperties.Name="交付形态注册表列表：id 标题 版本 来源 builtin 或 domain-pack form_digest 目标格式；回车加载详情" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="DeliveryFormPage_RefreshButton" x:Name="RefreshButton" Content="_刷新注册表（只读）" Click="OnRefresh" AccessKey="R" AutomationProperties.Name="刷新交付形态注册表：读 builtin 与已装域包 forms 合并结果，冲突与非法数据 fail-closed 列出" />
@@ -17,14 +17,14 @@
             <TextBlock x:Name="RegistryDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="注册表摘要与冲突状态：registry_digest forms conflicts invalid，文字表达不只颜色" />
             <TextBlock x:Name="FormDetailText" TextWrapping="Wrap" AutomationProperties.Name="形态详情：必需单元 required_units order target_formats checks source form_digest" />
 
-            <TextBlock x:Uid="DeliveryFormPage_TextBlock_03" Text="生产单必须选择一个形态（delivery_form）：未选提示、未知/冲突被拒；这里是只读选择与交付单元校验预览" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DeliveryFormPage_TextBlock_03" Text="生产单必须选择一个形态（delivery_form）：未选提示、未知/冲突被拒；这里是只读选择与交付单元校验预览" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <ComboBox x:Uid="DeliveryFormPage_OrderFormBox" x:Name="OrderFormBox" Header="新建订单 delivery_form（必选）" Width="320" SelectionChanged="OnOrderFormChanged" AutomationProperties.Name="生产单交付形态必选项：未选提示 缺省不建单；从注册表选择并归档 id version form_digest snapshot" />
                 <TextBox x:Uid="DeliveryFormPage_VersionBox" x:Name="VersionBox" Header="form version（可空=注册表最新）" Width="190" AutomationProperties.Name="形态版本号：留空使用注册表当前版本" />
             </StackPanel>
             <TextBlock x:Name="SelectedFormText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="所选形态要求：必备单元 顺序 支持格式；缺/错单元提示 unit path fix" />
 
-            <TextBlock x:Uid="DeliveryFormPage_TextBlock_04" Text="交付单元校验（只读；同一通用 validator：必备单元 / 顺序 / 目标格式白名单；issues 带 code/path/unit_id/fix）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="DeliveryFormPage_TextBlock_04" Text="交付单元校验（只读；同一通用 validator：必备单元 / 顺序 / 目标格式白名单；issues 带 code/path/unit_id/fix）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <TextBox x:Uid="DeliveryFormPage_UnitsBox" x:Name="UnitsBox" Header="交付单元 id（逗号或换行分隔，按交付顺序：如 title, lead, body, sources）" AcceptsReturn="True" Height="70" TextWrapping="Wrap" AutomationProperties.Name="交付单元列表，按阅读顺序输入：title lead body sources" />
             <TextBox x:Uid="DeliveryFormPage_FormatsBox" x:Name="FormatsBox" Header="目标格式（逗号分隔；可空；如 md,html）" AutomationProperties.Name="目标格式白名单：md html docx pdf 等，必填声明外的格式被拒" />
             <StackPanel Orientation="Horizontal" Spacing="8">

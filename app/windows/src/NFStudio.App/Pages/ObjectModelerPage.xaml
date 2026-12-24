@@ -5,12 +5,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="ObjectModelerPage_TextBlock_01" Text="对象类型建模：定义字段，自动生成表单" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="对象类型可视化建模器页面标题：字段增删改 类型 必填 默认 枚举 引用 实时预览 自动表单 校验 保存 搜索 导出" />
+            <TextBlock x:Uid="ObjectModelerPage_TextBlock_01" Text="对象类型建模：定义字段，自动生成表单" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="对象类型可视化建模器页面标题：字段增删改 类型 必填 默认 枚举 引用 实时预览 自动表单 校验 保存 搜索 导出" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="ObjectModelerPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与说明：类型是纯数据，新增类型只写数据不改代码" />
             <TextBlock x:Uid="ObjectModelerPage_HintText" x:Name="HintText" Text="类型是纯数据（字段：name/label/type/required/default/enum/ref/约束）→ 核心编译 JSON Schema 2020-12 子集 + 自动表单；实例校验/保存/重开/导出/搜索都认它。写/注册/导出/删除需勾选确认；无脚本执行；不联网。" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="说明：纯数据定义 即时自动表单 同源校验 需勾选确认" />
 
-            <TextBlock x:Uid="ObjectModelerPage_TextBlock_02" Text="1) 类型（本地库 + 已装域包 + V6-20 已装离线包；每 id 活动版本）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ObjectModelerPage_TextBlock_02" Text="1) 类型（本地库 + 已装域包 + V6-20 已装离线包；每 id 活动版本）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="TypeList" Height="140" SelectionMode="Single" SelectionChanged="OnTypeSelected" KeyDown="OnTypeKeyDown" AutomationProperties.Name="对象类型列表：id 版本 字段数 来源 type_digest schema_digest；选中载入字段表" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="ObjectModelerPage_RefreshTypesButton" x:Name="RefreshTypesButton" Content="刷新类型列表（只读）" Click="OnRefreshTypes" AutomationProperties.Name="刷新对象类型列表：只读列出类型与来源" />
@@ -26,7 +26,7 @@
             <TextBlock x:Name="TypeSourceText" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" AutomationProperties.Name="类型来源 provenance：kind id path digest 版本 活动版本" />
             <TextBlock x:Name="SchemaDigestText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="type_digest 与 schema_digest 文字化摘要" />
 
-            <TextBlock x:Uid="ObjectModelerPage_TextBlock_03" Text="2) 字段可视化表格（编辑后 校验并预览 / 注册）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ObjectModelerPage_TextBlock_03" Text="2) 字段可视化表格（编辑后 校验并预览 / 注册）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="FieldList" Height="150" SelectionMode="Single" SelectionChanged="OnFieldSelected" KeyDown="OnFieldKeyDown" AutomationProperties.Name="字段列表：name label type required default enum ref 约束；选中回填编辑器" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ObjectModelerPage_FieldNameBox" x:Name="FieldNameBox" Header="字段 name" Width="150" AutomationProperties.Name="字段 name：唯一，小写字母数字下划线" />
@@ -81,7 +81,7 @@
             <TextBlock x:Name="SchemaPreviewText" TextWrapping="Wrap" IsTextSelectionEnabled="True" FontFamily="Consolas" AutomationProperties.Name="实时编译的 JSON Schema 2020-12 子集预览与类型校验 issues" />
             <ListView x:Name="TypeIssueList" Height="100" SelectionMode="None" AutomationProperties.Name="类型校验问题列表：code path message fix" />
 
-            <TextBlock x:Uid="ObjectModelerPage_TextBlock_04" Text="3) 对象实例（按类型自动生成表单；保存/重开/导出/搜索/重验）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ObjectModelerPage_TextBlock_04" Text="3) 对象实例（按类型自动生成表单；保存/重开/导出/搜索/重验）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ObjectModelerPage_InstanceTypeBox" x:Name="InstanceTypeBox" Header="实例类型 id（选中类型自动填入）" Width="240" AutomationProperties.Name="实例所属对象类型 id" />
                 <TextBox x:Uid="ObjectModelerPage_InstanceIdBox" x:Name="InstanceIdBox" Header="实例 id（obj_…；留空=新建自动生成）" Width="270" AutomationProperties.Name="实例 id：obj_ 开头；留空新建自动生成" />
@@ -111,7 +111,7 @@
             </StackPanel>
             <TextBlock x:Name="ExportResultText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="导出结果文字：schema_valid 已过校验 type_digest schema_digest instance_digest" />
 
-            <TextBlock x:Uid="ObjectModelerPage_TextBlock_05" Text="4) 搜索（实例自带 type 元数据 + fields 字段名/值；新类型自动可搜，无 per-type 分支）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="ObjectModelerPage_TextBlock_05" Text="4) 搜索（实例自带 type 元数据 + fields 字段名/值；新类型自动可搜，无 per-type 分支）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="ObjectModelerPage_SearchBox" x:Name="SearchBox" Header="搜索词（子串，不区分大小写）" Width="300" KeyDown="OnSearchKeyDown" AutomationProperties.Name="搜索词：匹配实例 type、字段名、字段值子串，回车搜索" />
                 <TextBox x:Uid="ObjectModelerPage_SearchFieldBox" x:Name="SearchFieldBox" Header="限定字段 field（可空）" Width="170" AutomationProperties.Name="可选：只在该字段值里搜索" />

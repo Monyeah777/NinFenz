@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
-            <TextBlock x:Uid="QaPage_TextBlock_01" Text="长文转问答：每个回答都带来源" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到问答标题：规则化候选问答 每条答案必带来源块 问答与来源互跳 无来源不给已确认 可改可删保留 history 改源后重投影" />
+            <TextBlock x:Uid="QaPage_TextBlock_01" Text="长文转问答：每个回答都带来源" Style="{StaticResource TitleTextBlockStyle}" TextWrapping="Wrap" AutomationProperties.Name="长文到问答标题：规则化候选问答 每条答案必带来源块 问答与来源互跳 无来源不给已确认 可改可删保留 history 改源后重投影" AutomationProperties.HeadingLevel="Level1" />
             <Button x:Uid="QaPage_BackButton" x:Name="BackButton" Content="← 返回" Click="OnBack" AccessKey="B" AutomationProperties.Name="返回上一页" />
             <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" AutomationProperties.Name="数据根与规则说明：V6-30 projections 只读引用 point sources；问答规则在 qa-rules 问答集在 qa-sets 旧版在 qa-set-history" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -16,7 +16,7 @@
             </StackPanel>
             <ListView x:Name="SetList" Height="110" SelectionMode="Single" SelectionChanged="OnSetSelected" KeyDown="OnSetKeyDown" AutomationProperties.Name="问答集列表：id 标题 state ready item_count 状态计数 set_digest pending；回车加载" />
             <TextBlock x:Name="SetDigestText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="问答集摘要：set_digest rule_digest rule_changed source_graph source_version_digest state ready 有效状态计数 文字表达不只颜色" />
-            <TextBlock x:Uid="QaPage_TextBlock_02" Text="候选问答（每条 Q+A 成对；[OUTDATED]/[DELETED]/[INVALID]/[fresh] + [confirmed/needs_review/candidate] 文字标记，不只颜色；勾选确认后才能 confirm）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="QaPage_TextBlock_02" Text="候选问答（每条 Q+A 成对；[OUTDATED]/[DELETED]/[INVALID]/[fresh] + [confirmed/needs_review/candidate] 文字标记，不只颜色；勾选确认后才能 confirm）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="ItemList" Height="240" SelectionMode="Single" SelectionChanged="OnItemSelected" KeyDown="OnItemKeyDown" AutomationProperties.Name="问答 item 列表：序号 状态 Q 摘要 有效状态；回车看详情与来源跳转" />
             <TextBlock x:Name="ItemDetailText" TextWrapping="Wrap" AutomationProperties.Name="所选问答 item 详情：Q A status effective_status source_refs source_id kind ref version digest path locator quote 可跳回原 point 块；edits history item_digest" />
             <StackPanel Orientation="Horizontal" Spacing="8">
@@ -26,7 +26,7 @@
                 <Button x:Uid="QaPage_ReprojectButton" x:Name="ReprojectButton" Content="重投影（--confirm）" Click="OnReproject" AccessKey="P" AutomationProperties.Name="重投影问答集：qa-reproject 按当前来源与规则重算 保留 edits 只更新 changed added removed 旧 set 快照保留 confirmed 遇源改版降 needs_review" />
             </StackPanel>
             <CheckBox x:Uid="QaPage_ConfirmBox" x:Name="ConfirmBox" Content="确认写入（写 op 需要显式确认；不经确认零写入）" AutomationProperties.Name="确认写入：勾选后才允许确认 改写 删除 重投影" />
-            <TextBlock x:Uid="QaPage_TextBlock_03" Text="改写所选一条（Q/A 至少填一项；source_refs 保留；status→needs_review；追加 edits/history；再确认需再次 qa-confirm）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="QaPage_TextBlock_03" Text="改写所选一条（Q/A 至少填一项；source_refs 保留；status→needs_review；追加 edits/history；再确认需再次 qa-confirm）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="QaPage_QuestionBox" x:Name="QuestionBox" Header="question（≤500）" Width="360" AutomationProperties.Name="改写问题 question" />
                 <TextBox x:Uid="QaPage_AnswerBox" x:Name="AnswerBox" Header="answer（≤8000）" Width="360" AutomationProperties.Name="改写答案 answer" />
@@ -35,7 +35,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button x:Uid="QaPage_EditButton" x:Name="EditButton" Content="应用_改写" Click="OnEdit" AccessKey="E" AutomationProperties.Name="应用改写所选问答 item：qa-edit 改 question answer 保留 source_refs derived_from 追加 edits history status 变 needs_review 需要勾选确认" />
             </StackPanel>
-            <TextBlock x:Uid="QaPage_TextBlock_04" Text="双向来源地图（qa-source-map：source→items 列表/计数/路径；零项明确；坏 source 标 invalid；missing 列已删来源；item→source 看详情里的 source_refs.path/locator）" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Uid="QaPage_TextBlock_04" Text="双向来源地图（qa-source-map：source→items 列表/计数/路径；零项明确；坏 source 标 invalid；missing 列已删来源；item→source 看详情里的 source_refs.path/locator）" FontWeight="Bold" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
             <ListView x:Name="MapList" Height="190" SelectionMode="Single" AutomationProperties.Name="来源地图列表：source id 到 items 计数 状态 valid outdated invalid zero missing 每个 item 的 qa_id 状态 有效状态 路径；文字标记不只颜色" />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="状态：文字化表达 fresh outdated invalid ready 已确认 需复核 已删除 已重投影 写入被拒绝 零写入，不只颜色" />
             <TextBlock x:Name="ErrorText" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}" AutomationProperties.LiveSetting="Assertive" AutomationProperties.Name="错误与修复：NF-QA 错误码 message path fix 或 issues 的 code path message fix" />
