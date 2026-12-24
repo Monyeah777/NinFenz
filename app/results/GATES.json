@@ -241,9 +241,9 @@
   "gates": {
     "QA0": {
       "checks": 10,
-      "fail": 2,
+      "fail": 1,
       "open": 0,
-      "pass": 8
+      "pass": 9
     },
     "QA1": {
       "checks": 3,
@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "91867782368676136cb073b53e7ff70426a4e552",
+  "head": "df9709b7a85fa1f82248f724c51640b1c2adbc35",
   "open_items": [
     {
       "id": "S3",
@@ -450,7 +450,7 @@
     },
     {
       "check": "q0-schema-tests",
-      "detail": "exit=2（期望 0），日志 app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_-q.log",
+      "detail": null,
       "evidence": {
         "argv": [
           "python",
@@ -460,13 +460,13 @@
           "app/tests/test_schema_negative.py",
           "-q"
         ],
-        "exit": 2,
+        "exit": 0,
         "log": "app/results/logs/python_-m_pytest_app-tests-test_schema_valid.py_app-tests-test_schema_negative.py_-q.log",
         "summary": {
           "collected": null,
           "errors": null,
           "failed": null,
-          "passed": null
+          "passed": 2385
         }
       },
       "gate": "QA0",
@@ -474,12 +474,12 @@
       "next": null,
       "owner": null,
       "required": true,
-      "status": "FAIL",
+      "status": "PASS",
       "title": "schema 正/反样例测试全绿"
     },
     {
       "check": "q0-encoding",
-      "detail": "坏件 268",
+      "detail": "坏件 270",
       "evidence": [
         "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.App.Core.deps.json: CRLF",
         "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.CoreClient.deps.json: CRLF",
@@ -1284,7 +1284,7 @@
     "dimensions": 18,
     "gap": 0,
     "open": 3,
-    "p0": 3,
+    "p0": 2,
     "p1": 3,
     "stop_condition": "QA0–QA8 FAIL=0 且 P0=0 且 UNSUPPORTED 全部带 owner+next（连续两轮）"
   }

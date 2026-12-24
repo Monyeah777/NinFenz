@@ -302,5 +302,6 @@ var pdef = WindowPlacement.Default(0, 0, 1920, 1040);
 if (pdef.Width > 1920 || pdef.Height > 1040 || pdef.X < 0 || pdef.Y < 0) throw new Exception("placement default failed");
 var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800, 600);
 if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
+NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;
