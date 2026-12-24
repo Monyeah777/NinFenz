@@ -237,7 +237,7 @@ public partial class App : Application
         finally { _handlingUnhandled = false; }
     }
 
-    /// <summary>async void 事件处理器的局部兜底：落 crash 日志并复用全局可见错误对话框。</summary>
+    /// <summary>异步事件处理器的局部兜底：落 crash 日志并复用全局可见错误对话框。</summary>
     public static void ReportUiException(Exception exception, string phase)
     {
         StartupDiag.WriteCrash(exception, phase);

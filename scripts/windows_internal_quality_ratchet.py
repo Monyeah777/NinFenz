@@ -161,6 +161,20 @@ def _member_blocks(files: list[tuple[Path, str, str]]) -> list[dict]:
     return blocks
 
 
+_ASYNC_EVENT_RE = re.compile(r'^\s*(?:private|internal|public)\s+async\s+void\s+On\w+\s*\(\s*object\s+\w+\s*,\s*(?:[\w.]+)?\w*EventArgs\s+\w+\s*\)')
+
+
+def _count_async_void_non_event(text: str) -> int:
+    """A-05：WinUI 事件签名 (object sender, *EventArgs e) 的 async void 属白名单；其余计入。"""
+    n = 0
+    for line in text.splitlines():
+        if not re.search(r'\basync\s+void\b', line):
+            continue
+        if not _ASYNC_EVENT_RE.match(line):
+            n += 1
+    return n
+
+
 def collect() -> dict:
     files = _read_all()
     text = "\n".join(raw for _, raw, _ in files)
@@ -170,7 +184,7 @@ def collect() -> dict:
         return len(re.findall(pattern, text))
 
     smells = {
-        "async_void": cnt(r"\basync\s+void\b"),
+        "async_void": _count_async_void_non_event(text),
         "null_forgiving": cnt(r"!\."),
         "cancellation_token": cnt(r"\bCancellationToken\b"),
         "task_run": cnt(r"Task\.Run\s*\("),
@@ -272,6 +286,8 @@ def check() -> int:
 
 
 def self_test() -> int:
+    assert _count_async_void_non_event("private async void OnX(object sender, RoutedEventArgs e)") == 0
+    assert _count_async_void_non_event("private async void Helper()") == 1
     base = {"async_void": 44, "cancellation_token": 7, "null_forgiving": 356}
     assert compare_flat(base, {**base, "async_void": 44}) == []
     assert compare_flat(base, {**base, "async_void": 45}), "must catch async_void increase"
