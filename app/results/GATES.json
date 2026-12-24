@@ -294,7 +294,7 @@
       "pass": 3
     }
   },
-  "head": "df9709b7a85fa1f82248f724c51640b1c2adbc35",
+  "head": "b8d1e8eabcd6bfa17e318a82d6edeae315b1238d",
   "open_items": [
     {
       "id": "S3",
@@ -479,7 +479,7 @@
     },
     {
       "check": "q0-encoding",
-      "detail": "坏件 270",
+      "detail": "坏件 275",
       "evidence": [
         "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.App.Core.deps.json: CRLF",
         "app/windows/build-v602/bin/x64/Release/net8.0/NFStudio.CoreClient.deps.json: CRLF",

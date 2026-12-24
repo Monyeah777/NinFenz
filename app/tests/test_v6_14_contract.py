@@ -228,7 +228,7 @@ def test_studio_page_links_and_accessibility_static():
         assert needle in cs, needle
     assert 'ArgumentList.Add("combine")' in svc and 'ArgumentList.Add("workbench")' in svc
     assert 'ArgumentList.Add("--json")' in svc and '"--confirm"' in svc
-    assert "Process.Start" in svc and 'Path.Combine(repo, "scripts", "nf.py")' in svc, "Studio 服务只桥接同一 CLI/核心，不另造求解规则"
+    assert "ProcessRunner.Run" in svc and 'Path.Combine(repo, "scripts", "nf.py")' in svc, "Studio 服务只桥接同一 CLI/核心，不另造求解规则"
     assert "--confirm" in svc
     assert "ComboWorkbenchService? ComboWorkbenches" in services and "new ComboWorkbenchService(" in services
     assert "ComboNav" in main_xaml and "OnCombo" in main_xaml and "typeof(ComboWorkbenchPage)" in main_cs

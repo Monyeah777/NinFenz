@@ -289,7 +289,7 @@ def test_studio_compat_block_static_accessibility():
                    '"compat-ack"', '"compat-show"', '"--report"', '"--confirm"'):
         assert needle in svc, needle
     assert 'ArgumentList.Add("combine")' in svc and 'ArgumentList.Add("workbench")' in svc
-    assert "Process.Start" in svc and 'Path.Combine(repo, "scripts", "nf.py")' in svc
+    assert "ProcessRunner.Run" in svc and 'Path.Combine(repo, "scripts", "nf.py")' in svc
     # 没有 WinUI 构建/UI smoke/读屏实跑：方案 §10 必须如实登记
     plan = _src(".nf-logs/plans/2026-12-15_V6-15_COMBO_COMPATIBILITY_TOP_BENCHMARK.md")
     assert "UI smoke" in plan and "未跑" in plan
