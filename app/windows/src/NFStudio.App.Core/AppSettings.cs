@@ -11,6 +11,7 @@ public static class AppSettings
 {
     private static bool _loaded;
     private static bool _showAuditSurface;
+    private static bool _homeOnboardingDone;
     private static List<string> _recentPages = new();
     private static string? _path;
 
@@ -23,6 +24,31 @@ public static class AppSettings
     }
 
     private static string FilePath => _path ??= Path.Combine(HomePaths.DataHome(), "settings.json");
+
+    /// <summary>UX P1-1：首次运行 3 步导览是否已经完成/跳过（settings.json 标记；只出现一次）。</summary>
+    public static bool HomeOnboardingDone
+    {
+        get { EnsureLoaded(); return _homeOnboardingDone; }
+    }
+
+    /// <summary>记下导览已完成/跳过（幂等；不触发 Changed，不重排导航）。</summary>
+    public static void CompleteHomeOnboarding()
+    {
+        EnsureLoaded();
+        if (_homeOnboardingDone) return;
+        _homeOnboardingDone = true;
+        Save();
+    }
+
+    /// <summary>测试钩子：指向临时 settings 文件并清空内存态（仅 Core 测试程序集可见）。</summary>
+    internal static void ResetForTests(string settingsPath)
+    {
+        _path = settingsPath;
+        _loaded = false;
+        _showAuditSurface = false;
+        _homeOnboardingDone = false;
+        _recentPages = new List<string>();
+    }
 
     /// <summary>P0-2 最近访问的页面类型名（最新在前，最多 AppNavigation.MaxRecent 条；随 settings.json 持久化）。</summary>
     public static IReadOnlyList<string> RecentPages
@@ -62,6 +88,7 @@ public static class AppSettings
             if (doc is not null)
             {
                 _showAuditSurface = doc.ShowAuditSurface;
+                _homeOnboardingDone = doc.HomeOnboardingDone;
                 if (doc.RecentPages is not null)
                     _recentPages = doc.RecentPages.Where(p => !string.IsNullOrWhiteSpace(p)).Distinct().Take(AppNavigation.MaxRecent).ToList();
             }
@@ -78,7 +105,7 @@ public static class AppSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages },
+            AtomicFile.WriteAllText(FilePath, JsonSerializer.Serialize(new Model { ShowAuditSurface = _showAuditSurface, RecentPages = _recentPages, HomeOnboardingDone = _homeOnboardingDone },
                 new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -91,5 +118,6 @@ public static class AppSettings
     {
         public bool ShowAuditSurface { get; set; }
         public List<string>? RecentPages { get; set; }
+        public bool HomeOnboardingDone { get; set; }
     }
 }

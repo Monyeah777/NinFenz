@@ -84,7 +84,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Uid="WorkbenchPage_WorkspaceTitle" x:Name="WorkspaceTitle" Text="IADE · 工作台" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
+                <TextBlock x:Uid="WorkbenchPage_WorkspaceTitle" x:Name="WorkspaceTitle" Text="IADE · 工作台" Style="{StaticResource TitleTextBlockStyle}" AutomationProperties.HeadingLevel="Level1" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource WbText}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                     <Button x:Uid="WorkbenchPage_Button_01" Content="Simple" Click="OnSimple" Style="{StaticResource WbTopButton}" />
                     <Button x:Uid="WorkbenchPage_Button_02" Content="Studio" Click="OnStudio" Style="{StaticResource WbTopButton}" />

@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -12,6 +13,7 @@ public sealed partial class LibraryPage : Page
     public LibraryPage()
     {
         InitializeComponent();
+        PageTitleText.Text = PageCopy.LibraryTitle;
         RootText.Text = _store.Root;
         Refresh();
     }
@@ -32,6 +34,12 @@ public sealed partial class LibraryPage : Page
         {
             ProjectList.Items.Add(project.Title + " · " + project.Status + " · " + project.Id);
         }
+        var empty = projects.Count == 0;
+        ProjectList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+        if (empty) EmptyState.Show(PageStates.LibraryEmpty());
+        else EmptyState.Hide();
         StatusText.Text = projects.Count == 0 ? "没有项目。" : projects.Count + " 个项目";
     }
+
+    private void OnEmptyAction(object? sender, EventArgs e) => Frame.Navigate(typeof(ImportPage));
 }

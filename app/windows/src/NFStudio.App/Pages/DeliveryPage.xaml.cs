@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -11,6 +12,7 @@ public sealed partial class DeliveryPage : Page
     public DeliveryPage()
     {
         InitializeComponent();
+        PageTitleText.Text = PageCopy.DeliveryTitle;
     }
 
     private void OnCreate(object sender, RoutedEventArgs e)

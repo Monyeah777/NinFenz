@@ -18,6 +18,7 @@ internal static class OrderDetailDisplayTests
             Repro(check);
             Lock(check);
             PageFlow(check);
+            UxStatesTests.Run(check);
         }
         catch (Exception ex)
         {

@@ -95,7 +95,7 @@ public static class OrderListPresentation
         _ => "阻断",
     };
 
-    private static string NextActionLabel(string nextAction) => nextAction switch
+    internal static string NextActionLabel(string nextAction) => nextAction switch
     {
         "bind_inputs" => "绑定输入",
         "fill_inputs" => "补全输入",

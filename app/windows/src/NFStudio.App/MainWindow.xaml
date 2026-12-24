@@ -3,12 +3,15 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="NF Studio">
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid" SizeChanged="OnRootGridSizeChanged" KeyDown="OnRootKeyDown">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnCommandAccelerator" />
+            <!-- P1-5：Ctrl+B 收起/展开导航（宽窗停靠折叠；窄窗抽屉开合） -->
+            <KeyboardAccelerator Key="B" Modifiers="Control" Invoked="OnNavToggleAccelerator" />
         </Grid.KeyboardAccelerators>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="208" />
+            <!-- P1-5：宽窗 208 停靠列；窄窗代码置 0，导航改抽屉覆盖（不挤压内容）。 -->
+            <ColumnDefinition x:Name="NavColumn" Width="208" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
@@ -20,7 +23,8 @@
         </Grid>
 
         <!-- P0-2：左侧只剩 8 个一级入口 + 最近（均由代码生成）；旧 77 个按钮收进「专家工作台」覆盖面板。 -->
-        <Grid Grid.Row="1" Grid.Column="0" Background="#111820">
+        <!-- P1-5：NavHost 横跨两列、左对齐；停靠时宽 208 占第 0 列，窄窗时宽 300 以更高 ZIndex 覆盖内容。 -->
+        <Grid x:Name="NavHost" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Left" Width="208" Background="#111820" Canvas.ZIndex="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -49,17 +53,32 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1" Grid.Column="1">
+        <Grid x:Name="ContentHost" Grid.Row="1" Grid.Column="1">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <InfoBar x:Name="StartupBanner" Grid.Row="0" IsOpen="False" IsClosable="False" Title="启动" />
-            <Frame x:Name="ContentFrame" Grid.Row="1" />
+            <!-- P1-5 壳层工具条：导航收起/抽屉开关 + 当前位置。放主区顶部而不是 SetTitleBar 区域，保证控件可点。 -->
+            <Border x:Name="ShellBar" Grid.Row="0" Height="36" Padding="8,0" Background="#111820" BorderBrush="#FF3A4552" BorderThickness="0,0,0,1">
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <HyperlinkButton x:Name="NavToggleButton" Grid.Column="0" VerticalAlignment="Center" Padding="6,2" MinHeight="28" Foreground="White" Content="☰ 导航" Click="OnNavToggleClick" AutomationProperties.Name="收起或展开导航（Ctrl+B）" />
+                    <TextBlock x:Name="ShellContextText" Grid.Column="1" VerticalAlignment="Center" Foreground="#FFC9D3DD" FontSize="12" TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Border>
+            <InfoBar x:Name="StartupBanner" Grid.Row="1" IsOpen="False" IsClosable="False" Title="启动" />
+            <Frame x:Name="ContentFrame" Grid.Row="2" />
         </Grid>
 
+        <!-- P1-5：窄窗抽屉遮罩（只在抽屉打开时可见；点它/Esc 收起抽屉，不关覆盖层）。 -->
+        <Grid x:Name="NavDrawerScrim" Grid.Row="1" Grid.ColumnSpan="2" Background="#99000000" Visibility="Collapsed" Canvas.ZIndex="1" Tapped="OnNavScrimTapped" />
+
         <!-- 专家工作台：原 77 个导航按钮原样收进来（x:Name / x:Uid / AccessKey / AutomationProperties / Click 全部保留）。 -->
-        <Grid x:Name="ExpertWorkbenchPanel" Grid.Row="1" Grid.ColumnSpan="2" Background="#111820" RequestedTheme="Dark" Visibility="Collapsed" KeyDown="OnExpertWorkbenchKeyDown">
+        <Grid x:Name="ExpertWorkbenchPanel" Grid.Row="1" Grid.ColumnSpan="2" Background="#111820" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" KeyDown="OnExpertWorkbenchKeyDown">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -161,7 +180,7 @@
         </Grid>
 
         <!-- ⌘K 全局搜索：空查询=最近 → 8 个一级入口；非空=按标题/动作关键词/最近打分。Ctrl+K 切换。 -->
-        <Grid x:Name="CommandSearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" KeyDown="OnGlobalSearchKeyDown">
+        <Grid x:Name="CommandSearchOverlay" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#CC0B1016" RequestedTheme="Dark" Visibility="Collapsed" Canvas.ZIndex="10" KeyDown="OnGlobalSearchKeyDown">
             <Border HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,64,0,0" Width="720" MaxHeight="640" Padding="16" CornerRadius="8" Background="#FF1F242B" BorderBrush="#FF3A4552" BorderThickness="1">
                 <StackPanel Spacing="8">
                     <TextBlock x:Name="GlobalSearchTitle" Text="全局搜索" Style="{StaticResource SubtitleTextBlockStyle}" />

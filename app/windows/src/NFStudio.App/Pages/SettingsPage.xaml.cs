@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -9,6 +10,7 @@ public sealed partial class SettingsPage : Page
     public SettingsPage()
     {
         InitializeComponent();
+        PageTitleText.Text = PageCopy.SettingsTitle;
         VersionText.Text = "Version: " + BuildInfo.Display;
         ThemeBox.SelectedIndex = NFStudio.App.Core.StyleSettings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
         AiBaseBox.Text = _svc.AiConfig.BaseUrl;

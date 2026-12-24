@@ -1,11 +1,13 @@
 <Page
     x:Class="NFStudio.App.Pages.LibraryPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="LibraryPage_TextBlock_01" Text="Library" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="LibraryPage_TextBlock_01" x:Name="PageTitleText" Text="Library" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="RootText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-        <Button x:Uid="LibraryPage_Button_01" Content="Refresh" Click="OnRefresh" />
+        <Button x:Uid="LibraryPage_Button_01" Content="Refresh" Click="OnRefresh" Style="{StaticResource AccentButtonStyle}" />
+        <controls:StateView x:Name="EmptyState" ActionInvoked="OnEmptyAction" />
         <ListView x:Name="ProjectList" Height="420" IsItemClickEnabled="True" ItemClick="OnProjectClick" />
         <TextBlock x:Name="StatusText" />
     </StackPanel>

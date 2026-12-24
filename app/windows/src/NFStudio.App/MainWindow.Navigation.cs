@@ -71,6 +71,7 @@ public sealed partial class MainWindow
         {
             AppSettings.RecordRecentPage(e.SourcePageType.Name);
             RenderRecent();
+            UpdateShellContext(e.SourcePageType.Name);
         }
         CloseOverlays();
     }
@@ -125,6 +126,7 @@ public sealed partial class MainWindow
     {
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        CloseNavDrawer();
     }
 
     private void OnExpertWorkbenchClick(object sender, RoutedEventArgs e) => OpenExpertWorkbench();
@@ -141,6 +143,7 @@ public sealed partial class MainWindow
     private void OpenExpertWorkbench()
     {
         CommandSearchOverlay.Visibility = Visibility.Collapsed;
+        CloseNavDrawer();
         ExpertWorkbenchPanel.Visibility = Visibility.Visible;
         ExpertFilterBox.Text = "";
         ApplyExpertFilter("");
@@ -168,6 +171,7 @@ public sealed partial class MainWindow
     private void OpenGlobalSearch()
     {
         ExpertWorkbenchPanel.Visibility = Visibility.Collapsed;
+        CloseNavDrawer();
         CommandSearchOverlay.Visibility = Visibility.Visible;
         GlobalSearchBox.Text = "";
         RefreshGlobalSearch("");

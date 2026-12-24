@@ -14,7 +14,7 @@
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <TextBox x:Uid="OrdersPage_NewTitleBox" x:Name="NewTitleBox" Width="320" PlaceholderText="生产单标题（例如 产品 X 标准说明书）" AutomationProperties.Name="新生产单标题" />
                 <ComboBox x:Uid="OrdersPage_DeliveryFormBox" x:Name="DeliveryFormBox" Header="交付形态（必选）" Width="160" AutomationProperties.Name="新生产单交付形态，必选，来自交付形态注册表" />
-                <Button x:Uid="OrdersPage_NewOrderButton" x:Name="NewOrderButton" Content="新建生产单" Click="OnNewOrder" AutomationProperties.Name="新建生产单" />
+                <Button x:Uid="OrdersPage_NewOrderButton" x:Name="NewOrderButton" Content="新建生产单" Click="OnNewOrder" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="新建生产单" />
                 <Button x:Uid="OrdersPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单" />
             </StackPanel>
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />

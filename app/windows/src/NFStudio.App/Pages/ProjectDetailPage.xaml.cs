@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -32,8 +33,10 @@ public sealed partial class ProjectDetailPage : Page
             TitleText.Text = "项目读取失败";
             StatusText.Text = "";
             PathText.Text = path;
+            ErrorState.Show(PageStates.ProjectUnreadable());
             return;
         }
+        ErrorState.Hide();
         TitleText.Text = project.Title + " · " + project.Id;
         StatusText.Text = "状态：" + project.Status;
         PathText.Text = project.Path;
@@ -47,4 +50,6 @@ public sealed partial class ProjectDetailPage : Page
         foreach (var entry in new ProjectStore().History(project.Path))
             HistoryList.Items.Add(entry.Op + " · " + entry.At + " · " + entry.Digest[..Math.Min(12, entry.Digest.Length)]);
     }
+
+    private void OnStateAction(object? sender, EventArgs e) => Frame.Navigate(typeof(LibraryPage));
 }

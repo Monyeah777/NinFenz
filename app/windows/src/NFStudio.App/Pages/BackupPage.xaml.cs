@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -10,6 +11,7 @@ public sealed partial class BackupPage : Page
     public BackupPage()
     {
         InitializeComponent();
+        PageTitleText.Text = PageCopy.BackupTitle;
     }
 
     private async void OnRestore(object sender, RoutedEventArgs e)

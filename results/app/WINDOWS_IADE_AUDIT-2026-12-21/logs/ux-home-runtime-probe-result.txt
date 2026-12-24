@@ -1,0 +1,38 @@
+dataRoot=D:\NinFenz\ux-home-probe-data2
+STARTED pid=1916 hwnd=13371402
+windowName=NF Studio
+descendantCount=49
+firstDesc=ControlType.Pane:Non Client Input Sink Window: || ControlType.Pane:AppWindow Custom Title Bar: || ControlType.Button:Minimize:Minimize || ControlType.Button:Maximize:Maximize || ControlType.Button:Close:Close || ControlType.Pane:: || ControlType.Pane:: || ControlType.Text:NF Studio: || ControlType.Hyperlink:打开导航抽屉（Ctrl+B）；Esc 关闭:NavToggleButton || ControlType.Text:主页:ShellContextText || ControlType.Pane:: || ControlType.Text:主页:PageTitleText
+title.automationId=PageTitleText name=主页
+initial descendants=45 texts=23 buttons=15
+  texts: NF Studio || 主页 || 主页 || 第 1 步，共 3 步  ·  欢迎使用 NF Studio || 3 步看懂一张生产单。一次只讲一件事，随时可以跳过。 || 一张生产单，收好一次交付 || 生产单把这次要交付的东西收在一处：你给它输入，选好做法，它记得做到哪、还缺什么。先用内置样例「批处理成本结论」看一遍——只读预览，不写进你的数据。 || 样例单：批处理成本结论 · 长文 · 内置只读样例 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Button] 下一步 || [Hyperlink] 跳过导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+modeText=<missing>
+onboardingStep1=  texts: NF Studio || 主页 || 主页 || 第 1 步，共 3 步  ·  欢迎使用 NF Studio || 3 步看懂一张生产单。一次只讲一件事，随时可以跳过。 || 一张生产单，收好一次交付 || 生产单把这次要交付的东西收在一处：你给它输入，选好做法，它记得做到哪、还缺什么。先用内置样例「批处理成本结论」看一遍——只读预览，不写进你的数据。 || 样例单：批处理成本结论 · 长文 · 内置只读样例 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+after-step1 descendants=46 texts=23 buttons=16
+  texts: NF Studio || 主页 || 主页 || 第 2 步，共 3 步  ·  欢迎使用 NF Studio || 3 步看懂一张生产单。一次只讲一件事，随时可以跳过。 || 五段链，一眼看到下一步 || 输入 → 做法 → 运行 → 产物 → 交付。五段依次往前走；当前段会告诉你缺什么、下一步是什么。 || 输入 → 做法 → 运行 → 产物 → 交付 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Button] 上一步 || [Button] 下一步 || [Hyperlink] 跳过导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+after-step2 descendants=46 texts=23 buttons=16
+  texts: NF Studio || 主页 || 主页 || 第 3 步，共 3 步  ·  欢迎使用 NF Studio || 3 步看懂一张生产单。一次只讲一件事，随时可以跳过。 || 每个结果，都有证据可查 || 结果不是一句话：用了哪些输入、谁确认过、能不能回滚，都记在证据里。平时收起不挡路，需要时可展开核对。 || 证据：输入来源 · 确认人 · 版本与回滚 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Button] 上一步 || [Button] 完成导览 || [Hyperlink] 跳过导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+after-finish descendants=40 texts=19 buttons=14
+  texts: NF Studio || 主页 || 主页 || 导览已完成。需要时可以重看。 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Hyperlink] 重看 3 步导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+settingsHasOnboardingDone=True
+after-core descendants=40 texts=19 buttons=14
+  texts: NF Studio || 主页 || 主页 || 导览已完成。需要时可以重看。 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 ||  || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Hyperlink] 重看 3 步导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+after-sample-create descendants=45 texts=20 buttons=14
+  texts: Ctrl+K || NF Studio || 主页 || 主页 || 导览已完成。需要时可以重看。 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 样例位置：D:\NinFenz\NFStudio-home-sample\sample.md || 导入已有资料 || 本地文件路径 || 试用样例已放在独立样例区（非真实数据）：D:\NinFenz\NFStudio-home-sample\sample.md || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Hyperlink] 重看 3 步导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+sampleStatus=试用样例已放在独立样例区（非真实数据）：D:\NinFenz\NFStudio-home-sample\sample.md
+after-sample-clear descendants=40 texts=19 buttons=14
+  texts: NF Studio || 主页 || 主页 || 导览已完成。需要时可以重看。 || 你要做什么？ || 从这里开始：新建或继续一张生产单，或者导入已有资料。 || 待我处理 || 阻断或等你补输入的生产单，先看最靠前的 3 张。 || 现在没有待处理的生产单。 ||  || 最近使用 || 还没有最近使用记录。 || 试用样例 || 在独立样例区（不在数据根内）生成一份清楚标注的样例文档，用来试导入。它不是你的真实数据，可随时清除。 || 当前没有试用样例。 || 导入已有资料 || 本地文件路径 || 已清除试用样例。你的生产单没有改动。 || 把本地 Markdown、文本、JSON、YAML 或 CSV 加入当前工作区，开始一次导入。
+  buttons: [Button] Minimize || [Button] Maximize || [Button] Close || [Hyperlink] 打开导航抽屉（Ctrl+B）；Esc 关闭 || [Hyperlink] 重看 3 步导览 || [Button] 新建生产单：选一种交付形态，再填标题。 || [Button] 继续上次（暂无记录） || [Button] 导入已有资料：填写或选择本地文件。 || [Hyperlink] 查看全部生产单 → || [Button] 生成试用样例 || [Button] 清除试用样例 || [Button] 选择文件… || [Button] 生成试用样例并导入 || [Button] 导入
+clearStatus=已清除试用样例。你的生产单没有改动。
+firstRunClosed=True
+STARTED2 pid=19584 hwnd=1837062
+secondRunAutoTour=False
+secondRunReplayLink=True
+secondRunTitle=主页
+PROBE_DONE

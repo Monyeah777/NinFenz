@@ -1,12 +1,21 @@
 <Page
     x:Class="NFStudio.App.Pages.OrderDetailPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NFStudio.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Padding="24" Spacing="10">
             <TextBlock x:Uid="OrderDetailPage_TextBlock_01" Text="生产单详情" Style="{StaticResource TitleTextBlockStyle}" />
             <Button x:Uid="OrderDetailPage_BackButton" x:Name="BackButton" Content="← 返回列表" Click="OnBack" AutomationProperties.Name="返回生产单列表" />
-            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <controls:StateView x:Name="LoadingState" ActionInvoked="OnStateAction" />
+            <controls:StateView x:Name="ErrorState" ActionInvoked="OnStateAction" />
+            <StackPanel x:Name="DetailContent" Spacing="10">
+                <controls:OrderChainStepper x:Name="OrderChain" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="ContinueButton" Click="OnContinue" Style="{StaticResource AccentButtonStyle}" />
+                    <HyperlinkButton x:Uid="OrderDetailPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
+                </StackPanel>
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="TitleText" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock x:Name="MetaText" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             <TextBlock x:Name="NextActionText" TextWrapping="Wrap" />
@@ -17,7 +26,6 @@
                 <Button x:Uid="OrderDetailPage_CopyAddressButton" x:Name="CopyAddressButton" Content="复制地址" Click="OnCopyAddress" AutomationProperties.Name="复制对象地址" />
                 <TextBlock x:Name="CopyAddressStatusText" TextWrapping="Wrap" />
             </StackPanel>
-            <Button x:Uid="OrderDetailPage_RefreshButton" x:Name="RefreshButton" Content="刷新" Click="OnRefresh" AutomationProperties.Name="刷新生产单详情" />
             <TextBlock x:Uid="OrderDetailPage_TextBlock_02" Text="装配参数（V6-09，自动表单来自 recipe.parameter_schema）" FontWeight="Bold" />
             <StackPanel x:Name="ParamFormPanel" Spacing="6" />
             <Button x:Uid="OrderDetailPage_ParamSaveButton" x:Name="ParamSaveButton" Content="保存参数" Click="OnParamSave" IsEnabled="False" AutomationProperties.Name="保存装配参数" />
@@ -100,6 +108,7 @@
             <TextBox x:Uid="OrderDetailPage_LockReasonBox" x:Name="LockReasonBox" PlaceholderText="换锁原因（必填；写入 change 记录审计）" AutomationProperties.Name="显式换锁原因" />
             <CheckBox x:Uid="OrderDetailPage_LockConfirmCheck" x:Name="LockConfirmCheck" Content="我已核对 old→new diff 并确认显式换锁（旧锁/旧 run 保留；换锁后需重新 preflight）" AutomationProperties.Name="确认显式换锁" />
             <Button x:Uid="OrderDetailPage_LockChangeLatestButton" x:Name="LockChangeLatestButton" Content="按 catalog 升级并换锁（需确认+原因）" Click="OnLockChangeLatest" AutomationProperties.Name="显式换锁：应用可用升级并记录 old→new diff" />
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

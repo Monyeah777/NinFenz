@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using NFStudio.App.Core;
 using NFStudio.App.Core.Domain.Orders;
+using NFStudio.App.Core.Domain.Ui;
 
 namespace NFStudio.App.Pages;
 
@@ -36,14 +37,17 @@ public sealed partial class OrderDetailPage
     {
         ClearLists();
         _detailVm = null;
+        ShowLoading();
         if (orders is null)
         {
             StatusText.Text = OrderPageText.CoreNotReady(coreError);
+            ShowReadFailure(PageStates.OrderDetailCoreNotReady(coreError));
             return;
         }
         if (string.IsNullOrWhiteSpace(_path))
         {
             StatusText.Text = OrderPageText.NoOrderPath;
+            ShowReadFailure(PageStates.OrderDetailNoPath());
             return;
         }
         var vm = new OrderDetailViewModel(orders);
@@ -52,9 +56,10 @@ public sealed partial class OrderDetailPage
         if (vm.State != OrderUiState.Loaded || vm.View is null)
         {
             StatusText.Text = vm.ErrorMessage ?? OrderPageText.UnknownReadFailure;
+            ShowReadFailure(PageStates.OrderDetailReadFailed(vm.ErrorMessage, vm.ErrorFix));
             return;
         }
-        ApplyDetail(vm);
+        ShowDetail(vm);
     }
 
     private void ClearLists()

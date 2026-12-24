@@ -76,6 +76,8 @@ public sealed partial class MainWindow : Window
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             StartupDiag.Mark("first_frame");
+            // P1-5：首帧即按真实窗口宽度套用导航几何（宽窗停靠 / 窄窗抽屉），避免先闪一下 208 宽侧栏。
+            if (RootGrid.ActualWidth > 0) ApplyShellLayout(RootGrid.ActualWidth);
             // 先把 core 的异步加载发起（BeginStartupAsync 在首个 await 前只做轻量状态），再并行做 chrome 与首屏导航。
             var startupTask = BeginStartupAsync();
             ApplyChrome();

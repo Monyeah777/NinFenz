@@ -32,6 +32,8 @@ public sealed partial class OrderDetailPage : Page
         Load(_svc.Orders, _svc.Error);
     }
 
+    private void OnContinue(object sender, RoutedEventArgs e) => ContinueChain();
+
     private void OnReflow(object sender, RoutedEventArgs e) => Reflow();
     private void OnCopyAddress(object sender, RoutedEventArgs e) => CopyAddress();
     private void OnDryRunPlanKeyDown(object sender, KeyRoutedEventArgs e) => RunOnEnter(e, RunDryRun);

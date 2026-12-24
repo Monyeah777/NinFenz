@@ -1,4 +1,5 @@
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Ui;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -10,6 +11,7 @@ public sealed partial class MergePage : Page
     public MergePage()
     {
         InitializeComponent();
+        PageTitleText.Text = PageCopy.MergeTitle;
     }
 
     private void OnMerge(object sender, RoutedEventArgs e)

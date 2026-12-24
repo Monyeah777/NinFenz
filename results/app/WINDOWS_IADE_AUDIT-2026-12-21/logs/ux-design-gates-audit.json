@@ -1,0 +1,693 @@
+{
+ "empty_xaml": [
+  {
+   "page": "AssemblyViewPage.xaml",
+   "uid": "AssemblyViewPage_SelectedNodeText",
+   "name": "SelectedNodeText",
+   "tag": "TextBlock",
+   "prop": "Text",
+   "value": "未选中节点"
+  },
+  {
+   "page": "IadePage.xaml",
+   "uid": "IadePage_DocTitleText",
+   "name": "DocTitleText",
+   "tag": "TextBlock",
+   "prop": "Text",
+   "value": "未选择文档"
+  },
+  {
+   "page": "OrderDetailPage.xaml",
+   "uid": "OrderDetailPage_TextBlock_07",
+   "name": "",
+   "tag": "TextBlock",
+   "prop": "Text",
+   "value": "可满足性预检（V6-05 只读：开跑前回答有没有可行方案；不建 run、不写盘）"
+  },
+  {
+   "page": "OrderDetailPage.xaml",
+   "uid": "OrderDetailPage_ReproOutDirBox",
+   "name": "ReproOutDirBox",
+   "tag": "TextBox",
+   "prop": "PlaceholderText",
+   "value": "复现包目录 / 重建输出目录（必须为空或不存在；重建只写全新 root）"
+  },
+  {
+   "page": "ProviderPage.xaml",
+   "uid": "ProviderPage_RequestBox",
+   "name": "RequestBox",
+   "tag": "TextBox",
+   "prop": "PlaceholderText",
+   "value": "可选：nf-routing-request/1 JSON（needs 入参为空时用它；可带 task_id / recipe_path 来源）"
+  },
+  {
+   "page": "WorkbenchPage.xaml",
+   "uid": "WorkbenchPage_DocTitleText",
+   "name": "DocTitleText",
+   "tag": "TextBlock",
+   "prop": "Text",
+   "value": "未选择文档"
+  }
+ ],
+ "empty_code": [
+  {
+   "page": "AiActionsPage.xaml.cs",
+   "line": 166,
+   "literal": "\"preview 已写入 journal 的 preview 事件（target 尚未改动）；核对 before/after/diff 后勾选确认再点「应用 preview」\""
+  },
+  {
+   "page": "AiActionsPage.xaml.cs",
+   "line": 272,
+   "literal": "\"[NF-ACT-031] reject 被拒绝：原因不能为空；修复：填写非空原因；零写\""
+  },
+  {
+   "page": "AiPage.xaml.cs",
+   "line": 54,
+   "literal": "\"没有可应用的建议。\""
+  },
+  {
+   "page": "AssemblyViewPage.xaml.cs",
+   "line": 79,
+   "literal": "\"该生产单五段链为空（缺段原因见左列）\""
+  },
+  {
+   "page": "CandidatesPage.xaml.cs",
+   "line": 194,
+   "literal": "\" · 尚未接受（无接受记录）\""
+  },
+  {
+   "page": "CandidatesPage.xaml.cs",
+   "line": 259,
+   "literal": "\"[NF-CAND-031] 接受被拒绝：原因不能为空；修复：填写非空原因后再接受；零写\""
+  },
+  {
+   "page": "CandidatesPage.xaml.cs",
+   "line": 284,
+   "literal": "\"[NF-CAND-031] 拒绝被拒绝：原因不能为空；零写\""
+  },
+  {
+   "page": "CandidatesPage.xaml.cs",
+   "line": 297,
+   "literal": "\"[NF-CAND-031] 再改被拒绝：原因不能为空；零写\""
+  },
+  {
+   "page": "CandidatesPage.xaml.cs",
+   "line": 315,
+   "literal": "\"[NF-CAND-031] 整批丢弃被拒绝：原因不能为空；零写\""
+  },
+  {
+   "page": "ComboWorkbenchPage.xaml.cs",
+   "line": 277,
+   "literal": "\"尚未物化\""
+  },
+  {
+   "page": "ComboWorkbenchPage.xaml.cs",
+   "line": 291,
+   "literal": "\"V6-07 地址：尚未建单（建单后给出 nf://order/<id>@<rev>）\""
+  },
+  {
+   "page": "ComboWorkbenchPage.xaml.cs",
+   "line": 353,
+   "literal": "\"还没有从本页建出的生产单可打开\""
+  },
+  {
+   "page": "CommandPalettePage.xaml.cs",
+   "line": 39,
+   "literal": "\"未加载任何能力；不会展示可能过期的菜单。\""
+  },
+  {
+   "page": "CommandPalettePage.xaml.cs",
+   "line": 181,
+   "literal": "\" 尚未接页面\""
+  },
+  {
+   "page": "ConstraintPage.xaml.cs",
+   "line": 272,
+   "literal": "\"口径：offset=0-based Unicode 标量偏移；line=1-based（按换行）；column=1-based 字符列；length 的 chars 同 V6-25（CRLF/CR→LF 后数标量）；citation 默认 [id] 语法；passed=viol"
+  },
+  {
+   "page": "DeliveryFormPage.xaml.cs",
+   "line": 153,
+   "literal": "\"尚未选择交付形态：新建生产单前请先选一种\""
+  },
+  {
+   "page": "DeliveryFormPage.xaml.cs",
+   "line": 185,
+   "literal": "\"不通过：未选择交付形态（delivery_form 必选，缺选不静默通过）\""
+  },
+  {
+   "page": "DeliveryFormPage.xaml.cs",
+   "line": 186,
+   "literal": "\"尚未选择交付形态：新建生产单必选 delivery_form\""
+  },
+  {
+   "page": "DiffPage.xaml.cs",
+   "line": 280,
+   "literal": "\"[NF-AD-008] 保存 diff 报告被拒绝：原因不能为空；修复：填写非空保存原因\""
+  },
+  {
+   "page": "DiffPage.xaml.cs",
+   "line": 290,
+   "literal": "\"[NF-AD-001] 没有可保存的 diff 报告：先比较一次\""
+  },
+  {
+   "page": "DiffPage.xaml.cs",
+   "line": 343,
+   "literal": "\"[CURRENT] 无（还没有显式 accept；比较/保存不会自动产生交付版指针；绝不自动选新）\""
+  },
+  {
+   "page": "DomainPackWizardPage.xaml.cs",
+   "line": 151,
+   "literal": "\"尚未校验：点「实跑校验」；未通过/未校验/stale 均不可安装。\""
+  },
+  {
+   "page": "DomainPackWizardPage.xaml.cs",
+   "line": 274,
+   "literal": "\"标题不能为空。\""
+  },
+  {
+   "page": "EnvironmentPage.xaml.cs",
+   "line": 268,
+   "literal": "\"[NF-ENV-001] 没有可保存的环境指纹：先采集\""
+  },
+  {
+   "page": "EnvironmentPage.xaml.cs",
+   "line": 272,
+   "literal": "\"[NF-ENV-006] 保存环境指纹被拒绝：原因不能为空；修复：填写非空保存原因\""
+  },
+  {
+   "page": "FormPreviewPage.xaml.cs",
+   "line": 85,
+   "literal": "\"预览未生成（只读操作失败，未写盘）\""
+  },
+  {
+   "page": "FormPreviewPage.xaml.cs",
+   "line": 98,
+   "literal": "\"未加载：缺 artifact id\""
+  },
+  {
+   "page": "FormPreviewPage.xaml.cs",
+   "line": 110,
+   "literal": "\"未加载：缺文件路径\""
+  },
+  {
+   "page": "FormPreviewPage.xaml.cs",
+   "line": 123,
+   "literal": "\"未加载：文件读取失败\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 39,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 57,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 76,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 89,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 101,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 310,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 329,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 356,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 377,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 393,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 409,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 430,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 451,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 467,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 483,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 499,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "IadePage.xaml.cs",
+   "line": 592,
+   "literal": "\"文档名不能为空\""
+  },
+  {
+   "page": "ImpactPage.xaml.cs",
+   "line": 128,
+   "literal": "\"（affected 为空：explicit none——只代表已扫描并对上的引用为空，不代表未来新增引用也安全；见 warnings）\""
+  },
+  {
+   "page": "ImpactPage.xaml.cs",
+   "line": 214,
+   "literal": "\"[NF-CI-020] impact apply 被拒绝：原因为空；修复：填写重建原因\""
+  },
+  {
+   "page": "ImpactPage.xaml.cs",
+   "line": 246,
+   "literal": "\"[NF-CI-001] 报告 id 为空；修复：先 analyze 得到 imp_... 并 save，或从 list 取 id\""
+  },
+  {
+   "page": "ImpactPage.xaml.cs",
+   "line": 257,
+   "literal": "\"[NF-CI-001] 报告 id 为空；修复：从 list 取 imp_... 再 verify\""
+  },
+  {
+   "page": "ImpactPage.xaml.cs",
+   "line": 293,
+   "literal": "\"[NF-CI-016] 保存影响报告被拒绝：原因为空；修复：填写保存原因\""
+  },
+  {
+   "page": "InductionPage.xaml.cs",
+   "line": 38,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "InputLockPage.xaml.cs",
+   "line": 123,
+   "literal": "\"没有可显示的已保存输入指纹锁，请先构建或保存一份\""
+  },
+  {
+   "page": "LengthPage.xaml.cs",
+   "line": 287,
+   "literal": "\"无预算（n/a）：没有可超限/不足的约束。\""
+  },
+  {
+   "page": "MyActionsPage.xaml.cs",
+   "line": 68,
+   "literal": "\"[NF-MA-010] 动作规格为空 · 修复：填写 {name,description?,params?,steps} JSON 后再保存/更新\""
+  },
+  {
+   "page": "NumberPage.xaml.cs",
+   "line": 544,
+   "literal": "\"quantity 校验失败：未生成 display（见错误 code/path/fix）。\""
+  },
+  {
+   "page": "ObjectModelerPage.xaml.cs",
+   "line": 172,
+   "literal": "\"（校验未通过，暂无可用类型；请先修复问题）\""
+  },
+  {
+   "page": "ObjectModelerPage.xaml.cs",
+   "line": 752,
+   "literal": "\"搜索词不能为空（按实例的 type / fields 字段名 / 字段值子串匹配）\""
+  },
+  {
+   "page": "OfflineTaskPackagePage.xaml.cs",
+   "line": 192,
+   "literal": "\"status=pending_confirmation：accepted=true 只表示摘要/输出校验通过并保存，尚未人工确认，不能当作 confirmed；请由人显式确认。\""
+  },
+  {
+   "page": "OrdersPage.xaml.cs",
+   "line": 48,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "OrdersPage.xaml.cs",
+   "line": 68,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "PointPage.xaml.cs",
+   "line": 84,
+   "literal": "\"（要点库为空：填标题/statement/source JSON，勾选确认后点「新建要点」）\""
+  },
+  {
+   "page": "ProviderPage.xaml.cs",
+   "line": 422,
+   "literal": "\"口径：隐私顺序 public<organization<private<local_only；eligible=missing 为空；missing 逐项 need/value/required/actual/message；score=100+privacy_rank*10+"
+  },
+  {
+   "page": "ReaderPage.xaml.cs",
+   "line": 80,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "ReadingSetPage.xaml.cs",
+   "line": 104,
+   "literal": "\" 项）：每项含 required/optional、id、path、digest、why、tokens；空列表表示读集未生成\""
+  },
+  {
+   "page": "RebuildPage.xaml.cs",
+   "line": 155,
+   "literal": "\"（该行不是可比条目；可能为空表提示）\""
+  },
+  {
+   "page": "RebuildPage.xaml.cs",
+   "line": 245,
+   "literal": "\"[NF-RB-001] 没有可保存的报告：先一键重建验证\""
+  },
+  {
+   "page": "RebuildPage.xaml.cs",
+   "line": 249,
+   "literal": "\"[NF-RB-022] 保存重建报告被拒绝：原因不能为空；修复：填写非空保存原因\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 48,
+   "literal": "\"核心尚未就绪，做法卡不可用\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 118,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 147,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 205,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 233,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 275,
+   "literal": "\"拒绝写入：原因不能为空（写入迁移记录审计）\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 291,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 313,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 330,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 347,
+   "literal": "\"（还没有迁移/继续/回滚记录）\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 372,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 392,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 418,
+   "literal": "\"核心尚未就绪\""
+  },
+  {
+   "page": "RecipePage.xaml.cs",
+   "line": 421,
+   "literal": "\"拒绝回滚：原因不能为空\""
+  },
+  {
+   "page": "RecordingPage.xaml.cs",
+   "line": 176,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "ReferenceImpactPage.xaml.cs",
+   "line": 254,
+   "literal": "\"没有可复制的 locator：先选位置。\""
+  },
+  {
+   "page": "ReflowPage.xaml.cs",
+   "line": 54,
+   "literal": "\"核心尚未就绪：\""
+  },
+  {
+   "page": "ReflowPage.xaml.cs",
+   "line": 117,
+   "literal": "\"先选一个源块（列表为空时先点①载入交付物）\""
+  },
+  {
+   "page": "RegressionPage.xaml.cs",
+   "line": 231,
+   "literal": "\"] 保存被拒绝：原因不能为空；修复：填写非空保存原因\""
+  },
+  {
+   "page": "RegressionPage.xaml.cs",
+   "line": 256,
+   "literal": "\"[NF-REG-002] 没有可保存的 suite 对象\""
+  },
+  {
+   "page": "RegressionPage.xaml.cs",
+   "line": 266,
+   "literal": "\"[NF-REG-001] 没有可保存的回归报告：先运行一次\""
+  },
+  {
+   "page": "SharePage.xaml.cs",
+   "line": 60,
+   "literal": "\"没有可撤销的卡片。\""
+  },
+  {
+   "page": "SlotTasksPage.xaml.cs",
+   "line": 171,
+   "literal": "\"任务卡：未生成（草稿校验不过：无槽位 / 字段非法 / output_schema 非封闭子集等）\""
+  },
+  {
+   "page": "SlotTasksPage.xaml.cs",
+   "line": 192,
+   "literal": "\"[NF-STASK-031] 保存任务被拒绝：原因不能为空；修复：填写非空原因后再保存；零写\""
+  },
+  {
+   "page": "SlotTasksPage.xaml.cs",
+   "line": 276,
+   "literal": "\"[NF-STASK-033] 入稿被拒绝：原因不能为空；修复：填写非空原因后再入稿；零写\""
+  },
+  {
+   "page": "SlotTasksPage.xaml.cs",
+   "line": 338,
+   "literal": "\"  acceptance: (无 —— 尚未 accepted/入稿)\""
+  },
+  {
+   "page": "TaskCenterPage.xaml.cs",
+   "line": 101,
+   "literal": "\"：结果为空\""
+  },
+  {
+   "page": "TaskCenterPage.xaml.cs",
+   "line": 336,
+   "literal": "\"[NF-TC-001] 未选中产物 · 修复：先运行或在 show 详情后从产物列表选中一项\""
+  },
+  {
+   "page": "VariablesPage.xaml.cs",
+   "line": 269,
+   "literal": "\"[NF-VAR-006] 冻结/刷新运行时变量被拒绝：原因不能为空；修复：填写非空原因\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 96,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 117,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 368,
+   "literal": "\"未选择\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 525,
+   "literal": "\"：计划未生成\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 561,
+   "literal": "\"文档名不能为空\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 631,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 649,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 668,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 682,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 901,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 919,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 963,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 1031,
+   "literal": "\"core 未加载\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 1236,
+   "literal": "\"模块 id 为空或含非法字符\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 1312,
+   "literal": "\"claim 文本为空\""
+  },
+  {
+   "page": "WorkbenchPage.xaml.cs",
+   "line": 1365,
+   "literal": "\"claim 没有可定位的 span\""
+  }
+ ],
+ "stateviews": [
+  {
+   "page": "LibraryPage.xaml",
+   "name": "EmptyState",
+   "action": "OnEmptyAction",
+   "attrs": [
+    "ActionInvoked",
+    "Name"
+   ]
+  },
+  {
+   "page": "OrderDetailPage.xaml",
+   "name": "LoadingState",
+   "action": "OnStateAction",
+   "attrs": [
+    "ActionInvoked",
+    "Name"
+   ]
+  },
+  {
+   "page": "OrderDetailPage.xaml",
+   "name": "ErrorState",
+   "action": "OnStateAction",
+   "attrs": [
+    "ActionInvoked",
+    "Name"
+   ]
+  },
+  {
+   "page": "ProjectDetailPage.xaml",
+   "name": "ErrorState",
+   "action": "OnStateAction",
+   "attrs": [
+    "ActionInvoked",
+    "Name"
+   ]
+  },
+  {
+   "page": "SearchPage.xaml",
+   "name": "EmptyState",
+   "action": "OnEmptyAction",
+   "attrs": [
+    "ActionInvoked",
+    "Name"
+   ]
+  }
+ ],
+ "missing_header": [],
+ "title_v6": {},
+ "headers": {
+  "LibraryPage.xaml": [
+   "empty-related"
+  ],
+  "OrderDetailPage.xaml": [
+   "empty-related"
+  ],
+  "OrdersPage.xaml": [
+   "empty-related"
+  ],
+  "ProjectDetailPage.xaml": [
+   "empty-related"
+  ],
+  "SearchPage.xaml": [
+   "empty-related"
+  ]
+ },
+ "counts": {
+  "pages": 82,
+  "missing_header": 0,
+  "title_v6": 0,
+  "empty_xaml": 6,
+  "empty_code": 113,
+  "stateviews": 5
+ }
+}

@@ -13,6 +13,7 @@ public sealed partial class ReaderPage : Page
     public ReaderPage()
     {
         InitializeComponent();
+        PageTitle.Text = "Reader";
         BodyText.FontSize = NFStudio.App.Core.StyleSettings.ReaderFontSize;
         var workbench = _svc.Ensure() ? _svc.Workbench.Require() : null;
         BodyText.Text = workbench is not null && !string.IsNullOrWhiteSpace(workbench.Markdown)

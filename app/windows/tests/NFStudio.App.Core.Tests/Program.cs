@@ -308,6 +308,12 @@ NFStudio.App.Core.Tests.CandidatesViewTests.Run(Check);
 // 2026-12-24 P0-2：导航索引 8 个一级入口 + 77 个专家工具 + 最近/全局搜索纯逻辑单测
 NFStudio.App.Core.Tests.AppNavigationTests.Run(Check);
 
+// 2026-12-24 P1-5：自适应主窗几何（1366×768 可用 / 窄窗抽屉 / 停靠主栏可收）单测
+NFStudio.App.Core.Tests.ShellLayoutTests.Run(Check);
+
+// 2026-12-24 P1-1：主页待办 / 首次 3 步导览 / 临时区试用样例 / settings 一次性标记单测
+NFStudio.App.Core.Tests.HomeUxTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));

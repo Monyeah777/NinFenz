@@ -17,6 +17,8 @@ public sealed partial class ImportPage : Page
     public ImportPage()
     {
         InitializeComponent();
+        BuildHome();
+        Loaded += OnHomeLoaded;
     }
 
     private void OnDragOver(object sender, DragEventArgs e)
@@ -71,9 +73,10 @@ public sealed partial class ImportPage : Page
 
     private void OnSample(object sender, RoutedEventArgs e)
     {
+        // UX P1-1：试用样例写入临时区（带标记、可清除），不再写安装目录。
+        var sample = CreateTrialSample();
+        if (sample.Length == 0) return;
         if (!_svc.Ensure()) { StatusText.Text = _svc.Error; return; }
-        var sample = Path.Combine(AppContext.BaseDirectory, "sample.md");
-        AtomicFile.WriteAllText(sample, "# 示例\n\n这是一份 P0 示例正文。\n", System.Text.Encoding.UTF8);
         var workbench = _svc.Workbench.Require();
         var ok = workbench.Import(sample);
         StatusText.Text = ok ? workbench.Message : workbench.Error;

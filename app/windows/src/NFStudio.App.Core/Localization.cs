@@ -31,7 +31,16 @@ public static class Localization
         ["shell.search_meta"] = " results",
         ["shell.search_footer"] = "Up/Down select · Enter open · Esc close",
         ["shell.palette_recent"] = "Recent · ",
+        ["shell.nav_collapse"] = "Collapse navigation",
+        ["shell.nav_expand"] = "Expand navigation",
+        ["shell.nav_open_drawer"] = "Open navigation",
+        ["shell.nav_close_drawer"] = "Close navigation",
+        ["shell.nav_collapse_tip"] = "Collapse navigation (Ctrl+B)",
+        ["shell.nav_expand_tip"] = "Expand navigation (Ctrl+B)",
+        ["shell.nav_close_drawer_tip"] = "Close the navigation drawer (Esc)",
+        ["shell.nav_drawer_tip"] = "Open the navigation drawer (Ctrl+B); Esc closes",
     };
+
 
     private static readonly Dictionary<string, string> NavEn = new(StringComparer.Ordinal)
     {
@@ -94,7 +103,14 @@ public static class Localization
     public static bool IsEnglish => Language.StartsWith("en", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>取本地化文案：英文且命中键 → 英文，否则回退中文基线。</summary>
-    public static string T(string key, string zh) => IsEnglish && En.TryGetValue(key, out var en) ? en : zh;
+    public static string T(string key, string zh) => IsEnglish ? LookupEnglish(key) ?? zh : zh;
+
+    /// <summary>英文查表：壳层词典优先，其次按主题拆分的首页词典（HomeTranslations，保持每个成员块 &lt; 60 行）。</summary>
+    private static string? LookupEnglish(string key)
+    {
+        if (En.TryGetValue(key, out var en)) return en;
+        return HomeTranslations.TryGet(key, out var home) ? home : null;
+    }
 
     public static void SetLanguage(string? lang)
     {

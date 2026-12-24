@@ -3,7 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <StackPanel Spacing="12" Padding="24">
-        <TextBlock x:Uid="SettingsPage_TextBlock_01" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
+        <TextBlock x:Uid="SettingsPage_TextBlock_01" x:Name="PageTitleText" Text="Settings" Style="{StaticResource TitleTextBlockStyle}" />
         <TextBlock x:Name="VersionText" />
         <TextBlock x:Name="CoreText" />
         <TextBlock x:Uid="SettingsPage_TextBlock_02" Text="无账号、无遥测；核心与数据在本机。" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -21,7 +21,7 @@
         <TextBox x:Uid="SettingsPage_AiModelBox" x:Name="AiModelBox" Header="模型" />
         <PasswordBox x:Uid="SettingsPage_AiKeyBox" x:Name="AiKeyBox" Header="API Key（仅内存）" />
         <ToggleSwitch x:Uid="SettingsPage_AiNetworkToggle" x:Name="AiNetworkToggle" Header="允许联网（显式）" />
-        <Button x:Uid="SettingsPage_Button_01" Content="Apply AI settings" Click="OnApplyAi" />
+        <Button x:Uid="SettingsPage_Button_01" Content="Apply AI settings" Click="OnApplyAi" Style="{StaticResource AccentButtonStyle}" />
         <TextBlock x:Name="AiStatus" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         <Button x:Uid="SettingsPage_Button_02" Content="Open data folder" Click="OnOpenFolder" />
         <Button x:Uid="SettingsPage_Button_03" Content="Refresh" Click="OnRefresh" />
