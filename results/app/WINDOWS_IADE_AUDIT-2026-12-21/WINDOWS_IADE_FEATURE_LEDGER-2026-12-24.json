@@ -1,0 +1,836 @@
+{
+  "schema": "nf-windows-feature-ledger/1",
+  "generated_at": "2026-12-24",
+  "columns": [
+    "id",
+    "title",
+    "requirement",
+    "status",
+    "owner",
+    "evidence",
+    "test",
+    "notes"
+  ],
+  "entries": [
+    {
+      "id": "WIN-AgentPage",
+      "title": "AgentPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/AgentPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-AiActionsPage",
+      "title": "AiActionsPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/AiActionsPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-AiLedgerPage",
+      "title": "AiLedgerPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/AiLedgerPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-AiPage",
+      "title": "AiPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/AiPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-AssemblyViewPage",
+      "title": "AssemblyViewPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/AssemblyViewPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-BackupPage",
+      "title": "BackupPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/BackupPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-BatchPage",
+      "title": "BatchPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/BatchPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-BlocksPage",
+      "title": "BlocksPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/BlocksPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-BoardPage",
+      "title": "BoardPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/BoardPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-CandidatesPage",
+      "title": "CandidatesPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/CandidatesPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-CardPage",
+      "title": "CardPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/CardPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-CcosPage",
+      "title": "CcosPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/CcosPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ComboWorkbenchPage",
+      "title": "ComboWorkbenchPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ComboWorkbenchPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-CommandPalettePage",
+      "title": "CommandPalettePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/CommandPalettePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ConsistencyPage",
+      "title": "ConsistencyPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ConsistencyPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ConstraintPage",
+      "title": "ConstraintPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ConstraintPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ContextPage",
+      "title": "ContextPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ContextPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-DatasetPage",
+      "title": "DatasetPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/DatasetPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-DeliveryFormPage",
+      "title": "DeliveryFormPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/DeliveryFormPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-DeliveryPage",
+      "title": "DeliveryPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/DeliveryPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-DiffPage",
+      "title": "DiffPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/DiffPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-DomainPackWizardPage",
+      "title": "DomainPackWizardPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/DomainPackWizardPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-EditorPage",
+      "title": "EditorPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/EditorPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-EnvironmentPage",
+      "title": "EnvironmentPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/EnvironmentPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-EvidenceGapPage",
+      "title": "EvidenceGapPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/EvidenceGapPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ExportPage",
+      "title": "ExportPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ExportPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-FormPreviewPage",
+      "title": "FormPreviewPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/FormPreviewPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-FormTemplatePage",
+      "title": "FormTemplatePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/FormTemplatePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-HumanConfirmPage",
+      "title": "HumanConfirmPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/HumanConfirmPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-IadePage",
+      "title": "IadePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/IadePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ImpactPage",
+      "title": "ImpactPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ImpactPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ImportPage",
+      "title": "ImportPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ImportPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-IncrementalPage",
+      "title": "IncrementalPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/IncrementalPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-InductionPage",
+      "title": "InductionPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/InductionPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-InputLockPage",
+      "title": "InputLockPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/InputLockPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-LengthPage",
+      "title": "LengthPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/LengthPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-LibraryPage",
+      "title": "LibraryPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/LibraryPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-LocalModelPage",
+      "title": "LocalModelPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/LocalModelPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-MappingPage",
+      "title": "MappingPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/MappingPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-MergePage",
+      "title": "MergePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/MergePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-MigrationPage",
+      "title": "MigrationPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/MigrationPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-MyActionsPage",
+      "title": "MyActionsPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/MyActionsPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-NumberPage",
+      "title": "NumberPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/NumberPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ObjectModelerPage",
+      "title": "ObjectModelerPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-OfflineTaskPackagePage",
+      "title": "OfflineTaskPackagePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/OfflineTaskPackagePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-OrderDetailPage",
+      "title": "OrderDetailPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/OrderDetailPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-OrdersPage",
+      "title": "OrdersPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/OrdersPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-OutlinePage",
+      "title": "OutlinePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/OutlinePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-PackPage",
+      "title": "PackPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PackPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-PackageSourcePage",
+      "title": "PackageSourcePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PackageSourcePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-PerformancePage",
+      "title": "PerformancePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PerformancePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-PointPage",
+      "title": "PointPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PointPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-PortablePage",
+      "title": "PortablePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/PortablePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ProjectDetailPage",
+      "title": "ProjectDetailPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ProjectDetailPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ProjectionPage",
+      "title": "ProjectionPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ProjectionPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ProjectionSpecPage",
+      "title": "ProjectionSpecPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ProjectionSpecPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ProtectionLockPage",
+      "title": "ProtectionLockPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ProtectionLockPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ProviderPage",
+      "title": "ProviderPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ProviderPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-QaPage",
+      "title": "QaPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/QaPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ReaderPage",
+      "title": "ReaderPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ReaderPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ReadingSetPage",
+      "title": "ReadingSetPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ReadingSetPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-RebuildPage",
+      "title": "RebuildPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/RebuildPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-RecipePage",
+      "title": "RecipePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/RecipePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-RecordingPage",
+      "title": "RecordingPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/RecordingPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ReferenceImpactPage",
+      "title": "ReferenceImpactPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ReferenceImpactPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ReflowPage",
+      "title": "ReflowPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ReflowPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-RegressionPage",
+      "title": "RegressionPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/RegressionPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ReviewPage",
+      "title": "ReviewPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ReviewPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-SearchPage",
+      "title": "SearchPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/SearchPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-SecurityPage",
+      "title": "SecurityPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/SecurityPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-SettingsPage",
+      "title": "SettingsPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/SettingsPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-SharePage",
+      "title": "SharePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/SharePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-SlotTasksPage",
+      "title": "SlotTasksPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/SlotTasksPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-StalePage",
+      "title": "StalePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/StalePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-StartPage",
+      "title": "StartPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/StartPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-StylePage",
+      "title": "StylePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/StylePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-TaskCenterPage",
+      "title": "TaskCenterPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/TaskCenterPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-TranslatePage",
+      "title": "TranslatePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/TranslatePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-ValidationPage",
+      "title": "ValidationPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/ValidationPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-VariablesPage",
+      "title": "VariablesPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/VariablesPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-WorkbenchPage",
+      "title": "WorkbenchPage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/WorkbenchPage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    },
+    {
+      "id": "WIN-WorkspaceBundlePage",
+      "title": "WorkspaceBundlePage",
+      "requirement": "页面对应的 Windows 功能可打开且有服务行为锚点/可见反馈锚点",
+      "status": "partial",
+      "owner": "windows-iade",
+      "evidence": "app/windows/src/NFStudio.App/Pages/WorkspaceBundlePage.xaml.cs",
+      "test": "app/tests/test_windows_v6_page_behaviors.py",
+      "notes": "当前为锚点级；逐页 happy+error 真路径仍待补"
+    }
+  ]
+}
