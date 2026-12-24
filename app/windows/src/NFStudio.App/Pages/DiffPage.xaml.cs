@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
+using NFStudio.App.Core.Domain.Diff;
 using NFStudio.CoreClient;
 using Windows.System;
 
@@ -17,12 +17,12 @@ namespace NFStudio.App.Pages;
 /// 选一条 change 可回源（fresh/stale/missing）；接受必须显式选侧 from|to + 勾选确认 + 原因（NF-AD-011/012/013/005）。
 /// 键盘 AccessKey/Tab/Enter/Escape + 读屏 AutomationProperties.Name/LiveSetting。
 /// （本机 WinUI 构建 / UI smoke / 屏幕阅读器未跑，方案 §10 登记）。
+/// A-02：读/展示路径经 Domain/Diff 的 typed view + DiffViewParser + DiffPageViewModel；页面不碰 JSON 节点。
 /// </summary>
 public sealed partial class DiffPage : Page
 {
     private ServiceGraph _svc = ServiceGraph.Current;
-    private JsonObject? _currentReport;
-    private readonly List<JsonObject> _changes = new();
+    private readonly DiffPageViewModel _vm = new();
 
     public DiffPage()
     {
@@ -57,8 +57,7 @@ public sealed partial class DiffPage : Page
 
     private void ClearDisplay()
     {
-        _currentReport = null;
-        _changes.Clear();
+        _vm.Reset();
         ErrorText.Text = "";
         SummaryText.Text = "";
         DigestText.Text = "";
@@ -71,48 +70,26 @@ public sealed partial class DiffPage : Page
         AfterList.Items.Clear();
     }
 
-    private static string RefsBrief(JsonNode? u)
-    {
-        if (u is not JsonObject o || o["source_refs"] is not JsonArray refs) return "";
-        var parts = new List<string>();
-        foreach (var rn in refs)
-        {
-            if (rn is not JsonObject r) continue;
-            parts.Add(S(r["kind"]) + ":" + S(r["ref"]) + " @ " + S(r["path"]) + " " + S(r["locator"]));
-        }
-        return string.Join(" | ", parts);
-    }
-
     private static string StateTag(string state) =>
         state == "changed" ? "[CHANGED]" : state == "added" ? "[ADDED]" : state == "removed" ? "[REMOVED]" : "[?]";
 
-    private void ShowChange(JsonObject c)
+    private void ShowChange(DiffChange c)
     {
         var lines = new List<string>
         {
-            S(c["id"]) + " · " + S(c["kind"]) + " " + S(c["path"]) + " · state=" + S(c["state"]),
+            c.Id + " · " + c.Kind + " " + c.Path + " · state=" + c.State,
         };
-        var b = c["before"] as JsonObject;
-        var a = c["after"] as JsonObject;
-        if (b is not null) lines.Add("[before] digest=" + S(b["digest"]) + " key=" + S(b["key"]) + " ordinal=" + S(b["ordinal"]) + " · " + RefsBrief(b));
-        if (a is not null) lines.Add("[after]  digest=" + S(a["digest"]) + " key=" + S(a["key"]) + " ordinal=" + S(a["ordinal"]) + " · " + RefsBrief(a));
-        if (c["line_diff"] is JsonObject ld)
+        var b = c.Before;
+        var a = c.After;
+        if (b is not null) lines.Add("[before] digest=" + b.Digest + " key=" + b.Key + " ordinal=" + b.Ordinal + " · " + b.SourceRefsBrief);
+        if (a is not null) lines.Add("[after]  digest=" + a.Digest + " key=" + a.Key + " ordinal=" + a.Ordinal + " · " + a.SourceRefsBrief);
+        if (c.LineDiff is { } ld)
         {
-            lines.Add("line_diff algorithm=" + S(ld["algorithm"]) + " exact=" + S(ld["exact"]) + " context=" + S(ld["context"]) + " stats=" + S(ld["stats"]));
-            if (ld["hunks"] is JsonArray hunks)
+            lines.Add("line_diff algorithm=" + ld.Algorithm + " exact=" + ld.Exact + " context=" + ld.Context + " stats=" + ld.StatsText);
+            foreach (var h in ld.Hunks)
             {
-                foreach (var hn in hunks)
-                {
-                    if (hn is not JsonObject h) continue;
-                    lines.Add("@@ -" + S(h["a_start"]) + "," + S(h["a_count"]) + " +" + S(h["b_start"]) + "," + S(h["b_count"]) + " @@");
-                    if (h["lines"] is JsonArray hl)
-                    {
-                        foreach (var ln in hl)
-                        {
-                            if (ln is JsonObject lo) lines.Add("  " + S(lo["op"]) + " " + S(lo["text"]));
-                        }
-                    }
-                }
+                lines.Add("@@ -" + h.AStart + "," + h.ACount + " +" + h.BStart + "," + h.BCount + " @@");
+                foreach (var lo in h.Lines) lines.Add("  " + lo.Op + " " + lo.Text);
             }
         }
         HunkText.Text = string.Join("\n", lines);
@@ -121,53 +98,47 @@ public sealed partial class DiffPage : Page
     private void OnChangeSelected(object sender, SelectionChangedEventArgs e)
     {
         var i = ChangesList.SelectedIndex;
-        if (i >= 0 && i < _changes.Count) ShowChange(_changes[i]);
+        if (i >= 0 && i < _vm.Changes.Count) ShowChange(_vm.Changes[i]);
     }
 
-    private void ShowReport(JsonObject rep)
+    private void ShowReport(DiffReport rep)
     {
-        _currentReport = rep;
-        _changes.Clear();
+        _vm.ApplyReport(rep);
         ChangesList.Items.Clear();
         BeforeList.Items.Clear();
         AfterList.Items.Clear();
-        var sm = rep["summary"] as JsonObject;
-        var al = rep["align"] as JsonObject;
-        var inp = rep["inputs"] as JsonObject;
-        var f = inp?["from"] as JsonObject;
-        var t = inp?["to"] as JsonObject;
-        var ls = sm?["line_stats"] as JsonObject;
-        SummaryText.Text = "changed=" + S(sm?["changed"]) + " added=" + S(sm?["added"]) + " removed=" + S(sm?["removed"]) +
-            " identical=" + S(sm?["identical"]) + " total_changes=" + S(sm?["total_changes"]) +
-            " · line_stats +" + S(ls?["added"]) + "/-" + S(ls?["removed"]) + " =" + S(ls?["equal"]) +
-            " · units=" + S(sm?["units_from"]) + "→" + S(sm?["units_to"]) + " · first_change=" + S(sm?["first_change"]);
-        DigestText.Text = "报告 " + S(rep["id"]) + " · report_digest=" + S(rep["report_digest"]) + " · created_at=" + S(rep["created_at"]) +
-            "\nfrom " + S(f?["kind"]) + ":" + S(f?["ref"]) + " (form=" + S(f?["form"]) + " units=" + S(f?["units"]) + " digest=" + S(f?["digest"]) + ")" +
-            "\nto   " + S(t?["kind"]) + ":" + S(t?["ref"]) + " (form=" + S(t?["form"]) + " units=" + S(t?["units"]) + " digest=" + S(t?["digest"]) + ")" +
-            "\nalign strategy=" + S(al?["strategy"]) + " key=" + S(al?["key"]) + " · " + S(al?["note"]);
-        if (rep["changes"] is JsonArray arr && arr.Count > 0)
+        var sm = rep.Summary;
+        var al = rep.Align;
+        var inp = rep.Inputs;
+        var f = inp?.From;
+        var t = inp?.To;
+        SummaryText.Text = "changed=" + sm?.Changed + " added=" + sm?.Added + " removed=" + sm?.Removed +
+            " identical=" + sm?.Identical + " total_changes=" + sm?.TotalChanges +
+            " · line_stats +" + sm?.LineStatsAdded + "/-" + sm?.LineStatsRemoved + " =" + sm?.LineStatsEqual +
+            " · units=" + sm?.UnitsFrom + "→" + sm?.UnitsTo + " · first_change=" + sm?.FirstChange;
+        DigestText.Text = "报告 " + rep.Id + " · report_digest=" + rep.ReportDigest + " · created_at=" + rep.CreatedAt +
+            "\nfrom " + f?.Kind + ":" + f?.Ref + " (form=" + f?.Form + " units=" + f?.Units + " digest=" + f?.Digest + ")" +
+            "\nto   " + t?.Kind + ":" + t?.Ref + " (form=" + t?.Form + " units=" + t?.Units + " digest=" + t?.Digest + ")" +
+            "\nalign strategy=" + al?.Strategy + " key=" + al?.Key + " · " + al?.Note;
+        if (rep.HasChangeEntries)
         {
             var idx = 0;
-            foreach (var node in arr)
+            foreach (var c in rep.Changes)
             {
-                if (node is not JsonObject c) continue;
-                var tag = StateTag(S(c["state"]));
-                var ld = c["line_diff"] as JsonObject;
-                var stt = ld?["stats"] as JsonObject;
-                ChangesList.Items.Add(tag + " " + S(c["kind"]) + " " + S(c["path"]) + " · id=" + S(c["id"]) +
-                    " · +" + S(stt?["added"]) + "/-" + S(stt?["removed"]));
-                _changes.Add(c);
-                var b = c["before"] as JsonObject;
-                var a = c["after"] as JsonObject;
-                BeforeList.Items.Add("#" + idx + " " + tag + " " + S(c["path"]) + " · " + (b is null ? "（无 before：added）" : S(b["text"])));
-                AfterList.Items.Add("#" + idx + " " + tag + " " + S(c["path"]) + " · " + (a is null ? "（无 after：removed）" : S(a["text"])));
+                var tag = StateTag(c.State);
+                ChangesList.Items.Add(tag + " " + c.Kind + " " + c.Path + " · id=" + c.Id +
+                    " · +" + c.StatsAdded + "/-" + c.StatsRemoved);
+                var b = c.Before;
+                var a = c.After;
+                BeforeList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (b is null ? "（无 before：added）" : b.Text));
+                AfterList.Items.Add("#" + idx + " " + tag + " " + c.Path + " · " + (a is null ? "（无 after：removed）" : a.Text));
                 idx++;
             }
-            if (_changes.Count > 0) { ChangesList.SelectedIndex = 0; ShowChange(_changes[0]); }
+            if (rep.Changes.Count > 0) { ChangesList.SelectedIndex = 0; ShowChange(rep.Changes[0]); }
         }
         else
         {
-            ChangesList.Items.Add("[IDENTICAL] 0 changes · from/to 内容 digest 相同 → identical=" + S(sm?["identical"]));
+            ChangesList.Items.Add("[IDENTICAL] 0 changes · from/to 内容 digest 相同 → identical=" + sm?.Identical);
             HunkText.Text = "[IDENTICAL] 两侧装配结果一致：没有 [CHANGED] / [ADDED] / [REMOVED]；identical 只在 0 changes 且内容 digest 相同 时为 true";
         }
     }
@@ -184,49 +155,43 @@ public sealed partial class DiffPage : Page
             return;
         }
         var res = _svc.Diff.Build(fromSpec, toSpec);
-        if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "比较失败（见错误码与修复；形态不一致 NF-AD-016，输入不安全 NF-AD-002，摘要不符 NF-AD-003）"; return; }
+        var rep = DiffViewParser.Report(res);
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "比较失败（见错误码与修复；形态不一致 NF-AD-016，输入不安全 NF-AD-002，摘要不符 NF-AD-003）"; return; }
         ClearDisplay();
         ShowReport(rep);
         ErrorText.Text = "";
-        var sm = rep["summary"] as JsonObject;
-        StatusText.Text = "已比较：changed=" + S(sm?["changed"]) + " added=" + S(sm?["added"]) + " removed=" + S(sm?["removed"]) +
-            " identical=" + S(sm?["identical"]) + "（只读：未写数据根、未改交付指针）";
+        var sm = rep.Summary;
+        StatusText.Text = "已比较：changed=" + sm?.Changed + " added=" + sm?.Added + " removed=" + sm?.Removed +
+            " identical=" + sm?.Identical + "（只读：未写数据根、未改交付指针）";
     }
 
     private void OnListReports(object sender, RoutedEventArgs e)
     {
         if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var res = _svc.Diff.List();
-        if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "diff 报告清单：共 " + S(doc["count"]) + " 份 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
-        if (doc["reports"] is JsonArray rows)
+        var doc = DiffViewParser.ReportList(res);
+        if (doc is null) { ErrorText.Text = Err(res); return; }
+        var lines = new List<string> { "diff 报告清单：共 " + doc.Count + " 份 · invalid " + doc.InvalidCount };
+        foreach (var r in doc.Reports)
         {
-            foreach (var node in rows)
-            {
-                if (node is not JsonObject r) continue;
-                var sm = r["summary"] as JsonObject;
-                var f = r["from"] as JsonObject;
-                var t = r["to"] as JsonObject;
-                lines.Add("[DIFF] " + S(r["id"]) + " · valid=" + S(r["valid"]) + " issues=" + S(r["issues_count"]) +
-                    " · " + S(f?["kind"]) + ":" + S(f?["ref"]) + " → " + S(t?["kind"]) + ":" + S(t?["ref"]) +
-                    " · changed=" + S(sm?["changed"]) + " added=" + S(sm?["added"]) + " removed=" + S(sm?["removed"]) +
-                    " identical=" + S(sm?["identical"]) + " · digest=" + S(r["report_digest"]) + " · " + S(r["created_at"]) + " · " + S(r["path"]));
-            }
+            var sm = r.Summary;
+            var f = r.From;
+            var t = r.To;
+            lines.Add("[DIFF] " + r.Id + " · valid=" + r.Valid + " issues=" + r.IssuesCount +
+                " · " + f?.Kind + ":" + f?.Ref + " → " + t?.Kind + ":" + t?.Ref +
+                " · changed=" + sm?.Changed + " added=" + sm?.Added + " removed=" + sm?.Removed +
+                " identical=" + sm?.Identical + " · digest=" + r.ReportDigest + " · " + r.CreatedAt + " · " + r.Path);
         }
-        if (doc["invalid"] is JsonArray inv)
+        foreach (var x in doc.Invalid)
         {
-            foreach (var node in inv)
-            {
-                if (node is not JsonObject x) continue;
-                lines.Add("[INVALID] " + S(x["path"]) + " · " + S(x["code"]) + " · " + S(x["message"]));
-            }
+            lines.Add("[INVALID] " + x.Path + " · " + x.Code + " · " + x.Message);
         }
         VerifyText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
         StatusText.Text = "已列出 diff 报告";
     }
 
-    private string CurrentReportId() => (ReportIdBox.Text ?? "").Trim().Length > 0 ? (ReportIdBox.Text ?? "").Trim() : S(_currentReport?["id"]);
+    private string CurrentReportId() => _vm.CurrentReportId(ReportIdBox.Text);
 
     private void OnShowReport(object sender, RoutedEventArgs e)
     {
@@ -234,12 +199,13 @@ public sealed partial class DiffPage : Page
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
         var res = _svc.Diff.Show(id);
-        if (res.Result is not JsonObject rep) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告被改（NF-AD-005）或不存在（NF-AD-006）"; return; }
+        var rep = DiffViewParser.Report(res);
+        if (rep is null) { ErrorText.Text = Err(res); StatusText.Text = "显示失败：报告被改（NF-AD-005）或不存在（NF-AD-006）"; return; }
         ClearDisplay();
-        ReportIdBox.Text = S(rep["id"]);
+        ReportIdBox.Text = rep.Id;
         ShowReport(rep);
         ErrorText.Text = "";
-        StatusText.Text = "已显示并复核 diff 报告 " + S(rep["id"]);
+        StatusText.Text = "已显示并复核 diff 报告 " + rep.Id;
     }
 
     private void OnVerifyReport(object sender, RoutedEventArgs e)
@@ -248,32 +214,25 @@ public sealed partial class DiffPage : Page
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
         var res = _svc.Diff.Verify(id);
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
+        var o = DiffViewParser.Verify(res);
+        if (o is null) { ErrorText.Text = Err(res); return; }
         var lines = new List<string>
         {
-            "verify " + S(o["report_id"]) + " · valid=" + S(o["valid"]) + " · current=" + S(o["current"]) + " · stale=" + S(o["stale"]) +
-                " · report_digest=" + S(o["report_digest"]) + " · recomputed=" + S(o["recomputed_digest"]) + " · verify_digest=" + S(o["verify_digest"]),
+            "verify " + o.ReportId + " · valid=" + o.Valid + " · current=" + o.Current + " · stale=" + o.Stale +
+                " · report_digest=" + o.ReportDigest + " · recomputed=" + o.RecomputedDigest + " · verify_digest=" + o.VerifyDigest,
         };
-        if (o["inputs_checked"] is JsonArray checks)
+        foreach (var c in o.InputsChecked)
         {
-            foreach (var node in checks)
-            {
-                if (node is not JsonObject c) continue;
-                lines.Add("[INPUT " + S(c["side"]) + "] resolved=" + S(c["resolved"]) + " match=" + S(c["match"]) +
-                    " recorded=" + S(c["recorded"]) + " current=" + S(c["current"]) + " error=" + S(c["error"]));
-            }
+            lines.Add("[INPUT " + c.Side + "] resolved=" + c.Resolved + " match=" + c.Match +
+                " recorded=" + c.Recorded + " current=" + c.Current + " error=" + c.Error);
         }
-        if (o["issues"] is JsonArray issues)
+        foreach (var it in o.Issues)
         {
-            foreach (var node in issues)
-            {
-                if (node is not JsonObject it) continue;
-                lines.Add("[ISSUE] " + S(it["path"]) + " · " + S(it["code"]) + " · " + S(it["message"]) + " · fix=" + S(it["fix"]));
-            }
+            lines.Add("[ISSUE] " + it.Path + " · " + it.Code + " · " + it.Message + " · fix=" + it.Fix);
         }
         VerifyText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已复核 diff 报告：valid=" + S(o["valid"]) + " stale=" + S(o["stale"]);
+        StatusText.Text = "已复核 diff 报告：valid=" + o.Valid + " stale=" + o.Stale;
     }
 
     private void OnSource(object sender, RoutedEventArgs e)
@@ -281,39 +240,31 @@ public sealed partial class DiffPage : Page
         if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var id = CurrentReportId();
         if (id.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要报告 id（ad_...）或先比较一次"; return; }
-        var cid = (ChangeIdBox.Text ?? "").Trim();
-        if (cid.Length == 0 && _currentReport?["changes"] is JsonArray arr && arr.Count > 0 && arr[0] is JsonObject c0) cid = S(c0["id"]);
+        var cid = _vm.ResolveChangeId(ChangeIdBox.Text);
         if (cid.Length == 0) { ErrorText.Text = "[NF-AD-001] 需要 change id（chg_...）或先选中一条 change"; return; }
         var res = _svc.Diff.Source(id, cid);
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); return; }
-        var sm = o["summary"] as JsonObject;
+        var o = DiffViewParser.Source(res);
+        if (o is null) { ErrorText.Text = Err(res); return; }
+        var sm = o.Summary;
         var lines = new List<string>
         {
-            "source " + S(o["change_id"]) + " · " + S(o["kind"]) + " " + S(o["path"]) + " (" + S(o["state"]) + ")" +
-                " · total=" + S(sm?["total"]) + " fresh=" + S(sm?["fresh"]) + " stale=" + S(sm?["stale"]) + " missing=" + S(sm?["missing"]) +
-                " · source_digest=" + S(o["source_digest"]),
+            "source " + o.ChangeId + " · " + o.Kind + " " + o.Path + " (" + o.State + ")" +
+                " · total=" + sm?.Total + " fresh=" + sm?.Fresh + " stale=" + sm?.Stale + " missing=" + sm?.Missing +
+                " · source_digest=" + o.SourceDigest,
         };
-        if (o["sources"] is JsonArray sources)
+        foreach (var s in o.Sources)
         {
-            foreach (var node in sources)
-            {
-                if (node is not JsonObject s) continue;
-                lines.Add("[" + S(s["state"]).ToUpperInvariant() + "] " + S(s["side"]) + " · " + S(s["kind"]) + ":" + S(s["ref"]) +
-                    " @ " + S(s["path"]) + " " + S(s["locator"]) + " · digest=" + S(s["digest"]) + " actual=" + S(s["actual"]) +
-                    (S(s["excerpt"]).Length > 0 ? " · excerpt=" + S(s["excerpt"]) : ""));
-            }
+            lines.Add("[" + s.State.ToUpperInvariant() + "] " + s.Side + " · " + s.Kind + ":" + s.Ref +
+                " @ " + s.Path + " " + s.Locator + " · digest=" + s.Digest + " actual=" + s.Actual +
+                (s.Excerpt.Length > 0 ? " · excerpt=" + s.Excerpt : ""));
         }
-        if (o["issues"] is JsonArray issues)
+        foreach (var it in o.Issues)
         {
-            foreach (var node in issues)
-            {
-                if (node is not JsonObject it) continue;
-                lines.Add("[ISSUE] " + S(it["path"]) + " · " + S(it["code"]) + " · " + S(it["message"]));
-            }
+            lines.Add("[ISSUE] " + it.Path + " · " + it.Code + " · " + it.Message);
         }
         SourceText.Text = string.Join("\n", lines);
         ErrorText.Text = "";
-        StatusText.Text = "已回源：" + S(sm?["fresh"]) + "/" + S(sm?["total"]) + " fresh";
+        StatusText.Text = "已回源：" + sm?.Fresh + "/" + sm?.Total + " fresh";
     }
 
     private bool CheckDiffSaveGate()
@@ -336,12 +287,13 @@ public sealed partial class DiffPage : Page
     private void OnSaveReport(object sender, RoutedEventArgs e)
     {
         if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        if (_currentReport is null) { ErrorText.Text = "[NF-AD-001] 没有可保存的 diff 报告：先比较一次"; return; }
+        if (_vm.CurrentReport is null) { ErrorText.Text = "[NF-AD-001] 没有可保存的 diff 报告：先比较一次"; return; }
         if (!CheckDiffSaveGate()) return;
-        var res = _svc.Diff.Save(_currentReport, true, (SaveReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject o) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告被改 NF-AD-005 / 同 id 异内容 NF-AD-009 / 写盘失败；未改交付指针"; return; }
+        var res = _svc.Diff.Save(DiffJson.ReportObject(_vm.CurrentReport), true, (SaveReasonBox.Text ?? "").Trim());
+        var o = DiffViewParser.Save(res);
+        if (o is null) { ErrorText.Text = Err(res); StatusText.Text = "保存失败：报告被改 NF-AD-005 / 同 id 异内容 NF-AD-009 / 写盘失败；未改交付指针"; return; }
         ErrorText.Text = "";
-        StatusText.Text = "已保存 diff 报告：" + S(o["path"]) + "（report_id=" + S(o["report_id"]) + " already=" + S(o["already"]) + " report_digest=" + S(o["report_digest"]) + "；保存未改交付指针）";
+        StatusText.Text = "已保存 diff 报告：" + o.Path + "（report_id=" + o.ReportId + " already=" + o.Already + " report_digest=" + o.ReportDigest + "；保存未改交付指针）";
     }
 
     private void OnAccept(object sender, RoutedEventArgs e)
@@ -363,47 +315,41 @@ public sealed partial class DiffPage : Page
             return;
         }
         var res = _svc.Diff.Accept(id, side, true, (AcceptReasonBox.Text ?? "").Trim());
-        if (res.Result is not JsonObject rec) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：stale NF-AD-013 / 被改 NF-AD-005 / 冲突 NF-AD-014（见错误码与修复）"; return; }
-        AcceptanceText.Text = "已显式接受：side=" + S(rec["side"]) + " · acceptance=" + S(rec["id"]) + " · report=" + S(rec["report_id"]) + "@" + S(rec["report_digest"]) +
-            " · chosen=" + S((rec["chosen"] as JsonObject)?["kind"]) + ":" + S((rec["chosen"] as JsonObject)?["ref"]) +
-            " · accepted_by=" + S(rec["accepted_by"]) + " · at=" + S(rec["at"]) + " · accept_digest=" + S(rec["accept_digest"]) +
-            " · 记录存于 delivery-acceptances/" + S(rec["id"]) + ".json，current.json 指针指向它（比较/保存从未改指针）";
+        var rec = DiffViewParser.Accept(res);
+        if (rec is null) { ErrorText.Text = Err(res); StatusText.Text = "接受被拒绝：stale NF-AD-013 / 被改 NF-AD-005 / 冲突 NF-AD-014（见错误码与修复）"; return; }
+        AcceptanceText.Text = "已显式接受：side=" + rec.Side + " · acceptance=" + rec.Id + " · report=" + rec.ReportId + "@" + rec.ReportDigest +
+            " · chosen=" + rec.Chosen?.Kind + ":" + rec.Chosen?.Ref +
+            " · accepted_by=" + rec.AcceptedBy + " · at=" + rec.At + " · accept_digest=" + rec.AcceptDigest +
+            " · 记录存于 delivery-acceptances/" + rec.Id + ".json，current.json 指针指向它（比较/保存从未改指针）";
         ErrorText.Text = "";
-        StatusText.Text = "已接受 diff 结果：side=" + S(rec["side"]) + " acceptance=" + S(rec["id"]);
+        StatusText.Text = "已接受 diff 结果：side=" + rec.Side + " acceptance=" + rec.Id;
     }
 
     private void OnListAcceptances(object sender, RoutedEventArgs e)
     {
         if (_svc.Diff is null) { ErrorText.Text = "diff 服务未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
         var res = _svc.Diff.ListAcceptances();
-        if (res.Result is not JsonObject doc) { ErrorText.Text = Err(res); return; }
-        var lines = new List<string> { "接受记录：共 " + S(doc["count"]) + " 条 · invalid " + (doc["invalid"] is JsonArray ia ? ia.Count : 0) };
-        if (doc["current"] is JsonObject cur && cur["pointer"] is JsonObject p)
+        var doc = DiffViewParser.AcceptanceList(res);
+        if (doc is null) { ErrorText.Text = Err(res); return; }
+        var lines = new List<string> { "接受记录：共 " + doc.Count + " 条 · invalid " + doc.InvalidCount };
+        if (doc.Current is { } cur && cur.Pointer is { } p)
         {
-            lines.Add("[CURRENT] valid=" + S(cur["valid"]) + " · acceptance=" + S(p["acceptance_id"]) + " · side=" + S(p["side"]) +
-                " · report=" + S(p["report_id"]) + " · chosen=" + S((p["chosen"] as JsonObject)?["kind"]) + ":" + S((p["chosen"] as JsonObject)?["ref"]) +
-                " · at=" + S(p["at"]) + " · accepted_by=" + S(p["accepted_by"]));
+            lines.Add("[CURRENT] valid=" + cur.Valid + " · acceptance=" + p.AcceptanceId + " · side=" + p.Side +
+                " · report=" + p.ReportId + " · chosen=" + p.Chosen?.Kind + ":" + p.Chosen?.Ref +
+                " · at=" + p.At + " · accepted_by=" + p.AcceptedBy);
         }
         else
         {
             lines.Add("[CURRENT] 无（还没有显式 accept；比较/保存不会自动产生交付版指针；绝不自动选新）");
         }
-        if (doc["acceptances"] is JsonArray rows)
+        foreach (var a in doc.Acceptances)
         {
-            foreach (var node in rows)
-            {
-                if (node is not JsonObject a) continue;
-                lines.Add("[ACCEPT] " + S(a["id"]) + " · valid=" + S(a["valid"]) + " issues=" + S(a["issues_count"]) + " · report=" + S(a["report_id"]) +
-                    " · side=" + S(a["side"]) + " · by=" + S(a["accepted_by"]) + " · at=" + S(a["at"]) + " · " + S(a["path"]));
-            }
+            lines.Add("[ACCEPT] " + a.Id + " · valid=" + a.Valid + " issues=" + a.IssuesCount + " · report=" + a.ReportId +
+                " · side=" + a.Side + " · by=" + a.AcceptedBy + " · at=" + a.At + " · " + a.Path);
         }
-        if (doc["invalid"] is JsonArray inv)
+        foreach (var x in doc.Invalid)
         {
-            foreach (var node in inv)
-            {
-                if (node is not JsonObject x) continue;
-                lines.Add("[INVALID] " + S(x["path"]) + " · " + S(x["code"]) + " · " + S(x["message"]));
-            }
+            lines.Add("[INVALID] " + x.Path + " · " + x.Code + " · " + x.Message);
         }
         AcceptanceText.Text = string.Join("\n", lines);
         ErrorText.Text = "";

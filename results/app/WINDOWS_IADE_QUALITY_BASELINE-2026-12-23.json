@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T14:30:21.400446+00:00",
-  "head": "73002575137ee8d1755b6d51a5cd68833837eb35",
+  "generated_at": "2026-12-24T14:45:11.225949+00:00",
+  "head": "97a52760b1b0328965818bf45a3513137f59d618",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,15 +11,15 @@
       "get_awaiter_result": 2,
       "thread_sleep": 1,
       "empty_catch": 0,
-      "json_object": 2051,
-      "json_node": 182,
-      "get_value_generic": 254,
+      "json_object": 1953,
+      "json_node": 181,
+      "get_value_generic": 253,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 3126,
+      "total": 3506,
       "max_lines": 123,
       "ge_60": 21,
       "ge_100": 1,
@@ -47,12 +47,6 @@
           "file": "NFStudio.App.Core/ProductionOrderService.cs",
           "start": 471,
           "signature": "private JsonObject BuildAddressStore()"
-        },
-        {
-          "lines": 77,
-          "file": "NFStudio.App/Pages/FormTemplatePage.xaml.cs",
-          "start": 60,
-          "signature": "private void RefreshAll()"
         },
         {
           "lines": 76,
@@ -95,17 +89,23 @@
           "file": "NFStudio.App.Core/RecipeCardService.cs",
           "start": 91,
           "signature": "public CoreResponse StartDraft(string recipeId, string? title = null)"
+        },
+        {
+          "lines": 65,
+          "file": "NFStudio.App/Pages/LengthPage.xaml.cs",
+          "start": 229,
+          "signature": "private void FillReport(JsonObject r)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 99,
-        "cs_lines": 23979
+        "cs_lines": 23856
       },
       "NFStudio.App.Core": {
-        "cs_files": 153,
-        "cs_lines": 17053
+        "cs_files": 164,
+        "cs_lines": 18799
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 321
+      "app_test_files": 323
     }
   },
   "targets": {

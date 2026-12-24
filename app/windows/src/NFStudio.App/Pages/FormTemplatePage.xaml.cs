@@ -1,9 +1,9 @@
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.FormTemplates;
 using NFStudio.CoreClient;
 
 namespace NFStudio.App.Pages;
@@ -15,30 +15,36 @@ namespace NFStudio.App.Pages;
 /// 「以此形态开一单」→ form-template-start（需勾选确认；模板只读不改；显示新订单 id/path 并可跳订单列表）；
 /// 样例可打开（写 store，不覆盖不同旧单）/ 验证（真实 can-build + 临时 export 比对 sha）/ 导出（写文件+manifest，需确认）。
 /// 键盘：列表回车加载详情；按钮 AccessKey；读屏：AutomationProperties.Name + LiveSetting；状态文字化不只颜色。
+/// A-02：读/展示/操作路径全部经 Domain/FormTemplates 的 typed view model；页面不碰 JSON 节点。
 /// 本机 WinUI 构建/UI smoke 未实跑，方案 §10 如实登记。
 /// </summary>
 public sealed partial class FormTemplatePage : Page
 {
     private ServiceGraph _svc = ServiceGraph.Current;
+    private FormTemplatePageViewModel? _vm;
     private bool _loading;
-    private JsonArray _templates = new();
-    private JsonArray _samples = new();
+    private IReadOnlyList<FormTemplateCardView> _templates = Array.Empty<FormTemplateCardView>();
+    private IReadOnlyList<FormSampleCardView> _samples = Array.Empty<FormSampleCardView>();
+    private int _templateCount;
+    private int _sampleCount;
 
     public FormTemplatePage()
     {
         InitializeComponent();
     }
 
-
-    private static string Short(string? v)
+    private FormTemplatePageViewModel? Vm
     {
-        var s = v ?? "";
-        return s.Length > 16 ? s.Substring(0, 16) + "…" : s;
+        get
+        {
+            if (_vm is null)
+            {
+                var service = _svc.FormTemplates;
+                if (service is not null) _vm = new FormTemplatePageViewModel(service);
+            }
+            return _vm;
+        }
     }
-
-    private static bool B(JsonNode? n) =>
-        n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
-
 
     private void ClearErrors()
     {
@@ -49,16 +55,16 @@ public sealed partial class FormTemplatePage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         _svc = e.Parameter as ServiceGraph ?? _svc;
+        _vm = null;
         base.OnNavigatedTo(e);
         RootText.Text = "数据根：" + (_svc.FormTemplates?.Root ?? "(未就绪)") +
             " · 来源：builtin 模板/样例 + <root>/domain_packs/installed/<pack>/{templates,samples}/*.json（source/pack/path/digest 可追）";
         RefreshAll();
     }
 
-
     private void RefreshAll()
     {
-        if (_svc.FormTemplates is null)
+        if (_svc.FormTemplates is null || Vm is not { } vm)
         {
             StatusText.Text = "形态模板服务未就绪：" + (_svc.Error ?? "请稍后重试");
             return;
@@ -71,67 +77,44 @@ public sealed partial class FormTemplatePage : Page
         SampleDetailText.Text = "";
         DigestText.Text = "";
         MissingText.Text = "";
-        _templates = new JsonArray();
-        _samples = new JsonArray();
-        var tres = _svc.FormTemplates.TemplateList();
-        if (tres.Result is not JsonObject treg)
+        _templates = Array.Empty<FormTemplateCardView>();
+        _samples = Array.Empty<FormSampleCardView>();
+        _templateCount = 0;
+        _sampleCount = 0;
+        var tres = vm.TemplateList();
+        if (tres.Value is not { } treg)
         {
-            ErrorText.Text = Err(tres);
+            ErrorText.Text = Err(tres.Response);
             StatusText.Text = "读取模板注册表失败（见错误与修复）";
             _loading = false;
             return;
         }
-        _templates = treg["templates"] as JsonArray ?? new JsonArray();
-        var missingLines = new System.Collections.Generic.List<string>();
-        foreach (var t in _templates)
+        _templates = treg.Templates;
+        _templateCount = treg.TemplateCount;
+        var missingLines = new List<string>();
+        foreach (var t in _templates) TemplateList.Items.Add(FormTemplateText.TemplateLine(t));
+        foreach (var c in treg.Conflicts) TemplateList.Items.Add(FormTemplateText.ConflictLine(c));
+        foreach (var iv in treg.Invalid) TemplateList.Items.Add(FormTemplateText.InvalidLine(iv));
+        foreach (var m in treg.FormsWithoutTemplate) missingLines.Add(FormTemplateText.MissingTemplateLine(m));
+        var sres = vm.SampleList();
+        if (sres.Value is not { } sreg)
         {
-            if (t is not JsonObject o) continue;
-            var src = o["source"] as JsonObject;
-            TemplateList.Items.Add(S(o["id"]) + "@" + S(o["version"]) + " · " + S(o["title"]) +
-                " · form=" + S(o["form_id"]) + "@" + S(o["form_version"]) +
-                " · source=" + S(src?["kind"]) + (S(src?["pack_id"]).Length > 0 && S(src?["pack_id"]) != "builtin" ? ":" + S(src?["pack_id"]) : "") +
-                " · template_digest=" + Short(S(o["template_digest"])));
-        }
-        foreach (var c in (treg["conflicts"] as JsonArray) ?? new JsonArray())
-            if (c is JsonObject co) TemplateList.Items.Add("CONFLICT [" + S(co["kind"]) + "] " + S(co["id"]) + " · " + S(co["message"]) + " → 修复：" + S(co["fix"]));
-        foreach (var iv in (treg["invalid"] as JsonArray) ?? new JsonArray())
-            if (iv is JsonObject io) TemplateList.Items.Add("INVALID " + S(io["path"]) + " · [" + S(io["code"]) + "] " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-        foreach (var m in (treg["forms_without_template"] as JsonArray) ?? new JsonArray())
-            if (m is JsonObject mo) missingLines.Add("缺模板：形态 " + S(mo["form_id"]) + "@" + S(mo["form_version"]) + "（可放 <root>/domain_packs/installed/<pack>/templates/*.json）");
-        var sres = _svc.FormTemplates.SampleList();
-        if (sres.Result is not JsonObject sreg)
-        {
-            ErrorText.Text = Err(sres);
+            ErrorText.Text = Err(sres.Response);
             StatusText.Text = "读取样例注册表失败（见错误与修复）";
             MissingText.Text = string.Join(" · ", missingLines);
             _loading = false;
             return;
         }
-        _samples = sreg["samples"] as JsonArray ?? new JsonArray();
-        foreach (var s in _samples)
-        {
-            if (s is not JsonObject o) continue;
-            var src = o["source"] as JsonObject;
-            SampleList.Items.Add(S(o["id"]) + " · " + S(o["title"]) + " · form=" + S(o["form_id"]) +
-                " · template=" + S(o["template_id"]) + " · order=" + S(o["order_id"]) +
-                " · formats=" + S(o["expected"] is JsonObject ex ? ex["export_formats"] : null) +
-                " · sample_digest=" + Short(S(o["sample_digest"])) + " · source=" + S(src?["kind"]));
-        }
-        foreach (var c in (sreg["conflicts"] as JsonArray) ?? new JsonArray())
-            if (c is JsonObject co) SampleList.Items.Add("CONFLICT [" + S(co["kind"]) + "] " + S(co["id"]) + " · " + S(co["message"]) + " → 修复：" + S(co["fix"]));
-        foreach (var iv in (sreg["invalid"] as JsonArray) ?? new JsonArray())
-            if (iv is JsonObject io) SampleList.Items.Add("INVALID " + S(io["path"]) + " · [" + S(io["code"]) + "] " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-        foreach (var m in (sreg["forms_without_sample"] as JsonArray) ?? new JsonArray())
-            if (m is JsonObject mo) missingLines.Add("缺样例：形态 " + S(mo["form_id"]) + "@" + S(mo["form_version"]));
-        foreach (var m in (sreg["templates_without_sample"] as JsonArray) ?? new JsonArray())
-            if (m is JsonObject mo) missingLines.Add("缺样例：模板 " + S(mo["template_id"]) + "@" + S(mo["version"]));
+        _samples = sreg.Samples;
+        _sampleCount = sreg.SampleCount;
+        foreach (var s in _samples) SampleList.Items.Add(FormTemplateText.SampleLine(s));
+        foreach (var c in sreg.Conflicts) SampleList.Items.Add(FormTemplateText.ConflictLine(c));
+        foreach (var iv in sreg.Invalid) SampleList.Items.Add(FormTemplateText.InvalidLine(iv));
+        foreach (var m in sreg.FormsWithoutSample) missingLines.Add(FormTemplateText.MissingSampleForFormLine(m));
+        foreach (var m in sreg.TemplatesWithoutSample) missingLines.Add(FormTemplateText.MissingSampleForTemplateLine(m));
         MissingText.Text = string.Join(" · ", missingLines);
-        DigestText.Text = "templates registry_digest=" + S(treg["registry_digest"]) +
-            " · templates=" + _templates.Count + " · conflicts=" + S(treg["counts"] is JsonObject tc ? tc["conflicts"] : null) + " · invalid=" + S(treg["counts"] is JsonObject tc2 ? tc2["invalid"] : null) +
-            " · samples registry_digest=" + S(sreg["registry_digest"]) +
-            " · samples=" + _samples.Count + " · conflicts=" + S(sreg["counts"] is JsonObject sc ? sc["conflicts"] : null) + " · invalid=" + S(sreg["counts"] is JsonObject sc2 ? sc2["invalid"] : null);
-        StatusText.Text = "已加载：templates=" + _templates.Count + " · samples=" + _samples.Count +
-            "（只读；选模板可看 units/starter，勾选确认后可「以此形态开一单」；样例可打开/验证/导出）";
+        DigestText.Text = FormTemplateText.RegistryDigestLine(treg, sreg);
+        StatusText.Text = FormTemplateText.LoadedStatus(_templateCount, _sampleCount);
         _loading = false;
     }
 
@@ -141,14 +124,14 @@ public sealed partial class FormTemplatePage : Page
     {
         var idx = TemplateList.SelectedIndex;
         if (idx < 0 || idx >= _templates.Count) return "";
-        return _templates[idx] is JsonObject o ? S(o["id"]) : "";
+        return _templates[idx].Id;
     }
 
     private string SelectedSampleId()
     {
         var idx = SampleList.SelectedIndex;
         if (idx < 0 || idx >= _samples.Count) return "";
-        return _samples[idx] is JsonObject o ? S(o["id"]) : "";
+        return _samples[idx].Id;
     }
 
     private void OnTemplateKeyDown(object sender, KeyRoutedEventArgs e)
@@ -186,68 +169,40 @@ public sealed partial class FormTemplatePage : Page
 
     private void ShowTemplateFor(int idx)
     {
-        if (_svc.FormTemplates is null) return;
-        var id = _templates[idx] is JsonObject so ? S(so["id"]) : "";
+        if (_svc.FormTemplates is null || Vm is not { } vm) return;
+        if (idx < 0 || idx >= _templates.Count) return;
+        var id = _templates[idx].Id;
         if (id.Length == 0) return;
         ClearErrors();
-        var res = _svc.FormTemplates.TemplateShow(id);
-        if (res.Result is not JsonObject r || r["template"] is not JsonObject t)
+        var res = vm.TemplateShow(id);
+        if (res.Value is not { } view)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "读取模板详情失败";
             return;
         }
-        var src = t["source"] as JsonObject;
-        var st = t["starter"] as JsonObject;
-        var sb = new System.Text.StringBuilder();
-        sb.Append("模板 " + S(t["id"]) + "@" + S(t["version"]) + " · " + S(t["title"]) + "\n");
-        sb.Append("所属形态=" + S(t["form_id"]) + "@" + S(t["form_version"]) + " · form_digest=" + S(t["form_digest"]) + " · template_digest=" + S(t["template_digest"]) + "\n");
-        sb.Append("来源=" + S(src?["kind"]) + ":" + S(src?["pack_id"]) + " · path=" + S(src?["path"]) + "\n");
-        sb.Append("starter.title=" + S(st?["title"]) + " · target_formats=" + S(st?["target_formats"]) + " · recipe=" + S(st?["recipe_id"]) + "@" + S(st?["recipe_version"]) + "\n");
-        sb.Append("填写单元（按形态顺序）：\n");
-        foreach (var u in (t["units"] as JsonArray) ?? new JsonArray())
-            if (u is JsonObject uo) sb.Append("  - " + S(uo["unit_id"]) + "（required=" + S(uo["required"]) + "）：" + S(uo["prompt"]) + "\n");
-        var fc = r["form_check"] as JsonObject;
-        sb.Append("form_check: passed=" + S(fc?["passed"]) + " · check_digest=" + S(fc?["check_digest"]) + "\n");
-        sb.Append("关联样例：");
-        var sms = r["samples"] as JsonArray ?? new JsonArray();
-        var parts = new System.Collections.Generic.List<string>();
-        foreach (var sm in sms) if (sm is JsonObject smo) parts.Add(S(smo["id"]) + "(" + Short(S(smo["sample_digest"])) + ")");
-        sb.Append(parts.Count == 0 ? "（无：缺样例显式提示）" : string.Join(", ", parts));
-        TemplateDetailText.Text = sb.ToString();
+        TemplateDetailText.Text = FormTemplateText.TemplateDetail(view);
         StatusText.Text = "模板详情已加载：" + id + "（只读；勾选确认后可按此形态开一单）";
-        DigestText.Text = "template_digest=" + S(t["template_digest"]) + " · registry_digest=" + S(r["registry_digest"]);
+        DigestText.Text = FormTemplateText.TemplateDetailDigest(view);
     }
 
     private void ShowSampleFor(int idx)
     {
-        if (_svc.FormTemplates is null) return;
-        var id = _samples[idx] is JsonObject so ? S(so["id"]) : "";
+        if (_svc.FormTemplates is null || Vm is not { } vm) return;
+        if (idx < 0 || idx >= _samples.Count) return;
+        var id = _samples[idx].Id;
         if (id.Length == 0) return;
         ClearErrors();
-        var res = _svc.FormTemplates.SampleShow(id);
-        if (res.Result is not JsonObject r || r["sample"] is not JsonObject s)
+        var res = vm.SampleShow(id);
+        if (res.Value is not { } view)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "读取样例详情失败";
             return;
         }
-        var order = s["order"] as JsonObject;
-        var orig = order?["form_origin"] as JsonObject;
-        var exp = s["expected"] as JsonObject;
-        var sb = new System.Text.StringBuilder();
-        sb.Append("样例 " + S(s["id"]) + " · " + S(s["title"]) + "\n");
-        sb.Append("form=" + S(s["form_id"]) + "@" + S(s["form_version"]) + " · template=" + S(s["template_id"]) + " · template_digest=" + S(s["template_digest"]) + " · sample_digest=" + S(s["sample_digest"]) + "\n");
-        sb.Append("order=" + S(order?["id"]) + " · state=" + S(order?["state"]) + " · title=" + S(order?["title"]) +
-            " · delivery_form=" + S((order?["delivery_form"] as JsonObject)?["id"]) + " · inputs=" + ((order?["inputs"] as JsonArray)?.Count ?? 0) + "\n");
-        sb.Append("form_origin: kind=" + S(orig?["kind"]) + " · template=" + S(orig?["template_id"]) + "@" + S(orig?["template_version"]) + " · template_digest=" + S(orig?["template_digest"]) + "\n");
-        sb.Append("document: " + S((s["document"] as JsonObject)?["title"]) + " · markdown 字数=" + S((s["document"] as JsonObject)?["markdown"]).Length + "\n");
-        sb.Append("expected: form_check=" + S(exp?["form_check"]) + " · can_build=" + S(exp?["can_build"]) + " · export_formats=" + S(exp?["export_formats"]) + "\n");
-        foreach (var o in (exp?["outputs"] as JsonArray) ?? new JsonArray())
-            if (o is JsonObject oo) sb.Append("  output " + S(oo["format"]) + " name=" + S(oo["name"]) + " bytes=" + S(oo["bytes"]) + " sha256=" + S(oo["sha256"]) + "\n");
-        SampleDetailText.Text = sb.ToString();
+        SampleDetailText.Text = FormTemplateText.SampleDetail(view);
         StatusText.Text = "样例详情已加载：" + id + "（只读；可打开/验证；导出与打开需勾选确认）";
-        DigestText.Text = "sample_digest=" + S(s["sample_digest"]) + " · registry_digest=" + S(r["registry_digest"]);
+        DigestText.Text = FormTemplateText.SampleDetailDigest(view);
     }
 
     private void OnShowSample(object sender, RoutedEventArgs e)
@@ -266,22 +221,20 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnStartFromTemplate(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedTemplateId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用模板（CONFLICT/INVALID/缺模板行不可起手）"; return; }
         ClearErrors();
         if (!RequireConfirm("以此形态开一单")) return;
-        var res = _svc.FormTemplates.TemplateStart(id, true);
-        if (res.Result is not JsonObject r)
+        var res = vm.TemplateStart(id, true);
+        if (res.Value is not { } r)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "开单失败（见错误与修复；不会留下半成品订单）";
             return;
         }
-        StatusText.Text = "已以此形态开一单：order_id=" + S(r["order_id"]) + " · path=" + S(r["path"]) +
-            " · delivery_form=" + S(r["form_id"]) + "@" + S(r["form_version"]) + " · 模板只读未改（可点「打开订单列表」查看/继续）";
-        DigestText.Text = "order_id=" + S(r["order_id"]) + " · template_digest=" + S(r["template_digest"]) +
-            " · form_digest=" + S(r["form_digest"]) + " · path=" + S(r["path"]);
+        StatusText.Text = FormTemplateText.TemplateStartStatus(r);
+        DigestText.Text = FormTemplateText.TemplateStartDigest(r);
     }
 
     private void OnOpenOrders(object sender, RoutedEventArgs e)
@@ -291,85 +244,63 @@ public sealed partial class FormTemplatePage : Page
 
     private void OnOpenSample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedSampleId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
         ClearErrors();
         if (!RequireConfirm("打开样例（写入订单 store）")) return;
-        var res = _svc.FormTemplates.SampleOpen(id, true);
-        if (res.Result is not JsonObject r)
+        var res = vm.SampleOpen(id, true);
+        if (res.Value is not { } r)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "打开样例失败（不覆盖内容不同的旧单；不改样例）";
             return;
         }
-        StatusText.Text = (B(r["already"]) ? "样例订单已存在（already，幂等，未覆盖）：" : "已打开样例订单：") +
-            S(r["order_id"]) + " → " + S(r["path"]) + "（可点「打开订单列表」或 nf order show）";
-        DigestText.Text = "sample_digest=" + S(r["sample_digest"]) + " · order_id=" + S(r["order_id"]) + " · path=" + S(r["path"]);
+        StatusText.Text = FormTemplateText.SampleOpenStatus(r);
+        DigestText.Text = FormTemplateText.SampleOpenDigest(r);
     }
 
     private void OnVerifySample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
         var id = SelectedSampleId();
         if (id.Length == 0) { StatusText.Text = "请先选择一个可用样例"; return; }
         ClearErrors();
         StatusText.Text = "正在验证样例（只读：真实 order-check + can-build + 临时 export 比对 expected）…";
-        var res = _svc.FormTemplates.SampleVerify(id);
-        if (res.Result is not JsonObject r)
+        var res = vm.SampleVerify(id);
+        if (res.Value is not { } r)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "样例验证失败（见错误与修复）";
             return;
         }
-        var passed = B(r["passed"]);
-        var op = r["open"] as JsonObject;
-        var fc = r["form_check"] as JsonObject;
-        var cb = r["can_build"] as JsonObject;
-        var ex = r["export"] as JsonObject;
-        foreach (var it in (r["issues"] as JsonArray) ?? new JsonArray())
-            if (it is JsonObject io) IssueList.Items.Add("[" + S(io["code"]) + "] path=" + S(io["path"]) + " · " + S(io["message"]) + " → 修复：" + S(io["fix"]));
-        var sb = new System.Text.StringBuilder();
-        sb.Append("样例验证 " + S(r["sample_id"]) + "：" + (passed ? "通过" : "不通过") + "\n");
-        sb.Append("open: valid=" + S(op?["valid"]) + " · order=" + S(op?["order_id"]) + " · title=" + S(op?["title"]) + " · state=" + S(op?["state"]) + " · form=" + S((op?["delivery_form"] as JsonObject)?["id"]) + "\n");
-        sb.Append("form_check: passed=" + S(fc?["passed"]) + " · check_digest=" + S(fc?["check_digest"]) + "\n");
-        sb.Append("can_build: verdict=" + S(cb?["verdict"]) + " · passed=" + S(cb?["passed"]) + " · witness=" + S(cb?["witness_present"]) + " · can_build_digest=" + S(cb?["can_build_digest"]) + "\n");
-        sb.Append("export: passed=" + S(ex?["passed"]) + "\n");
-        foreach (var f in (ex?["formats"] as JsonArray) ?? new JsonArray())
-            if (f is JsonObject fo) sb.Append("  " + S(fo["format"]) + " ok=" + S(fo["ok"]) + " · actual_sha256=" + S(fo["actual_sha256"]) + " · bytes=" + S(fo["actual_bytes"]) + " · manifest_sha256=" + S(fo["manifest_sha256"]) + " · expected_matches=" + S(fo["expected_matches"]) + "\n");
-        TemplateDetailText.Text = sb.ToString();
-        StatusText.Text = passed ? "样例验证通过：可打开 + form-check + 真实 can-build + 真实导出与 expected 一致" : "样例验证不通过（issues=" + ((r["issues"] as JsonArray)?.Count ?? 0) + "；见列表与修复）";
-        DigestText.Text = "verify_digest=" + S(r["verify_digest"]) + " · sample_digest=" + S(r["sample_digest"]) + " · can_build_digest=" + S(cb?["can_build_digest"]);
+        var passed = r.Passed;
+        foreach (var it in r.Issues) IssueList.Items.Add(FormTemplateText.VerifyIssueLine(it));
+        TemplateDetailText.Text = FormTemplateText.VerifyDetail(r);
+        StatusText.Text = FormTemplateText.VerifyStatus(r);
+        DigestText.Text = FormTemplateText.VerifyDigest(r);
         if (!passed && ErrorText.Text.Length == 0) ErrorText.Text = "样例验证不通过：NF-FT-015（按 issues 的 path/fix 修样例/文档/build 或重建 expected）";
     }
 
     private void OnExportSample(object sender, RoutedEventArgs e)
     {
-        if (_svc.FormTemplates is null) { StatusText.Text = "服务未就绪"; return; }
+        if (_svc.FormTemplates is null || Vm is not { } vm) { StatusText.Text = "服务未就绪"; return; }
         var idx = SampleList.SelectedIndex;
         if (idx < 0 || idx >= _samples.Count) { StatusText.Text = "请先选择一个可用样例"; return; }
         var id = SelectedSampleId();
-        var s = _samples[idx] as JsonObject;
-        var exp = s?["expected"] as JsonObject;
-        var fmts = exp?["export_formats"] as JsonArray;
-        var fmt = fmts is { Count: > 0 } ? S(fmts[0]) : "md";
+        var fmt = FormTemplateText.SelectExportFormat(_samples[idx]);
         ClearErrors();
         if (!RequireConfirm("导出样例")) return;
         StatusText.Text = "正在导出样例 " + id + " → " + fmt + "（真实 export，校验文件/manifest/expected）…";
-        var res = _svc.FormTemplates.SampleExport(id, fmt, true);
-        if (res.Result is not JsonObject r)
+        var res = vm.SampleExport(id, fmt, true);
+        if (res.Value is not { } r)
         {
-            ErrorText.Text = Err(res);
+            ErrorText.Text = Err(res.Response);
             StatusText.Text = "导出样例失败（不假报成功；见错误与修复）";
             return;
         }
-        var sb = new System.Text.StringBuilder();
-        sb.Append("样例导出成功：" + S(r["sample_id"]) + " → " + S(r["out_dir"]) + " · format=" + S(r["format"]) + " · expected_matches=" + S(r["expected_matches"]) + "\n");
-        sb.Append("manifest: " + S(r["manifest_path"]) + " · manifest_sha256=" + S(r["manifest_sha256"]) + "\n");
-        foreach (var f in (r["files"] as JsonArray) ?? new JsonArray())
-            if (f is JsonObject fo) sb.Append("  " + S(fo["name"]) + " · sha256=" + S(fo["sha256"]) + " · bytes=" + S(fo["bytes"]) + " · path=" + S(fo["path"]) + "\n");
-        SampleDetailText.Text = sb.ToString();
-        StatusText.Text = "样例导出成功：文件+manifest 已落盘（expected_matches=" + S(r["expected_matches"]) + "）";
-        DigestText.Text = "export_digest=" + S(r["export_digest"]) + " · manifest_sha256=" + S(r["manifest_sha256"]) + " · sample_digest=" + S(r["sample_digest"]) + " · out_dir=" + S(r["out_dir"]);
+        SampleDetailText.Text = FormTemplateText.ExportDetail(r);
+        StatusText.Text = FormTemplateText.ExportStatus(r);
+        DigestText.Text = FormTemplateText.ExportDigest(r);
     }
 }

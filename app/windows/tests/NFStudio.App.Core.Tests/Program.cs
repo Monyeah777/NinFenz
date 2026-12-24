@@ -293,6 +293,12 @@ NFStudio.App.Core.Tests.ObjectModelerDomainTests.Run(Check);
 // 2026-12-24 A-02：DatasetPage typed view model 边界解析/草稿/文案单测
 NFStudio.App.Core.Tests.DatasetViewTests.Run(Check);
 
+// 2026-12-24 A-02：DiffPage typed view / parser / view model 单测
+NFStudio.App.Core.Tests.DiffViewTests.Run(Check);
+
+// 2026-12-24 A-02：FormTemplatePage typed view / parser / 文案单测
+NFStudio.App.Core.Tests.FormTemplateViewTests.Run(Check);
+
 if (failures.Count > 0)
 {
     Console.Error.WriteLine("FAIL: " + string.Join(", ", failures));
