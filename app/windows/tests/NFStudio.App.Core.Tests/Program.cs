@@ -287,6 +287,7 @@ NFStudio.App.Core.Tests.ProcessRunnerTests.Run(Check);
 // 2026-12-24 A-02/A-03：Orders typed 领域 + ViewModel 四态单测
 NFStudio.App.Core.Tests.OrderDomainTests.Run(Check);
 NFStudio.App.Core.Tests.OrderViewModelTests.Run(Check);
+NFStudio.App.Core.Tests.OrderDetailDisplayTests.Run(Check);
 
 if (failures.Count > 0)
 {

@@ -1,9 +1,9 @@
-using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using NFStudio.App.Core;
+using NFStudio.App.Core.Domain.Orders;
 
 namespace NFStudio.App.Pages;
 
@@ -11,31 +11,38 @@ public sealed partial class OrderDetailPage : Page
 {
     private ServiceGraph _svc = ServiceGraph.Current;
     private string _path = "";
-    private string _orderIdForReflow = "";
+    private OrderDetailViewModel? _detailVm;
+    private OrderDetailPanelsViewModel? _panels;
+    private int _dryVersion = -1;
+    private int _canBuildVersion = -1;
+    private int _explainVersion = -1;
 
     public OrderDetailPage()
     {
         InitializeComponent();
     }
 
-    private static string Str(JsonNode? node)
+    private static void Fill(ListView list, IReadOnlyList<string> items)
     {
-        if (node is null) return "";
-        try { return node.GetValue<string>() ?? ""; } catch { return node.ToJsonString(); }
+        list.Items.Clear();
+        foreach (var item in items) list.Items.Add(item);
     }
 
-    private static string Short(string s) => string.IsNullOrEmpty(s) ? "—" : (s.Length > 16 ? s[..12] + "…" : s);
-
-    private static string StateLabel(string state) => state switch
+    private OrderDetailPanelsViewModel Panels()
     {
-        "draft" => "草稿",
-        "released" => "已释放",
-        "closed" => "已关闭",
-        "archived" => "已归档",
-        _ => state
-    };
+        if (_panels is null || !ReferenceEquals(_panels.Orders, _svc.Orders))
+            _panels = new OrderDetailPanelsViewModel(_svc.Orders);
+        return _panels;
+    }
 
-    private static string Number(JsonNode? n) => n?.ToJsonString() ?? "?";
+    private string OrderIdText
+    {
+        get
+        {
+            var view = _detailVm?.View;
+            return view is null ? "" : view.Id.Value;
+        }
+    }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
@@ -49,8 +56,9 @@ public sealed partial class OrderDetailPage : Page
 
     private void OnReflow(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(_orderIdForReflow)) { ReflowJumpStatusText.Text = "订单尚未载入"; return; }
-        Frame.Navigate(typeof(ReflowPage), _orderIdForReflow);
+        var orderId = OrderIdText;
+        if (string.IsNullOrWhiteSpace(orderId)) { ReflowJumpStatusText.Text = "订单尚未载入"; return; }
+        Frame.Navigate(typeof(ReflowPage), orderId);
     }
 
     private void OnCopyAddress(object sender, RoutedEventArgs e)
@@ -79,7 +87,6 @@ public sealed partial class OrderDetailPage : Page
         CopyAddressStatusText.Text = "复制失败: " + copyMsg;
     }
 
-
     private void ClearLists()
     {
         InputsList.Items.Clear();
@@ -93,6 +100,7 @@ public sealed partial class OrderDetailPage : Page
     private void Load()
     {
         ClearLists();
+        _detailVm = null;
         var svc = _svc.Orders;
         if (svc is null)
         {
@@ -104,74 +112,37 @@ public sealed partial class OrderDetailPage : Page
             StatusText.Text = "没有生产单路径";
             return;
         }
-        var res = svc.Read(_path);
-        if (!res.Ok)
+        var vm = new OrderDetailViewModel(svc);
+        vm.Load(_path);
+        _detailVm = vm;
+        if (vm.State != OrderUiState.Loaded || vm.View is null)
         {
-            StatusText.Text = "读取失败：" + (res.Error?.Message ?? "未知错误");
+            StatusText.Text = vm.ErrorMessage ?? "读取失败：未知错误";
             return;
         }
-        var doc = res.Result?["order"] as JsonObject;
-        if (doc is null)
-        {
-            StatusText.Text = "读取失败：order 字段缺失";
-            return;
-        }
-        _reproOrderId = Str(doc["id"]);
-        _orderIdForReflow = Str(doc["id"]);
+        ApplyDetail(vm.View);
+    }
+
+    private void ApplyDetail(OrderDetailView view)
+    {
         ClearRepro();
-        var state = Str(doc["state"]);
-        TitleText.Text = Str(doc["title"]);
-        StatusText.Text = "状态：" + StateLabel(state) + "（" + state + "）· revision " + Number(doc["revision"]);
-        MetaText.Text = "id: " + Str(doc["id"]) + " · 更新 " + Str(doc["updated_at"]) + " · 创建 " + Str(doc["created_at"]);
-        NextActionText.Text = "下一步：" + Str(res.Result?["next_action"]) + " · latest_run: " + Short(Str(res.Result?["latest_run"]));
-        var le = doc["last_error"] as JsonObject;
-        LastErrorText.Text = le is null
-            ? "last_error: 无"
-            : "last_error: " + Str(le["code"]) + " · " + Str(le["message"]) + " · fix: " + Str(le["fix"]) + " · at " + Str(le["at"]);
-        var releaseDigest = Str(doc["release_digest"]);
-        DigestText.Text = "release_digest: " + Short(releaseDigest) + " · canonical_digest: " + Short(Str(res.Result?["canonical_digest"]));
-        AddressText.Text = "对象地址: nf://order/" + Str(doc["id"]);
-        BuildParamForm(doc);
-
-        var inputs = doc["inputs"] as JsonArray;
-        if (inputs is not null)
-            foreach (var inp in inputs.OfType<JsonObject>())
-                InputsList.Items.Add(Str(inp["slot"]) + " · " + Str(inp["kind"]) + " · " + (Str(inp["uri"]).Length > 0 ? Str(inp["uri"]) : "（空）") + " · digest=" + Short(Str(inp["digest"])));
-        if (inputs is null || inputs.Count == 0) InputsList.Items.Add("（还没有输入）");
-
-        var recipe = doc["recipe"] as JsonObject;
-        if (recipe is not null)
-            RecipeText.Text = "id=" + Str(recipe["id"]) + " · version=" + Str(recipe["version"]) + " · digest=" + Short(Str(recipe["digest"]));
-        else
-            RecipeText.Text = "未绑定（null）——draft 需 recipe 锁才能 release";
-
-        var targets = doc["targets"] as JsonArray;
-        if (targets is not null)
-            foreach (var t in targets.OfType<JsonObject>())
-                TargetsList.Items.Add(Str(t["form"]) + " → " + Str(t["format"]) + " · " + Str(t["profile"]) + " · " + (t["required"]?.GetValue<bool>() == true ? "required" : "optional"));
-        if (targets is null || targets.Count == 0) TargetsList.Items.Add("（还没有目标）");
-
-        var gates = doc["gates"] as JsonArray;
-        if (gates is not null)
-            foreach (var g in gates.OfType<JsonObject>())
-                GatesList.Items.Add(Str(g["id"]) + " · " + Str(g["mode"]));
-        if (gates is null || gates.Count == 0) GatesList.Items.Add("（没有 gate）");
-
-        var runs = doc["runs"] as JsonArray;
-        if (runs is not null)
-            foreach (var r in runs.OfType<JsonObject>())
-                RunsList.Items.Add(Str(r["run_dir"]) + " · run_id " + Str(r["run_id"]) + " · revision " + Number(r["revision"]));
-        if (runs is null || runs.Count == 0) RunsList.Items.Add("（还没有 run）");
-
-        var history = doc["history"] as JsonArray;
-        if (history is not null)
-            foreach (var h in history.OfType<JsonObject>())
-                HistoryList.Items.Add(Str(h["at"]) + " · " + Str(h["actor"]) + " · " + Str(h["action"]) + " · r" + Number(h["revision"]) + (Str(h["detail"]).Length > 0 ? " · " + Str(h["detail"]) : ""));
+        TitleText.Text = view.Title;
+        StatusText.Text = view.StatusLine;
+        MetaText.Text = view.MetaLine;
+        NextActionText.Text = view.NextActionLine;
+        LastErrorText.Text = view.LastErrorLine;
+        DigestText.Text = view.DigestLine;
+        AddressText.Text = view.AddressLine;
+        RecipeText.Text = view.RecipeLine;
+        Fill(InputsList, view.InputItems());
+        Fill(TargetsList, view.TargetItems());
+        Fill(GatesList, view.GateItems());
+        Fill(RunsList, view.RunItems());
+        Fill(HistoryList, view.HistoryItems());
+        BuildParamForm();
     }
 
     // ---- V6-02 干跑（只读预演）：只改 DryRun* 控件，失败/成功都不动原页面 state ----
-    private readonly System.Collections.Generic.List<string> _drySlotDetails = new();
-
     private void OnDryRunPlanKeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == Windows.System.VirtualKey.Enter)
@@ -183,98 +154,19 @@ public sealed partial class OrderDetailPage : Page
 
     private void OnDryRun(object sender, RoutedEventArgs e) => RunDryRun();
 
-    private void ClearDryRun()
-    {
-        DryRunStatusText.Text = "";
-        DryRunDigestText.Text = "";
-        DryRunSummaryText.Text = "";
-        DryRunSlotDetailText.Text = "";
-        DryRunSlotsList.Items.Clear();
-        DryRunStepsList.Items.Clear();
-        DryRunIssuesList.Items.Clear();
-        _drySlotDetails.Clear();
-    }
-
     private void RunDryRun()
     {
-        var svc = _svc.Orders;
-        if (svc is null) { DryRunStatusText.Text = "干跑不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(_path)) { DryRunStatusText.Text = "干跑不可用：没有生产单路径"; return; }
-        var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
-        if (planPath.Length == 0)
-        {
-            DryRunStatusText.Text = "干跑未执行：先填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
-            return;
-        }
-        var res = svc.DryRun(_path, planPath);
-        if (!res.Ok)
-        {
-            DryRunStatusText.Text = "干跑被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
-            DryRunDigestText.Text = "";
-            DryRunSummaryText.Text = "";
-            DryRunSlotDetailText.Text = "";
-            DryRunSlotsList.Items.Clear();
-            DryRunStepsList.Items.Clear();
-            DryRunIssuesList.Items.Clear();
-            _drySlotDetails.Clear();
-            return;
-        }
-        var dry = res.Result as JsonObject;
-        if (dry is null) { DryRunStatusText.Text = "干跑结果缺失（result 不是对象）"; return; }
-        RenderDryRun(dry);
-    }
-
-    private void RenderDryRun(JsonObject dry)
-    {
-        ClearDryRun();
-        var verdict = Str(dry["verdict"]);
-        var blocking = dry["blocking"] as JsonArray ?? new JsonArray();
-        var warnings = dry["warnings"] as JsonArray ?? new JsonArray();
-        DryRunStatusText.Text = verdict == "ready"
-            ? "verdict=ready · 可开跑（这是预报，不是已成功）"
-            : "verdict=" + verdict + " · blocked：" + blocking.Count + " 条硬阻断";
-        var oref = dry["order_ref"] as JsonObject;
-        DryRunDigestText.Text = "dry_run_digest: " + Str(dry["dry_run_digest"]) + " · plan_digest: " + Str(dry["plan_digest"])
-            + " · order_ref: " + Str(oref?["order_id"]) + " r" + Number(oref?["revision"]);
-        var sum = dry["summary"] as JsonObject;
-        if (sum is not null)
-            DryRunSummaryText.Text = "summary: steps " + Number(sum["steps_total"]) + "（would_run " + Number(sum["would_run"]) + " / would_gate " + Number(sum["would_gate"])
-                + "） · slots " + Number(sum["slots_total"]) + "（bound " + Number(sum["slots_bound"]) + " / missing " + Number(sum["slots_missing"]) + "）";
-
-        var slots = dry["slots"] as JsonArray;
-        if (slots is not null)
-        {
-            for (var i = 0; i < slots.Count; i++)
-            {
-                if (slots[i] is not JsonObject slot) continue;
-                var slotName = Str(slot["slot"]);
-                var status = Str(slot["status"]);
-                var src = slot["source"] as JsonObject;
-                string srcText = src is null ? "—" : Str(src["kind"]) + " " + Str(src["ref"]) + " digest=" + Short(Str(src["digest"]));
-                var cands = slot["candidates"] as JsonArray ?? new JsonArray();
-                var prod = slot["producers"] as JsonArray ?? new JsonArray();
-                var codes = string.Join(",", blocking.OfType<JsonObject>().Where(b => Str(b["path"]) == "$.slots[" + i + "]").Select(b => Str(b["code"])));
-                DryRunSlotsList.Items.Add(slotName + " · [" + status + "] · 来源 " + srcText + " · 候选 " + cands.Count + " · 生产 " + string.Join(",", prod.Select(p => Str(p))) + (codes.Length > 0 ? " · 阻断 " + codes : ""));
-                var detail = "槽 " + slotName + " [" + status + "] reason: " + Str(slot["reason"]) + "\n来源: " + (src is null ? "无" : src.ToJsonString())
-                    + "\n候选: " + cands.ToJsonString() + "\nproducers: " + prod.ToJsonString();
-                _drySlotDetails.Add(detail);
-            }
-        }
-        if (slots is null || slots.Count == 0) DryRunSlotsList.Items.Add("（plan.slots 为空）");
-
-        var steps = dry["steps"] as JsonArray;
-        if (steps is not null)
-            foreach (var s in steps.OfType<JsonObject>())
-            {
-                var g = s["gate"] as JsonObject;
-                var gateText = g is null ? "" : " · gate: " + Str(g["prompt"]) + " block_on=" + Str(g["block_on"]);
-                DryRunStepsList.Items.Add(Str(s["id"]) + " · " + Str(s["decision"]) + " · " + Str(s["executor"]) + gateText + " · would_digest=" + Short(Str(s["would_artifact_digest"])));
-            }
-        foreach (var b in blocking.OfType<JsonObject>())
-            DryRunIssuesList.Items.Add("阻断 " + Str(b["code"]) + " " + Str(b["path"]) + " · " + Str(b["message"]) + " → " + Str(b["fix"]));
-        foreach (var w in warnings.OfType<JsonObject>())
-            DryRunIssuesList.Items.Add("警告 " + Str(w["code"]) + " " + Str(w["path"]) + " · " + Str(w["message"]));
-        if (blocking.Count == 0 && warnings.Count == 0) DryRunIssuesList.Items.Add("（没有阻断，也没有警告）");
+        var vm = Panels().DryRun;
+        vm.Run(_path, DryRunPlanPathBox.Text ?? "");
+        DryRunStatusText.Text = vm.StatusText;
+        if (vm.ContentVersion == _dryVersion) return;
+        _dryVersion = vm.ContentVersion;
+        DryRunDigestText.Text = vm.DigestText;
+        DryRunSummaryText.Text = vm.SummaryText;
+        DryRunSlotDetailText.Text = vm.SlotDetailText;
+        Fill(DryRunSlotsList, vm.Slots);
+        Fill(DryRunStepsList, vm.Steps);
+        Fill(DryRunIssuesList, vm.Issues);
     }
 
     private void OnDryRunSlotSelected(object sender, SelectionChangedEventArgs e) => ShowDryRunSlotDetail();
@@ -291,14 +183,10 @@ public sealed partial class OrderDetailPage : Page
 
     private void ShowDryRunSlotDetail()
     {
-        var i = DryRunSlotsList.SelectedIndex;
-        DryRunSlotDetailText.Text = (i >= 0 && i < _drySlotDetails.Count) ? _drySlotDetails[i] : "";
+        DryRunSlotDetailText.Text = Panels().DryRun.SlotDetailAt(DryRunSlotsList.SelectedIndex);
     }
 
     // ---- V6-05 可满足性预检（只读）：只改 CanBuild* 控件；不建 run、不写盘 ----
-    private readonly System.Collections.Generic.List<string> _canBuildBlockerDetails = new();
-    private readonly System.Collections.Generic.List<string> _canBuildBlockerPaths = new();
-
     private void OnCanBuildToggle(object sender, RoutedEventArgs e)
     {
         var show = CanBuildPanel.Visibility != Visibility.Visible;
@@ -308,91 +196,19 @@ public sealed partial class OrderDetailPage : Page
 
     private void OnCanBuild(object sender, RoutedEventArgs e) => RunCanBuild();
 
-    private void ClearCanBuild()
-    {
-        CanBuildVerdictText.Text = "";
-        CanBuildDigestText.Text = "";
-        CanBuildSummaryText.Text = "";
-        CanBuildRequirementsList.Items.Clear();
-        CanBuildBlockersList.Items.Clear();
-        CanBuildBlockerDetailText.Text = "";
-        CanBuildJumpText.Text = "";
-        _canBuildBlockerDetails.Clear();
-        _canBuildBlockerPaths.Clear();
-    }
-
     private void RunCanBuild()
     {
-        var svc = _svc.Orders;
-        if (svc is null) { CanBuildVerdictText.Text = "预检不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(_path)) { CanBuildVerdictText.Text = "预检不可用：没有生产单路径"; return; }
-        var planPath = (DryRunPlanPathBox.Text ?? "").Trim();
-        if (planPath.Length == 0)
-        {
-            CanBuildVerdictText.Text = "预检未执行：先在上方填 nf-assembly-plan/2 JSON 路径（原页面状态未变）";
-            return;
-        }
-        var invPath = (CanBuildInventoryPathBox.Text ?? "").Trim();
-        var res = svc.CanBuild(_path, planPath, invPath);
-        if (!res.Ok)
-        {
-            ClearCanBuild();
-            CanBuildVerdictText.Text = "预检被拒：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误") + " · 修复：" + (res.Error?.Fix ?? "");
-            return;
-        }
-        var cb = res.Result as JsonObject;
-        if (cb is null) { CanBuildVerdictText.Text = "预检结果缺失（result 不是对象）"; return; }
-        RenderCanBuild(cb);
-    }
-
-    private void RenderCanBuild(JsonObject cb)
-    {
-        ClearCanBuild();
-        var verdict = Str(cb["verdict"]);
-        var verdictZh = verdict switch
-        {
-            "can_build" => "可满足：给了 witness（存在性，不是已成功）",
-            "cannot_build" => "不可满足：按下面 blockers 的修法补齐",
-            "unknown" => "未知：搜索未穷尽或缺 inventory —— 不能当可跑",
-            _ => verdict
-        };
-        CanBuildVerdictText.Text = "verdict=" + verdict + " · " + verdictZh;
-        var oref = cb["order_ref"] as JsonObject;
-        CanBuildDigestText.Text = "can_build_digest: " + Str(cb["can_build_digest"])
-            + " · plan_digest: " + Str(cb["plan_digest"]) + " · inventory_digest: " + Str(cb["inventory_digest"])
-            + " · order " + Str(oref?["order_id"]) + " r" + Number(oref?["revision"]);
-        var sum = cb["summary"] as JsonObject;
-        var sr = cb["search"] as JsonObject;
-        if (sum is not null)
-            CanBuildSummaryText.Text = "summary: requirements " + Number(sum["requirements_total"])
-                + "（met " + Number(sum["met"]) + " / unmet " + Number(sum["unmet"]) + " / unknown " + Number(sum["unknown"])
-                + "） · blockers " + Number(sum["blockers"]) + " · node " + Number(sr?["nodes"]) + "/" + Number(sr?["limit"])
-                + " hit_limit=" + Str(sr?["hit_limit"]) + " exhausted=" + Str(sr?["exhausted"]);
-        var reqs = cb["requirements"] as JsonArray;
-        if (reqs is not null)
-            foreach (var r in reqs.OfType<JsonObject>())
-            {
-                var ev = r["evidence"] as JsonObject;
-                var evText = ev is null ? "" : (Str(ev["producer"]).Length > 0 ? "producer " + Str(ev["producer"]) : Str(ev["detail"]));
-                CanBuildRequirementsList.Items.Add(Str(r["id"]) + " · [" + Str(r["status"]) + "] · " + Str(r["path"]) + " · " + evText);
-            }
-        var blockers = cb["blockers"] as JsonArray ?? new JsonArray();
-        foreach (var b in blockers.OfType<JsonObject>())
-        {
-            var fixes = b["fix_options"] as JsonArray ?? new JsonArray();
-            var detail = "阻断 " + Str(b["id"]) + " [" + Str(b["kind"]) + "] " + Str(b["path"]) + "\n"
-                + "缺什么：" + Str(b["message"]) + "\n"
-                + "为什么：" + Str(b["reason"]) + "（" + Str(b["reason_code"]) + "）\n";
-            foreach (var f in fixes.OfType<JsonObject>())
-                detail += "修法：" + Str(f["action"]) + " → " + Str(f["target"]) + " · " + Str(f["why"]) + "\n";
-            if (Str(b["fix_note"]).Length > 0) detail += "说明：" + Str(b["fix_note"]) + "\n";
-            detail += "条件：" + string.Join(",", (b["requirements"] as JsonArray ?? new JsonArray()).Select(x => Str(x)));
-            _canBuildBlockerDetails.Add(detail);
-            _canBuildBlockerPaths.Add(Str(b["path"]));
-            CanBuildBlockersList.Items.Add(Str(b["id"]) + " · [" + Str(b["kind"]) + "] " + Str(b["path"]) + " · " + Str(b["message"]) + " · 修法 " + fixes.Count + " 条");
-        }
-        if (blockers.Count == 0)
-            CanBuildBlockersList.Items.Add(verdict == "unknown" ? "（unknown：没有可判定的阻断；见 gap）" : "（没有阻断）");
+        var vm = Panels().CanBuild;
+        vm.Run(_path, DryRunPlanPathBox.Text ?? "", CanBuildInventoryPathBox.Text ?? "");
+        CanBuildVerdictText.Text = vm.VerdictText;
+        if (vm.ContentVersion == _canBuildVersion) return;
+        _canBuildVersion = vm.ContentVersion;
+        CanBuildDigestText.Text = vm.DigestText;
+        CanBuildSummaryText.Text = vm.SummaryText;
+        CanBuildBlockerDetailText.Text = vm.BlockerDetailText;
+        CanBuildJumpText.Text = vm.JumpText;
+        Fill(CanBuildRequirementsList, vm.RequirementItems);
+        Fill(CanBuildBlockersList, vm.BlockerItems);
     }
 
     private void OnCanBuildBlockerSelected(object sender, SelectionChangedEventArgs e) => ShowCanBuildBlockerDetail(false);
@@ -428,10 +244,11 @@ public sealed partial class OrderDetailPage : Page
 
     private void ShowCanBuildBlockerDetail(bool jump)
     {
+        var vm = Panels().CanBuild;
         var i = CanBuildBlockersList.SelectedIndex;
-        CanBuildBlockerDetailText.Text = (i >= 0 && i < _canBuildBlockerDetails.Count) ? _canBuildBlockerDetails[i] : "";
-        if (i < 0 || i >= _canBuildBlockerPaths.Count) { CanBuildJumpText.Text = ""; return; }
-        var p = _canBuildBlockerPaths[i];
+        CanBuildBlockerDetailText.Text = vm.BlockerDetailAt(i);
+        var p = vm.BlockerPathAt(i);
+        if (p is null) { CanBuildJumpText.Text = ""; return; }
         if (!jump) { CanBuildJumpText.Text = "跳到：" + JumpLabel(p) + "（Enter 定位）"; return; }
         // 跳到相关槽/step：干跑列表已有结果时直接选中对应项；资产/模块/门按 pointer 文案定位。
         var idx = -1;
@@ -453,43 +270,19 @@ public sealed partial class OrderDetailPage : Page
     }
 
     // ---- V6-03 装配解释：来源卡（只读；全键盘可达） ----
-    private readonly System.Collections.Generic.List<string> _explainFragmentIds = new();
-    private readonly System.Collections.Generic.List<string> _explainLinkKinds = new();
-    private readonly System.Collections.Generic.List<string> _explainLinkDocs = new();
-    private readonly System.Collections.Generic.List<string> _explainLinkRefs = new();
-    private readonly System.Collections.Generic.List<string> _explainLinkIds = new();
-
     private void OnExplain(object sender, RoutedEventArgs e) => LoadExplain();
 
     private void LoadExplain()
     {
-        var svc = _svc.Orders;
-        if (svc is null) { ExplainStatusText.Text = "解释不可用：核心尚未就绪"; return; }
-        if (string.IsNullOrWhiteSpace(_path)) { ExplainStatusText.Text = "解释不可用：没有生产单路径"; return; }
-        var res = svc.Explain(_path);
-        if (!res.Ok)
-        {
-            ExplainStatusText.Text = "解释不可用：" + (res.Error?.Code ?? "NF-E-005") + " · " + (res.Error?.Message ?? "未知错误");
-            ExplainFragmentsList.Items.Clear(); _explainFragmentIds.Clear();
-            ExplainCardText.Text = ""; ExplainLinksList.Items.Clear(); ExplainJumpText.Text = "";
-            return;
-        }
-        var cov = res.Result as JsonObject;
-        if (cov is null) { ExplainStatusText.Text = "解释结果缺失"; return; }
-        ExplainStatusText.Text = "fragments " + Number(cov["total"]) + " · explained " + Number(cov["explained"]) + "/" + Number(cov["total"])
-            + " · unexplained " + Number((cov["unexplained"] as JsonArray)?.Count)
-            + " · provenance_digest " + Short(Str(cov["provenance_digest"]));
-        ExplainFragmentsList.Items.Clear(); _explainFragmentIds.Clear();
-        ExplainCardText.Text = ""; ExplainLinksList.Items.Clear(); ExplainJumpText.Text = "";
-        if (cov["fragments"] is JsonArray frags)
-            foreach (var fo in frags.OfType<JsonObject>())
-            {
-                var fid = Str(fo["fragment_id"]);
-                _explainFragmentIds.Add(fid);
-                ExplainFragmentsList.Items.Add(fid + " · 槽 " + (Str(fo["slot"]).Length > 0 ? Str(fo["slot"]) : "—")
-                    + " · 生成者 " + Str(fo["generated_by"]) + " · [" + Number(fo["start"]) + "," + Number(fo["end"])
-                    + ") · text_digest " + Short(Str(fo["text_digest"])));
-            }
+        var vm = Panels().Explain;
+        vm.Load(_path);
+        ExplainStatusText.Text = vm.StatusText;
+        if (vm.ContentVersion == _explainVersion) return;
+        _explainVersion = vm.ContentVersion;
+        ExplainCardText.Text = vm.CardText;
+        ExplainJumpText.Text = vm.JumpText;
+        Fill(ExplainFragmentsList, vm.FragmentItems);
+        Fill(ExplainLinksList, vm.LinkItems);
     }
 
     private void OnExplainFragmentSelected(object sender, SelectionChangedEventArgs e) => ShowExplainCardForIndex(ExplainFragmentsList.SelectedIndex);
@@ -502,46 +295,13 @@ public sealed partial class OrderDetailPage : Page
 
     private void ShowExplainCardForIndex(int i)
     {
-        if (i < 0 || i >= _explainFragmentIds.Count) return;
-        var svc = _svc.Orders;
-        if (svc is null) return;
-        var res = svc.Explain(_path, _explainFragmentIds[i]);
-        if (!res.Ok)
-        {
-            ExplainCardText.Text = "来源卡不可用：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "");
-            return;
-        }
-        var card = res.Result as JsonObject;
-        if (card is null) return;
-        var a = card["anchor"] as JsonObject;
-        var slots = string.Join(",", (card["slots"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["slot"]))) ;
-        var mod = card["module"] as JsonObject;
-        var modtxt = mod is null ? "—" : Str(mod["id"]) + "@" + Str(mod["version"]) + " digest=" + Short(Str(mod["digest"]));
-        var assets = string.Join(",", (card["assets"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["key"])));
-        var vars = string.Join(",", (card["variables"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["name"])));
-        var transforms = string.Join(",", (card["transforms"] as JsonArray ?? new JsonArray()).OfType<JsonObject>().Select(x => Str(x["step"]) + "/" + Str(x["executor"])));
-        var gate = card["gate"] as JsonObject;
-        var gtxt = gate is null ? "—" : Str(gate["step"]) + " " + Str(gate["prompt"]) + " block_on=" + Str(gate["block_on"]);
-        ExplainCardText.Text = "来源卡 " + Str(card["fragment_id"])
-            + " · 槽 " + (slots.Length > 0 ? slots : "—")
-            + " · 模块 " + modtxt
-            + " · 资产 " + (assets.Length > 0 ? assets : "—")
-            + " · 变量 " + (vars.Length > 0 ? vars : "—")
-            + " · 变换 " + (transforms.Length > 0 ? transforms : "—")
-            + " · 门 " + gtxt
-            + "\nquote: " + (a is null ? "" : Str(a["quote"]))
-            + "\nprovenance_digest: " + Str(card["provenance_digest"]);
-        ExplainLinksList.Items.Clear(); _explainLinkKinds.Clear(); _explainLinkDocs.Clear(); _explainLinkRefs.Clear(); _explainLinkIds.Clear();
-        if (card["links"] is JsonArray links)
-            foreach (var lo in links.OfType<JsonObject>())
-            {
-                _explainLinkKinds.Add(Str(lo["kind"]));
-                _explainLinkDocs.Add(Str(lo["doc"]));
-                _explainLinkRefs.Add(Str(lo["ref"]));
-                _explainLinkIds.Add(Str(lo["id"]));
-                ExplainLinksList.Items.Add(Str(lo["kind"]) + " → " + Str(lo["doc"]) + ":" + Str(lo["ref"]) + " · " + Str(lo["id"]));
-            }
-        ExplainJumpText.Text = "";
+        var vm = Panels().Explain;
+        var apply = vm.ShowCard(_path, i);
+        if (apply == OrderCardApply.None) return;
+        ExplainCardText.Text = vm.CardText;
+        if (apply != OrderCardApply.Full) return;
+        ExplainJumpText.Text = vm.JumpText;
+        Fill(ExplainLinksList, vm.LinkItems);
     }
 
     private void OnExplainLinkSelected(object sender, SelectionChangedEventArgs e) => ShowExplainJumpForIndex(ExplainLinksList.SelectedIndex);
@@ -553,122 +313,85 @@ public sealed partial class OrderDetailPage : Page
 
     private void ShowExplainJumpForIndex(int i)
     {
-        if (i < 0 || i >= _explainLinkKinds.Count) return;
-        ExplainJumpText.Text = "跳到源对象 → " + _explainLinkKinds[i] + " · " + _explainLinkDocs[i] + ":" + _explainLinkRefs[i] + " · id=" + _explainLinkIds[i];
+        var text = Panels().Explain.LinkJumpTextAt(i);
+        if (text is not null) ExplainJumpText.Text = text;
     }
 
     private void OnExplainBack(object sender, RoutedEventArgs e)
     {
         ExplainJumpText.Text = "";
+        Panels().Explain.ResetJump();
         ExplainFragmentsList.Focus(FocusState.Programmatic);
     }
 
-
-    // ---------------- V6-09 装配参数：从 param-table 自动生成控件（不手写字段清单）
+    // ---------------- V6-09 装配参数：从 param-table 自动生成控件（不手写字段清单） ----------------
     private readonly Dictionary<string, Control> _paramControls = new();
     private string _paramOrderId = "";
 
-    private void BuildParamForm(JsonObject doc)
+    private void BuildParamForm()
     {
         _paramControls.Clear();
         ParamFormPanel.Children.Clear();
         ParamStatusText.Text = "";
-        _paramOrderId = Str(doc["id"]);
         var svc = _svc.Orders;
         if (svc is null) return;
-        var res = svc.ParamsView(doc);
-        if (!res.Ok) { ParamStatusText.Text = "参数表不可用：" + (res.Error?.Message ?? ""); ParamSaveButton.IsEnabled = false; return; }
-        var root = res.Result as JsonObject;
-        if (root?["has_schema"]?.GetValue<bool>() != true)
+        var form = Panels().Param.Load(OrderIdText, _path);
+        _paramOrderId = form.OrderId;
+        if (!form.HasSchema)
         {
-            ParamStatusText.Text = "该 recipe 未声明 parameter_schema（无参数字段）";
+            ParamStatusText.Text = form.StatusText;
             ParamSaveButton.IsEnabled = false;
             return;
         }
-        var table = root?["table"] as JsonObject;
-        var rows = table?["rows"] as JsonArray ?? new JsonArray();
-        var check = root?["check"] as JsonObject;
-        var eff = check?["effective"] as JsonObject;
-        foreach (var rn in rows)
+        foreach (var field in form.Fields)
         {
-            if (rn is not JsonObject rr) continue;
-            var name = Str(rr["name"]);
-            if (name.Length == 0) continue;
-            var title = Str(rr["title"]);
-            if (title.Length == 0) title = name;
-            var ty = Str(rr["type"]);
-            var req = rr["required"]?.GetValue<bool>() == true;
-            var label = new TextBlock
-            {
-                Text = title + " (" + name + ") · " + ty + (req ? " · 必填" : " · 可选")
-                    + (Str(rr["description"]).Length > 0 ? " · " + Str(rr["description"]) : ""),
-                TextWrapping = TextWrapping.Wrap,
-            };
+            var label = new TextBlock { Text = field.Label, TextWrapping = TextWrapping.Wrap };
             Control ctl;
-            var en = rr["enum"] as JsonArray;
-            if (en is not null && en.Count > 0)
+            if (field.Kind == OrderParamFieldKind.Enum)
             {
                 var cb = new ComboBox();
-                foreach (var e in en) cb.Items.Add(Str(e));
-                cb.SelectedItem = eff?[name] is null ? (en.Count > 0 ? Str(en[0]) : null) : Str(eff?[name]);
+                foreach (var option in field.Options) cb.Items.Add(option);
+                cb.SelectedItem = field.SelectedOption;
                 ctl = cb;
             }
-            else if (ty == "boolean")
+            else if (field.Kind == OrderParamFieldKind.Boolean)
             {
-                ctl = new CheckBox { IsChecked = eff?[name]?.GetValue<bool>() == true };
+                ctl = new CheckBox { IsChecked = field.Checked };
             }
             else
             {
-                ctl = new TextBox { Text = eff?[name] is null ? "" : RawText(eff![name]) };
+                ctl = new TextBox { Text = field.Text };
             }
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ctl, name);
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(ctl, "ParamField_" + name);
-            _paramControls[name] = ctl;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(ctl, field.Name);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetAutomationId(ctl, "ParamField_" + field.Name);
+            _paramControls[field.Name] = ctl;
             ParamFormPanel.Children.Add(label);
             ParamFormPanel.Children.Add(ctl);
         }
-        ParamStatusText.Text = "参数表: " + rows.Count + " 行 · schema_digest=" + Str(table?["schema_digest"]);
-        ParamSaveButton.IsEnabled = Str(doc["state"]) == "draft";
-    }
-
-    private static string RawText(JsonNode? n)
-    {
-        if (n is null) return "";
-        try { return n.GetValue<string>() ?? n.ToJsonString(); } catch { return n.ToJsonString(); }
+        ParamStatusText.Text = form.StatusText;
+        ParamSaveButton.IsEnabled = form.CanSave;
     }
 
     private void OnParamSave(object sender, RoutedEventArgs e)
     {
         var svc = _svc.Orders;
         if (svc is null) { ParamStatusText.Text = "核心尚未就绪"; return; }
-        var vals = new JsonObject();
+        var values = new List<OrderParamInput>();
         foreach (var kv in _paramControls)
         {
-            if (kv.Value is ComboBox cb) vals[kv.Key] = Str(cb.SelectedItem as string);
-            else if (kv.Value is CheckBox ck) vals[kv.Key] = ck.IsChecked == true;
-            else if (kv.Value is TextBox tb)
-            {
-                var raw = tb.Text ?? "";
-                JsonNode? parsed = null;
-                try { parsed = JsonNode.Parse(raw); } catch (Exception swallowedEx) { StartupDiag.WriteCrash(swallowedEx, "swallowed"); }
-                vals[kv.Key] = parsed is JsonValue ? parsed : JsonValue.Create(raw);
-            }
+            if (kv.Value is ComboBox cb) values.Add(OrderParamInput.ForEnum(kv.Key, cb.SelectedItem as string));
+            else if (kv.Value is CheckBox ck) values.Add(OrderParamInput.ForBoolean(kv.Key, ck.IsChecked == true));
+            else if (kv.Value is TextBox tb) values.Add(OrderParamInput.ForJson(kv.Key, tb.Text ?? ""));
         }
-        var res = svc.SetParams(_paramOrderId, vals);
-        if (!res.Ok)
-        {
-            ParamStatusText.Text = "保存被拒：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · " + (res.Error?.Fix ?? "");
-            return;
-        }
-        ParamStatusText.Text = "已保存 parameters（draft）";
-        Load();
+        var saved = Panels().Param.Save(_paramOrderId, values);
+        ParamStatusText.Text = Panels().Param.StatusText;
+        if (saved) Load();
     }
 
-    // ---------------- V6-10 一键复现包：导出 / 只读校验 / 全新 root 重建（同一 core op，同一报告/摘要）
-    private string _reproOrderId = "";
-
+    // ---------------- V6-10 一键复现包：导出 / 只读校验 / 全新 root 重建（同一 core op，同一报告/摘要） ----------------
     private void ClearRepro()
     {
+        Panels().Repro.Clear();
         ReproOutputsList.Items.Clear();
         ReproMissingList.Items.Clear();
         ReproDivergenceList.Items.Clear();
@@ -676,22 +399,14 @@ public sealed partial class OrderDetailPage : Page
         ReproStatusText.Text = "";
     }
 
-    private void AddReproMissing(JsonNode? root)
+    private void ApplyRepro()
     {
-        var missing = root?["missing"] as JsonArray;
-        if (missing is not null)
-            foreach (var m in missing.OfType<JsonObject>())
-                ReproMissingList.Items.Add("缺件 " + Str(m["kind"]) + " · slot=" + Str(m["slot"]) + " · " + Str(m["reason"]) + " · expected=" + Short(Str(m["expected_digest"])) + " · where=" + Str(m["where"]) + " · fix: " + Str(m["fix"]));
-        if (missing is null || missing.Count == 0) ReproMissingList.Items.Add("（无缺件）");
-    }
-
-    private void AddReproDivergences(JsonNode? root)
-    {
-        var divs = root?["divergences"] as JsonArray;
-        if (divs is not null)
-            foreach (var d in divs.OfType<JsonObject>())
-                ReproDivergenceList.Items.Add(Str(d["code"]) + " · " + Str(d["path"]) + " · " + Str(d["message"]) + " · fix: " + Str(d["fix"]));
-        if (divs is null || divs.Count == 0) ReproDivergenceList.Items.Add("（无分歧）");
+        var vm = Panels().Repro;
+        ReproStatusText.Text = vm.StatusText;
+        ReproDigestText.Text = vm.DigestText;
+        Fill(ReproOutputsList, vm.OutputItems);
+        Fill(ReproMissingList, vm.MissingItems);
+        Fill(ReproDivergenceList, vm.DivergenceItems);
     }
 
     private void OnReproExport(object sender, RoutedEventArgs e)
@@ -699,16 +414,9 @@ public sealed partial class OrderDetailPage : Page
         ClearRepro();
         var svc = _svc.Orders;
         if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        var outDir = (ReproOutDirBox.Text ?? "").Trim();
-        var res = svc.ExportReproBundle(_reproOrderId, outDir);
-        if (!res.Ok) { ReproStatusText.Text = "导出失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        var ok = r?["ok"]?.GetValue<bool>() == true;
-        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
-        ReproBundlePathBox.Text = Str(r?["bundle_dir"]);
-        ReproStatusText.Text = (ok ? "复现包已导出（complete）" : "复现包不完整（incomplete；已 fail-closed，不产近似结果）") + " · outputs=" + ((r?["outputs"] as JsonArray)?.Count ?? 0) + " · " + Str(r?["bundle_dir"]);
-        AddReproMissing(r);
-        AddReproDivergences(r);
+        var ok = Panels().Repro.Export(OrderIdText, (ReproOutDirBox.Text ?? "").Trim());
+        ApplyRepro();
+        if (ok) ReproBundlePathBox.Text = Panels().Repro.BundleDir;
     }
 
     private void OnReproVerify(object sender, RoutedEventArgs e)
@@ -716,20 +424,8 @@ public sealed partial class OrderDetailPage : Page
         ClearRepro();
         var svc = _svc.Orders;
         if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        var dir = (ReproBundlePathBox.Text ?? "").Trim();
-        var res = svc.VerifyReproBundle(dir);
-        if (!res.Ok) { ReproStatusText.Text = "校验失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        var ok = r?["ok"]?.GetValue<bool>() == true;
-        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
-        ReproStatusText.Text = (ok ? "校验通过（pass）" : "校验未通过（fail）") + " · bag_valid=" + Number(r?["bag_valid"]) + " · crate_valid=" + Number(r?["crate_valid"]) + " · bundle_valid=" + Number(r?["bundle_valid"]);
-        var outs = r?["outputs"] as JsonArray;
-        if (outs is not null)
-            foreach (var o in outs.OfType<JsonObject>())
-                ReproOutputsList.Items.Add(Str(o["path"]) + " [" + Str(o["state"]) + "] rule=" + Str(o["compare_rule"]));
-        if (outs is null || outs.Count == 0) ReproOutputsList.Items.Add("（无输出声明）");
-        AddReproMissing(r);
-        AddReproDivergences(r);
+        Panels().Repro.Verify((ReproBundlePathBox.Text ?? "").Trim());
+        ApplyRepro();
     }
 
     private void OnReproRebuild(object sender, RoutedEventArgs e)
@@ -737,30 +433,21 @@ public sealed partial class OrderDetailPage : Page
         ClearRepro();
         var svc = _svc.Orders;
         if (svc is null) { ReproStatusText.Text = "核心尚未就绪：" + (_svc.Error ?? "请稍后重试"); return; }
-        var dir = (ReproBundlePathBox.Text ?? "").Trim();
-        var outRoot = (ReproOutDirBox.Text ?? "").Trim();
         var confirm = ReproConfirmGatesCheck.IsChecked == true;
-        var res = svc.RebuildReproBundle(dir, outRoot, confirm);
-        if (!res.Ok) { ReproStatusText.Text = "重建失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        var ok = r?["ok"]?.GetValue<bool>() == true;
-        var sm = r?["summary"] as JsonObject;
-        ReproDigestText.Text = "bundle_id=" + Str(r?["bundle_id"]) + " · repro_digest=" + Str(r?["repro_digest"]) + " · state=" + Str(r?["state"]);
-        ReproStatusText.Text = (ok ? "重建通过（逐输出按声明规则一致）" : "重建未通过（fail-closed，不产近似结果）") + " · matched=" + Number(sm?["matched"]) + " differs=" + Number(sm?["differs"]) + " missing=" + Number(sm?["missing"]) + " extra=" + Number(sm?["extra"]) + " · run_dir=" + Str(r?["run_dir"]);
-        var outs = r?["outputs"] as JsonArray;
-        if (outs is not null)
-            foreach (var o in outs.OfType<JsonObject>())
-                ReproOutputsList.Items.Add(Str(o["path"]) + " [" + Str(o["state"]) + "] rule=" + Str(o["rule"]) + " expected=" + Short(Str(o["expected_sha256"])) + " actual=" + Short(Str(o["actual_sha256"])));
-        if (outs is null || outs.Count == 0) ReproOutputsList.Items.Add("（无输出比对）");
-        AddReproMissing(r);
-        AddReproDivergences(r);
+        Panels().Repro.Rebuild((ReproBundlePathBox.Text ?? "").Trim(), (ReproOutDirBox.Text ?? "").Trim(), confirm);
+        ApplyRepro();
     }
 
-
-    // ---------------- V6-16 运行锁（只读展示 + 显式换锁；与 CLI/MCP 同 core op 同 lock_digest）
+    // ---------------- V6-16 运行锁（只读展示 + 显式换锁；与 CLI/MCP 同 core op 同 lock_digest） ----------------
+    // 展示绑定：lock_digest / source / lock_path / packages / capabilities / upgrades；升级提示含 semver_relation、
+    // incompatible、change=digest_drift；校验含 ok / computed_digest / registry_match / digest_match / normalized /
+    // catalog_checked / content_checked / missing / issues；换锁记录含 old_lock_digest / new_lock_digest /
+    // change_revision / by / reason / diff.changed(before/after)。只读展示不改锁；显式换锁后提示「请重新 preflight」。
+    // JSON 字段访问与文案在 Core 的 OrderLockViewModel + OrderPanelParser，页面只做控件映射。
 
     private void ClearLock()
     {
+        Panels().Lock.Clear();
         LockDigestText.Text = "";
         LockStatusText.Text = "";
         LockPackagesList.Items.Clear();
@@ -768,113 +455,59 @@ public sealed partial class OrderDetailPage : Page
         LockIssuesList.Items.Clear();
     }
 
-    private void FillLockPackages(JsonObject? lockData)
+    private void FillLockPackages() => Fill(LockPackagesList, Panels().Lock.PackageItems);
+    private void FillLockUpgrades() => Fill(LockUpgradesList, Panels().Lock.UpgradeItems);
+    private void FillLockIssues() => Fill(LockIssuesList, Panels().Lock.IssueItems);
+
+    private void ApplyLock()
     {
-        var pkgs = lockData?["packages"] as JsonArray;
-        if (pkgs is not null)
-            foreach (var p in pkgs.OfType<JsonObject>())
-                LockPackagesList.Items.Add(Str(p["kind"]) + ":" + Str(p["id"]) + "@" + Str(p["version"]) + " · digest=" + Str(p["digest"]));
-        if (pkgs is null || pkgs.Count == 0) LockPackagesList.Items.Add("（锁内没有 packages）");
-        var caps = lockData?["capabilities"] as JsonObject;
-        if (caps is not null)
-            LockPackagesList.Items.Add("capabilities · registry_digest=" + Str(caps["registry_digest"]) + " · used=" + ((caps["used"] as JsonArray)?.Count ?? 0));
+        var vm = Panels().Lock;
+        LockDigestText.Text = vm.DigestText;
+        LockStatusText.Text = vm.StatusText;
+        FillLockPackages();
+        FillLockUpgrades();
+        FillLockIssues();
     }
 
-    private void FillLockUpgrades(JsonObject? up)
+    private bool LockReady()
     {
-        var rows = up?["available_upgrades"] as JsonArray;
-        if (rows is not null)
-            foreach (var u in rows.OfType<JsonObject>())
-            {
-                var incompatible = u["incompatible"]?.GetValue<bool>() == true;
-                var tag = incompatible ? "不相容" : "兼容";
-                var change = Str(u["change"]);
-                LockUpgradesList.Items.Add("[" + tag + " · " + Str(u["semver_relation"]) + (change == "digest_drift" ? " · 同版本异内容" : "") + "] "
-                    + Str(u["kind"]) + ":" + Str(u["id"]) + " " + Str(u["locked_version"]) + " → " + Str(u["current_version"]) + " · 仅提示（不改旧锁；新单才用新版本）");
-            }
-        if (rows is null || rows.Count == 0) LockUpgradesList.Items.Add("（没有可用升级）");
-    }
-
-    private void FillLockIssues(JsonObject? r)
-    {
-        var missing = r?["missing"] as JsonArray;
-        if (missing is not null)
-            foreach (var m in missing.OfType<JsonObject>())
-                LockIssuesList.Items.Add("缺件 " + Str(m["kind"]) + ":" + Str(m["id"]) + "@" + Str(m["version"])
-                    + " · expected=" + Str(m["expected_digest"]) + " · " + Str(m["reason"]) + " · fix: " + Str(m["fix"]));
-        var issues = r?["issues"] as JsonArray;
-        if (issues is not null)
-            foreach (var it in issues.OfType<JsonObject>())
-                LockIssuesList.Items.Add("问题 " + Str(it["code"]) + " · " + Str(it["path"]) + " · " + Str(it["message"]) + " · fix: " + Str(it["fix"]));
-        if ((missing?.Count ?? 0) == 0 && (issues?.Count ?? 0) == 0) LockIssuesList.Items.Add("（无缺件 / 无校验问题）");
+        var svc = _svc.Orders;
+        if (svc is not null && !string.IsNullOrWhiteSpace(OrderIdText)) return true;
+        LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单");
+        return false;
     }
 
     private void OnLockShow(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = _svc.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
-        var res = svc.LockShow(_reproOrderId);
-        if (!res.Ok) { LockStatusText.Text = "读取运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        var lockObj = r?["lock"] as JsonObject;
-        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · source=" + Str(r?["source"]) + " · " + Str(r?["lock_path"]);
-        LockStatusText.Text = "运行锁已读取（只读）：旧锁不被升级修改；旧单按旧锁重建；换锁必须显式确认+原因。";
-        FillLockPackages(lockObj);
-        if (r?["upgrades"] is JsonObject up) FillLockUpgrades(up); else LockUpgradesList.Items.Add("（未发现 catalog：无升级提示，不猜、不改锁）");
+        if (!LockReady()) return;
+        Panels().Lock.Show(OrderIdText);
+        ApplyLock();
     }
 
     private void OnLockUpgrades(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = _svc.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
-        var res = svc.LockUpgrades(_reproOrderId);
-        if (!res.Ok) { LockStatusText.Text = "读取升级提示失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · advisory=true · changes_lock=false";
-        LockStatusText.Text = "有可用升级（仅提示；不改旧锁；新单才用新版本）。换锁必须显式操作：填原因 + 勾选确认后点「升级并换锁」。";
-        FillLockUpgrades(r);
+        if (!LockReady()) return;
+        Panels().Lock.ShowUpgrades(OrderIdText);
+        ApplyLock();
     }
 
     private void OnLockVerify(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = _svc.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
-        var res = svc.LockVerify(_reproOrderId);
-        if (!res.Ok) { LockStatusText.Text = "校验运行锁失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var r = res.Result as JsonObject;
-        var ok = r?["ok"]?.GetValue<bool>() == true;
-        LockDigestText.Text = "lock_digest=" + Str(r?["lock_digest"]) + " · computed=" + Short(Str(r?["computed_digest"])) + " · registry_match=" + Str(r?["registry_match"]);
-        LockStatusText.Text = (ok ? "校验通过（pass）" : "校验未通过（fail-closed：缺件/同版本异内容/篡改均不改锁、不回退最新）")
-            + " · digest_match=" + Str(r?["digest_match"]) + " normalized=" + Str(r?["normalized"]) + " catalog=" + Str(r?["catalog_checked"]) + " content=" + Str(r?["content_checked"]);
-        FillLockIssues(r);
+        if (!LockReady()) return;
+        Panels().Lock.Verify(OrderIdText);
+        ApplyLock();
     }
 
     private void OnLockChangeLatest(object sender, RoutedEventArgs e)
     {
         ClearLock();
-        var svc = _svc.Orders;
-        if (svc is null || string.IsNullOrWhiteSpace(_reproOrderId)) { LockStatusText.Text = "核心/订单尚未就绪：" + (_svc.Error ?? "请先载入订单"); return; }
+        if (!LockReady()) return;
         var reason = (LockReasonBox.Text ?? "").Trim();
         var confirm = LockConfirmCheck.IsChecked == true;
-        var res = svc.LockChangeLatest(_reproOrderId, reason, "ui", confirm);
-        if (!res.Ok) { LockStatusText.Text = "换锁被拒绝/失败：" + (res.Error?.Code ?? "") + " · " + (res.Error?.Message ?? "") + " · fix: " + (res.Error?.Fix ?? ""); return; }
-        var rec = res.Result as JsonObject;
-        var diff = rec?["diff"] as JsonObject;
-        LockDigestText.Text = "old_lock_digest=" + Str(rec?["old_lock_digest"]) + " · new_lock_digest=" + Str(rec?["new_lock_digest"]);
-        LockStatusText.Text = "显式换锁已记录（lock revision " + Number(rec?["change_revision"]) + "）· by=" + Str(rec?["by"]) + " · reason=" + Str(rec?["reason"])
-            + " · 旧锁保留；下一次 run 用新锁；请重新 preflight（dry-run / can-build）。";
-        var changed = diff?["changed"] as JsonArray;
-        if (changed is not null)
-            foreach (var c in changed.OfType<JsonObject>())
-            {
-                var incompatible = c["incompatible"]?.GetValue<bool>() == true;
-                LockUpgradesList.Items.Add((incompatible ? "[不相容 · " : "[兼容 · ") + Str(c["semver_relation"]) + "] "
-                    + Str(c["kind"]) + ":" + Str(c["id"]) + " " + Str(c["before"]?["version"]) + " → " + Str(c["after"]?["version"]) + " · " + Str(c["before"]?["digest"]) + " → " + Str(c["after"]?["digest"]));
-            }
-        if (changed is null || changed.Count == 0) LockUpgradesList.Items.Add("（无包差异）");
+        Panels().Lock.ChangeLatest(OrderIdText, reason, confirm);
+        ApplyLock();
     }
-
 }

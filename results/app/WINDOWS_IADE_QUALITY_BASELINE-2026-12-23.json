@@ -1,7 +1,7 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-24T12:33:58.142574+00:00",
-  "head": "398133d840779f9b63d316fda6a102efaf6731a0",
+  "generated_at": "2026-12-24T12:51:56.288600+00:00",
+  "head": "56ac705f0bfcb217e27a9002312941328fdaa889",
   "metrics": {
     "smells": {
       "async_void": 0,
@@ -11,17 +11,17 @@
       "get_awaiter_result": 2,
       "thread_sleep": 1,
       "empty_catch": 0,
-      "json_object": 2251,
-      "json_node": 192,
-      "get_value_generic": 271,
+      "json_object": 2186,
+      "json_node": 187,
+      "get_value_generic": 262,
       "ensure_calls": 102,
       "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 2438,
+      "total": 2541,
       "max_lines": 123,
-      "ge_60": 25,
+      "ge_60": 23,
       "ge_100": 1,
       "top": [
         {
@@ -45,7 +45,7 @@
         {
           "lines": 87,
           "file": "NFStudio.App.Core/ProductionOrderService.cs",
-          "start": 458,
+          "start": 468,
           "signature": "private JsonObject BuildAddressStore()"
         },
         {
@@ -59,12 +59,6 @@
           "file": "NFStudio.App/Pages/ObjectModelerPage.xaml.cs",
           "start": 521,
           "signature": "private void BuildForm(JsonObject form, JsonObject? values)"
-        },
-        {
-          "lines": 77,
-          "file": "NFStudio.App/Pages/OrderDetailPage.xaml.cs",
-          "start": 94,
-          "signature": "private void Load()"
         },
         {
           "lines": 76,
@@ -95,17 +89,23 @@
           "file": "NFStudio.App/Pages/FormPreviewPage.xaml.cs",
           "start": 185,
           "signature": "private void RenderItems(JsonObject p, JsonObject v, string kind, bool aligned)"
+        },
+        {
+          "lines": 70,
+          "file": "NFStudio.App/Pages/WorkbenchPage.Agent.cs",
+          "start": 304,
+          "signature": "private void FillAdeNodes(NFStudio.CoreClient.CoreResponse response)"
         }
       ]
     },
     "layers": {
       "NFStudio.App": {
         "cs_files": 97,
-        "cs_lines": 24776
+        "cs_lines": 24409
       },
       "NFStudio.App.Core": {
-        "cs_files": 134,
-        "cs_lines": 13074
+        "cs_files": 138,
+        "cs_lines": 14226
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 318
+      "app_test_files": 319
     }
   },
   "targets": {

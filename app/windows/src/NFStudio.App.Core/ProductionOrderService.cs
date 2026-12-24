@@ -141,16 +141,26 @@ public sealed class ProductionOrderService : IOrdersService
         var res = Read(path);
         if (!res.Ok) return OrderDetailResult.Fail(ToOrderFailure(res.Error));
         if (res.Result?["order"] is not JsonObject doc)
-            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", "order-check 结果缺少 order", "检查核心版本"));
+            return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", "order 字段缺失", "检查核心版本"));
         try
         {
             var view = OrderParser.Parse(doc);
-            return OrderDetailResult.Success(OrderDetailView.From(view, path));
+            var canonical = NodeText(res.Result?["canonical_digest"]);
+            var latestRun = NodeText(res.Result?["latest_run"]);
+            return OrderDetailResult.Success(OrderDetailView.From(view, path, canonical, latestRun));
         }
         catch (OrderParseException ex)
         {
             return OrderDetailResult.Fail(new OrderFailure("NF-ORD-007", ex.Message, "按 " + ex.Path + " 修复生产单"));
         }
+    }
+
+    /// <summary>展示文本取值：字符串原样；其它 JSON 值 / null 保持旧页面 Str 语义（null → 空串）。</summary>
+    private static string NodeText(JsonNode? node)
+    {
+        if (node is null) return "";
+        if (node is JsonValue value && value.TryGetValue<string>(out var text)) return text ?? "";
+        return node.ToJsonString();
     }
 
     /// <summary>新建空白 draft：order-new → canonical → 同目录临时文件 → File.Move 替换。</summary>
@@ -568,6 +578,16 @@ public sealed class ProductionOrderService : IOrdersService
             }
         }
         return null;
+    }
+
+    /// <summary>A-02/A-03：按订单路径读 doc 后取 ParamsView（页面不再持有 JsonObject）。</summary>
+    public CoreResponse ParamsViewAt(string orderPath)
+    {
+        var read = Read(orderPath);
+        if (!read.Ok) return read;
+        if (read.Result?["order"] is not JsonObject doc)
+            return LockError("NF-ORD-007", "order 字段缺失", "检查核心版本", 1);
+        return ParamsView(doc);
     }
 
     /// <summary>V6-09：order.parameters + recipe.parameter_schema → param-validate + param-table 视图（只读）。</summary>
