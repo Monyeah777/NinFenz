@@ -83,3 +83,31 @@ def test_no_v6_click_handler_is_an_empty_stub() -> None:
 
 def test_v6_page_behavior_anchors_cover_all_49() -> None:
     assert len(v6_pages()) == 49
+
+
+def all_pages() -> list[str]:
+    return sorted(p.stem for p in PAGES.glob("*.xaml"))
+
+
+def test_all_82_pages_have_service_or_servicegraph_anchor() -> None:
+    pages = all_pages()
+    assert len(pages) == 82
+    bad = []
+    for name in pages:
+        cs = (PAGES / f"{name}.xaml.cs").read_text(encoding="utf-8", errors="ignore")
+        if not any(tok in cs for tok in ("_svc.", "AppServices.", "ServiceGraph.")):
+            bad.append(name)
+    assert not bad, "页面没有服务层行为锚点: " + ", ".join(bad)
+
+
+def test_every_interactive_page_has_visible_feedback_anchor() -> None:
+    # BlocksPage is a tiny read-only summary page (no interactive event); documented exception.
+    read_only = {"BlocksPage"}
+    bad = []
+    for name in all_pages():
+        cs = (PAGES / f"{name}.xaml.cs").read_text(encoding="utf-8", errors="ignore")
+        if name in read_only:
+            continue
+        if not re.search(r"StatusText|ErrorText|\.Error|Err\(|catch\(|catch \(", cs):
+            bad.append(name)
+    assert not bad, "页面没有可见反馈/错误锚点: " + ", ".join(bad)
