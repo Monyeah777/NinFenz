@@ -1,25 +1,25 @@
 {
   "schema": "nf-windows-internal-quality-baseline/1",
-  "generated_at": "2026-12-23T04:41:21.357400+00:00",
-  "head": "2fb58146c955163e99d7c6ed5d8b9d69cf560967",
+  "generated_at": "2026-12-24T09:43:39.633824+00:00",
+  "head": "92ad87de9be4355c874cb961e8c686c7295e1711",
   "metrics": {
     "smells": {
       "async_void": 44,
       "null_forgiving": 356,
       "cancellation_token": 7,
-      "task_run": 9,
+      "task_run": 8,
       "get_awaiter_result": 5,
-      "thread_sleep": 2,
-      "empty_catch": 6,
+      "thread_sleep": 1,
+      "empty_catch": 1,
       "json_object": 2298,
       "json_node": 192,
       "get_value_generic": 276,
-      "ensure_calls": 104,
-      "new_core_error": 97,
+      "ensure_calls": 102,
+      "new_core_error": 93,
       "todo_markers": 0
     },
     "members": {
-      "total": 2285,
+      "total": 2309,
       "max_lines": 143,
       "ge_60": 26,
       "ge_100": 3,
@@ -31,9 +31,9 @@
           "signature": "private void OnAdeApply(object sender, RoutedEventArgs e)"
         },
         {
-          "lines": 121,
+          "lines": 123,
           "file": "NFStudio.App/AppServices.cs",
-          "start": 102,
+          "start": 138,
           "signature": "private static ServiceCatalog BuildServiceCatalog(CoreClient.CoreClient client)"
         },
         {
@@ -49,9 +49,9 @@
           "signature": "private void RunAssemble(bool allSources)"
         },
         {
-          "lines": 85,
+          "lines": 87,
           "file": "NFStudio.App.Core/ProductionOrderService.cs",
-          "start": 410,
+          "start": 414,
           "signature": "private JsonObject BuildAddressStore()"
         },
         {
@@ -73,9 +73,9 @@
           "signature": "private void Load()"
         },
         {
-          "lines": 75,
+          "lines": 76,
           "file": "NFStudio.App/MainWindow.xaml.cs",
-          "start": 78,
+          "start": 83,
           "signature": "public async Task BeginStartupAsync()"
         },
         {
@@ -87,7 +87,7 @@
         {
           "lines": 75,
           "file": "NFStudio.App/Pages/NumberPage.xaml.cs",
-          "start": 112,
+          "start": 113,
           "signature": "private JsonObject BuildFormula()"
         },
         {
@@ -101,11 +101,11 @@
     "layers": {
       "NFStudio.App": {
         "cs_files": 97,
-        "cs_lines": 24819
+        "cs_lines": 24951
       },
       "NFStudio.App.Core": {
-        "cs_files": 120,
-        "cs_lines": 11318
+        "cs_files": 122,
+        "cs_lines": 11749
       },
       "NFStudio.CoreClient": {
         "cs_files": 1,
@@ -120,7 +120,7 @@
       "page_buttons": 685
     },
     "tests": {
-      "app_test_files": 307
+      "app_test_files": 313
     }
   },
   "targets": {

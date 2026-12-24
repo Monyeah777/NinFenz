@@ -20,7 +20,7 @@ public static class AtomicFile
         }
         finally
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("AtomicFile cleanup: " + ex.Message); }
         }
     }
 

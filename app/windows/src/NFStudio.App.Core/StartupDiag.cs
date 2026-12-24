@@ -16,7 +16,7 @@ public static class StartupDiag
     public static void Init(string root)
     {
         _root = root;
-        try { Directory.CreateDirectory(Path.Combine(root, "logs")); Directory.CreateDirectory(Path.Combine(root, "crashes")); Directory.CreateDirectory(Path.Combine(root, "state")); } catch { }
+        try { Directory.CreateDirectory(Path.Combine(root, "logs")); Directory.CreateDirectory(Path.Combine(root, "crashes")); Directory.CreateDirectory(Path.Combine(root, "state")); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Init: " + ex.Message); }
     }
 
     /// <summary>启动里程碑：内存 + logs/startup-<date>.ndjson（追加，超 5MB 轮转一份）。</summary>
@@ -41,7 +41,7 @@ public static class StartupDiag
                 File.AppendAllText(path, line);
             }
         }
-        catch { }
+        catch (Exception ex) { System.Diagnostics.Debug.WriteLine("StartupDiag.Mark: " + ex.Message); }
     }
 
     public static string? WriteCrash(Exception ex, string phase = "unknown")
@@ -57,7 +57,7 @@ public static class StartupDiag
                 ["type"] = ex.GetType().FullName, ["message"] = SecurityService.RedactText(ex.Message), ["stack"] = SecurityService.RedactText(ex.ToString())
             };
             AtomicFile.WriteAllText(path, JsonSerializer.Serialize(doc, new JsonSerializerOptions { WriteIndented = true }));
-            foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(20)) { try { File.Delete(old); } catch { } }
+            foreach (var old in Directory.EnumerateFiles(dir, "crash-*.json").OrderByDescending(File.GetLastWriteTimeUtc).Skip(20)) { try { File.Delete(old); } catch (Exception e) { System.Diagnostics.Debug.WriteLine("StartupDiag rotate: " + e.Message); } }
             return path;
         }
         catch { return null; }

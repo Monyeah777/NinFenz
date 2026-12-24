@@ -81,8 +81,9 @@ public sealed partial class NumberPage : Page
         {
             if (JsonNode.Parse(t) is JsonObject o) return (JsonObject)o.DeepClone();
         }
-        catch (JsonException)
+        catch (JsonException ex)
         {
+            System.Diagnostics.Debug.WriteLine("NumberPage.ParseWhere: " + ex.Message);
         }
         throw new FormatException("where 不是合法 JSON 对象：" + label + "（只能写静态等值过滤，如 {\"region\":\"east\"}）");
     }
