@@ -31,3 +31,12 @@ def test_startup_bench_is_wired_into_ci() -> None:
     wf = (ROOT / ".github" / "workflows" / "app-native.yml").read_text(encoding="utf-8")
     assert "windows_startup_bench.py --check" in wf
     assert "test_windows_perf_slo.py" in wf
+
+
+def test_orders_list_is_virtualized_listview_not_scrollviewer_stack() -> None:
+    xaml = (ROOT / "app" / "windows" / "src" / "NFStudio.App" / "Pages" / "OrdersPage.xaml").read_text(encoding="utf-8")
+    assert 'x:Name="OrderList"' in xaml and "<ListView" in xaml
+    line = next(l for l in xaml.splitlines() if 'x:Name="OrderList"' in l)
+    assert 'Grid.Row="1"' in line and 'IsItemClickEnabled="True"' in line
+    assert 'RowDefinition Height="*"' in xaml
+    assert "<ScrollViewer" not in xaml, "ScrollViewer wrapper would disable ListView virtualization"
