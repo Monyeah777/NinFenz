@@ -54,7 +54,9 @@ jobs:
       - name: dotnet App.Core tests
         run: dotnet run --project app/windows/tests/NFStudio.App.Core.Tests/NFStudio.App.Core.Tests.csproj -c Release --nologo
       - name: windows XAML well-formed + page reachability
-        run: python -m pytest app/tests/test_windows_xaml_wellformed.py app/tests/test_windows_quality_ratchet.py app/tests/test_windows_v6_pages.py app/tests/test_windows_i18n_resources.py app/tests/test_windows_internal_quality_ratchet.py app/tests/test_windows_doc_numbers.py app/tests/test_windows_ops_registered.py app/tests/test_windows_csharp_coverage.py app/tests/test_windows_docs_stats.py app/tests/test_windows_gates_freshness.py app/tests/test_windows_risk_ledger.py app/tests/test_windows_nuget_governance.py -q
+        run: python -m pytest app/tests/test_windows_csharp_coverage.py app/tests/test_windows_doc_numbers.py app/tests/test_windows_docs_stats.py app/tests/test_windows_feature_ledger.py app/tests/test_windows_gates_freshness.py app/tests/test_windows_i18n_resources.py app/tests/test_windows_internal_quality_ratchet.py app/tests/test_windows_nuget_governance.py app/tests/test_windows_ops_registered.py app/tests/test_windows_perf_slo.py app/tests/test_windows_quality_ratchet.py app/tests/test_windows_risk_ledger.py app/tests/test_windows_v6_page_behaviors.py app/tests/test_windows_v6_pages.py app/tests/test_windows_xaml_wellformed.py -q
+      - name: windows core startup bench
+        run: python scripts/windows_startup_bench.py --check --runs 10
       - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce  # v2
       - name: msbuild WinUI shell
         run: msbuild app/windows/src/NFStudio.App/NFStudio.App.csproj -p:Configuration=Release -p:Platform=x64 -restore -nologo -v:minimal

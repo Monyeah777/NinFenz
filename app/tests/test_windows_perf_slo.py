@@ -25,3 +25,9 @@ def test_windows_core_startup_bench_meets_slo() -> None:
     assert p.returncode == 0, p.stdout + p.stderr
     doc = json.loads(p.stdout.strip().splitlines()[-1])
     assert doc["ok"] is True and doc["p95_ms"] <= doc["budget_p95_ms"]
+
+
+def test_startup_bench_is_wired_into_ci() -> None:
+    wf = (ROOT / ".github" / "workflows" / "app-native.yml").read_text(encoding="utf-8")
+    assert "windows_startup_bench.py --check" in wf
+    assert "test_windows_perf_slo.py" in wf

@@ -302,6 +302,17 @@ var pdef = WindowPlacement.Default(0, 0, 1920, 1040);
 if (pdef.Width > 1920 || pdef.Height > 1040 || pdef.X < 0 || pdef.Y < 0) throw new Exception("placement default failed");
 var ptiny = WindowPlacement.Clamp(new WindowBounds(10, 10, 100, 100), 0, 0, 800, 600);
 if (ptiny.Width != 800 || ptiny.Height != 600) throw new Exception("placement tiny work area clamp failed");
+// P-01: DiffLines 公共前后缀裁剪——5000 行仅改 1 行也要快速且精确
+{
+    var sbBefore = new System.Text.StringBuilder();
+    var sbAfter = new System.Text.StringBuilder();
+    for (var i = 0; i < 5000; i++) { sbBefore.Append("line ").Append(i).Append('\n'); sbAfter.Append("line ").Append(i == 2500 ? "2500-changed" : i.ToString()).Append('\n'); }
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    var bigDiff = WorkbenchCodeOps.DiffLines(sbBefore.ToString(), sbAfter.ToString());
+    sw.Stop();
+    Check(bigDiff.Contains("- line 2500\n") && bigDiff.Contains("+ line 2500-changed\n"), "DiffLines big trim exact");
+    Check(sw.ElapsedMilliseconds < 2000, "DiffLines big trim fast (<2s)");
+}
 NFStudio.App.Core.Tests.DiagnosticsTests.Run(Check);
 Console.WriteLine("PASS: layout clamp/roundtrip + agent policy + code ops + export verify + data roots + setmarkdown + session store + print paginator + asset library");
 return 0;
